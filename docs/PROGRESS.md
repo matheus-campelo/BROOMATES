@@ -1,7 +1,7 @@
 # PROGRESSO E BACKLOG DE MÓDULOS — BROOMMATES
 
 Rastreador oficial de implementação módulo a módulo (**1 módulo = 1 branch = 1 PR**).
-Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.md`](CONTRACTS.md) · [`docs/DEPENDENCIES.md`](DEPENDENCIES.md) · [`AGENTS.md`](../AGENTS.md).
+Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.md`](CONTRACTS.md) · [`docs/ART_DIRECTION.md`](ART_DIRECTION.md) · [`docs/DEPENDENCIES.md`](DEPENDENCIES.md) · [`AGENTS.md`](../AGENTS.md).
 
 > **Instrução para agentes de IA:** Antes de iniciar uma tarefa, verifique qual é o próximo item `[ ]` na sequência do marco atual. Trabalhe apenas naquele módulo, use o nome de branch sugerido, declare a árvore de nós antes de codar, atualize `docs/CONTRACTS.md` se criar contratos novos e marque o item como `[x]` no próprio PR. Não pule itens nem junte dois itens no mesmo PR: se um item parecer grande demais, proponha o fatiamento neste arquivo num PR `chore/` antes de implementar.
 >
@@ -24,6 +24,8 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
   - O GDD exige tonemap AgX, inexistente no 4.3 (só Linear/Reinhard/Filmic/ACES); pin subiu de 4.3-stable para **4.5.2-stable** antes do M0.1, com CI, `project.godot` e docs atualizados e `*.uid` versionado no `.gitattributes`.
 - [x] **S0.6 — Bump da engine para Godot 4.7.2-stable** (`chore/bump-godot-4.7.2`)
   - A linha 4.5 atingiu EOL em 10/12/2026; pin subiu de 4.5.2-stable para **4.7.2-stable** (suporte integral, Jolt padrão, D3D12 no Windows) antes de reabrir o M0.1, para os `.tres`/`.tscn` nascerem já na versão vigente. GodotSteam 4.24 confirmado com builds para 4.7.2 (Windows+Linux) e licença customizada desde a 4.20 registrada em `docs/DEPENDENCIES.md`.
+- [x] **S0.7 — Bíblia visual (`docs/ART_DIRECTION.md`), Look-Dev/Áudio no M2 e M4 fatiado em 10 entregas** (`chore/robust-m2-m4-plan`)
+  - Adicionados `docs/ART_DIRECTION.md` (*RV There Yet? × YAPYAP* em Stylized Toy PBR, sem *toon outline* preto global), `M2.7` (Look-Dev Slice sem bloquear o M3), `M2.8` (fundação `AudioManager` + Bus Layout + SFX CC0), `M4.1`–`M4.10` com critérios numéricos e contratos de ossos/luzes/draw calls/VRAM/Shader Baker em `docs/CONTRACTS.md` §10–§11.
 
 ---
 
@@ -92,6 +94,12 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 - [ ] **M2.6 — Itens frágeis, sucata comum (15–45) e apuração da noite** · branch: `m2/loot-and-economy`
   - Arquivos: `data/items/item_data.gd`, `scenes/objects/loot_item.tscn`, fluxo de venda/upgrade na Ilha-Base
   - Pronto quando: dano por impacto >4 m/s, venda com sinergia (com escolha de cópia na Página Arrancada e custo na Balança), compra de upgrade de vassoura, **carimbos burocráticos de fim de noite** no Contrato (GDD §3.6) e entrada no Ciclo 2 sem ajuda do dev.
+- [ ] **M2.7 — Look-Dev Slice & Biblioteca de Materiais/VFX Base** · branch: `m2/lookdev-slice`
+  - Arquivos: `assets/materials/palette_atlas.png`, `assets/materials/triplanar_noise.tres`, `assets/materials/emissive_arcane.tres`, `assets/materials/glass_stylized.tres`, `assets/materials/acid_puddle.tres`, `assets/environments/cold_storage_env.tres`, `scenes/vfx/` (`vfx_dust_puff.tscn`, `vfx_fragile_impact.tscn`, `vfx_broom_turbo.tscn`, `vfx_tumble_stars.tscn`, `vfx_altar_channel.tscn` + utilitários de *squash & stretch* e *camera trauma* com toggle), aplicação no "Golden Corner" (cais da Ilha-Base + `module_01` + mago + vassoura).
+  - Pronto quando: 100% da camada técnica/visual em Godot (não bloqueia o M3 esperando `.glb` humanos; modelos finais entram *drop-in* no M4), 2 climas de iluminação, VFX leves rodando a ≥60 fps no Godot 4.7.2-stable e 3 screenshots de referência aprovando o padrão *RV There Yet? × YAPYAP* ([`docs/ART_DIRECTION.md`](ART_DIRECTION.md)).
+- [ ] **M2.8 — Fundação de Áudio (`AudioManager` + Bus Layout + SFX base CC0)** · branch: `m2/audio-foundation`
+  - Arquivos: `autoload/audio_manager.gd`, `assets/audio/default_bus_layout.tres` (`Master`, `SFX`, `Ambience`, `Voice`, `UI`), 6–8 SFX essenciais CC0 registrados em `docs/DEPENDENCIES.md` (tombo, chapéu quicando, buzina, impacto frágil >4 m/s, mola, transcrição, salto/pouso).
+  - Pronto quando: pool de `AudioStreamPlayer3D` funciona via `AudioManager` sem *clipping* nos playtests do M2/M3; passe final de áudio, reverb por módulo e legendas completas seguem no `M4.7`.
 - [ ] **GATE M2 (Playtest humano — Go/No-Go):** Grupo sai, voa, grava magia, volta, vende, guarda página, compra upgrade e entra no Ciclo 2 sem ajuda do dev.
 
 ---
@@ -137,21 +145,34 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 
 ## M4 — Demo pública
 
-- [ ] **M4.1 — Passe de arte toy: módulos e Ilha-Base** · branch: `m4/art-world`
-  - Arquivos: modelos GLB em `assets/models/`, materiais em `assets/materials/` (pipeline §10)
-  - Pronto quando: greybox substituído nos 10 módulos + Ilha-Base mantendo silhueta legível e 60 fps no preset médio.
-- [ ] **M4.2 — Passe de arte toy: magos, vassoura e props** · branch: `m4/art-characters`
-  - Arquivos: modelos/animações em `assets/models/`, cosméticos chapéu/barba
-  - Pronto quando: mago, vassoura, Grimório, Contrato e loot no padrão Stylized Toy PBR; tombo e acessórios soltos legíveis à distância.
-- [ ] **M4.3 — Áudio espacial 3D + `AudioManager`** · branch: `m4/audio`
-  - Arquivos: `autoload/audio_manager.gd`, SFX/ambiências em `assets/audio/`
-  - Pronto quando: SFX posicionais dos eventos do GDD (tombo, buzina, transcrição, Fiscal), ambiência por módulo e legendas de sons importantes.
-- [ ] **M4.4 — Otimização e presets gráficos** · branch: `m4/optimization`
-  - Arquivos: presets baixo/médio/alto, perfil de performance registrado no PR
-  - Pronto quando: 60 fps em GTX 1060 1080p no preset médio; preset baixo desliga SSAO e fog volumétrica.
-- [ ] **M4.5 — Export presets e build de demo** · branch: `m4/export-demo`
-  - Arquivos: `export_presets.cfg` (Windows + Linux, §11), script de build reproduzível
-  - Pronto quando: build limpa a partir de clone novo, roda fora do editor nas duas plataformas e o PR registra tamanho/versão.
-- [ ] **M4.6 — Página Steam e playtest fechado** · branch: `chore/steam-page` *(decisão humana: app id e marca — busca USPTO/INPI antes da página; preço US$ 7,99 / R$ 24,99, sem 4-pack, bundles cruzados)*
-  - Pronto quando: página no ar cedo (PT-BR+EN, aviso co-op 2–4, zero arte de IA na cápsula), demo distribuível para 50 grupos externos via Steam P2P, sem crash crítico; calendário Witch Fest 22–26/04/2027 → Next Fest 14–21/06/2027 (inscrição até 25/04/2027); métricas de wishlist/clipe avaliadas antes de Early Access. Placar Steam da Expedição Diária só se sobrar tempo aqui/pós-demo.
-- [ ] **GATE M4 (Playtest externo — Go/No-Go):** 50 grupos jogam remotamente sem crash crítico e com 60 fps em PC médio.
+- [ ] **M4.1 — Arte final: Magos, Rig 15–18 ossos, Expressões e Cosméticos** · branch: `m4/art-wizards`
+  - Arquivos: `assets/models/char_wizard.glb`, 5 chapéus e 3 barbas do GDD §6.3, `BoneAttachment3D` (`HatBone`/`BeardBone`/`HandR`/`HandL`/`HeadBone`), animações base + expressões (piscar, boca "O" em tombo/queda, esforço em item pesado)
+  - Pronto quando: personagem ≤20k tris, 4 cores de poncho legíveis (mais silhueta de chapéu para daltonismo), chapéu/barba desprendem e reencaixam sem *drift*, tombo e fala (RMS) expressivos em clipe (`docs/ART_DIRECTION.md`).
+- [ ] **M4.2 — Arte final: Vassoura (4 modelos), Guincho, Grimório, Contrato e Altares** · branch: `m4/art-hero-props`
+  - Arquivos: `assets/models/veh_broom_*.glb` (4 tiers), `prop_winch.glb`, `prop_grimoire.glb`, `prop_contract.glb`, `prop_altar.glb`
+  - Pronto quando: hero assets dentro do orçamento (`docs/CONTRACTS.md` §10), cesto reage à carga assimétrica, Grimório/Contrato legíveis sobre o ombro em 1080p, altar apaga visualmente após uso.
+- [ ] **M4.3 — Arte final: Inimigos, Armadilhas, Puzzles e Loot** · branch: `m4/art-enemies-loot`
+  - Arquivos: `enemy_pigeon.glb`, `enemy_inspector.glb`, `enemy_mannequin.glb`, shader da Sombra de Fenda, 3 armadilhas, 2 puzzles, 6 itens de uso duplo + piscina de sucata
+  - Pronto quando: silhuetas reconhecíveis a 25 m (teste de silhueta preta), Manequim com poses congeladas inquietantes, todos os props ≤5k tris mantendo colisores e layers existentes.
+- [ ] **M4.4 — Arte final: Ilha-Base + Módulos 1–5** · branch: `m4/art-world-batch-1`
+  - Arquivos: `hub_island.tscn` + estacionamento, entrada e 3 corredores com `.glb` finais, `triplanar_noise.tres`, post-its do Barnabé, Rádio Fenda FM e cartazes diegéticos
+  - Pronto quando: zero greybox visível nos módulos 1–5 e Ilha-Base; ≤60k tris e ≤2 luzes dinâmicas com sombra/módulo; `module_connectors` e testes BFS 100% preservados.
+- [ ] **M4.5 — Arte final: Módulos 6–10 + Travessia Aérea** · branch: `m4/art-world-batch-2`
+  - Arquivos: câmara fria, estoque, caixas, escritório/cofre, doca + anéis de vento, destroços giratórios e baús em balão
+  - Pronto quando: contraste claro entre corredor iluminado e Câmara Fria (`cold_storage_env.tres`, 30% terror); 100 seeds BFS seguem verdes; zero vazamento de luz/fog.
+- [ ] **M4.6 — VFX Finais, Juice, UI Diegética e Acessibilidade** · branch: `m4/vfx-juice-ui`
+  - Arquivos: polimento de efeitos das 4 magias, popup diegético de dano de loot (>4 m/s), carimbos do Contrato, roda de pings/emotes, menu principal/lobby/pausa e painel de acessibilidade
+  - Pronto quando: zero menu em tela cheia durante a ação; toggle de *camera shake*, tamanho de legendas e clareza das cores de jogador testados com mouse e gamepad.
+- [ ] **M4.7 — Passe Final de Áudio Espacial 3D, Reverb por Módulo e Legendas** · branch: `m4/audio-spatial`
+  - Arquivos: mix final em `autoload/audio_manager.gd`, zonas de reverb (`Area3D` corredor vs. câmara fria), catálogo completo de SFX/ambiências OGG (`−16 LUFS`) e legendas de eventos sonoros
+  - Pronto quando: todo evento crítico (tombo, buzina, Fiscal, passo do Manequim, Sombra, quebra de item) tem SFX espacial + legenda acessível; zero *clipping* com 4 jogadores + VoIP.
+- [ ] **M4.8 — Otimização, Shader Baker (Godot 4.7.2), Presets Gráficos e Profiling** · branch: `m4/optimization`
+  - Arquivos: Shader Baker configurado, presets baixo/médio/alto salvos em `user://settings.cfg`, LOD/occlusion culling e relatório de profiling no PR
+  - Pronto quando: ≥60 fps (`≤16,6 ms`) em 1080p Preset Médio na GPU alvo (GTX 1060), ≤700 draw calls/vista, ≤1,5 GB VRAM, zero *shader stutter* visível na 1ª partida; preset baixo desliga SSAO e fog volumétrica.
+- [ ] **M4.9 — Export Presets, Build Reproduzível e QA Pré-Demo** · branch: `m4/export-demo`
+  - Arquivos: `export_presets.cfg` (Windows D3D12 + Linux Vulkan, `docs/CONTRACTS.md` §11), script de build limpo, revisão PT-BR+EN e checklist de QA
+  - Pronto quando: build reproduzível de clone novo nas duas plataformas, 0 crashes críticos, reconexão/save corrompido/gamepad validados, versão e tamanho registrados no PR.
+- [ ] **M4.10 — Página Steam, Kit de Clipes e Playtest Fechado (50 grupos)** · branch: `chore/steam-page` *(decisão humana: app id e marca — busca USPTO/INPI antes da página; preço US$ 7,99 / R$ 24,99, sem 4-pack, bundles cruzados)*
+  - Arquivos/entregas: cápsula humana (zero IA), 5+ screenshots in-game reais, trailer/clipes 15–30s, aviso co-op 2–4, PT-BR+EN
+  - Pronto quando: página no ar cedo, demo distribuível para 50 grupos externos via Steam P2P sem crash crítico; calendário **Witch Fest 22–26/04/2027 → Next Fest 14–21/06/2027 (inscrição até 25/04/2027)**; métricas de wishlist/clipe avaliadas antes de Early Access. Placar Steam da Expedição Diária só se sobrar tempo aqui/pós-demo.
+- [ ] **GATE M4 (Playtest externo — Go/No-Go):** 50 grupos jogam remotamente sem crash crítico e com ≥60 fps em PC médio.

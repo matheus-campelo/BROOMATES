@@ -181,16 +181,21 @@ Política completa e registro vivo em [`docs/DEPENDENCIES.md`](DEPENDENCIES.md).
 
 ## 10. Pipeline de Assets
 
+Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`](ART_DIRECTION.md) (*Stylized Toy PBR* inspirado em *RV There Yet? × YAPYAP*, sem *toon outline* preto global).
+
 - **Unidades/escala:** 1 unidade = 1 metro; mago com ~1,6 m de altura (toy, cabeça grande); pivô na base do objeto (chão), frente em `-Z`.
 - **Modelos:** GLB em `assets/models/`, nome `snake_case` por categoria (`prop_crate.glb`, `module_shelf_a.glb`); silhuetas gordinhas, bordas chanfradas, smooth shading; sem texturas fotográficas nem UV complexo (palette atlas / triplanar, GDD §7).
-- **Orçamento:** props ≤5k triângulos, módulo de ilha ≤60k, personagem ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92, `metallic` ~0.
+- **Esqueleto unificado dos magos (15–18 ossos, `BoneAttachment3D`):** sockets fixos `HatBone`, `BeardBone`, `HandR`, `HandL`, `HeadBone` (alinhado ao `HeadAnchor` de LOS do Manequim).
+- **Orçamento:** props ≤5k triângulos, módulo de ilha ≤60k, personagem ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92, `metallic` ~0; **≤2 luzes dinâmicas com sombra por módulo**, **≤700 draw calls/vista**, **≤1,5 GB VRAM** (1080p Preset Médio).
 - **Áudio:** OGG em `assets/audio/` (`sfx_*`, `amb_*`), normalizado a −16 LUFS integrado para SFX de gameplay; sons importantes têm legenda (acessibilidade, GDD §7).
-- **Import:** arquivos `*.import` sempre versionados; binários (png/glb/gltf/wav/ogg) via Git LFS (`.gitattributes`).
+- **Audio Bus Layout (`assets/audio/default_bus_layout.tres`, criado no `M2.8`):** `Master` ← `SFX`, `Ambience`, `Voice`, `UI`.
+- **Import:** arquivos `*.import` e `*.uid` sempre versionados; binários (png/glb/gltf/wav/ogg) via Git LFS (`.gitattributes`).
 - Greybox usa primitivas do Godot com o material base toy; arte final substitui mantendo colisão, layers e conectores idênticos.
 
 ## 11. Export e Build
 
-- Alvos do MVP: **Windows e Linux (x86_64) via Steam**, renderer Forward+, 60 fps 1080p em GTX 1060 (preset médio).
-- `export_presets.cfg` é criado no M4.5 com presets `Windows Desktop` e `Linux/X11`, saída em `builds/` (ignorado pelo Git), PCK embutido desligado até a demo; templates de exportação da **mesma versão pinada (4.7.2-stable)**.
-- Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build registrado no PR do M4.5.
-- Versão do jogo em `application/config/version` no `project.godot`, incrementada a cada build distribuída; demo e Early Access usam o mesmo app id Steam (decisão humana no M4.6).
+- Alvos do MVP: **Windows (D3D12) e Linux (Vulkan, x86_64) via Steam**, renderer Forward+, 60 fps (`≤16,6 ms`) 1080p em GTX 1060 (preset médio).
+- **Shader Baker obrigatório (Godot 4.7.2-stable):** configurar no `M4.8`/`M4.9` para eliminar *shader stutter* na primeira partida em Windows e Linux.
+- `export_presets.cfg` é criado no `M4.9` com presets `Windows Desktop` e `Linux/X11`, saída em `builds/` (ignorado pelo Git), PCK embutido desligado até a demo; templates de exportação da **mesma versão pinada (4.7.2-stable)**.
+- Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build registrado no PR do `M4.9`.
+- Versão do jogo em `application/config/version` no `project.godot`, incrementada a cada build distribuída; demo e Early Access usam o mesmo app id Steam (decisão humana no `M4.10`).
