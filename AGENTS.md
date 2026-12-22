@@ -7,13 +7,13 @@ A fonte única e travada da verdade de design e arquitetura é [`docs/GDD.md`](d
 
 ## 1. Engine e Padrões de Código
 
-- **Engine:** Godot **4.3-stable** (versão exata pinada em `docs/DEPENDENCIES.md`; não abrir/salvar o projeto com outra versão) com renderer **Forward+**.
+- **Engine:** Godot **4.5.2-stable** (versão exata pinada em `docs/DEPENDENCIES.md`; não abrir/salvar o projeto com outra versão) com renderer **Forward+**.
 - **Linguagem:** GDScript **100% estritamente tipado** — declare tipos explícitos em todas as variáveis, parâmetros, retornos de função e coleções (`Array[T]`, etc.). Os avisos de tipagem em `project.godot` não devem ser relaxados nem silenciados (`untyped_declaration=2`).
 - **Tamanho e Modularidade:** Scripts curtos (**100–250 linhas**) e responsabilidade única. Se um script crescer além disso, quebre em componentes menores.
 - **Comunicação Desacoplada:** Comunique módulos via `signal` (nunca crie acoplamento rígido direto em árvores profundas sem necessidade).
 - **Orientação a Dados:** Armazene dados configuráveis em `Resource` (`.tres`) dentro de `data/`: `SpellData`, `ItemData`, `BroomData`, `CosmeticData`, `RouteModifierData`.
 - **Indentação:** Siga `.editorconfig` — `tab` para `*.gd`, 2 espaços para `*.md`, `*.yml`, `*.json`, encoding UTF-8 e fim de linha `LF`.
-- **Imports do Godot:** Nunca ignore nem apague arquivos `*.import`.
+- **Imports do Godot:** Nunca ignore nem apague arquivos `*.import` nem `*.uid` (ambos versionados).
 
 ---
 

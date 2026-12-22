@@ -5,7 +5,7 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
 
 > **Instrução para agentes de IA:** Antes de iniciar uma tarefa, verifique qual é o próximo item `[ ]` na sequência do marco atual. Trabalhe apenas naquele módulo, use o nome de branch sugerido, declare a árvore de nós antes de codar, atualize `docs/CONTRACTS.md` se criar contratos novos e marque o item como `[x]` no próprio PR. Não pule itens nem junte dois itens no mesmo PR: se um item parecer grande demais, proponha o fatiamento neste arquivo num PR `chore/` antes de implementar.
 >
-> **Definition of Done (todo item):** CI verde · nenhum erro/warning novo no console do Godot 4.3-stable · contratos novos registrados em `docs/CONTRACTS.md` · item marcado `[x]` · PR descreve como testar manualmente em ≤5 passos.
+> **Definition of Done (todo item):** CI verde · nenhum erro/warning novo no console do Godot 4.5.2-stable · contratos novos registrados em `docs/CONTRACTS.md` · item marcado `[x]` · PR descreve como testar manualmente em ≤5 passos.
 
 ---
 
@@ -20,6 +20,8 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
   - Pronto quando: projeto abre e roda headless no Godot 4.3-stable sem erros, CI verde.
 - [x] **S0.4 — Ajustes da revisão externa do S0.3** (`chore/s0-4-review-fixes`)
   - Ações `camera_*` (stick direito) no `project.godot`; `SaveManager` registrado na tabela de autoloads (`docs/CONTRACTS.md` §5); puzzles cooperativos do GDD §4.4 ganham item próprio (M3.10); objeto compartilhado do gate M1 explicitado no M1.4 e `main_menu.tscn` no M1.1.
+- [x] **S0.5 — Bump da engine para Godot 4.5.2-stable** (`chore/bump-godot-4.5.2`)
+  - O GDD exige tonemap AgX, inexistente no 4.3 (só Linear/Reinhard/Filmic/ACES); pin subiu de 4.3-stable para **4.5.2-stable** antes do M0.1, com CI, `project.godot` e docs atualizados e `*.uid` versionado no `.gitattributes`.
 
 ---
 
@@ -27,7 +29,7 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
 
 - [ ] **M0.1 — `WorldEnvironment` e materiais base toy** · branch: `m0/world-environment`
   - Arquivos: `assets/environments/base_world_env.tres`, `assets/materials/toy_matte_base.tres`, expansão de `scenes/main/game_world.tscn` (piso greybox + luz `#FFF1D6` + AgX + SSAO + preset baixo sem SSAO/fog volumétrica)
-  - Pronto quando: cena abre limpa no Godot 4.3-stable com leitura visual toy quente e CI verde.
+  - Pronto quando: cena abre limpa no Godot 4.5.2-stable com leitura visual toy quente e CI verde.
 - [ ] **M0.2 — Mago em 3ª pessoa (`wizard_player`) + tombo + acessórios soltos** · branch: `m0/wizard-player`
   - Arquivos: `scenes/player/wizard_player.tscn`, `scenes/player/detached_prop.tscn`, scripts modulares (<250 linhas)
   - Pronto quando: locomoção `CharacterBody3D`, câmera 3ª pessoa (sem FPS), agarrar/arremessar básico e tombo animado (1,2–2,0s) soltando chapéu e barba como `RigidBody3D`. Input só pelas ações canônicas de `docs/CONTRACTS.md` §2 (teclado/mouse e gamepad).
