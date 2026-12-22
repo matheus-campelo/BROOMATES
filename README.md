@@ -7,7 +7,7 @@ Jogo co-op de ação, exploração e física cômica com horror leve (**2 a 4 jo
 
 ## Requisitos
 
-- **Godot 4.5.2-stable** — versão exata pinada (renderer **Forward+**); não salvar o projeto com outra versão
+- **Godot 4.7.2-stable** — versão exata pinada (renderer **Forward+**); não salvar o projeto com outra versão
 - **GDScript estritamente tipado** (avisos de tipagem configurados em `project.godot`)
 - Alvo de performance: PC (Windows/Linux via Steam), 60 fps em 1080p (referência: GTX 1060; preset baixo desliga SSAO e fog volumétrica)
 
