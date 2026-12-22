@@ -70,6 +70,7 @@ Nenhuma ação deve ser lida por tecla hardcoded em scripts de gameplay; use sem
 | `voice_mute_toggle` | Mutar/desmutar microfone local (M1) |
 | `ping_wheel` | Roda de pings/emotes (acessibilidade sem microfone) |
 | `pause_menu` | Pausa/configurações (Esc / Start) — único menu em tela cheia permitido, fora da ação |
+| `camera_left`, `camera_right`, `camera_up`, `camera_down` | Rotação da câmera no stick direito (gamepad); no mouse, o movimento do mouse gira a câmera direto, sem ação |
 
 ### 2.2 Split local exclusivo do M0 (2 jogadores no mesmo PC)
 
@@ -77,7 +78,7 @@ Prefixar ações locais do greybox M0 com `p1_` e `p2_` (ex.: `p1_yaw_left`, `p1
 
 ### 2.3 Gamepad (paridade obrigatória)
 
-Toda ação canônica tem binding de gamepad no `project.godot` (layout Xbox como referência; Godot mapeia os demais): stick esquerdo move/pilota, A pula, B agacha, X agarra/verbo do assento, Y grimório, Back contrato, LB/RB alternam magia, LT arremessa/freia, RT conjura/turbo, D-pad ↑ buzina, → troca de assento, ↓ push-to-talk, ← mute, RS roda de pings, Start pausa. Funcionalidade nova sem binding de gamepad não está pronta. Remapeamento pelo jogador é pós-MVP (configurações em `user://settings.cfg`, §8).
+Toda ação canônica tem binding de gamepad no `project.godot` (layout Xbox como referência; Godot mapeia os demais): stick esquerdo move/pilota, stick direito gira a câmera (`camera_*`), A pula, B agacha, X agarra/verbo do assento, Y grimório, Back contrato, LB/RB alternam magia, LT arremessa/freia, RT conjura/turbo, D-pad ↑ buzina, → troca de assento, ↓ push-to-talk, ← mute, RS roda de pings, Start pausa. Funcionalidade nova sem binding de gamepad não está pronta. Remapeamento pelo jogador é pós-MVP (configurações em `user://settings.cfg`, §8).
 
 ---
 
@@ -123,6 +124,7 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | `EconomyManager` | `res://autoload/economy_manager.gd` | Sinergias do Grimório, página arrancada (teto 2 equipadas), saldo e upgrades | `balance_changed(new_balance: int)`, `quota_updated(paid: int, target: int)`, `torn_page_saved(spell_id: StringName)`, `cycle_quota_result(success: bool)` |
 | `NoiseSystem` | `res://autoload/noise_system.gd` | Pulsos de ruído com raio por fonte (buzina 25m, quebra 15m, registradora 12m, torradeira/transcrição 10m, corrida 6m) | `noise_emitted(origin: Vector3, radius: float, source_tag: StringName)` |
 | `AudioManager` | `res://autoload/audio_manager.gd` | Pool de SFX 3D espaciais e troca de ambiência por módulo | `ambience_changed(zone_id: StringName)` |
+| `SaveManager` | `res://autoload/save_manager.gd` | Persistência local versionada (schema §8): progressão do grupo e configurações; só o host escreve economia | `save_loaded(version: int)`, `save_written()`, `save_recovered(from_backup: bool)` |
 
 ---
 
