@@ -18,6 +18,8 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
   - Backlog M1–M4 detalhado no padrão do M0 (arquivos + critério de pronto), itens grandes fatiados.
   - Contratos novos em `docs/CONTRACTS.md`: rede/RPC e autoridade (§7), save/persistência (§8), addons/dependências (§9 + `docs/DEPENDENCIES.md`), pipeline de assets (§10), export/build (§11).
   - Pronto quando: projeto abre e roda headless no Godot 4.3-stable sem erros, CI verde.
+- [x] **S0.4 — Ajustes da revisão externa do S0.3** (`chore/s0-4-review-fixes`)
+  - Ações `camera_*` (stick direito) no `project.godot`; `SaveManager` registrado na tabela de autoloads (`docs/CONTRACTS.md` §5); puzzles cooperativos do GDD §4.4 ganham item próprio (M3.10); objeto compartilhado do gate M1 explicitado no M1.4 e `main_menu.tscn` no M1.1.
 
 ---
 
@@ -42,17 +44,17 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
 ## M1 — Rede + voz
 
 - [ ] **M1.1 — `NetworkManager` (ENet LAN + lobby host/join)** · branch: `m1/network-manager`
-  - Arquivos: `autoload/network_manager.gd`, `scenes/main/lobby.tscn`
-  - Pronto quando: host cria sala, cliente entra por IP na LAN, sinais canônicos de `docs/CONTRACTS.md` §5 disparam, e desconexão do cliente não derruba o host. Transporte atrás de interface (ENet hoje, Steam no M1.6) conforme §7.
+  - Arquivos: `autoload/network_manager.gd`, `scenes/main/main_menu.tscn`, `scenes/main/lobby.tscn`
+  - Pronto quando: menu principal leva ao lobby; host cria sala, cliente entra por IP na LAN, sinais canônicos de `docs/CONTRACTS.md` §5 disparam, e desconexão do cliente não derruba o host. Transporte atrás de interface (ENet hoje, Steam no M1.6) conforme §7.
 - [ ] **M1.2 — Sincronização de 4 magos + `player_input.gd`** · branch: `m1/player-sync`
   - Arquivos: `scenes/player/player_input.gd`, replicação em `scenes/player/wizard_player.tscn` (`MultiplayerSpawner`/`MultiplayerSynchronizer`)
   - Pronto quando: 4 instâncias veem os 4 magos se movendo com predição local só do próprio personagem; input de cliente nunca move corpo alheio (autoridade §7).
 - [ ] **M1.3 — Vassoura host-autoridade + assentos dinâmicos (2–4)** · branch: `m1/broom-network`
   - Arquivos: replicação em `scenes/vehicles/broom.tscn`, tabela de assentos do GDD §3.2 como dados
   - Pronto quando: grupo de 2, 3 e 4 embarca com a divisão de eixos/verbos da tabela; passageiros travados no assento; clientes interpolam a vassoura sem jitter grave em LAN.
-- [ ] **M1.4 — Guincho de corda falsa (`winch.tscn`, linha visual + mola)** · branch: `m1/winch-spring`
-  - Arquivos: `scenes/vehicles/winch.tscn`, `scenes/vehicles/winch.gd`
-  - Pronto quando: operador dispara, engata alvo da layer `winch_target`, reboca com força de mola simulada no host; nenhuma cadeia física segmentada.
+- [ ] **M1.4 — Guincho de corda falsa (`winch.tscn`, linha visual + mola) + objeto compartilhado** · branch: `m1/winch-spring`
+  - Arquivos: `scenes/vehicles/winch.tscn`, `scenes/vehicles/winch.gd`, `scenes/objects/shared_crate.tscn` (caixa física rebocável/carregável — o "1 objeto compartilhado" do gate M1 no GDD §9; o `loot_item` completo vem no M2.6)
+  - Pronto quando: operador dispara, engata alvo da layer `winch_target`, reboca com força de mola simulada no host; a caixa compartilhada é vista igual por todos os clientes (host-autoridade, interpolação); nenhuma cadeia física segmentada.
 - [ ] **M1.5 — Spike de VoIP por proximidade** · branch: `m1/voice-spike`
   - Arquivos: `scenes/voice/proximity_voice.gd`, decisão registrada em `docs/DEPENDENCIES.md`
   - Pronto quando: relatório curto no PR com latência/qualidade medidas em 2 redes diferentes e recomendação manter/cortar. Se cortar: mecânicas de voz saem do escopo e assume-se Discord (GDD §9), sem atrasar o M2.
@@ -119,7 +121,10 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
 - [ ] **M3.9 — 3 armadilhas (Ventilador, Mina de Mola, Esteira)** · branch: `m3/traps`
   - Arquivos: `scenes/traps/` (3 cenas)
   - Pronto quando: cada armadilha afeta magos, chapéus e loot conforme matriz de colisão §1, sincronizada pelo host.
-- [ ] **M3.10 — Customização chapéu/barba + telemetria de economia** · branch: `m3/cosmetics-and-telemetry`
+- [ ] **M3.10 — 2 puzzles cooperativos do MVP (GDD §4.4)** · branch: `m3/coop-puzzles`
+  - Arquivos: `scenes/traps/weight_plate_door.tscn` (placas de peso + porta temporizada), `scenes/traps/launch_seesaw.tscn` (gangorra de lançamento)
+  - Pronto quando: placas respondem a magos e a loot pesado empilhado, porta fecha no timer sincronizado pelo host; gangorra arremessa o colega até o altar elevado com física do host e leitura cômica (sem dano letal).
+- [ ] **M3.11 — Customização chapéu/barba + telemetria de economia** · branch: `m3/cosmetics-and-telemetry`
   - Arquivos: `data/cosmetics/cosmetic_data.gd`, registro local de métricas de sessão (sem envio externo)
   - Pronto quando: cosméticos persistem no save (§8), voam no tombo e podem ser roubados; telemetria local registra receita/noite para recalibração da cota.
 - [ ] **GATE M3 (Playtest humano — Go/No-Go):** Mesma seed = mesma ilha em todos; sessão de 30 min gera comédia orgânica e 1 susto; Ciclo 1 pago por 65–75% dos grupos.
