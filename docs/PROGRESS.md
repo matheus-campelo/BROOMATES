@@ -27,8 +27,8 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
 
 ## M0 — Vassoura divertida? *(offline, greybox)*
 
-- [ ] **M0.1 — `WorldEnvironment` e materiais base toy** · branch: `m0/world-environment`
-  - Arquivos: `assets/environments/base_world_env.tres`, `assets/materials/toy_matte_base.tres`, expansão de `scenes/main/game_world.tscn` (piso greybox + luz `#FFF1D6` + AgX + SSAO + preset baixo sem SSAO/fog volumétrica)
+- [x] **M0.1 — `WorldEnvironment` e materiais base toy** · branch: `m0/world-environment`
+  - Arquivos: `assets/environments/base_world_env.tres`, `assets/environments/base_world_env_low.tres` (preset baixo), `assets/materials/toy_matte_base.tres`, `scenes/main/graphics_preset.gd` (troca de preset, `-- --preset=low`), expansão de `scenes/main/game_world.tscn` (piso greybox + luz `#FFF1D6` + AgX + SSAO + preset baixo sem SSAO/fog volumétrica)
   - Pronto quando: cena abre limpa no Godot 4.5.2-stable com leitura visual toy quente e CI verde.
 - [ ] **M0.2 — Mago em 3ª pessoa (`wizard_player`) + tombo + acessórios soltos** · branch: `m0/wizard-player`
   - Arquivos: `scenes/player/wizard_player.tscn`, `scenes/player/detached_prop.tscn`, scripts modulares (<250 linhas)
