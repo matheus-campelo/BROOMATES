@@ -1,3 +1,104 @@
-[gd_scene format=3]
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scenes/main/graphics_preset.gd" id="1_5cwbi"]
+[ext_resource type="Environment" path="res://assets/environments/base_world_env.tres" id="2_4nb2m"]
+[ext_resource type="Material" path="res://assets/materials/toy_matte_base.tres" id="3_5t4o1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ex20u"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id="BoxMesh_jkcxe"]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_u04jg"]
+size = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qm7co"]
+albedo_color = Color(0.72, 0.42, 0.28, 1)
+roughness = 0.82
+
+[sub_resource type="BoxMesh" id="BoxMesh_db1t7"]
+size = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2ub1k"]
+size = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dti0u"]
+albedo_color = Color(0.32, 0.52, 0.38, 1)
+roughness = 0.8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_d5wi0"]
+top_radius = 0.7
+bottom_radius = 0.7
+height = 1.6
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_kla03"]
+size = Vector3(1.6, 1.6, 1.6)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_rdw2g"]
+albedo_color = Color(0.55, 0.38, 0.25, 1)
+roughness = 0.78
+
+[sub_resource type="SphereMesh" id="SphereMesh_lf4sr"]
+radius = 0.8
+height = 1.6
 
 [node name="GameWorld" type="Node3D"]
+script = ExtResource("1_5cwbi")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("2_4nb2m")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.81915206, 0.43938506, -0.36868784, 0, 0.64278764, 0.76604444, 0.57357645, -0.62750685, 0.5265408, 0, 0, 0)
+light_color = Color(1, 0.945, 0.839, 1)
+light_energy = 1.15
+shadow_enabled = true
+
+[node name="GreyboxFloor" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+shape = SubResource("BoxShape3D_ex20u")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxFloor"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
+material_override = ExtResource("3_5t4o1")
+mesh = SubResource("BoxMesh_jkcxe")
+
+[node name="ReferenceCrate" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 0.8, 0)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ReferenceCrate"]
+shape = SubResource("BoxShape3D_u04jg")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ReferenceCrate"]
+material_override = SubResource("StandardMaterial3D_qm7co")
+mesh = SubResource("BoxMesh_db1t7")
+
+[node name="ReferenceBarrel" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -1.2)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ReferenceBarrel"]
+shape = SubResource("BoxShape3D_2ub1k")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ReferenceBarrel"]
+material_override = SubResource("StandardMaterial3D_dti0u")
+mesh = SubResource("CylinderMesh_d5wi0")
+
+[node name="ReferenceBall" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.8, 0.4)
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="ReferenceBall"]
+shape = SubResource("BoxShape3D_kla03")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="ReferenceBall"]
+material_override = SubResource("StandardMaterial3D_rdw2g")
+mesh = SubResource("SphereMesh_lf4sr")
+
+[node name="PreviewCamera" type="Camera3D" parent="."]
+transform = Transform3D(0.8137334, -0.19892654, 0.5461375, 0, 0.93961036, 0.34224612, -0.58123827, -0.2784971, 0.76459235, 7.5, 5.5, 10.5)
