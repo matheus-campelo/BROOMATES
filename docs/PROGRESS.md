@@ -30,6 +30,8 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
   - Adicionados `docs/ART_DIRECTION.md` (*RV There Yet? × YAPYAP* em Stylized Toy PBR, sem *toon outline* preto global), `M2.7` (Look-Dev Slice sem bloquear o M3), `M2.8` (fundação `AudioManager` + Bus Layout + SFX CC0), `M4.1`–`M4.10` com critérios numéricos e contratos de ossos/luzes/draw calls/VRAM/Shader Baker em `docs/CONTRACTS.md` §10–§11.
 - [x] **S0.8 — Arte por IA/modelos gratuitos (sem arte humana) + M2.7 destrinchado** (`chore/s0-8-ai-art-and-m27-split`)
   - Decisão do Matheus em 22/12/2026 revertendo a política da v3.2: arte 3D/texturas/animações/cápsula/UI/SFX gerados por IA ou derivados de modelos gratuitos modificados por IA, com divulgação no Steam, licença comercial (CC0/CC-BY ou equivalente) registrada em `docs/DEPENDENCIES.md` e proibição de imitar IP de terceiros (GDD §0.2 item 9). `M2.7` fatiado em `M2.7a`–`M2.7e` (1 PR cada); `M4.1`–`M4.5`/`M4.10` ajustados para produção por IA/modelos gratuitos. **Reenquadramento de objetivo (22/12/2026):** marco principal = jogo jogável completo para playtest com amigos (fim do M3, gate de diversão); M4 é fase comercial **condicionada** a esse gate. GATE M2 reposicionado logo após o M2.6; números duros deduplicados (só em `docs/CONTRACTS.md` §10–§11); coerência visual no M4.6; M4.1 fatiado (rig/animação por IA é elo fraco).
+- [x] **S0.9 — Lembretes de contexto para agentes (addons candidatos, referências e higiene de docs)** (`chore/s0-9-agent-reminders`)
+  - Registrados candidatos *plug-and-play* (`two-voip-godot-4`, `netfox`, `tile-run-instances`, `tube`, `steam-multiplayer-peer`, `godot_debug_draw_3d`, `Godot-Game-Template`), referências arquiteturais (`Friendslop-Template` / `AndrooDev`) e descartes explícitos (`limboai`, `dungeon-crawler-3d`, `phantom-camera`) em `docs/DEPENDENCIES.md`; lembretes operacionais ancorados em `M0.4`, `M1.1`–`M1.6` e `M4.1`; corrigidos linha `11` duplicada em `docs/GDD.md` §0.2 e recuo de `- Pronto quando:` em `M4.2`–`M4.5`.
 
 ---
 
@@ -46,7 +48,7 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
   - Pronto quando: `RigidBody3D` com auto-estabilização, ações locais `p1_*`/`p2_*` já codificadas no `project.godot` (teclado dividido ou 2 gamepads), efeito de peso da carga e âncora automática ao pousar.
 - [ ] **M0.4 — Arena de greybox M0 integrada** · branch: `m0/greybox-playground`
   - Arquivos: integração em `scenes/main/game_world.tscn` com obstáculos, anéis de teste e abismo com retorno seguro
-  - Pronto quando: 2 jogadores locais conseguem embarcar, pilotar, derrubar chapéu e pousar sem erros no console.
+  - Pronto quando: 2 jogadores locais conseguem embarcar, pilotar, derrubar chapéu e pousar sem erros no console. **Lembrete do `M0.1`:** trocar os `BoxShape3D` de `ReferenceBarrel` e `ReferenceBall` em `game_world.tscn` se forem reaproveitados como colisores de gameplay.
 - [ ] **GATE M0 (Playtest humano — Go/No-Go):** 2 pessoas pilotam por 5 min sem tutorial longo e riem. Se frustrar ou exigir >60s de explicação, pivotar controle antes do M1.
 
 ---
@@ -55,22 +57,22 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 
 - [ ] **M1.1 — `NetworkManager` (ENet LAN + lobby host/join)** · branch: `m1/network-manager`
   - Arquivos: `autoload/network_manager.gd`, `scenes/main/main_menu.tscn`, `scenes/main/lobby.tscn`
-  - Pronto quando: menu principal leva ao lobby; host cria sala, cliente entra por IP na LAN, sinais canônicos de `docs/CONTRACTS.md` §5 disparam, e desconexão do cliente não derruba o host. Transporte atrás de interface (ENet hoje, Steam no M1.6) conforme §7.
+  - Pronto quando: menu principal leva ao lobby; host cria sala, cliente entra por IP na LAN, sinais canônicos de `docs/CONTRACTS.md` §5 disparam, e desconexão do cliente não derruba o host. Transporte atrás de interface (ENet hoje, Steam no M1.6) conforme §7. **Lembrete (`docs/DEPENDENCIES.md`):** avaliar `tile-run-instances` (dev-only) e `godot-tube/tube` (opcional para playtest pré-Steam atrás de NAT).
 - [ ] **M1.2 — Sincronização de 4 magos + `player_input.gd`** · branch: `m1/player-sync`
   - Arquivos: `scenes/player/player_input.gd`, replicação em `scenes/player/wizard_player.tscn` (`MultiplayerSpawner`/`MultiplayerSynchronizer`)
-  - Pronto quando: 4 instâncias veem os 4 magos se movendo com predição local só do próprio personagem; input de cliente nunca move corpo alheio (autoridade §7).
+  - Pronto quando: 4 instâncias veem os 4 magos se movendo com predição local só do próprio personagem; input de cliente nunca move corpo alheio (autoridade §7). **Lembrete (`docs/DEPENDENCIES.md`):** avaliar `foxssake/netfox` e adaptar padrão `HandshakeSpawner` (cliente só recebe spawns após carregar a cena).
 - [ ] **M1.3 — Vassoura host-autoridade + assentos dinâmicos (2–4)** · branch: `m1/broom-network`
   - Arquivos: replicação em `scenes/vehicles/broom.tscn`, tabela de assentos do GDD §3.2 como dados
-  - Pronto quando: grupo de 2, 3 e 4 embarca com a divisão de eixos/verbos da tabela; passageiros travados no assento; clientes interpolam a vassoura sem jitter grave em LAN.
+  - Pronto quando: grupo de 2, 3 e 4 embarca com a divisão de eixos/verbos da tabela; passageiros travados no assento; clientes interpolam a vassoura sem jitter grave em LAN. **Lembrete (`docs/DEPENDENCIES.md`):** avaliar `TickInterpolator` do `foxssake/netfox` para interpolação suave da vassoura nos clientes.
 - [ ] **M1.4 — Guincho de corda falsa (`winch.tscn`, linha visual + mola) + objeto compartilhado + Modo Guindaste/Buzina Arcana** · branch: `m1/winch-spring`
   - Arquivos: `scenes/vehicles/winch.tscn`, `scenes/vehicles/winch.gd`, `scenes/objects/shared_crate.tscn` (caixa física rebocável/carregável — o "1 objeto compartilhado" do gate M1 no GDD §9; o `loot_item` completo vem no M2.6)
   - Pronto quando: operador dispara, engata alvo da layer `winch_target`, reboca com força de mola simulada no host; a caixa compartilhada é vista igual por todos os clientes (host-autoridade, interpolação); nenhuma cadeia física segmentada. **Modo Guindaste** (hover estabilizado sobre claraboias + içamento pelo teto) e **Buzina Arcana** entram aqui, junto do guincho — nunca no M0 (gate do M0 intocado).
 - [ ] **M1.5 — Spike de VoIP por proximidade** · branch: `m1/voice-spike`
   - Arquivos: `scenes/voice/proximity_voice.gd`, decisão registrada em `docs/DEPENDENCIES.md`
-  - Pronto quando: relatório curto no PR com latência/qualidade medidas em 2 redes diferentes. **VoIP espacial é inegociável (GDD v3.2 §0.2):** se a implementação reprovar, troca-se a implementação (contingência TwoVoip Opus+RNNoise sobre SteamMultiplayerPeer) — sem plano B Discord. Inclui **barba/chapéu vibrando com o RMS do microfone** (GDD §3.6).
+  - Pronto quando: relatório curto no PR com latência/qualidade medidas em 2 redes diferentes. **Ir direto no candidato primário `goatchurchprime/two-voip-godot-4` (MIT, Opus+RNNoise+RMS, `docs/DEPENDENCIES.md`) antes de cogitar VoIP cru.** **VoIP espacial é inegociável (GDD v3.2 §0.2):** sem plano B Discord. Inclui **barba/chapéu vibrando com o RMS do microfone** (GDD §3.6).
 - [ ] **M1.6 — Camada Steam P2P/relay** · branch: `m1/steam-p2p`
   - Arquivos: addon vendorizado conforme `docs/CONTRACTS.md` §9, transporte Steam atrás da interface do M1.1
-  - Pronto quando: 4 instâncias em redes diferentes (NAT real) conectam via Steam relay sem abrir porta; ENet continua funcionando para dev LAN. **Obrigatório antes de qualquer playtest externo.**
+  - Pronto quando: 4 instâncias em redes diferentes (NAT real) conectam via Steam relay sem abrir porta; ENet continua funcionando para dev LAN. **Obrigatório antes de qualquer playtest externo.** **Lembrete (`docs/DEPENDENCIES.md`):** comparar `expressobits/steam-multiplayer-peer` (MIT, testar no `4.7.2-stable`) vs. GodotSteam `4.24` (auditar licença customizada pós-4.20).
 - [ ] **M1.7 — Desconexão, rejoin e fim de sessão** · branch: `m1/disconnect-rejoin`
   - Arquivos: tratamento em `autoload/network_manager.gd`, UI mínima de erro/reconexão
   - Pronto quando: cliente que cai volta para o assento dele na mesma noite; host que cai encerra a sessão com mensagem clara (sem host migration no MVP, §7).
@@ -163,7 +165,7 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 
 ## M4 — Fase comercial *(condicionada ao gate de diversão do M3; só entra se o playtest com amigos aprovar)*
 
-- [ ] **M4.1 — Arte final: Magos, Rig, Expressões e Cosméticos** *(fatiado no S0.8: rig/animação por IA é o elo fraco — 1 PR por fatia, sequenciais)*
+- [ ] **M4.1 — Arte final: Magos, Rig, Expressões e Cosméticos** *(fatiado no S0.8: rig/animação por IA é o elo fraco — 1 PR por fatia, sequenciais; regra prática para `.glb` de IA em `M4.1`–`M4.5`: sempre passar por decimate/limpeza, aplicar `Scale (1,1,1)`, pivô na base `(0,0,0)` e conferir UVs do `palette_atlas` no Blender antes do commit)*
   - [ ] **M4.1a — Modelo + rig 15–18 ossos + pesos** · branch: `m4/art-wizards-rig`
     - Arquivos: `assets/models/char_wizard.glb` (IA/modelo gratuito modificado por IA; proveniência em `docs/DEPENDENCIES.md`), `BoneAttachment3D` (`HatBone`/`BeardBone`/`HandR`/`HandL`/`HeadBone`)
     - Pronto quando: personagem dentro do orçamento (`docs/CONTRACTS.md` §10), deformação sem colapso em agachar/carregar/tombo, sockets estáveis sem *drift*.
@@ -176,19 +178,19 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 - [ ] **M4.2 — Arte final: Vassoura (4 modelos), Guincho, Grimório, Contrato e Altares** · branch: `m4/art-hero-props`
   - Arquivos: `assets/models/veh_broom_*.glb` (4 tiers), `prop_winch.glb`, `prop_grimoire.glb`, `prop_contract.glb`, `prop_altar.glb`
     - Produção por IA/modelos gratuitos modificados por IA (proveniência em `docs/DEPENDENCIES.md`).
-- Pronto quando: hero assets dentro do orçamento (`docs/CONTRACTS.md` §10), cesto reage à carga assimétrica, Grimório/Contrato legíveis sobre o ombro em 1080p, altar apaga visualmente após uso.
+  - Pronto quando: hero assets dentro do orçamento (`docs/CONTRACTS.md` §10), cesto reage à carga assimétrica, Grimório/Contrato legíveis sobre o ombro em 1080p, altar apaga visualmente após uso.
 - [ ] **M4.3 — Arte final: Inimigos, Armadilhas, Puzzles e Loot** · branch: `m4/art-enemies-loot`
   - Arquivos: `enemy_pigeon.glb`, `enemy_inspector.glb`, `enemy_mannequin.glb`, shader da Sombra de Fenda, 3 armadilhas, 2 puzzles, 6 itens de uso duplo + piscina de sucata
     - Produção por IA/modelos gratuitos modificados por IA (proveniência em `docs/DEPENDENCIES.md`; nenhum inimigo pode imitar IP de terceiros).
-- Pronto quando: silhuetas reconhecíveis a 25 m (teste de silhueta preta), Manequim com poses congeladas inquietantes, todos os props ≤5k tris mantendo colisores e layers existentes.
+  - Pronto quando: silhuetas reconhecíveis a 25 m (teste de silhueta preta), Manequim com poses congeladas inquietantes, todos os props ≤5k tris mantendo colisores e layers existentes.
 - [ ] **M4.4 — Arte final: Ilha-Base + Módulos 1–5** · branch: `m4/art-world-batch-1`
   - Arquivos: `hub_island.tscn` + estacionamento, entrada e 3 corredores com `.glb` finais, `triplanar_noise.tres`, post-its do Barnabé, Rádio Fenda FM e cartazes diegéticos
     - Produção por IA/modelos gratuitos modificados por IA (proveniência em `docs/DEPENDENCIES.md`).
-- Pronto quando: zero greybox visível nos módulos 1–5 e Ilha-Base; ≤60k tris e ≤2 luzes dinâmicas com sombra/módulo; `module_connectors` e testes BFS 100% preservados.
+  - Pronto quando: zero greybox visível nos módulos 1–5 e Ilha-Base; ≤60k tris e ≤2 luzes dinâmicas com sombra/módulo; `module_connectors` e testes BFS 100% preservados.
 - [ ] **M4.5 — Arte final: Módulos 6–10 + Travessia Aérea** · branch: `m4/art-world-batch-2`
   - Arquivos: câmara fria, estoque, caixas, escritório/cofre, doca + anéis de vento, destroços giratórios e baús em balão
     - Produção por IA/modelos gratuitos modificados por IA (proveniência em `docs/DEPENDENCIES.md`).
-- Pronto quando: contraste claro entre corredor iluminado e Câmara Fria (`cold_storage_env.tres`, 30% terror); 100 seeds BFS seguem verdes; zero vazamento de luz/fog.
+  - Pronto quando: contraste claro entre corredor iluminado e Câmara Fria (`cold_storage_env.tres`, 30% terror); 100 seeds BFS seguem verdes; zero vazamento de luz/fog.
 - [ ] **M4.6 — VFX Finais, Juice, UI Diegética e Acessibilidade** · branch: `m4/vfx-juice-ui`
   - Arquivos: polimento de efeitos das 4 magias, popup diegético de dano de loot (>4 m/s), carimbos do Contrato, roda de pings/emotes, menu principal/lobby/pausa e painel de acessibilidade
   - Pronto quando: zero menu em tela cheia durante a ação; toggle de *camera shake*, tamanho de legendas e clareza das cores de jogador testados com mouse e gamepad; **revisão de coerência visual**: todos os assets gerados por IA em sessões diferentes conferidos contra o palette atlas e o Golden Corner (M2.7e) como âncora — paleta, proporções, chanfro e roughness consistentes, sem asset destoando do conjunto.
