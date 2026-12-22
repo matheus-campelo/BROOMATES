@@ -19,6 +19,14 @@ Nenhum addon adotado ainda. Candidatos previstos, a decidir nos spikes indicados
 
 Ao adotar, registrar aqui: nome, **versão exata**, URL de origem, licença, pasta em `addons/`, motivo e como remover (o que quebra se sair). Addon é vendorizado com a licença original; proibido baixar em tempo de build.
 
-## Assets de terceiros
+## Assets de terceiros e gerados por IA
 
-Nenhum ainda. Modelo, áudio ou fonte de terceiros só entra com origem e licença registradas nesta seção; sem licença clara (CC0/CC-BY/MIT ou compra com recibo), não entra.
+Nenhum ainda. Política vigente (GDD §0.2 item 9, reversão de 22/12/2026): **não há arte humana** — arte 3D, texturas, animações, cápsula, UI e SFX são gerados por IA ou derivados de modelos gratuitos modificados por IA, com três travas:
+
+1. **Divulgação no Steam:** conteúdo gerado por IA consumido pelo jogador é divulgado no formulário/página do Steam.
+2. **Licença comercial compatível:** modelo/textura/SFX de terceiros só entra com CC0/CC-BY ou equivalente (proibido NC/ND e "free for personal use"), registrado nesta seção **antes do merge do asset** com: arquivo no repo, origem (URL), licença, data de obtenção e modificações feitas por IA.
+3. **Sem IP de terceiros:** nenhum asset que imite personagem/marca reconhecível; checagem visual registrada no PR do asset.
+
+| Arquivo | Origem (URL) | Licença | Data | Modificação por IA |
+| --- | --- | --- | --- | --- |
+| _(nenhum ainda)_ | | | | |

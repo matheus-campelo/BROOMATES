@@ -191,6 +191,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Audio Bus Layout (`assets/audio/default_bus_layout.tres`, criado no `M2.8`):** `Master` ← `SFX`, `Ambience`, `Voice`, `UI`.
 - **Import:** arquivos `*.import` e `*.uid` sempre versionados; binários (png/glb/gltf/wav/ogg) via Git LFS (`.gitattributes`).
 - Greybox usa primitivas do Godot com o material base toy; arte final substitui mantendo colisão, layers e conectores idênticos.
+- **Proveniência (política de arte por IA, GDD §0.2 item 9):** arte final é gerada por IA ou derivada de modelo gratuito modificado por IA. Asset de terceiros só entra com licença comercial compatível (CC0/CC-BY ou equivalente; proibido NC/ND e "free for personal use") e linha em `docs/DEPENDENCIES.md` (URL, licença, data) no mesmo PR; nenhum asset pode imitar IP de terceiros (checagem visual no PR). Conteúdo gerado por IA é divulgado no formulário/página do Steam.
 
 ## 11. Export e Build
 

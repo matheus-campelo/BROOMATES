@@ -63,7 +63,7 @@ A fonte única e travada da verdade de design e arquitetura é [`docs/GDD.md`](d
 ## 5. Direção de Arte e Performance
 
 - **Estilo:** Stylized Toy PBR — silhuetas gordinhas e legíveis, bordas chanfradas, smooth shading, sem texturas fotográficas ou UVs complexos.
-- **Materiais:** `StandardMaterial3D` foscos com `roughness` entre **0.70 e 0.92** e `metallic` ~0 (exceto fivelas/guincho). Use palette atlas para props e triplanar com ruído sutil para cenários grandes.
+- **Materiais:** `StandardMaterial3D` foscos (valores duros em `docs/CONTRACTS.md` §10; metais só em fivelas/guincho). Use palette atlas para props e triplanar com ruído sutil para cenários grandes.
 - **Iluminação:** `WorldEnvironment` com tonemap **AgX**, `DirectionalLight3D` quente **`#FFF1D6`**, SSAO de raio curto, fog suave e glow contido.
 - **Performance:** Preset gráfico baixo deve **desligar SSAO e fog volumétrica**. Meta: **60 fps** em PC médio (referência: GTX 1060 a 1080p).
-- **Bíblia visual e produção:** Siga [`docs/ART_DIRECTION.md`](docs/ART_DIRECTION.md) (sem *toon outline* preto global, orçamentos de ≤2 luzes com sombra/módulo, ≤700 draw calls, ≤1,5 GB VRAM, sockets de osso fixos e zero arte/SFX gerados por IA).
+- **Bíblia visual e produção:** Siga [`docs/ART_DIRECTION.md`](docs/ART_DIRECTION.md) (sem *toon outline* preto global, orçamentos duros em `docs/CONTRACTS.md` §10–§11, sockets de osso fixos; arte/SFX por IA ou modelos gratuitos modificados por IA, com divulgação no Steam, licença comercial registrada em `docs/DEPENDENCIES.md` e sem imitar IP de terceiros — GDD §0.2 item 9).
