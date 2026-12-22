@@ -1,7 +1,7 @@
 # CONTRATOS TÉCNICOS — BROOMMATES
 
 Este documento trava os contratos de baixo nível do **Godot 4.7.2-stable** (versão pinada, ver `docs/DEPENDENCIES.md`) entre sessões de IA e módulos independentes.  
-Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.1 FINAL TRAVADA**).
+Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no histórico do Git).
 
 > **Regra de manutenção:** Qualquer PR que adicione ou altere **Collision Layers**, **Input Actions**, **Node Groups**, schemas de **Resource** ou sinais de **Autoload** **DEVE atualizar este arquivo no mesmo PR**.
 

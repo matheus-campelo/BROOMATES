@@ -3,7 +3,7 @@
 Antes de sugerir ou alterar código neste repositório, leia e siga integralmente:
 
 1. [`AGENTS.md`](../AGENTS.md) — regras obrigatórias para agentes de IA.
-2. [`docs/GDD.md`](../docs/GDD.md) — documento-mestre travado (**GDD v3.1 FINAL TRAVADA**). Em caso de conflito, `docs/GDD.md` prevalece.
+2. [`docs/GDD.md`](../docs/GDD.md) — documento-mestre travado (**GDD v3.2**; v3.1 preservada no histórico do Git). Em caso de conflito, `docs/GDD.md` prevalece.
 3. [`docs/CONTRACTS.md`](../docs/CONTRACTS.md) — Collision Layers, Input Map, Node Groups, schemas de `Resource` e sinais canônicos.
 4. [`docs/PROGRESS.md`](../docs/PROGRESS.md) — fila de módulos (1 módulo = 1 PR) e status atual do projeto.
 
