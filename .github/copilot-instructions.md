@@ -9,7 +9,7 @@ Antes de sugerir ou alterar código neste repositório, leia e siga integralment
 
 ## Invariantes Rápidos
 
-- **Engine:** Godot **4.5.2-stable** (pinado, ver `docs/DEPENDENCIES.md`), renderer Forward+, GDScript 100% estritamente tipado (`untyped_declaration=2`). Input/layers já codificados no `project.godot` (teclado/mouse/gamepad); contratos de rede/save/addons/assets/export em `docs/CONTRACTS.md` §7–§11.
+- **Engine:** Godot **4.7.2-stable** (pinado, ver `docs/DEPENDENCIES.md`), renderer Forward+, GDScript 100% estritamente tipado (`untyped_declaration=2`). Input/layers já codificados no `project.godot` (teclado/mouse/gamepad); contratos de rede/save/addons/assets/export em `docs/CONTRACTS.md` §7–§11.
 - **Escopo/Fluxo:** Declare a árvore de nós antes de codar; scripts curtos (100–250 linhas); comunicação por `signal`; dados em `Resource` (`.tres`); 1 módulo por PR.
 - **Travas do MVP:** 100% terceira pessoa (sem FPS), 1 bioma único (Supermercado de Bairro × Pós-Apocalíptico + modificadores de rota), sem active ragdoll (tombo animado + chapéu/barba como `RigidBody3D`), guincho de corda falsa (linha visual + mola).
 - **Arte/Performance:** Stylized Toy PBR (roughness 0.70–0.92, AgX, SSAO, luz quente `#FFF1D6`, preset baixo desligando SSAO/fog volumétrica).

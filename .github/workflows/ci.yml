@@ -9,7 +9,7 @@ on:
 
 jobs:
   godot-check:
-    name: Godot 4.5.2 Validation
+    name: Godot 4.7.2 Validation
     runs-on: ubuntu-latest
 
     steps:
@@ -18,27 +18,27 @@ jobs:
         with:
           lfs: true
 
-      - name: Cache Godot 4.5.2 binary
+      - name: Cache Godot 4.7.2 binary
         id: cache-godot
         uses: actions/cache@v4
         with:
-          path: /tmp/godot-4.5.2
-          key: godot-4.5.2-stable-linux-x86_64
+          path: /tmp/godot-4.7.2
+          key: godot-4.7.2-stable-linux-x86_64
 
-      - name: Download Godot 4.5.2-stable (Linux)
+      - name: Download Godot 4.7.2-stable (Linux)
         if: steps.cache-godot.outputs.cache-hit != 'true'
         run: |
-          mkdir -p /tmp/godot-4.5.2
+          mkdir -p /tmp/godot-4.7.2
           curl -sSL -o /tmp/godot.zip \
-            https://github.com/godotengine/godot/releases/download/4.5.2-stable/Godot_v4.5.2-stable_linux.x86_64.zip
-          unzip -o /tmp/godot.zip -d /tmp/godot-4.5.2
-          chmod +x /tmp/godot-4.5.2/Godot_v4.5.2-stable_linux.x86_64
+            https://github.com/godotengine/godot/releases/download/4.7.2-stable/Godot_v4.7.2-stable_linux.x86_64.zip
+          unzip -o /tmp/godot.zip -d /tmp/godot-4.7.2
+          chmod +x /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64
           rm -f /tmp/godot.zip
 
       - name: Import project & validate scene/resource integrity
         run: |
           set -o pipefail
-          /tmp/godot-4.5.2/Godot_v4.5.2-stable_linux.x86_64 \
+          /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
             --headless --path . --import --quit 2>&1 | tee /tmp/godot_import.log
           if grep -E "^(ERROR:|SCRIPT ERROR:)" /tmp/godot_import.log; then
             echo "::error::Godot import reported errors."
@@ -60,7 +60,7 @@ jobs:
               echo "::warning file=${relpath}::Script exceeds 250-line guideline (${lines} lines)"
             fi
             echo "Checking res://${relpath} (${lines} lines)..."
-            output=$(/tmp/godot-4.5.2/Godot_v4.5.2-stable_linux.x86_64 \
+            output=$(/tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
               --headless --path . --check-only -s "res://${relpath}" 2>&1) || {
               echo "$output"
               echo "::error file=${relpath}::GDScript --check-only failed."
@@ -78,7 +78,7 @@ jobs:
       - name: Run unit tests (when present)
         run: |
           if [ -f "tests/run_tests.gd" ]; then
-            /tmp/godot-4.5.2/Godot_v4.5.2-stable_linux.x86_64 \
+            /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
               --headless --path . --script res://tests/run_tests.gd
           else
             echo "No tests/run_tests.gd found yet. Test hook ready for M0+."
