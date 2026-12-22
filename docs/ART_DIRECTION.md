@@ -9,8 +9,8 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (v3.2, §7) · Contratos técn
 
 1. **Silhueta primeiro (*readability* em clipe):** proporções gordinhas e caricatas (mago `~1,6 m`, 2–2,5 cabeças de altura, cabeça grande, braços curtos e mãos de luva). Todo personagem, inimigo e vassoura deve passar no **teste de silhueta preta legível a 25 m** — você identifica Pombo, Fiscal, Manequim e jogador instantaneamente sem ver a cor.
 2. **Bordas chanfradas + *smooth shading*:** *bevel* de `1–3 cm` em quinas de móveis, prateleiras e props, com *weighted normals* para capturar *highlights* macios sob tonemap **AgX** sem depender de *normal maps* fotográficos.
-3. **100% Stylized Toy PBR fosco — sem *toon outline* preto global:** materiais `StandardMaterial3D` foscos (`roughness` entre **0,70 e 0,92**, `metallic` ~0, exceto fivelas/guincho/metais) com **SSAO de raio curto**. *Rim/highlight* sutil é reservado **apenas** para feedback de interação (Grimório, loot alcançável, altares e terminais).
-4. **Política de IA (GDD v3.2 §0.2):** modelos `.glb`, animações, cápsula Steam, ícones/UI artística e SFX finais são **100% humanos ou licenciados** (origem e licença registradas em [`docs/DEPENDENCIES.md`](DEPENDENCIES.md)). IA atua apenas em código, shaders procedurais, bibliotecas de VFX e ferramentas internas.
+3. **100% Stylized Toy PBR fosco — sem *toon outline* preto global:** materiais `StandardMaterial3D` foscos (valores duros de `roughness`/`metallic` em [`docs/CONTRACTS.md`](CONTRACTS.md) §10; metais só em fivelas/guincho) com **SSAO de raio curto**. *Rim/highlight* sutil é reservado **apenas** para feedback de interação (Grimório, loot alcançável, altares e terminais).
+4. **Política de IA (GDD v3.2 §0.2, reversão de 22/12/2026):** **não há arte humana.** Modelos `.glb`, animações, cápsula Steam, ícones/UI artística e SFX finais são gerados por IA ou derivados de modelos gratuitos modificados por IA. Travas obrigatórias: (a) divulgação de conteúdo gerado por IA no formulário/página do Steam; (b) asset de terceiros só com licença comercial compatível (CC0/CC-BY ou equivalente; proibido NC/ND e "free for personal use"), com URL, licença e data em [`docs/DEPENDENCIES.md`](DEPENDENCIES.md) **antes** do merge do asset; (c) nenhum asset que imite IP de terceiros — checagem visual no PR do asset.
 
 ---
 
@@ -38,7 +38,7 @@ Um único atlas compacto (`512×512` ou `1024×1024`, filtragem *nearest* ou mar
 | **Mood B — Supermercado Interior** | Mesmo tonemap AgX com contraste mais alto entre sol e sombra | Luz solar filtrada pelo teto rasgado + neons *emissive* (sem abusar de `OmniLight3D`) | Corredores legíveis, sujeira estilizada, leitura clara de armadilhas e loot |
 | **Mood C — Câmara Fria (terror)** | `cold_storage_env.tres` (escuridão azul-fria, fog densa curta) | Quase sem luz ambiente; lanternas, Torradeira Amaldiçoada e farol da vassoura guiam a visão | Estranhamento imediato pro Manequim; trilha zerada e foco em áudio espacial |
 
-- **Regra dura de luzes:** no máximo **2 luzes dinâmicas com sombra simultâneas por módulo** para manter 60 fps em 1080p na GTX 1060. Use *emission* + *glow* contido para placas, botões, neons e indicadores.
+- **Regra dura de luzes:** teto de luzes dinâmicas com sombra por módulo em [`docs/CONTRACTS.md`](CONTRACTS.md) §10 (meta de performance idem). Use *emission* + *glow* contido para placas, botões, neons e indicadores.
 - **Preset gráfico baixo:** desliga **SSAO** e **fog volumétrica**, preservando AgX, cor quente e leitura das silhuetas.
 
 ---
@@ -72,14 +72,6 @@ Antes de exportar qualquer `.glb` para `assets/models/`:
   - `HandR`, `HandL` (itens, Grimório, Contrato)
   - `HeadBone` (alinhamento com `HeadAnchor` — LOS do Manequim)
 - [ ] **Sem mantos longos nem simulação de tecido** (trava do GDD §6.3).
-- [ ] **Orçamentos rígidos:**
-  - Props / itens / cosméticos: **≤ 5.000 triângulos**
-  - Personagens / inimigos / vassoura: **≤ 20.000 triângulos**
-  - Módulo de ilha (completo): **≤ 60.000 triângulos**
-  - Texturas (atlas): **≤ 1024×1024**
-  - Luzes dinâmicas com sombra: **≤ 2 por módulo**
-  - Draw calls por vista: **≤ 700**
-  - VRAM estimada (1080p Preset Médio): **≤ 1,5 GB**
-  - Frame time alvo (GTX 1060, 1080p Preset Médio): **≤ 16,6 ms (60 fps)**
+- [ ] **Orçamentos rígidos:** triângulos, texturas, luzes, draw calls, VRAM e frame time conferidos contra os valores únicos em [`docs/CONTRACTS.md`](CONTRACTS.md) §10–§11 (não repetir aqui).
 - [ ] **Substituição *drop-in*:** manter `CollisionShape3D`, `collision_layer`/`mask` (`CONTRACTS.md` §1) e `Marker3D` de `module_connectors` idênticos ao greybox.
 - [ ] **Import & Git:** versionar `*.import`, `*.uid` e binários via Git LFS (`.gitattributes`).

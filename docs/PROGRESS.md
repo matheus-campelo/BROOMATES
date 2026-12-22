@@ -7,6 +7,8 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 >
 > **Definition of Done (todo item):** CI verde · nenhum erro/warning novo no console do Godot 4.7.2-stable · contratos novos registrados em `docs/CONTRACTS.md` · item marcado `[x]` · PR descreve como testar manualmente em ≤5 passos.
 
+> **Objetivo e ordem (decisão do Matheus, 22/12/2026):** a ideia é ter um **jogo pronto para testar com os amigos**; se for divertido, ajustamos para tornar comercial. Marco principal = fim do **M3** (jogo jogável completo) + **gate de diversão** no playtest com amigos. O **M4 inteiro é fase comercial condicionada** a esse gate — só entra se o playtest aprovar a diversão. Página Steam, cápsula e calendário Witch Fest → Next Fest **não são compromisso de data**: são decisão posterior ao gate (datas mantidas como referência condicional).
+
 ---
 
 ## Setup Inicial
@@ -26,6 +28,8 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
   - A linha 4.5 atingiu EOL em 10/12/2026; pin subiu de 4.5.2-stable para **4.7.2-stable** (suporte integral, Jolt padrão, D3D12 no Windows) antes de reabrir o M0.1, para os `.tres`/`.tscn` nascerem já na versão vigente. GodotSteam 4.24 confirmado com builds para 4.7.2 (Windows+Linux) e licença customizada desde a 4.20 registrada em `docs/DEPENDENCIES.md`.
 - [x] **S0.7 — Bíblia visual (`docs/ART_DIRECTION.md`), Look-Dev/Áudio no M2 e M4 fatiado em 10 entregas** (`chore/robust-m2-m4-plan`)
   - Adicionados `docs/ART_DIRECTION.md` (*RV There Yet? × YAPYAP* em Stylized Toy PBR, sem *toon outline* preto global), `M2.7` (Look-Dev Slice sem bloquear o M3), `M2.8` (fundação `AudioManager` + Bus Layout + SFX CC0), `M4.1`–`M4.10` com critérios numéricos e contratos de ossos/luzes/draw calls/VRAM/Shader Baker em `docs/CONTRACTS.md` §10–§11.
+- [x] **S0.8 — Arte por IA/modelos gratuitos (sem arte humana) + M2.7 destrinchado** (`chore/s0-8-ai-art-and-m27-split`)
+  - Decisão do Matheus em 22/12/2026 revertendo a política da v3.2: arte 3D/texturas/animações/cápsula/UI/SFX gerados por IA ou derivados de modelos gratuitos modificados por IA, com divulgação no Steam, licença comercial (CC0/CC-BY ou equivalente) registrada em `docs/DEPENDENCIES.md` e proibição de imitar IP de terceiros (GDD §0.2 item 9). `M2.7` fatiado em `M2.7a`–`M2.7e` (1 PR cada); `M4.1`–`M4.5`/`M4.10` ajustados para produção por IA/modelos gratuitos. **Reenquadramento de objetivo (22/12/2026):** marco principal = jogo jogável completo para playtest com amigos (fim do M3, gate de diversão); M4 é fase comercial **condicionada** a esse gate. GATE M2 reposicionado logo após o M2.6; números duros deduplicados (só em `docs/CONTRACTS.md` §10–§11); coerência visual no M4.6; M4.1 fatiado (rig/animação por IA é elo fraco).
 
 ---
 
@@ -94,13 +98,26 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 - [ ] **M2.6 — Itens frágeis, sucata comum (15–45) e apuração da noite** · branch: `m2/loot-and-economy`
   - Arquivos: `data/items/item_data.gd`, `scenes/objects/loot_item.tscn`, fluxo de venda/upgrade na Ilha-Base
   - Pronto quando: dano por impacto >4 m/s, venda com sinergia (com escolha de cópia na Página Arrancada e custo na Balança), compra de upgrade de vassoura, **carimbos burocráticos de fim de noite** no Contrato (GDD §3.6) e entrada no Ciclo 2 sem ajuda do dev.
-- [ ] **M2.7 — Look-Dev Slice & Biblioteca de Materiais/VFX Base** · branch: `m2/lookdev-slice`
-  - Arquivos: `assets/materials/palette_atlas.png`, `assets/materials/triplanar_noise.tres`, `assets/materials/emissive_arcane.tres`, `assets/materials/glass_stylized.tres`, `assets/materials/acid_puddle.tres`, `assets/environments/cold_storage_env.tres`, `scenes/vfx/` (`vfx_dust_puff.tscn`, `vfx_fragile_impact.tscn`, `vfx_broom_turbo.tscn`, `vfx_tumble_stars.tscn`, `vfx_altar_channel.tscn` + utilitários de *squash & stretch* e *camera trauma* com toggle), aplicação no "Golden Corner" (cais da Ilha-Base + `module_01` + mago + vassoura).
-  - Pronto quando: 100% da camada técnica/visual em Godot (não bloqueia o M3 esperando `.glb` humanos; modelos finais entram *drop-in* no M4), 2 climas de iluminação, VFX leves rodando a ≥60 fps no Godot 4.7.2-stable e 3 screenshots de referência aprovando o padrão *RV There Yet? × YAPYAP* ([`docs/ART_DIRECTION.md`](ART_DIRECTION.md)).
+- [ ] **GATE M2 (Playtest humano — Go/No-Go):** Grupo sai, voa, grava magia, volta, vende, guarda página, compra upgrade e entra no Ciclo 2 sem ajuda do dev.
+- [ ] **M2.7 — Look-Dev Slice & Biblioteca de Materiais/VFX Base** *(destrinchado no S0.8 em M2.7a–M2.7e, sequenciais, 1 PR cada; não bloqueia o M3; modelos finais por IA/gratuitos entram *drop-in* no M4)*
+  - [ ] **M2.7a — Paleta, atlas e triplanar** · branch: `m2/lookdev-palette`
+    - Arquivos: `assets/materials/palette_atlas.png` (512² ou 1024², 4 famílias da `docs/ART_DIRECTION.md` §2), `assets/materials/triplanar_noise.tres` (projeção triplanar + `FastNoiseLite` sutil), material base toy apontando para o atlas.
+    - Pronto quando: props de referência e piso do greybox usam atlas/triplanar sem *bleeding* de mipmap visível a 25 m, `roughness` 0,70–0,92 e screenshot de conferência no PR.
+  - [ ] **M2.7b — Materiais especiais + clima frio** · branch: `m2/lookdev-materials`
+    - Arquivos: `assets/materials/emissive_arcane.tres`, `assets/materials/glass_stylized.tres`, `assets/materials/acid_puddle.tres`, `assets/environments/cold_storage_env.tres` (Mood C da `docs/ART_DIRECTION.md` §3).
+    - Pronto quando: os 3 materiais aplicados a props de teste legíveis sob AgX (glow contido, sem estourar), `cold_storage_env` alternável na cena de teste e preset baixo preserva a leitura.
+  - [ ] **M2.7c — VFX base de impacto/tombo** · branch: `m2/vfx-base`
+    - Arquivos: `scenes/vfx/vfx_dust_puff.tscn`, `scenes/vfx/vfx_fragile_impact.tscn`, `scenes/vfx/vfx_tumble_stars.tscn` (+ utilitário comum de disparo/`one_shot` se necessário).
+    - Pronto quando: poeira em corrida/pouso/tombo, faíscas em impacto frágil >4 m/s e estrelas no tombo disparam pelos eventos existentes, sem custo perceptível de frame (≥60 fps no preset médio).
+  - [ ] **M2.7d — VFX vassoura/altar + squash & camera trauma** · branch: `m2/vfx-broom-altar`
+    - Arquivos: `scenes/vfx/vfx_broom_turbo.tscn`, `scenes/vfx/vfx_altar_channel.tscn`, utilitários de *squash & stretch* (salto/pouso) e *camera trauma* com toggle em `user://settings.cfg`.
+    - Pronto quando: turbo e canalização de 3s do altar com VFX legível em clipe, squash sutil sem quebrar colisão, trauma proporcional ao impacto e desligável (acessibilidade).
+  - [ ] **M2.7e — Golden Corner + screenshots de referência** · branch: `m2/lookdev-golden-corner`
+    - Arquivos: aplicação de M2.7a–M2.7d no cais da Ilha-Base + `module_01` + mago + vassoura (cena de referência, sem tocar colisores/`module_connectors`).
+    - Pronto quando: 2 climas de iluminação (Mood A/B) aprovados em **3 screenshots de referência** no padrão *RV There Yet? × YAPYAP* (`docs/ART_DIRECTION.md`), ≥60 fps no Godot 4.7.2-stable e checklist visual registrado no PR.
 - [ ] **M2.8 — Fundação de Áudio (`AudioManager` + Bus Layout + SFX base CC0)** · branch: `m2/audio-foundation`
   - Arquivos: `autoload/audio_manager.gd`, `assets/audio/default_bus_layout.tres` (`Master`, `SFX`, `Ambience`, `Voice`, `UI`), 6–8 SFX essenciais CC0 registrados em `docs/DEPENDENCIES.md` (tombo, chapéu quicando, buzina, impacto frágil >4 m/s, mola, transcrição, salto/pouso).
   - Pronto quando: pool de `AudioStreamPlayer3D` funciona via `AudioManager` sem *clipping* nos playtests do M2/M3; passe final de áudio, reverb por módulo e legendas completas seguem no `M4.7`.
-- [ ] **GATE M2 (Playtest humano — Go/No-Go):** Grupo sai, voa, grava magia, volta, vende, guarda página, compra upgrade e entra no Ciclo 2 sem ajuda do dev.
 
 ---
 
@@ -140,29 +157,41 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
   - Arquivos: `data/cosmetics/cosmetic_data.gd`, registro local de métricas de sessão (sem envio externo)
   - Pronto quando: cosméticos persistem no save (§8), voam no tombo e podem ser roubados; telemetria local registra receita/noite **separando duplas/trios/quartetos** para recalibração da cota v3.2 (meta 65–75% de aprovação no Ciclo 1); **Expedição Diária da A.R.C.A.** com seed global por data UTC no Mapa Estelar (placar Steam é item separado/opcional no M4, não bloqueia). Rádio Fenda FM + post-its do Barnabé como camada diegética barata (GDD §1.2.1).
 - [ ] **GATE M3 (Playtest humano — Go/No-Go):** Mesma seed = mesma ilha em todos; sessão de 30 min gera comédia orgânica e 1 susto; Ciclo 1 pago por 65–75% dos grupos.
+- [ ] **GATE DE DIVERSÃO (playtest com amigos — marco principal):** jogo jogável completo testado com amigos sem ajuda do dev; pergunta única: **é divertido a ponto de querer jogar de novo e mostrar pra outros?** Se sim, abre o M4 (fase comercial). Se não, itera-se no M3/loop antes de qualquer gasto comercial (página, cápsula, festivais).
 
 ---
 
-## M4 — Demo pública
+## M4 — Fase comercial *(condicionada ao gate de diversão do M3; só entra se o playtest com amigos aprovar)*
 
-- [ ] **M4.1 — Arte final: Magos, Rig 15–18 ossos, Expressões e Cosméticos** · branch: `m4/art-wizards`
-  - Arquivos: `assets/models/char_wizard.glb`, 5 chapéus e 3 barbas do GDD §6.3, `BoneAttachment3D` (`HatBone`/`BeardBone`/`HandR`/`HandL`/`HeadBone`), animações base + expressões (piscar, boca "O" em tombo/queda, esforço em item pesado)
-  - Pronto quando: personagem ≤20k tris, 4 cores de poncho legíveis (mais silhueta de chapéu para daltonismo), chapéu/barba desprendem e reencaixam sem *drift*, tombo e fala (RMS) expressivos em clipe (`docs/ART_DIRECTION.md`).
+- [ ] **M4.1 — Arte final: Magos, Rig, Expressões e Cosméticos** *(fatiado no S0.8: rig/animação por IA é o elo fraco — 1 PR por fatia, sequenciais)*
+  - [ ] **M4.1a — Modelo + rig 15–18 ossos + pesos** · branch: `m4/art-wizards-rig`
+    - Arquivos: `assets/models/char_wizard.glb` (IA/modelo gratuito modificado por IA; proveniência em `docs/DEPENDENCIES.md`), `BoneAttachment3D` (`HatBone`/`BeardBone`/`HandR`/`HandL`/`HeadBone`)
+    - Pronto quando: personagem dentro do orçamento (`docs/CONTRACTS.md` §10), deformação sem colapso em agachar/carregar/tombo, sockets estáveis sem *drift*.
+  - [ ] **M4.1b — Animações base** · branch: `m4/art-wizards-anim`
+    - Arquivos: animações de locomoção/salto/agachar/carregar/tombo (geradas/retargetadas por IA)
+    - Pronto quando: tombo e fala (RMS) expressivos em clipe; transições sem pops visíveis a 1080p.
+  - [ ] **M4.1c — Expressões + cosméticos** · branch: `m4/art-wizards-cosmetics`
+    - Arquivos: expressões (piscar, boca "O" em tombo/queda, esforço em item pesado), 5 chapéus e 3 barbas do GDD §6.3, 4 cores de poncho
+    - Pronto quando: 4 cores legíveis (mais silhueta de chapéu para daltonismo), chapéu/barba desprendem e reencaixam sem *drift*.
 - [ ] **M4.2 — Arte final: Vassoura (4 modelos), Guincho, Grimório, Contrato e Altares** · branch: `m4/art-hero-props`
   - Arquivos: `assets/models/veh_broom_*.glb` (4 tiers), `prop_winch.glb`, `prop_grimoire.glb`, `prop_contract.glb`, `prop_altar.glb`
-  - Pronto quando: hero assets dentro do orçamento (`docs/CONTRACTS.md` §10), cesto reage à carga assimétrica, Grimório/Contrato legíveis sobre o ombro em 1080p, altar apaga visualmente após uso.
+    - Produção por IA/modelos gratuitos modificados por IA (proveniência em `docs/DEPENDENCIES.md`).
+- Pronto quando: hero assets dentro do orçamento (`docs/CONTRACTS.md` §10), cesto reage à carga assimétrica, Grimório/Contrato legíveis sobre o ombro em 1080p, altar apaga visualmente após uso.
 - [ ] **M4.3 — Arte final: Inimigos, Armadilhas, Puzzles e Loot** · branch: `m4/art-enemies-loot`
   - Arquivos: `enemy_pigeon.glb`, `enemy_inspector.glb`, `enemy_mannequin.glb`, shader da Sombra de Fenda, 3 armadilhas, 2 puzzles, 6 itens de uso duplo + piscina de sucata
-  - Pronto quando: silhuetas reconhecíveis a 25 m (teste de silhueta preta), Manequim com poses congeladas inquietantes, todos os props ≤5k tris mantendo colisores e layers existentes.
+    - Produção por IA/modelos gratuitos modificados por IA (proveniência em `docs/DEPENDENCIES.md`; nenhum inimigo pode imitar IP de terceiros).
+- Pronto quando: silhuetas reconhecíveis a 25 m (teste de silhueta preta), Manequim com poses congeladas inquietantes, todos os props ≤5k tris mantendo colisores e layers existentes.
 - [ ] **M4.4 — Arte final: Ilha-Base + Módulos 1–5** · branch: `m4/art-world-batch-1`
   - Arquivos: `hub_island.tscn` + estacionamento, entrada e 3 corredores com `.glb` finais, `triplanar_noise.tres`, post-its do Barnabé, Rádio Fenda FM e cartazes diegéticos
-  - Pronto quando: zero greybox visível nos módulos 1–5 e Ilha-Base; ≤60k tris e ≤2 luzes dinâmicas com sombra/módulo; `module_connectors` e testes BFS 100% preservados.
+    - Produção por IA/modelos gratuitos modificados por IA (proveniência em `docs/DEPENDENCIES.md`).
+- Pronto quando: zero greybox visível nos módulos 1–5 e Ilha-Base; ≤60k tris e ≤2 luzes dinâmicas com sombra/módulo; `module_connectors` e testes BFS 100% preservados.
 - [ ] **M4.5 — Arte final: Módulos 6–10 + Travessia Aérea** · branch: `m4/art-world-batch-2`
   - Arquivos: câmara fria, estoque, caixas, escritório/cofre, doca + anéis de vento, destroços giratórios e baús em balão
-  - Pronto quando: contraste claro entre corredor iluminado e Câmara Fria (`cold_storage_env.tres`, 30% terror); 100 seeds BFS seguem verdes; zero vazamento de luz/fog.
+    - Produção por IA/modelos gratuitos modificados por IA (proveniência em `docs/DEPENDENCIES.md`).
+- Pronto quando: contraste claro entre corredor iluminado e Câmara Fria (`cold_storage_env.tres`, 30% terror); 100 seeds BFS seguem verdes; zero vazamento de luz/fog.
 - [ ] **M4.6 — VFX Finais, Juice, UI Diegética e Acessibilidade** · branch: `m4/vfx-juice-ui`
   - Arquivos: polimento de efeitos das 4 magias, popup diegético de dano de loot (>4 m/s), carimbos do Contrato, roda de pings/emotes, menu principal/lobby/pausa e painel de acessibilidade
-  - Pronto quando: zero menu em tela cheia durante a ação; toggle de *camera shake*, tamanho de legendas e clareza das cores de jogador testados com mouse e gamepad.
+  - Pronto quando: zero menu em tela cheia durante a ação; toggle de *camera shake*, tamanho de legendas e clareza das cores de jogador testados com mouse e gamepad; **revisão de coerência visual**: todos os assets gerados por IA em sessões diferentes conferidos contra o palette atlas e o Golden Corner (M2.7e) como âncora — paleta, proporções, chanfro e roughness consistentes, sem asset destoando do conjunto.
 - [ ] **M4.7 — Passe Final de Áudio Espacial 3D, Reverb por Módulo e Legendas** · branch: `m4/audio-spatial`
   - Arquivos: mix final em `autoload/audio_manager.gd`, zonas de reverb (`Area3D` corredor vs. câmara fria), catálogo completo de SFX/ambiências OGG (`−16 LUFS`) e legendas de eventos sonoros
   - Pronto quando: todo evento crítico (tombo, buzina, Fiscal, passo do Manequim, Sombra, quebra de item) tem SFX espacial + legenda acessível; zero *clipping* com 4 jogadores + VoIP.
@@ -173,6 +202,6 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
   - Arquivos: `export_presets.cfg` (Windows D3D12 + Linux Vulkan, `docs/CONTRACTS.md` §11), script de build limpo, revisão PT-BR+EN e checklist de QA
   - Pronto quando: build reproduzível de clone novo nas duas plataformas, 0 crashes críticos, reconexão/save corrompido/gamepad validados, versão e tamanho registrados no PR.
 - [ ] **M4.10 — Página Steam, Kit de Clipes e Playtest Fechado (50 grupos)** · branch: `chore/steam-page` *(decisão humana: app id e marca — busca USPTO/INPI antes da página; preço US$ 7,99 / R$ 24,99, sem 4-pack, bundles cruzados)*
-  - Arquivos/entregas: cápsula humana (zero IA), 5+ screenshots in-game reais, trailer/clipes 15–30s, aviso co-op 2–4, PT-BR+EN
-  - Pronto quando: página no ar cedo, demo distribuível para 50 grupos externos via Steam P2P sem crash crítico; calendário **Witch Fest 22–26/04/2027 → Next Fest 14–21/06/2027 (inscrição até 25/04/2027)**; métricas de wishlist/clipe avaliadas antes de Early Access. Placar Steam da Expedição Diária só se sobrar tempo aqui/pós-demo.
+  - Arquivos/entregas: cápsula gerada por IA (com divulgação de IA no formulário/página do Steam), 5+ screenshots in-game reais, trailer/clipes 15–30s, aviso co-op 2–4, PT-BR+EN
+  - Pronto quando: página no ar (momento decidido após o gate de diversão, sem compromisso de data), demo distribuível para 50 grupos externos via Steam P2P sem crash crítico; calendário de referência **condicional** ao gate de diversão: **Witch Fest 22–26/04/2027 → Next Fest 14–21/06/2027 (inscrição até 25/04/2027)** — só vira compromisso se o gate aprovar a tempo; métricas de wishlist/clipe avaliadas antes de Early Access. Placar Steam da Expedição Diária só se sobrar tempo aqui/pós-demo.
 - [ ] **GATE M4 (Playtest externo — Go/No-Go):** 50 grupos jogam remotamente sem crash crítico e com ≥60 fps em PC médio.
