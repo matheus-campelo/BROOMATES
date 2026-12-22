@@ -1,7 +1,7 @@
 # PROGRESSO E BACKLOG DE MÓDULOS — BROOMMATES
 
 Rastreador oficial de implementação módulo a módulo (**1 módulo = 1 branch = 1 PR**).
-Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.md`](CONTRACTS.md) · [`docs/DEPENDENCIES.md`](DEPENDENCIES.md) · [`AGENTS.md`](../AGENTS.md).
+Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.md`](CONTRACTS.md) · [`docs/DEPENDENCIES.md`](DEPENDENCIES.md) · [`AGENTS.md`](../AGENTS.md).
 
 > **Instrução para agentes de IA:** Antes de iniciar uma tarefa, verifique qual é o próximo item `[ ]` na sequência do marco atual. Trabalhe apenas naquele módulo, use o nome de branch sugerido, declare a árvore de nós antes de codar, atualize `docs/CONTRACTS.md` se criar contratos novos e marque o item como `[x]` no próprio PR. Não pule itens nem junte dois itens no mesmo PR: se um item parecer grande demais, proponha o fatiamento neste arquivo num PR `chore/` antes de implementar.
 >
@@ -56,19 +56,19 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
 - [ ] **M1.3 — Vassoura host-autoridade + assentos dinâmicos (2–4)** · branch: `m1/broom-network`
   - Arquivos: replicação em `scenes/vehicles/broom.tscn`, tabela de assentos do GDD §3.2 como dados
   - Pronto quando: grupo de 2, 3 e 4 embarca com a divisão de eixos/verbos da tabela; passageiros travados no assento; clientes interpolam a vassoura sem jitter grave em LAN.
-- [ ] **M1.4 — Guincho de corda falsa (`winch.tscn`, linha visual + mola) + objeto compartilhado** · branch: `m1/winch-spring`
+- [ ] **M1.4 — Guincho de corda falsa (`winch.tscn`, linha visual + mola) + objeto compartilhado + Modo Guindaste/Buzina Arcana** · branch: `m1/winch-spring`
   - Arquivos: `scenes/vehicles/winch.tscn`, `scenes/vehicles/winch.gd`, `scenes/objects/shared_crate.tscn` (caixa física rebocável/carregável — o "1 objeto compartilhado" do gate M1 no GDD §9; o `loot_item` completo vem no M2.6)
-  - Pronto quando: operador dispara, engata alvo da layer `winch_target`, reboca com força de mola simulada no host; a caixa compartilhada é vista igual por todos os clientes (host-autoridade, interpolação); nenhuma cadeia física segmentada.
+  - Pronto quando: operador dispara, engata alvo da layer `winch_target`, reboca com força de mola simulada no host; a caixa compartilhada é vista igual por todos os clientes (host-autoridade, interpolação); nenhuma cadeia física segmentada. **Modo Guindaste** (hover estabilizado sobre claraboias + içamento pelo teto) e **Buzina Arcana** entram aqui, junto do guincho — nunca no M0 (gate do M0 intocado).
 - [ ] **M1.5 — Spike de VoIP por proximidade** · branch: `m1/voice-spike`
   - Arquivos: `scenes/voice/proximity_voice.gd`, decisão registrada em `docs/DEPENDENCIES.md`
-  - Pronto quando: relatório curto no PR com latência/qualidade medidas em 2 redes diferentes e recomendação manter/cortar. Se cortar: mecânicas de voz saem do escopo e assume-se Discord (GDD §9), sem atrasar o M2.
+  - Pronto quando: relatório curto no PR com latência/qualidade medidas em 2 redes diferentes. **VoIP espacial é inegociável (GDD v3.2 §0.2):** se a implementação reprovar, troca-se a implementação (contingência TwoVoip Opus+RNNoise sobre SteamMultiplayerPeer) — sem plano B Discord. Inclui **barba/chapéu vibrando com o RMS do microfone** (GDD §3.6).
 - [ ] **M1.6 — Camada Steam P2P/relay** · branch: `m1/steam-p2p`
   - Arquivos: addon vendorizado conforme `docs/CONTRACTS.md` §9, transporte Steam atrás da interface do M1.1
   - Pronto quando: 4 instâncias em redes diferentes (NAT real) conectam via Steam relay sem abrir porta; ENet continua funcionando para dev LAN. **Obrigatório antes de qualquer playtest externo.**
 - [ ] **M1.7 — Desconexão, rejoin e fim de sessão** · branch: `m1/disconnect-rejoin`
   - Arquivos: tratamento em `autoload/network_manager.gd`, UI mínima de erro/reconexão
   - Pronto quando: cliente que cai volta para o assento dele na mesma noite; host que cai encerra a sessão com mensagem clara (sem host migration no MVP, §7).
-- [ ] **GATE M1 (Playtest humano — Go/No-Go):** 4 instâncias em redes diferentes voam sem jitter grave e se ouvem por proximidade (ou decide-se cortar mecânicas de voz).
+- [ ] **GATE M1 (Playtest humano — Go/No-Go):** 4 instâncias em redes diferentes voam sem jitter grave e se ouvem por proximidade. VoIP espacial funcionando é critério do gate, não opcional.
 
 ---
 
@@ -76,13 +76,13 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
 
 - [ ] **M2.1 — `GameManager` + `EconomyManager` + testes de lógica pura** · branch: `m2/core-managers`
   - Arquivos: `autoload/game_manager.gd`, `autoload/economy_manager.gd`, `tests/run_tests.gd`
-  - Pronto quando: ciclo de 3 noites, cota, sinergias (1,0/1,35/1,50), página arrancada (teto 2 equipadas) e valor decrescente de cópias (100/60/40%) cobertos por testes headless verdes no CI.
+  - Pronto quando: ciclo de 3 noites, cota escalada por grupo (Ciclo 1: 900/1.150/1.300 p/ 2/3/4 jogadores), Taxa de Vistoria (0/100/200/320) e resgate escalonado (60/75/90/110) como dados, sinergias v3.2 (Tomo Comum 1,0 / **Edição Pura 1,65** / **Fusão Anômala 1,35** — 3 cópias iguais = 231 > 210), página arrancada com **escolha de qual cópia arrancar** e custo exibido (teto 2 equipadas) e valor decrescente de cópias (100/60/40%) cobertos por testes headless verdes no CI. Números são hipótese a recalibrar com telemetria no M3.11.
 - [ ] **M2.2 — Save/persistência local** · branch: `m2/save-system`
   - Arquivos: `autoload/save_manager.gd` (schema em `docs/CONTRACTS.md` §8)
   - Pronto quando: saldo, páginas guardadas, cosméticos e upgrades sobrevivem a fechar/abrir o jogo; save corrompido ou de versão antiga não trava o boot (fallback + backup).
 - [ ] **M2.3 — Ilha-Base (`hub_island.tscn`) e 1 ilha fixa manual** · branch: `m2/hub-and-first-island`
   - Arquivos: `scenes/world/hub_island.tscn`, `scenes/world/modules/module_01_*.tscn` (primeiro módulo manual)
-  - Pronto quando: grupo spawna na Ilha-Base, voa até a ilha, pousa com âncora automática e volta; travessia de 45–60s com anéis de corrente.
+  - Pronto quando: grupo spawna na Ilha-Base, voa até a ilha, pousa com âncora automática e volta; travessia de 45–60s com anéis de corrente. Ilha-Base também é o **Treino Livre solo** (vassoura simplificada de piloto único + alvos de guincho + atalho de convite; expedições seguem co-op 2–4). Lore diegética da A.R.C.A./F.I.E.S. Arcano entra como texto/props baratos aqui e no M3 (GDD §1.2.1).
 - [ ] **M2.4 — Grimório, Contrato diegético e Altar de transcrição** · branch: `m2/grimoire-contract`
   - Arquivos: `scenes/objects/grimoire.tscn`, `scenes/objects/guild_contract.tscn`, `scenes/objects/spell_altar.tscn`
   - Pronto quando: transcrição canaliza 3s com luz/som, 1 por altar por noite (altar apaga), leitura diegética sem pausar e sem menu em tela cheia; Grimório caído flutua 60s com farol.
@@ -91,7 +91,7 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
   - Pronto quando: cada magia funciona em rede com autoridade do host, cargas/cooldown do GDD §3.4 e fogo amigo físico ativo.
 - [ ] **M2.6 — Itens frágeis, sucata comum (15–45) e apuração da noite** · branch: `m2/loot-and-economy`
   - Arquivos: `data/items/item_data.gd`, `scenes/objects/loot_item.tscn`, fluxo de venda/upgrade na Ilha-Base
-  - Pronto quando: dano por impacto >4 m/s, venda com sinergia, compra de upgrade de vassoura e entrada no Ciclo 2 sem ajuda do dev.
+  - Pronto quando: dano por impacto >4 m/s, venda com sinergia (com escolha de cópia na Página Arrancada e custo na Balança), compra de upgrade de vassoura, **carimbos burocráticos de fim de noite** no Contrato (GDD §3.6) e entrada no Ciclo 2 sem ajuda do dev.
 - [ ] **GATE M2 (Playtest humano — Go/No-Go):** Grupo sai, voa, grava magia, volta, vende, guarda página, compra upgrade e entra no Ciclo 2 sem ajuda do dev.
 
 ---
@@ -128,9 +128,9 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
 - [ ] **M3.10 — 2 puzzles cooperativos do MVP (GDD §4.4)** · branch: `m3/coop-puzzles`
   - Arquivos: `scenes/traps/weight_plate_door.tscn` (placas de peso + porta temporizada), `scenes/traps/launch_seesaw.tscn` (gangorra de lançamento)
   - Pronto quando: placas respondem a magos e a loot pesado empilhado, porta fecha no timer sincronizado pelo host; gangorra arremessa o colega até o altar elevado com física do host e leitura cômica (sem dano letal).
-- [ ] **M3.11 — Customização chapéu/barba + telemetria de economia** · branch: `m3/cosmetics-and-telemetry`
+- [ ] **M3.11 — Customização chapéu/barba + telemetria de economia + Expedição Diária (seed)** · branch: `m3/cosmetics-and-telemetry`
   - Arquivos: `data/cosmetics/cosmetic_data.gd`, registro local de métricas de sessão (sem envio externo)
-  - Pronto quando: cosméticos persistem no save (§8), voam no tombo e podem ser roubados; telemetria local registra receita/noite para recalibração da cota.
+  - Pronto quando: cosméticos persistem no save (§8), voam no tombo e podem ser roubados; telemetria local registra receita/noite **separando duplas/trios/quartetos** para recalibração da cota v3.2 (meta 65–75% de aprovação no Ciclo 1); **Expedição Diária da A.R.C.A.** com seed global por data UTC no Mapa Estelar (placar Steam é item separado/opcional no M4, não bloqueia). Rádio Fenda FM + post-its do Barnabé como camada diegética barata (GDD §1.2.1).
 - [ ] **GATE M3 (Playtest humano — Go/No-Go):** Mesma seed = mesma ilha em todos; sessão de 30 min gera comédia orgânica e 1 susto; Ciclo 1 pago por 65–75% dos grupos.
 
 ---
@@ -152,6 +152,6 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
 - [ ] **M4.5 — Export presets e build de demo** · branch: `m4/export-demo`
   - Arquivos: `export_presets.cfg` (Windows + Linux, §11), script de build reproduzível
   - Pronto quando: build limpa a partir de clone novo, roda fora do editor nas duas plataformas e o PR registra tamanho/versão.
-- [ ] **M4.6 — Página Steam e playtest fechado** · branch: `chore/steam-page` *(decisão humana: app id, preço US$ 9,99 / 4-pack US$ 29,99)*
-  - Pronto quando: demo distribuível para 50 grupos externos via Steam P2P, sem crash crítico; métricas de wishlist/clipe avaliadas antes de Early Access.
+- [ ] **M4.6 — Página Steam e playtest fechado** · branch: `chore/steam-page` *(decisão humana: app id e marca — busca USPTO/INPI antes da página; preço US$ 7,99 / R$ 24,99, sem 4-pack, bundles cruzados)*
+  - Pronto quando: página no ar cedo (PT-BR+EN, aviso co-op 2–4, zero arte de IA na cápsula), demo distribuível para 50 grupos externos via Steam P2P, sem crash crítico; calendário Witch Fest 22–26/04/2027 → Next Fest 14–21/06/2027 (inscrição até 25/04/2027); métricas de wishlist/clipe avaliadas antes de Early Access. Placar Steam da Expedição Diária só se sobrar tempo aqui/pós-demo.
 - [ ] **GATE M4 (Playtest externo — Go/No-Go):** 50 grupos jogam remotamente sem crash crítico e com 60 fps em PC médio.

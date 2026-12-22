@@ -1,7 +1,7 @@
 # AGENTS.md — Regras Obrigatórias para Agentes de IA (BROOMMATES)
 
 Este arquivo define as instruções fixas para qualquer agente de IA ou contribuidor que trabalhe neste repositório.
-A fonte única e travada da verdade de design e arquitetura é [`docs/GDD.md`](docs/GDD.md) (**GDD v3.1 FINAL TRAVADA**). Em caso de dúvida ou conflito, `docs/GDD.md` prevalece. Não invente sistemas fora do escopo travado.
+A fonte única e travada da verdade de design e arquitetura é [`docs/GDD.md`](docs/GDD.md) (**GDD v3.2**; a v3.1 FINAL TRAVADA vive só no histórico do Git). Em caso de dúvida ou conflito, `docs/GDD.md` prevalece — **nunca** crie documento de emenda/override paralelo (split-brain para agentes). Não invente sistemas fora do escopo travado. Catálogo pós-MVP em `docs/BACKLOG_POS_MVP.md` não é escopo do MVP.
 
 ---
 
@@ -56,7 +56,7 @@ A fonte única e travada da verdade de design e arquitetura é [`docs/GDD.md`](d
 - **Host-autoridade:** Clientes enviam input; o host simula vassoura, guincho (mola), Grimório, itens, acessórios soltos, inimigos e economia. Predição local apenas no movimento do próprio personagem; vassoura e objetos usam interpolação nos clientes. Passageiros travam na transformação local do assento.
 - **Seed determinística:** Apenas o inteiro `seed` trafega pela rede. Cada cliente gera a mesma ilha com os 10 módulos via grafo de conectores (`Marker3D`). Conectividade **obrigatoriamente validada por BFS** antes do spawn (seed inválida incrementa automaticamente).
 - **Transporte:** **ENet** encapsulado em `NetworkManager` para desenvolvimento LAN. **Steam P2P/relay é obrigatório antes de qualquer playtest externo** (NAT). Sem servidor dedicado.
-- **VoIP por proximidade:** Entra como spike no M1. Se inviável, cortam-se as mecânicas dependentes de voz (não atrasar o restante do jogo).
+- **VoIP espacial por proximidade — inegociável:** Entra no M1 (spike M1.5). Se a implementação falhar, troca-se a implementação (contingência TwoVoip Opus+RNNoise sobre SteamMultiplayerPeer) — **nunca** assumir Discord nem cortar o recurso. Inimigo dependente de microfone pode ser cortado; o VoIP, não.
 
 ---
 

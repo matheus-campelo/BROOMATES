@@ -2,17 +2,17 @@
 
 | Campo | Especificação |
 | --- | --- |
-| **Versão do Documento** | 3.1 FINAL TRAVADA (MVP Specification — base fixa de contexto para prompts de IA; não enviar versões anteriores junto) |
+| **Versão do Documento** | 3.2 (MVP Specification — fonte única da verdade; substitui a v3.1 FINAL TRAVADA, preservada no histórico do Git. Não enviar versões anteriores junto) |
 | **Título** | **BROOMMATES** (localização PT-BR: *Tomo & Tombo*) |
 | **Gênero** | Co-op de ação, exploração e física cômica com horror leve (extraction co-op) — tom 70% comédia / 30% tensão |
 | **Jogadores** | **2 a 4 jogadores** online co-op. Solo existe apenas como modo treino/greybox, sem promessa de campanha solo |
-| **Engine e Renderer** | Godot 4.3+ — Forward+ (GDScript estritamente tipado), com preset gráfico baixo que desliga SSAO e fog volumétrica |
+| **Engine e Renderer** | Godot 4.7.2-stable (pin exato em `docs/DEPENDENCIES.md`) — Forward+ (GDScript estritamente tipado), com preset gráfico baixo que desliga SSAO e fog volumétrica |
 | **Direção de Arte** | Stylized Toy PBR (silhuetas arredondadas, materiais foscos, iluminação quente, AgX) |
 | **Perspectiva** | **Terceira pessoa**, a pé e no voo. Sem modo FPS no MVP (pós-MVP) |
 | **Plataforma Alvo** | PC (Windows/Linux via Steam) |
-| **Referências de Mercado** | *Lethal Company*, *R.E.P.O.*, *RV There Yet?*, *Chained Together*, *Peak* |
-| **Modelo de Produção** | Desenvolvimento modular assistido por IA, com playtest humano como gate de cada marco |
-| **Preço Alvo** | **US$ 9,99** (4-pack US$ 29,99; desconto de lançamento pode levar a US$ 7,99 na primeira semana). Sem microtransações no lançamento |
+| **Referências de Mercado** | *Lethal Company*, *R.E.P.O.*, *RV There Yet?*, *Chained Together*, *Peak*, ***YAPYAP*** (rival temático direto: magos co-op com cota noturna e feitiços por voz, fev/2026 — ver §0.2) |
+| **Modelo de Produção** | Desenvolvimento modular assistido por IA **restrita a código revisado por humano, testes e scripts internos**; arte 3D, cápsula do Steam, UI e SFX 100% humanos ou licenciados (divulgação de IA do Steam + copyright). Playtest humano como gate de cada marco |
+| **Preço Alvo** | **US$ 7,99** base / **R$ 24,99** no Brasil (ajuste manual, PT-BR desde o dia 1). US$ 9,99 / R$ 29,99 só se a demo passar de ~30 mil wishlists antes do lançamento. **Sem 4-pack** (a Valve não permite mais criar pacotes multicópia — ver §0.2); conversão de grupo vem de preço de impulso, bundles cruzados "Complete the Set" com indies parceiros e Steam Playtest com convites. **Sem Passe de Amigo ilimitado** (canibalizaria até 75% da venda em grupo neste preço). Sem microtransações no lançamento |
 
 ---
 
@@ -29,7 +29,7 @@ A v2.0 descrevia três jogos empilhados: extraction FPS com física, veículo co
 | 5 | **Auto-estabilização assistida no voo** | Sem assistência, dois inputs conflitantes viram espiral da morte e o jogo pune quem está aprendendo. A vassoura se autonivela sem input; a comédia vem dos jogadores, não de lutar contra a física |
 | 6 | **1 combinação de bioma no MVP: Supermercado × Pós-Apocalíptico** | 5 biomas × intrusos é explosão de assets disfarçada de sistema. Supermercado tem asset barato, leitura instantânea e comédia cotidiana. Variedade no MVP vem de **modificadores de rota**, não de biomas novos |
 | 7 | **4 magias, 3 inimigos, 3 armadilhas, 10 módulos** | Conteúdo é o custo real, não sistema. Pombo e Fiscal (os inimigos originais) ficam; Bibliotecária e Mímico saem até o VoIP estar provado |
-| 8 | **VoIP por proximidade entra no M1, não no fim** | O jogo depende de comunicação verbal. Sem voz integrada, o grupo usa Discord e qualquer mecânica de voz morre. Se o VoIP falhar no spike, cortam-se as mecânicas de voz — decisão cedo, não tarde |
+| 8 | **VoIP por proximidade entra no M1, não no fim** | O jogo depende de comunicação verbal. Sem voz integrada, o grupo usa Discord e qualquer mecânica de voz morre. *(v3.2: VoIP espacial vira **inegociável** — se o spike falhar, troca-se a implementação, não o recurso; ver §0.2)* |
 | 9 | **Steam P2P/relay antes do playtest externo** | ENet por IP/porta não atravessa NAT de jogador comum. ENet fica para desenvolvimento local; amigo externo joga via Steam |
 | 10 | **Guincho com corda falsa (linha visual + spring), sem cadeia física segmentada** | Corda segmentada simulada em rede é fonte clássica de jitter e explosão física. O jogador vê a corda; a física vê uma mola |
 | 11 | **Tombo animado em vez de ragdoll completo no MVP** | Active ragdoll multiplayer é caro e bugado. Queda animada de 1,2–2,0s + chapéu/barba soltando como RigidBody entrega 90% da comédia por 10% do risco |
@@ -49,9 +49,27 @@ A v2.0 descrevia três jogos empilhados: extraction FPS com física, veículo co
 | 2 | Regra dos assentos contradizia a tabela | Regra reescrita: 2–3 assentos nos eixos de voo + operador tático nos grupos de 3–4. Buzina do Assento 1 ganha função real: espanta bandos de pombos e distrai o Fiscal |
 | 3 | Itens auditivos sem inimigo auditivo | **Fiscal tem percepção auditiva formal** (sistema de ruído com raios por fonte). Buzina, registradora e quebra de item têm uso real no MVP sem depender de microfone |
 | 4 | FPS opcional era escopo oculto | **FPS cortado do MVP**, 100% terceira pessoa. E o Manequim congela por linha de visão da **cabeça do mago**, não pelo frustum da câmera — espiar pelo canto mostra ele se mexendo, não congela ele |
-| 5 | Ciclo 1 folgado e queda barata | Receita modelada com rampa de novato (Noite 1 fatura menos), cota do Ciclo 1 sobe para **1.100** e o resgate por teleporte custa **60 moedas** (ser içado pelo guincho continua grátis — o desconto premia o resgate cooperativo) |
-| 6 | Preço fora da zona de impulso | **US$ 9,99** com 4-pack a US$ 29,99. Quatro amigos topando juntos no sábado à noite é a conversão que importa |
+| 5 | Ciclo 1 folgado e queda barata | Receita modelada com rampa de novato (Noite 1 fatura menos), cota do Ciclo 1 sobe para **1.100** e o resgate por teleporte custa **60 moedas** (ser içado pelo guincho continua grátis — o desconto premia o resgate cooperativo). *(v3.2: cota passa a escalar por tamanho de grupo e resgate escala por ciclo — ver §0.2 e §6.2)* |
+| 6 | Preço fora da zona de impulso | **US$ 9,99** com 4-pack a US$ 29,99. *(v3.2: **superado** — 4-pack não pode mais ser criado no Steam; preço base vira US$ 7,99, ver §0.2)* |
 
+
+### 0.2 O que mudou da v3.1 para a v3.2 — e por quê
+
+Refino a partir de relatório externo de mercado/design (dez/2026), com filtro crítico: fato verificável entrou; projeção de modelo fechado (Monte Carlo, estimativas de vendas de terceiros) entrou só como **hipótese a validar em telemetria no M3**, nunca como verdade. Escopo do MVP **inalterado**: 4 magias, 3 inimigos + evento, 3 armadilhas, 10 módulos, 1 bioma.
+
+| # | Mudança | Por quê |
+| --- | --- | --- |
+| 1 | **4-pack removido do plano comercial** | A documentação oficial do Steamworks estabelece que não é mais possível criar pacotes que concedam múltiplas cópias ("4-packs"); os existentes são legado. Substitutos: preço unitário de impulso, bundles cruzados "Complete the Set" com indies cooperativos parceiros, Steam Playtest com convites de amigos. Sem Passe de Amigo ilimitado a US$ 7,99–9,99 (canibaliza até 75% da venda em grupo) |
+| 2 | **Preço base US$ 7,99 / R$ 24,99** | Sem audiência prévia, US$ 7,99 é a faixa de impulso dos hits do gênero; US$ 9,99 / R$ 29,99 só se a demo superar ~30 mil wishlists. Brasil com ajuste manual abaixo da barreira de R$ 29,99 e PT-BR desde o dia 1 |
+| 3 | **Engine pinada em Godot 4.7.2-stable** | A linha 4.5 atingiu EOL em 10/12/2026; 4.7.2 tem suporte integral e patch maduro (Jolt padrão, Direct3D 12 no Windows, IKModifier3D, Shader Baker). O 4.8 recém-lançado fica para reavaliação no M3. Bump executado no S0.6, antes de reabrir o M0.1 |
+| 4 | **VoIP espacial inegociável; plano B Discord removido** | Chat por proximidade é característica definidora dos hits do gênero e fonte direta de avaliação negativa quando ausente/quebrado. Se o spike do M1 falhar, troca-se a implementação (contingência: TwoVoip, Opus+RNNoise, sobre SteamMultiplayerPeer) — não se corta o recurso nem se assume Discord. Cortar inimigo dependente de microfone (Bibliotecária) continua válido |
+| 5 | **Economia recalibrada (hipótese, validar no M3)** | Na v3.1, 3 cópias da mesma magia rendiam (100%+60%+40%) × 70 × 1,35 = **189**, menos que um Tomo Comum sem combo (**210**) — sinergia invertida. Novos multiplicadores: **Edição Pura 1,65x / Fusão Anômala 1,35x** (3 cópias iguais = 231 > 210). Cota do Ciclo 1 escala por grupo (**900 / 1.150 / 1.300** para 2/3/4 jogadores; o 1.100 fixo punia duplas). **Taxa de Vistoria da Vassoura** por ciclo (0/100/200/320) contra inflação tardia. Resgate por teleporte escala por ciclo (60/75/90/110), premiando cada vez mais o içamento pelo guincho. Detalhe em §6.2 |
+| 6 | **Escolha de qual cópia arrancar** | Na apuração, o grupo escolhe qual entrada sai na Página Arrancada, com o custo real mostrado na Balança Arcana antes de confirmar — arrancar a 2ª cópia (60%) preserva o multiplicador; arrancar a magia única pode quebrá-lo. Decisão tática legítima, não armadilha opaca |
+| 7 | ***YAPYAP* no mapa competitivo** | Rival temático direto lançado em fev/2026 (magos atrapalhados, cota noturna, feitiços físicos por voz; 500 mil cópias na 1ª semana). Fraquezas dele são nossa avenida: conteúdo esgotado em 2–3h sem meta-progressão (nossa Página Arrancada), mapas procedurais sem validação (nosso BFS determinístico), reconhecimento de voz impreciso (nossas magias não dependem de microfone). Diferencial nosso: vassoura compartilhada por eixos + Grimório físico + 3ª pessoa toy |
+| 8 | **Calendário de lançamento 2027** | A Valve cancelou o Next Fest de fevereiro/2027. Janela: página do Steam cedo (mar/2027, PT-BR+EN, aviso explícito de co-op 2–4), demo pública no **Steam Witch Fest (22–26/04/2027)**, inscrição no **Next Fest de junho (14–21/06/2027)** até **25/04/2027**, lançamento no 3º trimestre de 2027. Não entrar no Couch Co-Op Fest sem modo local na mesma máquina |
+| 9 | **IA restrita a código revisado** | Divulgação de IA do Steam e copyright: IA só em assistência de código revisado por humano, testes e scripts internos. Arte 3D Toy PBR, cápsula, UI e SFX humanos ou licenciados |
+| 10 | **Marca: decisão pendente, fora deste documento** | "BROOMMATES" tem colisão de busca em inglês (livro infantil premiado homônimo etc.). Antes de abrir a página: busca formal USPTO (classe 9) + INPI; se manter, subtítulo diferenciador de SEO; alternativa limpa é *Tome & Tumble* (global) mantendo *Tomo & Tombo* em PT-BR. Decisão do Matheus |
+| 11 | **Conflitos resolvidos na revisão** | **Chapéu-Espírito pós-queda: FORA** — o respawn de 8s/60 moedas com chapéu-paraquedas (§3.2) já cobre a queda sem estado de morte prolongada; no máximo, ping durante o paraquedas. **Saudação dentro da `ping_wheel`** — a tecla V já é `ping_wheel` no `project.godot`; nenhuma ação nova sem paridade de gamepad. **Modo Guindaste + Buzina Arcana entram no M1.4** junto do guincho, não no M0 (não quebrar o gate do M0) |
 
 ---
 
@@ -64,6 +82,18 @@ Até 4 aprendizes de mago atrapalhados, com silhueta de brinquedo, dividem o con
 ### 1.2 Elevator Pitch
 
 Para alcançar ilhas cada vez mais valiosas, os jogadores pilotam juntos a mesma vassoura gambiarra, onde o peso da carga desequilibra o voo e um erro de coordenação vira tombo coletivo — com chapéus e barbas voando. Nas ilhas, um supermercado de bairro destruído pelo apocalipse esconde feitiços, loot frágil e ameaças que vão do pombo ladrão de chapéu ao manequim que só se mexe quando ninguém olha. Tudo que importa existe fisicamente no mundo e nas mãos dos personagens.
+
+### 1.2.1 Lore diegética (zero cutscenes, 100% personalidade)
+
+Os jogadores são estagiários reprovados no Exame Prático de Pilotagem — tentaram dividir a taxa da prova pilotando a mesma vassoura sucateada. Para quitar o **F.I.E.S. Arcano** (Fundo de Incentivo ao Estudo de Sortilégios), assinam contrato terceirizado com a **A.R.C.A.** (Agência de Recuperação e Catalogação de Anomalias). A ilha nasceu na **Grande Liquidação Planar**: uma "Queima de Estoque Dimensional" de um atacarejo mundano colidiu com barris de éter vencido e arrancou o hipermercado para o céu. Como os Arquimagos nunca pisaram no mundo comum, objetos triviais impregnados de magia residual são catalogados como artefatos raros: o Monitor CRT é o *"Orbe Cuboide de Luz Fria"*, o fardo de papel higiênico é o *"Pergaminho Macio Imperial"*, o leitor de código de barras é a *"Varinha de Contabilidade Rubra"*.
+
+Três canais diegéticos de custo mínimo, sem texto longo:
+
+- **Rádio Fenda FM:** alto-falantes empoeirados do supermercado misturam música de elevador distorcida com anúncios burocráticos curtos (com legendas) que sinalizam relógio e modificadores sem poluir a tela — *"Atenção estagiários: a A.R.C.A. não reembolsa perda de barba por ataque aviário"*, *"Fechamento da loja em 60 segundos — a Sombra de Fenda iniciará a limpeza do piso"*.
+- **Post-its de Barnabé, Estagiário da Turma 42:** dicas curtas escritas à mão na Câmara Fria, nos caixas e na Balança Arcana — tutorial diegético + mistério orgânico (*"Testei quatro caixas no cesto. Escrevo caindo"*).
+- **Sátira burocrática nos sistemas:** cota, Taxa de Vistoria da Vassoura, carimbos de fim de noite (§3.6) e a própria Balança Arcana são a Guilda falando com o grupo — comédia corporativa 70% / tensão liminar 30%.
+
+A Fenda como vórtex que funde espaços burocráticos mundanos a fantasia também dá coesão ao Bioma 2 pós-MVP (Castelo Medieval × Cyberpunk nasce como Agência Bancária Feudal-Neon).
 
 ### 1.3 Pilares de Design
 
@@ -120,9 +150,10 @@ Veículo físico (`RigidBody3D`, autoridade no host) com estética de gambiarra 
 - **Auto-estabilização:** sem input, a vassoura se autonivela e mantém altitude com deriva lenta. Inputs conflitantes geram balanço cômico, não espiral.
 - **Peso importa:** carga pesada de um lado entorta a vassoura e balança o cesto visivelmente.
 - **Troca de assento em voo:** permitida, com encaixe magnético no assento. Fora do assento, o jogador sofre a inércia — e pode segurar carga escorregando ou empurrar colega.
-- **Queda recuperável:** quem cai abre o **chapéu-paraquedas** (queda lenta por 6s), pode agarrar a corda do guincho e ser içado, ou reaparece na vassoura após 8s ao custo de **60 moedas** (descontadas da apuração se o grupo não tiver saldo) e do item que segurava, que cai no mundo com −20% de integridade e continua recuperável. Ser içado pelo guincho não custa nada: o preço é do teleporte, não da queda — resgatar o amigo é sempre a opção barata.
+- **Queda recuperável:** quem cai abre o **chapéu-paraquedas** (queda lenta por 6s), pode agarrar a corda do guincho e ser içado, ou reaparece na vassoura após 8s ao custo do resgate por teleporte (**60 moedas no Ciclo 1, escalando por ciclo: 60/75/90/110** — ver §6.2; descontadas da apuração se o grupo não tiver saldo). Durante o paraquedas, o caído pode pingar para o grupo (sem estado de morte/Chapéu-Espírito: a queda já é curta e recuperável) e do item que segurava, que cai no mundo com −20% de integridade e continua recuperável. Ser içado pelo guincho não custa nada: o preço é do teleporte, não da queda — resgatar o amigo é sempre a opção barata.
 - **Âncora automática** ao pousar. Eventos e inimigos podem quebrá-la; esquecer botão, não.
 - **Guincho de corda falsa:** gancho disparável com linha visual e constraint de mola. Pesca baús de balão, reboca itens superpesados e prende a vassoura em pouso de emergência. Sem cadeia de corpos simulados.
+- **Modo Guindaste (hover estabilizado, entra no M1.4 junto do guincho — não no M0):** o piloto trava a vassoura pairando acima das claraboias do teto rasgado, compensando rajadas, enquanto o operador iça itens pesados direto do corredor e a **Buzina Arcana** pelo teto atrai o Fiscal para longe. Mantém a vassoura protagonista durante a raid inteira (anti "vassoura-táxi") sem quebrar o gate do M0.
 
 **Divisão de controles por tamanho de grupo:**
 
@@ -145,18 +176,20 @@ Veículo físico (`RigidBody3D`, autoridade no host) com estética de gambiarra 
 
 - O grupo começa a noite com um Grimório em branco no cais. É objeto físico com brilho sutil e indicador só a curta distância.
 - **Leitura diegética:** segurar e inspecionar ergue o livro aberto nas mãos; a câmera aproxima sobre o ombro mostrando magias gravadas, cargas e valor acumulado. O Contrato da Guilda (tecla de objetivos) levanta a folha rabiscada com cota, valor na base e noite atual — sem pausar.
-- **Transcrição:** segurar o Grimório perto da fonte mágica por 3s. A canalização faz luz e som e atrai inimigos próximos. **Magia repetida conta:** transcrever uma magia já presente no livro adiciona 1 carga e uma nova entrada de sinergia do mesmo tema, com valor de venda decrescente por cópia (1ª 100%, 2ª 60%, 3ª em diante 40%) — é assim que Edição Pura (3+ do mesmo tema) é alcançável com 2 magias por tema, sem incentivar farm do mesmo altar. **Cada altar só pode ser transcrito uma vez por noite** — depois da transcrição ele apaga visualmente; cópias da mesma magia vêm de outros altares da ilha. Sem essa trava, clicar 3 vezes no mesmo pedestal renderia 200% × 1,35 de sinergia sem explorar nada.
+- **Transcrição:** segurar o Grimório perto da fonte mágica por 3s. A canalização faz luz e som e atrai inimigos próximos. **Magia repetida conta:** transcrever uma magia já presente no livro adiciona 1 carga e uma nova entrada de sinergia do mesmo tema, com valor de venda decrescente por cópia (1ª 100%, 2ª 60%, 3ª em diante 40%) — é assim que Edição Pura (3+ do mesmo tema) é alcançável com 2 magias por tema, sem incentivar farm do mesmo altar. **Cada altar só pode ser transcrito uma vez por noite** — depois da transcrição ele apaga visualmente; cópias da mesma magia vêm de outros altares da ilha. Sem essa trava, clicar 3 vezes no mesmo pedestal renderia 200% × 1,65 de sinergia sem explorar nada.
 - **Uso vs. venda:** magia gravada libera cargas naquela noite e soma valor e tag temática ao livro.
-- **Página arrancada:** na apuração, o grupo pode guardar **1 magia** do Grimório em vez de vendê-la — a entrada sai do livro **antes** do cálculo de sinergia, então arrancar a página pode quebrar o combo. A página vira desbloqueio permanente com 1 carga por noite; a biblioteca guarda todas as páginas já arrancadas, mas só **2 podem ser equipadas por noite** (escolhidas na Ilha-Base). Página repetida de magia já guardada vira +1 carga permanente daquela página, até o teto de 2. É a progressão de longo prazo e a decisão difícil da noite — e o teto de equipadas impede que, com 4 magias no catálogo, a decisão se esvazie no Ciclo 2.
+- **Página arrancada:** na apuração, o grupo pode guardar **1 magia** do Grimório em vez de vendê-la — a entrada sai do livro **antes** do cálculo de sinergia, então arrancar a página pode quebrar o combo. **O grupo escolhe qual cópia arrancar** quando há repetições, com o custo real exibido na Balança Arcana antes de confirmar (arrancar uma 2ª cópia de 60% preserva o multiplicador; arrancar a magia única pode derrubá-lo). A página vira desbloqueio permanente com 1 carga por noite; a biblioteca guarda todas as páginas já arrancadas, mas só **2 podem ser equipadas por noite** (escolhidas na Ilha-Base). Página repetida de magia já guardada vira +1 carga permanente daquela página, até o teto de 2. É a progressão de longo prazo e a decisão difícil da noite — e o teto de equipadas impede que, com 4 magias no catálogo, a decisão se esvazie no Ciclo 2.
 - **Perda recuperável:** Grimório que cai no abismo flutua com balão e farol por **60s** para resgate (guincho, magia ou mergulho de paraquedas). Só depois disso se perde naquela noite — o grupo ainda lucra com itens físicos.
 - **Sinergia de venda (MVP, 2 temas em jogo):**
 
 | Combo | Condição | Multiplicador |
 | --- | --- | --- |
 | Tomo Comum | Sem padrão | 1,0x |
-| Edição Pura | 3+ magias do mesmo tema | 1,35x |
-| Fusão Anômala | 2+ magias de cada um de dois temas | 1,50x |
+| Edição Pura | 3+ magias do mesmo tema | **1,65x** |
+| Fusão Anômala | 2+ magias de cada um de dois temas | **1,35x** |
 | Grimório Caótico | 4+ temas distintos | 1,85x (pós-MVP, quando houver 4 temas) |
+
+*(v3.2: na v3.1 Edição Pura era 1,35x e Fusão Anômala 1,50x — inversão que fazia 3 cópias da mesma magia renderem 189, menos que um Tomo Comum de 210. Com 1,65x/1,35x: 3 cópias iguais = 231; Edição Pura 2A+1B = 300,3; em 4 entradas, Pura 2A+2B = 369,6 e Fusão 2C+2P = 378,0 — a ~2% de distância, sem estratégia dominante involuntária. Hipótese a validar em telemetria no M3.)*
 
 ### 3.4 Magias do MVP (4)
 
@@ -186,6 +219,14 @@ Todo item tem peso, valor base, integridade (0–100%) e função ativa opcional
 | Sucata comum do supermercado | 15–45 | Sem função ativa: latas vencidas, peças quebradas, engradados, baterias. É a piscina de spawn majoritária do loot |
 
 **Piscina de spawn de loot (regra de economia):** os itens de uso duplo acima são os destaques da noite (1–3 por ilha), não o loot padrão. A maioria dos 6–10 itens coletáveis vem da **sucata comum (15–45 moedas)**, de forma que a média por item fique em ~35 moedas, como projeta o modelo da Seção 6.1. Se a tabela de spawn só tiver itens de 70–320, o loot sozinho estoura a cota e mata a pressão do ciclo.
+
+### 3.6 Expressividade social e retenção (barato, feito para clipe)
+
+- **Barba e chapéu vibram com o RMS do microfone** de cada jogador (entra com o VoIP no M1.5): grito na Câmara Fria vira leitura imediata mesmo em clipe mudo.
+- **Carimbos burocráticos de fim de noite** no verso do Contrato: premiações automáticas cômicas (*"Mão de Alface"* por maior perda de integridade, *"Calvo de Guerra"* por mais acessórios perdidos, *"Passageiro Clandestino"* por menor uso dos controles).
+- **Saudação arcana dentro da `ping_wheel`** (ergue o chapéu com cornetinha de bolso): a tecla V já é `ping_wheel` — nenhuma ação nova sem paridade de gamepad.
+- **Expedição Diária da A.R.C.A.** (M3/M4): seed global rotativa a cada 24h (data UTC) no Mapa Estelar, reaproveitando a geração determinística — retorno recorrente sem bioma novo. **Placar online via Steam Leaderboards é item separado e opcional (M4/pós-demo)**, não bloqueia a seed diária.
+- **Ilha-Base em Treino Livre solo:** abrir o jogo sozinho carrega direto a Ilha-Base com vassoura simplificada de piloto único, alvos de guincho e atalho de convite Steam/Discord. Expedições continuam co-op estrito 2–4, com aviso cristalino na página da loja — minimiza reembolso e avaliação injusta de quem compra sozinho.
 
 ---
 
@@ -252,18 +293,21 @@ Grupo que já sabe jogar fatura, por noite de Tier 1: magias 340–500 (4–6 en
 | 3 | ~640 | ~90 | ~550 |
 | **Ciclo 1** | | | **~1.330** |
 
-### 6.2 Cota calibrada
+### 6.2 Cota calibrada (v3.2 — hipótese a validar em telemetria no M3)
 
-`Cota(ciclo) = 1.100 × 1,45^(ciclo−1)`, arredondada:
+A cota do Ciclo 1 **escala por tamanho de grupo** — com cota fixa, duplas (menos mãos, menos cobertura de busca, mesmo teto físico de carga) eram punidas desproporcionalmente:
 
-| Ciclo | Cota (3 noites) | Por noite | Leitura |
-| --- | --- | --- | --- |
-| 1 | 1.100 | 367 | Mediana esperada ~1.330: paga com folga curta e sobra ~230 — a Vassoura Reforçada (500) é meta de stretch do fim do Ciclo 1/início do 2, não brinde. Meta: 65–75% dos grupos pagando |
-| 2 | 1.600 | 533 | Rotas Tier 2 pagam ~25% a mais; exige sinergia e modificador bem escolhido |
-| 3 | 2.300 | 767 | Exige tier 2/3, página arrancada bem escolhida e pouca queda cara |
-| 4+ | 3.350+ | 1.117+ | Replayability e recorde do grupo; receita sobe com tiers de ilha |
+| Ciclo | Mult. de rota | Taxa de Vistoria / Resgate | Cota 2 jogadores | Cota 3 jogadores | Cota 4 jogadores | Leitura |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 1,00x | 0 / 60 | **900** | **1.150** | **1.300** | Meta: ~73–78% dos grupos pagando, com folga mediana que mantém a Vassoura Reforçada (500) como conquista suada |
+| 2 | 1,18x | 100 / 75 | 1.500 | 1.850 | 2.100 | Exige escolha consciente de sinergia e modificadores; cerca de metade dos grupos passa no limite |
+| 3 | 1,38x | 200 / 90 | 1.900 | 2.300 | 2.600 | Exige Página Arrancada bem equipada, combos físicos e quase zero quedas pagas |
+| 4+ | 1,60x | 320 / 110 | 2.350 | 2.850 | 3.200 | Alto risco e busca de recorde para grupos experientes |
 
-A pressão da Noite 3 vem de duas fontes somadas: fechar a cota **e** juntar para o upgrade. Se o grupo já bateu a cota na Noite 2, a Noite 3 continua valendo pela vassoura e pela página arrancada. A receita por noite sobe com tier de rota (magias e loot mais valiosos, risco maior). **Estes números são hipótese de playtest, não verdade:** o M3 mede receita real por noite (separando Noite 1 de grupo novo) e recalibra antes de qualquer conteúdo novo.
+- **Taxa de Vistoria/Manutenção da Vassoura** (0/100/200/320 por ciclo, cobrada na apuração do ciclo): contrapartida de custo operacional contra a inflação tardia — sem ela, rotas avançadas + Vassoura Reforçada esvaziavam a tensão dos Ciclos 2–4. Coerente com a sátira burocrática da Guilda.
+- **Resgate por teleporte escalonado** (60/75/90/110): içar pelo guincho continua grátis e fica relativamente mais barato a cada ciclo.
+- A pressão da Noite 3 vem de duas fontes somadas: fechar a cota **e** juntar para o upgrade. Se o grupo já bateu a cota na Noite 2, a Noite 3 continua valendo pela vassoura e pela página arrancada.
+- **Estes números são hipótese de pré-produção, não verdade:** o M3 mede receita real por noite separando duplas, trios e quartetos (e Noite 1 de grupo novo) e recalibra para 65–75% de aprovação no Ciclo 1 antes de qualquer conteúdo novo.
 
 ### 6.3 Customização
 
@@ -278,7 +322,7 @@ MVP: **chapéu** (pontudo gigante, cone de trânsito, chapéu de chef, balde fur
 - **Luz:** `WorldEnvironment` com tonemap **AgX**, `DirectionalLight3D` quente `#FFF1D6`, céu procedural para preenchimento, SSAO de raio curto, fog suave separando ilhas, glow contido (farol, magia, neon). Preset baixo desliga SSAO/fog volumétrica — Forward+ precisa rodar a 60 fps em PC médio (alvo: GTX 1060 a 1080p).
 - **UI mínima:** nome sobre a cabeça (`Label3D`), retículo discreto, barras limpas, ícones de atalho. Loja/mapa/cota em terminais 3D.
 - **Áudio espacial 3D** com reverberação por módulo; sons táteis exagerados para tombo, mola, chapéu caindo e item quebrando; na câmara fria a trilha some e sobra zumbido elétrico e respiração.
-- **VoIP por proximidade** com atenuação por distância e corte ao cair no abismo; push-to-talk, mute e volume por jogador. **Acessibilidade:** roda de pings/emotes e legendas de sons importantes, porque jogo dependente de voz exclui quem não pode/não quer falar.
+- **VoIP espacial por proximidade — requisito inegociável** (sem plano B Discord): atenuação por distância, corte ao cair no abismo, push-to-talk, mute e volume por jogador; barba/chapéu vibram com o RMS do microfone (§3.6). Se a implementação do spike falhar, troca-se a implementação (contingência TwoVoip Opus+RNNoise sobre SteamMultiplayerPeer), não o recurso. **Acessibilidade:** roda de pings/emotes e legendas de sons importantes, porque jogo dependente de voz exclui quem não pode/não quer falar.
 
 ---
 
@@ -351,10 +395,10 @@ Estimativa total até demo pública: **9–14 semanas** de foco, com IA assistin
 | Marco | Escopo | Gate de aceitação (com gente de fora) |
 | --- | --- | --- |
 | **M0 — Vassoura divertida? (offline, ~1 sem)** | Greybox toy (AgX/SSAO/luz quente), mago em 3ª pessoa, agarrar/arremessar, tombo que solta chapéu/barba, vassoura com 2 grupos de teclas/controles no mesmo PC, auto-estabilização | **Go/no-go do projeto:** 2 pessoas pilotam 5 min sem tutorial longo e riem. Se frustra ou exige explicação >60s, pivota para 1 piloto + operadores antes de seguir |
-| **M1 — Rede + voz (~2–4 sem)** | `NetworkManager` (ENet LAN → Steam P2P), lobby host/join, 4 magos sincronizados, assentos, guincho de mola, 1 objeto compartilhado, **spike de VoIP por proximidade** | 4 instâncias em redes diferentes voam juntas sem jitter grave e se ouvem por proximidade. Se VoIP falhar: corta mecânicas de voz e assume Discord |
+| **M1 — Rede + voz (~2–4 sem)** | `NetworkManager` (ENet LAN → Steam P2P), lobby host/join, 4 magos sincronizados, assentos, guincho de mola, 1 objeto compartilhado, **spike de VoIP por proximidade** | 4 instâncias em redes diferentes voam juntas sem jitter grave e se ouvem por proximidade. **VoIP espacial é inegociável:** se a implementação falhar, troca-se a implementação (TwoVoip) — nunca se assume Discord |
 | **M2 — Loop completo (~3–4 sem)** | Ilha-Base, 1 ilha fixa montada à mão, Grimório + Contrato diegéticos, 3 magias (Empurrão, Swap, Levitação), itens frágeis + sucata comum (15–45), cota de 3 noites, página arrancada | Grupo sai, voa, grava magia, volta, vende, guarda página, compra upgrade e entra no Ciclo 2 sem ajuda do desenvolvedor |
 | **M3 — Variedade e economia (~3–5 sem)** | Geração por seed com 10 módulos, modificadores de rota, Ímã Caótico, Pombo + Fiscal + Manequim, 3 armadilhas, customização chapéu/barba, medição de receita/noite e recalibração da cota | Mesma seed = mesma ilha em todos; sessão de 30 min gera comédia orgânica e 1 susto; Ciclo 1 pago por 65–75% dos grupos testados |
-| **M4 — Demo pública** | Arte final toy nos módulos do MVP, página Steam, demo para festival, playtest fechado com 50 grupos, balanceamento | Demo jogável remotamente por estranhos, 60 fps em PC médio, sem crash crítico; wishlist/clipe medidos antes de decidir Early Access |
+| **M4 — Demo pública** | Arte final toy nos módulos do MVP, página Steam cedo (PT-BR+EN), demo para festival, playtest fechado com 50 grupos, balanceamento | Demo jogável remotamente por estranhos, 60 fps em PC médio, sem crash crítico; wishlist/clipe medidos antes de decidir Early Access. **Calendário:** Witch Fest 22–26/04/2027 (demo) → Next Fest 14–21/06/2027 (inscrição até 25/04/2027) → lançamento 3º tri/2027 |
 
 **Métricas de playtest em todo marco:** tempo até a primeira risada, quedas por noite, taxa de conclusão da raid, sucesso na cota do Ciclo 1, duração da sessão e "vocês jogariam de novo amanhã?" (sim/não sem meio-termo).
 
@@ -364,9 +408,9 @@ Estimativa total até demo pública: **9–14 semanas** de foco, com IA assistin
 | --- | --- |
 | Física da vassoura borrachuda/jitter em rede | Host simula, cliente interpola, passageiro preso ao assento; M1 é gate antes de conteúdo |
 | Controle dividido frustra em vez de divertir | Auto-estabilização, queda recuperável, gate M0 com pivô previsto |
-| VoIP inviável no prazo | Spike no M1; plano B é cortar mecânica de voz, não atrasar o jogo |
+| VoIP inviável na primeira implementação | Spike no M1 com contingência TwoVoip (Opus+RNNoise) sobre SteamMultiplayerPeer; VoIP espacial é inegociável — corta-se inimigo dependente de microfone, nunca o recurso |
 | Procedural repetitivo ou quebrado | 10 módulos bons + modificadores > 40 módulos medianos; BFS + seed determinística |
-| Gênero saturado, descoberta difícil | Demo em festival, clipe da vassoura como marketing, 4-pack, preço de impulso |
+| Gênero saturado, descoberta difícil (incl. rival direto *YAPYAP*) | Página Steam cedo PT-BR+EN, demo no Witch Fest → Next Fest jun/2027, clipe da vassoura como marketing, preço de impulso US$ 7,99/R$ 24,99, bundles cruzados (4-pack não existe mais no Steam) |
 | IA gera código incompatível entre sessões | GDD + árvore de pastas como contexto fixo, tipagem estática, módulo por prompt |
 
 ---
@@ -378,3 +422,5 @@ Estimativa total até demo pública: **9–14 semanas** de foco, com IA assistin
 3. Customização completa (óculos, tronco, pés).
 4. Ragdoll completo opcional e modo FPS, se rede e performance permitirem — nessa ordem, e só com o rig de 3ª pessoa provado.
 5. Modo solo com companheiros de IA — só se a demo provar demanda; não é promessa de lançamento.
+
+Catálogo detalhado pós-MVP (magias, itens, modificadores e inimigos candidatos, já filtrados): [`docs/BACKLOG_POS_MVP.md`](BACKLOG_POS_MVP.md). Nada de lá entra no MVP sem PR `chore/` reabrindo escopo.
