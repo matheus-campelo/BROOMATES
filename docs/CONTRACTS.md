@@ -1,6 +1,6 @@
 # CONTRATOS TÉCNICOS — BROOMMATES
 
-Este documento trava os contratos de baixo nível do **Godot 4.3-stable** (versão pinada, ver `docs/DEPENDENCIES.md`) entre sessões de IA e módulos independentes.  
+Este documento trava os contratos de baixo nível do **Godot 4.5.2-stable** (versão pinada, ver `docs/DEPENDENCIES.md`) entre sessões de IA e módulos independentes.  
 Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.1 FINAL TRAVADA**).
 
 > **Regra de manutenção:** Qualquer PR que adicione ou altere **Collision Layers**, **Input Actions**, **Node Groups**, schemas de **Resource** ou sinais de **Autoload** **DEVE atualizar este arquivo no mesmo PR**.
@@ -191,6 +191,6 @@ Política completa e registro vivo em [`docs/DEPENDENCIES.md`](DEPENDENCIES.md).
 ## 11. Export e Build
 
 - Alvos do MVP: **Windows e Linux (x86_64) via Steam**, renderer Forward+, 60 fps 1080p em GTX 1060 (preset médio).
-- `export_presets.cfg` é criado no M4.5 com presets `Windows Desktop` e `Linux/X11`, saída em `builds/` (ignorado pelo Git), PCK embutido desligado até a demo; templates de exportação da **mesma versão pinada (4.3-stable)**.
+- `export_presets.cfg` é criado no M4.5 com presets `Windows Desktop` e `Linux/X11`, saída em `builds/` (ignorado pelo Git), PCK embutido desligado até a demo; templates de exportação da **mesma versão pinada (4.5.2-stable)**.
 - Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build registrado no PR do M4.5.
 - Versão do jogo em `application/config/version` no `project.godot`, incrementada a cada build distribuída; demo e Early Access usam o mesmo app id Steam (decisão humana no M4.6).

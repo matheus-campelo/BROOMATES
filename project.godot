@@ -1,5 +1,5 @@
 ; Engine configuration file.
-; Versao travada: Godot 4.3-stable (ver AGENTS.md). Nao abrir/salvar com outra versao.
+; Versao travada: Godot 4.5.2-stable (ver AGENTS.md). Nao abrir/salvar com outra versao.
 ; Input map e layer names codificam docs/CONTRACTS.md secoes 1-2; alterar os dois juntos.
 
 config_version=5
@@ -8,7 +8,7 @@ config_version=5
 
 config/name="BROOMMATES"
 run/main_scene="res://scenes/main/game_world.tscn"
-config/features=PackedStringArray("4.3", "Forward Plus")
+config/features=PackedStringArray("4.5", "Forward Plus")
 
 [debug]
 
