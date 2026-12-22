@@ -24,6 +24,8 @@ A fonte única e travada da verdade de design e arquitetura é [`docs/GDD.md`](d
 - **Estrutura de pastas fixa:** Respeite estritamente a árvore de diretórios definida na Seção 8 de `docs/GDD.md` (`autoload/`, `data/`, `scenes/`, `assets/`).
 - **Greybox com visual alvo:** O greybox já deve usar o `WorldEnvironment` final (AgX, SSAO, luz quente `#FFF1D6`) desde o M0 para validar leitura visual cedo.
 - **Sem autoloads prematuros:** Só registre singletons em `project.godot` (`[autoload]`) quando o respectivo script já existir e estiver validado.
+- **Contratos técnicos vivos:** Antes de implementar colisões, inputs, grupos, schemas `.tres` ou sinais globais, consulte [`docs/CONTRACTS.md`](docs/CONTRACTS.md). Se criar ou alterar qualquer contrato, atualize `docs/CONTRACTS.md` no mesmo PR.
+- **Rastreador de progresso:** Siga a fila de módulos em [`docs/PROGRESS.md`](docs/PROGRESS.md), crie a branch indicada e marque o módulo concluído (`[x]`) no próprio PR. Todo PR deve passar no CI headless (`.github/workflows/ci.yml`).
 
 ---
 
