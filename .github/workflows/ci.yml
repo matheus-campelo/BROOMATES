@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  godot-check:
+    name: Godot 4.3 Validation
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          lfs: true
+
+      - name: Cache Godot 4.3 binary
+        id: cache-godot
+        uses: actions/cache@v4
+        with:
+          path: /tmp/godot-4.3
+          key: godot-4.3-stable-linux-x86_64
+
+      - name: Download Godot 4.3-stable (Linux)
+        if: steps.cache-godot.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p /tmp/godot-4.3
+          curl -sSL -o /tmp/godot.zip \
+            https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -o /tmp/godot.zip -d /tmp/godot-4.3
+          chmod +x /tmp/godot-4.3/Godot_v4.3-stable_linux.x86_64
+          rm -f /tmp/godot.zip
+
+      - name: Import project & validate scene/resource integrity
+        run: |
+          set -o pipefail
+          /tmp/godot-4.3/Godot_v4.3-stable_linux.x86_64 \
+            --headless --path . --import --quit 2>&1 | tee /tmp/godot_import.log
+          if grep -E "^(ERROR:|SCRIPT ERROR:)" /tmp/godot_import.log; then
+            echo "::error::Godot import reported errors."
+            exit 1
+          fi
+
+      - name: Check GDScript syntax, typing, and length
+        run: |
+          mapfile -t scripts < <(find . -name "*.gd" -not -path "./.godot/*" -not -path "./addons/*" | sort)
+          if [ "${#scripts[@]}" -eq 0 ]; then
+            echo "No .gd scripts found yet. Skipping --check-only."
+            exit 0
+          fi
+          failed=0
+          for script in "${scripts[@]}"; do
+            relpath="${script#./}"
+            lines=$(wc -l < "$script")
+            if [ "$lines" -gt 250 ]; then
+              echo "::warning file=${relpath}::Script exceeds 250-line guideline (${lines} lines)"
+            fi
+            echo "Checking res://${relpath} (${lines} lines)..."
+            output=$(/tmp/godot-4.3/Godot_v4.3-stable_linux.x86_64 \
+              --headless --path . --check-only -s "res://${relpath}" 2>&1) || {
+              echo "$output"
+              echo "::error file=${relpath}::GDScript --check-only failed."
+              failed=1
+              continue
+            }
+            if echo "$output" | grep -E "SCRIPT ERROR:|Parse Error:"; then
+              echo "$output"
+              echo "::error file=${relpath}::GDScript reported parse/script errors."
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      - name: Run unit tests (when present)
+        run: |
+          if [ -f "tests/run_tests.gd" ]; then
+            /tmp/godot-4.3/Godot_v4.3-stable_linux.x86_64 \
+              --headless --path . --script res://tests/run_tests.gd
+          else
+            echo "No tests/run_tests.gd found yet. Test hook ready for M0+."
+          fi

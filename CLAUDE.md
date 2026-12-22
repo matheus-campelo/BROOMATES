@@ -4,6 +4,8 @@ Antes de qualquer alteração neste repositório, leia e siga estritamente:
 
 1. [`AGENTS.md`](AGENTS.md) — regras obrigatórias para agentes de IA.
 2. [`docs/GDD.md`](docs/GDD.md) — fonte única e travada de design e arquitetura (**GDD v3.1 FINAL TRAVADA**). Em caso de conflito, `docs/GDD.md` prevalece.
+3. [`docs/CONTRACTS.md`](docs/CONTRACTS.md) — Collision Layers, Input Map, Node Groups, schemas de `Resource` e sinais canônicos.
+4. [`docs/PROGRESS.md`](docs/PROGRESS.md) — fila de módulos (1 módulo = 1 PR) e status atual do projeto.
 
 ## Invariantes Rápidos
 
