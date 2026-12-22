@@ -2,7 +2,7 @@
 
 Jogo co-op de ação, exploração e física cômica com horror leve (**2 a 4 jogadores**, terceira pessoa, **Stylized Toy PBR**), onde aprendizes de mago dividem o controle físico de uma única vassoura para invadir ilhas flutuantes, transcrever magias em um Grimório físico e pagar a cota crescente da Guilda.
 
-> Documento-mestre travado: [`docs/GDD.md`](docs/GDD.md) (v3.1)  
+> Documento-mestre travado: [`docs/GDD.md`](docs/GDD.md) (v3.2)  
 > Regras obrigatórias para IA e contribuidores: [`AGENTS.md`](AGENTS.md) · Contratos técnicos: [`docs/CONTRACTS.md`](docs/CONTRACTS.md) · Backlog: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Dependências: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
 ## Requisitos
