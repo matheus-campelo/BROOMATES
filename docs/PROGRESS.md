@@ -32,8 +32,8 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 - [x] **M0.1 — `WorldEnvironment` e materiais base toy** · branch: `m0/world-environment`
   - Arquivos: `assets/environments/base_world_env.tres`, `assets/environments/base_world_env_low.tres` (preset baixo), `assets/materials/toy_matte_base.tres`, `scenes/main/graphics_preset.gd` (troca de preset, `-- --preset=low`), expansão de `scenes/main/game_world.tscn` (piso greybox + luz `#FFF1D6` + AgX + SSAO + preset baixo sem SSAO/fog volumétrica)
   - Pronto quando: cena abre limpa no Godot 4.7.2-stable com leitura visual toy quente e CI verde.
-- [ ] **M0.2 — Mago em 3ª pessoa (`wizard_player`) + tombo + acessórios soltos** · branch: `m0/wizard-player`
-  - Arquivos: `scenes/player/wizard_player.tscn`, `scenes/player/detached_prop.tscn`, scripts modulares (<250 linhas)
+- [x] **M0.2 — Mago em 3ª pessoa (`wizard_player`) + tombo + acessórios soltos** · branch: `m0/wizard-player`
+  - Arquivos: `scenes/player/wizard_player.tscn`, `scenes/player/wizard_player.gd`, `scenes/player/third_person_camera.gd`, `scenes/player/player_hands.gd`, `scenes/player/player_hud.gd`, `scenes/player/detached_prop.tscn`, `scenes/player/detached_prop.gd`, `scenes/main/tumble_test_pad.gd`, `tests/run_tests.gd`, integração em `scenes/main/game_world.tscn` (com `.gd.uid` versionados)
   - Pronto quando: locomoção `CharacterBody3D`, câmera 3ª pessoa (sem FPS), agarrar/arremessar básico e tombo animado (1,2–2,0s) soltando chapéu e barba como `RigidBody3D`. Input só pelas ações canônicas de `docs/CONTRACTS.md` §2 (teclado/mouse e gamepad).
 - [ ] **M0.3 — Vassoura compartilhada (`broom`) com 2 controles locais** · branch: `m0/broom-controller`
   - Arquivos: `scenes/vehicles/broom.tscn`, `data/brooms/apprentice_broom.tres`, `data/brooms/broom_data.gd`
