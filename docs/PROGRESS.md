@@ -1,30 +1,37 @@
 # PROGRESSO E BACKLOG DE MÓDULOS — BROOMMATES
 
-Rastreador oficial de implementação módulo a módulo (**1 módulo = 1 branch = 1 PR**).  
-Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.md`](CONTRACTS.md) · [`AGENTS.md`](../AGENTS.md).
+Rastreador oficial de implementação módulo a módulo (**1 módulo = 1 branch = 1 PR**).
+Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.md`](CONTRACTS.md) · [`docs/DEPENDENCIES.md`](DEPENDENCIES.md) · [`AGENTS.md`](../AGENTS.md).
 
-> **Instrução para agentes de IA:** Antes de iniciar uma tarefa, verifique qual é o próximo item `[ ]` na sequência do marco atual. Trabalhe apenas naquele módulo, use o nome de branch sugerido, atualize `docs/CONTRACTS.md` se criar contratos novos e marque o item como `[x]` no próprio PR.
+> **Instrução para agentes de IA:** Antes de iniciar uma tarefa, verifique qual é o próximo item `[ ]` na sequência do marco atual. Trabalhe apenas naquele módulo, use o nome de branch sugerido, declare a árvore de nós antes de codar, atualize `docs/CONTRACTS.md` se criar contratos novos e marque o item como `[x]` no próprio PR. Não pule itens nem junte dois itens no mesmo PR: se um item parecer grande demais, proponha o fatiamento neste arquivo num PR `chore/` antes de implementar.
+>
+> **Definition of Done (todo item):** CI verde · nenhum erro/warning novo no console do Godot 4.3-stable · contratos novos registrados em `docs/CONTRACTS.md` · item marcado `[x]` · PR descreve como testar manualmente em ≤5 passos.
 
 ---
 
 ## Setup Inicial
 
 - [x] **S0.1 — Estrutura do repositório, GDD v3.1, AGENTS.md e higiene Git/LFS** (`chore/repo-setup`, PR #1)
-- [x] **S0.2 — CI headless Godot 4.3, `docs/CONTRACTS.md` e `docs/PROGRESS.md`** (`chore/ai-workflow-ci`)
+- [x] **S0.2 — CI headless Godot 4.3, `docs/CONTRACTS.md` e `docs/PROGRESS.md`** (`chore/ai-workflow-ci`, PR #2)
+- [x] **S0.3 — Prontidão ponta a ponta para IA** (`chore/s0-3-ai-readiness`)
+  - Input map (teclado/mouse/**gamepad**) e nomes de collision layer codificados no `project.godot`; cena principal mínima `scenes/main/game_world.tscn` (o M0.1 a expande); versão do Godot pinada em **4.3-stable** em todos os docs.
+  - Backlog M1–M4 detalhado no padrão do M0 (arquivos + critério de pronto), itens grandes fatiados.
+  - Contratos novos em `docs/CONTRACTS.md`: rede/RPC e autoridade (§7), save/persistência (§8), addons/dependências (§9 + `docs/DEPENDENCIES.md`), pipeline de assets (§10), export/build (§11).
+  - Pronto quando: projeto abre e roda headless no Godot 4.3-stable sem erros, CI verde.
 
 ---
 
 ## M0 — Vassoura divertida? *(offline, greybox)*
 
 - [ ] **M0.1 — `WorldEnvironment` e materiais base toy** · branch: `m0/world-environment`
-  - Arquivos: `assets/environments/base_world_env.tres`, `assets/materials/toy_matte_base.tres`, `scenes/main/game_world.tscn` (piso greybox + luz `#FFF1D6` + AgX + SSAO + preset baixo sem SSAO/fog volumétrica)
-  - Pronto quando: cena abre limpa no Godot 4.3 com leitura visual toy quente e CI verde.
+  - Arquivos: `assets/environments/base_world_env.tres`, `assets/materials/toy_matte_base.tres`, expansão de `scenes/main/game_world.tscn` (piso greybox + luz `#FFF1D6` + AgX + SSAO + preset baixo sem SSAO/fog volumétrica)
+  - Pronto quando: cena abre limpa no Godot 4.3-stable com leitura visual toy quente e CI verde.
 - [ ] **M0.2 — Mago em 3ª pessoa (`wizard_player`) + tombo + acessórios soltos** · branch: `m0/wizard-player`
   - Arquivos: `scenes/player/wizard_player.tscn`, `scenes/player/detached_prop.tscn`, scripts modulares (<250 linhas)
-  - Pronto quando: locomoção `CharacterBody3D`, câmera 3ª pessoa (sem FPS), agarrar/arremessar básico e tombo animado (1,2–2,0s) soltando chapéu e barba como `RigidBody3D`.
+  - Pronto quando: locomoção `CharacterBody3D`, câmera 3ª pessoa (sem FPS), agarrar/arremessar básico e tombo animado (1,2–2,0s) soltando chapéu e barba como `RigidBody3D`. Input só pelas ações canônicas de `docs/CONTRACTS.md` §2 (teclado/mouse e gamepad).
 - [ ] **M0.3 — Vassoura compartilhada (`broom`) com 2 controles locais** · branch: `m0/broom-controller`
   - Arquivos: `scenes/vehicles/broom.tscn`, `data/brooms/apprentice_broom.tres`, `data/brooms/broom_data.gd`
-  - Pronto quando: `RigidBody3D` com auto-estabilização, 2 conjuntos de teclas locais (`p1_*` e `p2_*`), efeito de peso da carga e âncora automática ao pousar.
+  - Pronto quando: `RigidBody3D` com auto-estabilização, ações locais `p1_*`/`p2_*` já codificadas no `project.godot` (teclado dividido ou 2 gamepads), efeito de peso da carga e âncora automática ao pousar.
 - [ ] **M0.4 — Arena de greybox M0 integrada** · branch: `m0/greybox-playground`
   - Arquivos: integração em `scenes/main/game_world.tscn` com obstáculos, anéis de teste e abismo com retorno seguro
   - Pronto quando: 2 jogadores locais conseguem embarcar, pilotar, derrubar chapéu e pousar sem erros no console.
@@ -35,38 +42,107 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.1) · [`docs/CONTRACTS.m
 ## M1 — Rede + voz
 
 - [ ] **M1.1 — `NetworkManager` (ENet LAN + lobby host/join)** · branch: `m1/network-manager`
+  - Arquivos: `autoload/network_manager.gd`, `scenes/main/lobby.tscn`
+  - Pronto quando: host cria sala, cliente entra por IP na LAN, sinais canônicos de `docs/CONTRACTS.md` §5 disparam, e desconexão do cliente não derruba o host. Transporte atrás de interface (ENet hoje, Steam no M1.6) conforme §7.
 - [ ] **M1.2 — Sincronização de 4 magos + `player_input.gd`** · branch: `m1/player-sync`
+  - Arquivos: `scenes/player/player_input.gd`, replicação em `scenes/player/wizard_player.tscn` (`MultiplayerSpawner`/`MultiplayerSynchronizer`)
+  - Pronto quando: 4 instâncias veem os 4 magos se movendo com predição local só do próprio personagem; input de cliente nunca move corpo alheio (autoridade §7).
 - [ ] **M1.3 — Vassoura host-autoridade + assentos dinâmicos (2–4)** · branch: `m1/broom-network`
+  - Arquivos: replicação em `scenes/vehicles/broom.tscn`, tabela de assentos do GDD §3.2 como dados
+  - Pronto quando: grupo de 2, 3 e 4 embarca com a divisão de eixos/verbos da tabela; passageiros travados no assento; clientes interpolam a vassoura sem jitter grave em LAN.
 - [ ] **M1.4 — Guincho de corda falsa (`winch.tscn`, linha visual + mola)** · branch: `m1/winch-spring`
-- [ ] **M1.5 — Spike de VoIP por proximidade (`proximity_voice.gd`) + camada Steam P2P/relay** · branch: `m1/voice-and-steam`
+  - Arquivos: `scenes/vehicles/winch.tscn`, `scenes/vehicles/winch.gd`
+  - Pronto quando: operador dispara, engata alvo da layer `winch_target`, reboca com força de mola simulada no host; nenhuma cadeia física segmentada.
+- [ ] **M1.5 — Spike de VoIP por proximidade** · branch: `m1/voice-spike`
+  - Arquivos: `scenes/voice/proximity_voice.gd`, decisão registrada em `docs/DEPENDENCIES.md`
+  - Pronto quando: relatório curto no PR com latência/qualidade medidas em 2 redes diferentes e recomendação manter/cortar. Se cortar: mecânicas de voz saem do escopo e assume-se Discord (GDD §9), sem atrasar o M2.
+- [ ] **M1.6 — Camada Steam P2P/relay** · branch: `m1/steam-p2p`
+  - Arquivos: addon vendorizado conforme `docs/CONTRACTS.md` §9, transporte Steam atrás da interface do M1.1
+  - Pronto quando: 4 instâncias em redes diferentes (NAT real) conectam via Steam relay sem abrir porta; ENet continua funcionando para dev LAN. **Obrigatório antes de qualquer playtest externo.**
+- [ ] **M1.7 — Desconexão, rejoin e fim de sessão** · branch: `m1/disconnect-rejoin`
+  - Arquivos: tratamento em `autoload/network_manager.gd`, UI mínima de erro/reconexão
+  - Pronto quando: cliente que cai volta para o assento dele na mesma noite; host que cai encerra a sessão com mensagem clara (sem host migration no MVP, §7).
 - [ ] **GATE M1 (Playtest humano — Go/No-Go):** 4 instâncias em redes diferentes voam sem jitter grave e se ouvem por proximidade (ou decide-se cortar mecânicas de voz).
 
 ---
 
 ## M2 — Loop completo
 
-- [ ] **M2.1 — `GameManager`, `EconomyManager` e `tests/run_tests.gd`** · branch: `m2/core-managers`
-- [ ] **M2.2 — Ilha-Base (`hub_island.tscn`) e 1 ilha fixa manual** · branch: `m2/hub-and-first-island`
-- [ ] **M2.3 — Grimório, Contrato diegético e Altar de transcrição** · branch: `m2/grimoire-contract`
-- [ ] **M2.4 — 3 magias (Empurrão, Swap, Levitação) + `SpellData`** · branch: `m2/spells-core`
-- [ ] **M2.5 — Itens frágeis, sucata comum (15–45), cota de 3 noites e página arrancada** · branch: `m2/loot-and-economy`
+- [ ] **M2.1 — `GameManager` + `EconomyManager` + testes de lógica pura** · branch: `m2/core-managers`
+  - Arquivos: `autoload/game_manager.gd`, `autoload/economy_manager.gd`, `tests/run_tests.gd`
+  - Pronto quando: ciclo de 3 noites, cota, sinergias (1,0/1,35/1,50), página arrancada (teto 2 equipadas) e valor decrescente de cópias (100/60/40%) cobertos por testes headless verdes no CI.
+- [ ] **M2.2 — Save/persistência local** · branch: `m2/save-system`
+  - Arquivos: `autoload/save_manager.gd` (schema em `docs/CONTRACTS.md` §8)
+  - Pronto quando: saldo, páginas guardadas, cosméticos e upgrades sobrevivem a fechar/abrir o jogo; save corrompido ou de versão antiga não trava o boot (fallback + backup).
+- [ ] **M2.3 — Ilha-Base (`hub_island.tscn`) e 1 ilha fixa manual** · branch: `m2/hub-and-first-island`
+  - Arquivos: `scenes/world/hub_island.tscn`, `scenes/world/modules/module_01_*.tscn` (primeiro módulo manual)
+  - Pronto quando: grupo spawna na Ilha-Base, voa até a ilha, pousa com âncora automática e volta; travessia de 45–60s com anéis de corrente.
+- [ ] **M2.4 — Grimório, Contrato diegético e Altar de transcrição** · branch: `m2/grimoire-contract`
+  - Arquivos: `scenes/objects/grimoire.tscn`, `scenes/objects/guild_contract.tscn`, `scenes/objects/spell_altar.tscn`
+  - Pronto quando: transcrição canaliza 3s com luz/som, 1 por altar por noite (altar apaga), leitura diegética sem pausar e sem menu em tela cheia; Grimório caído flutua 60s com farol.
+- [ ] **M2.5 — 3 magias (Empurrão, Swap, Levitação) + `SpellData`** · branch: `m2/spells-core`
+  - Arquivos: `data/spells/spell_data.gd`, 3 `.tres`, efeitos em `scenes/objects/spells/`
+  - Pronto quando: cada magia funciona em rede com autoridade do host, cargas/cooldown do GDD §3.4 e fogo amigo físico ativo.
+- [ ] **M2.6 — Itens frágeis, sucata comum (15–45) e apuração da noite** · branch: `m2/loot-and-economy`
+  - Arquivos: `data/items/item_data.gd`, `scenes/objects/loot_item.tscn`, fluxo de venda/upgrade na Ilha-Base
+  - Pronto quando: dano por impacto >4 m/s, venda com sinergia, compra de upgrade de vassoura e entrada no Ciclo 2 sem ajuda do dev.
 - [ ] **GATE M2 (Playtest humano — Go/No-Go):** Grupo sai, voa, grava magia, volta, vende, guarda página, compra upgrade e entra no Ciclo 2 sem ajuda do dev.
 
 ---
 
 ## M3 — Variedade e economia
 
-- [ ] **M3.1 — Gerador determinístico por seed + BFS + 10 módulos do supermercado** · branch: `m3/island-generator`
-- [ ] **M3.2 — Modificadores de rota (`RouteModifierData`) e 4ª magia (Ímã Caótico)** · branch: `m3/modifiers-and-magnet`
-- [ ] **M3.3 — `NoiseSystem` + `BaseEnemy` + Pombo + Fiscal + Manequim (LOS da cabeça) + Sombra de Fenda** · branch: `m3/enemies-and-noise`
-- [ ] **M3.4 — 3 armadilhas (Ventilador, Mina de Mola, Esteira)** · branch: `m3/traps`
-- [ ] **M3.5 — Customização chapéu/barba + telemetria e recalibração de cota** · branch: `m3/cosmetics-and-balance`
+- [ ] **M3.1 — Gerador determinístico por seed + BFS (sem módulos novos)** · branch: `m3/island-generator`
+  - Arquivos: `scenes/world/island_generator.gd`, testes de determinismo em `tests/run_tests.gd`
+  - Pronto quando: mesma seed = mesma ilha em todos os clientes (só o inteiro trafega), conectividade validada por BFS, seed inválida incrementa sozinha; teste headless cobre 100 seeds sem ilha desconectada.
+- [ ] **M3.2 — Módulos do supermercado 1–5** · branch: `m3/modules-batch-1`
+  - Arquivos: 5 cenas em `scenes/world/modules/` com conectores `Marker3D` no grupo `module_connectors`
+  - Pronto quando: módulos encaixam no gerador, respeitam layers/grupos de `docs/CONTRACTS.md` e o pipeline de assets (§10).
+- [ ] **M3.3 — Módulos do supermercado 6–10** · branch: `m3/modules-batch-2`
+  - Arquivos: 5 cenas restantes em `scenes/world/modules/`
+  - Pronto quando: os 10 módulos do GDD geram ilhas variadas sem repetir layout em seeds vizinhas.
+- [ ] **M3.4 — Modificadores de rota (`RouteModifierData`)** · branch: `m3/route-modifiers`
+  - Arquivos: `data/modifiers/route_modifier_data.gd`, `.tres` dos modificadores do GDD
+  - Pronto quando: modificador sorteado por rota altera loot/vento/eventos conforme schema §4, igual em todos os clientes.
+- [ ] **M3.5 — 4ª magia: Ímã Caótico** · branch: `m3/magnet-spell`
+  - Arquivos: `data/spells/` (`.tres`), efeito consultando layer `metal_magnetic`
+  - Pronto quando: puxa loot metálico, carrinhos e minas num raio de 10m com autoridade do host.
+- [ ] **M3.6 — `NoiseSystem` + `BaseEnemy`** · branch: `m3/noise-and-enemy-base`
+  - Arquivos: `autoload/noise_system.gd`, `scenes/enemies/base_enemy.tscn`
+  - Pronto quando: pulsos de ruído com os raios do GDD (buzina 25m, quebra 15m, registradora 12m, torradeira/transcrição 10m, corrida 6m) chegam ao grupo `noise_listeners`; teste headless cobre alcance e atenuação.
+- [ ] **M3.7 — Pombo Mutante + Fiscal da Guilda** · branch: `m3/pigeon-and-inspector`
+  - Arquivos: `scenes/enemies/variants/` (2 cenas derivadas de `base_enemy.tscn`)
+  - Pronto quando: Pombo rouba chapéu/barba soltos; Fiscal patrulha e reage a ruído via `NoiseSystem` (percepção auditiva formal, não script solto).
+- [ ] **M3.8 — Manequim de Vitrine + Sombra de Fenda** · branch: `m3/mannequin-and-shadow`
+  - Arquivos: `scenes/enemies/variants/` (2 cenas)
+  - Pronto quando: Manequim congela só por LOS da cabeça do mago (raycast layers 1/6/10, nunca frustum da câmera); Sombra encerra a noite ao expirar o timer.
+- [ ] **M3.9 — 3 armadilhas (Ventilador, Mina de Mola, Esteira)** · branch: `m3/traps`
+  - Arquivos: `scenes/traps/` (3 cenas)
+  - Pronto quando: cada armadilha afeta magos, chapéus e loot conforme matriz de colisão §1, sincronizada pelo host.
+- [ ] **M3.10 — Customização chapéu/barba + telemetria de economia** · branch: `m3/cosmetics-and-telemetry`
+  - Arquivos: `data/cosmetics/cosmetic_data.gd`, registro local de métricas de sessão (sem envio externo)
+  - Pronto quando: cosméticos persistem no save (§8), voam no tombo e podem ser roubados; telemetria local registra receita/noite para recalibração da cota.
 - [ ] **GATE M3 (Playtest humano — Go/No-Go):** Mesma seed = mesma ilha em todos; sessão de 30 min gera comédia orgânica e 1 susto; Ciclo 1 pago por 65–75% dos grupos.
 
 ---
 
 ## M4 — Demo pública
 
-- [ ] **M4.1 — Passe de arte final Stylized Toy PBR + áudio espacial 3D + `AudioManager`** · branch: `m4/art-and-audio`
-- [ ] **M4.2 — Otimização (60 fps em GTX 1060 1080p), preset gráfico baixo e build de demo** · branch: `m4/polish-and-demo`
+- [ ] **M4.1 — Passe de arte toy: módulos e Ilha-Base** · branch: `m4/art-world`
+  - Arquivos: modelos GLB em `assets/models/`, materiais em `assets/materials/` (pipeline §10)
+  - Pronto quando: greybox substituído nos 10 módulos + Ilha-Base mantendo silhueta legível e 60 fps no preset médio.
+- [ ] **M4.2 — Passe de arte toy: magos, vassoura e props** · branch: `m4/art-characters`
+  - Arquivos: modelos/animações em `assets/models/`, cosméticos chapéu/barba
+  - Pronto quando: mago, vassoura, Grimório, Contrato e loot no padrão Stylized Toy PBR; tombo e acessórios soltos legíveis à distância.
+- [ ] **M4.3 — Áudio espacial 3D + `AudioManager`** · branch: `m4/audio`
+  - Arquivos: `autoload/audio_manager.gd`, SFX/ambiências em `assets/audio/`
+  - Pronto quando: SFX posicionais dos eventos do GDD (tombo, buzina, transcrição, Fiscal), ambiência por módulo e legendas de sons importantes.
+- [ ] **M4.4 — Otimização e presets gráficos** · branch: `m4/optimization`
+  - Arquivos: presets baixo/médio/alto, perfil de performance registrado no PR
+  - Pronto quando: 60 fps em GTX 1060 1080p no preset médio; preset baixo desliga SSAO e fog volumétrica.
+- [ ] **M4.5 — Export presets e build de demo** · branch: `m4/export-demo`
+  - Arquivos: `export_presets.cfg` (Windows + Linux, §11), script de build reproduzível
+  - Pronto quando: build limpa a partir de clone novo, roda fora do editor nas duas plataformas e o PR registra tamanho/versão.
+- [ ] **M4.6 — Página Steam e playtest fechado** · branch: `chore/steam-page` *(decisão humana: app id, preço US$ 9,99 / 4-pack US$ 29,99)*
+  - Pronto quando: demo distribuível para 50 grupos externos via Steam P2P, sem crash crítico; métricas de wishlist/clipe avaliadas antes de Early Access.
 - [ ] **GATE M4 (Playtest externo — Go/No-Go):** 50 grupos jogam remotamente sem crash crítico e com 60 fps em PC médio.

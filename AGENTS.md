@@ -7,7 +7,7 @@ A fonte única e travada da verdade de design e arquitetura é [`docs/GDD.md`](d
 
 ## 1. Engine e Padrões de Código
 
-- **Engine:** Godot 4.3+ com renderer **Forward+**.
+- **Engine:** Godot **4.3-stable** (versão exata pinada em `docs/DEPENDENCIES.md`; não abrir/salvar o projeto com outra versão) com renderer **Forward+**.
 - **Linguagem:** GDScript **100% estritamente tipado** — declare tipos explícitos em todas as variáveis, parâmetros, retornos de função e coleções (`Array[T]`, etc.). Os avisos de tipagem em `project.godot` não devem ser relaxados nem silenciados (`untyped_declaration=2`).
 - **Tamanho e Modularidade:** Scripts curtos (**100–250 linhas**) e responsabilidade única. Se um script crescer além disso, quebre em componentes menores.
 - **Comunicação Desacoplada:** Comunique módulos via `signal` (nunca crie acoplamento rígido direto em árvores profundas sem necessidade).
@@ -24,7 +24,9 @@ A fonte única e travada da verdade de design e arquitetura é [`docs/GDD.md`](d
 - **Estrutura de pastas fixa:** Respeite estritamente a árvore de diretórios definida na Seção 8 de `docs/GDD.md` (`autoload/`, `data/`, `scenes/`, `assets/`).
 - **Greybox com visual alvo:** O greybox já deve usar o `WorldEnvironment` final (AgX, SSAO, luz quente `#FFF1D6`) desde o M0 para validar leitura visual cedo.
 - **Sem autoloads prematuros:** Só registre singletons em `project.godot` (`[autoload]`) quando o respectivo script já existir e estiver validado.
-- **Contratos técnicos vivos:** Antes de implementar colisões, inputs, grupos, schemas `.tres` ou sinais globais, consulte [`docs/CONTRACTS.md`](docs/CONTRACTS.md). Se criar ou alterar qualquer contrato, atualize `docs/CONTRACTS.md` no mesmo PR.
+- **Contratos técnicos vivos:** Antes de implementar colisões, inputs, grupos, schemas `.tres` ou sinais globais, consulte [`docs/CONTRACTS.md`](docs/CONTRACTS.md) (rede/RPC §7, save §8, addons §9, assets §10, export §11). Se criar ou alterar qualquer contrato, atualize `docs/CONTRACTS.md` no mesmo PR; input e layer names vivem também no `project.godot` e mudam juntos.
+- **Gamepad com paridade:** toda ação nova precisa de binding de teclado/mouse **e** gamepad (`docs/CONTRACTS.md` §2.3).
+- **Dependências:** nenhum addon ou asset de terceiros entra sem registro em [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) no mesmo PR.
 - **Rastreador de progresso:** Siga a fila de módulos em [`docs/PROGRESS.md`](docs/PROGRESS.md), crie a branch indicada e marque o módulo concluído (`[x]`) no próprio PR. Todo PR deve passar no CI headless (`.github/workflows/ci.yml`).
 
 ---

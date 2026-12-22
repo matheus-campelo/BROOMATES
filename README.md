@@ -3,11 +3,11 @@
 Jogo co-op de ação, exploração e física cômica com horror leve (**2 a 4 jogadores**, terceira pessoa, **Stylized Toy PBR**), onde aprendizes de mago dividem o controle físico de uma única vassoura para invadir ilhas flutuantes, transcrever magias em um Grimório físico e pagar a cota crescente da Guilda.
 
 > Documento-mestre travado: [`docs/GDD.md`](docs/GDD.md) (v3.1)  
-> Regras obrigatórias para IA e contribuidores: [`AGENTS.md`](AGENTS.md)
+> Regras obrigatórias para IA e contribuidores: [`AGENTS.md`](AGENTS.md) · Contratos técnicos: [`docs/CONTRACTS.md`](docs/CONTRACTS.md) · Backlog: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Dependências: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
 
 ## Requisitos
 
-- **Godot 4.3+** (renderer **Forward+**)
+- **Godot 4.3-stable** — versão exata pinada (renderer **Forward+**); não salvar o projeto com outra versão
 - **GDScript estritamente tipado** (avisos de tipagem configurados em `project.godot`)
 - Alvo de performance: PC (Windows/Linux via Steam), 60 fps em 1080p (referência: GTX 1060; preset baixo desliga SSAO e fog volumétrica)
 

@@ -1,6 +1,6 @@
 # CONTRATOS TÉCNICOS — BROOMMATES
 
-Este documento trava os contratos de baixo nível do Godot 4.3+ entre sessões de IA e módulos independentes.  
+Este documento trava os contratos de baixo nível do **Godot 4.3-stable** (versão pinada, ver `docs/DEPENDENCIES.md`) entre sessões de IA e módulos independentes.  
 Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.1 FINAL TRAVADA**).
 
 > **Regra de manutenção:** Qualquer PR que adicione ou altere **Collision Layers**, **Input Actions**, **Node Groups**, schemas de **Resource** ou sinais de **Autoload** **DEVE atualizar este arquivo no mesmo PR**.
@@ -44,6 +44,8 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.1 FINAL TRAVADA**).
 
 Nenhuma ação deve ser lida por tecla hardcoded em scripts de gameplay; use sempre os nomes canônicos abaixo.
 
+> **Codificado no S0.3:** todas as ações abaixo (teclado/mouse **e gamepad**) já existem no `[input]` do `project.godot`, e os nomes das layers da §1 já estão em `[layer_names]`. Alterar contrato = alterar este documento e o `project.godot` no mesmo PR.
+
 ### 2.1 Ações padrão (M1+ online / jogador local)
 
 | Ação | Uso |
@@ -67,10 +69,15 @@ Nenhuma ação deve ser lida por tecla hardcoded em scripts de gameplay; use sem
 | `voice_ptt` | Push-to-talk do VoIP por proximidade (M1) |
 | `voice_mute_toggle` | Mutar/desmutar microfone local (M1) |
 | `ping_wheel` | Roda de pings/emotes (acessibilidade sem microfone) |
+| `pause_menu` | Pausa/configurações (Esc / Start) — único menu em tela cheia permitido, fora da ação |
 
 ### 2.2 Split local exclusivo do M0 (2 jogadores no mesmo PC)
 
-Prefixar ações locais do greybox M0 com `p1_` e `p2_` (ex.: `p1_yaw_left`, `p1_yaw_right`, `p1_turbo`, `p2_alt_up`, `p2_alt_down`, `p2_winch`), mantendo as ações canônicas prontas para o `PlayerInput` em rede no M1.
+Prefixar ações locais do greybox M0 com `p1_` e `p2_` (ex.: `p1_yaw_left`, `p1_yaw_right`, `p1_turbo`, `p2_alt_up`, `p2_alt_down`, `p2_winch`), mantendo as ações canônicas prontas para o `PlayerInput` em rede no M1. Codificado no `project.godot`: p1 = A/D + Shift ou gamepad 0 (stick esquerdo + RT); p2 = setas ↑/↓ + Enter ou gamepad 1 (stick esquerdo + X). No M0, o código lê **só** `p1_*`/`p2_*` para a vassoura.
+
+### 2.3 Gamepad (paridade obrigatória)
+
+Toda ação canônica tem binding de gamepad no `project.godot` (layout Xbox como referência; Godot mapeia os demais): stick esquerdo move/pilota, A pula, B agacha, X agarra/verbo do assento, Y grimório, Back contrato, LB/RB alternam magia, LT arremessa/freia, RT conjura/turbo, D-pad ↑ buzina, → troca de assento, ↓ push-to-talk, ← mute, RS roda de pings, Start pausa. Funcionalidade nova sem binding de gamepad não está pronta. Remapeamento pelo jogador é pós-MVP (configurações em `user://settings.cfg`, §8).
 
 ---
 
@@ -128,3 +135,60 @@ godot --headless --path . --script res://tests/run_tests.gd
 ```
 
 O script deve encerrar com `quit(0)` em sucesso ou `quit(1)` em qualquer falha de asserção.
+
+---
+
+## 7. Rede, Autoridade e RPCs
+
+Modelo: **host-autoridade** (GDD §8), 2–4 jogadores, sem servidor dedicado, sem host migration no MVP.
+
+| Entidade | Autoridade | Clientes |
+| --- | --- | --- |
+| Vassoura, guincho, Grimório, Contrato, loot, acessórios soltos | Host simula física | Interpolam transform; enviam só input/intenção |
+| Mago do próprio jogador | Cliente prediz locomoção; host valida posição final | Interpolam os outros magos |
+| Inimigos, armadilhas, Sombra de Fenda, timer da noite | Host | Interpolam / exibem |
+| Economia, cota, apuração, upgrades | Host decide; resultado replicado | Exibem; nunca calculam saldo localmente |
+| Seed da ilha, modificador de rota | Host sorteia e envia o inteiro | Geram localmente (determinístico, BFS) |
+
+Regras de RPC:
+
+- Cliente **nunca** chama RPC que altere estado do mundo diretamente: envia intenção (`request_*`, ex.: `request_grab(item_id)`, `request_transcribe(altar_id)`, `request_cast(spell_id, target)`) e o host valida distância, posse, cooldown e fase da noite antes de executar e replicar o resultado (`*_applied` / sincronização de propriedade).
+- Todo RPC novo entra nesta seção no mesmo PR: nome, direção (cliente→host ou host→todos), parâmetros tipados e validação do host.
+- Input de voo/assento trafega como estado contínuo amostrado (não como evento por tecla); verbos ativos (turbo, guincho, escudo, isca, buzina) trafegam como intenção discreta.
+- Transporte atrás de interface única no `NetworkManager`: ENet (dev LAN) e Steam P2P/relay (externo, obrigatório antes de playtest externo). Código de gameplay nunca referencia o transporte diretamente.
+- Desconexão de cliente: mago vira "ausente" no assento por até o fim da noite; rejoin com o mesmo peer/identidade retoma o assento. Desconexão do host encerra a sessão para todos com mensagem clara (sem migração no MVP).
+
+## 8. Save e Persistência
+
+- Um save local por instalação em `user://save.json`, escrito só pelo host/dono da progressão do grupo; clientes não escrevem economia.
+- Schema mínimo versionado: `{ "version": 1, "balance": int, "cycle": int, "night": int, "quota_target": int, "torn_pages": { "<spell_id>": int }, "equipped_pages": [String], "broom_id": String, "cosmetics_unlocked": [String], "cosmetics_equipped": { "hat": String, "beard": String }, "settings": { } }`.
+- Escrita atômica: gravar em `save.json.tmp`, validar JSON, renomear por cima; manter `save.json.bak` da versão anterior. Save corrompido/ilegível → carrega o backup; sem backup → começa novo sem travar o boot e registra o ocorrido no log.
+- Mudança de schema incrementa `version` e traz migração testada em `tests/run_tests.gd` no mesmo PR.
+- Game over do save (cota não paga, GDD §2.1): zera ciclo/saldo/upgrades conforme o GDD, **mantém** cosméticos desbloqueados.
+- Configurações (volume, preset gráfico, sensibilidade, remapeamento) vivem em `user://settings.cfg`, separadas do save de progressão.
+
+## 9. Addons e Dependências Externas
+
+Política completa e registro vivo em [`docs/DEPENDENCIES.md`](DEPENDENCIES.md). Resumo obrigatório:
+
+- **Nenhum addon entra sem registro** em `docs/DEPENDENCIES.md` no mesmo PR: nome, versão exata pinada, origem/URL, licença, motivo e plano de remoção.
+- Addons são **vendorizados** em `addons/<nome>/` com a licença original preservada; proibido baixar dependência em tempo de build ou depender de AssetLib sem pin.
+- Candidatos previstos (decisão nos spikes do M1, não antes): integração Steam (GodotSteam) para P2P/relay e solução de VoIP por proximidade. Se o spike de VoIP reprovar, corta-se a mecânica e assume-se Discord — não se empilha uma segunda lib de voz.
+- CI não checa tipagem de código de terceiros em `addons/`, mas o import do projeto com o addon presente precisa passar headless.
+- Assets de terceiros (modelos, áudio, fontes) seguem a mesma regra: origem e licença registradas; sem licença clara, não entra.
+
+## 10. Pipeline de Assets
+
+- **Unidades/escala:** 1 unidade = 1 metro; mago com ~1,6 m de altura (toy, cabeça grande); pivô na base do objeto (chão), frente em `-Z`.
+- **Modelos:** GLB em `assets/models/`, nome `snake_case` por categoria (`prop_crate.glb`, `module_shelf_a.glb`); silhuetas gordinhas, bordas chanfradas, smooth shading; sem texturas fotográficas nem UV complexo (palette atlas / triplanar, GDD §7).
+- **Orçamento:** props ≤5k triângulos, módulo de ilha ≤60k, personagem ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92, `metallic` ~0.
+- **Áudio:** OGG em `assets/audio/` (`sfx_*`, `amb_*`), normalizado a −16 LUFS integrado para SFX de gameplay; sons importantes têm legenda (acessibilidade, GDD §7).
+- **Import:** arquivos `*.import` sempre versionados; binários (png/glb/gltf/wav/ogg) via Git LFS (`.gitattributes`).
+- Greybox usa primitivas do Godot com o material base toy; arte final substitui mantendo colisão, layers e conectores idênticos.
+
+## 11. Export e Build
+
+- Alvos do MVP: **Windows e Linux (x86_64) via Steam**, renderer Forward+, 60 fps 1080p em GTX 1060 (preset médio).
+- `export_presets.cfg` é criado no M4.5 com presets `Windows Desktop` e `Linux/X11`, saída em `builds/` (ignorado pelo Git), PCK embutido desligado até a demo; templates de exportação da **mesma versão pinada (4.3-stable)**.
+- Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build registrado no PR do M4.5.
+- Versão do jogo em `application/config/version` no `project.godot`, incrementada a cada build distribuída; demo e Early Access usam o mesmo app id Steam (decisão humana no M4.6).
