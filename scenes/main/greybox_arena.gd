@@ -58,6 +58,12 @@ func _physics_process(_delta: float) -> void:
 		var body: Node3D = node as Node3D
 		if body != null and not is_position_inside_bounds(body.global_position):
 			queue_return(body)
+	# A vassoura tambem: escapar por cima do muro nao pode cair p/ sempre
+	# com a tripulacao (retorna ao pad, ver _apply_return).
+	for node: Node in get_tree().get_nodes_in_group(&"broom"):
+		var broom_body: Node3D = node as Node3D
+		if broom_body != null and not is_position_inside_bounds(broom_body.global_position):
+			queue_return(broom_body)
 
 
 func get_spawn_point(player_index: int) -> Vector3:
