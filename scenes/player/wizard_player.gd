@@ -5,42 +5,30 @@ extends CharacterBody3D
 
 enum State { ACTIVE, TUMBLED, SEATED }
 
-const SLOT_HAT: StringName = &"hat"
-const SLOT_BEARD: StringName = &"beard"
-const STAND_HEIGHT: float = 1.60
-const CROUCH_HEIGHT: float = 1.05
-const MIN_TUMBLE_SEC: float = 1.2
-const MAX_TUMBLE_SEC: float = 2.0
+const SLOT_HAT: StringName = &"hat"; const SLOT_BEARD: StringName = &"beard"
+const STAND_HEIGHT: float = 1.60; const CROUCH_HEIGHT: float = 1.05
+const MIN_TUMBLE_SEC: float = 1.2; const MAX_TUMBLE_SEC: float = 2.0
 
 signal stamina_changed(current: float, max_value: float)
-signal tumble_started(duration: float, impact_dir: Vector3)
-signal tumble_ended()
+signal tumble_started(duration: float, impact_dir: Vector3); signal tumble_ended()
 signal cosmetic_detached(slot: StringName, prop: DetachedProp)
 
-@export var walk_speed: float = 5.2
-@export var sprint_speed: float = 8.2
-@export var crouch_speed: float = 2.8
-@export var jump_velocity: float = 6.2
-@export var ledge_climb_up_velocity: float = 6.8
-@export var gravity: float = 18.0
-@export var turn_speed: float = 12.0
-@export var max_stamina: float = 100.0
-@export var stamina_drain_rate: float = 24.0
-@export var stamina_regen_rate: float = 18.0
-@export var stamina_regen_delay: float = 0.8
-@export var sprint_recover_threshold: float = 15.0
-@export var fall_tumble_speed: float = 10.5
-@export var default_tumble_duration: float = 1.6
+@export var walk_speed: float = 5.2; @export var sprint_speed: float = 8.2
+@export var crouch_speed: float = 2.8; @export var jump_velocity: float = 6.2
+@export var ledge_climb_up_velocity: float = 6.8; @export var gravity: float = 18.0
+@export var turn_speed: float = 12.0; @export var max_stamina: float = 100.0
+@export var stamina_drain_rate: float = 24.0; @export var stamina_regen_rate: float = 18.0
+@export var stamina_regen_delay: float = 0.8; @export var sprint_recover_threshold: float = 15.0
+@export var fall_tumble_speed: float = 10.5; @export var default_tumble_duration: float = 1.6
 @export var cosmetic_detach_chance: float = 0.85
+## False = avatar sem input proprio (P2 do M0.4; input a pe/camera do P2 fora de escopo).
+@export var accepts_local_input: bool = true
 @export var detached_prop_scene: PackedScene = preload("res://scenes/player/detached_prop.tscn")
 
 var _state: State = State.ACTIVE
-var _stamina: float = 100.0
-var _stamina_regen_timer: float = 0.0
-var _sprint_exhausted: bool = false
-var _is_crouching: bool = false
-var _last_air_vy: float = 0.0
-var _tumble_timer: float = 0.0
+var _stamina: float = 100.0; var _stamina_regen_timer: float = 0.0
+var _sprint_exhausted: bool = false; var _is_crouching: bool = false
+var _last_air_vy: float = 0.0; var _tumble_timer: float = 0.0
 var _ledge_cooldown: float = 0.0
 var _detached_slots: Dictionary = { SLOT_HAT: false, SLOT_BEARD: false }
 var _tumble_tween: Tween = null
@@ -60,9 +48,16 @@ var _tumble_tween: Tween = null
 @onready var _hud: PlayerHud = $PlayerHud
 
 func _ready() -> void:
-	_collider.shape = _collider.shape.duplicate() as Shape3D # capsula por instancia (M0.3)
 	if not is_in_group(&"players"):
 		add_to_group(&"players")
+	# Capsula exclusiva por instancia (sub-recurso compartilhado encolheria o outro mago).
+	if _collider.shape != null:
+		_collider.shape = _collider.shape.duplicate() as Shape3D
+	if not accepts_local_input:
+		_camera_rig.set_process(false)
+		_camera_rig.set_process_unhandled_input(false)
+		_hands.set_input_enabled(false)
+		_hud.visible = false
 	_stamina = max_stamina
 	_hands.setup(_camera_rig, is_cosmetic_detached)
 	stamina_changed.connect(_hud.set_stamina)
@@ -85,7 +80,7 @@ func _process_active(delta: float) -> void:
 	var was_on_floor: bool = is_on_floor()
 	var move_dir: Vector3 = _get_move_direction()
 	var hold_weight: PlayerHands.HoldWeight = _hands.get_hold_weight()
-	_update_crouch(delta, Input.is_action_pressed(&"crouch"))
+	_update_crouch(delta, _action_pressed(&"crouch"))
 
 	var speed: float = walk_speed
 	var jump_mult: float = 1.0
@@ -94,7 +89,7 @@ func _process_active(delta: float) -> void:
 		speed *= 0.72
 		jump_mult = 0.70
 
-	var wants_sprint: bool = allow_sprint and move_dir.length_squared() > 0.01 and Input.is_action_pressed(&"sprint")
+	var wants_sprint: bool = allow_sprint and move_dir.length_squared() > 0.01 and _action_pressed(&"sprint")
 	if _update_stamina(delta, wants_sprint):
 		speed = sprint_speed * (0.88 if hold_weight == PlayerHands.HoldWeight.LIGHT else 1.0)
 	elif _is_crouching:
@@ -105,7 +100,7 @@ func _process_active(delta: float) -> void:
 	velocity.z = lerpf(velocity.z, move_dir.z * speed, accel_t)
 
 	if is_on_floor():
-		if Input.is_action_just_pressed(&"jump") and not _try_ledge_climb(move_dir):
+		if _action_just_pressed(&"jump") and not _try_ledge_climb(move_dir):
 			velocity.y = jump_velocity * jump_mult
 	else:
 		_try_ledge_climb(move_dir)
@@ -159,7 +154,7 @@ func is_seated() -> bool: return _state == State.SEATED
 func set_seated(seated: bool) -> void:
 	_state = State.SEATED if seated else State.ACTIVE
 	velocity = Vector3.ZERO
-	_hands.set_input_enabled(not seated)
+	_hands.set_input_enabled((not seated) and accepts_local_input)
 	if seated: _hands.force_drop()
 func is_cosmetic_detached(slot: StringName) -> bool: return bool(_detached_slots.get(slot, false))
 func get_head_anchor_position() -> Vector3: return _head_anchor.global_position
@@ -171,7 +166,11 @@ func reattach_cosmetic(slot: StringName) -> void:
 	if slot == SLOT_HAT: _hat_visual.visible = true
 	elif slot == SLOT_BEARD: _beard_visual.visible = true
 
+func _action_pressed(action: StringName) -> bool: return accepts_local_input and Input.is_action_pressed(action)
+func _action_just_pressed(action: StringName) -> bool: return accepts_local_input and Input.is_action_just_pressed(action)
+
 func _get_move_direction() -> Vector3:
+	if not accepts_local_input: return Vector3.ZERO
 	var input_vec: Vector2 = Input.get_vector(&"move_left", &"move_right", &"move_forward", &"move_back")
 	if input_vec.length_squared() < 0.001:
 		return Vector3.ZERO
@@ -209,7 +208,7 @@ func _update_stamina(delta: float, wants_sprint: bool) -> bool:
 func _try_ledge_climb(move_dir: Vector3) -> bool:
 	if _ledge_cooldown > 0.0 or _is_crouching or move_dir.length_squared() < 0.01:
 		return false
-	if _ledge_low_ray.is_colliding() and not _ledge_high_ray.is_colliding() and Input.is_action_pressed(&"jump"):
+	if _ledge_low_ray.is_colliding() and not _ledge_high_ray.is_colliding() and _action_pressed(&"jump"):
 		velocity = Vector3(move_dir.x * walk_speed, ledge_climb_up_velocity, move_dir.z * walk_speed)
 		_ledge_cooldown = 0.35
 		return true
@@ -243,7 +242,7 @@ func _play_tumble_tween(duration: float) -> void:
 func _end_tumble() -> void:
 	_state = State.ACTIVE
 	_tumble_timer = 0.0
-	_hands.set_input_enabled(true)
+	_hands.set_input_enabled(accepts_local_input)
 	if _tumble_tween != null and _tumble_tween.is_valid(): _tumble_tween.kill()
 	_tumble_tween = create_tween()
 	_tumble_tween.tween_property(_visual_root, "rotation:x", 0.0, 0.22).set_trans(Tween.TRANS_QUAD)

@@ -204,3 +204,21 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - `export_presets.cfg` é criado no `M4.9` com presets `Windows Desktop` e `Linux/X11`, saída em `builds/` (ignorado pelo Git), PCK embutido desligado até a demo; templates de exportação da **mesma versão pinada (4.7.2-stable)**.
 - Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build registrado no PR do `M4.9`.
 - Versão do jogo em `application/config/version` no `project.godot`, incrementada a cada build distribuída; demo e Early Access usam o mesmo app id Steam (decisão humana no `M4.10`).
+
+---
+
+## 12. Arena Greybox M0 (`GreyboxArena`, M0.4)
+
+Cena: `scenes/main/game_world.tscn` · script: `scenes/main/greybox_arena.gd` (`class_name GreyboxArena`). A arena é o espaço de teste do loop do M0; a vassoura (M0.3) integra nos pontos abaixo sem renomear nós.
+
+| Nó | Tipo | Contrato |
+| :--- | :--- | :--- |
+| `GreyboxArena/SpawnPoints/SpawnPointP1` / `SpawnPointP2` | `Marker3D` | Spawns dos 2 jogadores locais; retorno do abismo usa o spawn mais próximo |
+| `GreyboxArena/SpawnPoints/BroomSpawnPoint` | `Marker3D` | Centro do `LandingPad`; a vassoura do M0.3 nasce/pousa aqui |
+| `GreyboxArena/SpawnPoints/PropReturnPoint` | `Marker3D` | Props/`RigidBody3D` que caem no abismo retornam aqui (borda do poço) |
+| `GreyboxArena/PerimeterWalls/*` | `StaticBody3D` | Layer `1` (`world_static`), muro de 1,6 m nos 4 lados do piso 40×40 |
+| `GreyboxArena/Obstacles/*` | `StaticBody3D` | Layer `1`; shapes fiéis ao mesh (caixa=`BoxShape3D`, barril/pilar=`CylinderShape3D`, bola=`SphereShape3D`) |
+| `GreyboxArena/TestRings/TestRing1..3` | `Area3D` | Layer `7` (`trap_hazard`), mask `6` (detecta `player`+`broom`); sem colisão sólida |
+| `GreyboxArena/Abyss/AbyssReturnZone` | `Area3D` | Layer `7`, mask `30` (detecta `player`+`broom`+`grabbable_loot`+`detached_props`) sob o poço `x[11,19] z[10,18]` |
+
+Sinais (locais da cena, não autoload): `ring_passed(ring_index: int, body: Node3D)` e `body_returned(body: Node3D, return_point: Vector3)`. API: `get_spawn_point(player_index)`, `get_broom_spawn_point()`, `get_prop_return_point()`, `get_ring_count()`, `get_passed_ring_count()`, `is_position_inside_bounds(position)`, `queue_return(body)`. Rede de segurança: corpo do grupo `players` abaixo de `y=-10` ou além de 28 m do centro retorna ao spawn — ninguém cai no vazio sem recuperação. Mago sentado (M0.3) não é teleportado sozinho: quem retorna é a vassoura, ao `BroomSpawnPoint`, com a tripulação travada nos assentos. `WizardPlayerP2` é a 2ª instância do mago no `SpawnPointP2` com `accepts_local_input=false` (sem câmera `current`, HUD oculta, cápsula duplicada por instância no `_ready` do `wizard_player.gd`): presença física para embarque no M0.3, sem input a pé/câmera próprios no M0.4. Placas `GreyboxArena/Sign*` (`StaticBody3D` layer `1` + `Label3D`) são a instrução diegética do gate.
