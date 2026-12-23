@@ -26,11 +26,13 @@ func _run() -> void:
 	_cam = _p1.get_node("CameraRig") as ThirdPersonCamera
 	_cam.set_inspect_zoom(true)
 	# P2 ao lado do P1 p/ o idle a dois (fases dessincronizadas).
-	_p2.global_position = _p1.global_position + Vector3(1.15, 0.05, 0.25)
+	_p2.global_position = _p1.global_position + Vector3(1.75, 0.05, 0.35)
 	_p2.velocity = Vector3.ZERO
 	_face_visual(_p2, _p1.global_position + Vector3(0.0, 0.0, 6.0))
 	_log("idle vivo P1+P2 (respiracao, sway, estrela)")
-	await _orbit(480, 0.85)
+	await _orbit(480, 0.55)
+	_cam.set_inspect_zoom(false)
+	await _frames(45)
 	_log("andar, correr e parar (follow-through dos bracos)")
 	await _walk_to(Vector3(-2.0, 0.0, 5.2), false, 300)
 	await _walk_to(Vector3(-2.0, 0.0, 3.9), true, 200)
@@ -50,14 +52,15 @@ func _run() -> void:
 	Input.action_release(&"crouch")
 	await _frames(45)
 	_log("caixa leve: agarrar e carregar")
-	await _grab_nearby()
+	await _walk_to(Vector3(-2.0, 0.0, 3.6), false, 400)
+	await _grab_at(Vector3(-2.0, 0.5, 2.5))
 	await _walk_to(_p1.global_position + Vector3(2.6, 0.0, -1.2), false, 300)
 	await _frames(40)
 	await _tap(&"grab_interact")
 	await _frames(35)
 	_log("caixa pesada: esforco e tremor")
-	await _walk_to(Vector3(-2.0, 0.0, 3.2), false, 400)
-	await _grab_nearby()
+	await _walk_to(Vector3(2.0, 0.0, 3.7), false, 500)
+	await _grab_at(Vector3(2.0, 0.6, 2.5))
 	await _walk_to(_p1.global_position + Vector3(-2.2, 0.0, 1.0), false, 400)
 	await _frames(50)
 	await _tap(&"grab_interact")
@@ -96,15 +99,18 @@ func _run() -> void:
 	quit(0)
 
 
-func _grab_nearby() -> void:
-	for attempt: int in 4:
+func _grab_at(target: Vector3) -> void:
+	var hands: PlayerHands = _p1.get_node("HandsController") as PlayerHands
+	for attempt: int in 6:
+		_face(target)
+		await _frames(12)
 		await _tap(&"grab_interact")
 		await _frames(25)
-		var hands: PlayerHands = _p1.get_node("HandsController") as PlayerHands
 		if hands.is_holding():
+			print("ANIM DEMO grab OK peso=%d" % int(hands.get_hold_weight()))
 			return
-		_cam.apply_look_delta(0.5, 0.0)
-		await _frames(10)
+		await _walk_to(target + Vector3(0.0, 0.0, 1.0), false, 120)
+	print("ANIM DEMO grab FALHOU alvo=", target)
 
 
 func _walk_to(target: Vector3, sprint: bool, max_frames: int) -> void:
