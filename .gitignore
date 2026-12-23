@@ -44,3 +44,8 @@ desktop.ini
 .env
 .env.*
 !.env.example
+
+# Nota 10 / auditorias locais (artefatos de trabalho, nao do jogo)
+audit-santo-graal/
+nota10/
+tmp/

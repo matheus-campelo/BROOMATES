@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/arena_hazard.gdshader" id="1_shader"]
+
+;; Arena Onda 2: borda zebrada do abismo.
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/coral = Color(0.6814, 0.0815, 0.0323, 1)
+shader_parameter/cream = Color(0.8324, 0.6994, 0.4707, 1)

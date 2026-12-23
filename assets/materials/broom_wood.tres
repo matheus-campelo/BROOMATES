@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+;; Vassoura-heroi: material toy fosco da paleta travada (ART_DIRECTION).
+[resource]
+albedo_color = Color(0.48, 0.32, 0.18, 1)
+roughness = 0.82

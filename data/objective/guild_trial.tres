@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="GuildTrialData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/objective/guild_trial_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+time_limit_s = 75.0
+ring_points = 100
+ring_time_bonus_s = 3.0
+ring_out_of_order_points = 40
+time_bonus_points_per_s = 2
+hard_landing_penalty = 50
