@@ -636,7 +636,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.9, 8.2)
 [node name="Abyss" type="Node3D" parent="GreyboxArena"]
 
 [node name="LandingPad" type="StaticBody3D" parent="GreyboxArena"]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 0, 0.06, 13.5)
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 0, 0, 13.5)
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/LandingPad"]
@@ -647,7 +647,7 @@ material_override = SubResource("Mat_pad")
 mesh = SubResource("Mesh_1")
 
 [node name="LandingPadInner" type="StaticBody3D" parent="GreyboxArena"]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 0, 0.14, 13.5)
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 0, 0.07, 13.5)
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/LandingPadInner"]
@@ -879,6 +879,7 @@ mesh = SubResource("Mesh_22")
 
 [node name="AbyssRimNorth" type="StaticBody3D" parent="GreyboxArena/Abyss"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 15, 0.07, 9.8)
+collision_layer = 0
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssRimNorth"]
@@ -890,6 +891,7 @@ mesh = SubResource("Mesh_23")
 
 [node name="AbyssRimSouth" type="StaticBody3D" parent="GreyboxArena/Abyss"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 15, 0.07, 18.2)
+collision_layer = 0
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssRimSouth"]
@@ -901,6 +903,7 @@ mesh = SubResource("Mesh_24")
 
 [node name="AbyssRimWest" type="StaticBody3D" parent="GreyboxArena/Abyss"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 10.8, 0.07, 14)
+collision_layer = 0
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssRimWest"]
@@ -912,6 +915,7 @@ mesh = SubResource("Mesh_25")
 
 [node name="AbyssRimEast" type="StaticBody3D" parent="GreyboxArena/Abyss"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 19.2, 0.07, 14)
+collision_layer = 0
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssRimEast"]

@@ -137,6 +137,12 @@ func _apply_return(body: Node3D) -> void:
 	var character: CharacterBody3D = body as CharacterBody3D
 	if character != null:
 		var target: Vector3 = _nearest_spawn(character.global_position)
+		# Spawn ocupado (ex.: P2 parado nele): desloca p/ nao lancar o mago
+		# na depenetração das capsulas sobrepostas.
+		for node: Node in get_tree().get_nodes_in_group(&"players"):
+			var other: Node3D = node as Node3D
+			if other != null and other != character and other.global_position.distance_to(target) < 1.2:
+				target += Vector3(1.1, 0.0, 0.0)
 		character.global_position = target
 		character.velocity = Vector3.ZERO
 		body_returned.emit(body, target)
