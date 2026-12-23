@@ -10,7 +10,9 @@ extends Node
 ## sao move/sprint canonicos e viram yaw/turbo ao pilotar). A camera e filha do
 ## mago, entao segue a vassoura automaticamente. Desembarca com grab_interact
 ## apenas com a vassoura ancorada de novo (pouso seguro); troca de assento em
-## voo e queda recuperavel sao do M1.3/GDD 3.2, nao do M0.
+## voo e queda recuperavel sao do M1.3/GDD 3.2, nao do M0. Integracao M0: o
+## avatar P2 (accepts_local_input=false, sem locomocao) nao le a tecla do P1;
+## embarca/desembarca junto com a tripulacao (senao nunca alcanca o pad).
 ##
 ## Arvore: WizardPlayer (CharacterBody3D) > SeatController (Node, este script)
 
@@ -46,7 +48,7 @@ func get_broom() -> Broom:
 func _physics_process(_delta: float) -> void:
 	if _wizard == null or _wizard.is_tumbled():
 		return
-	if Input.is_action_just_pressed(&"grab_interact"):
+	if _accepts_input(_wizard) and Input.is_action_just_pressed(&"grab_interact"):
 		if is_seated():
 			try_disembark()
 		else:
@@ -65,7 +67,11 @@ func try_board() -> bool:
 	var index: int = candidate.claim_seat(_wizard)
 	if index < 0:
 		return false
-	_broom = candidate
+	return _occupy(candidate, index, true)
+
+
+func _occupy(broom: Broom, index: int, cascade_crew: bool) -> bool:
+	_broom = broom
 	_seat_index = index
 	_saved_collision_mask = _wizard.collision_mask
 	_saved_collision_layer = _wizard.collision_layer
@@ -75,6 +81,8 @@ func try_board() -> bool:
 	_wizard.set_seated(true)
 	_lock_to_seat()
 	boarded.emit(_seat_index)
+	if cascade_crew:
+		_board_crew()
 	return true
 
 
@@ -82,7 +90,7 @@ func try_board() -> bool:
 func try_disembark() -> bool:
 	if not is_seated() or not _broom.is_anchored():
 		return false
-	var side: Vector3 = _broom.global_transform.basis.x
+	var side: Vector3 = _broom.global_transform.basis.x * (1.0 if _seat_index == 0 else -1.0)
 	var exit_pos: Vector3 = _broom.global_position + side * 1.6
 	exit_pos.y = _wizard.global_position.y
 	_broom.release_seat(_wizard)
@@ -94,6 +102,7 @@ func try_disembark() -> bool:
 	_wizard.velocity = Vector3.ZERO
 	_wizard.set_seated(false)
 	disembarked.emit()
+	_disembark_crew()
 	return true
 
 
@@ -117,3 +126,30 @@ func _find_boardable_broom() -> Broom:
 			best = broom
 			best_dist = dist
 	return best
+
+## Embarca avatares sem input proprio (P2) na mesma vassoura, se houver assento.
+func _board_crew() -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"players"):
+		var other: WizardPlayer = node as WizardPlayer
+		if other == null or other == _wizard or _accepts_input(other):
+			continue
+		var seat: SeatController = other.get_node_or_null(^"SeatController") as SeatController
+		if seat != null and not seat.is_seated():
+			var index: int = _broom.claim_seat(other)
+			if index >= 0:
+				seat._occupy(_broom, index, false)
+
+
+func _disembark_crew() -> void:
+	for node: Node in get_tree().get_nodes_in_group(&"players"):
+		var other: WizardPlayer = node as WizardPlayer
+		if other == null or other == _wizard or _accepts_input(other):
+			continue
+		var seat: SeatController = other.get_node_or_null(^"SeatController") as SeatController
+		if seat != null and seat.is_seated():
+			seat.try_disembark()
+
+## accepts_local_input e do M0.4; sem a propriedade (branch M0.3 sozinha) = true.
+func _accepts_input(wizard: WizardPlayer) -> bool:
+	var value: Variant = wizard.get(&"accepts_local_input")
+	return value == null or bool(value)
