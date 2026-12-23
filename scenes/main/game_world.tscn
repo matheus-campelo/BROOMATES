@@ -1,4 +1,4 @@
-[gd_scene load_steps=130 format=3]
+[gd_scene load_steps=131 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/graphics_preset.gd" id="1_5cwbi"]
 [ext_resource type="Environment" path="res://assets/environments/base_world_env.tres" id="2_4nb2m"]
@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/wizard_player.tscn" id="4_wiz"]
 [ext_resource type="Script" path="res://scenes/main/tumble_test_pad.gd" id="5_pad"]
 [ext_resource type="Script" path="res://scenes/main/greybox_arena.gd" id="6_arena"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/broom.tscn" id="7_broom"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_u04jg"]
 size = Vector3(1.6, 1.6, 1.6)
@@ -993,6 +994,9 @@ mesh = SubResource("Mesh_AbyssWallWest")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, -3.5, 14)
 material_override = SubResource("Mat_pit")
 mesh = SubResource("Mesh_AbyssWallEast")
+
+[node name="Broom" parent="." instance=ExtResource("7_broom")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 13.5)
 
 [node name="WizardPlayerP2" parent="." instance=ExtResource("4_wiz")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 0.05, 10.5)
