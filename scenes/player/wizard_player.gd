@@ -3,7 +3,7 @@ extends CharacterBody3D
 ## Controlador do mago em 3a pessoa (M0.2): locomocao, estamina, agachar,
 ## escalada de borda baixa, tombo animado (1,2-2,0s) e soltura de chapeu/barba.
 
-enum State { ACTIVE, TUMBLED }
+enum State { ACTIVE, TUMBLED, SEATED }
 
 const SLOT_HAT: StringName = &"hat"
 const SLOT_BEARD: StringName = &"beard"
@@ -60,6 +60,7 @@ var _tumble_tween: Tween = null
 @onready var _hud: PlayerHud = $PlayerHud
 
 func _ready() -> void:
+	_collider.shape = _collider.shape.duplicate() as Shape3D # capsula por instancia (M0.3)
 	if not is_in_group(&"players"):
 		add_to_group(&"players")
 	_stamina = max_stamina
@@ -73,7 +74,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _ledge_cooldown > 0.0:
 		_ledge_cooldown = maxf(0.0, _ledge_cooldown - delta)
-	if _state == State.ACTIVE:
+	if _state == State.SEATED:
+		return # SeatController trava no assento; sem locomocao ao pilotar.
+	elif _state == State.ACTIVE:
 		_process_active(delta)
 	else:
 		_process_tumbled(delta)
@@ -122,7 +125,6 @@ func _process_active(delta: float) -> void:
 	if move_dir.length_squared() > 0.01:
 		var target_angle: float = atan2(-move_dir.x, -move_dir.z)
 		_visual_root.rotation.y = lerp_angle(_visual_root.rotation.y, target_angle, clampf(turn_speed * delta, 0.0, 1.0))
-
 func _process_tumbled(delta: float) -> void:
 	velocity.y -= gravity * delta
 	var drag_t: float = clampf((4.5 if is_on_floor() else 1.0) * delta, 0.0, 1.0)
@@ -153,6 +155,12 @@ func assist_recovery() -> void:
 
 func get_tumble_time_remaining() -> float: return maxf(0.0, _tumble_timer)
 func is_tumbled() -> bool: return _state == State.TUMBLED
+func is_seated() -> bool: return _state == State.SEATED
+func set_seated(seated: bool) -> void:
+	_state = State.SEATED if seated else State.ACTIVE
+	velocity = Vector3.ZERO
+	_hands.set_input_enabled(not seated)
+	if seated: _hands.force_drop()
 func is_cosmetic_detached(slot: StringName) -> bool: return bool(_detached_slots.get(slot, false))
 func get_head_anchor_position() -> Vector3: return _head_anchor.global_position
 

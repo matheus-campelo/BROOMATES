@@ -1,9 +1,10 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/wizard_player.gd" id="1_wiz"]
 [ext_resource type="Script" path="res://scenes/player/third_person_camera.gd" id="2_cam"]
 [ext_resource type="Script" path="res://scenes/player/player_hands.gd" id="3_hands"]
 [ext_resource type="Script" path="res://scenes/player/player_hud.gd" id="4_hud"]
+[ext_resource type="Script" path="res://scenes/player/seat_controller.gd" id="5_seat"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -230,3 +231,6 @@ grow_vertical = 0
 mouse_filter = 2
 value = 100.0
 show_percentage = false
+
+[node name="SeatController" type="Node" parent="."]
+script = ExtResource("5_seat")
