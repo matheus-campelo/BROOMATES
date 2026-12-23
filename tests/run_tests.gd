@@ -1,5 +1,5 @@
 extends SceneTree
-## Suite de verificacao headless do M0.2 (`tests/run_tests.gd`).
+## Suite de verificacao headless do M0.2 + M0.3 (broom_test_suite.gd) (`tests/run_tests.gd`).
 ## Executada automaticamente pelo CI (.github/workflows/ci.yml) no Godot 4.7.2-stable.
 
 const GAME_WORLD_SCENE: PackedScene = preload("res://scenes/main/game_world.tscn")
@@ -31,6 +31,14 @@ func _run_all() -> void:
 	_test_hands_heavy_grab_and_drop(world)
 
 	world.queue_free()
+	await process_frame
+
+	var broom_suite: BroomTestSuite = BroomTestSuite.new()
+	root.add_child(broom_suite)
+	var broom_result: Array[int] = await broom_suite.run()
+	_passed += broom_result[0]
+	_failures += broom_result[1]
+	broom_suite.queue_free()
 	await process_frame
 
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failures])

@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="BroomData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/brooms/broom_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"apprentice_broom"
+display_name = "Vassoura de Aprendiz"
+cost = 0
+cargo_slots = 2
+max_speed = 10.0
+stability = 0.55
+wind_resistance = 0.3
+winch_strength = 1.0
+cruise_speed = 4.5
+vertical_speed = 3.2
+yaw_rate_deg = 55.0
+base_mass_kg = 60.0
+crew_member_mass_kg = 70.0
+lift_accel = 7.0
+forward_accel = 5.0
