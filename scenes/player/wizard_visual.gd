@@ -1,16 +1,8 @@
 class_name WizardVisual
 extends Node3D
-## Visual do mago (M0.5, antecipacao do M4.1a): instancia o modelo
-## game-ready `char_wizard.glb` sob o VisualRoot e expoe animacao,
-## chapeu/barba destacaveis e variante de cor p/ o `WizardPlayer`.
-##
-## Arvore (modelo presente):
-##   VisualRoot (este script)
-##   |- WizardModel (GLB) / wizard_rig / Skeleton3D + 12 MeshInstance3D
-##   |- LedgeLowRay / LedgeHighRay (raycasts do M0.2, na cena)
-##   `- AnimationPlayer (WizardAnimator, biblioteca procedural)
-## Sem o GLB (binario LFS ainda nao subiu) monta o greybox do M0.2 em
-## codigo, p/ o jogo e o CI seguirem verdes; o tombo usa o tween do player.
+## Visual do mago (M0.5): instancia `char_wizard.glb` sob o VisualRoot e
+## expoe animacao (+ camada de vida), chapeu/barba destacaveis e cor P1-P4.
+## Sem o GLB (LFS pendente) monta o greybox do M0.2 p/ jogo/CI verdes.
 
 const MODEL_PATH: String = "res://assets/models/char_wizard.glb"
 const SLOT_HAT: StringName = &"hat"
@@ -27,6 +19,7 @@ var _templates: Dictionary = {}
 var _sockets: Dictionary = {}
 var _greybox_tint_materials: Array[StandardMaterial3D] = []
 var _variant: int = 0
+var _life_rig: WizardLifeRig = null
 
 @onready var _animator: WizardAnimator = $AnimationPlayer
 
@@ -51,14 +44,22 @@ func get_animator() -> WizardAnimator:
 	return _animator
 
 
+func get_life_rig() -> WizardLifeRig:
+	return _life_rig
+
+
 func get_color_variant() -> int:
 	return _variant
 
 
 func update_animation(delta: float, horizontal_speed: float, grounded: bool,
-		vertical_velocity: float, crouching: bool, hold_weight: int, tumbled: bool) -> void:
+		vertical_velocity: float, crouching: bool, hold_weight: int, tumbled: bool,
+		seated: bool = false) -> void:
 	_animator.update_locomotion(delta, horizontal_speed, grounded,
-		vertical_velocity, crouching, hold_weight, tumbled)
+		vertical_velocity, crouching, hold_weight, tumbled, seated)
+	if _life_rig != null:
+		_life_rig.feed(delta, global_position, global_rotation.y, horizontal_speed,
+			grounded, hold_weight, seated, tumbled)
 
 
 func play_tumble(duration: float) -> void:
@@ -119,14 +120,16 @@ func _build_model() -> void:
 	_meshes[SLOT_BEARD] = _skeleton.get_node_or_null("beard") as MeshInstance3D
 	_templates[SLOT_HAT] = _make_detached_template(_meshes[SLOT_HAT] as MeshInstance3D)
 	_templates[SLOT_BEARD] = _make_detached_template(_meshes[SLOT_BEARD] as MeshInstance3D)
-	# Templates como filhos ocultos: fora da arvore, o free() no _exit_tree
-	# gerava ERROR de material nulo no rendering dummy (headless/CI).
+	# Templates ocultos na arvore: fora dela, free() gerava ERROR headless.
 	for template: Node in _templates.values():
 		var wrapper: Node3D = template as Node3D
 		if wrapper != null and wrapper.get_parent() == null:
 			wrapper.visible = false
 			add_child(wrapper)
 	_animator.setup(_skeleton, get_path_to(_skeleton))
+	_life_rig = WizardLifeRig.new()
+	add_child(_life_rig)
+	_life_rig.setup(_skeleton, float(get_instance_id() % 628) / 100.0)
 	if _variant != 0:
 		_apply_model_variant()
 

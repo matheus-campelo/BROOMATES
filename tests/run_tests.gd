@@ -155,11 +155,11 @@ func _test_wizard_visual_and_animations(world: Node3D) -> void:
 	var animator: WizardAnimator = visual.get_animator()
 	var expected: Array[StringName] = [&"idle", &"walk", &"run", &"crouch_idle", &"crouch_walk", &"jump",
 		&"fall", &"carry_light_idle", &"carry_light_walk", &"carry_heavy_idle", &"carry_heavy_walk",
-		&"tumble", &"pickup", &"RESET"]
+		&"tumble", &"pickup", &"land", &"land_hard", &"sit_idle", &"RESET"]
 	var all_present: bool = animator.is_ready_anim()
 	for anim_name: StringName in expected:
 		all_present = all_present and animator.has_wizard_animation(anim_name)
-	_assert_true(all_present, "AnimationLibrary has all 13 procedural animations + RESET")
+	_assert_true(all_present, "AnimationLibrary has 16 procedural animations + RESET")
 	var cases: Array = [[0.0, true, 0.0, false, 0, &"idle"], [5.2, true, 0.0, false, 0, &"walk"],
 		[8.2, true, 0.0, false, 0, &"run"], [0.0, true, 0.0, true, 0, &"crouch_idle"],
 		[2.8, true, 0.0, true, 0, &"crouch_walk"], [0.0, true, 0.0, false, 1, &"carry_light_idle"],
@@ -175,8 +175,32 @@ func _test_wizard_visual_and_animations(world: Node3D) -> void:
 	animator.reset_pose()
 	var foot_rest: Vector3 = skeleton.get_bone_global_pose(skeleton.find_bone("foot_r")).origin
 	_assert_true(absf(foot_rest.z) < 0.05, "RESET returns bones to rest pose")
-	for i: int in 40:
+	var life_rig: WizardLifeRig = visual.get_life_rig()
+	_assert_true(life_rig != null and life_rig.modifier_count() == 3,
+		"Life layer: 3 additive modifiers (breath/secondary/arms)")
+	animator.update_locomotion(0.016, 0.0, true, 0.0, false, 0, false, true)
+	_assert_true(animator.current_animation_name() == &"sit_idle",
+		"Animator picks sit_idle when seated")
+	animator.update_locomotion(0.016, 0.0, true, 0.0, false, 0, false)
+	var hat_idx: int = skeleton.find_bone("HatBone")
+	var chest_idx: int = skeleton.find_bone("chest")
+	var hat_min: Vector3 = Vector3.INF
+	var hat_max: Vector3 = -Vector3.INF
+	var chest_min_y: float = INF
+	var chest_max_y: float = -INF
+	for i: int in 240:
 		await physics_frame
+		var hat_pos: Vector3 = skeleton.get_bone_global_pose(hat_idx).origin
+		hat_min = hat_min.min(hat_pos)
+		hat_max = hat_max.max(hat_pos)
+		var chest_y: float = skeleton.get_bone_global_pose(chest_idx).origin.y
+		chest_min_y = minf(chest_min_y, chest_y)
+		chest_max_y = maxf(chest_max_y, chest_y)
+	var hat_sway: float = (hat_max - hat_min).length()
+	_assert_true(hat_sway > 0.004,
+		"Idle alive: hat/star keeps moving (sway=%.4f m)" % hat_sway)
+	_assert_true(chest_max_y - chest_min_y > 0.002,
+		"Idle alive: breathing moves chest (dy=%.4f m)" % (chest_max_y - chest_min_y))
 	var boots: MeshInstance3D = skeleton.get_node("boots") as MeshInstance3D
 	var boots_aabb: AABB = boots.global_transform * boots.get_aabb()
 	_assert_true(boots_aabb.position.y > -0.06 and boots_aabb.position.y < 0.09, "Boots on ground min_y=%.3f" % boots_aabb.position.y)

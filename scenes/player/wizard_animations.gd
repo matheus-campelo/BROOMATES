@@ -8,6 +8,7 @@ extends RefCounted
 ## X positivo balanca membro p/ frente, tronco p/ frente = X negativo.
 ## `hips_pos` = deslocamento (m) do `hips`; osso omitido numa pose = rest.
 
+const Extra: GDScript = preload("res://scenes/player/wizard_animations_extra.gd")
 const BONES: Array[String] = ["hips", "spine", "chest", "neck", "HeadBone", "HatBone", "BeardBone",
 	"upper_arm_r", "forearm_r", "hand_r", "upper_arm_l", "forearm_l", "hand_l",
 	"thigh_r", "shin_r", "foot_r", "thigh_l", "shin_l", "foot_l"]
@@ -21,19 +22,32 @@ static func build_library(skeleton: Skeleton3D, skeleton_path: NodePath) -> Anim
 	_add(lib, skeleton, skeleton_path, &"idle", 2.6, true, _idle_keys(ARM_FREE))
 	_add(lib, skeleton, skeleton_path, &"carry_light_idle", 2.6, true, _idle_keys(ARM_LIGHT))
 	_add(lib, skeleton, skeleton_path, &"carry_heavy_idle", 2.6, true, _idle_keys(ARM_HEAVY))
-	_add(lib, skeleton, skeleton_path, &"walk", 0.72, true,
-		_gait_keys(0.72, 34.0, 42.0, 30.0, -7.0, 0.022, -0.015, ARM_FREE, 0.0, 0.0))
-	_add(lib, skeleton, skeleton_path, &"run", 0.52, true,
-		_gait_keys(0.52, 52.0, 68.0, 46.0, -14.0, 0.045, -0.03, ARM_FREE, 0.0, 0.0))
-	_add(lib, skeleton, skeleton_path, &"carry_light_walk", 0.76, true,
-		_gait_keys(0.76, 30.0, 38.0, 26.0, -5.0, 0.018, -0.02, ARM_LIGHT, 0.0, 0.0))
-	_add(lib, skeleton, skeleton_path, &"carry_heavy_walk", 0.84, true,
-		_gait_keys(0.84, 26.0, 34.0, 0.0, 5.0, 0.014, -0.045, ARM_HEAVY, 0.0, 0.0))
-	_add(lib, skeleton, skeleton_path, &"crouch_walk", 0.8, true,
-		_gait_keys(0.8, 24.0, 30.0, 16.0, -22.0, 0.012, -0.27, ARM_FREE, 62.0, -78.0))
-	_add(lib, skeleton, skeleton_path, &"crouch_idle", 2.2, true, _crouch_idle_keys())
+	# Pe deslizando: perna efetiva L~0.50 m (quadril->sola); passo =
+	# 2*L*sen(amp_coxa), velocidade casada = 2*passo/ciclo. Walk
+	# (42 graus, 0.50 s) casa ~2.7 m/s e run (58 graus, 0.38 s) ~4.5
+	# m/s, contra 5.2/8.2 do player: casar 100% pediria 7-8 passos/s.
+	# Ciclos curtos + amplitude maior cortam o deslize pela metade e
+	# leem como trote toy; o robe cobre as pernas e mascara o resto.
+	_add(lib, skeleton, skeleton_path, &"walk", 0.5, true,
+		_gait_keys(0.5, 42.0, 46.0, 34.0, -7.0, 0.026, -0.015, ARM_FREE, 0.0, 0.0))
+	_add(lib, skeleton, skeleton_path, &"run", 0.38, true,
+		_gait_keys(0.38, 58.0, 72.0, 50.0, -14.0, 0.05, -0.03, ARM_FREE, 0.0, 0.0))
+	_add(lib, skeleton, skeleton_path, &"carry_light_walk", 0.54, true,
+		_gait_keys(0.54, 38.0, 42.0, 24.0, -5.0, 0.02, -0.02, ARM_LIGHT, 0.0, 0.0))
+	_add(lib, skeleton, skeleton_path, &"carry_heavy_walk", 0.6, true,
+		_gait_keys(0.6, 34.0, 40.0, 0.0, 5.0, 0.016, -0.045, ARM_HEAVY, 0.0, 0.0))
+	_add(lib, skeleton, skeleton_path, &"crouch_walk", 0.62, true,
+		_gait_keys(0.62, 30.0, 34.0, 16.0, -22.0, 0.012, -0.27, ARM_FREE, 62.0, -78.0))
+	_add(lib, skeleton, skeleton_path, &"crouch_idle", 2.2, true,
+		Extra.crouch_idle_keys())
 	_add(lib, skeleton, skeleton_path, &"jump", 0.45, false, _jump_keys())
 	_add(lib, skeleton, skeleton_path, &"fall", 0.8, true, _fall_keys())
+	_add(lib, skeleton, skeleton_path, &"land", 0.28, false,
+		Extra.land_keys(1.0, 1.0))
+	_add(lib, skeleton, skeleton_path, &"land_hard", 0.38, false,
+		Extra.land_keys(1.45, 1.36))
+	_add(lib, skeleton, skeleton_path, &"sit_idle", 2.4, true,
+		Extra.sit_idle_keys())
 	_add(lib, skeleton, skeleton_path, &"tumble", 1.6, false, _tumble_keys())
 	_add(lib, skeleton, skeleton_path, &"pickup", 0.55, false, _pickup_keys())
 	return lib
@@ -44,11 +58,13 @@ static func _add(lib: AnimationLibrary, skeleton: Skeleton3D, path: NodePath,
 	anim.length = length
 	anim.step = 1.0 / 30.0
 	anim.loop_mode = Animation.LOOP_LINEAR if loops else Animation.LOOP_NONE
+	var interp: Animation.InterpolationType = Animation.INTERPOLATION_CUBIC
 	for bone: String in BONES:
 		var idx: int = skeleton.find_bone(bone)
 		if idx < 0:
 			continue
 		var track: int = anim.add_track(Animation.TYPE_ROTATION_3D)
+		anim.track_set_interpolation_type(track, interp)
 		anim.track_set_path(track, NodePath(str(path) + ":" + bone))
 		var rest_q: Quaternion = skeleton.get_bone_rest(idx).basis.get_rotation_quaternion()
 		var global_basis: Basis = skeleton.get_bone_global_rest(idx).basis
@@ -65,6 +81,7 @@ static func _add(lib: AnimationLibrary, skeleton: Skeleton3D, path: NodePath,
 	var hips_idx: int = skeleton.find_bone("hips")
 	if hips_idx >= 0:
 		var pos_track: int = anim.add_track(Animation.TYPE_POSITION_3D)
+		anim.track_set_interpolation_type(pos_track, interp)
 		anim.track_set_path(pos_track, NodePath(str(path) + ":hips"))
 		var rest_pos: Vector3 = skeleton.get_bone_rest(hips_idx).origin
 		for key: Array in keys:
@@ -139,24 +156,6 @@ static func _gait_keys(cycle: float, thigh_amp: float, shin_amp: float, arm_amp:
 		}
 		_arm_pose(pose, arm_mode)
 		keys.append([phase * cycle, pose])
-	return keys
-
-static func _crouch_idle_keys() -> Array:
-	var keys: Array = []
-	for i: int in 3:
-		var phase: float = float(i) / 2.0
-		var breath: float = sin(TAU * phase)
-		keys.append([phase * 2.2, {
-			"hips_pos": Vector3(0.0, -0.28 + 0.005 * breath, 0.02),
-			"thigh_r": Vector3(68.0, 0.0, 6.0), "thigh_l": Vector3(68.0, 0.0, -6.0),
-			"shin_r": Vector3(-86.0, 0.0, 0.0), "shin_l": Vector3(-86.0, 0.0, 0.0),
-			"foot_r": Vector3(18.0, 0.0, 0.0), "foot_l": Vector3(18.0, 0.0, 0.0),
-			"spine": Vector3(-14.0, 0.0, 0.0), "chest": Vector3(-16.0 - 1.5 * breath, 0.0, 0.0),
-			"HeadBone": Vector3(14.0, 4.0 * breath, 0.0),
-			"upper_arm_r": Vector3(34.0, 0.0, 6.0), "upper_arm_l": Vector3(34.0, 0.0, -6.0),
-			"forearm_r": Vector3(14.0, 0.0, 0.0), "forearm_l": Vector3(14.0, 0.0, 0.0),
-			"BeardBone": Vector3(3.0 * breath, 0.0, 0.0),
-		}])
 	return keys
 
 static func _jump_keys() -> Array:
