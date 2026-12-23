@@ -44,9 +44,8 @@ func _build_skeleton() -> void:
 	_beard_idx = _skeleton.find_bone("BeardBone")
 
 func _fresh_modifier() -> void:
-	if _modifier != null:
-		_modifier.queue_free()
-		_skeleton.remove_child(_modifier)
+	if is_instance_valid(_modifier):
+		_modifier.free()  # imediato: queue_free diferido vazava p/ o cenario seguinte
 	_modifier = WizardSecondaryModifier.new()
 	_skeleton.add_child(_modifier)
 	_modifier.active = false  # integracao manual, frame a frame

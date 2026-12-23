@@ -11,20 +11,42 @@ const BONES: Array[String] = ["upper_arm_r", "forearm_r", "hand_r",
 var _skeleton: Skeleton3D = null
 var _modifier: WizardArmModifier = null
 var _failures: int = 0
+var _passed: int = 0
 
 
 func _initialize() -> void:
+	# Diferido: _step le global_transform do esqueleto, que exige a
+	# arvore iterando (no _initialize sincrono, !is_inside_tree).
+	call_deferred(&"_run")
+
+
+func _run() -> void:
 	_test_elbow_alive()
 	_test_stop_overshoot()
 	_test_yaw_lag()
 	_test_heavy_tremor_and_firm()
 	_test_seated_and_tumbled()
+	_free_rig()
+	print("SUMMARY: %d passed, %d failed" % [_passed, _failures])
 	print("ARM CHECK: %s (%d falhas)" % ["OK" if _failures == 0 else "FALHOU", _failures])
 	quit(0 if _failures == 0 else 1)
 
 
+func _free_rig() -> void:
+	# Rig anterior liberado de verdade (antes vazava: "resources still
+	# in use at exit" mascarava erro real no log do CI).
+	if is_instance_valid(_modifier):
+		_modifier.free()
+	if is_instance_valid(_skeleton):
+		_skeleton.free()
+	_modifier = null
+	_skeleton = null
+
+
 func _make_rig() -> void:
+	_free_rig()
 	_skeleton = Skeleton3D.new()
+	root.add_child(_skeleton)  # setup le rest global: precisa estar na arvore
 	var parents: Array[int] = [-1, 0, 1, -1, 3, 4]
 	for i: int in BONES.size():
 		_skeleton.add_bone(BONES[i])
@@ -33,6 +55,8 @@ func _make_rig() -> void:
 		_skeleton.set_bone_rest(i, Transform3D(Basis.IDENTITY,
 			Vector3(0.3 if i < 3 else -0.3, -0.25 * float(i % 3), 0.0)))
 	_modifier = WizardArmModifier.new()
+	_skeleton.add_child(_modifier)
+	_modifier.active = false  # avanco manual via _step/_apply, sem frame real
 	_modifier.setup(_skeleton, WizardLifeData.new(), 0.0)
 
 
@@ -56,9 +80,12 @@ func _deg_z(bone: int) -> float:
 
 
 func _check(cond: bool, label: String) -> void:
-	print("%s %s" % ["PASS" if cond else "FAIL", label])
-	if not cond:
+	if cond:
+		_passed += 1
+		print("PASS: %s" % label)
+	else:
 		_failures += 1
+		push_error("FAIL: %s" % label)
 
 
 func _test_elbow_alive() -> void:
@@ -144,5 +171,9 @@ func _test_seated_and_tumbled() -> void:
 	var tumbled_elbow: float = _deg_x(1)
 	print("seated: pitch=%.1f cotovelo=%.1f | tumbled: pitch=%.1f cotovelo=%.1f"
 		% [seated_pitch, seated_elbow, tumbled_pitch, tumbled_elbow])
-	_check(seated_pitch > 12.0 and seated_elbow > 18.0, "sentado segurando (pitch/cotovelo)")
+	# Orcamento sentado: a pose sit_idle ja segura o cabo (ombro 52,
+	# cotovelo 24); o aditivo e contido p/ nao tirar a mao do cabo.
+	_check(seated_pitch > 2.0 and seated_pitch < 10.0
+		and seated_elbow > 6.0 and seated_elbow < 16.0,
+		"sentado: aditivo contido sobre a pose do cabo (pitch/cotovelo)")
 	_check(absf(tumbled_pitch) < 3.0 and tumbled_elbow < 3.0, "tombado solta (minimo)")

@@ -9,6 +9,10 @@ const WIZARD_SCENE: PackedScene = preload("res://scenes/player/wizard_player.tsc
 var _passed: int = 0
 var _failures: int = 0
 var _broom: Broom
+var _dummy1: Node = BroomDummy.new(0)
+var _dummy2: Node = BroomDummy.new(1)
+
+
 
 func run() -> Array[int]:
 	_spawn_arena()
@@ -16,12 +20,17 @@ func run() -> Array[int]:
 	_test_contracts()
 	await _test_stabilize_and_hover()
 	await _test_split_axes()
-	await _test_turbo()
 	await _test_weight_effect()
 	await _test_anchor()
-	await _test_brake()
 	await _test_boarding()
 	_release_all()
+	# Feel (vazia/assentos/deriva/turbo/pouso/wobble) em suite propria.
+	var feel_suite: BroomFeelTestSuite = BroomFeelTestSuite.new()
+	add_child(feel_suite)
+	var feel_result: Array[int] = await feel_suite.run()
+	_passed += feel_result[0]
+	_failures += feel_result[1]
+	feel_suite.queue_free()
 	return [_passed, _failures]
 
 func _spawn_arena() -> void:
@@ -38,6 +47,8 @@ func _spawn_arena() -> void:
 	_broom = BROOM_SCENE.instantiate() as Broom
 	_broom.position = Vector3(0.0, 6.0, 0.0)
 	add_child(_broom)
+	add_child(_dummy1)
+	add_child(_dummy2)
 
 func _test_contracts() -> void:
 	_assert_true(_broom != null, "broom.tscn instantiates as Broom (RigidBody3D)")
@@ -49,8 +60,9 @@ func _test_contracts() -> void:
 	_assert_true(_broom.get_node_or_null("Seat1") is Marker3D, "Seat1 marker exists")
 	_assert_true(_broom.get_node_or_null("Seat2") is Marker3D, "Seat2 marker exists")
 	_assert_true(_broom.get_node_or_null("CargoAnchor") is Marker3D, "CargoAnchor exists")
-	_assert_true(absf(_broom.get_total_mass_kg() - 200.0) < 0.01,
-			"Total mass = casco 60 + 2 magos x 70 = 200 kg")
+	_assert_true(absf(_broom.get_total_mass_kg() - 60.0) < 0.01,
+			"Empty broom mass = hull only 60 kg (crew adds 70 kg each)")
+	_assert_eq_int(_broom.get_crew_count(), 0, "Broom starts with empty seats")
 
 func _test_stabilize_and_hover() -> void:
 	await _reset(Vector3(0.0, 6.0, 0.0), Vector3(0.0, 0.0, deg_to_rad(35.0)))
@@ -80,18 +92,6 @@ func _test_split_axes() -> void:
 	Input.action_release(&"p2_alt_up")
 	_assert_true(_broom.global_position.y - y1 > 2.0,
 			"P2 alt_up climbs >2m in 1.5s (dy=%.2f)" % (_broom.global_position.y - y1))
-
-func _test_turbo() -> void:
-	await _reset(Vector3(0.0, 6.0, 40.0), Vector3.ZERO)
-	await _frames(120)
-	var cruise: float = _horizontal_speed()
-	Input.action_press(&"p1_turbo")
-	await _frames(120)
-	Input.action_release(&"p1_turbo")
-	var turbo_speed: float = _horizontal_speed()
-	_assert_true(cruise > 3.4, "Cruise speed reached (%.2f m/s)" % cruise)
-	_assert_true(turbo_speed > cruise + 2.5,
-			"P1 turbo boosts speed (%.2f -> %.2f m/s)" % [cruise, turbo_speed])
 
 func _test_weight_effect() -> void:
 	await _reset(Vector3(0.0, 4.0, 0.0), Vector3.ZERO)
@@ -137,21 +137,12 @@ func _test_anchor() -> void:
 	_assert_true(_broom.global_position.y > anchored_pos.y + 1.0,
 			"Broom takes off after anchor release (y=%.2f)" % _broom.global_position.y)
 
-func _test_brake() -> void:
-	await _reset(Vector3(0.0, 6.0, 40.0), Vector3.ZERO)
-	await _frames(120)
-	var cruise: float = _horizontal_speed()
-	Input.action_press(&"p2_winch")
-	await _frames(120)
-	Input.action_release(&"p2_winch")
-	_assert_true(_horizontal_speed() < cruise * 0.35,
-			"P2 brake (p2_winch) stops the drift (%.2f -> %.2f m/s)"
-			% [cruise, _horizontal_speed()])
-
 func _test_boarding() -> void:
 	await _reset(Vector3(0.0, 0.45, 0.0), Vector3.ZERO)
 	await _frames(120)
 	_assert_true(_broom.is_anchored(), "Broom anchored before boarding")
+	_broom.release_seat(_dummy1)
+	_broom.release_seat(_dummy2)
 	var wizard: WizardPlayer = WIZARD_SCENE.instantiate() as WizardPlayer
 	wizard.position = Vector3(1.6, 0.05, 0.0)
 	add_child(wizard)
@@ -169,6 +160,8 @@ func _test_boarding() -> void:
 	_assert_eq_int(seat.get_seat_index(), 0, "First wizard takes Seat1")
 	_assert_eq_int(wizard.collision_mask & 4, 0, "Seated wizard ignores hull layer")
 	_assert_eq_int(_broom.get_crew_count(), 1, "Crew count follows boarding")
+	_broom.claim_seat(_dummy2)
+	_assert_eq_int(_broom.get_crew_count(), 2, "Dummy crew occupies Seat2 for altitude")
 	Input.action_press(&"p2_alt_up")
 	await _frames(90)
 	Input.action_release(&"p2_alt_up")
@@ -188,6 +181,7 @@ func _test_boarding() -> void:
 	_assert_true(not seat.is_seated() and not wizard.is_seated(),
 			"Wizard disembarks after landing")
 	_assert_eq_int(wizard.collision_mask, 239, "Collision mask restored after disembark")
+	_broom.release_seat(_dummy2)
 	wizard.queue_free()
 	wizard2.queue_free()
 	await _frames(5)
@@ -202,6 +196,8 @@ func _reset(pos: Vector3, rot: Vector3) -> void:
 	_release_all()
 	_broom.break_anchor()
 	_broom.set_cargo(0.0)
+	_broom.claim_seat(_dummy1)
+	_broom.claim_seat(_dummy2)
 	_broom.freeze = true
 	_broom.global_position = pos
 	_broom.rotation = rot
