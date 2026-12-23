@@ -49,6 +49,11 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 - [ ] **M0.4 — Arena de greybox M0 integrada** · branch: `m0/greybox-playground`
   - Arquivos: integração em `scenes/main/game_world.tscn` com obstáculos, anéis de teste e abismo com retorno seguro
   - Pronto quando: 2 jogadores locais conseguem embarcar, pilotar, derrubar chapéu e pousar sem erros no console. **Lembrete do `M0.1`:** trocar os `BoxShape3D` de `ReferenceBarrel` e `ReferenceBall` em `game_world.tscn` se forem reaproveitados como colisores de gameplay.
+- [x] **M0.5 — Mago game-ready + animações procedurais (antecipação do M4.1a + base do M4.1b)** · branch: `m0/wizard-model-animations`
+  - Decisão do Matheus (23/12/2026): substituir o greybox do mago já no M0, sem esperar o M4. Arquivos: `assets/models/char_wizard.glb` (+ `.import`), `scenes/player/wizard_visual.gd`, `scenes/player/wizard_animator.gd`, `scenes/player/wizard_animations.gd`, `scenes/player/wizard_palette.gd`, integração em `wizard_player.tscn/.gd` e `detached_prop.gd`, testes em `tests/run_tests.gd`.
+  - Modelo: 17.870 tris, 12 meshes nomeadas, atlas 1024² embutido, 2 materiais, rig de 18 ossos + sockets `HatBone`/`BeardBone`/`HandR`/`HandL`/`HeadBone`, 2,02 m com chapéu (cabeça ~1,47 m), pivô na base, frente `-Z`, **zero animações embutidas**. Cápsula r=0,35 h=1,6 do M0.2 mantida (chapéu vaza acima, colisão ignora chapéu; braços ±0,71 m e barba z=-0,42 podem atravessar parede visualmente — aceito no M0). `HeadAnchor` y=1,19, `NameLabel` y=2,22. Bug latente corrigido: cápsula duplicada por instância (agachar não vaza p/ o 2º mago do M0.4).
+  - Animações procedurais em código (keyframes de ossos gerados em `WizardAnimations`, `AnimationPlayer` com blending 0,18 s e `RESET`): `idle`, `walk`, `run`, `crouch_idle`, `crouch_walk`, `jump`, `fall`, `carry_light_idle/walk`, `carry_heavy_idle/walk`, `tumble` (escalado p/ 1,2–2,0 s, junto do tween do VisualRoot) e `pickup` (recolher/agarrar). Chapéu/barba do tombo são as peças reais do modelo (mesh escondida + `DetachedProp` com cópia não-skinned, esfera r=0,38/0,26 por slot). Variantes P1–P4 por remapeamento de matiz do atlas em runtime (`color_variant` 0–3), sem binário novo.
+  - **Pendência de binário:** o GLB (e o PNG do atlas extraído no import) sobe via Git LFS; enquanto não estiver na branch, `WizardVisual` monta o greybox do M0.2 em código e o CI segue verde (58 testes sem GLB / 74 com GLB). **Não mergear antes do GLB entrar na branch via LFS.**
 - [ ] **GATE M0 (Playtest humano — Go/No-Go):** 2 pessoas pilotam por 5 min sem tutorial longo e riem. Se frustrar ou exigir >60s de explicação, pivotar controle antes do M1.
 
 ---
@@ -166,10 +171,10 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 ## M4 — Fase comercial *(condicionada ao gate de diversão do M3; só entra se o playtest com amigos aprovar)*
 
 - [ ] **M4.1 — Arte final: Magos, Rig, Expressões e Cosméticos** *(fatiado no S0.8: rig/animação por IA é o elo fraco — 1 PR por fatia, sequenciais; regra prática para `.glb` de IA em `M4.1`–`M4.5`: sempre passar por decimate/limpeza, aplicar `Scale (1,1,1)`, pivô na base `(0,0,0)` e conferir UVs do `palette_atlas` no Blender antes do commit)*
-  - [ ] **M4.1a — Modelo + rig 15–18 ossos + pesos** · branch: `m4/art-wizards-rig`
+  - [x] **M4.1a — Modelo + rig 15–18 ossos + pesos** · branch: `m4/art-wizards-rig` *(antecipado p/ o M0.5 por decisão do Matheus em 23/12/2026; pendência: upload do GLB via LFS)*
     - Arquivos: `assets/models/char_wizard.glb` (IA/modelo gratuito modificado por IA; proveniência em `docs/DEPENDENCIES.md`), `BoneAttachment3D` (`HatBone`/`BeardBone`/`HandR`/`HandL`/`HeadBone`)
     - Pronto quando: personagem dentro do orçamento (`docs/CONTRACTS.md` §10), deformação sem colapso em agachar/carregar/tombo, sockets estáveis sem *drift*.
-  - [ ] **M4.1b — Animações base** · branch: `m4/art-wizards-anim`
+  - [ ] **M4.1b — Animações base** · branch: `m4/art-wizards-anim` *(base procedural entregue no M0.5; aqui ficam refinamento, tombo/fala expressivos e transições sem pops)*
     - Arquivos: animações de locomoção/salto/agachar/carregar/tombo (geradas/retargetadas por IA)
     - Pronto quando: tombo e fala (RMS) expressivos em clipe; transições sem pops visíveis a 1080p.
   - [ ] **M4.1c — Expressões + cosméticos** · branch: `m4/art-wizards-cosmetics`
