@@ -24,19 +24,28 @@ func _run() -> void:
 	_p2 = world.get_node("WizardPlayerP2") as WizardPlayer
 	_broom = world.get_node("Broom") as Broom
 	_cam = _p1.get_node("CameraRig") as ThirdPersonCamera
-	_cam.set_inspect_zoom(true)
-	# P2 ao lado do P1 p/ o idle a dois (fases dessincronizadas).
-	_p2.global_position = _p1.global_position + Vector3(1.75, 0.05, 0.35)
+	# Staging em area aberta (longe do pad/obstaculos): caixas reposicionadas.
+	var light: RigidBody3D = world.get_node("TestLightBox") as RigidBody3D
+	var heavy: RigidBody3D = world.get_node("TestHeavyCrate") as RigidBody3D
+	light.global_position = Vector3(-3.4, 0.5, 9.0)
+	light.linear_velocity = Vector3.ZERO
+	heavy.global_position = Vector3(3.4, 0.6, 9.0)
+	heavy.linear_velocity = Vector3.ZERO
+	_p1.global_position = Vector3(0.0, 0.1, 9.0)
+	_p1.velocity = Vector3.ZERO
+	_p2.global_position = Vector3(1.9, 0.1, 9.4)
 	_p2.velocity = Vector3.ZERO
-	_face_visual(_p2, _p1.global_position + Vector3(0.0, 0.0, 6.0))
+	_face_visual(_p2, _p2.global_position + Vector3(0.0, 0.0, 6.0))
+	await _frames(20)
+	_cam.set_inspect_zoom(true)
 	_log("idle vivo P1+P2 (respiracao, sway, estrela)")
-	await _orbit(480, 0.55)
+	await _orbit(420, 0.9)
 	_cam.set_inspect_zoom(false)
-	await _frames(45)
+	await _frames(40)
 	_log("andar, correr e parar (follow-through dos bracos)")
-	await _walk_to(Vector3(-2.0, 0.0, 5.2), false, 300)
-	await _walk_to(Vector3(-2.0, 0.0, 3.9), true, 200)
-	await _frames(90)
+	await _walk_to(Vector3(-4.5, 0.0, 9.0), false, 300)
+	await _walk_to(Vector3(4.5, 0.0, 9.0), true, 400)
+	await _frames(95)
 	_log("viradas rapidas 180 (chapeu/estrela/barba com lag)")
 	for turn: int in 3:
 		_cam.apply_look_delta(PI, 0.0)
@@ -52,33 +61,37 @@ func _run() -> void:
 	Input.action_release(&"crouch")
 	await _frames(45)
 	_log("caixa leve: agarrar e carregar")
-	await _walk_to(Vector3(-2.0, 0.0, 3.6), false, 400)
-	await _grab_at(Vector3(-2.0, 0.5, 2.5))
-	await _walk_to(_p1.global_position + Vector3(2.6, 0.0, -1.2), false, 300)
-	await _frames(40)
+	await _walk_to(Vector3(-3.4, 0.0, 10.1), false, 500)
+	await _grab_at(Vector3(-3.4, 0.5, 9.0))
+	await _walk_to(Vector3(1.5, 0.0, 9.6), false, 400)
+	await _frames(45)
 	await _tap(&"grab_interact")
 	await _frames(35)
+	light.global_position = Vector3(-8.0, 0.5, 12.0)
+	light.linear_velocity = Vector3.ZERO
 	_log("caixa pesada: esforco e tremor")
-	await _walk_to(Vector3(2.0, 0.0, 3.7), false, 500)
-	await _grab_at(Vector3(2.0, 0.6, 2.5))
-	await _walk_to(_p1.global_position + Vector3(-2.2, 0.0, 1.0), false, 400)
-	await _frames(50)
+	await _walk_to(Vector3(3.4, 0.0, 10.2), false, 500)
+	await _grab_at(Vector3(3.4, 0.6, 9.0))
+	await _walk_to(Vector3(-1.5, 0.0, 9.6), false, 500)
+	await _frames(55)
 	await _tap(&"grab_interact")
 	await _frames(35)
 	_log("tombo no pad e recolha")
-	await _walk_to(Vector3(0.0, 0.0, 2.0), true, 400)
+	await _walk_to(Vector3(0.0, 0.0, 2.0), true, 600)
 	await _frames(130)
 	for slot: StringName in [&"hat", &"beard"]:
 		if _p1.is_cosmetic_detached(slot):
 			_p1.reattach_cosmetic(slot)
 	await _frames(40)
 	_log("vassoura: embarcar, sentado vivo, decolar curto e pousar")
-	await _walk_to(_broom.global_position + Vector3(3.2, 0.0, 0.0), true, 700)
+	await _walk_to(_broom.global_position + Vector3(3.4, 0.0, 0.0), true, 800)
 	await _walk_to(_broom.global_position + Vector3(1.3, 0.0, 0.0), false, 300)
 	_face(_broom.global_position)
 	await _frames(20)
 	await _tap(&"grab_interact")
-	await _frames(150)
+	await _frames(60)
+	print("ANIM DEMO sentado=", _p1.is_seated())
+	await _orbit(150, 0.7)
 	Input.action_press(&"p2_alt_up")
 	await _frames(150)
 	Input.action_release(&"p2_alt_up")
