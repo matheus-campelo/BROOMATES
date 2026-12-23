@@ -39,12 +39,6 @@ func _ready() -> void:
 		_build_greybox()
 
 
-func _exit_tree() -> void:
-	for template: Node in _templates.values():
-		if template != null and template.get_parent() == null:
-			template.free()
-
-
 func has_model() -> bool:
 	return _model != null
 
@@ -125,6 +119,13 @@ func _build_model() -> void:
 	_meshes[SLOT_BEARD] = _skeleton.get_node_or_null("beard") as MeshInstance3D
 	_templates[SLOT_HAT] = _make_detached_template(_meshes[SLOT_HAT] as MeshInstance3D)
 	_templates[SLOT_BEARD] = _make_detached_template(_meshes[SLOT_BEARD] as MeshInstance3D)
+	# Templates como filhos ocultos: fora da arvore, o free() no _exit_tree
+	# gerava ERROR de material nulo no rendering dummy (headless/CI).
+	for template: Node in _templates.values():
+		var wrapper: Node3D = template as Node3D
+		if wrapper != null and wrapper.get_parent() == null:
+			wrapper.visible = false
+			add_child(wrapper)
 	_animator.setup(_skeleton, get_path_to(_skeleton))
 	if _variant != 0:
 		_apply_model_variant()
