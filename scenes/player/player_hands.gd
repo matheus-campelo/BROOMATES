@@ -25,6 +25,7 @@ signal interact_target_changed(has_target: bool)
 @export var max_throw_speed_heavy: float = 9.0
 
 var _camera_rig: ThirdPersonCamera = null
+var _facing_node: Node3D = null  # VisualRoot: ancora do carry = frente do corpo
 var _can_reattach_cb: Callable = Callable()
 var _held_body: RigidBody3D = null
 var _held_weight: HoldWeight = HoldWeight.NONE
@@ -42,6 +43,9 @@ var _input_enabled: bool = true
 func setup(camera_rig: ThirdPersonCamera, can_reattach_slot: Callable) -> void:
 	_camera_rig = camera_rig
 	_can_reattach_cb = can_reattach_slot
+	# Carry ancora no facing do personagem, nao no yaw da camera (orbitar a
+	# camera nao pode girar a caixa pra tras do torso). Throw segue a mira.
+	_facing_node = get_parent().get_node_or_null(^"VisualRoot") as Node3D
 
 
 func set_input_enabled(enabled: bool) -> void:
@@ -59,7 +63,9 @@ func is_holding() -> bool:
 
 
 func _physics_process(delta: float) -> void:
-	if _camera_rig != null:
+	if _facing_node != null and is_instance_valid(_facing_node):
+		rotation.y = _facing_node.global_rotation.y
+	elif _camera_rig != null:
 		rotation.y = _camera_rig.get_yaw()
 
 	if _held_body != null and not is_instance_valid(_held_body):
