@@ -1,4 +1,4 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=13 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/wizard_player.gd" id="1_wiz"]
 [ext_resource type="Script" path="res://scenes/player/third_person_camera.gd" id="2_cam"]
@@ -7,6 +7,9 @@
 [ext_resource type="Script" path="res://scenes/player/wizard_visual.gd" id="5_visual"]
 [ext_resource type="Script" path="res://scenes/player/wizard_animator.gd" id="6_anim"]
 [ext_resource type="Script" path="res://scenes/player/seat_controller.gd" id="7_seat"]
+[ext_resource type="Script" path="res://scenes/player/player_input.gd" id="8_input"]
+[ext_resource type="Script" path="res://scenes/player/interaction_arbiter.gd" id="9_arbiter"]
+[ext_resource type="Script" path="res://scenes/player/wizard_cosmetics.gd" id="10_cosmetics"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -150,3 +153,12 @@ show_percentage = false
 
 [node name="SeatController" type="Node" parent="."]
 script = ExtResource("7_seat")
+
+[node name="PlayerInput" type="Node" parent="."]
+script = ExtResource("8_input")
+
+[node name="InteractionArbiter" type="Node" parent="."]
+script = ExtResource("9_arbiter")
+
+[node name="WizardCosmetics" type="Node" parent="."]
+script = ExtResource("10_cosmetics")

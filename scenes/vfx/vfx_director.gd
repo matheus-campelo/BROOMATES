@@ -1,0 +1,250 @@
+class_name VfxDirector
+extends Node3D
+## Cola de integracao: escuta sinais existentes e dispara os VFX.
+## Binds idempotentes P1/P2; turbo/FOV por velocidade real (polling).
+const DUST_SCENE: PackedScene = preload("res://scenes/vfx/dust_puff.tscn")
+const STARS_SCENE: PackedScene = preload("res://scenes/vfx/tumble_stars.tscn")
+const TURBO_SCENE: PackedScene = preload("res://scenes/vfx/turbo_trail.tscn")
+const RING_SCENE: PackedScene = preload("res://scenes/vfx/ring_glow.tscn")
+const CRATE_SCENE: PackedScene = preload("res://scenes/vfx/crate_impact.tscn")
+const SPLASH_SCENE: PackedScene = preload("res://scenes/vfx/abyss_return_splash.tscn")
+## Cruzeiro da vassoura (BroomData.cruise_speed): abaixo, ratio 0.
+const CRUISE_SPEED: float = 1.5
+const FALLBACK_MAX_SPEED: float = 10.0
+@export var tuning: VfxTuningData
+@export var poll_locomotion: bool = true
+@export var run_dust_min_speed: float = 4.2  # poeira de corrida (m/s)
+@export var land_dust_min_fall: float = 2.5  # queda p/ poeira de pouso
+
+# Por mago ligado: id -> {wizard, stars, dust, was_floor, fall}.
+var _wizards: Dictionary = {}
+var _bound_hands: Dictionary = {}
+var _broom: Node3D = null
+var _turbo: TurboTrail = null
+var _juice: CameraJuice = null
+var _hitstop_until_msec: int = 0
+var _prev_time_scale: float = 1.0
+
+func _ready() -> void:
+	if tuning == null: tuning = VfxEffect.DEFAULT_TUNING
+	set_physics_process(poll_locomotion)
+
+func _exit_tree() -> void:
+	if is_hitstopping():
+		Engine.time_scale = _prev_time_scale
+		_hitstop_until_msec = 0
+
+func _tuning() -> VfxTuningData:
+	if tuning == null: tuning = VfxEffect.DEFAULT_TUNING
+	return tuning
+
+func bind_wizard(wizard: Node3D) -> void:
+	if wizard == null or _wizards.has(wizard.get_instance_id()):
+		return
+	var stars: TumbleStars = STARS_SCENE.instantiate() as TumbleStars
+	stars.tuning = _tuning()
+	wizard.add_child(stars)
+	var dust: DustPuff = DUST_SCENE.instantiate() as DustPuff
+	dust.tuning = _tuning()
+	dust.position = Vector3(0.0, 0.08, 0.0)
+	wizard.add_child(dust)
+	_wizards[wizard.get_instance_id()] = {"wizard": wizard, "stars": stars,
+			"dust": dust, "was_floor": true, "fall": 0.0}
+	if wizard.has_signal(&"tumble_started"): wizard.connect(&"tumble_started", _on_tumble_started.bind(wizard))
+	if wizard.has_signal(&"tumble_ended"): wizard.connect(&"tumble_ended", _on_tumble_ended.bind(wizard))
+func bound_wizard_count() -> int: return _wizards.size()
+
+func bind_arena(arena: Node) -> void:
+	if arena == null:
+		return
+	if arena.has_signal(&"ring_passed") \
+			and not arena.is_connected(&"ring_passed", _on_ring_passed):
+		arena.connect(&"ring_passed", _on_ring_passed)
+	if arena.has_signal(&"body_returned") \
+			and not arena.is_connected(&"body_returned", _on_body_returned):
+		arena.connect(&"body_returned", _on_body_returned)
+
+func bind_broom(broom: Node3D) -> void:
+	if broom == null or broom == _broom:
+		return
+	_broom = broom
+	_turbo = TURBO_SCENE.instantiate() as TurboTrail
+	_turbo.tuning = _tuning()
+	_turbo.position = Vector3(0.0, 0.1, 0.9)  # popa (frente = -Z)
+	broom.add_child(_turbo)
+	if broom.has_signal(&"anchor_engaged"): broom.connect(&"anchor_engaged", _on_anchor_engaged)
+	if broom.has_signal(&"anchor_released"): broom.connect(&"anchor_released", _on_anchor_released)
+	if broom.has_signal(&"impact_wobble"): broom.connect(&"impact_wobble", _on_impact_wobble)
+
+func bind_camera(camera: Camera3D) -> CameraJuice:
+	_juice = CameraJuice.new()
+	_juice.name = "CameraJuice"
+	_juice.tuning = _tuning()
+	add_child(_juice)
+	_juice.bind(camera)  # sob o rig, ele e o dono; juice so soma
+	return _juice
+
+func bind_hands(hands: Node) -> void:
+	if hands == null or _bound_hands.has(hands.get_instance_id()):
+		return
+	_bound_hands[hands.get_instance_id()] = true
+	if hands.has_signal(&"item_released"): hands.connect(&"item_released", _on_item_released)
+func camera_juice() -> CameraJuice: return _juice
+
+## Turbo manual (teste/demo): rastro + FOV. Com vassoura ligada o
+## polling de velocidade sobrescreve a cada tick — ratio e velocidade.
+func set_turbo(active: bool, ratio: float = 1.0) -> void:
+	if _turbo != null:
+		_turbo.set_turbo(active, ratio)
+		_turbo.set_speed_ratio(ratio if active else 0.0)
+	if _juice != null:
+		_juice.set_fov_boost(ratio * _tuning().turbo_fov_deg if active else 0.0)
+
+## Velocidade (m/s) -> ratio 0..1 entre cruzeiro e maxima da vassoura.
+static func speed_ratio_for(speed: float, max_speed: float) -> float:
+	return clampf((speed - CRUISE_SPEED) / maxf(max_speed - CRUISE_SPEED, 0.1),
+			0.0, 1.0)
+
+## Hitstop curto: congela o tempo por ~45ms reais (timer ignora o
+## time_scale) e restaura o anterior. Nao empilha nem estende.
+func hitstop(duration_sec: float = 0.045, scale: float = 0.05) -> void:
+	if duration_sec <= 0.0 or not is_inside_tree() or is_hitstopping():
+		return
+	_prev_time_scale = Engine.time_scale
+	Engine.time_scale = clampf(scale, 0.01, 1.0)
+	_hitstop_until_msec = Time.get_ticks_msec() + int(duration_sec * 1000.0)
+	get_tree().create_timer(duration_sec, true, false, true) \
+			.timeout.connect(_end_hitstop)
+func is_hitstopping() -> bool: return Time.get_ticks_msec() < _hitstop_until_msec
+
+func _end_hitstop() -> void:
+	Engine.time_scale = _prev_time_scale
+	_hitstop_until_msec = 0
+
+func play_dust_at(world_position: Vector3, intensity: float = 1.0) -> DustPuff:
+	var dust: DustPuff = _spawn(DUST_SCENE, world_position) as DustPuff
+	dust.play(intensity)
+	return dust
+
+func play_crate_impact_at(world_position: Vector3,
+		intensity: float = 1.0) -> CrateImpact:
+	var impact: CrateImpact = _spawn(CRATE_SCENE, world_position) as CrateImpact
+	impact.play(intensity)
+	if _juice != null: _juice.add_shake(0.18 * clampf(intensity, 0.0, 2.0))
+	if intensity >= 1.3: hitstop(0.04)
+	return impact
+
+func play_ring_glow_at(world_position: Vector3,
+		intensity: float = 1.0) -> RingGlow:
+	var glow: RingGlow = _spawn(RING_SCENE, world_position) as RingGlow
+	glow.play(intensity)
+	return glow
+
+func play_splash_at(world_position: Vector3,
+		intensity: float = 1.0) -> AbyssReturnSplash:
+	var splash: AbyssReturnSplash = _spawn(SPLASH_SCENE, world_position) as AbyssReturnSplash
+	splash.play(intensity)
+	return splash
+
+func _spawn(scene: PackedScene, world_position: Vector3) -> VfxEffect:
+	var effect: VfxEffect = scene.instantiate() as VfxEffect
+	effect.tuning = _tuning()
+	effect.auto_free = true
+	add_child(effect)
+	effect.global_position = world_position
+	return effect
+
+func _on_tumble_started(duration: float, _dir: Vector3, wizard: Node3D) -> void:
+	var entry: Dictionary = _wizards.get(wizard.get_instance_id(), {}) as Dictionary
+	var stars: TumbleStars = entry.get("stars") as TumbleStars
+	if stars != null: stars.play(duration)
+	play_dust_at(wizard.global_position + Vector3(0.0, 0.08, 0.0), 1.1)
+	if _juice != null:
+		_juice.add_shake(0.5)
+		_juice.kick_fov(-2.5)
+	hitstop(0.05)
+
+func _on_tumble_ended(wizard: Node3D) -> void:
+	var entry: Dictionary = _wizards.get(wizard.get_instance_id(), {}) as Dictionary
+	var stars: TumbleStars = entry.get("stars") as TumbleStars
+	if stars != null: stars.stop()
+
+func _on_ring_passed(_ring_index: int, body: Node3D) -> void:
+	if body != null: play_ring_glow_at(body.global_position + Vector3(0.0, 0.6, 0.0))
+	if _juice != null: _juice.kick_fov(2.0)
+
+func _on_body_returned(_body: Node3D, return_point: Vector3) -> void:
+	play_splash_at(return_point + Vector3(0.0, 0.05, 0.0))
+	if _juice != null: _juice.add_shake(0.22)
+
+func _on_anchor_engaged() -> void:
+	if _broom != null: play_dust_at(_broom.global_position + Vector3(0.0, -0.25, 0.0), 0.9)
+	if _juice != null: _juice.add_shake(0.15)
+
+func _on_anchor_released() -> void:
+	if _broom != null: play_dust_at(_broom.global_position + Vector3(0.0, -0.25, 0.0), 0.6)
+
+## Colisao da vassoura: shake proporcional + hitstop curto no impacto
+## forte (antes a arena ligava o shake solto; agora e um dono so).
+func _on_impact_wobble(speed: float) -> void:
+	if _juice != null: _juice.add_shake(clampf(0.2 + speed * 0.04, 0.2, 0.6))
+	if speed >= 4.0: hitstop(clampf(0.03 + speed * 0.004, 0.03, 0.07))
+
+func _on_item_released(body: Node3D) -> void:
+	if body == null:
+		return
+	var velocity: Variant = body.get("linear_velocity")
+	var speed: float = (velocity as Vector3).length() if velocity is Vector3 else 0.0
+	play_crate_impact_at(body.global_position, clampf(0.35 + speed * 0.12, 0.35, 1.6))
+
+func _physics_process(_delta: float) -> void:
+	for id: Variant in _wizards.keys():
+		var entry: Dictionary = _wizards[id] as Dictionary
+		_poll_wizard(entry)
+	_poll_broom_speed()
+
+func _poll_wizard(entry: Dictionary) -> void:
+	var wizard: Node3D = entry.get("wizard") as Node3D
+	if wizard == null or not is_instance_valid(wizard) \
+			or not wizard.has_method(&"is_on_floor"):
+		return
+	var on_floor: bool = bool(wizard.call(&"is_on_floor"))
+	var velocity: Variant = wizard.get("velocity")
+	var vel: Vector3 = velocity if velocity is Vector3 else Vector3.ZERO
+	var fall: float = float(entry.get("fall", 0.0))
+	if not on_floor:
+		fall = maxf(fall, -vel.y)
+	elif not bool(entry.get("was_floor", true)):
+		if fall >= land_dust_min_fall:
+			play_dust_at(wizard.global_position + Vector3(0.0, 0.08, 0.0),
+					clampf(fall / 6.0, 0.4, 1.8))
+			if _juice != null and fall >= 7.0:
+				_juice.add_shake(0.3)
+		fall = 0.0
+	entry["fall"] = fall
+	entry["was_floor"] = on_floor
+	var dust: DustPuff = entry.get("dust") as DustPuff
+	if dust != null:
+		var flat_speed: float = Vector2(vel.x, vel.z).length()
+		dust.set_running(on_floor and flat_speed >= run_dust_min_speed,
+				clampf(flat_speed / 8.2, 0.2, 1.0))
+
+## Rastro/speedlines/FOV seguem a velocidade real: turbo ligado com
+## vassoura lenta = pouco efeito; deriva rapida = speedlines sem turbo.
+func _poll_broom_speed() -> void:
+	if _broom == null or not is_instance_valid(_broom) or _turbo == null:
+		return
+	var velocity: Variant = _broom.get("linear_velocity")
+	if not (velocity is Vector3) or not _broom.has_method(&"is_turbo_active"):
+		return
+	var speed: float = (velocity as Vector3).length()
+	var max_speed: float = FALLBACK_MAX_SPEED
+	var data: Variant = _broom.get("data")
+	if data is Resource and (data as Resource).get("max_speed") != null:
+		max_speed = float((data as Resource).get("max_speed"))
+	var ratio: float = speed_ratio_for(speed, max_speed)
+	var active: bool = bool(_broom.call(&"is_turbo_active"))
+	_turbo.set_turbo(active, ratio)
+	_turbo.set_speed_ratio(ratio)
+	if _juice != null:
+		_juice.set_fov_boost(ratio * _tuning().turbo_fov_deg if active else 0.0)

@@ -2,9 +2,11 @@ class_name WizardBreathModifier
 extends SkeletonModifier3D
 ## Idle vivo aditivo do mago (passe de vida): respiracao com curva
 ## assimetrica (inspira rapido, expira devagar, pausa), sway lento,
-## troca de peso entre os pes com dwell, cabeca vagando com pausas e
-## micro-movimento de bracos/maos. Camada sobre as animacoes
-## procedurais: soma deltas pequenos na pose, sem virar gelatina.
+## troca de peso entre os pes com dwell e cabeca vagando com pausas.
+## DONO UNICO da respiracao: keyframe e pose media sem termo de breath,
+## entao nao ha cancelamento/amplificacao por batimento de periodos.
+## Convencao: inspira = chest X+ (expansao/extensao), spine em
+## contrafase suave. Bracos sao do WizardArmModifier (sem 3o autor).
 ##
 ## Intensidade cai com a velocidade (cheio parado, ~30% andando,
 ## minimo correndo/tombado/no ar); sentado mantem a respiracao e a
@@ -15,24 +17,19 @@ extends SkeletonModifier3D
 ## membro p/ frente; tronco p/ frente = X negativo).
 
 const BONE_NAMES: Array[String] = ["hips", "spine", "chest", "neck", "HeadBone",
-	"upper_arm_r", "forearm_r", "hand_r", "upper_arm_l", "forearm_l", "hand_l",
 	"thigh_r", "thigh_l"]
 const HIPS: int = 0
 const SPINE: int = 1
 const CHEST: int = 2
 const NECK: int = 3
 const HEAD: int = 4
-const ARM_R: int = 5
-const FORE_R: int = 6
-const HAND_R: int = 7
-const ARM_L: int = 8
-const FORE_L: int = 9
-const HAND_L: int = 10
-const THIGH_R: int = 11
-const THIGH_L: int = 12
-const LEG_LEN_M: float = 0.65  # p/ compensar o pe no deslocamento lateral
-const WALK_SPEED: float = 3.0
-const RUN_SPEED: float = 6.4
+const THIGH_R: int = 5
+const THIGH_L: int = 6
+# Mesma perna efetiva da tabela de marcha (compensacao do pe no sway).
+const LEG_LEN_M: float = WizardAnimations.LEG_LEN_M
+const WALK_SPEED: float = WizardAnimations.WALK_DESIGN_SPEED
+const RUN_SPEED: float = WizardAnimations.RUN_DESIGN_SPEED
+const EXERTION_START_SPEED: float = 4.5  # andar cheio nao e ofegante
 
 var _skeleton: Skeleton3D = null
 var _data: WizardLifeData = null
@@ -55,7 +52,8 @@ var _tumbled: bool = false
 
 func setup(skeleton: Skeleton3D, data: WizardLifeData, phase_offset: float) -> void:
 	_skeleton = skeleton
-	_data = data
+	_data = data if data != null else WizardLifeData.new()
+	reset()
 	_phase_offset = phase_offset
 	_bone_idx.clear()
 	_axes.clear()
@@ -73,6 +71,15 @@ func setup(skeleton: Skeleton3D, data: WizardLifeData, phase_offset: float) -> v
 		_axes.append((global_basis.inverse() * Vector3.BACK).normalized())
 
 
+## Respawn/teleporte/setup duplo: pesos e esforco voltam ao idle.
+func reset() -> void:
+	_idle_w = 1.0
+	_breath_w = 1.0
+	_head_w = 1.0
+	_exertion = 0.0
+	_speed = 0.0
+	_yaw_rate = 0.0
+
 func feed_motion(velocity: Vector3, yaw_rate: float, speed: float, grounded: bool,
 		hold_weight: int, seated: bool, tumbled: bool) -> void:
 	_speed = maxf(speed, Vector2(velocity.x, velocity.z).length())
@@ -87,6 +94,8 @@ func _process_modification() -> void:
 	if _skeleton == null or _data == null or _bone_idx.is_empty():
 		return
 	# A assinatura do Godot 4.7 nao traz delta; usa o do frame atual.
+	if influence <= 0.001:
+		return
 	var delta: float = clampf(get_process_delta_time(), 0.0, 0.1)
 	if delta <= 0.0:
 		delta = 1.0 / 60.0
@@ -97,7 +106,8 @@ func _process_modification() -> void:
 	_breath_phase = fmod(_breath_phase + delta / breath_period, 1.0)
 	var breath: float = _breath_curve(fmod(_breath_phase + _phase_offset
 		/ maxf(_data.breath_period_sec, 0.5), 1.0)) - 0.45  # -0.45..0.55
-	var breath_amp: float = _data.breath_chest_deg * _breath_w * (1.0 + 0.35 * _exertion)
+	var breath_amp: float = _data.breath_chest_deg * _breath_w \
+		* (1.0 + 0.35 * _exertion) * influence
 	# Sway lento e troca de peso (dwell nos extremos via tanh).
 	var sway: float = sin(TAU * (_time + _phase_offset * 1.7)
 		/ maxf(_data.sway_period_sec, 0.5))
@@ -106,7 +116,8 @@ func _process_modification() -> void:
 	var weight_raw: float = sin(TAU * (_time + _phase_offset * 2.3)
 		/ maxf(_data.weight_shift_period_sec, 0.5))
 	var weight: float = tanh(1.7 * weight_raw) / tanh(1.7)
-	var ground_w: float = _idle_w if (_grounded and not _seated and not _tumbled) else 0.0
+	var ground_w: float = (_idle_w if (_grounded and not _seated and not _tumbled) \
+		else 0.0) * influence
 	var hips_x: float = (_data.sway_hips_m * sway
 		+ _data.sway_hips_m * 0.95 * weight) * ground_w
 	var hips_y: float = _data.breath_hips_m * breath * _breath_w \
@@ -127,7 +138,6 @@ func _process_modification() -> void:
 		chest_roll * 0.45))
 	_add_rot(CHEST, Vector3(breath_amp * breath, 1.6 * weight * ground_w, chest_roll))
 	_apply_head(breath, breath_amp, weight, ground_w)
-	_apply_arms(breath, breath_amp)
 
 
 func _update_weights(delta: float) -> void:
@@ -156,8 +166,8 @@ func _update_weights(delta: float) -> void:
 	_idle_w = lerpf(_idle_w, idle_target, blend)
 	_breath_w = lerpf(_breath_w, breath_target, blend)
 	_head_w = lerpf(_head_w, head_target, blend)
-	var exertion_target: float = clampf((_speed - WALK_SPEED)
-		/ maxf(RUN_SPEED - WALK_SPEED, 0.1), 0.0, 1.0) if _grounded else 0.0
+	var exertion_target: float = clampf((_speed - EXERTION_START_SPEED)
+		/ maxf(RUN_SPEED - EXERTION_START_SPEED, 0.1), 0.0, 1.0) if _grounded else 0.0
 	_exertion = lerpf(_exertion, exertion_target, 1.0 - exp(-delta * 0.7))
 
 
@@ -177,38 +187,15 @@ func _apply_head(breath: float, breath_amp: float, weight: float, ground_w: floa
 	var a: float = TAU * (_time + _phase_offset * 0.61) \
 		/ maxf(_data.head_wander_period_sec, 0.5)
 	var yaw_raw: float = 0.62 * sin(a) + 0.38 * sin(2.17 * a + 1.3)
-	var yaw: float = _data.head_wander_yaw_deg * tanh(1.35 * yaw_raw) / tanh(1.35) * _head_w
+	var yaw: float = _data.head_wander_yaw_deg * tanh(1.35 * yaw_raw) / tanh(1.35) \
+		* _head_w * influence
 	var pitch: float = _data.head_wander_yaw_deg * 0.3 \
-		* (0.6 * sin(0.83 * a + 2.1) + 0.4 * sin(1.71 * a + 0.6)) * _head_w
+		* (0.6 * sin(0.83 * a + 2.1) + 0.4 * sin(1.71 * a + 0.6)) * _head_w * influence
 	var counter_roll: float = -_data.sway_roll_deg * 0.55 * weight * ground_w
 	_add_rot(NECK, Vector3(pitch * 0.3 - 0.15 * breath_amp * breath, yaw * 0.35,
 		counter_roll * 0.5))
 	_add_rot(HEAD, Vector3(pitch * 0.7 - 0.3 * breath_amp * breath, yaw * 0.65,
 		counter_roll - yaw * 0.1))
-
-
-func _apply_arms(breath: float, breath_amp: float) -> void:
-	# Ombros sobem/abrem com a respiracao; micro-movimento dessincronizado
-	# entre os lados. Mao ocupada quase nao se mexe (segurando algo).
-	var micro: float = _data.idle_arm_micro_deg * _idle_w
-	var free_r: float = 0.15 if _hold_weight >= 1 else 1.0
-	var free_l: float = 0.15 if _hold_weight >= 2 else 1.0
-	var t: float = _time + _phase_offset * 1.31
-	var shoulder: float = 0.45 * breath_amp * breath
-	_add_rot(ARM_R, Vector3(-0.3 * breath_amp * breath * free_r
-		+ micro * 0.7 * sin(TAU * t / 4.7) * free_r, 0.0,
-		(shoulder + micro * 0.5 * sin(TAU * t / 6.1 + 0.9)) * free_r))
-	_add_rot(ARM_L, Vector3(-0.3 * breath_amp * breath * free_l
-		+ micro * 0.7 * sin(TAU * t / 5.3 + 2.4) * free_l, 0.0,
-		(-shoulder - micro * 0.5 * sin(TAU * t / 6.7 + 3.6)) * free_l))
-	_add_rot(FORE_R, Vector3((0.35 * breath_amp * breath
-		+ micro * 0.8 * sin(TAU * t / 3.9 + 1.7)) * free_r, 0.0, 0.0))
-	_add_rot(FORE_L, Vector3((0.35 * breath_amp * breath
-		+ micro * 0.8 * sin(TAU * t / 4.3 + 4.2)) * free_l, 0.0, 0.0))
-	_add_rot(HAND_R, Vector3(micro * 0.6 * sin(TAU * t / 2.9 + 0.4) * free_r, 0.0,
-		micro * 0.4 * sin(TAU * t / 3.7 + 2.0) * free_r))
-	_add_rot(HAND_L, Vector3(micro * 0.6 * sin(TAU * t / 3.1 + 3.1) * free_l, 0.0,
-		micro * 0.4 * sin(TAU * t / 3.3 + 5.0) * free_l))
 
 
 func _breath_curve(phase: float) -> float:

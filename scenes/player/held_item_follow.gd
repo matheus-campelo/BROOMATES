@@ -1,0 +1,49 @@
+class_name HeldItemFollow
+extends RefCounted
+## Follow fisico do item nas maos (extraido de player_hands.gd pelo
+## teto de linhas): alvo no HoldPoint clampado contra parede
+## (CarryCollision), feed-forward do delta rigido do hold frame e
+## amortecimento exponencial — assentado a <=0,15 m do alvo mesmo
+## andando/girando; pesado amortece mais devagar. As maos donas do
+## estado (quem segura o que) chamam update() a cada tick.
+
+var _collision: CarryCollision = null
+var _prev_target: Vector3 = Vector3.ZERO
+var _prev_hold_basis: Basis = Basis.IDENTITY
+var _has_prev: bool = false
+## Alvo apos clamp de parede (criterio mensuravel de "item nas maos").
+var hold_target: Vector3 = Vector3.ZERO
+
+
+func setup(collision: CarryCollision) -> void:
+	_collision = collision
+
+
+func reset() -> void:
+	_has_prev = false
+
+
+func update(delta: float, body: RigidBody3D, hold_point: Marker3D,
+		chest_position: Vector3, distance: float, pitch_offset: float,
+		chest_height: float, follow_rate: float) -> void:
+	hold_point.position = Vector3(0.0, chest_height + pitch_offset, -distance)
+	hold_target = _collision.clamp_target(chest_position, hold_point.global_position)
+	# Feed-forward: item acompanha o delta do alvo (clampado) preservando
+	# o offset; amortecimento so fecha o offset inicial do grab.
+	var carried_pos: Vector3 = body.global_position
+	var carried_basis: Basis = body.global_basis
+	if _has_prev:
+		var delta_basis: Basis = (hold_point.global_basis.orthonormalized()
+			* _prev_hold_basis.inverse()).orthonormalized()
+		carried_pos += hold_target - _prev_target
+		carried_basis = (delta_basis * carried_basis).orthonormalized()
+	_prev_target = hold_target
+	_prev_hold_basis = hold_point.global_basis.orthonormalized()
+	_has_prev = true
+	var weight: float = 1.0 - exp(-follow_rate * delta)
+	var next_pos: Vector3 = carried_pos.lerp(hold_target, weight)
+	if next_pos.distance_to(hold_target) < 0.002:
+		next_pos = hold_target
+	body.global_basis = carried_basis.slerp(
+		hold_point.global_basis.orthonormalized(), weight).orthonormalized()
+	body.global_position = _collision.sweep(body.global_position, next_pos)
