@@ -1,5 +1,5 @@
 extends SceneTree
-## Suite de verificacao headless do M0.2 + M0.3 (broom_test_suite.gd) (`tests/run_tests.gd`).
+## Suite de verificacao headless do M0.2 + M0.3 (BroomTestSuite) + M0.4 (GreyboxArenaTests).
 ## Executada automaticamente pelo CI (.github/workflows/ci.yml) no Godot 4.7.2-stable.
 
 const GAME_WORLD_SCENE: PackedScene = preload("res://scenes/main/game_world.tscn")
@@ -29,6 +29,7 @@ func _run_all() -> void:
 	await process_frame
 	_test_cosmetic_reattach(world)
 	_test_hands_heavy_grab_and_drop(world)
+	await _test_greybox_arena(world)
 
 	world.queue_free()
 	await process_frame
@@ -160,6 +161,13 @@ func _test_hands_heavy_grab_and_drop(world: Node3D) -> void:
 	_assert_true(not hands.is_holding(), "Hands reports not holding after force_drop")
 	_assert_true(not heavy.freeze, "Released RigidBody3D is unfrozen")
 	_assert_eq_int(heavy.collision_mask & 2, 2, "Released RigidBody3D restores player layer collision")
+
+
+func _test_greybox_arena(world: Node3D) -> void:
+	var arena_tests: GreyboxArenaTests = GreyboxArenaTests.new()
+	await arena_tests.run(self, world)
+	_passed += arena_tests.passed
+	_failures += arena_tests.failed
 
 
 func _get_detached_props(world: Node3D) -> Array[DetachedProp]:
