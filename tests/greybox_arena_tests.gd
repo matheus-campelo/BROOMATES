@@ -164,7 +164,8 @@ func _test_abyss_returns_wizard(world: Node3D, arena: GreyboxArena) -> void:
 	_assert_true(_returned.has(wizard), "Abyss return zone returns the wizard")
 	var p2: Vector3 = arena.get_spawn_point(1)
 	var offset: Vector2 = Vector2(wizard.global_position.x - p2.x, wizard.global_position.z - p2.z)
-	_assert_true(offset.length() < 1.0, "Wizard returns to nearest spawn (P2 side)")
+	# P2 ocupa o spawn: retorno desloca 1.1m p/ nao lancar o mago (depenetração).
+	_assert_true(offset.length() < 1.6, "Wizard returns to nearest spawn (P2 side, offset if occupied)")
 	_assert_true(wizard.global_position.y > -1.0, "Wizard is back above the arena floor")
 
 
