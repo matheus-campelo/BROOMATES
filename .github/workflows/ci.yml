@@ -7,10 +7,16 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# PR novo cancela o CI do commit anterior; push na main nunca cancela.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   godot-check:
     name: Godot 4.7.2 Validation
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -35,7 +41,25 @@ jobs:
           chmod +x /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64
           rm -f /tmp/godot.zip
 
+      # GLB ausente/ponteiro LFS = FAIL ruidoso aqui, antes de qualquer
+      # suite: sem o modelo real, os asserts de esqueleto/animacao nao
+      # podem passar via fallback greybox (ver tests/wizard_visual_tests.gd).
+      - name: Verify wizard GLB is the real LFS model
+        run: |
+          glb=assets/models/char_wizard.glb
+          if [ ! -f "$glb" ]; then
+            echo "::error::$glb ausente (checkout LFS quebrado?)"
+            exit 1
+          fi
+          size=$(stat -c%s "$glb")
+          echo "$glb: $size bytes"
+          if [ "$size" -lt 100000 ]; then
+            echo "::error::$glb tem $size bytes: ponteiro LFS, nao o modelo"
+            exit 1
+          fi
+
       - name: Import project & validate scene/resource integrity
+        timeout-minutes: 10
         run: |
           set -o pipefail
           /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
@@ -46,8 +70,9 @@ jobs:
           fi
 
       - name: Check GDScript syntax, typing, and length
+        timeout-minutes: 10
         run: |
-          mapfile -t scripts < <(find . -name "*.gd" -not -path "./.godot/*" -not -path "./addons/*" | sort)
+          mapfile -t scripts < <(find . -name "*.gd" -not -path "./.godot/*" -not -path "./addons/*" -not -path "./nota10/*" -not -path "./audit-santo-graal/*" -not -path "./tmp/*" | sort)
           if [ "${#scripts[@]}" -eq 0 ]; then
             echo "No .gd scripts found yet. Skipping --check-only."
             exit 0
@@ -56,8 +81,32 @@ jobs:
           for script in "${scripts[@]}"; do
             relpath="${script#./}"
             lines=$(wc -l < "$script")
-            if [ "$lines" -gt 250 ]; then
-              echo "::warning file=${relpath}::Script exceeds 250-line guideline (${lines} lines)"
+            # Teto de 250 linhas/script (AGENTS.md) como ERRO, contando
+            # linhas EFETIVAS: cada ";" fora de string/comentario e uma
+            # linha escondida (compressao nao cumpre o teto; split real
+            # cumpre). Sem isenção de legado (Onda 4 quebrou os 4
+            # restantes: audio_director/player_hud/wizard_arm_modifier/
+            # juice_integration_check); qualquer arquivo reprova.
+            effective=$(python3 -c '
+          import sys
+          n=0
+          for line in open(sys.argv[1], errors="ignore"):
+              n+=1
+              in_str=False
+              esc=False
+              for ch in line:
+                  if in_str:
+                      if esc: esc=False
+                      elif ch=="\\": esc=True
+                      elif ch==chr(34): in_str=False
+                  elif ch==chr(34): in_str=True
+                  elif ch=="#": break
+                  elif ch==";": n+=1
+          print(n)
+          ' "$script")
+            if [ "$effective" -gt 250 ]; then
+              echo "::error file=${relpath}::Script exceeds 250 effective lines (${effective} = ${lines} lines + semicolons); split it, do not compress with semicolons"
+              failed=1
             fi
             echo "Checking res://${relpath} (${lines} lines)..."
             output=$(/tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
@@ -75,11 +124,103 @@ jobs:
           done
           exit "$failed"
 
-      - name: Run unit tests (when present)
+      # Cada suite: exit code + grep de SCRIPT ERROR/FAIL + marcador de
+      # resumo obrigatorio. Erro de runtime que nao derruba o processo
+      # nao passa mais despercebido; hang vira FAIL pelo timeout do step.
+      - name: Run unit/contract tests (run_tests)
+        timeout-minutes: 10
         run: |
-          if [ -f "tests/run_tests.gd" ]; then
-            /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
-              --headless --path . --script res://tests/run_tests.gd
-          else
-            echo "No tests/run_tests.gd found yet. Test hook ready for M0+."
+          set -o pipefail
+          /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
+            --headless --path . --script res://tests/run_tests.gd \
+            2>&1 | tee /tmp/run_tests.log
+          grep -E "^SUMMARY: [1-9][0-9]* passed, 0 failed" /tmp/run_tests.log
+          if grep -E "^(SCRIPT ERROR:|FAIL:|ERROR: FAIL:)" /tmp/run_tests.log; then
+            echo "::error::run_tests reported failures/script errors."
+            exit 1
           fi
+
+      - name: Run animation, controls + carry checks
+        timeout-minutes: 10
+        run: |
+          failed=0
+          for suite in anim_arm_check anim_breath_check anim_secondary_check anim_correcoes_check controls_camera_check carry_anchor_check; do
+            echo "== tests/${suite}.gd"
+            set -o pipefail
+            /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
+              --headless --path . --script "res://tests/${suite}.gd" \
+              2>&1 | tee "/tmp/${suite}.log" || failed=1
+            if grep -E "^(SCRIPT ERROR:|FAIL:|ERROR: FAIL:)" "/tmp/${suite}.log"; then
+              echo "::error file=tests/${suite}.gd::Check reported failures/script errors."
+              failed=1
+            fi
+            if ! grep -qE "(SUMMARY: [1-9][0-9]* passed, 0 failed|^CARRY_ANCHOR: PASS)" "/tmp/${suite}.log"; then
+              echo "::error file=tests/${suite}.gd::Missing green summary marker."
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      # Broom feel + P2 arquitetura (Onda 3), objetivo/cargo/verbos P2
+      # (suites antes orfas, agora no CI) e audio/VFX/perf (Onda 2): asserts deterministicos
+      # (sintese com seed fixa; orcamentos de particulas). O perf so
+      # trava orcamento ESTATICO (tris/superficies/luzes com sombra):
+      # tempo de frame e impresso p/ comparacao, nunca assertado --
+      # runner compartilhado nao mede GPU/CPU de forma estavel, e
+      # fps/VRAM/draw calls reais seguem N/D headless (CONTRACTS 11).
+      - name: Run broom feel, P2, objective, cargo, audio, VFX, perf + juice checks
+        timeout-minutes: 10
+        run: |
+          failed=0
+          for spec in \
+            "tests/broom_feel_check.gd|^SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/p2_verbs_seat_check.gd|^P2_VERBS_SEAT: PASS" \
+            "scenes/audio/audio_sfx_check.gd|^SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "scenes/vfx/vfx_headless_check.gd|^VFX SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/perf_check.gd|^PERF SUMMARY static_budget_failures=0$" \
+            "tests/juice_integration_check.gd|^JUICE SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/comic_failure_objective_check.gd|^SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/onda3_cargo_check.gd|^ONDA3_CARGO: PASS" \
+            "tests/onda3_p2_verbs_check.gd|^ONDA3_P2_VERBS: PASS"; do
+            script="${spec%%|*}"
+            marker="${spec#*|}"
+            log="/tmp/$(basename "${script}" .gd).log"
+            echo "== ${script}"
+            set -o pipefail
+            /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
+              --headless --path . --script "res://${script}" \
+              2>&1 | tee "$log" || failed=1
+            if grep -E "^(SCRIPT ERROR:|FAIL:|ERROR: FAIL:)|PERF verdict FAIL" "$log"; then
+              echo "::error file=${script}::Check reported failures/script errors."
+              failed=1
+            fi
+            if ! grep -qE "$marker" "$log"; then
+              echo "::error file=${script}::Missing green summary marker."
+              failed=1
+            fi
+          done
+          exit "$failed"
+
+      # Loop E2E completo via input real: step proprio, timeout proprio,
+      # SEM retry (retry esconderia flake real de fisica).
+      - name: Run M0 loop E2E simulation
+        timeout-minutes: 15
+        run: |
+          set -o pipefail
+          /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
+            --headless --path . --script res://tests/m0_loop_simulation.gd \
+            2>&1 | tee /tmp/m0_loop_simulation.log
+          grep -E "^LOOP SUMMARY: [1-9][0-9]* passed, 0 failed" /tmp/m0_loop_simulation.log
+          if grep -E "^(SCRIPT ERROR:|FAIL:|ERROR: FAIL:)" /tmp/m0_loop_simulation.log; then
+            echo "::error::M0 loop E2E reported failures/script errors."
+            exit 1
+          fi
+
+      - name: Upload test logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-test-logs
+          path: /tmp/*.log
+          if-no-files-found: ignore
+          retention-days: 7
