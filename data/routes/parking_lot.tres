@@ -4,10 +4,10 @@
 
 [resource]
 script = ExtResource("1")
-distance_m = 300.0
+distance_m = 240.0
 climb_m = 6.0
-ring_count = 6
-ring_margin_m = 55.0
+ring_count = 5
+ring_margin_m = 50.0
 ring_swing_m = 9.0
 ring_lift_m = 9.0
 raid_s = 480.0

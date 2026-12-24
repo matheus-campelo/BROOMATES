@@ -1,0 +1,58 @@
+extends BroomGamesCheck
+## One player trains at home and tries to leave without a crew.
+## Intent: docs/PROGRESS.md M2.3 "Ilha-Base tambem e o Treino Livre solo (vassoura
+## simplificada de piloto unico + alvos de guincho; expedicoes seguem co-op 2-4)".
+## Run: godot --headless --path . --script res://tests/training_check.gd
+
+const ALONE: int = 0
+
+
+func _play() -> void:
+	await _enter_with(1)
+	await _one_seat_does_it_all()
+	await _the_winch_has_a_target()
+	await _alone_there_is_no_expedition()
+	await _close_room()
+	_finish("TRAINING")
+
+
+func _one_seat_does_it_all() -> void:
+	await _all_show("anchored", true, "the broom waits on its pad")
+	_tap(ALONE, KEY_E)
+	await _all_show("seats", [ALONE], "alone, the broom has a single seat")
+	var there: Vector3 = _pad() + Vector3(4.0, 5.0, -8.0)
+	await _fly([there], ALONE, ALONE)
+	_equal(_probe.broom().global_position.distance_to(there) < 1.5, true,
+			"and whoever sits in it climbs, steers, speeds up and brakes")
+
+
+func _the_winch_has_a_target() -> void:
+	_probe.look_at(_probe.crate(WinchProbe.PAD).global_position)
+	await _all_show("aims", true, "the crate of the yard is in the sight")
+	_probe.click()
+	await _all_show("hook", Winch.State.CAUGHT, "and the same player hooks it")
+	_probe.click()
+	await _all_show("hook", Winch.State.STOWED, "and lets go of it")
+
+
+func _alone_there_is_no_expedition() -> void:
+	var game: GameManagerNode = root.get_node(^"GameManager") as GameManagerNode
+	_press(ALONE, KEY_CTRL, false)
+	_press(ALONE, KEY_W, true)
+	await _until(func() -> bool: return _probe.all_show("height")[0] > 9.0)
+	_press(ALONE, KEY_W, false)
+	_fly([_pad() + Vector3(0.0, 9.0, -120.0)], ALONE, ALONE, 25.0)
+	await _until(func() -> bool: return "Expedição é de 2 a 4" in str(_probe.shown_by(ALONE, "denied")), 25.0)
+	_equal(["Expedição é de 2 a 4" in str(_probe.shown_by(ALONE, "denied")), game.phase],
+			[true, GameManagerNode.PREPARATION], "leaving home alone is refused, and the night has not begun")
+	await _until(func() -> bool: return _probe.broom().global_position.distance_to(_pad()) < 3.0)
+	_equal(_probe.broom().global_position.distance_to(_pad()) < 3.0, true, "the broom is back at home")
+	var rings: RingSequence = current_scene.get_node(^"Route/Rings") as RingSequence
+	var next: Array[int] = [rings.get_next_ring_index()]
+	await _all_show("anchored", true, "it waits there")
+	_press(ALONE, KEY_W, true)
+	await _all_show("anchored", false, "and takes off again")
+	next.append(rings.get_next_ring_index())
+	_equal(next, [1, 0], "the first ring, crossed before the refusal, shows the way again")
+	_press(ALONE, KEY_W, false)
+	await _land(ALONE)

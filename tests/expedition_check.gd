@@ -1,0 +1,105 @@
+extends BroomGamesCheck
+## Two players fly the trip of the night: out to the island and back.
+## Intent: docs/PROGRESS.md M2.3 "grupo spawna na Ilha-Base, voa ate a ilha, pousa com
+## ancora automatica e volta; travessia de 45-60s com aneis de corrente", and
+## docs/GDD.md 2.2 for the Arcane Storm that comes with the raid.
+## Run: godot --headless --path . --script res://tests/expedition_check.gd
+
+const PILOT: int = 0
+const CLIMBER: int = 1
+const LATE: int = 2
+
+var _game: GameManagerNode
+var _route: Route
+var _phases: Array[StringName] = []
+var _rings: Array[int] = []
+
+
+func _play() -> void:
+	_game = root.get_node(^"GameManager") as GameManagerNode
+	await _enter_with(2)
+	_route = current_scene.get_node(^"Route") as Route
+	_route.ring_passed.connect(func(index: int, _broom: Node3D) -> void: _rings.append(index))
+	_game.phase_changed.connect(func(phase: StringName) -> void: _phases.append(phase))
+	await _they_board()
+	await _they_cross_to_the_island()
+	await _the_storm_is_on_its_way()
+	await _a_third_finds_them_at_the_island()
+	await _they_come_home()
+	await _close_room()
+	_finish("EXPEDITION")
+
+
+func _they_board() -> void:
+	await _all_show("anchored", true, "the broom waits on its pad at home")
+	_tap(PILOT, KEY_E)
+	await _all_show("seats", [PILOT, -1], "the pilot in front")
+	_tap(CLIMBER, KEY_E)
+	await _all_show("seats", [PILOT, CLIMBER], "the climber behind")
+
+
+func _they_cross_to_the_island() -> void:
+	var seconds: float = await _cross(_ring_places(), _route.island)
+	_equal(_rings, [0, 1, 2, 3, 4], "the rings lead them there")
+	_equal(seconds >= 45.0 and seconds <= 60.0, true, "the crossing takes 45 to 60 s (%.1f)" % seconds)
+	_equal([_phases, _all_in(_route.island)], [[GameManagerNode.EXPEDITION], true],
+			"the night has begun and both are on the island")
+
+
+func _the_storm_is_on_its_way() -> void:
+	for slot: int in [PILOT, CLIMBER]:
+		await _shows(slot, "objective", "Tempestade Arcana em 7:")
+
+
+## Who enters now lands where the group is, and whoever falls on the way goes back there.
+func _a_third_finds_them_at_the_island() -> void:
+	await _enter_with(3)
+	await _until(func() -> bool: return _route.island.holds(_probe.own_place(LATE)))
+	_equal(_route.island.holds(_probe.own_place(LATE)), true, "who enters later enters on the island")
+	await _shows(LATE, "objective", "Tempestade Arcana em 7:")
+	var seen: int = _probe.returns()
+	_probe.stand_at.rpc_id(_net.peer_at(LATE), _route.global_position + Vector3(0.0, -60.0, -120.0))
+	await _until(func() -> bool:
+		return _probe.returns() > seen and _route.island.holds(_probe.own_place(LATE)))
+	_equal([_probe.returns() > seen, _route.island.holds(_probe.own_place(LATE))], [true, true],
+			"and comes back to it after a fall")
+
+
+## The third stays behind, and is brought along.
+func _they_come_home() -> void:
+	var home: Haven = current_scene.get_node(^"HubIsland") as Haven
+	var places: Array[Vector3] = _ring_places()
+	places.reverse()
+	_rings.clear()
+	await _cross(places, home)
+	_equal(_rings, [4, 3, 2, 1, 0], "the same rings lead them back")
+	await _until(func() -> bool: return _all_in(home))
+	_equal(_all_in(home), true, "everybody is at home, the one who stayed behind too")
+	_equal([_phases.slice(1), _game.night], [[GameManagerNode.SETTLEMENT, GameManagerNode.PREPARATION], 2],
+			"and the next night waits for them")
+	await _all_show("objective", "", "with no storm in it")
+
+
+## Over the rings, and down on the pad there. Returns how long the broom was in the air.
+func _cross(rings: Array[Vector3], there: Haven) -> float:
+	var ticks: Array[int] = [0, 0]
+	var broom: Broom = _probe.broom()
+	broom.anchor_released.connect(func() -> void: ticks[0] = Engine.get_physics_frames(), CONNECT_ONE_SHOT)
+	broom.anchor_engaged.connect(func() -> void: ticks[1] = Engine.get_physics_frames(), CONNECT_ONE_SHOT)
+	var pad: Vector3 = _route.global_position if there != _route.island else there.global_position
+	await _fly(rings + ([pad + Vector3.UP * 3.0] as Array[Vector3]), PILOT, CLIMBER, 90.0)
+	await _land(CLIMBER)
+	_press(CLIMBER, KEY_CTRL, false)
+	_equal(there.holds(broom.global_position), true, "the broom anchors by itself on the pad there")
+	return float(ticks[1] - ticks[0]) / Engine.physics_ticks_per_second
+
+
+func _ring_places() -> Array[Vector3]:
+	var places: Array[Vector3] = []
+	for offset: Vector3 in _route.data.ring_offsets():
+		places.append(_route.to_global(offset))
+	return places
+
+
+func _all_in(there: Haven) -> bool:
+	return _probe.players().all(func(slot: int) -> bool: return there.holds(_probe.own_place(slot)))
