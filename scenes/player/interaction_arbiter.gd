@@ -66,6 +66,10 @@ func _physics_process(delta: float) -> void:
 func _arbitrate_seated() -> void:
 	if _input.seat_swap_just_pressed:
 		_seat.ask(SeatController.Act.SWAP)
+	if _input.seat_winch_just_pressed:
+		_seat.ask(SeatController.Act.WINCH)
+	if _input.seat_crane_just_pressed:
+		_seat.ask(SeatController.Act.CRANE)
 	# The gamepad's X is both E and the verb of the seat: it leaves an anchored
 	# broom, and in the air there is no leaving, so it is the verb.
 	if _input.seat_verb_just_pressed and not (_input.interact_just_pressed
@@ -84,6 +88,7 @@ func _arbitrate_seated() -> void:
 		_ring_bell()
 	elif _input.local_player_index == 0 and _input.bell_just_pressed:
 		_ring_bell()
+		_seat.ask(SeatController.Act.HORN)
 
 
 func _arbitrate_on_foot(delta: float) -> void:

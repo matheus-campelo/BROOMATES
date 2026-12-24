@@ -200,6 +200,10 @@ func can_use(occupant: Node, verb_name: StringName) -> bool:
 	return _is_manned(seat) and _layout[seat].has_verb(verb_name)
 
 
+func is_driven(axis_name: StringName) -> bool:
+	return _seat_driving(axis_name) >= 0
+
+
 func _is_manned(index: int) -> bool:
 	return is_occupied(index) and not _arriving.has(_seats[index])
 

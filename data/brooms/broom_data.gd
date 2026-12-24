@@ -12,6 +12,7 @@ extends Resource
 ## 0..1: ganho da auto-estabilizacao (aprendiz balanca muito, GDD 3.2).
 @export var stability: float = 0.55
 @export var wind_resistance: float = 0.3
+## Times the pull and the reeling speed of the plain winch.
 @export var winch_strength: float = 1.0
 ## Deriva lenta sem turbo (m/s, GDD 3.2 "deriva lenta"): nao e cruzeiro
 ## forcado; andar de verdade e o turbo do Assento 1, parar e o freio do 2.
@@ -57,6 +58,11 @@ extends Resource
 ## How fast the bait leaves the hand (m/s), on top of the broom's own speed.
 @export var bait_throw_speed: float = 9.0
 @export var bait_life_s: float = 8.0
+## Seconds between two blows of the Arcane Horn.
+@export var horn_cooldown_s: float = 4.0
+## A crash in flight at this speed (m/s) throws the basket's load out, unless
+## somebody is out of the seat holding it.
+@export var cargo_spill_speed: float = 6.0
 
 ## Layouts de assentos por tamanho de grupo (GDD 3.2, dado no .tres):
 ## lugares = grupo (2-4), nunca upgrade. Vazio = tabela padrao abaixo.

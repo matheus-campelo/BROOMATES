@@ -25,7 +25,7 @@ signal board_denied(reason: StringName)
 signal disembark_denied(reason: StringName)
 signal asked(act: Act)
 
-enum Act { BOARD, LEAVE, SWAP, VERB }
+enum Act { BOARD, LEAVE, SWAP, VERB, WINCH, CRANE, HORN }
 
 const BOARD_RANGE_M: float = 3.2
 const HULL_LAYER_BIT: int = 4
@@ -157,7 +157,7 @@ func force_eject_tumble(impulse: Vector3, duration: float) -> bool:
 	return true
 
 
-## A swap or the seat's own verb: these exist only where the host decides.
+## A swap or one of the seat's verbs: these exist only where the host decides.
 func ask(act: Act) -> void:
 	if host_decides and is_seated() and not is_sliding():
 		asked.emit(act)

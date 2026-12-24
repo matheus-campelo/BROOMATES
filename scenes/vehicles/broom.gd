@@ -43,6 +43,9 @@ var _peak_descent: float = 0.0  # pico recente: solver amortece o contato
 @onready var _anchor_mesh: MeshInstance3D = $Visual/AnchorMesh
 @onready var _shield: BroomShield = $BroomShield
 @onready var _cargo: BroomCargo = $BroomCargo
+@onready var _winch: Winch = $Winch
+@onready var _crane: BroomCrane = $BroomCrane
+@onready var _horn: ArcaneHorn = $ArcaneHorn
 func _ready() -> void:
 	_crew.configure(data.seat_layout(group_size))
 	BroomCrew.place_seats(self)
@@ -86,6 +89,9 @@ func get_seat_definition(index: int) -> BroomSeatData:
 	return _crew.definition(index)
 func get_crew() -> BroomCrew: return _crew
 func get_shield() -> BroomShield: return _shield
+func get_winch() -> Winch: return _winch
+func get_crane() -> BroomCrane: return _crane
+func get_horn() -> ArcaneHorn: return _horn
 ## Muda o tamanho do grupo (lobby): layout novo do BroomData. Never in flight with
 ## people aboard: a new layout gives their seats other jobs.
 func set_group_size(size: int) -> bool:
@@ -165,14 +171,14 @@ func _physics_process(delta: float) -> void:
 	if _anchored:  # decolagem exige Assento 2 pedindo subida: vazia nao sai
 		if alt_axis > 0.3 and get_crew_count() > 0: _release_anchor()
 	elif _landing.should_anchor(delta, linear_velocity.length(), alt_axis,
-			_crew.read_brake(), get_ground_clearance_m()):
+			_crew.read_brake(), get_ground_clearance_m()) and not _crane.is_on():
 		engage_anchor()
 	_update_landing_state(alt_axis)
 	_refresh_visuals()
 	_peak_descent = maxf(_peak_descent * exp(-delta * 4.0), -linear_velocity.y)
 	_last_velocity = linear_velocity
 func _update_turbo(delta: float) -> void:
-	var requested: bool = _crew.read_turbo_requested() and not _anchored
+	var requested: bool = _crew.read_turbo_requested() and not (_anchored or _crane.is_on())
 	_feel.update_turbo(delta, requested, data, 2.0 if _anchored else 1.0)
 	_announce_turbo()
 func _announce_turbo() -> void:
@@ -229,14 +235,10 @@ func show_state(landing: LandingState, charge: float, active: bool, overheated: 
 	_feel.turbo_overheated = overheated
 	_announce_turbo()
 	_refresh_visuals()
-func _on_body_entered(_body: Node) -> void:
-	if _anchored or _landing.is_taking_off() or _shield.absorb(_last_velocity): return
-	var impact_velocity: Vector3 = Vector3(_last_velocity.x, -maxf(_peak_descent, -_last_velocity.y), _last_velocity.z)
-	var kind: BroomImpact.Kind = _impact.classify_collision(
-		impact_velocity, get_ground_clearance_m(), data)
-	if kind == BroomImpact.Kind.HARD_LANDING and get_crew_count() > 0:
-		_impact.hard_landing(self, _crew, -impact_velocity.y, impact_velocity)
-	else: apply_impact_wobble(_last_velocity.length())
+func _on_body_entered(body: Node) -> void:
+	if _anchored or _landing.is_taking_off() or body == _winch.get_load() \
+			or _shield.absorb(_last_velocity): return
+	_impact.collide(self, _crew, _last_velocity, _peak_descent)
 func _apply_mass() -> void: mass = get_total_mass_kg()
 func _refresh_visuals() -> void:
 	if not is_node_ready(): return
