@@ -47,7 +47,7 @@ func answer(wizard: CharacterBody3D, act: SeatController.Act, aim: Vector3) -> S
 
 ## The seats follow the number of players whenever nobody is flying.
 func fit_group(players: int) -> void:
-	if _broom.group_size != clampi(players, 2, NetworkManagerNode.MAX_PLAYERS):
+	if _broom.group_size != players:
 		_broom.set_group_size(players)
 
 

@@ -38,6 +38,10 @@ const MEDIUM_SHADOW_MAX_DISTANCE: float = 60.0
 		preset = value
 		if is_node_ready():
 			apply_preset(preset)
+## For islands in the air: the menu's and the ones of a night.
+@export var open_sky: bool = false
+## How thick the air is under the open sky: it hides what is far away.
+@export_range(0.0, 0.01) var haze: float = 0.004
 
 @export var mood: Mood = Mood.WARM:
 	set(value):
@@ -74,6 +78,8 @@ func apply_preset(value: Preset) -> void:
 		^"WorldEnvironment") as WorldEnvironment
 	if world_environment != null:
 		var environment: Environment = ENVIRONMENTS[mood]
+		if open_sky:
+			environment = _open_the_sky(environment)
 		world_environment.environment = _low(environment) if low else environment
 
 	var sun: DirectionalLight3D = get_node_or_null(^"Sun") as DirectionalLight3D
@@ -103,3 +109,22 @@ func _low(environment: Environment) -> Environment:
 	# The cold keeps its plain fog: without it, the low preset sees further.
 	low.fog_enabled = mood == Mood.COLD
 	return low
+
+
+## The arena's environment hides the sky behind its fog, and that sky has a brown
+## ground where here there is only more air.
+func _open_the_sky(environment: Environment) -> Environment:
+	var air: Environment = environment.duplicate_deep(
+			Resource.DEEP_DUPLICATE_ALL) as Environment
+	var sky: ProceduralSkyMaterial = air.sky.sky_material as ProceduralSkyMaterial
+	sky.sky_top_color = Color(0.06, 0.42, 0.82)
+	sky.sky_horizon_color = Color(1.0, 0.78, 0.45)
+	sky.sky_curve = 0.12
+	sky.ground_horizon_color = sky.sky_horizon_color
+	sky.ground_bottom_color = Color(0.96, 0.60, 0.42)
+	air.fog_density = haze
+	air.fog_sky_affect = 0.0
+	air.volumetric_fog_enabled = false
+	air.adjustment_enabled = true
+	air.adjustment_saturation = 1.22
+	return air

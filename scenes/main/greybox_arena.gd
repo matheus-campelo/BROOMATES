@@ -9,8 +9,6 @@ signal ring_passed(ring_index: int, body: Node3D)
 signal body_returned(body: Node3D, return_point: Vector3)
 const PLAYER_LAYER_BIT: int = 2
 const BROOM_LAYER_BIT: int = 4
-const ARENA_HALF_EXTENT: float = 20.0
-const OUT_OF_BOUNDS_MARGIN: float = 8.0
 const KILL_Y: float = -10.0
 const RING_PULSE_SCALE: float = 1.18
 const RING_PULSE_SEC: float = 0.35
@@ -27,14 +25,17 @@ var prompts: ArenaPrompts = ArenaPrompts.new()
 var _juice_bound: bool = false
 var _last_score: int = 0
 var _objective_just_finished: bool = false
+## Whatever leaves this comes back: the yard and 8 m around it, or a whole trip (Expedition).
+var reach: AABB = AABB(Vector3(-28.0, KILL_Y, -28.0), Vector3(56.0, 500.0, 56.0))
 ## One per player of the scene: two in training, four online.
-@onready var _spawns: Array[Node] = $SpawnPoints.find_children("SpawnPointP*", "Marker3D", false)
-@onready var _broom_spawn: Marker3D = $SpawnPoints/BroomSpawnPoint
-@onready var _prop_return: Marker3D = $SpawnPoints/PropReturnPoint
+var _spawns: Array[Node] = []
+var _broom_spawn: Marker3D = null
+var _prop_return: Marker3D = null
 @onready var _abyss_zone: Area3D = $Abyss/AbyssReturnZone
 @onready var _rings_root: Node3D = $TestRings
 func _ready() -> void:
 	process_physics_priority = 11  # prompts apos magos/assentos
+	return_to($SpawnPoints)
 	_abyss_zone.body_entered.connect(_on_abyss_body_entered)
 	var rings: Array[Node] = _rings_root.get_children()
 	for index: int in rings.size():
@@ -68,6 +69,11 @@ func _physics_process(_delta: float) -> void:
 			if loose != null and not loose.freeze and not is_position_inside_bounds(loose.global_position):
 				queue_return(loose)
 	prompts.update_prompts()
+## From now on, everything that leaves the reach comes back to these points.
+func return_to(points: Node3D) -> void:
+	_spawns = points.find_children("SpawnPointP*", "Marker3D", false)
+	_broom_spawn = points.get_node(^"BroomSpawnPoint")
+	_prop_return = points.get_node(^"PropReturnPoint")
 func get_spawn_point(player_index: int) -> Vector3:
 	return (_spawns[player_index] as Marker3D).global_position
 func get_broom_spawn_point() -> Vector3: return _broom_spawn.global_position
@@ -82,9 +88,7 @@ func get_spawn_facing_dot(player_index: int) -> float:
 	var to_broom: Vector3 = _broom_spawn.global_position - get_spawn_point(player_index)
 	to_broom.y = 0.0
 	return Vector3.FORWARD.dot(to_broom.normalized()) if to_broom.length() > 0.01 else 0.0
-func is_position_inside_bounds(position: Vector3) -> bool:
-	var limit: float = ARENA_HALF_EXTENT + OUT_OF_BOUNDS_MARGIN
-	return position.y >= KILL_Y and absf(position.x) <= limit and absf(position.z) <= limit
+func is_position_inside_bounds(position: Vector3) -> bool: return reach.has_point(position)
 func queue_return(body: Node3D) -> void:
 	if body == null or _return_queued.has(body.get_instance_id()): return
 	# Online the host returns everything it moves, a guest's own wizard included.
@@ -128,7 +132,7 @@ func _apply_return(body: Node3D) -> void:
 		var was_frozen: bool = rigid.freeze
 		rigid.freeze = true
 		rigid.global_position = target
-		rigid.global_rotation = Vector3.ZERO
+		rigid.global_rotation = _broom_spawn.global_rotation
 		rigid.linear_velocity = Vector3.ZERO
 		rigid.angular_velocity = Vector3.ZERO
 		rigid.freeze = was_frozen

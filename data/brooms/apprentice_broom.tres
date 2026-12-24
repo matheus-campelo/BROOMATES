@@ -1,7 +1,15 @@
-[gd_resource type="Resource" script_class="BroomData" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="BroomData" load_steps=17 format=3]
 
 [ext_resource type="Script" path="res://data/brooms/broom_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://data/brooms/broom_seat_data.gd" id="2_seat"]
+[sub_resource type="Resource" id="Seat_solo"]
+script = ExtResource("2_seat")
+role = &"pilot"
+axis = &"yaw_altitude"
+verb = &"turbo_brake_winch"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.07, -0.55)
+
 [sub_resource type="Resource" id="Seat_g2_1"]
 script = ExtResource("2_seat")
 role = &"direction"
@@ -140,6 +148,7 @@ bait_throw_speed = 9.0
 bait_life_s = 8.0
 horn_cooldown_s = 4.0
 cargo_spill_speed = 6.0
+seats_solo = [SubResource("Seat_solo")]
 seats_group_2 = [SubResource("Seat_g2_1"), SubResource("Seat_g2_2")]
 seats_group_3 = [SubResource("Seat_g3_1"), SubResource("Seat_g3_2"), SubResource("Seat_g3_3")]
 seats_group_4 = [SubResource("Seat_g4_1"), SubResource("Seat_g4_2"), SubResource("Seat_g4_3"), SubResource("Seat_g4_4")]

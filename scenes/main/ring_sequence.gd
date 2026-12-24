@@ -7,6 +7,7 @@ extends Node3D
 ##   ├── TestRings (este script)
 ##   │   └── TestRing1..3 (Area3D) / MeshInstance3D, OrderLabel (Label3D "1".."3")
 ##   └── RingCounter (Label3D do ObjectiveDirector: relogio/pontos)
+## Route (scenes/world/route.gd) hangs the rings of a crossing under another one.
 ##
 ## Só guia o olhar, não bloqueia: quem conta a passagem continua sendo
 ## GreyboxArena (qualquer ordem registra). O próximo anel da sequência
@@ -20,10 +21,10 @@ const PASSED_COLOR: Color = Color(0.25, 0.75, 0.42)
 const FUTURE_DIM: float = 0.6
 
 var _passed: Dictionary = {}
+var _backwards: bool = false
 var _materials: Array[StandardMaterial3D] = []
 var _base_colors: Array[Color] = []
 var _labels: Array[Label3D] = []
-
 
 
 func _ready() -> void:
@@ -48,8 +49,10 @@ func _ready() -> void:
 	_refresh()
 
 
-## Nova corrida do objetivo: aneis voltam ao estado inicial.
-func reset() -> void:
+## Nova corrida do objetivo: aneis voltam ao estado inicial. Backwards, the last ring
+## is the first to light.
+func reset(backwards: bool = false) -> void:
+	_backwards = backwards
 	_passed.clear()
 	_refresh()
 
@@ -59,7 +62,10 @@ func get_passed_count() -> int:
 
 
 func get_next_ring_index() -> int:
-	for index: int in _materials.size():
+	var order: Array = range(_materials.size())
+	if _backwards:
+		order.reverse()
+	for index: int in order:
 		if not _passed.has(index):
 			return index
 	return -1

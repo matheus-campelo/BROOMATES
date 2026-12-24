@@ -6,8 +6,8 @@ extends "res://scenes/main/graphics_preset.gd"
 ## Tree: Backdrop (Node3D)
 ##       |- WorldEnvironment, Sun      (names graphics_preset.gd looks for)
 ##       |- Camera, and MenuView and LobbyView (Marker3D it flies to)
-##       |- Home (island, dock, hat house, menu_tree.tscn in two colors),
-##       |    Market, Rocks, Clouds (menu_cloud.tscn)
+##       |- Home (island, dock, hat_house.tscn, menu_tree.tscn in two colors),
+##       |    Market, Rocks (sky_rock.tscn), Clouds (menu_cloud.tscn)
 ##       '- Flyby (BroomFlyby)
 
 const CLOUD_SPEED: float = 0.35
@@ -28,7 +28,6 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	super._ready()
-	_open_the_sky()
 	($Sun as DirectionalLight3D).directional_shadow_max_distance = SHADOW_REACH
 	_view = _camera.transform
 	($Home/ParkedBroom as Marker3D).add_child(BroomFlyby.broom_visual())
@@ -56,21 +55,3 @@ func glide_to(view_name: StringName, seconds: float) -> void:
 	_glide = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	_glide.tween_method(func(weight: float) -> void:
 		_view = from.interpolate_with(to, weight), 0.0, 1.0, seconds)
-
-
-## The arena's environment with a sky for islands in the air: its fog hides the
-## sky, and its sky has a brown ground where here there is only more air.
-func _open_the_sky() -> void:
-	var world: WorldEnvironment = $WorldEnvironment
-	var air: Environment = world.environment.duplicate_deep(Resource.DEEP_DUPLICATE_ALL) as Environment
-	var sky: ProceduralSkyMaterial = air.sky.sky_material as ProceduralSkyMaterial
-	sky.sky_top_color = Color(0.06, 0.42, 0.82)
-	sky.sky_horizon_color = Color(1.0, 0.78, 0.45)
-	sky.sky_curve = 0.12
-	sky.ground_horizon_color = sky.sky_horizon_color
-	sky.ground_bottom_color = Color(0.96, 0.60, 0.42)
-	air.fog_sky_affect = 0.0
-	air.volumetric_fog_enabled = false
-	air.adjustment_enabled = true
-	air.adjustment_saturation = 1.22
-	world.environment = air

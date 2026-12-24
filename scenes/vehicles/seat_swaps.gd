@@ -33,6 +33,8 @@ func ask(seat: int) -> void:
 	var target: int = _after(_wanted[seat] if _wanted[seat] >= 0 else seat)
 	if target == seat:
 		target = _after(seat)
+	if target == seat:
+		return  # the solo broom has no other seat
 	if not _broom.get_crew().is_awake(target):
 		_broom.swap_seats(seat, target)
 		return
