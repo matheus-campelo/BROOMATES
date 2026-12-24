@@ -11,6 +11,8 @@ extends NetworkTransport
 
 ## Rich presence key that Steam reads to offer Join Game to friends.
 const JOIN_KEY: String = "connect"
+## Upper half of a personal SteamID64: public universe, individual, desktop.
+const PERSON: int = 0x01100001
 
 ## The room this player is in or looking for, empty when there is none.
 var _room: String = ""
@@ -43,10 +45,11 @@ func open_room(_max_guests: int) -> MultiplayerPeer:
 	return peer if peer.create_host() == OK else null
 
 
-## SteamID64 of a person: 17 digits, always with this beginning. The test app is
-## shared with every developer, so an invite can come from someone else's game.
+## SteamID64 of a person: the upper half is the same for everyone and the lower
+## half is the account number. The test app is shared with every developer, so an
+## invite can come from someone else's game.
 func is_valid_address(address: String) -> bool:
-	return address.length() == 17 and address.begins_with("7656119") and address.is_valid_int()
+	return address.length() == 17 and address.is_valid_int() and address.to_int() >> 32 == PERSON
 
 
 func connect_to_room(address: String) -> MultiplayerPeer:

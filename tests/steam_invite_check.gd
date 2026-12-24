@@ -8,7 +8,8 @@ extends MenuCheck
 ## Run: godot --headless --path . --script res://tests/steam_invite_check.gd
 
 const ARENA_PATH: String = "res://scenes/main/game_world.tscn"
-const ANA: int = 76561197960287930
+## The highest account number there is: an invite to it has to be heard too.
+const ANA: int = 76561202255233023
 const BIA: int = 76561197960265731
 const CAIO: int = 76561197960265738
 
@@ -50,21 +51,22 @@ func _run() -> void:
 	await _give_up_searching()
 	await _accept_inside_another_room()
 	await _accept_in_the_arena()
+	await _accept_while_the_arena_opens()
 	_finish("INVITE")
 
 
-## The event is Steam's own signal. The second string is what other games send
-## when they invite to a Steam lobby, and the test app is shared with them.
+## The event is Steam's own signal. The test app is shared, so another game can
+## send any text through it.
 func _only_our_own_invites_count() -> void:
 	var transport: SteamTransport = SteamTransport.new()
 	var heard: Array[String] = []
 	transport.invite_accepted.connect(func(address: String) -> void: heard.append(address))
 	Steam.join_game_requested.emit(ANA, str(ANA))
-	Steam.join_game_requested.emit(ANA, "+connect_lobby 109775241047382731")
-	_equal(heard, ["76561197960287930"], "only an invite to a room of this game is heard")
+	Steam.join_game_requested.emit(ANA, "+connect 203.0.113.7:27015")
+	_equal(heard, [str(ANA)], "only an invite to a room of this game is heard")
 	transport.connect_to_room(str(ANA))
 	Steam.join_game_requested.emit(BIA, str(ANA))
-	_equal(heard, ["76561197960287930"], "an invite to the room the player is already in changes nothing")
+	_equal(heard, [str(ANA)], "an invite to the room the player is already in changes nothing")
 
 
 func _call_friends_from_the_lobby() -> void:
@@ -139,6 +141,22 @@ func _accept_in_the_arena() -> void:
 	_steam.invite_accepted.emit(LOCALHOST)
 	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])
 	_equal(_names(), ["Aprendiz 1", "Você", "", ""], "the arena gives way to the friend's lobby")
+
+
+func _accept_while_the_arena_opens() -> void:
+	_mine.leave_room()
+	await _until_menu()
+	(current_scene.get_node(^"Screen/Menu/Column/TrainingButton") as Button).grab_focus()
+	_press_pad(JOY_BUTTON_A)
+	await process_frame
+	_steam.invite_accepted.emit(LOCALHOST)
+	_equal([_status(), _focused()], ["Procurando a sala...", "EnterButton"],
+			"an invite brings the menu back from the way into the arena")
+	await _until(func() -> bool:
+		return current_scene != null and (current_scene.scene_file_path == ARENA_PATH
+				or not (current_scene.get_node(^"Curtain/Shade") as Control).visible))
+	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])
+	_equal(_names(), ["Aprendiz 1", "Você", "", ""], "and the arena does not open over the lobby")
 
 
 func _friends() -> Array[String]:
