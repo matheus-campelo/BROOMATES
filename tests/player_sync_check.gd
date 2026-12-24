@@ -103,7 +103,7 @@ func _everyone_meets_in_the_arena() -> void:
 	await _until(func() -> bool: return _probe.games_showing(4) == 4, ARENA_SEC)
 	_equal(_probe.games_showing(4), 4, "every game shows the four wizards")
 	for slot: int in 4:
-		await _until(func() -> bool: return _probe.seen_at(slot, STARTS[slot]) == 4)
+		await _until(func() -> bool: return _probe.seen_at(slot, STARTS[slot]) == 4, ARENA_SEC)
 		_equal(_probe.seen_at(slot, STARTS[slot]), 4, "wizard %d stands at its own start in every game" % (slot + 1))
 
 
