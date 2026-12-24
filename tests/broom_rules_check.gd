@@ -1,9 +1,10 @@
 extends BroomYardCheck
 ## The rules of the shared broom that one game can prove alone: who controls what,
-## trading seats, the slide, the front shield and riders whose players dropped out.
+## trading seats, the slide, the front shield, riders whose players dropped out and
+## where a broom without riders ends.
 ## Intent: docs/GDD.md 3.2 (seat table by group size, swaps in flight, seats never
-## decide who can play) and docs/CONTRACTS.md 7.3 (how a swap is agreed on, and what a
-## sleeping crew does to the broom).
+## decide who can play, nobody can forget the anchor) and docs/CONTRACTS.md 4.1 (the
+## anchor) and 7.3 (how a swap is agreed on, and what a sleeping crew does to the broom).
 ## Run: godot --headless --path . --script res://tests/broom_rules_check.gd
 
 ## GDD 3.2. The pair has nobody else for the brake, so seat 2 has that too.
@@ -19,6 +20,7 @@ func _run() -> void:
 	_each_seat_has_its_part()
 	_asking_goes_round_the_seats()
 	await _a_sleeping_crew_comes_down()
+	await _an_empty_broom_anchors_across_a_prop()
 	await _the_shield_takes_a_crash_in_front()
 	await _a_crash_throws_who_is_out_of_the_seat()
 	await _four_climb_like_two()
@@ -78,6 +80,43 @@ func _a_sleeping_crew_comes_down() -> void:
 	await _until(func() -> bool: return broom.linear_velocity.y < -0.5)
 	_equal([broom.linear_velocity.y < -0.5, broom.get_crew().occupants().size()], [true, 2],
 			"with everyone asleep the broom comes down with them aboard")
+
+
+## Something under the nose, and nothing under the middle, where the ground is measured.
+func _an_empty_broom_anchors_across_a_prop() -> void:
+	var under_nose: Vector3 = Vector3(0.0, -1.5, -1.2)
+	var empty: Broom = _new_broom()
+	_add_block(empty.position + under_nose, Vector3.ONE)
+	var ridden: Broom = _new_broom()
+	_add_block(ridden.position + under_nose, Vector3.ONE)
+	_fill(ridden, 2)
+	ridden.set_input_override(0.0, false, -0.3, true)  # braking, or it cruises over the block
+	var on_a_head: Broom = _new_broom()
+	var wizard: CharacterBody3D = _add_wizard(on_a_head.position + under_nose)
+	var climbing: Broom = _new_broom()
+	climbing.linear_velocity = Vector3.UP * climbing.data.vertical_speed
+	var top: float = climbing.position.y
+	await _until(func() -> bool: return empty.is_anchored() and climbing.position.y < top - 1.0)
+	_equal([empty.is_anchored(), ridden.is_anchored()], [true, false],
+			"held up by a prop, an empty broom anchors and one with riders does not")
+	_equal([climbing.position.y < top - 1.0, climbing.is_anchored()], [true, false],
+			"one that loses its riders in a climb comes down without anchoring in the air")
+	var head: float = on_a_head.position.y
+	_equal([head > 18.5, on_a_head.is_anchored()], [true, false], "nor does it anchor on a wizard's head")
+	wizard.position.x += 5.0
+	await _until(func() -> bool: return on_a_head.position.y < head - 1.0)
+	_equal(on_a_head.position.y < head - 1.0, true, "and it goes on down when the wizard walks away")
+
+
+func _add_wizard(place: Vector3) -> CharacterBody3D:
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.shape = CapsuleShape3D.new()
+	var wizard: CharacterBody3D = CharacterBody3D.new()
+	wizard.collision_layer = 2
+	wizard.position = place
+	wizard.add_child(shape)
+	root.add_child(wizard)
+	return wizard
 
 
 func _the_shield_takes_a_crash_in_front() -> void:

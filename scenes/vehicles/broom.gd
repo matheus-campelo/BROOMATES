@@ -171,8 +171,7 @@ func _physics_process(delta: float) -> void:
 	var alt_axis: float = _crew.read_alt_axis()
 	if _anchored:  # decolagem exige Assento 2 pedindo subida: vazia nao sai
 		if alt_axis > 0.3 and get_crew_count() > 0: _release_anchor()
-	elif _landing.should_anchor(delta, linear_velocity.length(), alt_axis,
-			_crew.read_brake(), get_ground_clearance_m()) and not _crane.is_on():
+	elif _landing.should_anchor(delta, self, alt_axis) and not _crane.is_on():
 		engage_anchor()
 	_update_landing_state(alt_axis)
 	_refresh_visuals()
