@@ -38,7 +38,7 @@ signal cosmetic_detached(slot: StringName, prop: DetachedProp)
 @export var cosmetic_detach_chance: float = 0.85
 @export var detached_prop_scene: PackedScene = preload("res://scenes/player/detached_prop.tscn")
 @export_range(0, 3) var color_variant: int = 0  # 0=P1 teal, 1=P2, 2=P3, 3=P4
-## False = avatar sem device proprio (embarca em cascata).
+## False = avatar sem device proprio.
 @export var accepts_local_input: bool = true
 ## Perfil local: 0=P1 canonico/gamepad 0, 1=P2 p2_*/gamepad 1.
 @export_range(0, 1) var local_player_index: int = 0
@@ -94,8 +94,13 @@ func _ready() -> void:
 	_posture.setup(_collider, _ceiling_ray, _visual_root)
 	_visual_root.set_color_variant(color_variant)
 	_input.local_player_index = local_player_index
+	_input.gate = InputGate.new()
 	_input.set_local_enabled(accepts_local_input)
 	_seat.preferred_seat_index = local_player_index
+	_seat.boarded.connect(_on_boarded)
+	_seat.disembarked.connect(_on_disembarked)
+	_seat.seat_changed.connect(func(_index: int) -> void:
+		_input.gate.enter(InputGate.State.SEATED))
 	if movement_reference_path != NodePath(""):
 		_movement_reference = get_node_or_null(movement_reference_path) as WizardPlayer
 	if not owns_presentation:
@@ -137,9 +142,10 @@ func _physics_process(delta: float) -> void:
 	else:
 		_process_tumbled(delta)
 	var flat_speed: float = Vector2(velocity.x, velocity.z).length()
-	_visual_root.update_animation(delta, flat_speed, is_on_floor(), velocity.y,
+	var sliding: bool = _seat.is_sliding()
+	_visual_root.update_animation(delta, flat_speed, is_on_floor() and not sliding, velocity.y,
 		_posture.is_crouching(), int(_hands.get_hold_weight()), _state == State.TUMBLED,
-		_state == State.SEATED)
+		_state == State.SEATED and not sliding)
 func _process_tumbled(delta: float) -> void:
 	velocity.y -= gravity * delta
 	var drag_t: float = clampf((4.5 if is_on_floor() else 1.0) * delta, 0.0, 1.0)
@@ -153,6 +159,7 @@ func trigger_tumble(impact_impulse: Vector3, duration: float = 1.6, guaranteed_d
 	if _state == State.SEATED: return  # sentado nao tomba (integracao M0)
 	var clamped: float = clampf(duration, MIN_TUMBLE_SEC, MAX_TUMBLE_SEC)
 	_state = State.TUMBLED
+	_input.gate.enter(InputGate.State.TUMBLED)
 	_tumble_timer = clamped
 	_assist_used = false
 	_hands.set_input_enabled(false)
@@ -180,11 +187,22 @@ func get_tumble_time_remaining() -> float: return maxf(0.0, _tumble_timer)
 func is_tumbled() -> bool: return _state == State.TUMBLED
 func is_grounded() -> bool: return is_on_floor()
 func is_seated() -> bool: return _state == State.SEATED
-func set_seated(seated: bool) -> void:
-	_state = State.SEATED if seated else State.ACTIVE
+func _on_boarded(_seat_index: int) -> void:
+	_state = State.SEATED
+	_input.gate.enter(InputGate.State.SEATED)
 	velocity = Vector3.ZERO
+	facing_yaw = 0.0  # seated, the body has the broom's heading
+	_hands.set_input_enabled(false)
+	_hands.force_drop()
+func _on_disembarked() -> void:
+	_state = State.ACTIVE
+	_input.gate.enter(InputGate.State.ON_FOOT)
+	# On foot only what is drawn turns: both keep looking where the broom left them.
+	var heading: float = global_rotation.y
+	global_rotation = Vector3.ZERO
+	facing_yaw += heading
+	_camera_rig.apply_look_delta(heading, 0.0)
 	_hands.set_input_enabled(_hands_input_allowed())
-	if seated: _hands.force_drop()
 func _hands_input_allowed() -> bool:
 	return accepts_local_input and _state == State.ACTIVE
 func get_movement_reference() -> WizardPlayer:
@@ -212,6 +230,7 @@ func reattach_cosmetic(slot: StringName) -> void:
 
 func _end_tumble() -> void:
 	_state = State.ACTIVE
+	_input.gate.enter(InputGate.State.ON_FOOT)
 	_tumble_timer = 0.0
 	if owns_presentation:
 		_camera_rig.set_mode(ThirdPersonCamera.Mode.EXPLORE)

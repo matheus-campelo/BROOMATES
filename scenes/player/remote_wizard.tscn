@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/player/wizard_puppet.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/player/wizard_name_label.tscn" id="3"]
 [ext_resource type="Script" path="res://scenes/player/wizard_cosmetics.gd" id="4"]
+[ext_resource type="Script" path="res://scenes/player/input_snapshot.gd" id="5"]
+[ext_resource type="Script" path="res://scenes/player/seat_controller.gd" id="6"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 resource_local_to_scene = true
@@ -23,6 +25,12 @@ shape = SubResource("CapsuleShape3D_body")
 
 [node name="NameLabel" parent="." instance=ExtResource("3")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.22, 0)
+
+[node name="PlayerInput" type="Node" parent="."]
+script = ExtResource("5")
+
+[node name="SeatController" type="Node" parent="."]
+script = ExtResource("6")
 
 [node name="WizardCosmetics" type="Node" parent="."]
 script = ExtResource("4")

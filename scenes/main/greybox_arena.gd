@@ -20,7 +20,8 @@ var _return_queued: Dictionary = {}
 var _p1: CharacterBody3D = null
 var _p2: CharacterBody3D = null
 var _broom: Node3D = null
-var _prompts: ArenaPrompts = ArenaPrompts.new()
+## BroomSync puts the ones of an online arena here.
+var prompts: ArenaPrompts = ArenaPrompts.new()
 var _juice_bound: bool = false
 var _last_score: int = 0
 var _objective_just_finished: bool = false
@@ -50,7 +51,7 @@ func _face_spawns() -> void:
 		_face_toward(_p1, _broom_spawn.global_position)
 	if _p2 != null:
 		_face_toward(_p2, _broom_spawn.global_position)
-	_prompts.setup(get_tree(), _p1, _p2, _broom)
+	prompts.setup(get_tree(), _p1, _p2, _broom)
 
 func _physics_process(_delta: float) -> void:
 	for node: Node in get_tree().get_nodes_in_group(&"players"):
@@ -63,7 +64,7 @@ func _physics_process(_delta: float) -> void:
 		var broom_body: Node3D = node as Node3D
 		if broom_body != null and not is_position_inside_bounds(broom_body.global_position):
 			queue_return(broom_body)
-	_prompts.update_prompts()
+	prompts.update_prompts()
 func get_spawn_point(player_index: int) -> Vector3:
 	return (_spawns[player_index] as Marker3D).global_position
 func get_broom_spawn_point() -> Vector3: return _broom_spawn.global_position
@@ -83,8 +84,8 @@ func is_position_inside_bounds(position: Vector3) -> bool:
 	return position.y >= KILL_Y and absf(position.x) <= limit and absf(position.z) <= limit
 func queue_return(body: Node3D) -> void:
 	if body == null or _return_queued.has(body.get_instance_id()): return
-	# Online the host returns every wizard, a guest's own one included.
-	if body is CharacterBody3D and not multiplayer.is_server(): return
+	# Online the host returns everything it moves, a guest's own wizard included.
+	if not (body is DetachedProp or multiplayer.is_server()): return
 	_return_queued[body.get_instance_id()] = true
 	_apply_return.call_deferred(body)
 func _face_toward(body: Node3D, target: Vector3) -> void:
@@ -180,6 +181,11 @@ func _bind_juice() -> void:
 				seat.connect(denied, Callable(hud, &"on_board_denied"))
 				if juice != null:
 					seat.connect(denied, func(_reason: StringName) -> void: juice.call(&"add_shake", 0.12))
+	var shield: BroomShield = _broom.get_node_or_null(^"BroomShield") as BroomShield
+	if shield != null and vfx != null:
+		shield.blocked.connect(func(speed: float) -> void:
+			vfx.call(&"play_ring_glow_at", shield.global_position, 1.4)
+			if juice != null: juice.call(&"add_shake", clampf(speed * 0.04, 0.15, 0.4)))
 	_bind_p2_verbs(audio, vfx)
 	hud.call(&"on_turbo_state_changed", float(_broom.call(&"get_turbo_charge")),
 			bool(_broom.call(&"is_turbo_active")), bool(_broom.call(&"is_turbo_overheated")))

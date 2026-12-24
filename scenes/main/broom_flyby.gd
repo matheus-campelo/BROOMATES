@@ -64,9 +64,13 @@ func _place(delta: float) -> void:
 
 ## Only the look of the broom, without its body and flight script.
 static func broom_visual() -> Node3D:
-	var broom: Node = BROOM_SCENE.instantiate()
+	var broom: Broom = BROOM_SCENE.instantiate() as Broom
 	var visual: Node3D = broom.get_node(^"Visual") as Node3D
 	broom.remove_child(visual)
 	visual.owner = null
+	for seat: Node3D in BroomCrew.place_seats(broom):
+		broom.remove_child(seat)
+		seat.owner = null
+		visual.add_child(seat)
 	broom.free()
 	return visual

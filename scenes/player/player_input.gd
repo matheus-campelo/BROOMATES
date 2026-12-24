@@ -28,6 +28,9 @@ extends InputSnapshot
 ## 0 = P1 (canonico/gamepad 0), 1 = P2 (p2_*/gamepad 1).
 @export_range(0, 1) var local_player_index: int = 0
 
+## Lets through what the wizard's state uses; null outside a wizard.
+var gate: InputGate = null
+
 var _local_enabled: bool = true
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
@@ -72,6 +75,8 @@ func poll(delta: float) -> void:
 		_read_local()
 	else:
 		_apply_snapshot_data({})
+	if gate != null:
+		gate.apply(self)
 	if jump_just_pressed:
 		_jump_buffer_timer = jump_buffer_time
 

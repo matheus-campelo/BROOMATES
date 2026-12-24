@@ -43,6 +43,13 @@ func accepts(claim: BodySnapshot, now: float, space: PhysicsDirectSpaceState3D) 
 	return true
 
 
+## Aboard the broom the host knows the place, and the claim only brings the rest.
+func carry(claim: BodySnapshot, place: Vector3, now: float) -> void:
+	claim.position = place
+	accepted = claim
+	_judged_at = now
+
+
 ## The host itself puts the wizard somewhere: whatever its computer sent before
 ## hearing about it no longer counts. The reach stays as it is, or a refused claim
 ## would pay for the next jump.

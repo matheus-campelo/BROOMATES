@@ -11,6 +11,9 @@ extends Node
 ##       '- WizardCrew (Node)
 ##            '- one RemoteWizard for each other player
 
+## On the host: this player's arena is up.
+signal guest_entered(peer_id: int)
+
 const MENU_PATH: String = "res://scenes/main/main_menu.tscn"
 const REMOTE_SCENE: PackedScene = preload("res://scenes/player/remote_wizard.tscn")
 const TICKS_PER_SEND: int = 2
@@ -66,8 +69,28 @@ func _physics_process(delta: float) -> void:
 		_send_moves()
 
 
+func get_clock() -> float: return _clock
+## Host only: the players it can send things to.
+func get_guests() -> Array[int]: return _referees.keys()
+
+
+## Null while this computer has not heard of that player's wizard.
+func wizard_of(peer_id: int) -> CharacterBody3D:
+	if peer_id == multiplayer.get_unique_id():
+		return _wizard
+	return _remotes.get(peer_id) as CharacterBody3D
+
+
+## 0 for a wizard whose player left.
+func peer_of(wizard: Node) -> int:
+	if wizard == _wizard:
+		return multiplayer.get_unique_id()
+	var peer_id: Variant = _remotes.find_key(wizard)
+	return peer_id if peer_id != null else 0
+
+
 func _tick_clock(delta: float) -> void:
-	var real: float = _real_clock()
+	var real: float = real_clock()
 	_clock += delta
 	if real - _clock > CLOCK_SNAP_SEC:
 		_clock = real
@@ -76,7 +99,7 @@ func _tick_clock(delta: float) -> void:
 	_clock = minf(_clock, real)
 
 
-func _real_clock() -> float:
+static func real_clock() -> float:
 	return Time.get_ticks_usec() / 1000000.0
 
 
@@ -102,9 +125,16 @@ func request_enter() -> void:
 	var slot: int = _net.slot_of(guest)
 	if not multiplayer.is_server() or slot < 0 or _referees.has(guest):
 		return
-	var referee: MovementReferee = MovementReferee.new(_arena.get_spawn_point(slot), _real_clock())
+	var referee: MovementReferee = MovementReferee.new(_arena.get_spawn_point(slot), real_clock())
 	_referees[guest] = referee
 	_add_remote(guest, referee.accepted)
+	_remotes[guest].tumble_ordered.connect(
+			func(impulse: Vector3, duration: float) -> void:
+				tumble_wizard.rpc_id(guest, impulse, duration))
+	_remotes[guest].cosmetic_ordered.connect(
+			func(cosmetic: StringName, velocity: Vector3) -> void:
+				knock_cosmetic.rpc_id(guest, cosmetic, velocity))
+	guest_entered.emit(guest)
 
 
 ## Guest to host: my wizard went here. It can only ever speak for the sender's own
@@ -117,8 +147,14 @@ func request_move(move: PackedByteArray) -> void:
 	if referee == null or claim == null or referee.is_stale(claim):
 		return
 	var remote: RemoteWizard = _remotes[guest]
-	var now: float = _real_clock()
-	if referee.accepts(claim, now, remote.get_world_3d().direct_space_state):
+	var now: float = real_clock()
+	if remote.is_seated():
+		referee.carry(claim, remote.global_position, now)
+		remote.receive(claim, now)
+		_fresh[guest] = move
+	elif claim.has_flag(RemoteWizard.Flag.SEATED):
+		return  # not told yet that it left the broom
+	elif referee.accepts(claim, now, remote.get_world_3d().direct_space_state):
 		remote.receive(claim, now)
 		_fresh[guest] = move
 	else:
@@ -134,7 +170,7 @@ func share_moves(moves: Dictionary[int, PackedByteArray]) -> void:
 			continue
 		if not _remotes.has(peer_id):
 			_add_remote(peer_id, move)
-		_remotes[peer_id].receive(move, _real_clock())
+		_remotes[peer_id].receive(move, real_clock())
 
 
 ## Host to guest: your wizard is here now, whatever it was doing.
@@ -144,6 +180,18 @@ func place_wizard(teleports: int, position: Vector3) -> void:
 	_arena.place_wizard(_wizard, position)
 
 
+## Host to guest: the broom threw your wizard off.
+@rpc("authority", "call_remote", "reliable")
+func tumble_wizard(impulse: Vector3, duration: float) -> void:
+	_wizard.trigger_tumble(impulse, duration, true)
+
+
+## Host to guest: the flight took your hat or beard.
+@rpc("authority", "call_remote", "reliable")
+func knock_cosmetic(slot: StringName, velocity: Vector3) -> void:
+	_wizard.detach_cosmetic(slot, velocity)
+
+
 func _add_remote(peer_id: int, first: BodySnapshot) -> void:
 	var remote: RemoteWizard = REMOTE_SCENE.instantiate() as RemoteWizard
 	add_child(remote)
@@ -151,6 +199,7 @@ func _add_remote(peer_id: int, first: BodySnapshot) -> void:
 	remote.wear_slot(_net.slot_of(peer_id))
 	remote.placed.connect(func(at: Vector3) -> void: _arena.body_returned.emit(remote, at))
 	_audio.bind_wizard(remote)
+	_audio.bind_seat(SeatController.of(remote), remote)
 	_vfx.bind_wizard(remote)
 	_remotes[peer_id] = remote
 
@@ -180,5 +229,6 @@ func _on_peer_left(peer_id: int) -> void:
 
 func _on_state_changed(state: StringName) -> void:
 	if state == NetworkManagerNode.OFFLINE:
+		_referees.clear()
 		set_physics_process(false)
 		get_tree().change_scene_to_file.call_deferred(MENU_PATH)

@@ -44,6 +44,14 @@ static func _free_port() -> int:
 	return port
 
 
+static func press_key(key: Key, down: bool) -> void:
+	var event: InputEventKey = InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = down
+	Input.parse_input_event(event)
+
+
 ## Waits on the event, never on a fixed time: the limit only ends a broken run.
 func _until(done: Callable, wait_sec: float = WAIT_SEC) -> void:
 	var limit: int = Time.get_ticks_msec() + int(wait_sec * 1000.0)

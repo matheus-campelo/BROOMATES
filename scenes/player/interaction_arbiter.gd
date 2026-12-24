@@ -64,7 +64,14 @@ func _physics_process(delta: float) -> void:
 
 
 func _arbitrate_seated() -> void:
-	if _input.interact_just_pressed:
+	if _input.seat_swap_just_pressed:
+		_seat.ask(SeatController.Act.SWAP)
+	# The gamepad's X is both E and the verb of the seat: it leaves an anchored
+	# broom, and in the air there is no leaving, so it is the verb.
+	if _input.seat_verb_just_pressed and not (_input.interact_just_pressed
+			and _seat.get_disembark_block_reason() == &""):
+		_seat.ask(SeatController.Act.VERB)
+	elif _input.interact_just_pressed:
 		_input.discard_jump_buffer()
 		if not _seat.try_disembark():
 			# P2 em voo: Enter e freio (seat_brake no snapshot), nao

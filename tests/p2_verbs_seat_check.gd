@@ -171,7 +171,7 @@ func _test_hands_full_and_board() -> void:
 
 
 func _test_snapshot_and_seats() -> void:
-	var input: PlayerInput = _p2.get_node("PlayerInput") as PlayerInput
+	var input: PlayerInput = PlayerInput.new()  # a wizard's gate drops what its state does not use
 	input.inject_snapshot_data({
 		&"move": Vector2(0.0, -1.0), &"interact_edge": true,
 		&"grab_edge": true, &"throw_held": true, &"seat_alt": 0.75,
@@ -179,6 +179,7 @@ func _test_snapshot_and_seats() -> void:
 	})
 	input.poll(1.0 / 60.0)
 	var snap: Dictionary = input.make_snapshot()
+	input.free()
 	_check(snap.size() >= 24 and bool(snap[&"interact_edge"])
 		and bool(snap[&"grab_edge"]) and bool(snap[&"throw_held"])
 		and absf(float(snap[&"seat_alt"]) - 0.75) < 0.001

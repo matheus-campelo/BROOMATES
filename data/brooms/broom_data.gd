@@ -50,6 +50,13 @@ extends Resource
 ## tripulacao + carga derramada. Descida total e 3,2; meio stick e seguro.
 @export var hard_landing_speed: float = 2.5
 @export var hard_landing_tumble_s: float = 1.8
+## The front shield stays up this long, or until something hits it.
+@export var shield_time_s: float = 2.5
+## Seconds from the shield going away until it can come back.
+@export var shield_cooldown_s: float = 5.0
+## How fast the bait leaves the hand (m/s), on top of the broom's own speed.
+@export var bait_throw_speed: float = 9.0
+@export var bait_life_s: float = 8.0
 
 ## Layouts de assentos por tamanho de grupo (GDD 3.2, dado no .tres):
 ## lugares = grupo (2-4), nunca upgrade. Vazio = tabela padrao abaixo.
@@ -76,23 +83,23 @@ func _default_layout(size: int) -> Array[BroomSeatData]:
 	var layout: Array[BroomSeatData] = []
 	if size == 2:
 		layout.append(BroomSeatData.new(&"direction", &"yaw", &"turbo",
-			&"Seat1", Vector3(0.0, 0.45, -0.55)))
+			&"Seat1", Vector3(0.0, 0.07, -0.55)))
 		layout.append(BroomSeatData.new(&"altitude", &"altitude",
-			&"winch_brake", &"Seat2", Vector3(0.0, 0.45, 0.5)))
+			&"winch_brake", &"Seat2", Vector3(0.0, 0.07, 0.5)))
 	elif size == 3:
 		layout.append(BroomSeatData.new(&"direction", &"yaw", &"turbo",
-			&"Seat1", Vector3(0.0, 0.45, -0.9)))
+			&"Seat1", Vector3(0.0, 0.07, -0.9)))
 		layout.append(BroomSeatData.new(&"altitude", &"altitude",
-			&"brake", &"Seat2", Vector3(0.0, 0.45, 0.0)))
-		layout.append(BroomSeatData.new(&"tactical", &"none", &"winch",
-			&"Seat3", Vector3(0.0, 0.45, 0.9)))
+			&"brake", &"Seat2", Vector3(0.0, 0.07, 0.0)))
+		layout.append(BroomSeatData.new(&"tactical", &"none",
+			&"winch_shield", &"Seat3", Vector3(0.0, 0.07, 0.9)))
 	else:
 		layout.append(BroomSeatData.new(&"direction", &"yaw", &"horn",
-			&"Seat1", Vector3(0.0, 0.45, -1.2)))
+			&"Seat1", Vector3(0.0, 0.07, -1.2)))
 		layout.append(BroomSeatData.new(&"propulsion", &"none",
-			&"turbo_brake", &"Seat2", Vector3(0.0, 0.45, -0.4)))
+			&"turbo_brake", &"Seat2", Vector3(0.0, 0.07, -0.4)))
 		layout.append(BroomSeatData.new(&"altitude", &"altitude",
-			&"shield", &"Seat3", Vector3(0.0, 0.45, 0.4)))
-		layout.append(BroomSeatData.new(&"tactical", &"none", &"winch",
-			&"Seat4", Vector3(0.0, 0.45, 1.2)))
+			&"shield", &"Seat3", Vector3(0.0, 0.07, 0.4)))
+		layout.append(BroomSeatData.new(&"tactical", &"none",
+			&"winch_bait", &"Seat4", Vector3(0.0, 0.07, 1.2)))
 	return layout

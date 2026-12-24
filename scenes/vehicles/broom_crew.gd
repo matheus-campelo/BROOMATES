@@ -2,14 +2,18 @@ class_name BroomCrew
 extends RefCounted
 ## Assentos e trava de input da vassoura (Onda 3 arquitetura): o layout
 ## vem como DADO do BroomData (grupo 2-4, papel/eixo/verbo por assento)
-## e o input de voo vem do snapshot seat_* do OCUPANTE (PlayerInput),
+## e o input de voo vem do snapshot seat_* do OCUPANTE (InputSnapshot),
 ## nunca de Input.* direto — assento vazio = eixo/verbo mortos, e e
 ## isto que impede a vassoura vazia de decolar com tecla a pe. Assento
 ## amarrado: claim com preferred so ocupa AQUELE assento (P2 primeiro
 ## nao rouba o Assento 1). Override de testes passa pela mesma trava.
 
+const MAX_SEATS: int = 4
+
 var _layout: Array[BroomSeatData] = []
 var _seats: Array[Node] = []
+## Occupants still on their way to the seat: it is theirs, but it obeys nobody yet.
+var _arriving: Array[Node] = []
 var _override_enabled: bool = false
 var _override_yaw: float = 0.0
 var _override_turbo: bool = false
@@ -17,11 +21,31 @@ var _override_alt: float = 0.0
 var _override_brake: bool = false
 
 
-## Troca o layout (tamanho do grupo). Ocupantes alem do novo tamanho
-## sao soltos; quem chama (Broom.set_group_size) avisa os magos.
+## Puts the seats of the broom's group size where the data says, hides the others
+## and returns the ones in use. The menu calls it on a broom that is in no scene.
+static func place_seats(broom: Broom) -> Array[Node3D]:
+	var placed: Array[Node3D] = []
+	var layout: Array[BroomSeatData] = broom.data.seat_layout(broom.group_size)
+	for index: int in MAX_SEATS:
+		var seat: Node3D = broom.get_node("Seat%d" % (index + 1)) as Node3D
+		seat.visible = index < layout.size()
+		if seat.visible:
+			seat.position = layout[index].local_offset
+			placed.append(seat)
+	return placed
+
+
+## Troca o layout (tamanho do grupo). Whoever sat in a seat that no longer exists
+## moves to a free one; the caller makes sure that there is one for everybody.
 func configure(layout: Array[BroomSeatData]) -> void:
 	_layout = layout.duplicate()
+	var crew: Array[Node] = occupants()
+	var before: Array[Node] = _seats.duplicate()
+	_seats.clear()
 	_seats.resize(_layout.size())
+	for occupant: Node in crew:
+		var index: int = before.find(occupant)
+		claim(occupant, index if index < _seats.size() else -1)
 
 
 func seat_count() -> int:
@@ -46,9 +70,9 @@ func has_free_seat() -> bool:
 func claim(occupant: Node, preferred: int = -1) -> int:
 	if occupant == null:
 		return -1
-	for i: int in _seats.size():
-		if _seats[i] == occupant:
-			return i
+	var index: int = seat_of(occupant)
+	if index >= 0:
+		return index
 	if preferred >= 0:
 		if preferred >= _seats.size() or is_occupied(preferred):
 			return -1
@@ -61,10 +85,38 @@ func claim(occupant: Node, preferred: int = -1) -> int:
 	return -1
 
 
+## The whole crew at once, null for an empty seat.
+func replace(occupants_by_seat: Array[Node]) -> void:
+	_seats = occupants_by_seat.duplicate()
+
+
 func release(occupant: Node) -> void:
+	set_arriving(occupant, false)
 	for i: int in _seats.size():
 		if _seats[i] == occupant:
 			_seats[i] = null
+
+
+## -1 for somebody who is not aboard.
+func seat_of(occupant: Node) -> int:
+	return _seats.find(occupant)
+
+
+func occupant_of(index: int) -> Node:
+	return _seats[index] if is_occupied(index) else null
+
+
+## Either seat may be empty.
+func swap(first: int, second: int) -> void:
+	var occupant: Node = _seats[first]
+	_seats[first] = _seats[second]
+	_seats[second] = occupant
+
+
+func set_arriving(occupant: Node, arriving: bool) -> void:
+	_arriving.erase(occupant)
+	if arriving:
+		_arriving.append(occupant)
 
 
 func is_occupied(index: int) -> bool:
@@ -92,7 +144,7 @@ func count() -> int:
 ## PlayerInput filho); mago de verdade ja amostrou na prioridade -10.
 func refresh_inputs(delta: float) -> void:
 	for occupant: Node in occupants():
-		var input: PlayerInput = _occupant_input(occupant)
+		var input: PlayerInput = _occupant_input(occupant) as PlayerInput
 		if input != null:
 			input.poll_if_stale(delta)
 
@@ -111,62 +163,66 @@ func clear_input_override() -> void:
 
 
 func read_yaw_axis() -> float:
+	var seat: int = _seat_driving(&"yaw")
 	if _override_enabled:
-		return _override_yaw if _any_occupied_drives(&"yaw") else 0.0
-	var input: PlayerInput = _input_for_axis(&"yaw")
+		return _override_yaw if seat >= 0 else 0.0
+	var input: InputSnapshot = _input_at(seat)
 	return input.seat_yaw_axis if input != null else 0.0
 
 
 func read_alt_axis() -> float:
+	var seat: int = _seat_driving(&"altitude")
 	if _override_enabled:
-		return _override_alt if _any_occupied_drives(&"altitude") else 0.0
-	var input: PlayerInput = _input_for_axis(&"altitude")
+		return _override_alt if seat >= 0 else 0.0
+	var input: InputSnapshot = _input_at(seat)
 	return input.seat_alt_axis if input != null else 0.0
 
 
 func read_turbo_requested() -> bool:
+	var seat: int = _seat_with(&"turbo")
 	if _override_enabled:
-		return _override_turbo and _any_occupied_has_verb(&"turbo")
-	var input: PlayerInput = _input_for_verb(&"turbo")
+		return _override_turbo and seat >= 0
+	var input: InputSnapshot = _input_at(seat)
 	return input != null and input.seat_turbo_held
 
 
 func read_brake() -> bool:
+	var seat: int = _seat_with(&"brake")
 	if _override_enabled:
-		return _override_brake and _any_occupied_has_verb(&"brake")
-	var input: PlayerInput = _input_for_verb(&"brake")
+		return _override_brake and seat >= 0
+	var input: InputSnapshot = _input_at(seat)
 	return input != null and input.seat_brake_held
 
 
-func _occupant_input(occupant: Node) -> PlayerInput:
+## Whether somebody in that seat has this verb right now.
+func can_use(occupant: Node, verb_name: StringName) -> bool:
+	var seat: int = seat_of(occupant)
+	return _is_manned(seat) and _layout[seat].has_verb(verb_name)
+
+
+func _is_manned(index: int) -> bool:
+	return is_occupied(index) and not _arriving.has(_seats[index])
+
+
+func _input_at(index: int) -> InputSnapshot:
+	return _occupant_input(occupant_of(index))
+
+
+func _occupant_input(occupant: Node) -> InputSnapshot:
 	if occupant == null:
 		return null
-	return occupant.get_node_or_null(^"PlayerInput") as PlayerInput
+	return occupant.get_node_or_null(^"PlayerInput") as InputSnapshot
 
 
-func _input_for_axis(axis_name: StringName) -> PlayerInput:
+func _seat_driving(axis_name: StringName) -> int:
 	for i: int in _seats.size():
-		if is_occupied(i) and _layout[i].drives_axis(axis_name):
-			return _occupant_input(_seats[i])
-	return null
+		if _is_manned(i) and _layout[i].drives_axis(axis_name):
+			return i
+	return -1
 
 
-func _input_for_verb(verb_name: StringName) -> PlayerInput:
+func _seat_with(verb_name: StringName) -> int:
 	for i: int in _seats.size():
-		if is_occupied(i) and _layout[i].has_verb(verb_name):
-			return _occupant_input(_seats[i])
-	return null
-
-
-func _any_occupied_drives(axis_name: StringName) -> bool:
-	for i: int in _seats.size():
-		if is_occupied(i) and _layout[i].drives_axis(axis_name):
-			return true
-	return false
-
-
-func _any_occupied_has_verb(verb_name: StringName) -> bool:
-	for i: int in _seats.size():
-		if is_occupied(i) and _layout[i].has_verb(verb_name):
-			return true
-	return false
+		if _is_manned(i) and _layout[i].has_verb(verb_name):
+			return i
+	return -1

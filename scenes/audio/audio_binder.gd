@@ -88,17 +88,25 @@ func bind_hands(hands: Node, owner: Node3D) -> void:
 				_director.play_at(&"grab", owner.global_position, 0.9, 1.35))
 
 
+## The clicks are only for whoever plays on this computer; the rest is heard there.
 func bind_seat(seat: Node, owner: Node3D) -> void:
 	if seat == null or not _claim(&"seat", seat):
 		return
+	var is_ours: bool = not owner is RemoteWizard
 	_connect(seat, &"boarded",
 			func(_index: int) -> void:
 				_director.play_at(&"board", owner.global_position, 1.0)
-				_director.play_ui(&"ui_confirm", 0.7))
+				if is_ours: _director.play_ui(&"ui_confirm", 0.7))
 	_connect(seat, &"disembarked",
 			func() -> void:
 				_director.play_at(&"disembark", owner.global_position, 1.0)
-				_director.play_ui(&"ui_click", 0.7))
+				if is_ours: _director.play_ui(&"ui_click", 0.7))
+	_connect(seat, &"seat_changed",
+			func(_index: int) -> void:
+				_director.play_at(&"seat_swap", owner.global_position, 1.0))
+	_connect(seat, &"settled",
+			func() -> void:
+				_director.play_at(&"board", owner.global_position, 0.8, 1.25))
 	for denied: StringName in [&"board_denied", &"disembark_denied"]:
 		_connect(seat, denied,
 				func(_reason: StringName) -> void:
@@ -119,6 +127,16 @@ func bind_broom(broom: RigidBody3D) -> void:
 	_connect(broom, &"turbo_state_changed",
 			func(_charge: float, active: bool, hot: bool) -> void:
 				_director.on_broom_turbo_signal(active, hot))
+	var shield: Node = broom.get_node_or_null(^"BroomShield")
+	if shield == null:
+		return
+	_connect(shield, &"raised",
+			func() -> void:
+				_director.play_at(&"shield_up", broom.global_position, 1.0))
+	_connect(shield, &"blocked",
+			func(speed: float) -> void:
+				_director.play_at(&"shield_hit", broom.global_position,
+						clampf(speed / 6.0, 0.7, 1.3)))
 
 
 func bind_arena(arena: Node) -> void:

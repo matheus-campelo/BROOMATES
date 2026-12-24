@@ -10,7 +10,7 @@ num `AudioStreamWAV` mono 16-bit/22050 Hz e tocada por pool 3D.
 AudioDirector (Node3D, audio_director.gd/.tscn)
 ├─ OneShotPool: 12x AudioStreamPlayer3D (criados no _ready, roubo do mais antigo)
 └─ TurboLoop:   AudioStreamPlayer3D em loop com fade de volume/pitch
-data/audio/sfx_bank.tres        # 21 receitas (tuning aqui, não no código)
+data/audio/sfx_bank.tres        # 25 receitas (tuning aqui, não no código)
 data/audio/sfx_recipe_data.gd   # schema da receita
 data/audio/sfx_bank_data.gd     # schema do banco
 scenes/audio/sfx_synth.gd       # receita -> WAV (sweep/wobble/ruído/envelope)
@@ -20,7 +20,7 @@ scenes/audio/audio_turbo_loop.gd # estado/fade do loop de turbo
 scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 ```
 
-## Sons (21) + camadas
+## Sons (25) + camadas
 
 | id | evento | caráter |
 | --- | --- | --- |
@@ -34,6 +34,9 @@ scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 | `ring_success` | anel sucesso | arpejo de sinos (3 notas) |
 | `anchor` / `anchor_release` | pouso/âncora / soltar âncora | clank metálico + corrente / destrava |
 | `abyss_return` | retorno do abismo | swell mágico ascendente |
+| `seat_swap` | troca de assento em voo | deslize que sobe |
+| `shield_up` / `shield_hit` | escudo erguido / absorveu a batida | tampa de vidro que sobe / tinido de vidro |
+| `squawk` | cada pulo da isca | grito de galinha de borracha |
 
 Novos na Onda 3: `bell` (campainha do P2), `ui_click`/`ui_denied`/
 `ui_confirm` (bus `UI`, via `play_ui`; negação de embarque e
