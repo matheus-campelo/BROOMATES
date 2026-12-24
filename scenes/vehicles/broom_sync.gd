@@ -61,12 +61,22 @@ func _ready() -> void:
 	_swaps.changed.connect(_share_crew)
 	_referee = BroomReferee.new(_broom, _swaps, _launcher)
 	_crew.guest_entered.connect(_tell_crew)
+	(get_node(^"/root/GameManager") as GameManagerNode).night_started.connect(
+			_put_absent_off.unbind(2))
 	_arena.body_returned.connect(_on_body_returned)
 	_broom.impact_wobble.connect(_tell_hit.bind(Hit.WOBBLE))
 	_broom.get_shield().blocked.connect(_tell_hit.bind(Hit.BLOCKED))
 	_broom.hard_landing.connect(_tell_hit.bind(Hit.HARD_LANDING))
 	_broom.get_cargo().cargo_slid.connect(func(held: bool) -> void:
 		_tell_hit(0.0, Hit.CARGO_HELD if held else Hit.CARGO_LOST))
+
+
+## A new night: whoever has not come back lost the seat, and WizardCrew takes away a
+## sleeping wizard that has none.
+func _put_absent_off() -> void:
+	for wizard: Node in _broom.get_crew().occupants():
+		if _crew.peer_of(wizard) == 0:
+			_broom.release_seat(wizard)
 
 
 func _tell_prompts() -> void:

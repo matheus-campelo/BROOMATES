@@ -32,6 +32,15 @@ func with(slot: int, peer_id: int, person: String) -> RoomSlots:
 	return changed
 
 
+## A copy where whoever dropped out no longer holds a slot.
+func without_absent() -> RoomSlots:
+	var changed: RoomSlots = RoomSlots.new(peers, people)
+	for slot: int in COUNT:
+		if peers[slot] == 0:
+			changed.people[slot] = ""
+	return changed
+
+
 ## Everyone connected but the host: peer id to person.
 func guests() -> Dictionary[int, String]:
 	var found: Dictionary[int, String] = {}
