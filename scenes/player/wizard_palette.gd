@@ -45,6 +45,11 @@ static func variant_color(variant: int) -> Color:
 	return VARIANT_COLORS[clampi(variant, 0, VARIANT_COUNT - 1)]
 
 
+## What the players call each other.
+static func player_name(variant: int) -> String:
+	return "Aprendiz %d" % (variant + 1)
+
+
 ## Material da variante p/ uma superficie do atlas. P1 retorna null
 ## (restaura o material original). Falha de contrato e ruidosa: sem
 ## textura nao ha variante silenciosa identica ao P1.

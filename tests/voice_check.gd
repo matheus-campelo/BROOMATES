@@ -1,4 +1,4 @@
-extends GamesCheck
+extends VoiceGamesCheck
 ## Players talk in real games on this computer: this process hosts, one guest is
 ## there from the start and another arrives in the middle of a sentence.
 ## Intent: docs/PROGRESS.md M1.5 (heard by distance, cut in the abyss, push-to-talk,
@@ -6,25 +6,11 @@ extends GamesCheck
 ## gate (at most 300 ms from mouth to ear) and CONTRACTS 7.4 (that volume is kept).
 ## Run: godot --headless --path . --script res://tests/voice_check.gd
 
-## How long the recorded sentence takes, pauses included.
-const SENTENCE_SEC: float = 1.66
-## Quieter than anything somebody could hear.
-const SILENT_DB: float = -70.0
-
-var _probe: VoiceProbe = VoiceProbe.new()
-
-
-func _add_probe() -> void:
-	# Or this would change the choices of whoever runs it.
-	VoiceSettings.file_path = "user://voice_check_%d.cfg" % OS.get_process_id()
-	_probe.name = &"Probe"
-	root.add_child(_probe)
-
 
 func _play() -> void:
 	await _open_game(1)
 	current_scene.call(&"_depart")
-	await _until(func() -> bool: return _probe.spoken != null and _probe._heard.size() == 2)
+	await _until(func() -> bool: return _probe.in_arena() == [0, 1], ARENA_SEC)
 	await _a_voice_fades_with_distance()
 	await _each_player_has_a_volume()
 	await _hat_and_beard_shake_with_the_voice()
@@ -35,9 +21,7 @@ func _play() -> void:
 	await _a_dead_microphone_says_so()
 	await _forged_packets_do_not_reach_the_decoder()
 	_an_unplugged_device_is_not_forgotten()
-	await _close_room()
-	DirAccess.remove_absolute(VoiceSettings.file_path)
-	_finish("VOICE")
+	await _end("VOICE")
 
 
 func _a_voice_fades_with_distance() -> void:
@@ -68,7 +52,7 @@ func _each_player_has_a_volume() -> void:
 	_probe.close_game.rpc_id(_net.peer_at(1))
 	await _until(func() -> bool: return _net.peer_at(1) == 0)
 	await _open_game(1)
-	await _until(func() -> bool: return _probe._heard.has(_net.peer_at(1)))
+	await _until(func() -> bool: return _probe.in_arena() == [0, 1], ARENA_SEC)
 	_equal(_probe.voice_of(1).volume, 2.0, "who comes back in a new game is as loud as the player chose")
 	_probe.voice_of(1).volume = 1.0
 	_probe.speak.rpc_id(_net.peer_at(1), true)
@@ -194,31 +178,14 @@ func _an_unplugged_device_is_not_forgotten() -> void:
 
 
 func _stand_away(metres: float) -> void:
-	_probe.wizard().global_position = (_probe.voice_of(1).wizard.global_position
+	_probe.wizard().global_position = (_probe.remote(1).global_position
 			+ Vector3(0.0, 1.0, -metres))
-
-
-## How loud (RMS) the voices are at the speakers over one whole sentence. It takes
-## every sample: the meter of a bus only knows the last mix, and slow frames skip many.
-func _heard_db() -> float:
-	var bus: int = AudioServer.get_bus_index(&"Voice")
-	var frames: int = int(SENTENCE_SEC * AudioServer.get_mix_rate())
-	var ear: AudioEffectCapture = AudioEffectCapture.new()
-	ear.buffer_length = SENTENCE_SEC * 2.0
-	await _wait(0.3)  # what was on its way before the change
-	AudioServer.add_bus_effect(bus, ear)
-	await _until(func() -> bool: return ear.get_frames_available() >= frames)
-	AudioServer.remove_bus_effect(bus, AudioServer.get_bus_effect_count(bus) - 1)
-	var energy: float = 0.0
-	for frame: Vector2 in ear.get_buffer(frames):
-		energy += frame.length_squared() / 2.0
-	return linear_to_db(sqrt(energy / frames))
 
 
 ## How much each bone of the guest's wizard turned in a second, back and forth, as
 ## it is drawn here.
 func _travel_deg(bones: Array[StringName]) -> Array:
-	var skeleton: Skeleton3D = (_probe.voice_of(1).wizard.get_node(^"VisualRoot") as WizardVisual).get_skeleton()
+	var skeleton: Skeleton3D = (_probe.remote(1).get_node(^"VisualRoot") as WizardVisual).get_skeleton()
 	var poses: Array = bones.map(func(_bone: StringName) -> Array: return [])
 	var note: Callable = func() -> void:
 		for bone: int in bones.size():
@@ -235,15 +202,3 @@ func _travel_deg(bones: Array[StringName]) -> Array:
 func _kept_sec() -> float:
 	var playback: AudioStreamPlaybackOpus = _probe.voice_of(1)._speaker.audio_stream_playback_opus
 	return playback.queue_length_frames() / float(VoiceMicrophone.SAMPLE_RATE) if playback != null else 0.0
-
-
-func _panel() -> Control:
-	return _probe.room().get_node(^"Screen/Panel")
-
-
-func _volume_slider() -> HSlider:
-	return _panel().find_children("*", "HSlider", true, false)[0]
-
-
-func _chip() -> String:
-	return (_probe.room().get_node(^"Screen/Hud/Column/Own/Row/Text/State") as Label).text

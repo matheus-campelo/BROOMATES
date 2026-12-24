@@ -118,6 +118,11 @@ Elas aceitam qualquer controle (`device=-1`): no menu ainda não existe jogador 
 Com o painel aberto, `ui_cancel` ou um clique fora dele também fecha, o mago não lê os controles e o D-pad só anda pelo painel.
 O M4.6 junta esse painel ao menu de pausa.
 
+**Voz na sala (M2.21):** T e D-pad ↓ também seguram para falar, e N desliga e liga o microfone.
+O botão com o estado do microfone, ou Start, abre os mesmos ajustes, e Esc, B ou um clique fora os fecha.
+Com eles fechados, Esc e B saem da sala.
+No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
+
 ---
 
 ## 3. Node Groups
@@ -245,6 +250,7 @@ Uma dupla escolhe entre três voos na mesma build, por `BroomData.Flight`.
 | `EconomyManager` | `res://autoload/economy_manager.gd` | Sinergias do Grimório, página arrancada (teto 2 equipadas), saldo e upgrades | `balance_changed(new_balance: int)`, `quota_updated(paid: int, target: int)`, `torn_page_saved(spell_id: StringName)`, `cycle_quota_result(success: bool)` |
 | `NoiseSystem` | `res://autoload/noise_system.gd` | Pulsos de ruído com raio por fonte (buzina 25m, quebra 15m, registradora 12m, torradeira/transcrição 10m, corrida 6m) | `noise_emitted(origin: Vector3, radius: float, source_tag: StringName)` |
 | `AudioManager` | `res://autoload/audio_manager.gd` | Todo som do jogo: pool de SFX 3D, sons de tela, ambiência e música; troca de ambiência por módulo quando houver módulos | `sfx_played(sfx_id: StringName)`, `ambience_changed(zone_id: StringName)` (com os módulos, no M3) |
+| `Voice` | `res://scenes/voice/proximity_voice.tscn` | Voz dos jogadores da sala, do lobby ao fim da partida (§7.4); registrado no M2.21 | `voice_added(voice: WizardVoice)` |
 | `SaveManager` | `res://autoload/save_manager.gd` | Persistência local versionada (schema §8): progressão do grupo e configurações; só o host escreve economia | `save_loaded(version: int)`, `save_written()`, `save_recovered(from_backup: bool)` |
 
 O CI confere cada script sozinho, sem os autoloads, então os nomes deles não existem ali.
@@ -496,31 +502,34 @@ Correção da vassoura medida em 24/12/2026 com `tests/broom_sync_check.gd`, em 
 | Freada | 0,004 m | 0,006 m | 0,006 m |
 | Mago fora do assento | 0 | 0 | 0 |
 
-### 7.4 Voz por proximidade (M1.5)
+### 7.4 Voz por proximidade (M1.5) e na sala (M2.21)
 
-Cena `scenes/voice/proximity_voice.tscn`, nó `ProximityVoice` da partida (`scenes/main/online_world.tscn`).
-Cada computador tem um `VoiceMicrophone`, o do próprio jogador, e um `WizardVoice` para cada um dos outros magos.
+Autoload `Voice` (`ProximityVoice`, cena `scenes/voice/proximity_voice.tscn`), um só para a sala e a partida.
+Fica fora das cenas porque trocar de cena fecharia o microfone, e porque o RPC precisa do mesmo caminho em quem já entrou na arena e em quem ainda está na sala.
+Cada computador tem um `VoiceMicrophone`, o do próprio jogador, e um `WizardVoice` para cada um dos outros jogadores da sala.
+O microfone abre ao entrar numa sala e fecha ao sair dela.
 O áudio é o do two-voip v7.0.2 com os ajustes da §7.1: Opus mono a 48 kHz, quadros de 20 ms e 12 kbit/s.
 
 | RPC (`ProximityVoice`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
-| `hear_sound` | jogador→jogador, `unreliable` | `packet: PackedByteArray` | Cada 20 ms de fala. Os três pacotes depois do primeiro som levam junto uma cópia do início da frase e do primeiro som | Só toca na voz de quem enviou, e só se o mago dele está na arena. Pacote acima de 1.000 bytes é ignorado |
+| `hear_sound` | jogador→jogador, `unreliable` | `packet: PackedByteArray` | Cada 20 ms de fala. Os três pacotes depois do primeiro som levam junto uma cópia do início da frase e do primeiro som | Só toca na voz de quem enviou, e só se ele está na sala. Pacote acima de 1.000 bytes é ignorado |
 | `hear_control` | jogador→jogador, `reliable` | `packet: PackedByteArray` | A frase começa, pula um silêncio ou termina | A mesma do som, e o tipo de cada campo. O início só vale com o formato de áudio deste jogo. Repetido é ignorado |
 | `request_start` | jogador→jogador, `reliable` | nenhum | Dez sons seguidos chegaram sem o início da frase: quem ouve acabou de entrar | Quem está na sala |
 
 - **Exceção à host-autoridade:** a voz não muda o mundo, então vai de cada jogador para cada um dos outros, sem o host decidir nada. Quem escolhe o caminho é o transporte: no ENet, o Godot repassa pelo host o que vai de um cliente a outro.
 - **Na Steam a voz entre dois clientes vai direto (M1.6)**, como o resto do que um cliente manda a outro (§7.1), porque repassada pelo host ela estoura os 300 ms. O atraso desse caminho direto ainda não foi medido.
+- **Na sala:** todos soam como a 2,2 m e bem à frente, sem distância nem lado. É a distância entre dois vizinhos no começo da partida, então o volume não salta na passagem. Quem ainda não tem mago na arena é ouvido assim também.
+- **Na partida:** o `ArenaVoice` (`scenes/voice/arena_voice.tscn`, em `scenes/main/online_world.tscn`) põe cada voz no mago dela, e cuida do abismo e do painel.
 - **Distância:** é a dos dois magos, não a da câmera, que fica metros atrás. A direção é a de quem fala na tela. `unit_size` 6 e `max_distance` 40, no bus `Voice`: a partir de 40 m, silêncio.
 - **Abismo:** o microfone fecha quando o mago passa de `abyss_y` (-1 m) para baixo e reabre quando o host o devolve. A bordo da vassoura ninguém está caindo, por mais baixo que ela voe.
 - **Microfone aberto por padrão:** a detecção de voz do two-voip abre a transmissão. No modo de segurar para falar, só `voice_ptt` abre.
 - **Microfone que não funciona:** se o aparelho não abre ou fica 2 s sem entregar som, o painel diz o que conferir. No Windows, um botão abre a tela de permissão do sistema. Quando a janela do jogo volta a ter foco, ele tenta abrir de novo.
 - **Atraso que se acumula:** uma frase que começou atrasada continuaria atrasada até o fim. Se no último segundo todos os sons chegaram com mais de 60 ms de folga, o resto toca um pouco mais rápido (até 1,08×) até recuperar.
 - **Chapéu e barba:** `WizardVoiceModifier` soma o tremor às molas da camada de vida, com o RMS do que está sendo ouvido naquele instante. No próprio mago, é o RMS do microfone enquanto transmite.
-- **Volume de cada amigo (M1.7):** fica salvo pela identidade estável (§7) e vale nas próximas sessões, seja qual for a ordem de entrada. O mudo do próprio microfone vale só na partida.
+- **Volume de cada amigo (M1.7):** fica salvo pela identidade estável (§7) e vale nas próximas sessões, seja qual for a ordem de entrada. De perto também: 50 % são 6 dB a menos, e 200 % são 6 dB a mais. O mudo do próprio microfone vale até fechar o jogo, em todas as salas e partidas.
 - **Eco (M2.20):** o corte de eco do two-voip fica sempre ligado, para quem joga com caixa de som. Ele compara o microfone com o som do jogo, lido por um `AudioEffectCapture` que o two-voip põe no fim do bus `Master`: som que não passe por ali volta como eco.
 - **O som da caixa não pode chegar atrasado ao corte:** 20 a 40 ms já bastam para o eco voltar em alguns PCs. O atraso cresce quando o som da caixa falha ou quando o relógio dela corre mais que o do microfone, e o two-voip não o recupera. Por isso, uma vez por segundo, `VoiceMicrophone` descarta o que sobrou.
 - **Saída 5.1 ou 7.1:** o corte não funciona, porque o Godot grava todos os pares de canais no mesmo `AudioEffectCapture`, um depois do outro. O eco volta como antes, e a voz não piora.
-- **Sala (decisão aprovada, 24/12/2026):** a voz só existe na partida; no M2.21 ela passa a funcionar também na sala, no mesmo volume para todos.
 
 Medido em 24/12/2026, da entrada do microfone de um jogo à saída do alto-falante do outro (limite: 300 ms).
 As medidas são de antes de a vassoura do M1.3 entrar na partida.
@@ -562,6 +571,20 @@ O cliente devolve ao próprio microfone o que ouve; assim o host mede a ida e a 
 | --- | --- | --- | --- |
 | 44 ms | 425 a 456 (480) ms | **212 a 228 (240) ms** | quase todas certas |
 | 6 ms | 392 a 411 (445) ms | **196 a 206 (223) ms** | todas certas |
+
+Na sala (M2.21), com o corte de eco ligado, três jogos no mesmo PC Linux, por ENet, 40 ms ±5 de ida e perda de 1 %, aparelhos virtuais e voz sintética:
+
+| Caso | Medido |
+| --- | --- |
+| A mesma frase dita por cada um dos três | -15,4 a -16,8 dB em quem ouve |
+| Atraso até o host e até o outro cliente | 196 a 222 ms e 245 a 261 ms, uma medida por frase |
+| Alguém fala enquanto a arena abre | O microfone não é reaberto, e a frase perde de 0,20 a 0,24 s, enquanto o jogo carrega |
+| Primeira frase (5,2 s) de quem ainda ouviu pouco os amigos | O corte de eco tira de 0,3 a 0,8 s, em falhas curtas, e a primeira palavra pode sumir. Sem o corte, nada se perde |
+| Depois de ouvir duas frases dos amigos | Nada se perde |
+
+A perda é o tempo em que o jogo para para carregar, então depende do PC: desenhando sem placa de vídeo, a pausa foi de 2,9 s.
+Com a pausa alongada de propósito para 0,9 e 2,2 s, o atraso voltou a 0,2 s logo na frase seguinte.
+Falta medir num PC com placa.
 
 Num PC com Windows 11, trocando a permissão na tela de ajustes do sistema: com ela desligada, o painel mostra a ajuda e o botão abre a tela certa.
 Ligada de novo, o microfone volta quando o jogador volta ao jogo, sem reiniciar, tenha o jogo aberto antes ou depois do bloqueio.

@@ -42,9 +42,9 @@ func open_speakers() -> void:
 
 
 func _process(_delta: float) -> void:
-	_microphone._is_open = true  # the real device never opens here
+	_microphone._is_open = _microphone._is_wanted  # the real device never opens here
 	while _begun_usec + (_chunks + 1) * CHUNK_USEC <= Time.get_ticks_usec():
-		if plugged:
+		if plugged and _microphone._is_open:
 			_hand_over(_begun_usec + _chunks * CHUNK_USEC)
 		_chunks += 1
 

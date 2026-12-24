@@ -15,8 +15,6 @@ extends Node
 
 ## On the host: this player's arena is up.
 signal guest_entered(peer_id: int)
-## Another player's wizard is in this computer's arena, with that player behind it.
-signal wizard_arrived(peer_id: int, wizard: RemoteWizard)
 
 const MENU_PATH: String = "res://scenes/main/main_menu.tscn"
 const REMOTE_SCENE: PackedScene = preload("res://scenes/player/remote_wizard.tscn")
@@ -191,7 +189,6 @@ func _welcome(peer_id: int, first: BodySnapshot) -> RemoteWizard:
 	var slot: int = _net.slot_of(peer_id)
 	var remote: RemoteWizard = _remotes[slot] if _remotes.has(slot) else _add_remote(slot)
 	remote.wake_up(peer_id, first)
-	wizard_arrived.emit(peer_id, remote)
 	return remote
 
 

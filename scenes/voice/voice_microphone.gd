@@ -32,6 +32,8 @@ var muted: bool = false
 var falling: bool = false
 
 var _device: String = VoiceSettings.ANY_DEVICE
+## Somebody may be listening, so the device should be open.
+var _is_wanted: bool = false
 var _is_open: bool = false
 var _last_heard: float = 0.0
 var _quiet_sec: float = 0.0
@@ -63,7 +65,8 @@ func _process(delta: float) -> void:
 		_configure()
 	# Not its count of chunks: when the device stops in the middle of a sentence,
 	# two-voip fills the gap with silent ones for as long as it lasts.
-	_quiet_sec = _quiet_sec + delta if _mic.predicted_first_frame_time == _last_heard else 0.0
+	var quiet: bool = _is_open and _mic.predicted_first_frame_time == _last_heard
+	_quiet_sec = _quiet_sec + delta if quiet else 0.0
 	_last_heard = _mic.predicted_first_frame_time
 	if _mic.echo_cancel_enabled:
 		_keep_up_with_the_speaker(delta)
@@ -71,7 +74,7 @@ func _process(delta: float) -> void:
 
 func _notification(what: int) -> void:
 	# The way back from the system's microphone settings.
-	if what == NOTIFICATION_APPLICATION_FOCUS_IN and is_node_ready() and not is_working():
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and _is_wanted and not is_working():
 		reopen()
 
 
@@ -93,12 +96,24 @@ func level() -> float:
 	return _mic.conditioner.get_rms() if is_working() and _last_heard > 0.0 else 0.0
 
 
+## How loud the others are hearing it: 0 while this player is silent to them.
+func sent_level() -> float:
+	return level() if is_talking() else 0.0
+
+
 func use_device(device: String) -> void:
 	_device = device
 	reopen()
 
 
+func close() -> void:
+	_is_wanted = false
+	_is_open = false
+	AudioServer.set_input_device_active(false)
+
+
 func reopen() -> void:
+	_is_wanted = true
 	# Godot counts a device that failed to open as open, and would not try again.
 	AudioServer.set_input_device_active(false)
 	_is_open = AudioServer.set_input_device_active(true) == OK

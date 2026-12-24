@@ -1,15 +1,18 @@
 class_name VoicePanel
 extends Control
-## The voice choices, opened with pause_menu over a corner of the arena: the match
-## goes on behind it, so the wizard only stops listening to the controls.
+## The voice choices, over a corner of the lobby or of the match, which goes on behind
+## them. Who shows it also opens it; pause_menu, ui_cancel and a click outside close it.
 ##
-## Tree: VoicePanel (Control, fills the window to catch a click outside, after Hud)
+## Tree: VoicePanel (Control, fills the window to catch a click outside)
 ##       '- Box (PanelContainer) > Rows (VBoxContainer)
 ##            |- Title, Talk > OpenButton, HoldButton, MuteButton
 ##            |- Devices (GridContainer) > OutputDevice, InputDevice, Level
 ##            |- Help (VBoxContainer) > Text, SystemButton
 ##            |- Others (VoiceList)
 ##            '- BackButton
+
+signal toggled(opened: bool)
+signal clicked_outside
 
 const SYSTEM_DEVICE: String = "Padrão do sistema"
 const WINDOWS_PRIVACY: String = "ms-settings:privacy-microphone"
@@ -18,9 +21,9 @@ const HELP_WINDOWS: String = ("Nenhum som chega do microfone. Confira se ele est
 const HELP_LINUX: String = ("Nenhum som chega do microfone. Confira se ele está ligado e se é a "
 		+ "entrada escolhida no som do sistema.")
 
-@onready var _voice: ProximityVoice = owner as ProximityVoice
-@onready var _input: PlayerInput = _voice.get_node(^"../WizardPlayer/PlayerInput")
-@onready var _hud: VoiceHud = $"../Hud"
+@export var way_back: String = "Voltar ao jogo"
+
+@onready var _voice: ProximityVoice = get_node(^"/root/Voice")
 @onready var _open: Button = %OpenButton
 @onready var _hold: Button = %HoldButton
 @onready var _mute: Button = %MuteButton
@@ -28,7 +31,6 @@ const HELP_LINUX: String = ("Nenhum som chega do microfone. Confira se ele está
 @onready var _output_device: OptionButton = %OutputDevice
 @onready var _level: ProgressBar = %Level
 @onready var _help: Control = %Help
-@onready var _others: VoiceList = %Others
 
 
 func _ready() -> void:
@@ -48,8 +50,8 @@ func _ready() -> void:
 	(%HelpText as Label).text = HELP_WINDOWS if on_windows else HELP_LINUX
 	%SystemButton.visible = on_windows
 	%SystemButton.pressed.connect(OS.shell_open.bind(WINDOWS_PRIVACY))
-	%BackButton.pressed.connect(_set_open.bind(false))
-	_voice.voice_added.connect(_others.add)
+	(%BackButton as Button).text = way_back
+	%BackButton.pressed.connect(set_open.bind(false))
 
 
 func _process(_delta: float) -> void:
@@ -62,28 +64,26 @@ func _process(_delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if (event.is_action_pressed(&"pause_menu")
-			or visible and event.is_action_pressed(&"ui_cancel")):
-		_set_open(not visible)
+	if not visible:
+		return
+	if event.is_action_pressed(&"pause_menu") or event.is_action_pressed(&"ui_cancel"):
+		set_open(false)
 		get_viewport().set_input_as_handled()
-	elif visible and event is InputEventJoypadButton:
+	elif event is InputEventJoypadButton:
 		get_viewport().set_input_as_handled()  # the d-pad moves in here, it does not mute
 
 
 ## A click outside the box.
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.is_pressed():
-		_set_open(false)
-		_input.gate.skip_click(_input)
+		set_open(false)
+		clicked_outside.emit()
 		accept_event()
 
 
-func _set_open(opened: bool) -> void:
+func set_open(opened: bool) -> void:
 	visible = opened
-	_hud.show_talkers(not opened)
-	_input.set_local_enabled(not opened)
-	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if opened else Input.MOUSE_MODE_CAPTURED
+	toggled.emit(opened)
 	if not opened:
 		return
 	if not _voice.microphone.is_working():

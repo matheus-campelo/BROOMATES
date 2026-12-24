@@ -4,6 +4,8 @@
 [ext_resource type="PackedScene" path="res://scenes/main/lobby_pad.tscn" id="2"]
 [ext_resource type="Script" path="res://scenes/main/juicy_button.gd" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/main/invite_list.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/voice/voice_chip.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/voice/voice_panel.tscn" id="6"]
 
 [node name="Lobby" type="Node3D"]
 script = ExtResource("1")
@@ -59,6 +61,7 @@ horizontal_alignment = 1
 [node name="AddressButton" type="Button" parent="Screen/Hud/Room"]
 custom_minimum_size = Vector2(420, 84)
 layout_mode = 2
+focus_neighbor_right = NodePath("../../StartButton")
 size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 46
 text = "192.168.0.10"
@@ -83,6 +86,30 @@ offset_right = 528.0
 offset_bottom = -30.0
 grow_vertical = 0
 
+[node name="VoiceButton" type="Button" parent="Screen/Hud"]
+custom_minimum_size = Vector2(352, 72)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -424.0
+offset_top = -220.0
+offset_right = -72.0
+offset_bottom = -148.0
+script = ExtResource("3")
+
+[node name="Chip" parent="Screen/Hud/VoiceButton" instance=ExtResource("5")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_right = -12.0
+way_to_panel = "ajustes"
+way_to_help = "Ver o que fazer"
+
 [node name="LeaveButton" type="Button" parent="Screen/Hud"]
 custom_minimum_size = Vector2(280, 72)
 layout_mode = 1
@@ -97,16 +124,33 @@ text = "Sair da sala"
 script = ExtResource("3")
 
 [node name="StartButton" type="Button" parent="Screen/Hud"]
-custom_minimum_size = Vector2(280, 72)
+custom_minimum_size = Vector2(352, 72)
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -352.0
+offset_left = -424.0
 offset_top = -128.0
 offset_right = -72.0
 offset_bottom = -56.0
+focus_neighbor_right = NodePath("../VoiceButton")
 text = "Começar"
 script = ExtResource("3")
+
+[node name="VoicePanel" parent="Screen" instance=ExtResource("6")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 0.0
+offset_bottom = 0.0
+way_back = "Voltar à sala"
+
+[node name="Box" parent="Screen/VoicePanel" index="0"]
+offset_left = -752.0
+offset_top = -56.0
+offset_right = -72.0
+offset_bottom = -56.0
+
+[editable path="Screen/VoicePanel"]

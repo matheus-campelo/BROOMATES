@@ -1,6 +1,6 @@
 class_name WizardVoice
 extends AudioStreamPlayer3D
-## The voice of another player, heard from where that wizard is.
+## The voice of another player, heard from where sound_from says.
 ##
 ## Tree: WizardVoice (AudioStreamPlayer3D, bus Voice)
 ##       '- TwoVoipSpeaker (two_voip_speaker.tscn)
@@ -22,7 +22,8 @@ const PACE_SOUNDS: int = 50
 ## How early a sound has to arrive to be safe from a slow frame of the game.
 const EARLY_SAMPLES: int = VoiceMicrophone.SAMPLE_RATE * 60 / 1000
 
-var wizard: RemoteWizard
+## NetworkManager.slot_of its player, who is known by the colour and the number of it.
+var slot: int = 0
 ## NetworkManager.person_of its player.
 var person: String
 ## 1 is as sent, 2 is the loudest, 0 is silent.
@@ -44,7 +45,14 @@ func _init() -> void:
 func set_volume(ratio: float) -> void:
 	volume = clampf(ratio, 0.0, 2.0)
 	volume_db = linear_to_db(volume)
-	max_db = CLOSE_DB + maxf(0.0, volume_db)  # or a close voice could not get louder
+	max_db = CLOSE_DB + volume_db  # or a close voice would not change
+
+
+## Godot listens from the camera. The voice comes from the way of a place that is seen
+## through it, but as far as `metres`.
+func sound_from(ears: Camera3D, place: Vector3, metres: float) -> void:
+	var from: Vector3 = ears.global_position
+	global_position = from + from.direction_to(place) * metres
 
 
 func receive(packet: PackedByteArray) -> void:
