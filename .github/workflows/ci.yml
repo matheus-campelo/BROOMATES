@@ -202,6 +202,11 @@ jobs:
               echo "::error file=${script}::Check reported failures/script errors."
               failed=1
             fi
+            # Scripts that name each other can keep every resource they use.
+            if grep -E "^ERROR: .*(still in use|leaked) at exit" "$log"; then
+              echo "::error file=${script}::Resources still in use at exit."
+              failed=1
+            fi
             if ! grep -qE "$marker" "$log"; then
               echo "::error file=${script}::Missing green summary marker."
               failed=1

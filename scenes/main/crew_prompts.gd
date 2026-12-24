@@ -2,6 +2,9 @@ class_name CrewPrompts
 extends ArenaPrompts
 ## The prompts of an online arena: one player per screen, so they name what the
 ## player's own seat does, and who wants to trade seats.
+##
+## BroomSync writes here what only it knows. This script must not name BroomSync:
+## the two would hold each other, and the engine then frees neither at exit.
 
 const AXIS_TEXT: Dictionary[StringName, String] = {
 	&"yaw": "[A/D] direção",
@@ -14,12 +17,13 @@ const VERB_TEXT: Dictionary[StringName, String] = {
 	&"bait": "[F] isca",
 }
 
-var _sync: BroomSync = null
+## The slot of whoever wants this player's seat, or -1.
+var asker_slot: int = -1
+## The slot of whoever this player is waiting for, or -1.
+var asked_slot: int = -1
+var bait_out: bool = false
+
 var _seat: SeatController = null
-
-
-func _init(sync: BroomSync) -> void:
-	_sync = sync
 
 
 func setup(tree: SceneTree, p1: CharacterBody3D, p2: CharacterBody3D,
@@ -45,15 +49,15 @@ func _main_text(anchored: bool) -> String:
 
 
 func _sub_text(_anchored: bool) -> String:
-	if _sync.get_asker_slot() >= 0:
-		return "Aprendiz %d quer o seu lugar · [R] aceitar" % (_sync.get_asker_slot() + 1)
-	if _sync.get_asked_slot() >= 0:
-		return "Esperando o Aprendiz %d trocar de lugar" % (_sync.get_asked_slot() + 1)
+	if asker_slot >= 0:
+		return "Aprendiz %d quer o seu lugar · [R] aceitar" % (asker_slot + 1)
+	if asked_slot >= 0:
+		return "Esperando o Aprendiz %d trocar de lugar" % (asked_slot + 1)
 	return "[R] trocar de lugar" if _seat.is_seated() else ""
 
 
 func _verb_text(verb: StringName) -> String:
-	if verb == &"bait" and _sync.is_bait_out():
+	if verb == &"bait" and bait_out:
 		return "isca solta"
 	return _shield_text() if verb == &"shield" else VERB_TEXT[verb]
 
