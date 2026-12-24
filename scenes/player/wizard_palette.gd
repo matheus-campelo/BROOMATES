@@ -76,9 +76,11 @@ static func variant_material(base: StandardMaterial3D, variant: int) -> Material
 ## Emblema de costas: disco creme costurado no manto + forma da variante.
 ## Filhos "Emblem0..3"; so a forma ativa fica visivel (troca instantanea).
 static func build_back_emblem() -> Node3D:
-	# Tris enxutos (Onda 3): aro e disco chato atras do creme (nao torus
-	# 28x10=560 tris) e 16 segmentos bastam a 25 m. Visivel por mago:
-	# aro+creme+contorno+forma ~<=340 tris (antes ~770).
+	# Tris enxutos (Onda 3/4): aro e disco chato atras do creme (nao
+	# torus 28x10=560 tris); 16 segmentos no aro/disco e 12 na forma
+	# circular bastam a 25 m. Visivel por mago (pior variante, P1):
+	# aro 80 + creme 80 + contorno 60 + forma 60 = 280 tris, margem
+	# de 60 sob o teto de 340 do teste (antes 320, margem de 20).
 	var root: Node3D = Node3D.new()
 	root.name = "BackEmblem"
 	var rim: MeshInstance3D = _emblem_mesh(CylinderMesh.new(), EMBLEM_RIM, -0.004)
@@ -142,7 +144,7 @@ static func _emblem_form(variant: int, color: Color, z_offset: float) -> MeshIns
 			cyl.top_radius = 0.125
 			cyl.bottom_radius = 0.125
 			cyl.height = 0.04
-			cyl.radial_segments = 16
+			cyl.radial_segments = 12  # forma menor: 60 tris, nao 80
 			cyl.rings = 1  # default 4 = 240 tris/cilindro
 			cyl.cap_bottom = false  # verso contra o manto
 			circle.rotation_degrees = Vector3(90.0, 0.0, 0.0)

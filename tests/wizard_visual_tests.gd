@@ -186,9 +186,14 @@ func _test_boots_and_variant(wizard: WizardPlayer,
 		and WizardPalette.SATURATION_SCALES[3] <= 1.0,
 		"P4 verde fundo (valor/saturacao contidos)")
 	var emblem: Node3D = WizardPalette.build_back_emblem()
-	var emblem_tris: int = _visible_tris(emblem)
-	_assert_true(emblem_tris > 0 and emblem_tris <= 340,
-		"Back emblem visible tris <= 340 (%d; torus saiu)" % emblem_tris)
+	# Todas as variantes sob o teto (P1 circulo e a pior); margem real
+	# reportada p/ o assert nao viver a 20 tris do limite.
+	for variant: int in WizardPalette.VARIANT_COUNT:
+		WizardPalette.set_emblem_variant(emblem, variant)
+		var emblem_tris: int = _visible_tris(emblem)
+		_assert_true(emblem_tris > 0 and emblem_tris <= 340,
+			"Back emblem P%d visible tris <= 340 (%d; torus saiu)"
+			% [variant + 1, emblem_tris])
 	var outline: Node = emblem.get_node_or_null(^"Emblem2/Outline")
 	_assert_true(outline != null,
 		"P3 diamond has dark outline over cream disc")

@@ -14,6 +14,9 @@ data/audio/sfx_bank.tres        # 21 receitas (tuning aqui, não no código)
 data/audio/sfx_recipe_data.gd   # schema da receita
 data/audio/sfx_bank_data.gd     # schema do banco
 scenes/audio/sfx_synth.gd       # receita -> WAV (sweep/wobble/ruído/envelope)
+scenes/audio/audio_binder.gd    # fiação de sinais (bind_world e afins)
+scenes/audio/audio_locomotion_poller.gd # passo/pulo/pouso por polling
+scenes/audio/audio_turbo_loop.gd # estado/fade do loop de turbo
 scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 ```
 
