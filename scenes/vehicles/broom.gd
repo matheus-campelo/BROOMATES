@@ -1,205 +1,225 @@
 class_name Broom
 extends RigidBody3D
-## Vassoura compartilhada do M0.3 (GDD 3.2): RigidBody3D com auto-estabilizacao,
-## controles locais divididos p1_*/p2_*, efeito de peso e ancora automatica.
-##
-## Divisao de controles (grupo de 2, tabela do GDD 3.2):
-## - Assento 1 (p1): direcao yaw/roll (A/D ou stick do gamepad 0) + Turbo (Shift/RT).
-## - Assento 2 (p2): altitude (setas ou stick do gamepad 1) + freio/ancora manual
-##   em p2_winch (Enter/X). O guincho do GDD entra no M1.4 (Modo Guindaste
-##   proibido no M0); no M0 o verbo barato do P2 e frear/ancorar para ele nao
-##   ficar morto no gate. Em M1.4 p2_winch volta a ser guincho.
-## Propulsao (decisao M0.3): nao ha eixo de thrust no split, entao a vassoura
-## deriva para frente em cruzeiro lento constante e o turbo acelera; o freio
-## do P2 zera a velocidade alvo. Carga no M0 = massa via set_cargo() (caixas
-## fisicas no cesto entram pela mesma API com o loot do M0.4/M2.6).
-## Sem input de altitude a vassoura mantem a altura (hover com deriva lenta);
-## sem input de direcao ela se autonivela. Ao pousar devagar, ancora sozinha;
-## segurar altitude para cima solta a ancora e decola (sem botao de ancora).
-##
-## Arvore de nos (broom.tscn):
-## Broom (RigidBody3D, grupo "broom", layer 3, mask 1/2/3/4/6/7)
-## |- CollisionShape3D (BoxShape3D ao longo de Z, frente em -Z)
-## |- Visual (Node3D): HandleMesh, BristlesMesh, Seat1Mesh, Seat2Mesh,
-## |  BasketMesh, CargoMesh, LampMesh, AnchorMesh
-## |- Seat1 (Marker3D), Seat2 (Marker3D), CargoAnchor (Marker3D)
-## '- GroundRay (RayCast3D para baixo, mask layer 1)
-
+## Vassoura compartilhada (GDD 3.2): input travado por assento amarrado
+## (BroomCrew sobre layout de dados 2-4; snapshot seat_* do ocupante),
+## ancora automatica, cesto real (BroomCargo), turbo com custo
+## (BroomFeel), voo em BroomFlight, falha comica em BroomImpact.
+## Vazia nao decola; vazia no ar desce e ancora.
 signal anchor_engaged
 signal anchor_released
 signal cargo_changed(total_cargo_kg: float)
-
+signal landing_state_changed(state: LandingState)
+signal turbo_state_changed(charge: float, active: bool, overheated: bool)
+signal impact_wobble(impact_speed: float)
+signal hard_landing(impact_speed: float)
+signal crew_cosmetic_detached(slot: StringName)
+enum LandingState { AIRBORNE, APPROACH, READY_TO_ANCHOR, ANCHORED }
 const GRAVITY: float = 9.8
 const ANCHOR_MAX_SPEED: float = 1.6
 const ANCHOR_SETTLE_TIME: float = 0.25
+const ANCHOR_CLEARANCE_M: float = 0.9
+const GROUND_RAY_LENGTH_M: float = 2.4
 const TAKEOFF_GRACE_TIME: float = 0.9
+const EMPTY_SINK_SPEED: float = 0.8
 const MAX_BANK_RAD: float = 0.38
 const MAX_CARGO_TILT_RAD: float = 0.32
-
 @export var data: BroomData
-
-var _crew_count: int = 2
+## Tamanho do grupo = lugares (2-4, GDD 3.2); layout vem do BroomData.
+@export_range(2, 4) var group_size: int = 2
+var _crew_count: int = 0
 var _cargo_kg: float = 0.0
 var _cargo_lateral_m: float = 0.0
 var _anchored: bool = false
 var _anchor_timer: float = 0.0
 var _takeoff_grace: float = 0.0
-var _input_override_enabled: bool = false
-var _override_yaw: float = 0.0
-var _override_turbo: bool = false
-var _override_alt: float = 0.0
-var _override_brake: bool = false
-var _seats: Array[Node] = [null, null]
-
+var _landing_state: LandingState = LandingState.AIRBORNE
+var _crew: BroomCrew = BroomCrew.new()
+var _feel: BroomFeel = BroomFeel.new()
+var _impact: BroomImpact = BroomImpact.new()
+var _flight: BroomFlight = BroomFlight.new()
+var _pending_bonk: bool = false
+var _last_velocity: Vector3 = Vector3.ZERO
+var _pulse_time: float = 0.0
+var _turbo_signal_bucket: int = -1
+var _peak_descent: float = 0.0  # pico recente: solver amortece o contato
 @onready var _ground_ray: RayCast3D = $GroundRay
 @onready var _cargo_mesh: MeshInstance3D = $Visual/CargoMesh
 @onready var _anchor_mesh: MeshInstance3D = $Visual/AnchorMesh
 func _ready() -> void:
 	if data == null:
 		data = BroomData.new()
+	_crew.configure(data.seat_layout(group_size))
+	_flight.setup(self, _crew, _feel)
 	add_to_group(&"broom")
 	_ground_ray.add_exception(self)
+	_ground_ray.target_position = Vector3(0.0, -GROUND_RAY_LENGTH_M, 0.0)
+	contact_monitor = true
+	max_contacts_reported = 4
+	body_entered.connect(_on_body_entered)
 	_apply_mass()
 	_refresh_visuals()
-
-## --- API publica (contrato em docs/CONTRACTS.md secao 4) ---
-func is_anchored() -> bool:
-	return _anchored
-func get_cargo_kg() -> float:
-	return _cargo_kg
+func is_anchored() -> bool: return _anchored
+func get_cargo_kg() -> float: return _cargo_kg
+func get_cargo_lateral_m() -> float: return _cargo_lateral_m
+func get_cargo_score() -> int:
+	var cargo: BroomCargo = get_node_or_null(^"BroomCargo") as BroomCargo
+	return cargo.get_score() if cargo != null else 0
+func get_cargo_count() -> int:
+	var cargo: BroomCargo = get_node_or_null(^"BroomCargo") as BroomCargo
+	return cargo.get_count() if cargo != null else 0
+func get_cargo_tilt_rad() -> float:
+	return clampf(-_cargo_kg * _cargo_lateral_m / 240.0,
+			-MAX_CARGO_TILT_RAD, MAX_CARGO_TILT_RAD)
 func get_total_mass_kg() -> float:
 	return data.base_mass_kg + float(_crew_count) * data.crew_member_mass_kg + _cargo_kg
-
-## Define a carga no cesto; lateral_m > 0 = peso para a direita (entorta, GDD 3.2).
+func get_landing_state() -> LandingState: return _landing_state
+func is_landing_ready() -> bool: return _landing_state == LandingState.READY_TO_ANCHOR
+func get_anchor_progress() -> float:
+	return 1.0 if _anchored else clampf(_anchor_timer / ANCHOR_SETTLE_TIME, 0.0, 1.0)
+func get_ground_clearance_m() -> float:
+	if not _ground_ray.is_colliding():
+		return -1.0
+	return _ground_ray.global_position.distance_to(_ground_ray.get_collision_point())
+func get_turbo_charge() -> float: return _feel.turbo_charge
+func is_turbo_active() -> bool: return _feel.turbo_active
+func is_turbo_overheated() -> bool: return _feel.turbo_overheated
+func is_wobbling() -> bool: return _feel.is_wobbling()
+func is_braking() -> bool: return _crew.read_brake()
+func is_seat_occupied(index: int) -> bool: return _crew.is_occupied(index)
+func get_crew_count() -> int: return _crew.count()
+func get_seat_count() -> int: return _crew.seat_count()
+func has_free_seat() -> bool: return _crew.has_free_seat()
+func get_seat_definition(index: int) -> BroomSeatData:
+	return _crew.definition(index)
+## Muda o tamanho do grupo (lobby): layout novo do BroomData. So com a
+## vassoura vazia — trocar lugar com gente sentada e do M1 (swap).
+func set_group_size(size: int) -> bool:
+	if get_crew_count() > 0:
+		return false
+	group_size = clampi(size, 2, 4)
+	_crew.configure(data.seat_layout(group_size))
+	_flight.setup(self, _crew, _feel)
+	return true
+func get_propulsion_state() -> StringName:
+	if _anchored:
+		return &"anchored"
+	if get_crew_count() == 0:
+		return &"empty_sink"
+	if _crew.read_brake():
+		return &"braking"
+	return &"turbo" if _feel.turbo_active else &"drift"
+## Carga no cesto; lateral_m > 0 = peso para a direita (entorta, GDD 3.2).
 func set_cargo(kg: float, lateral_m: float = 0.0) -> void:
 	_cargo_kg = maxf(kg, 0.0)
 	_cargo_lateral_m = clampf(lateral_m, -1.0, 1.0)
 	_apply_mass()
 	_refresh_visuals()
 	cargo_changed.emit(_cargo_kg)
-
-## Tripulacao embarcada (2-4); cada mago pesa no voo. Embarque em si e do M0.4/M1.3.
+## Massa da tripulacao (0-4). NAO libera input: input e por assento ocupado.
 func set_crew_count(count: int) -> void:
 	_crew_count = clampi(count, 0, 4)
 	_apply_mass()
-
-## Ocupa o primeiro assento livre (0/1) ou -1 se lotada; atualiza a tripulacao.
-func claim_seat(occupant: Node) -> int:
-	for i: int in _seats.size():
-		if _seats[i] == occupant:
-			return i
-		if _seats[i] == null:
-			_seats[i] = occupant
-			set_crew_count(get_crew_count())
-			return i
-	return -1
+func claim_seat(occupant: Node, preferred: int = -1) -> int:
+	var index: int = _crew.claim(occupant, preferred)
+	if index >= 0: set_crew_count(get_crew_count())
+	return index
 func release_seat(occupant: Node) -> void:
-	for i: int in _seats.size():
-		if _seats[i] == occupant:
-			_seats[i] = null
+	_crew.release(occupant)
 	set_crew_count(get_crew_count())
-func get_crew_count() -> int:
-	var count: int = 0
-	for occupant: Node in _seats:
-		if occupant != null:
-			count += 1
-	return count
 func get_seat_marker(index: int) -> Marker3D:
-	return get_node_or_null("Seat%d" % (index + 1)) as Marker3D
-func is_braking() -> bool:
-	return _read_brake()
-
+	var definition: BroomSeatData = _crew.definition(index)
+	if definition == null:
+		return null
+	var marker: Marker3D = get_node_or_null(
+		NodePath(definition.marker_name)) as Marker3D
+	if marker == null:
+		# Seat3/Seat4 sem mesh no M0: marcador nasce do dado (offset).
+		marker = Marker3D.new()
+		marker.name = definition.marker_name
+		marker.position = definition.local_offset
+		add_child(marker)
+	return marker
 ## Eventos/inimigos podem quebrar a ancora (GDD 3.2); esquecer botao, nao.
 func break_anchor() -> void:
-	if _anchored:
-		_release_anchor()
-
-## Override de input para testes automatizados (mesmos eixos de p1/p2).
-func set_input_override(yaw_axis: float, turbo: bool, alt_axis: float,
-		brake: bool = false) -> void:
-	_input_override_enabled = true
-	_override_yaw = clampf(yaw_axis, -1.0, 1.0)
-	_override_turbo = turbo
-	_override_alt = clampf(alt_axis, -1.0, 1.0)
-	_override_brake = brake
-func clear_input_override() -> void:
-	_input_override_enabled = false
-
-## --- Simulacao ---
+	if _anchored: _release_anchor()
+## Bonk comico externo (armadilha/evento); colisao fisica usa o mesmo caminho.
+func apply_impact_wobble(impact_speed: float) -> bool:
+	if _anchored or not _feel.trigger_wobble(impact_speed, data):
+		return false
+	_pending_bonk = true
+	impact_wobble.emit(impact_speed)
+	_impact.apply_cosmetic_impact(self, _crew, impact_speed)
+	return true
+## Override de input p/ testes (mesmos eixos, mesma trava por assento).
+func set_input_override(yaw: float, turbo: bool, alt: float, brake: bool = false) -> void:
+	_crew.set_input_override(yaw, turbo, alt, brake)
+func clear_input_override() -> void: _crew.clear_input_override()
 func _physics_process(delta: float) -> void:
+	_crew.refresh_inputs(delta)
 	_takeoff_grace = maxf(_takeoff_grace - delta, 0.0)
-	var alt_axis: float = _read_alt_axis()
-	if _anchored:
-		if alt_axis > 0.3:
-			_release_anchor()
-		return
-	if _read_brake() and _ground_ray.is_colliding() \
-			and linear_velocity.length() < 2.5 and _takeoff_grace <= 0.0:
-		_engage_anchor()
-		return
-	_update_anchor_detection(delta, alt_axis)
+	_pulse_time += delta
+	_feel.update_wobble(delta)
+	_update_turbo(delta)
+	if not _anchored and _impact.update_wind(delta, _feel.turbo_active,
+			linear_velocity.length(), _crew.read_yaw_axis(), data):
+		_impact.detach_crew_cosmetic(self, _crew, &"hat")  # curva dura: chapeu voa
+	var alt_axis: float = _crew.read_alt_axis()
+	if _anchored:  # decolagem exige Assento 2 pedindo subida: vazia nao sai
+		if alt_axis > 0.3 and get_crew_count() > 0: _release_anchor()
+	else:
+		var clearance: float = get_ground_clearance_m()
+		if _crew.read_brake() and clearance >= 0.0 and clearance <= ANCHOR_CLEARANCE_M \
+				and linear_velocity.length() < 2.5 and _takeoff_grace <= 0.0:
+			engage_anchor()
+		else:
+			_update_anchor_detection(delta, alt_axis, clearance)
+	_update_landing_state(alt_axis)
+	_refresh_visuals()
+	_peak_descent = maxf(_peak_descent * exp(-delta * 4.0), -linear_velocity.y)
+	_last_velocity = linear_velocity
+func _update_turbo(delta: float) -> void:
+	var requested: bool = _crew.read_turbo_requested() and not _anchored
+	_feel.update_turbo(delta, requested, data, 2.0 if _anchored else 1.0)
+	var bucket: int = int(_feel.turbo_charge * 20.0) \
+			+ (100 if _feel.turbo_active else 0) + (200 if _feel.turbo_overheated else 0)
+	if bucket != _turbo_signal_bucket:
+		_turbo_signal_bucket = bucket
+		turbo_state_changed.emit(_feel.turbo_charge, _feel.turbo_active, _feel.turbo_overheated)
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if _anchored:
 		state.linear_velocity = Vector3.ZERO
 		state.angular_velocity = Vector3.ZERO
 		return
-	var yaw_axis: float = _read_yaw_axis()
-	var alt_axis: float = _read_alt_axis()
-	var turbo: bool = _read_turbo()
-	var load_factor: float = _load_factor()
+	if _pending_bonk:
+		_pending_bonk = false
+		state.linear_velocity.x *= 0.55
+		state.linear_velocity.z *= 0.55
+	var load_factor: float = _flight.load_factor()
 	var basis_now: Basis = state.transform.basis.orthonormalized()
-
-	_apply_linear(state, basis_now, alt_axis, turbo, load_factor)
-	_apply_angular(state, basis_now, yaw_axis, turbo, load_factor)
-func _apply_linear(state: PhysicsDirectBodyState3D, basis_now: Basis,
-		alt_axis: float, turbo: bool, load_factor: float) -> void:
-	var forward_flat: Vector3 = -basis_now.z
-	forward_flat.y = 0.0
-	forward_flat = forward_flat.normalized()
-	var target_speed: float = data.max_speed if turbo else data.cruise_speed
-	if _read_brake():
-		target_speed = 0.0
-	var desired: Vector3 = forward_flat * target_speed
-	# Peso: carga extra reduz a subida alcancavel e a aceleracao (GDD 3.2).
-	desired.y = alt_axis * data.vertical_speed * clampf(load_factor, 0.3, 1.0)
-	var accel: Vector3 = (desired - state.linear_velocity) * 1.6
-	var max_h: float = data.forward_accel * load_factor
-	var horiz: Vector3 = Vector3(accel.x, 0.0, accel.z)
-	if horiz.length() > max_h:
-		horiz = horiz.normalized() * max_h
-	accel.x = horiz.x
-	accel.z = horiz.z
-	accel.y = clampf(accel.y, -data.lift_accel, data.lift_accel * load_factor)
-	# Forca = massa * (aceleracao desejada + compensacao da gravidade = hover).
-	state.apply_central_force(mass * (accel + Vector3.UP * GRAVITY))
-func _apply_angular(state: PhysicsDirectBodyState3D, basis_now: Basis,
-		yaw_axis: float, turbo: bool, load_factor: float) -> void:
-	var roll: float = atan2(basis_now.x.y, basis_now.x.x)
-	var pitch: float = asin(clampf(-basis_now.z.y, -1.0, 1.0))
-	# Inclina na curva (roll do Assento 1) e entorta com carga lateral.
-	var cargo_tilt: float = clampf(-_cargo_kg * _cargo_lateral_m / 240.0,
-			-MAX_CARGO_TILT_RAD, MAX_CARGO_TILT_RAD)
-	var target_roll: float = -yaw_axis * MAX_BANK_RAD + cargo_tilt
-	var target_pitch: float = -0.10 if turbo else -0.04
-	var gain: float = lerpf(1.6, 4.2, clampf(data.stability, 0.0, 1.0))
-	var yaw_rate: float = deg_to_rad(data.yaw_rate_deg) * sqrt(load_factor)
-	var local_w: Vector3 = Vector3(
-			(target_pitch - pitch) * gain,
-			-yaw_axis * yaw_rate,
-			(target_roll - roll) * gain)
-	var desired_w: Vector3 = basis_now * local_w
-	# Auto-estabilizacao assistida: converge sem espiral, mas balanca (aprendiz).
-	state.angular_velocity = state.angular_velocity.lerp(desired_w, 0.35)
-func _update_anchor_detection(delta: float, alt_axis: float) -> void:
-	var near_ground: bool = _ground_ray.is_colliding()
-	var slow: bool = linear_velocity.length() < ANCHOR_MAX_SPEED
-	if near_ground and slow and alt_axis <= 0.1 and _takeoff_grace <= 0.0:
+	_flight.apply_linear(state, basis_now, _crew.read_alt_axis(), load_factor)
+	_flight.apply_angular(state, basis_now, _crew.read_yaw_axis(), load_factor)
+func _update_anchor_detection(delta: float, alt_axis: float, clearance: float) -> void:
+	if _anchor_conditions_met(alt_axis, clearance):
 		_anchor_timer += delta
-		if _anchor_timer >= ANCHOR_SETTLE_TIME:
-			_engage_anchor()
-	else:
-		_anchor_timer = 0.0
-func _engage_anchor() -> void:
+		if _anchor_timer >= ANCHOR_SETTLE_TIME: engage_anchor()
+	else: _anchor_timer = 0.0
+func _anchor_conditions_met(alt_axis: float, clearance: float) -> bool:
+	return clearance >= 0.0 and clearance <= ANCHOR_CLEARANCE_M \
+			and linear_velocity.length() < ANCHOR_MAX_SPEED \
+			and alt_axis <= 0.1 and _takeoff_grace <= 0.0
+func _update_landing_state(alt_axis: float) -> void:
+	var clearance: float = get_ground_clearance_m()
+	var next: LandingState = LandingState.AIRBORNE
+	if _anchored:
+		next = LandingState.ANCHORED
+	elif _anchor_conditions_met(alt_axis, clearance):
+		next = LandingState.READY_TO_ANCHOR
+	elif clearance >= 0.0:
+		next = LandingState.APPROACH
+	if next != _landing_state:
+		_landing_state = next
+		landing_state_changed.emit(_landing_state)
+func engage_anchor() -> void:
 	_anchored = true
 	_anchor_timer = 0.0
 	linear_velocity = Vector3.ZERO
@@ -213,28 +233,18 @@ func _release_anchor() -> void:
 	_takeoff_grace = TAKEOFF_GRACE_TIME
 	_refresh_visuals()
 	anchor_released.emit()
-func _load_factor() -> float:
-	var reference: float = data.base_mass_kg + 2.0 * data.crew_member_mass_kg
-	return clampf(reference / get_total_mass_kg(), 0.25, 1.25)
-func _apply_mass() -> void:
-	mass = get_total_mass_kg()
+func _on_body_entered(_body: Node) -> void:
+	if _anchored or _takeoff_grace > 0.0: return
+	var impact_velocity: Vector3 = Vector3(_last_velocity.x, -maxf(_peak_descent, -_last_velocity.y), _last_velocity.z)
+	var kind: BroomImpact.Kind = _impact.classify_collision(
+		impact_velocity, get_ground_clearance_m(), data)
+	if kind == BroomImpact.Kind.HARD_LANDING and get_crew_count() > 0:
+		_impact.hard_landing(self, _crew, -impact_velocity.y, impact_velocity)
+	else: apply_impact_wobble(_last_velocity.length())
+func _apply_mass() -> void: mass = get_total_mass_kg()
 func _refresh_visuals() -> void:
-	if is_node_ready():
-		_cargo_mesh.visible = _cargo_kg > 0.5
-		_anchor_mesh.visible = _anchored
-func _read_yaw_axis() -> float:
-	if _input_override_enabled:
-		return _override_yaw
-	return Input.get_axis(&"p1_yaw_left", &"p1_yaw_right")
-func _read_alt_axis() -> float:
-	if _input_override_enabled:
-		return _override_alt
-	return Input.get_axis(&"p2_alt_down", &"p2_alt_up")
-func _read_brake() -> bool:
-	if _input_override_enabled:
-		return _override_brake
-	return Input.is_action_pressed(&"p2_winch")
-func _read_turbo() -> bool:
-	if _input_override_enabled:
-		return _override_turbo
-	return Input.is_action_pressed(&"p1_turbo")
+	if not is_node_ready(): return
+	_cargo_mesh.visible = _cargo_kg > 0.5
+	_anchor_mesh.visible = _anchored or is_landing_ready()
+	var pulse: float = 1.15 + 0.2 * sin(_pulse_time * 6.0) if is_landing_ready() else 1.0
+	_anchor_mesh.scale = Vector3.ONE * pulse

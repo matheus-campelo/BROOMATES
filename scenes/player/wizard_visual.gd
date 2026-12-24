@@ -1,16 +1,18 @@
 class_name WizardVisual
 extends Node3D
 ## Visual do mago (M0.5): instancia `char_wizard.glb` sob o VisualRoot e
-## expoe animacao (+ camada de vida), chapeu/barba destacaveis e cor P1-P4.
-## Sem o GLB (LFS pendente) monta o greybox do M0.2 p/ jogo/CI verdes.
+## expoe animacao (+ camada de vida), chapeu/barba destacaveis, cor P1-P4
+## (shader, ver WizardPalette) e emblema de costas por jogador.
+## Falha de asset e RUIDOSA: GLB ausente/ilegivel/sem Skeleton3D gera
+## push_error nomeado + `is_asset_failed()` e so entao o greybox de
+## emergencia do M0.2 (nunca um personagem trocado em silencio).
 
 const MODEL_PATH: String = "res://assets/models/char_wizard.glb"
 const SLOT_HAT: StringName = &"hat"
 const SLOT_BEARD: StringName = &"beard"
-const GREYBOX_TINTS: Array[Color] = [
-	Color(0.23, 0.49, 0.85), Color(0.55, 0.3, 0.8),
-	Color(0.82, 0.28, 0.3), Color(0.3, 0.68, 0.38),
-]
+const EMBLEM_BONE: StringName = &"chest"
+# Costas do manto (AABB do robe: z max ~0.29, peito em y~0.82).
+const EMBLEM_OFFSET: Vector3 = Vector3(0.0, -0.01, 0.305)
 
 var _model: Node3D = null
 var _skeleton: Skeleton3D = null
@@ -18,9 +20,14 @@ var _meshes: Dictionary = {}
 var _templates: Dictionary = {}
 var _sockets: Dictionary = {}
 var _greybox_tint_materials: Array[StandardMaterial3D] = []
+var _emblem: Node3D = null
+var _variant_meshes: Array[MeshInstance3D] = []
+var _variant_surfaces: Array[int] = []
+var _variant_bases: Array[StandardMaterial3D] = []
+var _variant_materials: Array = []  # por alvo: [null, P2, P3, P4] prontos
 var _variant: int = 0
+var _asset_failed: bool = false
 var _life_rig: WizardLifeRig = null
-
 @onready var _animator: WizardAnimator = $AnimationPlayer
 
 
@@ -28,12 +35,15 @@ func _ready() -> void:
 	if FileAccess.file_exists(MODEL_PATH):
 		_build_model()
 	else:
-		print("WizardVisual: %s ausente, usando greybox do M0.2" % MODEL_PATH)
-		_build_greybox()
+		_fail_asset("GLB ausente em %s (LFS quebrado?)" % MODEL_PATH)
 
 
 func has_model() -> bool:
 	return _model != null
+
+
+func is_asset_failed() -> bool:
+	return _asset_failed
 
 
 func get_skeleton() -> Skeleton3D:
@@ -74,6 +84,8 @@ func set_cosmetic_visible(slot: StringName, cosmetic_visible: bool) -> void:
 	var node: Node3D = _meshes.get(slot, null) as Node3D
 	if node != null:
 		node.visible = cosmetic_visible
+	else:
+		push_error("WizardVisual: slot cosmetico '%s' ausente no asset" % slot)
 
 
 func is_cosmetic_visible(slot: StringName) -> bool:
@@ -97,41 +109,74 @@ func get_cosmetic_spawn_position(slot: StringName) -> Vector3:
 
 func set_color_variant(variant: int) -> void:
 	_variant = clampi(variant, 0, WizardPalette.VARIANT_COUNT - 1)
+	if _emblem != null:
+		WizardPalette.set_emblem_variant(_emblem, _variant)
 	if _model != null:
 		_apply_model_variant()
 	else:
 		for material: StandardMaterial3D in _greybox_tint_materials:
-			material.albedo_color = GREYBOX_TINTS[_variant]
+			material.albedo_color = WizardPalette.variant_color(_variant)
+
+
+func _fail_asset(reason: String) -> void:
+	_asset_failed = true
+	push_error("WizardVisual: FALHA DE ASSET - %s. Greybox de emergencia "
+		% reason + "ativo; o mago final NAO esta em cena.")
+	_build_greybox()
 
 
 func _build_model() -> void:
 	var scene: PackedScene = load(MODEL_PATH) as PackedScene
 	if scene == null:
-		_build_greybox()
+		_fail_asset("load() de %s retornou null" % MODEL_PATH)
 		return
 	_model = scene.instantiate() as Node3D
 	_model.name = "WizardModel"
 	add_child(_model)
 	_skeleton = _model.find_child("Skeleton3D", true, false) as Skeleton3D
 	if _skeleton == null:
-		push_error("WizardVisual: GLB sem Skeleton3D")
+		remove_child(_model)
+		_model.free()
+		_model = null
+		_fail_asset("GLB sem Skeleton3D (contrato de rig violado)")
 		return
-	_meshes[SLOT_HAT] = _skeleton.get_node_or_null("hat") as MeshInstance3D
-	_meshes[SLOT_BEARD] = _skeleton.get_node_or_null("beard") as MeshInstance3D
-	_templates[SLOT_HAT] = _make_detached_template(_meshes[SLOT_HAT] as MeshInstance3D)
-	_templates[SLOT_BEARD] = _make_detached_template(_meshes[SLOT_BEARD] as MeshInstance3D)
+	for slot: StringName in [SLOT_HAT, SLOT_BEARD]:
+		var piece: MeshInstance3D = _skeleton.get_node_or_null(
+			String(slot)) as MeshInstance3D
+		if piece == null:
+			push_error("WizardVisual: peca destacavel '%s' ausente no GLB; "
+				% slot + "cosmetico/tombo dessa peca esta quebrado")
+		_meshes[slot] = piece
+		_templates[slot] = _make_detached_template(piece)
 	# Templates ocultos na arvore: fora dela, free() gerava ERROR headless.
 	for template: Node in _templates.values():
 		var wrapper: Node3D = template as Node3D
 		if wrapper != null and wrapper.get_parent() == null:
 			wrapper.visible = false
 			add_child(wrapper)
+	_build_emblem()
 	_animator.setup(_skeleton, get_path_to(_skeleton))
 	_life_rig = WizardLifeRig.new()
 	add_child(_life_rig)
 	_life_rig.setup(_skeleton, float(get_instance_id() % 628) / 100.0)
 	if _variant != 0:
 		_apply_model_variant()
+
+
+func _build_emblem() -> void:
+	if _skeleton.find_bone(String(EMBLEM_BONE)) < 0:
+		push_error("WizardVisual: osso '%s' ausente; emblema de costas "
+			% EMBLEM_BONE + "sem ancoragem (identidade de costas quebrada)")
+		return
+	var attachment: BoneAttachment3D = BoneAttachment3D.new()
+	attachment.name = "BackEmblemAttachment"
+	attachment.bone_name = EMBLEM_BONE
+	_skeleton.add_child(attachment)
+	_emblem = WizardPalette.build_back_emblem()
+	_emblem.position = EMBLEM_OFFSET
+	_emblem.rotation_degrees = Vector3(-8.0, 0.0, 0.0)
+	attachment.add_child(_emblem)
+	WizardPalette.set_emblem_variant(_emblem, _variant)
 
 
 func _make_detached_template(mesh_instance: MeshInstance3D) -> Node3D:
@@ -150,97 +195,55 @@ func _make_detached_template(mesh_instance: MeshInstance3D) -> Node3D:
 	return wrapper
 
 
-func _apply_model_variant() -> void:
-	var targets: Array[Node] = []
-	targets.append_array(_skeleton.get_children())
+func _collect_variant_targets() -> void:
+	# Uma vez so: trocar de variante depois e so setar overrides (sem
+	# varrer a arvore nem reler materiais a cada troca).
+	_variant_meshes.clear()
+	_variant_surfaces.clear()
+	_variant_bases.clear()
+	_variant_materials.clear()
+	var targets: Array[Node] = _model.find_children("*", "MeshInstance3D", true, false)
 	for template: Node in _templates.values():
 		if template != null:
-			targets.append_array(template.get_children())
+			targets.append_array(
+				template.find_children("*", "MeshInstance3D", true, false))
 	for child: Node in targets:
 		var mesh_instance: MeshInstance3D = child as MeshInstance3D
 		if mesh_instance == null or mesh_instance.mesh == null:
 			continue
+		if _emblem != null and _emblem.is_ancestor_of(mesh_instance):
+			continue
 		for surface: int in mesh_instance.mesh.get_surface_count():
-			var base: Material = mesh_instance.mesh.surface_get_material(surface)
-			var standard: StandardMaterial3D = base as StandardMaterial3D
-			if standard == null:
+			var standard: StandardMaterial3D = mesh_instance.mesh.surface_get_material(surface) as StandardMaterial3D
+
+			if standard == null or standard.albedo_texture == null:
 				continue
-			if _variant == 0:
-				mesh_instance.set_surface_override_material(surface, null)
-			else:
-				var tinted: StandardMaterial3D = standard.duplicate() as StandardMaterial3D
-				tinted.albedo_texture = WizardPalette.variant_texture(
-					standard.albedo_texture, _variant)
-				mesh_instance.set_surface_override_material(surface, tinted)
+			_variant_meshes.append(mesh_instance)
+			_variant_surfaces.append(surface)
+			_variant_bases.append(standard)
+			var ready: Array[Material] = [null]
+			for variant: int in range(1, WizardPalette.VARIANT_COUNT):
+				ready.append(WizardPalette.variant_material(standard, variant))
+			_variant_materials.append(ready)
+
+
+func _apply_model_variant() -> void:
+	if _variant_meshes.is_empty():
+		_collect_variant_targets()
+	for index: int in _variant_meshes.size():
+		var ready: Array[Material] = _variant_materials[index] as Array[Material]
+		_variant_meshes[index].set_surface_override_material(
+			_variant_surfaces[index], ready[_variant])
+	if _variant != 0 and _variant_meshes.is_empty():
+		push_error("WizardVisual: variante %s nao alcancou nenhuma "
+			% WizardPalette.variant_name(_variant)
+			+ "superficie com atlas; mago ficaria identico ao P1")
 
 
 func _build_greybox() -> void:
-	var poncho: StandardMaterial3D = _matte(GREYBOX_TINTS[_variant], 0.84)
-	var skin: StandardMaterial3D = _matte(Color(0.95, 0.82, 0.7), 0.82)
-	var dark: StandardMaterial3D = _matte(Color(0.11, 0.11, 0.13), 0.8)
-	var hat_mat: StandardMaterial3D = _matte(Color(0.22, 0.18, 0.35), 0.86)
-	var beard_mat: StandardMaterial3D = _matte(Color(0.94, 0.92, 0.88), 0.88)
-	_greybox_tint_materials = [poncho]
-	var body: MeshInstance3D = _mesh(CapsuleMesh.new(), poncho, Vector3(0.0, 0.56, 0.0))
-	(body.mesh as CapsuleMesh).radius = 0.36
-	(body.mesh as CapsuleMesh).height = 1.08
-	add_child(body)
-	var head: MeshInstance3D = _mesh(SphereMesh.new(), skin, Vector3(0.0, 1.18, 0.0))
-	(head.mesh as SphereMesh).radius = 0.27
-	(head.mesh as SphereMesh).height = 0.54
-	add_child(head)
-	for side: float in [-0.09, 0.09]:
-		var eye: MeshInstance3D = _mesh(SphereMesh.new(), dark, Vector3(side, 1.22, -0.24))
-		(eye.mesh as SphereMesh).radius = 0.036
-		(eye.mesh as SphereMesh).height = 0.072
-		add_child(eye)
-	var hat_socket: Marker3D = Marker3D.new()
-	hat_socket.name = "HatSocket"
-	hat_socket.position = Vector3(0.0, 1.38, 0.0)
-	add_child(hat_socket)
-	var hat_visual: Node3D = Node3D.new()
-	hat_visual.name = "HatVisual"
-	hat_socket.add_child(hat_visual)
-	var brim: MeshInstance3D = _mesh(CylinderMesh.new(), hat_mat, Vector3.ZERO)
-	(brim.mesh as CylinderMesh).top_radius = 0.42
-	(brim.mesh as CylinderMesh).bottom_radius = 0.44
-	(brim.mesh as CylinderMesh).height = 0.06
-	hat_visual.add_child(brim)
-	var cone: MeshInstance3D = _mesh(CylinderMesh.new(), hat_mat, Vector3(0.0, 0.32, 0.0))
-	(cone.mesh as CylinderMesh).top_radius = 0.03
-	(cone.mesh as CylinderMesh).bottom_radius = 0.26
-	(cone.mesh as CylinderMesh).height = 0.62
-	hat_visual.add_child(cone)
-	var beard_socket: Marker3D = Marker3D.new()
-	beard_socket.name = "BeardSocket"
-	beard_socket.position = Vector3(0.0, 1.04, -0.24)
-	add_child(beard_socket)
-	var beard_visual: Node3D = Node3D.new()
-	beard_visual.name = "BeardVisual"
-	beard_socket.add_child(beard_visual)
-	var beard: MeshInstance3D = _mesh(CylinderMesh.new(), beard_mat, Vector3(0.0, -0.14, 0.0))
-	(beard.mesh as CylinderMesh).top_radius = 0.2
-	(beard.mesh as CylinderMesh).bottom_radius = 0.08
-	(beard.mesh as CylinderMesh).height = 0.38
-	beard_visual.add_child(beard)
-	_meshes[SLOT_HAT] = hat_visual
-	_meshes[SLOT_BEARD] = beard_visual
-	_templates[SLOT_HAT] = hat_visual
-	_templates[SLOT_BEARD] = beard_visual
-	_sockets[SLOT_HAT] = hat_socket
-	_sockets[SLOT_BEARD] = beard_socket
-
-
-func _matte(color: Color, roughness: float) -> StandardMaterial3D:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = roughness
-	return material
-
-
-func _mesh(mesh: Mesh, material: Material, pos: Vector3) -> MeshInstance3D:
-	var instance: MeshInstance3D = MeshInstance3D.new()
-	instance.mesh = mesh
-	instance.material_override = material
-	instance.position = pos
-	return instance
+	var built: Dictionary = WizardGreybox.build(self, _variant)
+	_meshes = built["meshes"] as Dictionary
+	_templates = built["templates"] as Dictionary
+	_sockets = built["sockets"] as Dictionary
+	_greybox_tint_materials = built["tint_materials"] as Array[StandardMaterial3D]
+	_emblem = built["emblem"] as Node3D

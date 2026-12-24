@@ -1,0 +1,12 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/arena_barrel.gdshader" id="1_shader"]
+
+;; Arena Onda 2: bombona de estoque.
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/base_color = Color(0.0358, 0.2176, 0.1483, 1)
+shader_parameter/rib_color = Color(0.0132, 0.0993, 0.0707, 1)
+shader_parameter/label_color = Color(0.8324, 0.6994, 0.4707, 1)
+shader_parameter/stripe_color = Color(0.5156, 0.0657, 0.0394, 1)
+shader_parameter/rust_color = Color(0.1812, 0.0608, 0.0177, 1)

@@ -6,6 +6,19 @@ mercado/design (dez/2026) e da v3.1. Nada daqui entra no MVP (4 magias,
 reabrindo escopo e atualizando `docs/GDD.md`. Valores são ponto de partida
 para `.tres`, não balanceamento fechado.
 
+**Travas de promoção (Onda 1 Nota 10):** nenhum item daqui promove antes do
+gate de diversão aprovado (`docs/PROGRESS.md`), exceto por decisão registrada
+do Matheus; item dependente de microfone/VoIP (Bolha de Silêncio, Bibliotecária)
+só promove com o VoIP espacial provado no gate M1 — e **nada** daqui vira plano B
+de comunicação: VoIP espacial é inegociável, sem assumir Discord (GDD v3.2 §0.2).
+Item com custo de rede alto (ex.: Fenda de Caixa Rápido, Ctrl+Z Arcano) exige
+spike com limiares medidos antes do PR de promoção. Já promovidos ao MVP e
+**não** duplicar daqui: Expedição Diária (seed no M3.11; placar segue opcional
+abaixo), Rádio Fenda FM/post-its e carimbos (camada diegética M2.6/M3.11),
+Modo Guindaste/Buzina Arcana (M1.4), Treino Livre solo (M2.3), ping/emotes
+(M2.13). Se o cronograma apertar, vale a lista de corte do `docs/PROGRESS.md`
+antes de promover qualquer candidato novo.
+
 ## Magias candidatas (SpellData — expansão/Early Access)
 
 Expandir para 3+ magias por tema também resolve organicamente a variedade

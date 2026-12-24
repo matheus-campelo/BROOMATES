@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/arena_gondola.gdshader" id="1_shader"]
+
+;; Arena Onda 2: prateleira baixa/plataforma-caixa de gondola.
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/base_color = Color(0.0932, 0.325, 0.2176, 1)
+shader_parameter/shelf_color = Color(0.029, 0.1483, 0.1056, 1)
+shader_parameter/rail_color = Color(0.9141, 0.531, 0.0259, 1)
+shader_parameter/promo_color = Color(0.5156, 0.0657, 0.0394, 1)

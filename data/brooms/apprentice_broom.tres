@@ -1,6 +1,79 @@
-[gd_resource type="Resource" script_class="BroomData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="BroomData" load_steps=12 format=3]
 
 [ext_resource type="Script" path="res://data/brooms/broom_data.gd" id="1_data"]
+[ext_resource type="Script" path="res://data/brooms/broom_seat_data.gd" id="2_seat"]
+[sub_resource type="Resource" id="Seat_g2_1"]
+script = ExtResource("2_seat")
+role = &"direction"
+axis = &"yaw"
+verb = &"turbo"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.45, -0.55)
+
+[sub_resource type="Resource" id="Seat_g2_2"]
+script = ExtResource("2_seat")
+role = &"altitude"
+axis = &"altitude"
+verb = &"winch_brake"
+marker_name = &"Seat2"
+local_offset = Vector3(0, 0.45, 0.5)
+
+[sub_resource type="Resource" id="Seat_g3_1"]
+script = ExtResource("2_seat")
+role = &"direction"
+axis = &"yaw"
+verb = &"turbo"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.45, -0.9)
+
+[sub_resource type="Resource" id="Seat_g3_2"]
+script = ExtResource("2_seat")
+role = &"altitude"
+axis = &"altitude"
+verb = &"brake"
+marker_name = &"Seat2"
+local_offset = Vector3(0, 0.45, 0)
+
+[sub_resource type="Resource" id="Seat_g3_3"]
+script = ExtResource("2_seat")
+role = &"tactical"
+axis = &"none"
+verb = &"winch"
+marker_name = &"Seat3"
+local_offset = Vector3(0, 0.45, 0.9)
+
+[sub_resource type="Resource" id="Seat_g4_1"]
+script = ExtResource("2_seat")
+role = &"direction"
+axis = &"yaw"
+verb = &"horn"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.45, -1.2)
+
+[sub_resource type="Resource" id="Seat_g4_2"]
+script = ExtResource("2_seat")
+role = &"propulsion"
+axis = &"none"
+verb = &"turbo_brake"
+marker_name = &"Seat2"
+local_offset = Vector3(0, 0.45, -0.4)
+
+[sub_resource type="Resource" id="Seat_g4_3"]
+script = ExtResource("2_seat")
+role = &"altitude"
+axis = &"altitude"
+verb = &"shield"
+marker_name = &"Seat3"
+local_offset = Vector3(0, 0.45, 0.4)
+
+[sub_resource type="Resource" id="Seat_g4_4"]
+script = ExtResource("2_seat")
+role = &"tactical"
+axis = &"none"
+verb = &"winch"
+marker_name = &"Seat4"
+local_offset = Vector3(0, 0.45, 1.2)
+
 
 [resource]
 script = ExtResource("1_data")
@@ -12,10 +85,24 @@ max_speed = 10.0
 stability = 0.55
 wind_resistance = 0.3
 winch_strength = 1.0
-cruise_speed = 4.5
+cruise_speed = 1.5
+turbo_drain_per_s = 0.2
+turbo_regen_per_s = 0.25
+turbo_recover_charge = 0.4
+turbo_yaw_factor = 0.8
+impact_wobble_speed = 3.0
 vertical_speed = 3.2
-yaw_rate_deg = 55.0
+yaw_rate_deg = 78.0
 base_mass_kg = 60.0
 crew_member_mass_kg = 70.0
 lift_accel = 7.0
 forward_accel = 5.0
+hat_detach_impact_speed = 5.5
+beard_detach_impact_speed = 7.0
+hat_wind_speed = 7.5
+hat_wind_time_s = 0.55
+hard_landing_speed = 2.5
+hard_landing_tumble_s = 1.8
+seats_group_2 = [SubResource("Seat_g2_1"), SubResource("Seat_g2_2")]
+seats_group_3 = [SubResource("Seat_g3_1"), SubResource("Seat_g3_2"), SubResource("Seat_g3_3")]
+seats_group_4 = [SubResource("Seat_g4_1"), SubResource("Seat_g4_2"), SubResource("Seat_g4_3"), SubResource("Seat_g4_4")]

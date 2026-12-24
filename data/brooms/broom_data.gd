@@ -13,12 +13,23 @@ extends Resource
 @export var stability: float = 0.55
 @export var wind_resistance: float = 0.3
 @export var winch_strength: float = 1.0
-## Velocidade de cruzeiro sem turbo (m/s); a vassoura voa sempre para frente.
-@export var cruise_speed: float = 4.5
+## Deriva lenta sem turbo (m/s, GDD 3.2 "deriva lenta"): nao e cruzeiro
+## forcado; andar de verdade e o turbo do Assento 1, parar e o freio do 2.
+@export var cruise_speed: float = 1.5
+## Custo do turbo: fracao da carga gasta por segundo (1.0 = carga cheia).
+@export var turbo_drain_per_s: float = 0.2
+## Recarga do turbo por segundo sem segurar o botao (dobro ancorada).
+@export var turbo_regen_per_s: float = 0.25
+## Apos superaquecer (carga 0), o turbo so volta ao recarregar ate aqui.
+@export var turbo_recover_charge: float = 0.4
+## Trade-off do turbo: fracao da guinada disponivel com turbo ativo.
+@export var turbo_yaw_factor: float = 0.8
+## Impacto acima desta velocidade (m/s) gera wobble comico, sem softlock.
+@export var impact_wobble_speed: float = 3.0
 ## Velocidade vertical alvo com input total de altitude (m/s, sem carga extra).
 @export var vertical_speed: float = 3.2
 ## Taxa de guinada do Assento 1 (graus/s, sem carga extra).
-@export var yaw_rate_deg: float = 55.0
+@export var yaw_rate_deg: float = 78.0
 ## Massa do casco sem tripulacao nem carga (kg).
 @export var base_mass_kg: float = 60.0
 ## Massa assumida por mago embarcado (kg); entra no efeito de peso.
@@ -27,3 +38,61 @@ extends Resource
 @export var lift_accel: float = 7.0
 ## Aceleracao horizontal maxima na massa de referencia (m/s2).
 @export var forward_accel: float = 5.0
+## Falha comica (Onda 3): colisao sentado acima disto arranca o chapeu;
+## acima do limiar da barba, os dois voam (RigidBody recolhivel).
+@export var hat_detach_impact_speed: float = 5.5
+@export var beard_detach_impact_speed: float = 7.0
+## Voo duro: turbo + guinada cheia acima desta velocidade por este
+## tempo arranca o chapeu pelo vento (curva fechada tem preco).
+@export var hat_wind_speed: float = 7.5
+@export var hat_wind_time_s: float = 0.55
+## Pouso duro: descida acima disto ao tocar o chao = tombo coletivo da
+## tripulacao + carga derramada. Descida total e 3,2; meio stick e seguro.
+@export var hard_landing_speed: float = 2.5
+@export var hard_landing_tumble_s: float = 1.8
+
+## Layouts de assentos por tamanho de grupo (GDD 3.2, dado no .tres):
+## lugares = grupo (2-4), nunca upgrade. Vazio = tabela padrao abaixo.
+@export var seats_group_2: Array[BroomSeatData] = []
+@export var seats_group_3: Array[BroomSeatData] = []
+@export var seats_group_4: Array[BroomSeatData] = []
+
+
+## Assentos p/ o grupo (clamp 2-4). Layout do .tres se completo,
+## senao a tabela do GDD construida aqui (fallback de dado ausente).
+func seat_layout(group_size: int) -> Array[BroomSeatData]:
+	var size: int = clampi(group_size, 2, 4)
+	var authored: Array[BroomSeatData] = seats_group_2
+	if size == 3:
+		authored = seats_group_3
+	elif size == 4:
+		authored = seats_group_4
+	if authored.size() == size:
+		return authored.duplicate()
+	return _default_layout(size)
+
+
+func _default_layout(size: int) -> Array[BroomSeatData]:
+	var layout: Array[BroomSeatData] = []
+	if size == 2:
+		layout.append(BroomSeatData.new(&"direction", &"yaw", &"turbo",
+			&"Seat1", Vector3(0.0, 0.45, -0.55)))
+		layout.append(BroomSeatData.new(&"altitude", &"altitude",
+			&"winch_brake", &"Seat2", Vector3(0.0, 0.45, 0.5)))
+	elif size == 3:
+		layout.append(BroomSeatData.new(&"direction", &"yaw", &"turbo",
+			&"Seat1", Vector3(0.0, 0.45, -0.9)))
+		layout.append(BroomSeatData.new(&"altitude", &"altitude",
+			&"brake", &"Seat2", Vector3(0.0, 0.45, 0.0)))
+		layout.append(BroomSeatData.new(&"tactical", &"none", &"winch",
+			&"Seat3", Vector3(0.0, 0.45, 0.9)))
+	else:
+		layout.append(BroomSeatData.new(&"direction", &"yaw", &"horn",
+			&"Seat1", Vector3(0.0, 0.45, -1.2)))
+		layout.append(BroomSeatData.new(&"propulsion", &"none",
+			&"turbo_brake", &"Seat2", Vector3(0.0, 0.45, -0.4)))
+		layout.append(BroomSeatData.new(&"altitude", &"altitude",
+			&"shield", &"Seat3", Vector3(0.0, 0.45, 0.4)))
+		layout.append(BroomSeatData.new(&"tactical", &"none", &"winch",
+			&"Seat4", Vector3(0.0, 0.45, 1.2)))
+	return layout

@@ -1,0 +1,86 @@
+class_name VfxTuningData
+extends Resource
+## Tuning unico dos VFX procedurais (Operacao Nota 10, Onda 1).
+##
+## Instancia padrao: res://data/vfx/vfx_tuning.tres. Cada efeito aceita
+## este Resource via export `tuning`; sem ele, usa os defaults da classe
+## (identicos aos do .tres, que so sobrescreve o que divergir).
+## Orcamento: nenhum efeito passa de `max_particles_per_effect`; a soma
+## de todos os efeitos simultaneos fica abaixo de ~220 particulas.
+
+@export_group("Orcamento")
+## Teto duro aplicado na construcao de qualquer emissor.
+@export_range(8, 96) var max_particles_per_effect: int = 48
+## Preset grafico baixo: multiplica quantidades (0.5 = metade).
+@export_range(0.25, 1.0) var quality_scale: float = 1.0
+
+@export_group("Poeira (pouso/corrida)")
+@export var dust_color: Color = Color(0.85, 0.76, 0.62, 0.55)
+@export_range(4, 48) var dust_burst_amount: int = 22
+@export_range(2, 32) var dust_run_amount: int = 14
+@export var dust_lifetime_sec: float = 0.65
+@export var dust_speed: float = 2.2
+@export var dust_size: float = 0.34
+
+@export_group("Estrelas do tombo")
+@export var star_color: Color = Color(1.0, 0.84, 0.25, 1.0)
+@export_range(3, 8) var star_count: int = 5
+@export var star_orbit_radius: float = 0.42
+@export var star_orbit_speed_rad: float = 4.2
+@export var star_size: float = 0.11
+## Altura das estrelas acima da origem do efeito (cabeca do mago).
+@export var star_height: float = 1.85
+
+@export_group("Turbo (rastro/speedlines)")
+@export var turbo_color: Color = Color(0.45, 0.95, 1.0, 0.85)
+@export_range(4, 48) var turbo_trail_amount: int = 36
+@export_range(0, 32) var turbo_speedline_amount: int = 18
+@export var turbo_lifetime_sec: float = 0.45
+@export var turbo_speed: float = 7.0
+@export var turbo_size: float = 0.16
+## FOV extra (graus) em turbo cheio, via CameraJuice.set_fov_boost().
+@export var turbo_fov_deg: float = 7.0
+
+@export_group("Brilho do anel")
+@export var ring_color: Color = Color(1.0, 0.72, 0.20, 1.0)
+@export_range(4, 48) var ring_spark_amount: int = 28
+@export var ring_radius: float = 1.15
+@export var ring_tube: float = 0.055
+@export var ring_pulse_sec: float = 0.55
+@export var ring_idle_energy: float = 1.6
+@export var ring_pulse_energy: float = 5.0
+
+@export_group("Impacto de caixa")
+@export var crate_chip_color: Color = Color(0.72, 0.50, 0.30, 1.0)
+@export_range(4, 40) var crate_chip_amount: int = 16
+@export_range(0, 24) var crate_dust_amount: int = 10
+@export var crate_lifetime_sec: float = 0.7
+@export var crate_speed: float = 3.4
+@export var crate_chip_size: float = 0.07
+
+@export_group("Splash do abismo")
+@export var splash_color: Color = Color(0.55, 0.45, 1.0, 0.9)
+@export_range(8, 48) var splash_amount: int = 40
+@export var splash_lifetime_sec: float = 0.9
+@export var splash_speed: float = 4.6
+@export var splash_size: float = 0.18
+@export var splash_ring_radius: float = 1.5
+
+@export_group("Camera juice (shake/FOV)")
+## Deslocamento maximo do shake em trauma 1.0 (metros no h/v_offset).
+@export var shake_max_offset: float = 0.14
+## Rolagem maxima do shake em trauma 1.0 (graus).
+@export var shake_max_roll_deg: float = 2.2
+## Trauma por segundo de decaimento (1.0 -> 0 em ~1.4s).
+@export var shake_decay_per_sec: float = 0.7
+@export var shake_frequency_hz: float = 22.0
+## Teto do FOV extra somando kick + boost sustentado (graus).
+@export var fov_max_extra_deg: float = 12.0
+## Velocidade de suavizacao do FOV (maior = mais rapido).
+@export var fov_smooth_speed: float = 8.0
+
+
+## Quantidade final de um emissor, ja com qualidade e teto aplicados.
+func scaled_amount(base_amount: int) -> int:
+	var scaled: int = int(round(float(base_amount) * quality_scale))
+	return clampi(scaled, 1, max_particles_per_effect)

@@ -1,0 +1,6 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+;; Paleta arena: menta retro.
+[resource]
+albedo_color = Color(0.36, 0.62, 0.52, 1)
+roughness = 0.84

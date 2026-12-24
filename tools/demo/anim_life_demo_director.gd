@@ -99,6 +99,7 @@ func _run() -> void:
 	_face(_broom.global_position)
 	await _frames(20)
 	await _tap(&"grab_interact")
+	await _tap(&"p2_interact")  # P2 no Assento 2 p/ altitude
 	await _frames(60)
 	print("ANIM DEMO sentado=", _p1.is_seated())
 	await _orbit(170, 1.25)
@@ -195,7 +196,7 @@ func _frames(count: int) -> void:
 func _release_all() -> void:
 	for action: StringName in [&"move_forward", &"sprint", &"crouch", &"jump",
 			&"grab_interact", &"p1_yaw_left", &"p1_yaw_right", &"p1_turbo",
-			&"p2_alt_up", &"p2_alt_down", &"p2_winch"]:
+			&"p2_alt_up", &"p2_alt_down", &"p2_winch", &"p2_interact", &"p2_bell"]:
 		Input.action_release(action)
 
 

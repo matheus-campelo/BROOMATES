@@ -3,7 +3,9 @@
 Jogo co-op de ação, exploração e física cômica com horror leve (**2 a 4 jogadores**, terceira pessoa, **Stylized Toy PBR**), onde aprendizes de mago dividem o controle físico de uma única vassoura para invadir ilhas flutuantes, transcrever magias em um Grimório físico e pagar a cota crescente da Guilda.
 
 > Documento-mestre travado: [`docs/GDD.md`](docs/GDD.md) (v3.2)  
-> Regras obrigatórias para IA e contribuidores: [`AGENTS.md`](AGENTS.md) · Contratos técnicos: [`docs/CONTRACTS.md`](docs/CONTRACTS.md) · Backlog: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Dependências: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md)
+> Regras obrigatórias para IA e contribuidores: [`AGENTS.md`](AGENTS.md) · Contratos técnicos: [`docs/CONTRACTS.md`](docs/CONTRACTS.md) · Backlog: [`docs/PROGRESS.md`](docs/PROGRESS.md) · Dependências: [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) · Pós-MVP: [`docs/BACKLOG_POS_MVP.md`](docs/BACKLOG_POS_MVP.md)
+>
+> **Objetivo (22/12/2026):** jogo pronto para testar com os amigos no fim do **M3** + **gate de diversão**; o **M4 é fase comercial condicionada** a esse gate, sem compromisso de data. **VoIP espacial por proximidade é inegociável** (GDD v3.2 §0.2): se uma implementação falhar, troca-se a implementação — nunca se assume Discord nem se corta o recurso.
 
 ## Requisitos
 
@@ -17,7 +19,7 @@ Jogo co-op de ação, exploração e física cômica com horror leve (**2 a 4 jo
 res://
 ├── .github/                  # Templates de PR e automações do repositório
 ├── docs/                     # Documentação travada (GDD.md)
-├── autoload/                 # Singletons globais (game, network, economy, noise, audio)
+├── autoload/                 # Singletons globais (game, network, economy, noise, audio, save)
 ├── data/                     # Resources (.tres) orientados a dados
 │   ├── spells/               # SpellData (4 magias do MVP)
 │   ├── items/                # ItemData (uso duplo + sucata comum)
@@ -44,13 +46,22 @@ res://
 
 ## Roadmap e Gates Go/No-Go
 
-| Marco | Escopo | Gate de Aceitação |
+Estimativa operacional reestimada (Onda 1 Nota 10, 23/12/2026): **M1 = 4–7 semanas** (não 2–4: rede física host-autoridade + VoIP inegociável + Steam relay/app id/build são o risco central, com spike Steam/VoIP **cedo**, no M1.0). Aritmética honesta: M0 (~1) + M1 (4–7) + M2 (3–4) + M3 (3–5) = **11–17 semanas até o gate de diversão**; o M4 fica **à parte** e condicionado. A estimativa "9–14 semanas até demo" do GDD §9 está superada por esta reestimativa operacional até o GDD ser atualizado por decisão registrada — não usar o número antigo para prometer data.
+
+Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-go de cada gate: [`docs/PROGRESS.md`](docs/PROGRESS.md) §"Gates mensuráveis" (fonte única; a tabela abaixo é resumo).
+
+| Marco | Escopo | Gate de Aceitação (resumo mensurável) |
 | --- | --- | --- |
-| **M0 — Vassoura divertida?** *(offline, ~1 sem)* | Greybox toy (AgX/SSAO/luz quente), mago em 3ª pessoa, agarrar/arremessar, tombo soltando chapéu/barba, vassoura com 2 controles locais e auto-estabilização | **Go/no-go:** 2 pessoas pilotam por 5 min sem tutorial longo e riem. Se frustra ou exige >60s de explicação, pivota o esquema de controle antes de seguir |
-| **M1 — Rede + voz** *(~2–4 sem)* | `NetworkManager` (ENet LAN → Steam P2P), lobby host/join, 4 magos sincronizados, assentos, guincho de mola, 1 objeto compartilhado, spike de VoIP por proximidade | 4 instâncias em redes diferentes voam juntas sem jitter grave e se ouvem por proximidade. Se VoIP falhar: corta mecânicas de voz e assume Discord |
-| **M2 — Loop completo** *(~3–4 sem)* | Ilha-Base, 1 ilha fixa manual, Grimório e Contrato diegéticos, 3 magias (Empurrão, Swap, Levitação), itens frágeis + sucata comum (15–45), cota de 3 noites e página arrancada | Grupo sai, voa, grava magia, volta, vende, guarda página, compra upgrade e entra no Ciclo 2 sem ajuda do desenvolvedor |
-| **M3 — Variedade e economia** *(~3–5 sem)* | Geração por seed com 10 módulos, modificadores de rota, Ímã Caótico, Pombo + Fiscal + Manequim, 3 armadilhas, customização chapéu/barba, medição e recalibração da economia | Mesma seed = mesma ilha em todos; sessão de 30 min gera comédia orgânica e 1 susto; Ciclo 1 pago por 65–75% dos grupos testados |
-| **M4 — Demo pública** | Arte final toy nos módulos do MVP, página Steam, demo para festival, playtest fechado com 50 grupos e balanceamento | Demo jogável remotamente por estranhos, 60 fps em PC médio, sem crash crítico; métricas de wishlist/clipe avaliadas antes de Early Access |
+| **M0 — Vassoura divertida?** *(offline, ~1 sem)* | Greybox toy (AgX/SSAO/luz quente), mago em 3ª pessoa, agarrar/arremessar, tombo soltando chapéu/barba, vassoura com 2 controles locais e auto-estabilização | ≥2 duplas novas, explicação ≤60s cronometrada, circuito completo (embarcar → anéis → pousar/ancorar) em ≤5 min por dupla, 0 intervenções do dev; reprovar = pivotar controle antes do M1 |
+| **M1 — Rede + voz** *(4–7 sem; spike Steam/VoIP no M1.0, app id/build com dono no M1.0/M1.8)* | Spike Steam/VoIP cedo, `NetworkManager` (ENet LAN → Steam P2P), lobby host/join + convite Steam, 4 magos sincronizados, assentos, guincho de mola, 1 objeto compartilhado, VoIP por proximidade em produção | 4 instâncias em ≥2 redes/NAT reais, sessão de 20 min sem desconexão/crash, limiares de RTT/jitter/VoIP do `PROGRESS.md` cumpridos e VoIP espacial funcionando — critério do gate, não opcional; reprovar VoIP = trocar a implementação dentro do orçamento do M1, nunca assumir Discord |
+| **M2 — Loop completo** *(~3–4 sem)* | Ilha-Base, 1 ilha fixa manual, Grimório e Contrato diegéticos, 3 magias (Empurrão, Swap, Levitação), itens frágeis + sucata comum (15–45), cota de 3 noites e página arrancada | ≥2 grupos novos completam o ciclo (sair → gravar magia → voltar → vender → guardar página → comprar upgrade → Ciclo 2) com 0 ajudas do dev e 0 bloqueios; ajuda e tempo registrados |
+| **M3 — Variedade e economia** *(~3–5 sem)* | Geração por seed com 10 módulos, modificadores de rota, Ímã Caótico, Pombo + Fiscal + Manequim, 3 armadilhas, customização chapéu/barba, medição e recalibração da economia | Mesma seed = mesma ilha em todos (100 seeds headless); sessão de 30 min; Ciclo 1 pago por 65–75% **só é declarado com n ≥ 20 grupos** (abaixo disso, reportar contagem, não percentual) |
+| **Gate de diversão** *(marco principal)* | Playtest do jogo completo com amigos, build distribuível do M1.8 reaproveitada | ≥3 grupos de amigos sem ajuda do dev; ≥2/3 pedem/jogam 2ª sessão em até 7 dias; "jogaria de novo amanhã?" ≥75% sim. Só então abre o M4 |
+| **M4 — Fase comercial** *(condicionada ao gate de diversão)* | Arte final toy nos módulos do MVP, página Steam, demo para festival, playtest fechado com 50 grupos e balanceamento | 50 grupos remotos, ≥95% das sessões sem crash crítico, ≥60 fps (p95 ≤16,6 ms) em 1080p preset médio na GPU alvo declarada; wishlist/clipe avaliados antes de Early Access. Calendário de festivais é referência condicional, não compromisso |
+
+## Merge e Git LFS (receita resumida)
+
+Detalhe normativo em [`docs/CONTRACTS.md`](docs/CONTRACTS.md) §13. Resumo: 1 módulo = 1 branch = 1 PR; binários (`png/glb/gltf/wav/ogg`) só via Git LFS (`.gitattributes`), com `git lfs pull` antes de abrir o projeto e conferência de que o arquivo no remoto é objeto LFS, não ponteiro vazio nem binário comum; PR só mergeia com CI verde no remoto, item do `PROGRESS.md` marcado no próprio PR e — no caso de asset — linha de proveniência/licença em `docs/DEPENDENCIES.md`. `[x]` no `PROGRESS.md` significa **mergeado na main**; trabalho integrado só numa cópia local é registrado como tal, nunca como concluído na main. Não mergear PR de modelo/arte antes de o binário estar na branch via LFS e um clone limpo importar sem erro.
 
 ## Convenção de Branches e Commits
 
