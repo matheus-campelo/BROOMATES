@@ -44,6 +44,14 @@ func _test_spawns(world: Node3D, arena: GreyboxArena) -> void:
 		var flat: Vector2 = Vector2(broom.x - pad.global_position.x, broom.z - pad.global_position.z)
 		_assert_true(flat.length() < 0.5, "BroomSpawnPoint is centered on the landing pad")
 		_assert_true(broom.y > pad.global_position.y, "BroomSpawnPoint hovers above the pad")
+	var broom_node: Broom = world.get_node_or_null(^"Broom") as Broom
+	_assert_true(broom_node != null, "Broom instance exists in game_world (broom.tscn)")
+	if broom_node != null:
+		var broom_flat: Vector2 = Vector2(broom_node.global_position.x - broom.x,
+			broom_node.global_position.z - broom.z)
+		_assert_true(broom_flat.length() < 0.5, "Broom spawns at BroomSpawnPoint (XZ)")
+		_assert_true(absf(broom_node.global_position.y - broom.y) < 1.0,
+			"Broom spawns at BroomSpawnPoint height (hover/settle)")
 	var wizard: WizardPlayer = world.get_node_or_null(^"WizardPlayer") as WizardPlayer
 	if wizard != null:
 		var offset: Vector2 = Vector2(wizard.global_position.x - p1.x, wizard.global_position.z - p1.z)
