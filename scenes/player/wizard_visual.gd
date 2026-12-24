@@ -32,10 +32,7 @@ var _life_rig: WizardLifeRig = null
 
 
 func _ready() -> void:
-	if FileAccess.file_exists(MODEL_PATH):
-		_build_model()
-	else:
-		_fail_asset("GLB ausente em %s (LFS quebrado?)" % MODEL_PATH)
+	_build_model()
 
 
 func has_model() -> bool:
@@ -126,9 +123,11 @@ func _fail_asset(reason: String) -> void:
 
 
 func _build_model() -> void:
+	# No file check before load(): an exported game ships only the imported copy,
+	# so the .glb itself is never found there.
 	var scene: PackedScene = load(MODEL_PATH) as PackedScene
 	if scene == null:
-		_fail_asset("load() de %s retornou null" % MODEL_PATH)
+		_fail_asset("%s nao carregou (ausente ou LFS quebrado?)" % MODEL_PATH)
 		return
 	_model = scene.instantiate() as Node3D
 	_model.name = "WizardModel"
