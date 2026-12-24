@@ -99,7 +99,8 @@ func _fit_window() -> void:
 
 
 func _on_state_changed(state: StringName) -> void:
-	if state == NetworkManagerNode.CONNECTING:
+	# Loading an arena leaves the menu out of the tree for a moment, still listening.
+	if state == NetworkManagerNode.CONNECTING or not is_inside_tree():
 		return
 	_status.say("")
 	if _lobby != null:
