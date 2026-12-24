@@ -17,8 +17,11 @@ const OVER_HAT_M: float = 1.0
 static func camera_spot(arm: SpringArm3D, flying: bool) -> Vector3:
 	var rise: Vector3 = Vector3.UP * OVER_HAT_M
 	var full: Vector3 = arm.transform * Vector3(0.0, 0.0, arm.spring_length)
-	var reach: float = arm.get_hit_length() / arm.spring_length
+	var reach: float = 1.0
 	if arm.shape != null:
+		# Not get_hit_length(): it stays 0 until the arm's first physics tick, and
+		# the first pictures of an arena are drawn before that.
+		reach = _sweep(arm, arm.position, full)
 		if not flying:
 			rise *= _sweep(arm, arm.position, arm.position + rise)
 		var raised_reach: float = _sweep(arm, arm.position + rise, full)
