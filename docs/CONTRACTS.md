@@ -194,7 +194,8 @@ O CI confere cada script sozinho, sem os autoloads, então o nome `NetworkManage
 
 | Membro | Contrato |
 | --- | --- |
-| `create_room()`, `join_room(address: String)`, `leave_room()` | Entrar e sair de uma sala. O resultado chega pelos sinais |
+| `create_room()`, `join_room(address: String)`, `leave_room()` | Entrar e sair de uma sala. O resultado chega pelos sinais. `address` é o IP no ENet e o SteamID64 do host na Steam |
+| `transport: NetworkTransport` | Steam quando ela está aberta e conectada, ENet quando não está. `-- --lan` na linha de comando força o ENet; quem define `transport` antes do `_ready` escolhe no lugar dele. As telas só perguntam `uses_invites()` |
 | `state: StringName` | `&"offline"`, `&"connecting"`, `&"hosting"`, `&"connected"` (constantes na classe) |
 | `last_error: StringName` | Por que a sala acabou ou não abriu: `&"cannot_host"`, `&"bad_address"`, `&"unreachable"`, `&"room_full"`, `&"host_left"`; vazio quando o jogador saiu por vontade própria |
 | `world_seed: int` | Sorteada pelo host ao abrir a sala, igual em todos; 0 fora de sala |
@@ -203,6 +204,7 @@ O CI confere cada script sozinho, sem os autoloads, então o nome `NetworkManage
 
 - **Ordem dos sinais ao entrar:** `connection_state_changed`, `seed_synced`, `peer_connected_game` e, se a partida já começou, `match_started`. `peer_connected_game` sai uma vez por jogador na sala, inclusive o próprio.
 - **Ordem ao sair ou cair:** `peer_disconnected_game` de cada um, depois `connection_state_changed(&"offline")`, com `last_error` já preenchido.
+- **Convite aceito (M1.6):** `transport.invite_accepted` chama `join_room` de qualquer lugar do jogo, sem passar por tela nenhuma. Quem estiver numa cena de jogo sai dela: o nó `InviteExit` da `arena_base.tscn` volta ao menu quando o estado vira `&"connecting"`, ou já está assim quando a cena abre, e o menu mostra a busca. Numa partida em rede a sala acaba antes, e quem volta ao menu é o `WizardCrew`; o `InviteExit` então não faz nada, para o menu não abrir duas vezes. Cena de partida que não herde da `arena_base.tscn` precisa do mesmo nó, e uma transição que leve a outra cena para quando o convite chega (`_show_search` no menu).
 
 ---
 
@@ -240,11 +242,11 @@ Regras de RPC:
 
   | RPC | Direção | Parâmetros | Quando |
   | --- | --- | --- | --- |
-  | `sync_room` | host→cliente | `new_seed: int`, `new_slots: PackedInt32Array` (4 `peer_id`, 0 = livre), `new_playing: bool` | A cada entrada ou saída e quando a partida começa, para todos os clientes |
+  | `sync_room` | host→cliente | `new_seed: int`, `new_slots: PackedInt32Array` (4 `peer_id`, 0 = livre), `guests: Dictionary[int, String]` (`peer_id` de cada cliente e o SteamID64 dele; vazio no ENet), `new_playing: bool` | A cada entrada ou saída e quando a partida começa, para todos os clientes |
   | `refuse_join` | host→cliente | `reason: StringName` (um dos `last_error`) | Sala cheia, logo antes de o host desligar aquele cliente |
 
 - Input de voo/assento trafega como estado contínuo amostrado (não como evento por tecla), com o turbo e o freio, que são segurados; os outros verbos (guincho, escudo, isca, buzina) e a troca de assento trafegam como intenção discreta.
-- Transporte atrás de interface única no `NetworkManager`: ENet (dev LAN) e Steam P2P/relay (externo, obrigatório antes de playtest externo). Código de gameplay nunca referencia o transporte diretamente. A interface é `autoload/network_transport.gd` (`NetworkTransport`); a do ENet é `autoload/enet_transport.gd`, porta UDP 7777. O M1.6 escreve a do Steam e troca `NetworkManager.transport`.
+- Transporte atrás de interface única no `NetworkManager`: ENet (dev LAN) e Steam P2P/relay (externo, obrigatório antes de playtest externo). Código de gameplay nunca referencia o transporte diretamente. A interface é `autoload/network_transport.gd` (`NetworkTransport`); a do ENet é `autoload/enet_transport.gd`, porta UDP 7777. A da Steam é `autoload/steam_transport.gd` (M1.6).
 - **Decisões do spike M1.0 (24/12/2026):** transporte Steam pelo GodotSteam, voz pelo two-voip e interpolação manual da vassoura, sem netfox. Motivos, versões e licenças em `docs/DEPENDENCIES.md`; protótipo descartável em `tools/m1_0_spike/`; contratos e números na §7.1. O M1.3, o M1.5 e o M1.6 integram a decisão, não a descobrem.
 - **Identidade estável:** `peer_id` muda a cada conexão e não identifica ninguém. Rejoin usa identidade estável (SteamID no transporte Steam; token local persistente no ENet dev), registrada aqui no PR do M1.7 com o formato exato. Convite Steam (overlay/amigos) é o fluxo de "jogar com amigos"; IP/código é só dev/pré-Steam.
 - **Orçamento de rede medido, não presumido:** valores do spike M1.0 na §7.1; o gate M1 registra ali os de rede real. Os limiares de aprovação vivem em `docs/PROGRESS.md` (fonte única).
@@ -260,7 +262,14 @@ Contratos que saem das medidas:
 - **Nunca `unreliable_ordered`:** o `SteamMultiplayerPeer` do GodotSteam envia esse modo como confiável (lido no código-fonte, não medido), e um pacote perdido segura os seguintes. Estado contínuo e som da voz usam `unreliable`.
 - **ENet (M1.1):** o host chama `throttle_configure(1, 32, 0)` em cada conexão; o ENet repassa o ajuste para a outra ponta. Sem isso ele descarta por conta própria pacotes `unreliable` quando o atraso varia.
 - **Quem some sem avisar (M1.1, medido no mesmo PC, matando o processo):** o host percebe a queda de um cliente em cerca de 5 s, e os clientes percebem a do host em 5 a 10 s. São os tempos de fábrica do ENet.
-- **Endereço onde ninguém responde (M1.1):** o ENet sozinho leva cerca de 31 s para desistir; o `NetworkManager` desiste em 6 s.
+- **Endereço onde ninguém responde (M1.1):** o ENet sozinho leva cerca de 31 s para desistir; o `NetworkManager` desiste em 6 s. Na Steam ele espera 15 s, porque a primeira conexão também procura o relay mais próximo (`join_timeout_sec` de cada transporte).
+- **Steam (M1.6):** o endereço da sala é o SteamID64 do host, sem lobby da Steam. O convite (`inviteUserToGame`) e o "Entrar no jogo" da lista de amigos (chave `connect` do rich presence, só enquanto há sala) levam o mesmo endereço. Convite para a sala em que o jogador já está é ignorado, senão o host que o aceitasse fecharia a própria sala.
+- **Quem pode entrar (M1.6):** a sala não tem senha. Quem tem o jogo e sabe o SteamID64 do host, que é público, consegue pedir para entrar mesmo sem convite.
+- **Só pelo relay (M1.6):** a conexão direta (ICE) fica desligada. Ninguém abre porta e nenhum jogador descobre o IP do outro; o preço é o caminho passar sempre por um servidor da Valve (lido na documentação da Valve; medir com contas reais).
+- **De cliente para cliente, direto (M1.6):** na Steam o host não repassa nada entre clientes. O `sync_room` diz a cada um o SteamID64 dos outros, e o de menor `peer_id` liga para o outro, também só pelo relay. Só um liga: com os dois ligando ao mesmo tempo, o GodotSteam pode fechar a conexão que a Steam acabou de juntar. Ligação que cai é refeita depois de 1 s, enquanto os dois estiverem na sala.
+- **Só quem está na sala (M1.6):** o jogo de cada cliente atende quem ligar, porque o GodotSteam aceita qualquer um e deixa quem liga escolher o `peer_id`. Por isso cada cliente confere, assim que a conexão abre, se o SteamID64, que vem da Steam, é o que o host deu para aquele `peer_id`, e desliga se não for. Quem sai da sala também é desligado.
+- **RPC de cliente para cliente (M1.6):** a conexão entre dois clientes abre um pouco depois de eles se verem na sala e pode cair sozinha. Antes de enviar, confira `multiplayer.get_peers()`. No ENet, o Godot continua repassando pelo host.
+- **A Steam começa com o jogo (M1.6):** o `project.godot` a inicia antes de a janela abrir, senão o overlay não aparece (documentação da Valve, não medido). Quem abre a Steam depois do jogo precisa reiniciar o jogo, e o menu diz isso.
 
 Medido em 24/12/2026 com 1 host e 3 clientes no mesmo PC Linux, atraso, variação e perda simulados (`tc netem`), vassoura de produção em 67 m de voo reto a até 8,8 m/s. As faixas cobrem todas as execuções com os ajustes acima:
 
@@ -302,8 +311,8 @@ O atraso e a perda daqui não servem de estimativa para o Brasil: as duas máqui
 O que continua **não provado**:
 
 - **Fora deste protótipo:** voz direta entre dois clientes e two-voip no transporte Steam do jogo (M1.6; a §7.4 mede o two-voip pelo relay, com o ENet por dentro). A sonda do relay usa o GodotSteam Server 4.13 com sockets crus, não o GodotSteam 4.24 escolhido nem o `SteamMultiplayerPeer` dele (M1.6).
-- **Sem app id próprio:** convite e overlay com o nome do jogo e que abram o jogo, espaço de lobbies só nosso e distribuição pela Steam. O app 480 é compartilhado por todos os desenvolvedores.
-- **Sem duas contas Steam conectadas (M1.6):** lobby, convite entre amigos e `SteamMultiplayerPeer` de ponta a ponta.
+- **Sem app id próprio:** convite e overlay com o nome do jogo e que abram o jogo fechado, e distribuição pela Steam. O app 480 é compartilhado por todos os desenvolvedores: por isso o jogo ignora, sem avisar, convite que não traga um SteamID64.
+- **Sem contas Steam conectadas (fica para o teste com amigos, com a build do M1.8):** convite entre amigos, "Entrar no jogo" e `SteamMultiplayerPeer` de ponta a ponta, com o relay em todas as ligações, incluindo entre dois clientes. Os testes do CI usam um transporte falso por ENet no lugar da Steam.
 - **Sem casas e pessoas reais (gate M1):** NAT de casa, NAT simétrico, atraso entre cidades do Brasil, voz julgada de ouvido, microfones, fones e placas de som reais.
 
 ### 7.2 Magos em rede (M1.2)
@@ -377,7 +386,7 @@ O áudio é o do two-voip v7.0.2 com os ajustes da §7.1: Opus mono a 48 kHz, qu
 | `request_start` | jogador→jogador, `reliable` | nenhum | Dez sons seguidos chegaram sem o início da frase: quem ouve acabou de entrar | Quem está na sala |
 
 - **Exceção à host-autoridade:** a voz não muda o mundo, então vai de cada jogador para cada um dos outros, sem o host decidir nada. Quem escolhe o caminho é o transporte: no ENet, o Godot repassa pelo host o que vai de um cliente a outro.
-- **No Steam (M1.6) a voz entre dois clientes tem de ir direto**, ou estoura os 300 ms. Lido no código-fonte do GodotSteam, não medido: `server_relay` fica falso e o host apresenta os clientes, passando a cada um o SteamID dos outros para o `add_peer`. O código da voz não muda.
+- **Na Steam a voz entre dois clientes vai direto (M1.6)**, como o resto do que um cliente manda a outro (§7.1), porque repassada pelo host ela estoura os 300 ms. O atraso desse caminho direto ainda não foi medido.
 - **Distância:** é a dos dois magos, não a da câmera, que fica metros atrás. A direção é a de quem fala na tela. `unit_size` 6 e `max_distance` 40, no bus `Voice`: a partir de 40 m, silêncio.
 - **Abismo:** o microfone fecha quando o mago passa de `abyss_y` (-1 m) para baixo e reabre quando o host o devolve. A bordo da vassoura ninguém está caindo, por mais baixo que ela voe.
 - **Microfone aberto por padrão:** a detecção de voz do two-voip abre a transmissão. No modo de segurar para falar, só `voice_ptt` abre.
@@ -398,7 +407,7 @@ Três jogos no mesmo PC Linux, por ENet, com 75 ms ±10 de ida e perda de 2 % si
 | 10 m | 195 e 208 (213) ms | -29 e -30 dB | quase todas certas |
 | 25 m | 213 e 215 (220) ms | -44 e -45 dB | algumas trocadas |
 | Caindo no abismo | - | silêncio | nenhuma |
-| Entre dois clientes, repassada pelo host | 311 a 321 ms: **estoura o limite até o M1.6** | - | - |
+| Entre dois clientes, repassada pelo host (só no ENet, desde o M1.6) | 311 a 321 ms: **estoura o limite** | - | - |
 
 Pela internet, entre um host Linux e um cliente Windows Server 2025, duas máquinas do GitHub que só se falavam pelo relay da Valve (app 480, sessões anônimas, conexão direta desligada).
 O jogo é o de produção, por ENet, e um programa à parte leva os pacotes dele pelo relay.
@@ -458,7 +467,7 @@ Política completa e registro vivo em [`docs/DEPENDENCIES.md`](DEPENDENCIES.md).
 
 - **Nenhum addon entra sem registro** em `docs/DEPENDENCIES.md` no mesmo PR: nome, versão exata pinada, origem/URL, licença, motivo e plano de remoção.
 - Addons são **vendorizados** em `addons/<nome>/` com a licença original preservada; proibido baixar dependência em tempo de build ou depender de AssetLib sem pin.
-- Vendorizado: two-voip (voz, M1.5). Escolhido no spike M1.0, ainda não vendorizado: GodotSteam (P2P/relay, adoção no M1.6). **VoIP espacial é inegociável (GDD v3.2 §0.2):** se a implementação falhar em rede real, troca-se a implementação dentro do orçamento reestimado do M1 (4–7 sem) — nunca se corta o recurso nem se assume Discord. Cortar inimigo dependente de microfone continua válido; cortar o VoIP, não. Não se empilham duas libs de voz ativas: a reprovada sai do repo no mesmo PR que registra a decisão em `docs/DEPENDENCIES.md`.
+- Vendorizados: two-voip (voz, M1.5) e GodotSteam (P2P/relay, M1.6). **VoIP espacial é inegociável (GDD v3.2 §0.2):** se a implementação falhar em rede real, troca-se a implementação dentro do orçamento reestimado do M1 (4–7 sem) — nunca se corta o recurso nem se assume Discord. Cortar inimigo dependente de microfone continua válido; cortar o VoIP, não. Não se empilham duas libs de voz ativas: a reprovada sai do repo no mesmo PR que registra a decisão em `docs/DEPENDENCIES.md`.
 - CI não checa tipagem de código de terceiros em `addons/`, mas o import do projeto com o addon presente precisa passar headless.
 - Assets de terceiros (modelos, áudio, fontes) seguem a mesma regra: origem e licença registradas; sem licença clara, não entra.
 

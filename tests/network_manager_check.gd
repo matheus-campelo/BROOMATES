@@ -4,9 +4,6 @@ extends RoomCheck
 ## Intent: docs/PROGRESS.md M1.1 "Pronto quando" and docs/CONTRACTS.md 5 and 7.1.
 ## Run: godot --headless --path . --script res://tests/network_manager_check.gd
 
-## Not the game's port, so a game already open here does not break the check.
-const TEST_PORT: int = 47770
-
 var _logs: Dictionary[NetworkManagerNode, Array] = {}
 
 
@@ -99,7 +96,7 @@ func _failed_joins_say_why() -> void:
 	var game: NetworkManagerNode = _logged_game()
 	game.join_room("192.168.0")
 	_equal([game.state, game.last_error], [&"offline", &"bad_address"], "incomplete address")
-	game.join_timeout_sec = 0.3
+	game.transport.join_timeout_sec = 0.3
 	game.join_room(LOCALHOST)
 	_equal(game.state, &"connecting", "trying an address where nobody hosts")
 	await _until(func() -> bool: return game.state == &"offline")
@@ -131,20 +128,16 @@ func _addresses_are_ranked_for_a_home_network() -> void:
 
 ## A host and `guests` clients, all in the room.
 func _room_with(guests: int) -> Array[NetworkManagerNode]:
-	var games: Array[NetworkManagerNode] = [_logged_game()]
-	games[0].create_room()
-	for slot: int in range(1, guests + 1):
-		var guest: NetworkManagerNode = _logged_game()
-		games.append(guest)
-		guest.join_room(LOCALHOST)
-		await _until(func() -> bool: return guest.state == &"connected")
-	await _until(func() -> bool: return games[1].peer_at(guests) != 0)
+	var games: Array[NetworkManagerNode] = []
+	for index: int in guests + 1:
+		games.append(_logged_game())
+	await _gather(games)
 	return games
 
 
 ## A game whose signals are written down, in order.
 func _logged_game() -> NetworkManagerNode:
-	var manager: NetworkManagerNode = _new_game(TEST_PORT)
+	var manager: NetworkManagerNode = _new_game(_port)
 	var lines: Array[String] = []
 	_logs[manager] = lines
 	manager.connection_state_changed.connect(func(state: StringName) -> void:
@@ -156,7 +149,5 @@ func _logged_game() -> NetworkManagerNode:
 
 
 func _close_games(games: Array[NetworkManagerNode]) -> void:
-	for game: NetworkManagerNode in games:
-		game.leave_room()
-		_logs.erase(game)
-		game.get_parent().free()
+	super(games)
+	_logs.clear()

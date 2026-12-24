@@ -34,9 +34,12 @@ const ERROR_UNREACHABLE: StringName = &"unreachable"
 const ERROR_ROOM_FULL: StringName = &"room_full"
 const ERROR_HOST_LEFT: StringName = &"host_left"
 
-var transport: NetworkTransport = EnetTransport.new()
-## ENet alone can take 30 s to give up on an address where nobody answers.
-var join_timeout_sec: float = 6.0
+## Steam when it is running, the local network otherwise or when asked for with
+## `-- --lan`. Whoever sets it before _ready chooses instead.
+var transport: NetworkTransport = null:
+	set(value):
+		transport = value
+		transport.invite_accepted.connect(join_room)
 
 var state: StringName = OFFLINE
 ## Why the last room ended or never opened; empty when the player chose to leave.
@@ -54,6 +57,9 @@ func _ready() -> void:
 	_join_timer.one_shot = true
 	_join_timer.timeout.connect(_end_room.bind(ERROR_UNREACHABLE))
 	add_child(_join_timer)
+	if transport == null:
+		transport = (SteamTransport.new() if SteamTransport.is_available() and not lan_requested()
+				else EnetTransport.new())
 	multiplayer.peer_connected.connect(_on_peer_connected)
 	multiplayer.peer_disconnected.connect(_on_peer_disconnected)
 	multiplayer.connection_failed.connect(_end_room.bind(ERROR_UNREACHABLE))
@@ -87,7 +93,7 @@ func join_room(address: String) -> void:
 		_end_room(ERROR_UNREACHABLE)
 		return
 	multiplayer.multiplayer_peer = peer
-	_join_timer.start(join_timeout_sec)
+	_join_timer.start(transport.join_timeout_sec)
 
 
 func leave_room() -> void:
@@ -97,6 +103,10 @@ func leave_room() -> void:
 ## Called by the host once its own arena is up, so nobody gets there before it.
 func start_match() -> void:
 	_share_room(_slots, true)
+
+
+static func lan_requested() -> bool:
+	return OS.get_cmdline_user_args().has("--lan")
 
 
 ## Peer id on a slot, 0 when it is free.
@@ -110,8 +120,10 @@ func slot_of(peer_id: int) -> int:
 
 
 @rpc("authority", "call_remote", "reliable")
-func sync_room(new_seed: int, new_slots: PackedInt32Array, new_playing: bool) -> void:
+func sync_room(new_seed: int, new_slots: PackedInt32Array, guests: Dictionary[int, String],
+		new_playing: bool) -> void:
 	_join_timer.stop()
+	transport.meet_guests(multiplayer.multiplayer_peer, guests)
 	_apply_room(CONNECTED, new_seed, new_slots, new_playing)
 
 
@@ -122,6 +134,7 @@ func refuse_join(reason: StringName) -> void:
 
 func _on_peer_connected(peer_id: int) -> void:
 	if state != HOSTING:
+		transport.check_guest(multiplayer.multiplayer_peer, peer_id)
 		return
 	transport.tune_connection(multiplayer.multiplayer_peer, peer_id)
 	var free_slot: int = _slots.find(0)
@@ -150,9 +163,12 @@ func _replace_slot(slot: int, peer_id: int) -> void:
 
 
 func _share_room(slots: PackedInt32Array, new_playing: bool) -> void:
+	var guests: Dictionary[int, String] = {}
 	for guest: int in slots:
 		if guest > HOST_ID:
-			sync_room.rpc_id(guest, world_seed, slots, new_playing)
+			guests[guest] = transport.guest_address(multiplayer.multiplayer_peer, guest)
+	for guest: int in guests:
+		sync_room.rpc_id(guest, world_seed, slots, guests, new_playing)
 	_apply_room(HOSTING, world_seed, slots, new_playing)
 
 
@@ -183,6 +199,7 @@ func _apply_slots(new_slots: PackedInt32Array) -> void:
 func _end_room(reason: StringName) -> void:
 	last_error = reason
 	_join_timer.stop()
+	transport.meet_guests(multiplayer.multiplayer_peer, {})
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	world_seed = 0
@@ -195,6 +212,7 @@ func _set_state(new_state: StringName) -> void:
 	if state == new_state:
 		return
 	state = new_state
+	transport.share_room(state == HOSTING or state == CONNECTED)
 	connection_state_changed.emit(state)
 
 

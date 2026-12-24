@@ -1,13 +1,15 @@
 class_name MainMenu
 extends Node3D
-## First screen of the game: open a room, enter one by address, or play the M0
-## arena on this computer. While a room is open the lobby lives inside this
-## scene, so the island, the camera and the music carry on without a cut.
+## First screen of the game: open a room, enter a friend's, or play the M0 arena
+## on this computer. Through Steam a friend's room is entered by accepting an
+## invite; on a local network, by typing its address. While a room is open the
+## lobby lives inside this scene, so the island, the camera and the music carry
+## on without a cut.
 ##
 ## Tree: MainMenu (Node3D)
 ##       |- Backdrop (MenuBackdrop), Audio (AudioDirector)
 ##       |- Screen (CanvasLayer) > Menu (Control) > Column (VBoxContainer)
-##       |    Title, Status, CreateButton, JoinButton,
+##       |    Title, Status (MenuStatus), CreateButton, JoinButton,
 ##       |    JoinRow (AddressField, EnterButton), TrainingButton, QuitButton
 ##       |- Curtain (CanvasLayer) > Shade (ColorRect)
 ##       '- Lobby (only while in a room)
@@ -22,25 +24,17 @@ const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
 const DEPARTURE_SEC: float = 0.75
 const DESIGN_SIZE: Vector2 = Vector2(1920.0, 1080.0)
 const HIDDEN_SHIFT: float = -160.0
-const MESSAGES: Dictionary[StringName, String] = {
-	NetworkManagerNode.ERROR_CANNOT_HOST: "Já existe uma sala aberta neste computador.",
-	NetworkManagerNode.ERROR_BAD_ADDRESS: "Endereço inválido. Exemplo: 192.168.0.10",
-	NetworkManagerNode.ERROR_UNREACHABLE: "Ninguém respondeu nesse endereço.",
-	NetworkManagerNode.ERROR_ROOM_FULL: "Essa sala já está cheia.",
-	NetworkManagerNode.ERROR_HOST_LEFT: "O anfitrião fechou a sala.",
-}
+const STEAM_MISSING: String = "Para chamar amigos, abra a Steam e reinicie o jogo."
 
 var _lobby: Lobby = null
 var _slide: Tween = null
-var _shake: Tween = null
-var _column_x: float = 0.0
+var _fade: Tween = null
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _backdrop: MenuBackdrop = $Backdrop
 @onready var _audio: AudioDirector = $Audio
 @onready var _menu: Control = $Screen/Menu
-@onready var _column: VBoxContainer = $Screen/Menu/Column
-@onready var _status: Label = $Screen/Menu/Column/Status
+@onready var _status: MenuStatus = $Screen/Menu/Column/Status
 @onready var _create: JuicyButton = $Screen/Menu/Column/CreateButton
 @onready var _join: JuicyButton = $Screen/Menu/Column/JoinButton
 @onready var _join_row: HBoxContainer = $Screen/Menu/Column/JoinRow
@@ -54,10 +48,8 @@ var _column_x: float = 0.0
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_menu.theme = HudTheme.build()
-	_column_x = _column.position.x
-	_status.add_theme_stylebox_override(&"normal", HudTheme.label_panel_style())
-	_say("")
-	_join_row.hide()
+	_fold_join_row()
+	_address.visible = not _by_invite()
 	_create.pressed.connect(_net.create_room)
 	_join.pressed.connect(_open_join_row)
 	_enter.pressed.connect(_enter_or_cancel)
@@ -69,11 +61,17 @@ func _ready() -> void:
 		button.sound_through(_audio)
 	_net.connection_state_changed.connect(_on_state_changed)
 	_net.match_started.connect(_depart)
+	# NetworkManager hears it first and is already looking for the room.
+	_net.transport.invite_accepted.connect(_show_search.unbind(1))
 	get_window().size_changed.connect(_fit_window)
 	_fit_window()
 	_backdrop.glide_to(&"MenuView", 2.6)
-	_create.grab_focus.call_deferred()
-	_say_what_went_wrong()  # the room may have ended in the arena
+	_create.grab_focus()
+	_on_state_changed(_net.state)
+	if _status.text.is_empty() and not _by_invite() and not NetworkManagerNode.lan_requested():
+		_status.say(STEAM_MISSING)
+	# An invite accepted in the arena opens this scene with the search under way.
+	_show_search()
 
 
 func _exit_tree() -> void:
@@ -101,22 +99,21 @@ func _fit_window() -> void:
 
 
 func _on_state_changed(state: StringName) -> void:
-	if state == NetworkManagerNode.CONNECTING:
+	# Loading an arena leaves the menu out of the tree for a moment, still listening.
+	if state == NetworkManagerNode.CONNECTING or not is_inside_tree():
 		return
-	_say("")
+	_status.say("")
 	if _lobby != null:
 		_close_lobby()
 	_set_joining(false)
 	if state != NetworkManagerNode.OFFLINE:
 		_open_lobby()
 	else:
-		_say_what_went_wrong()
+		_status.explain(_net.last_error, _by_invite(), _audio)
 
 
-func _say_what_went_wrong() -> void:
-	if MESSAGES.has(_net.last_error):
-		_say(MESSAGES[_net.last_error])
-		_complain()
+func _by_invite() -> bool:
+	return _net.transport.uses_invites()
 
 
 func _open_lobby() -> void:
@@ -152,14 +149,14 @@ func _open_join_row() -> void:
 
 
 func _close_join_row() -> void:
-	_say("")
+	_status.say("")
 	_fold_join_row()
 	_join.grab_focus()
 
 
 func _fold_join_row() -> void:
 	_join_row.hide()
-	_join.show()
+	_join.visible = not _by_invite()
 
 
 ## The field keeps the first Esc to itself, to stop editing: one press has to
@@ -174,9 +171,21 @@ func _enter_or_cancel() -> void:
 	if _net.state == NetworkManagerNode.CONNECTING:
 		_net.leave_room()
 	else:
-		_say("Procurando a sala...", HudTheme.CREAM)
-		_set_joining(true)
 		_net.join_room(_address.text)
+		_show_search()
+
+
+func _show_search() -> void:
+	if _net.state != NetworkManagerNode.CONNECTING or not is_inside_tree():
+		return
+	if _shade.visible:
+		_fade.kill()
+		_shade.hide()
+		_show_menu(true)
+	_status.say("Procurando a sala...")
+	_join.hide()
+	_join_row.show()
+	_set_joining(true)
 
 
 func _set_joining(joining: bool) -> void:
@@ -186,6 +195,9 @@ func _set_joining(joining: bool) -> void:
 		button.set_usable(not joining)
 	if joining:
 		_enter.grab_focus()
+	elif _join_row.visible and _by_invite():
+		_fold_join_row()
+		_create.grab_focus()
 	elif _join_row.visible:
 		_address.grab_focus()
 
@@ -199,9 +211,9 @@ func _leave_for(scene_path: String, delay_sec: float = 0.0) -> void:
 	_show_menu(false)
 	_shade.modulate.a = 0.0
 	_shade.show()
-	var fade: Tween = create_tween()
-	fade.tween_property(_shade, ^"modulate:a", 1.0, 0.35).set_delay(delay_sec)
-	fade.tween_callback(get_tree().change_scene_to_file.bind(scene_path))
+	_fade = create_tween()
+	_fade.tween_property(_shade, ^"modulate:a", 1.0, 0.35).set_delay(delay_sec)
+	_fade.tween_callback(get_tree().change_scene_to_file.bind(scene_path))
 
 
 func _show_menu(shown: bool) -> void:
@@ -217,19 +229,3 @@ func _show_menu(shown: bool) -> void:
 	_slide.tween_property(_menu, ^"modulate:a", 1.0 if shown else 0.0, 0.3)
 	if not shown:
 		_slide.chain().tween_callback(_menu.hide)
-
-
-func _say(message: String, color: Color = HudTheme.CORAL) -> void:
-	_status.text = message
-	# Transparent, not hidden: hiding it would move every button below.
-	_status.modulate.a = 0.0 if message.is_empty() else 1.0
-	_status.add_theme_color_override(&"font_color", color)
-
-
-func _complain() -> void:
-	_audio.play_ui(&"ui_denied")
-	if _shake != null:
-		_shake.kill()
-	_shake = create_tween()
-	for offset: float in [-16.0, 13.0, -9.0, 5.0, 0.0]:
-		_shake.tween_property(_column, ^"position:x", _column_x + offset, 0.05)

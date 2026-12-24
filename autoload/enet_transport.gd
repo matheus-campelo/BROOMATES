@@ -9,6 +9,8 @@ var _port: int
 
 func _init(port: int = DEFAULT_PORT) -> void:
 	_port = port
+	# ENet alone takes about 31 s to give up on an address where nobody answers.
+	join_timeout_sec = 6.0
 
 
 func open_room(max_guests: int) -> MultiplayerPeer:
@@ -32,6 +34,18 @@ func tune_connection(peer: MultiplayerPeer, peer_id: int) -> void:
 			1, ENetPacketPeer.PACKET_THROTTLE_SCALE, 0)
 
 
+func guest_address(_peer: MultiplayerPeer, _peer_id: int) -> String:
+	return ""
+
+
+func meet_guests(_peer: MultiplayerPeer, _guests: Dictionary[int, String]) -> void:
+	pass
+
+
+func check_guest(_peer: MultiplayerPeer, _peer_id: int) -> void:
+	pass
+
+
 ## MultiplayerPeer.disconnect_peer throws away what is still queued, so a guest
 ## would never read why it was refused.
 func drop_connection(peer: MultiplayerPeer, peer_id: int) -> void:
@@ -40,6 +54,22 @@ func drop_connection(peer: MultiplayerPeer, peer_id: int) -> void:
 
 func room_addresses() -> PackedStringArray:
 	return rank_addresses(IP.get_local_addresses())
+
+
+func uses_invites() -> bool:
+	return false
+
+
+func online_friends() -> Dictionary[int, String]:
+	return {}
+
+
+func invite(_friend_id: int) -> bool:
+	return false
+
+
+func share_room(_shared: bool) -> void:
+	pass
 
 
 ## Only private IPv4 reaches a computer on the same network. Home routers hand

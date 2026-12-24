@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://scenes/audio/audio_director.tscn" id="3"]
 [ext_resource type="Script" path="res://scenes/main/juicy_button.gd" id="4"]
 [ext_resource type="Script" path="res://scenes/main/menu_title.gd" id="5"]
+[ext_resource type="Script" path="res://scenes/main/menu_status.gd" id="6"]
 
 [node name="MainMenu" type="Node3D"]
 script = ExtResource("1")
@@ -43,6 +44,7 @@ layout_mode = 2
 size_flags_horizontal = 0
 theme_override_font_sizes/font_size = 30
 vertical_alignment = 1
+script = ExtResource("6")
 
 [node name="CreateButton" type="Button" parent="Screen/Menu/Column"]
 custom_minimum_size = Vector2(460, 78)
