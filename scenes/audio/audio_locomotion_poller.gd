@@ -5,6 +5,8 @@ extends RefCounted
 ## com impacto, por mago ligado. Sentado/tombado nao gera som de pe.
 ## So detecta e pede play_at ao AudioManager; nao toca som.
 
+const PANT_SEC: float = 0.75
+
 var _audio: AudioManagerNode = null
 var _loco: Dictionary = {}  # estado por instance_id
 
@@ -22,8 +24,19 @@ func poll_all(delta: float) -> void:
 		var wizard: CharacterBody3D = instance_from_id(id) as CharacterBody3D
 		if wizard != null:
 			_poll_wizard(wizard, delta)
+			_poll_breath(wizard, delta)
 		else:
 			_loco.erase(id)
+
+
+## Also aboard and on the ground: whoever sprinted there still has to breathe.
+func _poll_breath(wizard: CharacterBody3D, delta: float) -> void:
+	var state: Dictionary = _loco[wizard.get_instance_id()]
+	var wait: float = float(state.get("pant", 0.0)) - delta
+	if _flag(wizard, &"is_winded") and wait <= 0.0:
+		_audio.play_at(&"pant", wizard.global_position)
+		wait = PANT_SEC
+	state["pant"] = maxf(wait, 0.0)
 
 
 func _poll_wizard(wizard: CharacterBody3D, delta: float) -> void:
@@ -38,7 +51,7 @@ func _poll_wizard(wizard: CharacterBody3D, delta: float) -> void:
 	if not bool(state.get("primed", false)):
 		_loco[wizard.get_instance_id()] = {
 			"primed": true, "was_floor": on_floor,
-			"fall_vy": velocity.y, "stride": 0.0,
+			"fall_vy": velocity.y, "stride": 0.0, "pant": state.get("pant", 0.0),
 		}
 		return
 	var was_floor: bool = bool(state.get("was_floor", true))
@@ -67,7 +80,7 @@ func _poll_wizard(wizard: CharacterBody3D, delta: float) -> void:
 					0.92 + 0.12 * clampf(pace, 0.4, 1.8))
 	_loco[wizard.get_instance_id()] = {
 		"primed": true, "was_floor": on_floor,
-		"fall_vy": fall_vy, "stride": stride,
+		"fall_vy": fall_vy, "stride": stride, "pant": state.get("pant", 0.0),
 	}
 
 

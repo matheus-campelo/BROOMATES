@@ -230,6 +230,12 @@ size = Vector3(8, 7, 0.2)
 [sub_resource type="BoxMesh" id="Mesh_AbyssWallWest"]
 size = Vector3(0.2, 7, 8)
 
+[sub_resource type="BoxShape3D" id="Shape_AbyssWallNorth"]
+size = Vector3(8, 7, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_AbyssWallWest"]
+size = Vector3(0.2, 7, 8)
+
 [sub_resource type="BoxShape3D" id="Shape_SignTakeoff"]
 size = Vector3(0.18, 1.5, 0.18)
 
@@ -716,20 +722,44 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -3.5, 10.1)
 material_override = ExtResource("35_arena_pit_indigo")
 mesh = SubResource("Mesh_AbyssWallNorth")
 
+[node name="Body" type="StaticBody3D" parent="GreyboxArena/Abyss/AbyssWallNorth"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssWallNorth/Body"]
+shape = SubResource("Shape_AbyssWallNorth")
+
 [node name="AbyssWallSouth" type="MeshInstance3D" parent="GreyboxArena/Abyss"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -3.5, 17.9)
 material_override = ExtResource("35_arena_pit_indigo")
 mesh = SubResource("Mesh_AbyssWallNorth")
+
+[node name="Body" type="StaticBody3D" parent="GreyboxArena/Abyss/AbyssWallSouth"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssWallSouth/Body"]
+shape = SubResource("Shape_AbyssWallNorth")
 
 [node name="AbyssWallWest" type="MeshInstance3D" parent="GreyboxArena/Abyss"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, -3.5, 14)
 material_override = ExtResource("35_arena_pit_indigo")
 mesh = SubResource("Mesh_AbyssWallWest")
 
+[node name="Body" type="StaticBody3D" parent="GreyboxArena/Abyss/AbyssWallWest"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssWallWest/Body"]
+shape = SubResource("Shape_AbyssWallWest")
+
 [node name="AbyssWallEast" type="MeshInstance3D" parent="GreyboxArena/Abyss"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, -3.5, 14)
 material_override = ExtResource("35_arena_pit_indigo")
 mesh = SubResource("Mesh_AbyssWallWest")
+
+[node name="Body" type="StaticBody3D" parent="GreyboxArena/Abyss/AbyssWallEast"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssWallEast/Body"]
+shape = SubResource("Shape_AbyssWallWest")
 
 [node name="OrderLabel" type="Label3D" parent="GreyboxArena/TestRings/TestRing1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0000, -0.0000, 2.7000)

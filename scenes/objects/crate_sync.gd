@@ -69,7 +69,7 @@ func request_hands(act: PlayerHands.Act, crate: int, aim: Vector3, charge: float
 			or bool(wizard.call(&"is_tumbled")):
 		return
 	var hands: CarryHands = CarryHands.of(wizard)
-	if not hands.is_holding():
+	if not hands.is_busy():
 		if act == PlayerHands.Act.GRAB and crate >= 0 and crate < _crates.size():
 			_give(_crates[crate], hands)
 		elif act == PlayerHands.Act.TAKE_OUT:
@@ -81,17 +81,18 @@ func request_hands(act: PlayerHands.Act, crate: int, aim: Vector3, charge: float
 
 
 func _give(crate: SharedCrate, hands: CarryHands) -> void:
-	if not _is_loose(crate):
+	if not GrabTargeting.can_be_taken(crate):
 		_broom_sync.refuse.rpc_id(_crew.peer_of(hands.get_parent()), &"crate_taken")
 	elif hands.can_reach(crate):
-		hands.grab_body(crate)
+		hands.take(crate)
 
 
-## Host to guest: who has this crate in hands now, 0 for nobody, and how fast it left
-## the last ones.
+## Host to guest: who has this crate in hands now and who has its other end, 0 for
+## nobody, and how fast it left the last hands.
 @rpc("authority", "call_remote", "reliable")
-func share_holder(crate: int, holder: int, launch: Vector3) -> void:
+func share_holder(crate: int, holder: int, helper: int, launch: Vector3) -> void:
 	_crates[crate].holder = holder
+	_crates[crate].helper = helper
 	_crates[crate].launch = launch
 
 
@@ -112,13 +113,19 @@ func share_places(places: Array[PackedByteArray]) -> void:
 func _notice_hands() -> void:
 	for index: int in _crates.size():
 		var crate: SharedCrate = _crates[index]
-		var hands: CarryHands = _hands_on(crate)
-		var holder: int = _crew.peer_of(hands.get_parent()) if hands != null else 0
-		if holder != crate.holder:
+		var hands: CarryHands = CarryHands.on(crate)
+		var holder: int = 0
+		var helper: int = 0
+		if hands != null:
+			hands.drop_lost_helper()
+			holder = _crew.peer_of(hands.get_parent())
+			helper = _crew.peer_of(hands.get_helper().get_parent()) if hands.is_shared() else 0
+		if holder != crate.holder or helper != crate.helper:
 			crate.holder = holder
+			crate.helper = helper
 			crate.launch = crate.linear_velocity
 			for guest: int in _crew.get_guests():
-				share_holder.rpc_id(guest, index, holder, crate.launch)
+				share_holder.rpc_id(guest, index, holder, helper, crate.launch)
 
 
 func _notice_basket() -> void:
@@ -144,7 +151,7 @@ func _send_places() -> void:
 
 func _tell_everything(guest: int) -> void:
 	for index: int in _crates.size():
-		share_holder.rpc_id(guest, index, _crates[index].holder, Vector3.ZERO)
+		share_holder.rpc_id(guest, index, _crates[index].holder, _crates[index].helper, Vector3.ZERO)
 	share_basket.rpc_id(guest, _basket, _laterals)
 
 
@@ -152,7 +159,7 @@ func _tell_everything(guest: int) -> void:
 ## never in two of them. A wizard this computer has not heard of yet gets it later.
 func _match_hands() -> void:
 	for crate: SharedCrate in _crates:
-		var hands: CarryHands = _hands_on(crate)
+		var hands: CarryHands = CarryHands.on(crate)
 		if hands != null and _crew.peer_of(hands.get_parent()) != crate.holder:
 			hands.release_held(crate.launch)
 	var stowed: Array[RigidBody3D] = []
@@ -160,23 +167,21 @@ func _match_hands() -> void:
 		stowed.append(_crates[index])
 	_cargo.show_load(stowed, _laterals)
 	for crate: SharedCrate in _crates:
-		var wizard: CharacterBody3D = _crew.wizard_of(crate.holder)
-		# One that just fell dropped it here before the host could say so.
-		if wizard != null and _is_loose(crate) and not bool(wizard.call(&"is_tumbled")):
-			CarryHands.of(wizard).grab_body(crate)
+		var hands: CarryHands = _ready_hands(crate.holder)
+		if hands != null and _is_loose(crate):
+			hands.grab_body(crate)
+		if hands != null and hands.get_held_body() == crate:
+			hands.share_with(_ready_hands(crate.helper))
+
+
+## One that just fell let go here before the host could say so.
+func _ready_hands(peer_id: int) -> CarryHands:
+	var wizard: CharacterBody3D = _crew.wizard_of(peer_id)
+	return null if wizard == null or bool(wizard.call(&"is_tumbled")) else CarryHands.of(wizard)
 
 
 func _is_loose(crate: SharedCrate) -> bool:
-	return _hands_on(crate) == null and not _cargo.holds(crate)
-
-
-## The hands that have it on this computer, or null.
-func _hands_on(crate: SharedCrate) -> CarryHands:
-	for wizard: Node in get_tree().get_nodes_in_group(&"players"):
-		var hands: CarryHands = CarryHands.of(wizard)
-		if hands.get_held_body() == crate:
-			return hands
-	return null
+	return CarryHands.on(crate) == null and not _cargo.holds(crate)
 
 
 func _on_body_returned(body: Node3D, _at: Vector3) -> void:

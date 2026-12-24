@@ -11,6 +11,8 @@ extends RefCounted
 
 signal changed(current: float, max_value: float)
 
+const WINDED_BELOW: float = 0.35
+
 var _max_value: float = 100.0
 var _drain_rate: float = 24.0
 var _regen_rate: float = 18.0
@@ -44,6 +46,12 @@ func max_value() -> float:
 
 func is_exhausted() -> bool:
 	return _exhausted
+
+
+## Out of breath for others to hear, from a while before the sprint ends until most of
+## it is back.
+func is_winded() -> bool:
+	return _current < _max_value * WINDED_BELOW
 
 
 ## Avanca um tick; retorna true se o sprint esta ativo neste tick.

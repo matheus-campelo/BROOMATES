@@ -91,15 +91,13 @@ func is_full() -> bool:
 	return get_count() >= _slot_capacity()
 
 
-## Pontos da carga no cesto (objetivo): pesada vale mais; meta
-## score_value do item vence. Derramando (pouso duro) ja vale 0.
+## Pontos da carga no cesto (objetivo). Derramando (pouso duro) ja vale 0.
 func get_score() -> int:
 	if _spilling:
 		return 0
 	var total: int = 0
 	for item: CargoItem in get_items():
-		total += int(item.body.get_meta(&"score_value",
-			150 if bool(item.body.get_meta(&"heavy", false)) else 50))
+		total += ItemWorth.points_of(item.body)
 	return total
 
 

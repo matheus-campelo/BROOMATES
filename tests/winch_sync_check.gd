@@ -9,8 +9,6 @@ extends BroomGamesCheck
 
 const GATE_M: float = 0.5
 const ROOF_M: float = 3.4
-const PILOT: int = 0
-const OPERATOR: int = 1
 
 
 func _play() -> void:
@@ -33,11 +31,7 @@ func _the_guest_hooks_a_crate() -> void:
 	await _all_show("seats", [PILOT, -1], "the host steers")
 	_tap(OPERATOR, KEY_E)
 	await _all_show("seats", [PILOT, OPERATOR], "the guest has the altitude and the winch")
-	_press(OPERATOR, KEY_CTRL, true)
-	_press(OPERATOR, KEY_W, true)
-	await _until(func() -> bool: return _probe.all_show("height").min() > 2.6)
-	_press(OPERATOR, KEY_W, false)
-	await _hover()
+	await _take_off()
 	_aim(OPERATOR, Vector3(0.0, 6.0, -10.0))
 	_probe.click.rpc_id(_net.peer_at(OPERATOR))
 	await _all_show("tools", ["fired"], "a shot at nothing flies out in every game")
@@ -146,40 +140,6 @@ func _stands_still() -> bool:
 
 func _horns() -> Array:
 	return _probe.all_show("tools").map(func(heard: Array) -> int: return heard.count("horn"))
-
-
-## Steers and climbs there with the keys of the two seats, and brakes over it. The
-## guest's keys arrive late, so it lets go of them before the broom is there.
-func _fly_to(there: Vector3) -> void:
-	var keys: Dictionary[Key, int] = {KEY_A: PILOT, KEY_D: PILOT, KEY_SHIFT: PILOT,
-			KEY_W: OPERATOR, KEY_S: OPERATOR, KEY_CTRL: OPERATOR}
-	var held: Dictionary[Key, bool] = {}
-	var limit: int = Time.get_ticks_msec() + 30000
-	while Time.get_ticks_msec() < limit:
-		await physics_frame
-		var broom: Broom = _probe.broom()
-		var way: Vector3 = there - broom.global_position
-		way.y -= broom.linear_velocity.y * 0.6
-		var flat_m: float = Vector2(way.x, way.z).length()
-		if flat_m < 0.8 and absf(way.y) < 0.4 and broom.linear_velocity.length() < 0.4:
-			break
-		var off: float = angle_difference(broom.global_rotation.y, atan2(-way.x, -way.z))
-		var stop_m: float = broom.linear_velocity.length() * 0.9
-		var wanted: Dictionary[Key, bool] = {
-			KEY_A: flat_m > 1.0 and off > 0.08, KEY_D: flat_m > 1.0 and off < -0.08,
-			KEY_SHIFT: flat_m > 6.0 and absf(off) < 0.3,
-			KEY_W: way.y > 0.3, KEY_S: way.y < -0.3,
-			KEY_CTRL: flat_m < stop_m or flat_m < 0.6 or absf(off) > 0.5}
-		for key: Key in keys:
-			if wanted[key] != held.get(key, false):
-				held[key] = wanted[key]
-				_press(keys[key], key, wanted[key])
-	for key: Key in keys:
-		_press(keys[key], key, key == KEY_CTRL)
-
-
-func _aim(slot: int, there: Vector3) -> void:
-	_probe.look_at.rpc_id(_net.peer_at(slot), there)
 
 
 func _crate(index: int) -> Vector3:

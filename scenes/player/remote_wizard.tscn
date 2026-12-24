@@ -4,9 +4,10 @@
 [ext_resource type="PackedScene" path="res://scenes/player/wizard_puppet.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/player/wizard_name_label.tscn" id="3"]
 [ext_resource type="Script" path="res://scenes/player/wizard_cosmetics.gd" id="4"]
-[ext_resource type="Script" path="res://scenes/player/input_snapshot.gd" id="5"]
+[ext_resource type="Script" path="res://scenes/player/flown_input.gd" id="5"]
 [ext_resource type="Script" path="res://scenes/player/seat_controller.gd" id="6"]
 [ext_resource type="Script" path="res://scenes/player/carry_hands.gd" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/player/hat_parachute.tscn" id="8"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 resource_local_to_scene = true
@@ -39,5 +40,10 @@ script = ExtResource("7")
 [node name="HoldPoint" type="Marker3D" parent="HandsController"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.05)
 
+[node name="HookPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+
 [node name="WizardCosmetics" type="Node" parent="."]
 script = ExtResource("4")
+
+[node name="HatParachute" parent="." instance=ExtResource("8")]

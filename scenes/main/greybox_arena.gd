@@ -12,10 +12,12 @@ const BROOM_LAYER_BIT: int = 4
 const ARENA_HALF_EXTENT: float = 20.0
 const OUT_OF_BOUNDS_MARGIN: float = 8.0
 const KILL_Y: float = -10.0
+## Nothing to stand on is below this: a wizard on foot there is falling.
+const ABYSS_Y: float = -1.0
 const RING_PULSE_SCALE: float = 1.18
 const RING_PULSE_SEC: float = 0.35
 const BOARD_RANGE_M: float = 3.2
-## Frozen, they are in somebody's hands or in the basket.
+## Frozen, they are in somebody's hands or in the basket, and fall with those.
 const LOOSE_GROUPS: Array[StringName] = [&"broom", &"grabbable", &"detached_cosmetic"]
 var _passed_rings: Dictionary = {}
 var _return_queued: Dictionary = {}
@@ -24,6 +26,8 @@ var _p2: CharacterBody3D = null
 var _broom: Node3D = null
 ## BroomSync puts the ones of an online arena here.
 var prompts: ArenaPrompts = ArenaPrompts.new()
+## Set by RescueSync, which brings back whoever falls instead of the arena.
+var rescues_wizards: bool = false
 var _juice_bound: bool = false
 var _last_score: int = 0
 var _objective_just_finished: bool = false
@@ -53,7 +57,7 @@ func _face_spawns() -> void:
 		_face_toward(_p1, _broom_spawn.global_position)
 	if _p2 != null:
 		_face_toward(_p2, _broom_spawn.global_position)
-	prompts.setup(get_tree(), _p1, _p2, _broom)
+	prompts.setup(_p1, _p2, _broom)
 
 func _physics_process(_delta: float) -> void:
 	for node: Node in get_tree().get_nodes_in_group(&"players"):
@@ -89,6 +93,7 @@ func queue_return(body: Node3D) -> void:
 	if body == null or _return_queued.has(body.get_instance_id()): return
 	# Online the host returns everything it moves, a guest's own wizard included.
 	if not (body is DetachedProp or multiplayer.is_server()): return
+	if rescues_wizards and body is CharacterBody3D: return
 	_return_queued[body.get_instance_id()] = true
 	_apply_return.call_deferred(body)
 func _face_toward(body: Node3D, target: Vector3) -> void:
@@ -96,7 +101,8 @@ func _face_toward(body: Node3D, target: Vector3) -> void:
 	var to_target: Vector3 = target - body.global_position
 	if visual != null and Vector2(to_target.x, to_target.z).length() > 0.01:
 		visual.rotation.y = atan2(-to_target.x, -to_target.z)
-func _on_abyss_body_entered(body: Node3D) -> void: queue_return(body)
+func _on_abyss_body_entered(body: Node3D) -> void:
+	if not (body is RigidBody3D and (body as RigidBody3D).freeze): queue_return(body)
 func _on_ring_body_entered(body: Node3D, ring_index: int) -> void:
 	var collision_body: CollisionObject3D = body as CollisionObject3D
 	if collision_body == null or collision_body.collision_layer & (PLAYER_LAYER_BIT | BROOM_LAYER_BIT) == 0: return
@@ -113,14 +119,8 @@ func _pulse_ring(ring_index: int) -> void:
 func _apply_return(body: Node3D) -> void:
 	_return_queued.erase(body.get_instance_id())
 	if not is_instance_valid(body): return
-	var character: CharacterBody3D = body as CharacterBody3D
-	if character != null:
-		var target: Vector3 = _nearest_spawn(character.global_position)
-		for node: Node in get_tree().get_nodes_in_group(&"players"):
-			var other: Node3D = node as Node3D
-			if other != null and other != character and other.global_position.distance_to(target) < 1.2:
-				target += Vector3(1.1, 0.0, 0.0)
-		place_wizard(character, target)
+	if body is CharacterBody3D:
+		return_wizard(body as CharacterBody3D)
 		return
 	var rigid: RigidBody3D = body as RigidBody3D
 	if rigid != null:
@@ -135,6 +135,14 @@ func _apply_return(body: Node3D) -> void:
 		rigid.sleeping = false
 		rigid.reset_physics_interpolation()
 		body_returned.emit(body, target)
+## To the nearest start that nobody stands on.
+func return_wizard(wizard: CharacterBody3D) -> void:
+	var target: Vector3 = _nearest_spawn(wizard.global_position)
+	for node: Node in get_tree().get_nodes_in_group(&"players"):
+		var other: Node3D = node as Node3D
+		if other != null and other != wizard and other.global_position.distance_to(target) < 1.2:
+			target += Vector3(1.1, 0.0, 0.0)
+	place_wizard(wizard, target)
 func place_wizard(wizard: CharacterBody3D, target: Vector3) -> void:
 	wizard.global_position = target
 	wizard.velocity = Vector3.ZERO
@@ -201,15 +209,18 @@ func _bind_p2_verbs(audio: AudioManagerNode, vfx: Node) -> void:
 		arbiter.bell_rung.connect(func(pitch: float) -> void:
 			audio.play_at(&"bell", _broom.global_position, 1.0, pitch)
 			if vfx != null: vfx.call(&"play_ring_glow_at", _broom.global_position + Vector3(0.0, 0.7, 0.0), 0.7))
-		arbiter.assist_given.connect(func(partner: CharacterBody3D) -> void:
-			audio.play_at(&"grab", partner.global_position, 1.0, 1.4)
-			if vfx != null: vfx.call(&"play_dust_at", partner.global_position + Vector3(0.0, 0.1, 0.0), 0.8))
+		arbiter.assist_given.connect(show_help)
 	var cargo: Node = _broom.get_node_or_null(^"BroomCargo")
 	if cargo != null:
 		cargo.connect(&"cargo_deposited", func(_b: RigidBody3D, _kg: float) -> void:
 			audio.play_at(&"land", _broom.global_position, 0.7, 0.8))
 		cargo.connect(&"cargo_retrieved", func(_b: RigidBody3D, _kg: float) -> void:
 			audio.play_at(&"grab", _broom.global_position, 0.9, 1.2))
+
+func show_help(friend: CharacterBody3D) -> void:
+	(get_node(^"/root/AudioManager") as AudioManagerNode).play_at(
+			&"grab", friend.global_position, 1.0, 1.4)
+	(get_node(^"../VfxDirector") as VfxDirector).play_dust_at(friend.global_position, 0.8)
 
 ## Objetivo -> juice: os 4 sinais do ObjectiveDirector ganham ouvinte
 ## (antes 0). So SFX existentes do banco (ui_confirm/ui_denied/

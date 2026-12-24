@@ -52,19 +52,20 @@ func set_input_enabled(enabled: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if not host_decides: drop_lost_helper()
 	_update_interact_hint()
 
 
 ## Verbo de maos (o arbitro chama). True = maos consumiram o toque.
 func try_grab_or_release() -> bool:
-	if is_holding():
+	if is_busy():
 		if host_decides:
 			asked.emit(Act.PUT_DOWN, null, 0.0)
 		else:
 			put_down()
 		return true
 	var cosmetic: DetachedProp = _find_closest_cosmetic()
-	var item: RigidBody3D = _find_closest_grabbable()
+	var item: RigidBody3D = get_item_in_reach()
 	var hands_dist: float = INF
 	if cosmetic != null:
 		hands_dist = minf(hands_dist, global_position.distance_to(cosmetic.global_position))
@@ -78,13 +79,13 @@ func try_grab_or_release() -> bool:
 	elif host_decides:
 		asked.emit(Act.GRAB, item, 0.0)
 	else:
-		grab_body(item)
+		take(item)
 	return true
 
 
 ## Tira a ultima caixa do cesto p/ as maos (F do P1, [,] do P2).
 func try_retrieve_cargo() -> bool:
-	if is_holding(): return false
+	if is_busy(): return false
 	if not host_decides:
 		return take_out()
 	if BroomCargo.find_retrieve_target(get_tree(), global_position) == null:
@@ -144,8 +145,8 @@ func _boardable_broom_distance() -> float:
 
 func _update_interact_hint() -> void:
 	var has_target: bool = false
-	if not is_holding():
-		has_target = _find_closest_cosmetic() != null or _find_closest_grabbable() != null \
+	if not is_busy():
+		has_target = _find_closest_cosmetic() != null or get_item_in_reach() != null \
 			or _boardable_broom_distance() != INF
 	if has_target != _had_interact_target:
 		_had_interact_target = has_target
@@ -156,8 +157,13 @@ func _find_closest_cosmetic() -> DetachedProp:
 	return _targeting.closest_cosmetic(_chest_position())
 
 
-func _find_closest_grabbable() -> RigidBody3D:
-	return _targeting.closest_grabbable(_chest_position())
+## What these hands would take now, loose or the free end of a heavy one. The prompts
+## read it too, so they never promise what the press does not do.
+func get_item_in_reach() -> RigidBody3D:
+	var item: RigidBody3D = _targeting.closest_grabbable(_chest_position())
+	if item != null and _boardable_broom_distance() < global_position.distance_to(item.global_position):
+		return null
+	return item
 
 
 func _cancel_throw_charge() -> void:

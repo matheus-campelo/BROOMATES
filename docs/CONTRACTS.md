@@ -19,7 +19,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | 6 | `enemy` | Pombo Mutante, Fiscal da Guilda, Manequim, Sombra de Fenda |
 | 7 | `trap_hazard` | Áreas/corpos de armadilhas (Ventilador, Mina de Mola, Esteira) |
 | 8 | `interactable` | Altares de transcrição, terminais diegéticos, portas, placas de peso |
-| 9 | `winch_target` | Alvos válidos de engate do guincho (baús de balão, âncoras, loot pesado). Quem pega um alvo na mão ou guarda no cesto o tira desta layer; o `Marker3D` `HookPoint` do alvo, se houver, é onde o gancho prende |
+| 9 | `winch_target` | Alvos válidos de engate do guincho (baús de balão, âncoras, loot pesado, mago de paraquedas aberto, §7.6). Quem pega um alvo na mão ou guarda no cesto o tira desta layer; o `Marker3D` `HookPoint` do alvo, se houver, é onde o gancho prende |
 | 10 | `vision_occluder` | Geometria opaca usada no raycast de LOS da cabeça do mago (Manequim) |
 | 11 | `metal_magnetic` | Objetos metálicos afetados pelo **Ímã Caótico** (carrinhos, minas, latas) |
 | 12–16 | *(reservado)* | Não utilizar sem atualizar este documento |
@@ -29,7 +29,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | Entidade | Layer(s) | Mask (colide/detecta) | Observações |
 | --- | --- | --- | --- |
 | Mundo estático | `1` *(+ `10` se opaco)* | — | Paredes e prateleiras bloqueiam LOS do Manequim. Disciplina cobrável: módulo de ilha (M3.2/M3.3) só está pronto com geometria opaca também na layer `10` e teste de LOS do M3.8 passando — contrato sem teste vira decoração |
-| Mago (`wizard_player`) | `2` | `1, 2, 3, 4, 6, 7, 8` | Empurra/sofre impacto de outros magos e inimigos |
+| Mago (`wizard_player`) | `2` *(+ `9` com o paraquedas aberto)* | `1, 2, 3, 4, 6, 7, 8` | Empurra/sofre impacto de outros magos e inimigos |
 | Vassoura (`broom`) | `3` | `1, 2, 3, 4, 6, 7` | Passageiros travados no assento ignoram colisão com o próprio casco |
 | Loot físico (`loot_item`) | `4` *(+ `11` se metálico, `9` se rebocável)* | `1, 2, 3, 4, 6, 7` | Dano por impacto acima de 4 m/s |
 | Caixa compartilhada (`shared_crate`) | `4, 9` | `1, 2, 3, 4, 6, 7` | Loot rebocável do M1.4 (§7.5), ainda sem dano |
@@ -74,7 +74,7 @@ Nenhuma ação deve ser lida por tecla hardcoded em scripts de gameplay; use sem
 | `broom_flight_mode` | Troca o voo da dupla, com a vassoura ancorada (protótipo do M2.0a, §4.4) |
 | `voice_ptt` | Push-to-talk do VoIP por proximidade (M1) |
 | `voice_mute_toggle` | Mutar/desmutar microfone local (M1) |
-| `ping_wheel` | Roda de pings/emotes (acessibilidade sem microfone) |
+| `ping_wheel` | Roda de pings/emotes (acessibilidade sem microfone, M2.13). De paraquedas aberto, chama os amigos (§7.6) |
 | `pause_menu` | Pausa/configurações (Esc / Start) — único menu em tela cheia permitido, fora da ação |
 | `camera_left`, `camera_right`, `camera_up`, `camera_down` | Rotação da câmera no stick direito (gamepad); no mouse, o movimento do mouse gira a câmera direto, sem ação |
 
@@ -95,6 +95,7 @@ Várias teclas/botões servem a duas ações conforme o estado do mago. Isso só
 | A pé | locomoção, `jump`, `sprint`, `crouch`, `grab_interact`, `throw_use`, grimório/contrato, magias, ping, voz | Shift=`sprint`, Ctrl=`crouch`, F=`throw_use`, R=`spell_cycle_next`, RT=`cast_spell`, X=`grab_interact` |
 | Sentado (assento) | eixos/verbos do assento (`broom_*`), `broom_seat_swap`, ping, voz; locomoção/mãos/magias desligadas | Shift=`broom_thrust`, Ctrl=`broom_brake`, F=`broom_action_primary`, R=`broom_seat_swap`, clique=`broom_winch`, Espaço=`broom_crane`, K=`broom_flight_mode`, Back=`broom_flight_mode`, RT=turbo, A=`broom_crane`, RB=`broom_winch`, X=verbo do assento em voo e desembarque com a vassoura ancorada |
 | Tombo/caído | ping, voz; demais ações ignoradas até levantar | nenhum verbo dispara durante o tombo |
+| Caindo no abismo (§7.6) | as de quem está a pé, ou as do tombo se caiu tombado; `ping_wheel` chama os amigos | nenhum: o mago plana com o direcional e o que tem na mão continua com ele |
 | Inspecionando Grimório/Contrato | leitura diegética sem pausar; soltar volta ao estado anterior | câmera aproxima sobre o ombro, sem menu em tela cheia |
 
 Regra: transição de estado cancela ações contínuas do estado anterior (turbo, canalização, arremesso carregado) — nenhum input "vaza" entre estados. Overlap novo sem linha nesta tabela não entra.
@@ -141,7 +142,7 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `spell_altars` | `spell_altar.tscn` | Gerador de ilha, Grimório |
 | `module_connectors` | `Marker3D` de encaixe nos módulos de ilha | `island_generator.gd` (BFS e snap) |
 
-**Metas de item agarrável (contrato):** no `RigidBody3D` do grupo `grabbable`, `heavy: bool` (default `false`; na cena, `metadata/heavy = true`) decide peso nas mãos/animação (`PlayerHands`) e valor base no cesto; `score_value: int` opcional vence o base (pesada 150 / leve 50) em `BroomCargo.get_score()`. Quem spawna loot (M2.6) seta as metas; ausência = leve/50, nunca erro.
+**Metas de item agarrável (contrato):** no `RigidBody3D` do grupo `grabbable`, `heavy: bool` (default `false`; na cena, `metadata/heavy = true`) decide peso nas mãos/animação (`PlayerHands`) e valor base no cesto; `score_value: int` opcional vence o base (pesada 150 / leve 50); `integrity: float`, de 0 a 1 (default 1), multiplica o valor. Quem lê e escreve valor e integridade é o `ItemWorth` (`scenes/objects/item_worth.gd`): `points_of`, `integrity_of`, `set_integrity`. Quem spawna loot (M2.6) seta as metas; ausência = leve, 50 e inteiro, nunca erro.
 
 ---
 
@@ -178,6 +179,7 @@ Três filhos da vassoura, simulados só no host; nos clientes eles mostram o que
 - **Alcance:** 14 m do nariz da vassoura, sem parede nem outra carga até o anel ou, com o anel dentro do chão ou da parede, até o meio do alvo: uma caixa caída sobre o próprio anel também engata. O gancho voa para o mesmo ponto que a mira achou livre (`WinchAim.way_to`). A carga que foge mais 4 m além disso escapa.
 - **Mira:** `WinchAim.pick` serve ao marcador na tela do operador e à resposta do host, então o que acende é o que engata: o alvo mais perto do centro da câmera, até 20° dele. Sem alvo, o gancho voa para onde o jogador olha e volta.
 - **Alvo fixo** (`StaticBody3D`): quem vem é a vassoura.
+- **Mago** (`CharacterBody3D`): sem mola. A corda encurta 4 m/s e o traz; com uma quina entre o nariz e os pés dele, ele sobe reto até passar dela. O `HookPoint` é o paraquedas, a 3,4 m do pé. O resto é da §7.6.
 - **Peso:** a parte da carga pendurada que a corda sustenta entra na conta do voo, como a do cesto. A vassoura a sustenta sem descer: o que a carga tira é subida, aceleração e guinada.
 - **Modo Guindaste:** a vassoura fica no ponto e volta para ele depois de rajada ou puxão. A altitude move o ponto a 1,1 m/s, sem levá-lo mais de 0,9 m à frente da vassoura: um telhado no caminho não deixa nada para desfazer. A direção gira a vassoura, turbo e cruzeiro param. Ao travar, o nariz desliza para cima do alvo mais perto, até 3,5 m, que possa subir reto; o gancho então cai do nariz, sem mira. Batida e assento da direção vazio desligam o modo. Encostar no chão, não: a vassoura só ancora sozinha com o modo desligado, ou num pouso duro, mais rápido do que a descida do modo.
 - **Câmera:** no Modo Guindaste ela descansa de lado e do alto (`ThirdPersonCamera.Mode.CRANE`), porque de trás os magos escondem a carga. O mouse e o stick continuam livres.
@@ -211,6 +213,7 @@ O que o GDD não diz e o M2.1 decidiu:
 
 - **Tamanho do grupo:** a cota segue quem está conectado até a partida para a primeira noite do ciclo, e depois não muda até o ciclo fechar. Quem está sozinho tem a cota de dois.
 - **Fechamento do ciclo:** a Taxa de Vistoria sai antes da cota. O grupo passa quando o saldo cobre as duas, e o que sobra fica com ele.
+- **Resgate:** paga o teleporte de quem caiu, nunca a queda: içado pelo guincho, ninguém paga (§7.6).
 - **Resgate sem saldo:** nunca é recusado. O saldo fica negativo e a próxima venda paga a dívida.
 - **Cópias:** cada cópia guarda o valor da ordem em que foi transcrita. Arrancar a primeira não promove a segunda.
 - **Sinergia:** quando o livro forma os dois combos, vale o maior. A soma é arredondada para a moeda mais próxima.
@@ -375,7 +378,7 @@ Regras de RPC:
 
 - Cliente **nunca** chama RPC que altere estado do mundo diretamente: envia intenção (`request_*`, ex.: `request_grab(item_id)`, `request_transcribe(altar_id)`, `request_cast(spell_id, target)`) e o host valida distância, posse, cooldown e fase da noite antes de executar e replicar o resultado (`*_applied` / sincronização de propriedade).
 - Todo RPC novo entra nesta seção no mesmo PR: nome, direção (cliente→host ou host→todos), parâmetros tipados e validação do host.
-- RPCs do `NetworkManager` (só o host pode chamar; confiáveis, menos a `close_room`); as dos magos estão na §7.2, as da vassoura na §7.3, as da voz na §7.4 e as das caixas na §7.5:
+- RPCs do `NetworkManager` (só o host pode chamar; confiáveis, menos a `close_room`); as dos magos estão na §7.2, as da vassoura na §7.3, as da voz na §7.4, as das caixas na §7.5 e as da queda na §7.6:
 
   | RPC | Direção | Parâmetros | Quando |
   | --- | --- | --- | --- |
@@ -477,12 +480,13 @@ Cada computador tem um `WizardPlayer`, o do próprio jogador, e um `RemoteWizard
 | `request_enter` | cliente→host, `reliable` | nenhum | A arena do cliente terminou de carregar | Quem está na sala, uma vez só. Antes disso o host não manda nada para ele |
 | `request_move` | cliente→host, `unreliable`, 30 Hz | `move: PackedByteArray` (`BodySnapshot`, 32 bytes) | Sempre | Vale só para o mago de quem enviou. Tamanho errado, número inválido e pacote atrasado são ignorados; o resto passa pelo `MovementReferee` |
 | `share_moves` | host→cliente, `unreliable`, 30 Hz | `moves: Dictionary[int, PackedByteArray]` (`peer_id` → `BodySnapshot`) | Sempre, sem o mago de quem recebe | Só o host pode chamar |
-| `place_wizard` | host→cliente, `reliable` | `teleports: int`, `position: Vector3` | O mago voltou do abismo ou disse estar onde não podia | Só o host pode chamar |
+| `place_wizard` | host→cliente, `reliable` | `teleports: int`, `position: Vector3` | O host o levou de volta para a vassoura (§7.6), ou ele disse estar onde não podia | Só o host pode chamar |
 
 - **Vai o lugar, nunca a tecla:** o próprio mago anda na hora e o cliente conta ao host onde ele ficou. O código de rede não lê o `PlayerInput`: uma tecla só aparece na primeira leitura de cada quadro (PR #21), e quem lesse de novo a perderia.
 - **O que o host aceita:** até 12 m/s, somados por no máximo 1 s sem notícias; queda não conta, e uma recusa não renova a soma. Lugar dentro de `world_static` é recusado. Quem é recusado volta para o último lugar aceito.
 - **O que isso não impede:** um jogo adulterado ainda anda a 12 m/s ou pula 12 m depois de 1 s parado. Só o mago dele muda de lugar.
-- **Voltar do abismo:** só o host devolve um mago, o de um cliente inclusive. `teleports` sobe a cada devolução, e o que o cliente mandou antes de saber dela não vale mais.
+- **Voltar do abismo:** só o host devolve um mago, o de um cliente inclusive (§7.6). `teleports` sobe a cada devolução, e o que o cliente mandou antes de saber dela não vale mais.
+- **Sem fôlego (M2.9):** `Flag.WINDED` do `BodySnapshot` diz que a estamina está abaixo de 35 %. Cada computador toca a ofegância do mago no lugar dele, a pé ou a bordo.
 - **O mago dos outros:** aparece 100 ms atrás, com as regras da §7.1 (`SnapshotBuffer`), e pula para onde o host o colocou, sem deslizar. É sólido para quem anda contra ele, mas deixa de ser enquanto está dentro do mago local, para nunca o empurrar.
 - **Quem cai a bordo (M1.7):** o mago dorme no assento, no grupo `asleep` e com "(ausente)" no nome, e não obedece a ninguém. Quando o jogador volta, com outro `peer_id`, o mesmo mago acorda e passa a ser o dele. Se a noite acabar antes, o mago some (M2.1).
 - **Quem cai a pé:** o mago some e a caixa que ele segurava fica ali. Quem volta nasce no ponto do lugar dele na sala.
@@ -496,7 +500,7 @@ Só o host simula a vassoura, o escudo, a isca, o guincho e o Modo Guindaste. No
 
 | RPC (`BroomSync`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
-| `request_act` | qualquer jogador→host, o host inclusive, `reliable` | `act: SeatController.Act` (`BOARD`, `LEAVE`, `SWAP`, `VERB`, `WINCH`, `CRANE`, `HORN`, `FLIGHT`), `aim: Vector3` (para onde a câmera olha) | O jogador embarca, desembarca, pede troca ou usa um verbo do assento | Vale só para o mago de quem enviou, que não pode estar tombado nem escorregando. O `BroomReferee` confere distância (4,7 m, com folga para o atraso), âncora, mãos vazias, assento livre, verbo do assento e recarga |
+| `request_act` | qualquer jogador→host, o host inclusive, `reliable` | `act: SeatController.Act` (`BOARD`, `LEAVE`, `SWAP`, `VERB`, `WINCH`, `CRANE`, `HORN`, `FLIGHT`), `aim: Vector3` (para onde a câmera olha) | O jogador embarca, desembarca, pede troca ou usa um verbo do assento | Vale só para o mago de quem enviou, que não pode estar tombado nem escorregando. O `BroomReferee` confere distância (4,7 m, com folga para o atraso), âncora, mãos vazias (ajudar a carregar também as ocupa), assento livre, verbo do assento e recarga |
 | `request_fly` | cliente→host, `unreliable`, 30 Hz | `tick: int`, `axes: Vector2` (guinada, altitude), `turbo: bool`, `brake: bool` | Enquanto está sentado | Pacote atrasado e número inválido são ignorados; os eixos são limitados a ±1. O assento decide o que vale. Depois de 0,5 s sem notícia, os controles soltam |
 | `refuse` | host→quem pediu, `reliable` | `reason: StringName` | O pedido não pode ser atendido | Só o host pode chamar; o HUD mostra o motivo |
 | `share_crew` | host→cliente, `reliable` | `seats: PackedInt32Array` (de quem é o mago em cada assento, pelo lugar na sala, de 0 a 3; -1 = livre), `wanted: PackedInt32Array` (assento que cada um pediu, -1 = nenhum), `flight: BroomData.Flight` (§4.4) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
@@ -545,7 +549,7 @@ O áudio é o do two-voip v7.0.2 com os ajustes da §7.1: Opus mono a 48 kHz, qu
 - **Na sala:** todos soam como a 2,2 m e bem à frente, sem distância nem lado. É a distância entre dois vizinhos no começo da partida, então o volume não salta na passagem. Quem ainda não tem mago na arena é ouvido assim também.
 - **Na partida:** o `ArenaVoice` (`scenes/voice/arena_voice.tscn`, em `scenes/main/online_world.tscn`) põe cada voz no mago dela, e cuida do abismo e do painel.
 - **Distância:** é a dos dois magos, não a da câmera, que fica metros atrás. A direção é a de quem fala na tela. `unit_size` 6 e `max_distance` 40, no bus `Voice`: a partir de 40 m, silêncio.
-- **Abismo:** o microfone fecha quando o mago passa de `abyss_y` (-1 m) para baixo e reabre quando o host o devolve. A bordo da vassoura ninguém está caindo, por mais baixo que ela voe.
+- **Abismo:** o microfone fecha quando o mago passa de `GreyboxArena.ABYSS_Y` (-1 m) para baixo e reabre quando o host o devolve. A bordo da vassoura ninguém está caindo, por mais baixo que ela voe.
 - **Microfone aberto por padrão:** a detecção de voz do two-voip abre a transmissão. No modo de segurar para falar, só `voice_ptt` abre.
 - **Microfone que não funciona:** se o aparelho não abre ou fica 2 s sem entregar som, o painel diz o que conferir. No Windows, um botão abre a tela de permissão do sistema. Quando a janela do jogo volta a ter foco, ele tenta abrir de novo.
 - **Atraso que se acumula:** uma frase que começou atrasada continuaria atrasada até o fim. Se no último segundo todos os sons chegaram com mais de 60 ms de folga, o resto toca um pouco mais rápido (até 1,08×) até recuperar.
@@ -634,14 +638,15 @@ Só o host move caixas. O loot do M2.6 entra pelo mesmo caminho.
 
 | RPC (`CrateSync`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
-| `request_hands` | qualquer jogador→host, o host inclusive, `reliable` | `act: PlayerHands.Act` (`GRAB`, `PUT_DOWN`, `THROW`, `TAKE_OUT`), `crate: int` (-1 quando não é pegar), `aim: Vector3` (para onde a câmera olha), `charge: float` (força do arremesso) | O jogador pega, solta, guarda, arremessa ou tira do cesto | Vale só para as mãos de quem enviou, que não pode estar sentado nem tombado. Pegar exige caixa livre, a até 4,2 m do peito (com folga para o atraso) e sem parede no meio. Número inválido é ignorado |
-| `share_holder` | host→cliente, `reliable` | `crate: int`, `holder: int` (`peer_id`, 0 = ninguém), `launch: Vector3` (velocidade com que saiu das últimas mãos) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
+| `request_hands` | qualquer jogador→host, o host inclusive, `reliable` | `act: PlayerHands.Act` (`GRAB`, `PUT_DOWN`, `THROW`, `TAKE_OUT`), `crate: int` (-1 quando não é pegar), `aim: Vector3` (para onde a câmera olha), `charge: float` (força do arremesso) | O jogador pega, solta, guarda, arremessa ou tira do cesto | Vale só para as mãos de quem enviou, que não pode estar sentado nem tombado. Pegar exige caixa livre, ou pesada na mão de um mago só, a até 4,2 m do peito (com folga para o atraso) e sem parede no meio. Número inválido é ignorado |
+| `share_holder` | host→cliente, `reliable` | `crate: int`, `holder: int` (`peer_id`, 0 = ninguém), `helper: int` (`peer_id` de quem segura a outra ponta, 0 = ninguém), `launch: Vector3` (velocidade com que saiu das últimas mãos) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
 | `share_basket` | host→cliente, `reliable` | `crates: PackedInt32Array` (de baixo para cima), `laterals: PackedFloat32Array` (para que lado cada uma pesa) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
-| `share_places` | host→cliente, `unreliable`, 30 Hz | `places: Array[PackedByteArray]` (`BodySnapshot` de cada caixa) | Sempre | Só o host pode chamar. Pacote atrasado ou com número inválido é ignorado |
+| `share_places` | host→cliente, `unreliable`, 30 Hz | `places: Array[PackedByteArray]` (`BodySnapshot` de cada caixa, com a integridade em porcento em `flags`) | Sempre | Só o host pode chamar. Pacote atrasado ou com número inválido é ignorado |
 
 - **Na mão ou no cesto:** a caixa acompanha o mago ou a vassoura com o mesmo código em todos os computadores (`CarryHands`, `BroomCargo`), então nunca fica para trás deles.
 - **Solta ou no gancho:** nos clientes ela aparece 100 ms atrás, com as regras da §7.1, como a vassoura que a puxa.
-- **Dois ao mesmo tempo:** fica com quem o host ouviu primeiro; o outro recebe a recusa `&"crate_taken"`.
+- **Dois ao mesmo tempo:** fica com quem o host ouviu primeiro; o outro recebe a recusa `&"crate_taken"`. Se a caixa é pesada, o segundo pega a outra ponta e a recusa é do terceiro.
+- **Pesada a dois (M2.9):** a caixa continua na frente de quem a pegou, e os dois andam e pulam como com uma leve. Quem ajuda anda 20 % mais rápido, para não ficar para trás, e olha para a caixa. Ele larga com E, ao tombar, ao sentar ou a mais de 3,2 m dela, e quem a pegou segue sozinho.
 - **Quem tomba ou sai da sala** larga a caixa ali mesmo.
 - **Batida acima de 4 m/s (M2.7c):** as faíscas não passam pela rede.
   Cada computador acha a batida na velocidade da caixa que mostra (`scenes/vfx/fragile_hits.gd`), e isso é só visual: o dano do M2.6 é decisão do host, não destas faíscas.
@@ -657,6 +662,27 @@ O limite do gate é 0,5 m:
 | Rebocada e solta | 0,01 m | 0,06 m | 0,06 m |
 | Içada pelo teto e levada | 0,01 m | 0,07 m | 0,07 m |
 | Arremessada | 0,05 m | 0,05 m | 0,17 m |
+
+### 7.6 Queda, resgate e ajuda (M2.9)
+
+Nó `RescueSync` (`scenes/player/rescue_sync.gd`) em `online_world.tscn`, depois das caixas.
+O host decide em que ponto da queda cada mago está (`RescueSync.Fall`), e cada computador mostra com o mesmo código: paraquedas, layer do guincho, avisos e a tela que escurece.
+
+| RPC (`RescueSync`) | Direção e modo | Parâmetros | Quando | Validação |
+| --- | --- | --- | --- | --- |
+| `share_fall` | host→cliente, `reliable` | `slot: int` (lugar na sala), `fall: Fall` (`NONE`, `GLIDING`, `HOOKED`, `LOST`, `HOISTED`, `RESCUED`), `price: int` (resgate deste ciclo) | A cada mudança e, para quem está caindo, quando alguém entra na arena | Só o host pode chamar |
+| `request_call` | qualquer jogador→host, o host inclusive, `reliable` | nenhum | O jogador aperta `ping_wheel` enquanto plana | Vale só para o mago de quem enviou, planando, uma vez por segundo |
+| `share_call` | host→cliente, `reliable` | `slot: int` | O chamado foi aceito | Só o host pode chamar |
+| `request_help` | qualquer jogador→host, o host inclusive, `reliable` | `slot: int` (o amigo tombado) | E perto de um amigo tombado | Quem ajuda está de pé, fora do assento, de mãos livres e a até 3,9 m (com folga para o atraso). Um tombo só é encurtado uma vez |
+| `share_help` | host→cliente, `reliable` | `slot: int` | A ajuda foi aceita | Só o host pode chamar. O computador de quem tombou corta pela metade o tempo que faltava |
+
+- **Quem está caindo:** o mago fora do assento abaixo de `GreyboxArena.ABYSS_Y` (-1 m).
+- **6 s de paraquedas** (`GLIDING`): o chapéu abre e o mago desce a 0,8 m/s, com o direcional valendo. O guincho engata nele.
+- **No gancho** (`HOOKED`): o tempo para, e o mago fica onde o gancho está em todos os computadores. O host não ouve onde o cliente diz estar. A 1,2 m do nariz da vassoura ele está a bordo (`HOISTED`), de graça, e o que tinha na mão vai para o cesto.
+- **Mais 2 s** (`LOST`): o paraquedas fecha, o guincho não engata mais e a tela dele escurece.
+- **Aos 8 s** (`RESCUED`): o grupo paga `EconomyManager.pay_rescue()`, o mago aparece no primeiro assento livre e o que tinha na mão fica para trás com 20 % a menos de integridade. Dali o item cai no abismo e volta ao `PropReturnPoint` como qualquer outro (§7.5).
+- **Vassoura cheia:** só acontece quando a sala cresceu com ela no ar. O mago volta ao ponto de partida mais próximo.
+- **Treino no mesmo PC:** não tem `RescueSync`, e a arena devolve o mago na hora, como no M0.
 
 ## 8. Save e Persistência
 
@@ -741,15 +767,15 @@ A arena é o espaço de teste do loop do M0; a vassoura (M0.3) integra nos ponto
 
 | Nó | Tipo | Contrato |
 | :--- | :--- | :--- |
-| `GreyboxArena/SpawnPoints/SpawnPointP1` / `SpawnPointP2` | `Marker3D` | Spawns dos 2 jogadores locais; retorno do abismo usa o spawn mais próximo. `SpawnPointP3` e `SpawnPointP4` só existem em `online_world.tscn` |
+| `GreyboxArena/SpawnPoints/SpawnPointP1` / `SpawnPointP2` | `Marker3D` | Spawns dos 2 jogadores locais; no treino, retorno do abismo usa o spawn mais próximo. `SpawnPointP3` e `SpawnPointP4` só existem em `online_world.tscn` |
 | `GreyboxArena/SpawnPoints/BroomSpawnPoint` | `Marker3D` | Centro do `LandingPad`; a vassoura do M0.3 nasce/pousa aqui |
 | `GreyboxArena/SpawnPoints/PropReturnPoint` | `Marker3D` | Props/`RigidBody3D` que caem no abismo retornam aqui (borda do poço) |
 | `GreyboxArena/PerimeterWalls/*` | `StaticBody3D` | Layer `1` (`world_static`), muro de 1,6 m nos 4 lados do piso 40×40 |
 | `GreyboxArena/Obstacles/*` | `StaticBody3D` | Layer `1`; shapes fiéis ao mesh (caixa=`BoxShape3D`, barril/pilar=`CylinderShape3D`, bola=`SphereShape3D`) |
 | `GreyboxArena/TestRings/TestRing1..3` | `Area3D` | Layer `7` (`trap_hazard`), mask `6` (detecta `player`+`broom`); sem colisão sólida |
-| `GreyboxArena/Abyss/AbyssReturnZone` | `Area3D` | Layer `7`, mask `30` (detecta `player`+`broom`+`grabbable_loot`+`detached_props`) sob o poço `x[11,19] z[10,18]` |
+| `GreyboxArena/Abyss/AbyssReturnZone` | `Area3D` | Layer `7`, mask `30` (detecta `player`+`broom`+`grabbable_loot`+`detached_props`) sob o poço `x[11,19] z[10,18]`. As quatro paredes do poço (`AbyssWall*/Body`) são sólidas, layer `1` |
 
-Sinais (locais da cena, não autoload): `ring_passed(ring_index: int, body: Node3D)` e `body_returned(body: Node3D, return_point: Vector3)`. API: `get_spawn_point(player_index)`, `get_broom_spawn_point()`, `get_prop_return_point()`, `get_ring_count()`, `get_passed_ring_count()`, `is_position_inside_bounds(position)`, `queue_return(body)`, `place_wizard(wizard, target)`. Rede de segurança: corpo do grupo `players` abaixo de `y=-10` ou além de 28 m do centro retorna ao spawn — ninguém cai no vazio sem recuperação. `WizardPlayerP2` é a 2ª instância do mesmo mago no `SpawnPointP2` com `local_player_index=1`, `owns_presentation=false` (sem câmera `current`, HUD oculta), `movement_reference_path=../WizardPlayer`, cápsula duplicada por instância e `color_variant=1`; prompts do P2 vão na linha secundária do HUD do P1 (`ArenaPrompts`); em rede, o `BroomSync` põe na arena os `CrewPrompts`, que dizem o que o assento do jogador faz e quem quer trocar com ele. Retorno do abismo/fora dos limites: mago sentado não é teleportado sozinho — quem retorna é a vassoura, ao `BroomSpawnPoint`, com a tripulação travada nos assentos; props soltos retornam ao `PropReturnPoint`. A rede também cobre a própria vassoura e tudo que estiver solto (`grabbable`, `detached_cosmetic`) fora dos limites. Placas `GreyboxArena/Sign*` (`StaticBody3D` layer `1` + `Label3D`) são a instrução diegética do gate. **Objetivo/falha cômica (Onda 3):** `GreyboxArena/ObjectiveDirector` (`scenes/main/objective_director.gd`, tuning `data/objective/guild_trial.tres`/`GuildTrialData`) — decolar com tripulação larga o relógio (40 s), anel na ordem +100/+3 s, fora de ordem +40, carga no cesto (`BroomCargo.get_score()`, pesada 150/leve 50 ou meta `score_value`) pontua enquanto estiver no cesto, pouso duro −50 e derrama a carga, fechar = ancorar com os 3 anéis (tempo restante ×2 de bônus; sem tempo fecha sem bônus); contador final no `RingCounter` + HUD do P1 (`set_objective`), sinais `objective_started/finished(final_score)/time_up/score_changed`. `Broom` emite `hard_landing(descent_speed)` (antes de `anchor_engaged`) e `crew_cosmetic_detached(slot)`; limiares no `BroomData` (colisão sentado ≥5,5 m/s solta chapéu, ≥7,0 barba; turbo+guinada cheia ≥7,5 m/s por 0,55 s arranca o chapéu; descida ≥2,5 m/s ao tocar = tombo coletivo via `SeatController.force_eject_tumble` + `BroomCargo.spill_all`). `GreyboxArena/TumblePad` (`scenes/traps/tumble_pad.gd`, layer 7/mask player) é o pad verdadeiro da placa TOMBO: pisar a pé tomba com chapéu/barba garantidos. Yaw do aprendiz 78°/s e `turbo_yaw_factor` 0,8 (raio de curva no turbo ≈9 m, cabe na arena de 40 m).
+Sinais (locais da cena, não autoload): `ring_passed(ring_index: int, body: Node3D)` e `body_returned(body: Node3D, return_point: Vector3)`. API: `get_spawn_point(player_index)`, `get_broom_spawn_point()`, `get_prop_return_point()`, `get_ring_count()`, `get_passed_ring_count()`, `is_position_inside_bounds(position)`, `queue_return(body)`, `return_wizard(wizard)`, `place_wizard(wizard, target)`. Rede de segurança: corpo do grupo `players` abaixo de `y=-10` ou além de 28 m do centro retorna ao spawn — ninguém cai no vazio sem recuperação. Em rede, `rescues_wizards` passa os magos para o `RescueSync` (§7.6). `WizardPlayerP2` é a 2ª instância do mesmo mago no `SpawnPointP2` com `local_player_index=1`, `owns_presentation=false` (sem câmera `current`, HUD oculta), `movement_reference_path=../WizardPlayer`, cápsula duplicada por instância e `color_variant=1`; prompts do P2 vão na linha secundária do HUD do P1 (`ArenaPrompts`); em rede, o `BroomSync` põe na arena os `CrewPrompts`, que dizem o que o assento do jogador faz e quem quer trocar com ele. Retorno do abismo/fora dos limites: mago sentado não é teleportado sozinho — quem retorna é a vassoura, ao `BroomSpawnPoint`, com a tripulação travada nos assentos; props soltos retornam ao `PropReturnPoint`. A rede também cobre a própria vassoura e tudo que estiver solto (`grabbable`, `detached_cosmetic`) fora dos limites. Placas `GreyboxArena/Sign*` (`StaticBody3D` layer `1` + `Label3D`) são a instrução diegética do gate. **Objetivo/falha cômica (Onda 3):** `GreyboxArena/ObjectiveDirector` (`scenes/main/objective_director.gd`, tuning `data/objective/guild_trial.tres`/`GuildTrialData`) — decolar com tripulação larga o relógio (40 s), anel na ordem +100/+3 s, fora de ordem +40, carga no cesto (`BroomCargo.get_score()`, pesada 150/leve 50 ou meta `score_value`) pontua enquanto estiver no cesto, pouso duro −50 e derrama a carga, fechar = ancorar com os 3 anéis (tempo restante ×2 de bônus; sem tempo fecha sem bônus); contador final no `RingCounter` + HUD do P1 (`set_objective`), sinais `objective_started/finished(final_score)/time_up/score_changed`. `Broom` emite `hard_landing(descent_speed)` (antes de `anchor_engaged`) e `crew_cosmetic_detached(slot)`; limiares no `BroomData` (colisão sentado ≥5,5 m/s solta chapéu, ≥7,0 barba; turbo+guinada cheia ≥7,5 m/s por 0,55 s arranca o chapéu; descida ≥2,5 m/s ao tocar = tombo coletivo via `SeatController.force_eject_tumble` + `BroomCargo.spill_all`). `GreyboxArena/TumblePad` (`scenes/traps/tumble_pad.gd`, layer 7/mask player) é o pad verdadeiro da placa TOMBO: pisar a pé tomba com chapéu/barba garantidos. Yaw do aprendiz 78°/s e `turbo_yaw_factor` 0,8 (raio de curva no turbo ≈9 m, cabe na arena de 40 m).
 
 **Só em `online_world.tscn` (M2.0a):** os três `TestRing` ficam em diagonal (esquerda e alto, direita e baixo, esquerda e mais alto), com o segundo embaixo do `LowCeiling` (`scenes/main/low_ceiling.tscn`, layer `1`), um teto baixo com 4,3 m livres sobre os pilares do slalom. Ao lado da pista, a placa `FlightSign` (`scenes/main/flight_sign.tscn`, layer `1`) mostra o voo atual da dupla (§4.4), uma frase para cada assento na cor das setas dele e a tecla que troca. Trocar o voo apaga os anéis passados. Essa arena não tem o `ObjectiveDirector`: anel aqui não dá ponto nem conta tempo.
 

@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scenes/objects/crate_sync.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/main/flight_sign.tscn" id="11"]
 [ext_resource type="PackedScene" path="res://scenes/main/low_ceiling.tscn" id="12"]
+[ext_resource type="Script" path="res://scenes/player/rescue_sync.gd" id="13"]
 
 [node name="OnlineWorld" instance=ExtResource("1")]
 
@@ -35,6 +36,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, -2.58, 3.2)
 
 [node name="TestRing3" parent="GreyboxArena/TestRings" index="2"]
 transform = Transform3D(0.764842, -0.644218, 0, 0, 0, 1, -0.644218, -0.764842, 0, -5, 5.8, -15.5)
+
+[node name="Label3D" parent="GreyboxArena/SignAbyss" index="3"]
+text = "ABISMO
+guincho grátis
+resgate pago"
 
 [node name="WizardCrew" type="Node" parent="."]
 script = ExtResource("3")
@@ -67,5 +73,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.56, -2.8)
 
 [node name="CrateSync" type="Node" parent="."]
 script = ExtResource("10")
+
+[node name="RescueSync" type="Node" parent="."]
+script = ExtResource("13")
 
 [node name="ArenaVoice" parent="." instance=ExtResource("6")]

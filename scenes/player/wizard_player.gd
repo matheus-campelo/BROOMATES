@@ -15,6 +15,8 @@ const SLOT_HAT: StringName = &"hat"
 const SLOT_BEARD: StringName = &"beard"
 const MIN_TUMBLE_SEC: float = 1.2
 const MAX_TUMBLE_SEC: float = 2.0
+const GLIDE_SPEED: float = 0.8
+const CHUTE_BRAKE: float = 40.0  # m/s2
 
 signal stamina_changed(current: float, max_value: float)
 signal tumble_started(duration: float, impact_dir: Vector3)
@@ -55,6 +57,8 @@ var facing_yaw: float:
 	get: return _visual_root.rotation.y
 	set(value): _visual_root.rotation.y = value
 
+## Set by RescueSync.
+var is_gliding: bool = false
 var _state: State = State.ACTIVE
 var _stamina: WizardStamina = WizardStamina.new()
 var _posture: WizardPosture = WizardPosture.new()
@@ -88,7 +92,7 @@ func _ready() -> void:
 		add_to_group(&"players")
 	_stamina.setup(max_stamina, stamina_drain_rate, stamina_regen_rate,
 		stamina_regen_delay, sprint_recover_threshold)
-	_stamina.changed.connect(_on_stamina_changed)
+	_stamina.changed.connect(stamina_changed.emit)
 	# Capsula por instancia (sub-recurso compartilhado vazaria o agachar p/ o 2P).
 	_collider.shape = _collider.shape.duplicate() as Shape3D
 	_posture.setup(_collider, _ceiling_ray, _visual_root)
@@ -146,8 +150,14 @@ func _physics_process(delta: float) -> void:
 	_visual_root.update_animation(delta, flat_speed, is_on_floor() and not sliding, velocity.y,
 		_posture.is_crouching(), int(_hands.get_hold_weight()), _state == State.TUMBLED,
 		_state == State.SEATED and not sliding)
+## One tick in the air: down it goes, and slowly under the parachute.
+func fall(delta: float) -> void:
+	if is_gliding and velocity.y < -GLIDE_SPEED:
+		velocity.y = move_toward(velocity.y, -GLIDE_SPEED, CHUTE_BRAKE * delta)
+	else:
+		velocity.y -= gravity * delta
 func _process_tumbled(delta: float) -> void:
-	velocity.y -= gravity * delta
+	fall(delta)
 	var drag_t: float = clampf((4.5 if is_on_floor() else 1.0) * delta, 0.0, 1.0)
 	velocity.x = lerpf(velocity.x, 0.0, drag_t)
 	velocity.z = lerpf(velocity.z, 0.0, drag_t)
@@ -188,6 +198,7 @@ func is_tumbled() -> bool: return _state == State.TUMBLED
 func is_grounded() -> bool: return is_on_floor()
 func is_seated() -> bool: return _state == State.SEATED
 func _on_boarded(_seat_index: int) -> void:
+	if _state == State.TUMBLED: _end_tumble()  # hoisted while still dizzy
 	_state = State.SEATED
 	_input.gate.enter(InputGate.State.SEATED)
 	velocity = Vector3.ZERO
@@ -209,9 +220,8 @@ func get_movement_reference() -> WizardPlayer:
 	return _movement_reference
 
 func get_stamina() -> float: return _stamina.current()
+func is_winded() -> bool: return _stamina.is_winded()
 func is_crouching() -> bool: return _posture.is_crouching()
-func _on_stamina_changed(current: float, max_value: float) -> void:
-	stamina_changed.emit(current, max_value)
 func is_cosmetic_detached(slot: StringName) -> bool:
 	return _cosmetics.is_detached(slot)
 ## Solta chapeu/barba sem tombar (voo duro/colisao sentado, Onda 3).

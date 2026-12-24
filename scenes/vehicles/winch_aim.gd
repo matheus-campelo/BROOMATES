@@ -3,7 +3,8 @@ extends RefCounted
 ## What the winch's hook can hold, and which of it a player means. The operator's
 ## marker and the host's answer both ask here, so what lights up is what is caught.
 
-const TARGET_LAYER_BIT: int = 256
+const TARGET_LAYER: int = 9
+const TARGET_LAYER_BIT: int = 1 << TARGET_LAYER - 1
 const WALL_LAYER_BIT: int = 1
 ## The rope's length.
 const REACH_M: float = 14.0
@@ -23,10 +24,15 @@ static func is_target(body: Node) -> bool:
 ## a wall as in a crate that fell over, to its middle. INF when something stops it first.
 static func way_to(world: World3D, from: Vector3, target: PhysicsBody3D) -> Vector3:
 	for to: Vector3 in [hook_point(target), target.global_position]:
-		if world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
-				from, to, WALL_LAYER_BIT | TARGET_LAYER_BIT, [target.get_rid()])).is_empty():
+		if is_free(world, from, to, target):
 			return to
 	return Vector3.INF
+
+
+## Nothing between the two but the target itself.
+static func is_free(world: World3D, from: Vector3, to: Vector3, target: PhysicsBody3D) -> bool:
+	return world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+			from, to, WALL_LAYER_BIT | TARGET_LAYER_BIT, [target.get_rid()])).is_empty()
 
 
 ## Where the hook holds it.

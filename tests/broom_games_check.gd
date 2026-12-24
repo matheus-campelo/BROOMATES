@@ -7,6 +7,9 @@ extends GamesCheck
 ## The gate of M1 allows 0.5 m. At full speed a broom that only jumps from one packet
 ## to the next moves 0.15 m too far in a tick, so a smooth one must stay below that.
 const SMOOTH_M: float = 0.1
+## The slots, and so the seats, of whoever flies: the operator has altitude and winch.
+const PILOT: int = 0
+const OPERATOR: int = 1
 
 var _probe: WinchProbe = WinchProbe.new()
 
@@ -22,6 +25,49 @@ func _enter_with(players: int) -> void:
 	if current_scene.scene_file_path != SyncProbe.ONLINE_PATH:
 		current_scene.call(&"_depart")
 	await _until(func() -> bool: return _probe.games_showing(players) == players, ARENA_SEC)
+
+
+## Up into a hover, with the brake on.
+func _take_off() -> void:
+	_press(OPERATOR, KEY_CTRL, true)
+	_press(OPERATOR, KEY_W, true)
+	await _until(func() -> bool: return _probe.all_show("height").min() > 2.6)
+	_press(OPERATOR, KEY_W, false)
+	await _hover()
+
+
+## Steers and climbs there with the keys of the two seats, and brakes over it. The
+## guest's keys arrive late, so it lets go of them before the broom is there.
+func _fly_to(there: Vector3) -> void:
+	var keys: Dictionary[Key, int] = {KEY_A: PILOT, KEY_D: PILOT, KEY_SHIFT: PILOT,
+			KEY_W: OPERATOR, KEY_S: OPERATOR, KEY_CTRL: OPERATOR}
+	var held: Dictionary[Key, bool] = {}
+	var limit: int = Time.get_ticks_msec() + 30000
+	while Time.get_ticks_msec() < limit:
+		await physics_frame
+		var broom: Broom = _probe.broom()
+		var way: Vector3 = there - broom.global_position
+		way.y -= broom.linear_velocity.y * 0.6
+		var flat_m: float = Vector2(way.x, way.z).length()
+		if flat_m < 0.8 and absf(way.y) < 0.4 and broom.linear_velocity.length() < 0.4:
+			break
+		var off: float = angle_difference(broom.global_rotation.y, atan2(-way.x, -way.z))
+		var stop_m: float = broom.linear_velocity.length() * 0.9
+		var wanted: Dictionary[Key, bool] = {
+			KEY_A: flat_m > 1.0 and off > 0.08, KEY_D: flat_m > 1.0 and off < -0.08,
+			KEY_SHIFT: flat_m > 6.0 and absf(off) < 0.3,
+			KEY_W: way.y > 0.3, KEY_S: way.y < -0.3,
+			KEY_CTRL: flat_m < stop_m or flat_m < 0.6 or absf(off) > 0.5}
+		for key: Key in keys:
+			if wanted[key] != held.get(key, false):
+				held[key] = wanted[key]
+				_press(keys[key], key, wanted[key])
+	for key: Key in keys:
+		_press(keys[key], key, key == KEY_CTRL)
+
+
+func _aim(slot: int, there: Vector3) -> void:
+	_probe.look_at.rpc_id(_net.peer_at(slot), there)
 
 
 ## Down until the ground is near, then in short taps: faster is a hard landing.
