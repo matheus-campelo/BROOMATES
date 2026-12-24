@@ -1,16 +1,20 @@
 class_name EconomyManagerNode
 extends Node
-## The group's coins and what moves them: the sale of the grimoire, the torn page, the
-## teleport rescue and the quota (GDD 3.3 and 6.2, CONTRACTS 4.4). Only the host runs
-## this; whoever calls has already checked who asked and in which phase of the night.
+## The group's coins, what moves them and what they bought: the sale of the grimoire, the
+## torn page, the teleport rescue and the quota (GDD 3.3 and 6.2, CONTRACTS 4.4). Only the
+## host runs this; whoever calls has already checked who asked and in which phase of the
+## night.
 
 signal balance_changed(new_balance: int)
 ## paid is how much of the quota the balance covers once the inspection fee is set aside.
 signal quota_updated(paid: int, target: int)
 signal torn_page_saved(spell_id: StringName)
 signal cycle_quota_result(success: bool)
+## Something that the save keeps is different now (CONTRACTS 8).
+signal progress_changed
 
 const DATA: EconomyData = preload("res://data/economy/economy.tres")
+const FIRST_BROOM: BroomData = preload("res://data/brooms/apprentice_broom.tres")
 
 ## Below zero while the group owes a rescue.
 var balance: int = 0:
@@ -18,15 +22,25 @@ var balance: int = 0:
 		balance = value
 		balance_changed.emit(balance)
 		quota_updated.emit(quota_covered(), quota)
+		progress_changed.emit()
 var quota: int = 0:
 	set(value):
 		quota = value
 		quota_updated.emit(quota_covered(), quota)
+		progress_changed.emit()
 ## From 1, set by GameManager.
 var cycle: int = 1
 ## Charges a night that the group's page of each spell gives, by spell id.
 var pages: Dictionary[StringName, int] = {}
 var equipped: Array[StringName] = []
+var broom_id: StringName = FIRST_BROOM.id:
+	set(value):
+		broom_id = value
+		progress_changed.emit()
+## Hats and beards bought or earned, the group's for good.
+var cosmetics_unlocked: Array[StringName] = []
+## By slot; a slot that is not here has what the wizard comes with.
+var cosmetics_equipped: Dictionary[StringName, StringName] = {}
 
 
 ## Prices the cycle for this many players; alone, a player trains with the pair's quota.
@@ -53,11 +67,13 @@ func pay_rescue() -> void:
 	balance -= rescue_cost()
 
 
-## The last night is over: the Guild takes the fee and the quota, or everything. Torn
-## pages are the group's for good and stay either way.
+## The last night is over: the Guild takes the fee and the quota, or the coins and the
+## broom. Torn pages and cosmetics are the group's for good and stay either way.
 func close_cycle() -> bool:
 	var success: bool = quota_covered() == quota
 	balance = balance - inspection_fee() - quota if success else 0
+	if not success:
+		broom_id = FIRST_BROOM.id
 	cycle_quota_result.emit(success)
 	return success
 
@@ -110,6 +126,7 @@ func sell_book(book: Array[SpellData], torn: int = -1) -> void:
 		var spell_id: StringName = book[torn].id
 		pages[spell_id] = mini(pages.get(spell_id, 0) + 1, DATA.max_page_charges)
 		torn_page_saved.emit(spell_id)
+		progress_changed.emit()
 
 
 ## False when the group has no such page to add or no room for it tonight.
@@ -118,11 +135,24 @@ func equip_page(spell_id: StringName) -> bool:
 			or equipped.size() >= DATA.max_equipped_pages):
 		return false
 	equipped.append(spell_id)
+	progress_changed.emit()
 	return true
 
 
 func unequip_page(spell_id: StringName) -> void:
 	equipped.erase(spell_id)
+	progress_changed.emit()
+
+
+func unlock_cosmetic(cosmetic_id: StringName) -> void:
+	if not cosmetics_unlocked.has(cosmetic_id):
+		cosmetics_unlocked.append(cosmetic_id)
+		progress_changed.emit()
+
+
+func equip_cosmetic(slot: StringName, cosmetic_id: StringName) -> void:
+	cosmetics_equipped[slot] = cosmetic_id
+	progress_changed.emit()
 
 
 ## position counts from 1.
