@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/vehicles/broom_test.gd" id="1_test"]
 [ext_resource type="Environment" path="res://assets/environments/base_world_env.tres" id="2_env"]
-[ext_resource type="Material" path="res://assets/materials/toy_matte_base.tres" id="3_mat"]
+[ext_resource type="Material" path="res://assets/materials/triplanar_noise.tres" id="3_mat"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/broom.tscn" id="4_broom"]
 [ext_resource type="PackedScene" path="res://scenes/player/wizard_player.tscn" id="5_wiz"]
 

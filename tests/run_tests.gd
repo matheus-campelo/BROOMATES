@@ -30,6 +30,7 @@ func _run_all() -> void:
 	await _run_group("hands-heavy", _group_hands_heavy)
 	await _run_group("capsule-isolation", _group_capsule_isolation)
 	await _run_group("greybox-arena", _group_greybox_arena)
+	await _run_group("palette", _group_palette)
 	await _run_broom_suite()
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failures])
 	quit(0 if _failures == 0 else 1)
@@ -92,6 +93,12 @@ func _group_greybox_arena(world: Node3D) -> void:
 	var arena_tests: GreyboxArenaTests = GreyboxArenaTests.new()
 	await arena_tests.run(self, world)
 	_absorb(arena_tests.passed, arena_tests.failed)
+
+
+func _group_palette(world: Node3D) -> void:
+	var palette_tests: PaletteTests = PaletteTests.new()
+	palette_tests.run(world)
+	_absorb(palette_tests.passed, palette_tests.failed)
 
 
 func _absorb(passed: int, failed: int) -> void:

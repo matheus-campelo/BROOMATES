@@ -1,14 +1,19 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/materials/arena_floor.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://tig4to07cmgc" path="res://assets/materials/palette_atlas.png" id="2_atlas"]
+[ext_resource type="Texture2D" path="res://assets/materials/toy_noise.tres" id="3_noise"]
 
 ;; Arena Onda 2: chao azulejo + zonas (ver arena_palette.md).
 [resource]
 shader = ExtResource("1_shader")
-shader_parameter/tile_a = Color(0.2578, 0.3746, 0.325, 1)
-shader_parameter/tile_b = Color(0.1643, 0.2793, 0.2578, 1)
-shader_parameter/grout_color = Color(0.0516, 0.1056, 0.0815, 1)
-shader_parameter/skirt_color = Color(0.0608, 0.1332, 0.1056, 1)
-shader_parameter/line_cais = Color(0.0063, 0.1483, 0.1812, 1)
-shader_parameter/line_voo = Color(0.5468, 0.0608, 0.0358, 1)
-shader_parameter/line_aisle = Color(0.8727, 0.4563, 0.0154, 1)
+shader_parameter/palette_atlas = ExtResource("2_atlas")
+shader_parameter/noise = ExtResource("3_noise")
+shader_parameter/tile_a_tone = Vector2(0.875, 0.28125)
+shader_parameter/tile_b_tone = Vector2(0.875, 0.375)
+shader_parameter/grout_tone = Vector2(0.875, 0.46875)
+shader_parameter/skirt_tone = Vector2(0.875, 0.46875)
+shader_parameter/line_cais_tone = Vector2(0.125, 0.46875)
+shader_parameter/line_voo_tone = Vector2(0.625, 0.375)
+shader_parameter/line_aisle_tone = Vector2(0.375, 0.375)
+shader_parameter/roughness_value = 0.88
