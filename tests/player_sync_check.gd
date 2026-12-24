@@ -62,6 +62,40 @@ func _the_buffer_keeps_its_rules() -> void:
 	buffer.push(put, 2.2)
 	_equal([buffer.sample(2.25, 0.0).position.x < 6.0, buffer.sample(2.31, 0.0).position.x], [true, 50.0],
 			"it jumps to where the host put it")
+	_a_slower_route_rebuffers()
+
+
+## The route gets 350 ms slower mid-flight (a relay change, a busy Wi-Fi): the
+## remembered least delayed packet is from the old route, so it must re-delay.
+func _a_slower_route_rebuffers() -> void:
+	var buffer: SnapshotBuffer = SnapshotBuffer.new()
+	var pending: Array = []
+	var before: Vector3 = Vector3.INF
+	var before_yaw: float = 0.0
+	var worst: float = 0.0
+	var counts: Array[int] = [0, 0]  # frozen ticks, ticks with a stepped turn
+	for tick: int in 720:
+		var now: float = tick / 60.0
+		if tick % 2 == 0:
+			var a: float = 0.4 * now
+			var snap: BodySnapshot = BodySnapshot.new()
+			snap.time = now
+			snap.position = Vector3(20.0 * sin(a), 5.0, 20.0 * (1.0 - cos(a)))
+			snap.velocity = Vector3(8.0 * cos(a), 0.0, 8.0 * sin(a))
+			snap.rotation = Quaternion(Vector3.UP, -a)
+			pending.append([now + (0.04 if now < 3.0 else 0.39), snap])
+		for p: Array in pending.filter(func(p: Array) -> bool: return p[0] <= now):
+			buffer.push(p[1], p[0])
+		pending = pending.filter(func(p: Array) -> bool: return p[0] > now)
+		if buffer.is_empty(): continue
+		var shown: BodySnapshot = buffer.sample(now, 1.0 / 60.0)
+		if now >= 5.0 and before != Vector3.INF:
+			worst = maxf(worst, (shown.position - before - shown.velocity / 60.0).length())
+			counts[0] += int(shown.position.distance_to(before) < 0.001)
+			counts[1] += int(absf(angle_difference(shown.rotation.get_euler().y, before_yaw)) < 0.000001)
+		before = shown.position
+		before_yaw = shown.rotation.get_euler().y
+	_equal([worst < 0.02, counts], [true, [0, 0]], "a slower route re-delays (%.3f m)" % worst)
 
 
 func _everyone_meets_in_the_arena() -> void:
