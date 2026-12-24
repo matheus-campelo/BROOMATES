@@ -44,6 +44,18 @@ func wizard() -> WizardPlayer:
 	return get_tree().current_scene.get_node(^"WizardPlayer") as WizardPlayer
 
 
+## Milliseconds between the stamps of consecutive physics ticks in this game.
+func stamp_steps_ms(ticks: int) -> Array[float]:
+	var steps: Array[float] = []
+	await get_tree().physics_frame
+	var last: float = crew()._clock
+	while steps.size() < ticks:
+		await get_tree().physics_frame
+		steps.append((crew()._clock - last) * 1000.0)
+		last = crew()._clock
+	return steps
+
+
 @rpc("any_peer", "call_local", "reliable")
 func tell(report: Dictionary) -> void:
 	reports[multiplayer.get_remote_sender_id()] = report

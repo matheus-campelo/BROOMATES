@@ -39,6 +39,7 @@ func _run() -> void:
 	await _until(func() -> bool: return _net.peer_at(3) != 0)
 	_the_buffer_keeps_its_rules()
 	await _everyone_meets_in_the_arena()
+	await _stamps_are_even_at_55_fps()
 	await _each_wizard_walks_in_every_game()
 	await _one_press_is_one_jump_everywhere()
 	await _poses_are_seen_everywhere()
@@ -97,6 +98,17 @@ func _everyone_meets_in_the_arena() -> void:
 	for slot: int in 4:
 		await _until(func() -> bool: return _probe.seen_at(slot, STARTS[slot]) == 4)
 		_equal(_probe.seen_at(slot, STARTS[slot]), 4, "wizard %d stands at its own start in every game" % (slot + 1))
+
+
+## CONTRACTS 7.2: one even step per physics tick. At 55 frames a second some frames
+## run two ticks, and a stamp that followed the real clock would hardly move there.
+func _stamps_are_even_at_55_fps() -> void:
+	Engine.max_fps = 55
+	await _wait(0.5)
+	var steps_ms: Array[float] = await _probe.stamp_steps_ms(120)
+	Engine.max_fps = 60
+	_equal([steps_ms.min() > 12.0, steps_ms.max() < 20.0], [true, true],
+			"at 55 frames a second every stamp is about 16.7 ms after the last one")
 
 
 func _each_wizard_walks_in_every_game() -> void:

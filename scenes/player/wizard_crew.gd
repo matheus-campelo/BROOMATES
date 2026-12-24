@@ -14,6 +14,8 @@ extends Node
 const MENU_PATH: String = "res://scenes/main/main_menu.tscn"
 const REMOTE_SCENE: PackedScene = preload("res://scenes/player/remote_wizard.tscn")
 const TICKS_PER_SEND: int = 2
+## Two ticks: how far the clock lags inside a frame that runs three of them.
+const CLOCK_LAG_SEC: float = 2.0 / 60.0
 const CLOCK_SLEW: float = 0.1
 const CLOCK_SNAP_SEC: float = 0.25
 
@@ -66,9 +68,12 @@ func _physics_process(delta: float) -> void:
 
 func _tick_clock(delta: float) -> void:
 	var real: float = _real_clock()
-	_clock = minf(_clock + delta * (1.0 + CLOCK_SLEW), real)
+	_clock += delta
 	if real - _clock > CLOCK_SNAP_SEC:
 		_clock = real
+	elif real - _clock > CLOCK_LAG_SEC:  # a stall dropped ticks
+		_clock += delta * CLOCK_SLEW
+	_clock = minf(_clock, real)
 
 
 func _real_clock() -> float:
