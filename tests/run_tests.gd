@@ -24,6 +24,7 @@ func _initialize() -> void:
 
 func _run_all() -> void:
 	await _run_group("contracts+camera", _group_contracts_and_camera)
+	await _run_group("camera-boom", _group_camera_boom)
 	await _run_group("wizard-visual", _group_wizard_visual)
 	await _run_group("tumble+reattach", _group_tumble_and_reattach)
 	await _run_group("hands-heavy", _group_hands_heavy)
@@ -55,6 +56,12 @@ func _run_group(group_name: String, group: Callable) -> void:
 func _group_contracts_and_camera(world: Node3D) -> void:
 	_test_scene_contracts(world)
 	_test_camera_clamp(world)
+
+
+func _group_camera_boom(world: Node3D) -> void:
+	var boom_tests: CameraBoomTests = CameraBoomTests.new()
+	await boom_tests.run(self, world)
+	_absorb(boom_tests.passed, boom_tests.failed)
 
 
 func _group_wizard_visual(world: Node3D) -> void:

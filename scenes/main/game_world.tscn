@@ -910,7 +910,7 @@ na ordem: +100 e +3s · fora: +40
 carga no cesto pontua · pouse ancorado p/ fechar"
 
 [node name="SignAbyss" type="StaticBody3D" parent="GreyboxArena"]
-transform = Transform3D(0.825336, 0, 0.564642, 0, 1, 0, -0.564642, 0, 0.825336, 8.6, 0.75, 8.4)
+transform = Transform3D(0.258819, 0, -0.965926, 0, 1, 0, 0.965926, 0, 0.258819, 10, 0.75, 14)
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/SignAbyss"]
