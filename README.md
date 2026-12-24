@@ -61,7 +61,7 @@ Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-g
 
 ## Merge e Git LFS (receita resumida)
 
-Detalhe normativo em [`docs/CONTRACTS.md`](docs/CONTRACTS.md) §13. Resumo: 1 módulo = 1 branch = 1 PR; binários (`png/glb/gltf/wav/ogg`) só via Git LFS (`.gitattributes`), com `git lfs pull` antes de abrir o projeto e conferência de que o arquivo no remoto é objeto LFS, não ponteiro vazio nem binário comum; PR só mergeia com CI verde no remoto, item do `PROGRESS.md` marcado no próprio PR e — no caso de asset — linha de proveniência/licença em `docs/DEPENDENCIES.md`. `[x]` no `PROGRESS.md` significa **mergeado na main**; trabalho integrado só numa cópia local é registrado como tal, nunca como concluído na main. Não mergear PR de modelo/arte antes de o binário estar na branch via LFS e um clone limpo importar sem erro.
+Detalhe normativo em [`docs/CONTRACTS.md`](docs/CONTRACTS.md) §13. Resumo: 1 módulo = 1 branch = 1 PR; binários (`png/glb/gltf/wav/ogg`) só via Git LFS (`.gitattributes`, que nomeia as exceções), com `git lfs pull` antes de abrir o projeto e conferência de que o arquivo no remoto é objeto LFS, não ponteiro vazio nem binário comum; PR só mergeia com CI verde no remoto, item do `PROGRESS.md` marcado no próprio PR e — no caso de asset — linha de proveniência/licença em `docs/DEPENDENCIES.md`. `[x]` no `PROGRESS.md` significa **mergeado na main**; trabalho integrado só numa cópia local é registrado como tal, nunca como concluído na main. Não mergear PR de modelo/arte antes de o binário estar na branch via LFS e um clone limpo importar sem erro.
 
 ## Convenção de Branches e Commits
 
