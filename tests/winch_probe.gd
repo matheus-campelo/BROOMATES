@@ -1,10 +1,11 @@
 class_name WinchProbe
 extends BroomProbe
 ## BroomProbe for the checks of the winch and the crates: also tells what each game
-## shows of the hook, the crane, the horn and every crate, and measures on the host
-## whether they all show a crate in the same place. A guest sees everything a tenth of
-## a second late (CONTRACTS 7.1), so what counts for a loose crate is how far it is
-## from the way the host's crate just came, and for a held one whose hands it is in.
+## shows of the hook, the crane, the horn, every crate and the sparks where one hits
+## hard, and measures on the host whether they all show a crate in the same place. A
+## guest sees everything a tenth of a second late (CONTRACTS 7.1), so what counts for a
+## loose crate is how far it is from the way the host's crate just came, and for a held
+## one whose hands it is in.
 
 const PAD: int = 0
 const SHOP: int = 1
@@ -22,6 +23,7 @@ var worst_off_hands_m: float = 0.0
 var _trail: Array[Array] = []
 var _hears_tools: bool = false
 var _tools: Array[String] = []
+var _sparks: Array[Vector3] = []
 
 
 func crate(index: int) -> SharedCrate:
@@ -39,6 +41,10 @@ func _observe() -> Dictionary:
 		shown.get_horn().blown.connect(_tools.append.bind("horn"))
 		shown.get_cargo().cargo_slid.connect(func(held: bool) -> void:
 			_tools.append("cargo held" if held else "cargo lost"))
+		shown.get_node(^"../VfxDirector").child_entered_tree.connect(func(effect: Node) -> void:
+			if effect is FragileImpact:
+				# The director puts it in its place right after adding it.
+				(func() -> void: _sparks.append((effect as Node3D).global_position)).call_deferred())
 	var crates: Array[SharedCrate] = []
 	crates.assign(shown.get_node(^"../Crates").get_children())
 	report.merge({
@@ -50,6 +56,7 @@ func _observe() -> Dictionary:
 		"aims": shown.get_winch().get_sight().has_target(),
 		"crane": shown.get_crane().is_on(),
 		"tools": _tools,
+		"sparks": _sparks,
 	})
 	return report
 

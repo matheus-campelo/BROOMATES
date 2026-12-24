@@ -13,7 +13,7 @@ extends Node3D
 signal landed(pad: LobbyPad)
 
 const WIZARD_SCENE: PackedScene = preload("res://scenes/player/wizard_puppet.tscn")
-const DUST_SCENE: PackedScene = preload("res://scenes/vfx/dust_puff.tscn")
+const DUST_SCENE: PackedScene = preload("res://scenes/vfx/vfx_dust_puff.tscn")
 const SKY_HEIGHT: float = 9.0
 const FALL_SEC: float = 0.62
 const EMBLEM_SCALE: float = 3.9

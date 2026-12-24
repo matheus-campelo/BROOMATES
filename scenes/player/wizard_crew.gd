@@ -207,7 +207,6 @@ func _add_remote(slot: int) -> RemoteWizard:
 	_audio.bind_seat(SeatController.of(remote), remote)
 	_audio.bind_hands(CarryHands.of(remote), remote)
 	_vfx.bind_wizard(remote)
-	_vfx.bind_hands(CarryHands.of(remote))
 	_remotes[slot] = remote
 	return remote
 

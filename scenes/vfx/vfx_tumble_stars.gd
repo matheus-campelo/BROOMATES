@@ -2,11 +2,15 @@ class_name TumbleStars
 extends VfxEffect
 ## Estrelas girando sobre a cabeca durante o tombo (leitura comica classica).
 ##
-## Arvore: TumbleStars (Node3D, filho do mago ou posicionado nele)
+## Arvore: TumbleStars (Node3D, filho do mago)
 ##         '- Star0..StarN (MeshInstance3D, estrela procedural emissiva)
 ## Sem particulas: N malhas orbitando em _process (barato e deterministico).
 ## API: play(duration_sec) gira por `duration` (use a do tumble_started);
-##      stop() encerra ja. Origem = pes do mago; altura vem do tuning.
+##      stop() encerra ja. Origem = a cabeca de `wearer`, onde o tombo a
+##      deixar; sem ele, onde o no estiver.
+
+## A fall lays the body down, so the head is nowhere near where it stood.
+var wearer: WizardVisual = null
 
 var _stars: Array[MeshInstance3D] = []
 var _time_left: float = 0.0
@@ -16,7 +20,7 @@ var _angle: float = 0.0
 func _build() -> void:
 	var star_mesh: ArrayMesh = _make_star_mesh(tuning.star_size)
 	var material: StandardMaterial3D = _solid_material(
-			tuning.star_color, 2.2)
+			tuning.star_color, tuning.star_energy)
 	for index: int in tuning.star_count:
 		var star: MeshInstance3D = MeshInstance3D.new()
 		star.name = "Star%d" % index
@@ -66,6 +70,10 @@ func _process(delta: float) -> void:
 
 func _update_orbit(delta: float) -> void:
 	_angle += tuning.star_orbit_speed_rad * delta
+	if wearer != null:
+		global_position = wearer.get_cosmetic_spawn_position(WizardVisual.SLOT_HAT)
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var facing: Basis = camera.global_basis if camera != null else Basis.IDENTITY
 	for index: int in _stars.size():
 		var phase: float = _angle + TAU * float(index) / float(_stars.size())
 		var bob: float = sin(phase * 2.0) * 0.05
@@ -73,8 +81,9 @@ func _update_orbit(delta: float) -> void:
 				cos(phase) * tuning.star_orbit_radius,
 				tuning.star_height + bob,
 				sin(phase) * tuning.star_orbit_radius)
-		_stars[index].rotation.y = -phase
-		_stars[index].rotation.z = phase * 0.7
+		# Seen from the side a star is only a bar, so each one rocks towards the camera.
+		_stars[index].global_basis = facing * Basis(Vector3.BACK, phase * 0.7) \
+				* Basis(Vector3.UP, sin(phase) * 0.6)
 
 
 ## Estrela de 5 pontas extrudada (prisma), gerada por triangulacao em leque.

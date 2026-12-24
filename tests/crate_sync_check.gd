@@ -2,8 +2,9 @@ extends BroomGamesCheck
 ## Three players and then a fourth pass the shared crate around: in hands, thrown,
 ## in the broom's basket, dropped by who falls over or leaves.
 ## Intent: docs/PROGRESS.md M1.4 "a caixa compartilhada e vista igual por todos os
-## clientes (host-autoridade, interpolacao)", and docs/CONTRACTS.md 7 (only the host
-## decides; its gate for M1 allows 0.5 m between two games).
+## clientes (host-autoridade, interpolacao)", docs/CONTRACTS.md 7 (only the host
+## decides; its gate for M1 allows 0.5 m between two games), and docs/PROGRESS.md M2.7c
+## "faiscas em impacto fragil >4 m/s", which every game shows without a message for it.
 ## Run: godot --headless --path . --script res://tests/crate_sync_check.gd
 
 const GATE_M: float = 0.5
@@ -55,6 +56,10 @@ func _the_throw_lands_in_one_place() -> void:
 	await _is_in_one_place("once it lies still")
 	_equal(_probe.worst_off_path_m < GATE_M, true,
 			"and flew the same way there (%.2f m off at worst)" % _probe.worst_off_path_m)
+	var first: Array = _probe.all_show("sparks").map(func(sparks: Array) -> Vector3:
+		return sparks.front() if not sparks.is_empty() else Vector3.INF)
+	_equal(first.map(func(at: Vector3) -> bool: return at.distance_to(first[0]) < GATE_M),
+			_in_each_game(true), "every game shows the sparks where it hit (%s)" % [first])
 
 
 func _only_one_of_two_gets_it() -> void:

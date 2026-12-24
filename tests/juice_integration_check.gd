@@ -23,6 +23,7 @@ var _hud: PlayerHud
 var _camera: Camera3D
 var _juice: CameraJuice
 var _flight: JuiceFlightPhase = JuiceFlightPhase.new()
+var _ground: JuiceGroundPhase = JuiceGroundPhase.new()
 
 
 func _initialize() -> void:
@@ -43,6 +44,7 @@ func _run() -> void:
 		return
 	_flight.setup(self, _p1, _p2, _broom, _hud, _camera, _sfx, _events)
 	_flight.asserted.connect(_assert)
+	_ground.asserted.connect(_assert)
 	_connect_log(world)  # antes da arvore: captura ate a ancora inicial
 	root.add_child(world)
 	await _flight.frames(90)
@@ -69,6 +71,8 @@ func _run() -> void:
 	await _flight.land_and_disembark()
 	await _flight.tumble(world)
 	await _abyss_and_ring()
+	# Last, so that its own falls and landings answer for none of the sounds above.
+	await _ground.play(world, _p1, _flight)
 	_flight.release_all()
 	print("JUICE SUMMARY: %d passed, %d failed | sfx=%s"
 			% [_passed, _failed, str(_sfx)])

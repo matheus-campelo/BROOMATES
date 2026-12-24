@@ -19,9 +19,6 @@ class BroomStub:
 	extends Node3D
 	signal anchor_engaged
 	signal anchor_released
-class HandsStub:
-	extends Node3D
-	signal item_released(body: Node3D)
 func _initialize() -> void:
 	call_deferred(&"_run")
 func _run() -> void:
@@ -33,7 +30,7 @@ func _run() -> void:
 	total_budget += await _test_stars()
 	total_budget += await _test_turbo()
 	total_budget += await _test_ring()
-	total_budget += await _test_crate()
+	total_budget += await _test_fragile()
 	total_budget += await _test_splash()
 	_check(total_budget <= 220, "orcamento total dos 6 efeitos <= 220 (%d)" % total_budget)
 	VfxCameraCheck.new().run(root, _check)
@@ -56,11 +53,11 @@ func _check_budget(effect: VfxEffect, label: String) -> int:
 					emitter.amount])
 	return budget
 func _test_dust() -> int:
-	var dust: DustPuff = _spawn("res://scenes/vfx/dust_puff.tscn") as DustPuff
+	var dust: DustPuff = _spawn("res://scenes/vfx/vfx_dust_puff.tscn") as DustPuff
 	await process_frame
 	dust.play(1.4)
 	_check(dust.is_playing(), "DustPuff.play emite (pouso)")
-	dust.set_running(true, 0.8)
+	dust.set_running(true, Vector3(8.2, 0.0, 0.0))
 	_check(dust.is_running(), "DustPuff.set_running liga rastro de corrida")
 	dust.set_running(false)
 	_check(not dust.is_running(), "DustPuff.set_running(false) desliga")
@@ -69,7 +66,7 @@ func _test_dust() -> int:
 	await process_frame
 	return budget
 func _test_stars() -> int:
-	var stars: TumbleStars = _spawn("res://scenes/vfx/tumble_stars.tscn") as TumbleStars
+	var stars: TumbleStars = _spawn("res://scenes/vfx/vfx_tumble_stars.tscn") as TumbleStars
 	await process_frame
 	var finished_count: Array[int] = [0]
 	stars.finished.connect(func(_e: VfxEffect) -> void: finished_count[0] += 1)
@@ -113,13 +110,13 @@ func _test_ring() -> int:
 	ring.queue_free()
 	await process_frame
 	return budget
-func _test_crate() -> int:
-	var crate: CrateImpact = _spawn("res://scenes/vfx/crate_impact.tscn") as CrateImpact
+func _test_fragile() -> int:
+	var fragile: FragileImpact = _spawn("res://scenes/vfx/vfx_fragile_impact.tscn") as FragileImpact
 	await process_frame
-	crate.burst_along(Vector3(0.4, 1.0, 0.0), 1.5)
-	_check(crate.is_playing(), "CrateImpact.burst_along emite lascas+poeira")
-	var budget: int = _check_budget(crate, "CrateImpact")
-	crate.queue_free()
+	fragile.burst_along(Vector3(0.4, 1.0, 0.0), 1.5)
+	_check(fragile.is_playing(), "FragileImpact.burst_along emite faiscas+lascas+poeira")
+	var budget: int = _check_budget(fragile, "FragileImpact")
+	fragile.queue_free()
 	await process_frame
 	return budget
 func _test_splash() -> int:
@@ -143,8 +140,6 @@ func _test_director() -> void:
 	root.add_child(arena)
 	var broom: BroomStub = BroomStub.new()
 	root.add_child(broom)
-	var hands: HandsStub = HandsStub.new()
-	root.add_child(hands)
 	var camera: Camera3D = Camera3D.new()
 	root.add_child(camera)
 	director.bind_wizard(wizard)
@@ -155,7 +150,6 @@ func _test_director() -> void:
 	_check(director.bound_wizard_count() == 2, "VFX com paridade P2 (2 magos)")
 	director.bind_arena(arena)
 	director.bind_broom(broom)
-	director.bind_hands(hands)
 	director.bind_camera(camera)
 	await process_frame
 	var before: int = director.get_child_count()
@@ -176,11 +170,8 @@ func _test_director() -> void:
 	arena.ring_passed.emit(0, wizard)
 	arena.body_returned.emit(wizard, Vector3(2.0, 0.0, 2.0))
 	broom.anchor_engaged.emit()
-	var crate_body: RigidBody3D = RigidBody3D.new()
-	root.add_child(crate_body)
-	hands.item_released.emit(crate_body)
-	_check(director.get_child_count() >= before + 5, "anel/abismo/ancora/caixa spawnam efeitos (%d filhos)"
-			% director.get_child_count())
+	_check(director.get_child_count() == before + 5, "2 tombos, anel, abismo e ancora spawnam um efeito cada (%d)"
+			% (director.get_child_count() - before))
 	director.set_turbo(true, 1.0)
 	var trail: TurboTrail = broom.get_node("TurboTrail") as TurboTrail
 	_check(trail != null and trail.is_playing(), "set_turbo liga o rastro na vassoura")
@@ -199,7 +190,7 @@ func _test_director() -> void:
 	_check(dust.auto_free, "one-shot do diretor tem auto_free")
 	await create_timer(0.9).timeout
 	_check(not is_instance_valid(dust), "one-shot liberado apos finished")
-	for node: Node in [director, wizard, wizard_p2, arena, broom, hands, camera, crate_body]:
+	for node: Node in [director, wizard, wizard_p2, arena, broom, camera]:
 		node.queue_free()
 	await process_frame
 func _check(condition: bool, label: String) -> void:
