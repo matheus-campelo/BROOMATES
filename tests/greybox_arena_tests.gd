@@ -24,7 +24,6 @@ func run(tree: SceneTree, world: Node3D) -> void:
 	# embarcar a tripulacao e mudar accepts_local_input do P2.
 	_test_second_wizard(world, arena)
 	await _test_rings(world, arena)
-	_test_signs(world)
 	await _test_abyss_returns_wizard(world, arena)
 	await _test_abyss_returns_prop(world, arena)
 	await _test_out_of_bounds_returns_wizard(world, arena)
@@ -176,14 +175,6 @@ func _test_second_wizard(world: Node3D, arena: GreyboxArena) -> void:
 		p1_capsule.height = 1.05
 		_assert_true(p2_capsule.height > 1.4, "Crouching P1 capsule leaves P2 capsule standing")
 		p1_capsule.height = original
-
-func _test_signs(world: Node3D) -> void:
-	for sign_name: StringName in [&"SignTakeoff", &"SignRings", &"SignAbyss", &"SignTumble"]:
-		var label: Label3D = world.get_node_or_null(
-			NodePath("GreyboxArena/" + String(sign_name) + "/Label3D")) as Label3D
-		_assert_true(
-			label != null and label.text.length() > 3,
-			"Diegetic sign %s has instructions" % sign_name)
 
 func _test_abyss_returns_wizard(world: Node3D, arena: GreyboxArena) -> void:
 	var wizard: WizardPlayer = world.get_node_or_null(^"WizardPlayer") as WizardPlayer

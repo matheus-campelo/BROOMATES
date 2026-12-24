@@ -12,6 +12,7 @@ var failed: int = 0
 
 func run(world: Node3D) -> void:
 	_test_ring_sequence_labels(world)
+	_test_signs_fit_their_boards(world)
 	_test_hud_theme(world)
 
 
@@ -44,6 +45,22 @@ func _test_ring_sequence_labels(world: Node3D) -> void:
 		^"GreyboxArena/RingCounter") as Label3D
 	_assert(counter != null and counter.text.begins_with("ENTREGA:"),
 		"RingCounter starts as objective counter (ENTREGA)")
+
+
+# New players learn the arena from its signs, so no text may leave its board.
+func _test_signs_fit_their_boards(world: Node3D) -> void:
+	const MARGIN_M: float = 0.05
+	for sign_name: String in ["SignTakeoff", "SignRings", "SignAbyss", "SignTumble"]:
+		var sign_path: String = "GreyboxArena/" + sign_name
+		var board: Rect2 = _front_face(world.get_node(sign_path + "/PanelMesh") as VisualInstance3D)
+		var text: Rect2 = _front_face(world.get_node(sign_path + "/Label3D") as VisualInstance3D)
+		_assert(text.has_area() and board.grow(-MARGIN_M).encloses(text),
+			"%s: text %s fits its board %s" % [sign_name, text.size, board.size])
+
+
+static func _front_face(node: VisualInstance3D) -> Rect2:
+	var box: AABB = node.transform * node.get_aabb()
+	return Rect2(box.position.x, box.position.y, box.size.x, box.size.y)
 
 
 func _assert(condition: bool, label: String) -> void:
