@@ -1,6 +1,6 @@
 class_name RouteData
 extends Resource
-## How far the night's island is and what lies on the way (CONTRACTS 4.6). A crossing
+## How far the night's island is and what lies on the way (CONTRACTS 4.5). A crossing
 ## takes 45 to 60 s (GDD 2.2) with the broom that flies today: another way to fly
 ## needs another distance here and nothing else.
 

@@ -26,6 +26,7 @@ height = 0.04
 radius = 1.2
 
 [node name="LandingPad" type="StaticBody3D"]
+collision_layer = 513
 collision_mask = 0
 
 [node name="Pad" type="MeshInstance3D" parent="."]

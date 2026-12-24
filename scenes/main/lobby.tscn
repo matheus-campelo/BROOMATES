@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/main/invite_list.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/voice/voice_chip.tscn" id="5"]
 [ext_resource type="PackedScene" path="res://scenes/voice/voice_panel.tscn" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/main/room_address.tscn" id="7"]
 
 [node name="Lobby" type="Node3D"]
 script = ExtResource("1")
@@ -37,7 +38,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 
-[node name="Room" type="VBoxContainer" parent="Screen/Hud"]
+[node name="Room" parent="Screen/Hud" instance=ExtResource("7")]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -49,28 +50,9 @@ offset_top = -200.0
 offset_right = 260.0
 offset_bottom = -56.0
 grow_vertical = 0
-alignment = 2
-theme_override_constants/separation = 8
 
-[node name="Caption" type="Label" parent="Screen/Hud/Room"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 28
-text = "Endereço da sala"
-horizontal_alignment = 1
-
-[node name="AddressButton" type="Button" parent="Screen/Hud/Room"]
-custom_minimum_size = Vector2(420, 84)
-layout_mode = 2
+[node name="AddressButton" parent="Screen/Hud/Room" index="1"]
 focus_neighbor_right = NodePath("../../StartButton")
-size_flags_horizontal = 4
-theme_override_font_sizes/font_size = 46
-text = "192.168.0.10"
-script = ExtResource("3")
-
-[node name="OtherAddress" type="Label" parent="Screen/Hud/Room"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 24
-horizontal_alignment = 1
 
 [node name="Invites" parent="Screen/Hud" instance=ExtResource("4")]
 visible = false
@@ -153,4 +135,5 @@ offset_top = -56.0
 offset_right = -72.0
 offset_bottom = -56.0
 
+[editable path="Screen/Hud/Room"]
 [editable path="Screen/VoicePanel"]

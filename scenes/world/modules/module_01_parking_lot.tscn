@@ -1097,7 +1097,7 @@ mesh = SubResource("BoxMesh_1")
 
 [node name="Offer" type="Label3D" parent="Totem"]
 transform = Transform3D(0.99619, -0.08716, 0, 0.08716, 0.99619, 0, 0, 0, 1, 0, 8.6, 0.31)
-pixel_size = 0.01
+pixel_size = 0.00806
 modulate = Color(1, 0.9, 0.5, 1)
 outline_modulate = Color(0.42, 0.12, 0.1, 1)
 text = "QUEIMA DE
@@ -1106,7 +1106,7 @@ DIMENSIONAL"
 font_size = 72
 outline_size = 14
 cast_shadow = 0
-visibility_range_end = 115.2
+visibility_range_end = 92.8
 
 [node name="Price" type="MeshInstance3D" parent="Totem"]
 transform = Transform3D(2.97764, 0.10968, 0, -0.36561, 0.89329, 0, 0, 0, 0.4, 0.4, 6.2, 0.25)

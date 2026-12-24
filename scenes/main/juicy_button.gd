@@ -7,7 +7,7 @@ const LEAN_SCALE: float = 1.05
 const ANSWER_SEC: float = 1.2
 
 ## Where the button leans out from: 0.0 is its left edge, 0.5 its middle.
-var lean_from: float = 0.0
+@export_range(0.0, 1.0) var lean_from: float = 0.0
 
 var _spring: Tween = null
 var _answer: Tween = null

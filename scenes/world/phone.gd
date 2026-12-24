@@ -26,7 +26,7 @@ func _ready() -> void:
 func _on_used(wizard: WizardPlayer) -> void:
 	_audio.play_at(&"bell", global_position)
 	_ring()
-	_panel.take_over(wizard.get_node(^"PlayerInput") as PlayerInput)
+	_panel.player = wizard.get_node(^"PlayerInput") as PlayerInput
 	_panel.set_open(true)
 
 

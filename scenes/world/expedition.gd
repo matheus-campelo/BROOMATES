@@ -34,7 +34,7 @@ func _ready() -> void:
 	# Each takeoff is a new crossing, after one that turned back halfway too.
 	_broom.anchor_released.connect(func() -> void: _route.light_rings(_moored != _hub))
 	_game.storm_timer_updated.connect(_show_storm)
-	_game.storm_expired.connect(_audio.play_ui.bind(&"arcane_horn", 1.0, 0.55))
+	_game.storm_expired.connect(_sound_the_storm)
 	_crew.guest_entered.connect(_game.tell_storm)
 
 
@@ -81,6 +81,10 @@ func _moor(here: Haven) -> void:
 		_game.call_storm(_route.data.raid_s)
 	elif _game.come_home():
 		_game.end_night()  # until there is something to sell on the way (M2.6)
+
+
+func _sound_the_storm() -> void:
+	_audio.play_ui(&"arcane_horn", 1.0, 0.55)
 
 
 func _show_storm(seconds_left: float) -> void:
