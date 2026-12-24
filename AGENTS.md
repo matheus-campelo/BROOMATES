@@ -56,7 +56,7 @@ A fonte única e travada da verdade de design e arquitetura é [`docs/GDD.md`](d
 - **Host-autoridade:** Clientes enviam input; o host simula vassoura, guincho (mola), Grimório, itens, acessórios soltos, inimigos e economia. Predição local apenas no movimento do próprio personagem; vassoura e objetos usam interpolação nos clientes. Passageiros travam na transformação local do assento.
 - **Seed determinística:** Apenas o inteiro `seed` trafega pela rede. Cada cliente gera a mesma ilha com os 10 módulos via grafo de conectores (`Marker3D`). Conectividade **obrigatoriamente validada por BFS** antes do spawn (seed inválida incrementa automaticamente).
 - **Transporte:** **ENet** encapsulado em `NetworkManager` para desenvolvimento LAN. **Steam P2P/relay é obrigatório antes de qualquer playtest externo** (NAT). Sem servidor dedicado.
-- **VoIP espacial por proximidade — inegociável:** Entra no M1 (spike M1.5). Se a implementação falhar, troca-se a implementação (contingência TwoVoip Opus+RNNoise sobre SteamMultiplayerPeer) — **nunca** assumir Discord nem cortar o recurso. Inimigo dependente de microfone pode ser cortado; o VoIP, não.
+- **VoIP espacial por proximidade — inegociável:** Entra no M1 (spike M1.5). O spike M1.0 escolheu o two-voip (`docs/DEPENDENCIES.md`). Se a implementação falhar, troca-se a implementação — **nunca** assumir Discord nem cortar o recurso. Inimigo dependente de microfone pode ser cortado; o VoIP, não.
 
 ---
 

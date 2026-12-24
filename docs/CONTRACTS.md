@@ -183,10 +183,64 @@ Regras de RPC:
 - Todo RPC novo entra nesta seção no mesmo PR: nome, direção (cliente→host ou host→todos), parâmetros tipados e validação do host.
 - Input de voo/assento trafega como estado contínuo amostrado (não como evento por tecla); verbos ativos (turbo, guincho, escudo, isca, buzina) trafegam como intenção discreta.
 - Transporte atrás de interface única no `NetworkManager`: ENet (dev LAN) e Steam P2P/relay (externo, obrigatório antes de playtest externo). Código de gameplay nunca referencia o transporte diretamente.
-- **Spike cedo (M1.0) antes de fechar M1.1/M1.2:** validar transporte Steam (relay atrás de NAT real, convite via overlay/amigos), VoIP (signaling, NAT simétrico, convivência com o transporte Steam) e interpolação da vassoura com passageiros, com os limiares mensuráveis do gate M1 em `docs/PROGRESS.md`. A decisão netfox × interpolação manual e a escolha GodotSteam × `steam-multiplayer-peer` (incl. auditoria da licença customizada do GodotSteam pós-4.20) são registradas em `docs/DEPENDENCIES.md` ao fim do spike — o M1.6 integra a decisão, não a descobre.
+- **Decisões do spike M1.0 (24/12/2026):** transporte Steam pelo GodotSteam, voz pelo two-voip e interpolação manual da vassoura, sem netfox. Motivos, versões e licenças em `docs/DEPENDENCIES.md`; protótipo descartável em `tools/m1_0_spike/`; contratos e números na §7.1. O M1.3, o M1.5 e o M1.6 integram a decisão, não a descobrem.
 - **Identidade estável:** `peer_id` muda a cada conexão e não identifica ninguém. Rejoin usa identidade estável (SteamID no transporte Steam; token local persistente no ENet dev), registrada aqui no PR do M1.7 com o formato exato. Convite Steam (overlay/amigos) é o fluxo de "jogar com amigos"; IP/código é só dev/pré-Steam.
-- **Orçamento de rede medido, não presumido:** o spike M1.0 e o gate M1 registram tick/snapshot, banda de upload do host com 4 jogadores em relay, RTT e perda sob rede real e sob latência/perda simuladas. Os limiares de aprovação vivem em `docs/PROGRESS.md` (fonte única); este documento registra os valores medidos quando o spike rodar.
+- **Orçamento de rede medido, não presumido:** valores do spike M1.0 na §7.1; o gate M1 registra ali os de rede real. Os limiares de aprovação vivem em `docs/PROGRESS.md` (fonte única).
 - Desconexão de cliente: mago vira "ausente" no assento por até o fim da noite; rejoin com a mesma identidade estável retoma o assento. Desconexão do host encerra a sessão para todos com mensagem clara (sem migração de host no MVP).
+
+### 7.1 Contratos e números do spike M1.0
+
+Contratos que saem das medidas:
+
+- **Vassoura nos clientes (M1.3):** o host manda posição, rotação e velocidade a 30 Hz por RPC `unreliable`. O cliente descarta o que chega fora de ordem e desenha 100 ms atrás do pacote que chegou com menos atraso, não do relógio do host: na tela, a vassoura fica o atraso da rede mais 100 ms no passado. Sem pacote novo, extrapola pela velocidade por no máximo 250 ms.
+- **Passageiro (M1.3):** nos clientes o mago sentado fica preso pela transformação **local**, como filho do marcador do assento, e por construção não sai dele. Copiar a posição global em `_physics_process`, como o `SeatController` faz hoje, deixa o mago até 0,31 m fora do assento (medido).
+- **Voz (M1.5):** deve ir direto de um jogador para o outro, nunca repassada pelo host fora da LAN de dev: um salto coube no limite, dois não. No two-voip: `audio_buffer_lag_time_target` 0,06 e `lead_time` 0. O som vai por `unreliable`; os pacotes de controle, início e fim da frase, vão por `reliable`. O início e o primeiro som vão também repetidos em `unreliable` junto dos três pacotes seguintes, e quem ouve ignora o início repetido; sem isso, perder um deles atrasa ou cala a frase inteira.
+- **Nunca `unreliable_ordered`:** o `SteamMultiplayerPeer` do GodotSteam envia esse modo como confiável (lido no código-fonte, não medido), e um pacote perdido segura os seguintes. Estado contínuo e som da voz usam `unreliable`.
+- **ENet (M1.1):** o host chama `throttle_configure(1, 32, 0)` em cada conexão; o ENet repassa o ajuste para a outra ponta. Sem isso ele descarta por conta própria pacotes `unreliable` quando o atraso varia.
+
+Medido em 24/12/2026 com 1 host e 3 clientes no mesmo PC Linux, atraso, variação e perda simulados (`tc netem`), vassoura de produção em 67 m de voo reto a até 8,8 m/s. As faixas cobrem todas as execuções com os ajustes acima:
+
+| Medida | 150 ms ±20, perda 2 % | 250 ms ±20, perda 5 % | Limite |
+| --- | --- | --- | --- |
+| Maior correção da vassoura em um quadro, interpolação manual | **até 0,014 m** | **até 0,014 m** | 0,5 m |
+| Idem, netfox | 0,15 a 0,28 m | 0,20 a 0,38 m | 0,5 m |
+| Idem, sem suavização (controle) | 0,42 a 0,66 m | 0,43 a 0,99 m | 0,5 m |
+| Maior congelamento: manual / netfox / sem suavização | 0 / 83 / 83 ms | 0 / 84 / 133 ms | - |
+| Atraso da vassoura na tela (mediana): manual / netfox | 166 a 179 / 102 a 114 ms | 217 a 229 / 159 a 166 ms | - |
+| RTT medido no jogo, p50 / p95 | 167 / 183 ms | 267 / 283 ms | gate: relay real |
+| Perda medida no jogo | 0,9 a 2,8 % | 3,5 a 7,5 % | gate: relay real |
+| Upload do host com os 4 falando e a voz passando por ele (teto) | 494 kbit/s, 658 pacotes/s | 487 kbit/s, 648 pacotes/s | - |
+| Upload do host, sem voz | 191 kbit/s, 214 pacotes/s | não medido | - |
+
+Voz da entrada do microfone à saída do alto-falante, em dispositivos virtuais, por ENet com 150 ms ±20 de RTT (limite: 300 ms). "Um salto" é um cliente falando para o host, a mesma distância de rede de uma ligação direta:
+
+| Caso | Resultado |
+| --- | --- |
+| Um salto, perda 2 % | 214 a 255 ms em 21 gravações, nenhuma cortada |
+| Um salto, perda 8 % | 209 a 276 ms em 25 gravações, nenhuma cortada |
+| Dois saltos, cliente a cliente pelo host, perda 2 % e 8 % | 296 a 359 ms em 15 gravações: estoura o limite |
+| Um salto, two-voip com valores de fábrica | cerca de 900 ms |
+| Volume a 2 / 10 / 25 m (`unit_size` 6, `max_distance` 40) | -19 / -28 / -42 dB |
+| Palavras reconhecidas por transcrição automática a 2 / 10 / 25 m | 91 a 94 / 88 / 88 %; com a voz desligada, 0 |
+
+Relay da Steam com o app de testes 480, medido em 24/12/2026 entre duas máquinas do GitHub, com sessões anônimas, conexão direta desligada e 60 s de tráfego (em cada sentido, 240 mensagens de 64 bytes por segundo: 210 numeradas e 30 ecos que medem o RTT):
+
+| Medida | Resultado |
+| --- | --- |
+| Caminho informado pela Steam | relay nas duas pontas, o mesmo `iad` (Estados Unidos) |
+| Controle: só os relays da Valve bloqueados | entra na Steam, mas as pontas não se conectam |
+| RTT medido no jogo, p50 / p95 | 14 / 14 ms; o ping informado pela Steam é 2 ms |
+| Perda | 0 em 12.600 mensagens numeradas por sentido |
+| Upload de cada ponta, informado pela Steam | 163 kbit/s para 123 kbit/s de dados: cerca de 21 bytes a mais por mensagem |
+
+O atraso e a perda daqui não servem de estimativa para o Brasil: as duas máquinas estavam ao lado do mesmo relay.
+
+O que continua **não provado**:
+
+- **Fora deste protótipo:** voz direta entre dois clientes, two-voip junto do transporte Steam (M1.5 e M1.6) e a interpolação em curva e freada (M1.3). A sonda do relay usa o GodotSteam Server 4.13 com sockets crus, não o GodotSteam 4.24 escolhido nem o `SteamMultiplayerPeer` dele (M1.6).
+- **Sem app id próprio:** convite e overlay com o nome do jogo e que abram o jogo, espaço de lobbies só nosso e distribuição pela Steam. O app 480 é compartilhado por todos os desenvolvedores.
+- **Sem duas contas Steam conectadas (M1.6):** lobby, convite entre amigos e `SteamMultiplayerPeer` de ponta a ponta.
+- **Sem casas e pessoas reais (gate M1):** NAT de casa, NAT simétrico, atraso entre cidades do Brasil, voz julgada de ouvido, microfones e fones reais e atraso de áudio no Windows.
 
 ## 8. Save e Persistência
 
@@ -204,7 +258,7 @@ Política completa e registro vivo em [`docs/DEPENDENCIES.md`](DEPENDENCIES.md).
 
 - **Nenhum addon entra sem registro** em `docs/DEPENDENCIES.md` no mesmo PR: nome, versão exata pinada, origem/URL, licença, motivo e plano de remoção.
 - Addons são **vendorizados** em `addons/<nome>/` com a licença original preservada; proibido baixar dependência em tempo de build ou depender de AssetLib sem pin.
-- Candidatos previstos (spike **cedo** no M1.0, adoção em M1.5/M1.6 — ver `docs/PROGRESS.md`): integração Steam (GodotSteam ou `steam-multiplayer-peer`) para P2P/relay e solução de VoIP por proximidade. **VoIP espacial é inegociável (GDD v3.2 §0.2):** se o spike reprovar a primeira implementação, troca-se a implementação (contingência TwoVoip Opus+RNNoise sobre SteamMultiplayerPeer) dentro do orçamento reestimado do M1 (4–7 sem) — nunca se corta o recurso nem se assume Discord. Cortar inimigo dependente de microfone continua válido; cortar o VoIP, não. Não se empilham duas libs de voz ativas: a reprovada sai do repo no mesmo PR que registra a decisão em `docs/DEPENDENCIES.md`.
+- Escolhidos no spike M1.0, ainda não vendorizados: two-voip (voz, adoção no M1.5) e GodotSteam (P2P/relay, adoção no M1.6). **VoIP espacial é inegociável (GDD v3.2 §0.2):** se a implementação falhar em rede real, troca-se a implementação dentro do orçamento reestimado do M1 (4–7 sem) — nunca se corta o recurso nem se assume Discord. Cortar inimigo dependente de microfone continua válido; cortar o VoIP, não. Não se empilham duas libs de voz ativas: a reprovada sai do repo no mesmo PR que registra a decisão em `docs/DEPENDENCIES.md`.
 - CI não checa tipagem de código de terceiros em `addons/`, mas o import do projeto com o addon presente precisa passar headless.
 - Assets de terceiros (modelos, áudio, fontes) seguem a mesma regra: origem e licença registradas; sem licença clara, não entra.
 
@@ -228,8 +282,8 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 
 - Alvos do MVP: **Windows (D3D12) e Linux (Vulkan, x86_64) via Steam**, renderer Forward+, 60 fps (`≤16,6 ms`) 1080p em GTX 1060 (preset médio).
 - **Shader Baker obrigatório (Godot 4.7.2-stable):** configurar no `M4.8`/`M4.9` para eliminar *shader stutter* na primeira partida em Windows e Linux.
-- **Build distribuível mínimo nasce no M1.8, não no M4.9:** o gate M1 (redes diferentes) e o gate de diversão (amigos) exigem build fora da LAN, e o M4 é condicionado — esperar o M4.9 deixaria os dois gates sem dono. O M1.8 entrega `export_presets.cfg` mínimo (`Windows Desktop` + `Linux/X11`, saída em `builds/` ignorado pelo Git, PCK embutido desligado), templates da **mesma versão pinada (4.7.2-stable)**, `application/config/version` no `project.godot` incrementada a cada build distribuída e um canal de distribuição registrado (Steam Playtest ou zip versionado). O `M4.9` endurece isso (build reproduzível de clone limpo sem passo manual fora do script, QA pré-demo, Shader Baker) — não cria do zero.
-- **App id Steam tem dono e data cedo:** decisão humana (Matheus: criar app, taxa, nome provisório, busca de marca USPTO/INPI) é pré-requisito do spike M1.0/M1.6 — relay/lobby de verdade não roda só no app de teste. A **página pública** continua decisão do `M4.10`, pós-gate de diversão; demo e Early Access usam o mesmo app id criado cedo. Dono do build/distribuição em cada marco: item M1.8 no `docs/PROGRESS.md` (agente executa, Matheus aprova app id/marca e cada distribuição externa).
+- **Build distribuível mínimo nasce no M1.8, não no M4.9:** o gate M1 (redes diferentes) e o gate de diversão (amigos) exigem build fora da LAN, e o M4 é condicionado — esperar o M4.9 deixaria os dois gates sem dono. O M1.8 entrega `export_presets.cfg` mínimo (`Windows Desktop` + `Linux/X11`, saída em `builds/` ignorado pelo Git, PCK embutido desligado), templates da **mesma versão pinada (4.7.2-stable)**, `application/config/version` no `project.godot` incrementada a cada build distribuída e um canal de distribuição registrado (zip versionado enquanto não houver app id próprio). O `M4.9` endurece isso (build reproduzível de clone limpo sem passo manual fora do script, QA pré-demo, Shader Baker) — não cria do zero.
+- **App id Steam depois do teste com amigos (decisão de 24/12/2026):** até lá o desenvolvimento usa o app de testes da Valve (480), e a build do M1.8 vai para os amigos em zip versionado, não pela Steam. Criar o app, taxa, nome provisório e busca de marca USPTO/INPI continuam decisão humana (Matheus). O que o 480 não prova está na §7.1. A **página pública** continua decisão do `M4.10`, pós-gate de diversão; demo e Early Access usam o mesmo app id. Dono do build/distribuição em cada marco: item M1.8 no `docs/PROGRESS.md` (agente executa, Matheus aprova app id/marca e cada distribuição externa).
 - Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build registrado no PR do `M1.8` (e revisado no `M4.9`). Incompatibilidade de versão entre builds é detectada na conexão com mensagem clara (contrato no PR do M1.7/M1.8), nunca como dessincronia silenciosa.
 
 ---
