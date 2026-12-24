@@ -97,6 +97,10 @@ Regra: transição de estado cancela ações contínuas do estado anterior (turb
 
 Toda ação canônica tem binding de gamepad no `project.godot` com `device=0` e toda ação `p2_*` com `device=1` (layout Xbox como referência; Godot mapeia os demais): stick esquerdo move/pilota, stick direito gira a câmera (`camera_*`), A pula, B agacha, X agarra/verbo do assento, Y grimório, Back contrato, LB/RB alternam magia, LT arremessa/freia, RT conjura/turbo, D-pad ↑ buzina, → troca de assento, ↓ push-to-talk, ← mute, RS roda de pings, Start pausa. Funcionalidade nova sem binding de gamepad não está pronta. Remapeamento pelo jogador é pós-MVP (configurações em `user://settings.cfg`, §8).
 
+**Menus:** usam as ações `ui_*` do Godot.
+`ui_accept` (Enter, Enter do teclado numérico, Espaço, A) e `ui_cancel` (Esc, B) estão regravadas no `project.godot` porque, de fábrica, as duas não têm botão de gamepad.
+Elas aceitam qualquer controle (`device=-1`): no menu ainda não existe jogador 1 e jogador 2.
+
 ---
 
 ## 3. Node Groups
@@ -149,6 +153,22 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | `AudioManager` | `res://autoload/audio_manager.gd` | Pool de SFX 3D espaciais e troca de ambiência por módulo | `ambience_changed(zone_id: StringName)` |
 | `SaveManager` | `res://autoload/save_manager.gd` | Persistência local versionada (schema §8): progressão do grupo e configurações; só o host escreve economia | `save_loaded(version: int)`, `save_written()`, `save_recovered(from_backup: bool)` |
 
+### 5.1 `NetworkManager` (M1.1)
+
+Registrado no `project.godot`.
+O CI confere cada script sozinho, sem os autoloads, então o nome `NetworkManager` não existe ali: pegue o nó com `get_node(^"/root/NetworkManager")`, tipado por `NetworkManagerNode`.
+
+| Membro | Contrato |
+| --- | --- |
+| `create_room()`, `join_room(address: String)`, `leave_room()` | Entrar e sair de uma sala. O resultado chega pelos sinais |
+| `state: StringName` | `&"offline"`, `&"connecting"`, `&"hosting"`, `&"connected"` (constantes na classe) |
+| `last_error: StringName` | Por que a sala acabou ou não abriu: `&"cannot_host"`, `&"bad_address"`, `&"unreachable"`, `&"room_full"`, `&"host_left"`; vazio quando o jogador saiu por vontade própria |
+| `world_seed: int` | Sorteada pelo host ao abrir a sala, igual em todos; 0 fora de sala |
+| `peer_at(slot: int)`, `slot_of(peer_id: int)` | Lugar de 0 a 3, com o host sempre no 0. O lugar decide a cor do mago (`WizardPalette`); quem entra ocupa o primeiro livre |
+
+- **Ordem dos sinais ao entrar:** `connection_state_changed`, `seed_synced`, `peer_connected_game`. Este último sai uma vez por jogador na sala, inclusive o próprio.
+- **Ordem ao sair ou cair:** `peer_disconnected_game` de cada um, depois `connection_state_changed(&"offline")`, com `last_error` já preenchido.
+
 ---
 
 ## 6. Protocolo de Testes Automatizados (CI)
@@ -181,8 +201,15 @@ Regras de RPC:
 
 - Cliente **nunca** chama RPC que altere estado do mundo diretamente: envia intenção (`request_*`, ex.: `request_grab(item_id)`, `request_transcribe(altar_id)`, `request_cast(spell_id, target)`) e o host valida distância, posse, cooldown e fase da noite antes de executar e replicar o resultado (`*_applied` / sincronização de propriedade).
 - Todo RPC novo entra nesta seção no mesmo PR: nome, direção (cliente→host ou host→todos), parâmetros tipados e validação do host.
+- RPCs existentes (todas em `NetworkManager`, confiáveis, só o host pode chamar):
+
+  | RPC | Direção | Parâmetros | Quando |
+  | --- | --- | --- | --- |
+  | `sync_room` | host→cliente | `new_seed: int`, `new_slots: PackedInt32Array` (4 `peer_id`, 0 = livre) | A cada entrada ou saída, para todos os clientes |
+  | `refuse_join` | host→cliente | `reason: StringName` (um dos `last_error`) | Sala cheia, logo antes de o host desligar aquele cliente |
+
 - Input de voo/assento trafega como estado contínuo amostrado (não como evento por tecla); verbos ativos (turbo, guincho, escudo, isca, buzina) trafegam como intenção discreta.
-- Transporte atrás de interface única no `NetworkManager`: ENet (dev LAN) e Steam P2P/relay (externo, obrigatório antes de playtest externo). Código de gameplay nunca referencia o transporte diretamente.
+- Transporte atrás de interface única no `NetworkManager`: ENet (dev LAN) e Steam P2P/relay (externo, obrigatório antes de playtest externo). Código de gameplay nunca referencia o transporte diretamente. A interface é `autoload/network_transport.gd` (`NetworkTransport`); a do ENet é `autoload/enet_transport.gd`, porta UDP 7777. O M1.6 escreve a do Steam e troca `NetworkManager.transport`.
 - **Decisões do spike M1.0 (24/12/2026):** transporte Steam pelo GodotSteam, voz pelo two-voip e interpolação manual da vassoura, sem netfox. Motivos, versões e licenças em `docs/DEPENDENCIES.md`; protótipo descartável em `tools/m1_0_spike/`; contratos e números na §7.1. O M1.3, o M1.5 e o M1.6 integram a decisão, não a descobrem.
 - **Identidade estável:** `peer_id` muda a cada conexão e não identifica ninguém. Rejoin usa identidade estável (SteamID no transporte Steam; token local persistente no ENet dev), registrada aqui no PR do M1.7 com o formato exato. Convite Steam (overlay/amigos) é o fluxo de "jogar com amigos"; IP/código é só dev/pré-Steam.
 - **Orçamento de rede medido, não presumido:** valores do spike M1.0 na §7.1; o gate M1 registra ali os de rede real. Os limiares de aprovação vivem em `docs/PROGRESS.md` (fonte única).
@@ -197,6 +224,8 @@ Contratos que saem das medidas:
 - **Voz (M1.5):** deve ir direto de um jogador para o outro, nunca repassada pelo host fora da LAN de dev: um salto coube no limite, dois não. No two-voip: `audio_buffer_lag_time_target` 0,06 e `lead_time` 0. O som vai por `unreliable`; os pacotes de controle, início e fim da frase, vão por `reliable`. O início e o primeiro som vão também repetidos em `unreliable` junto dos três pacotes seguintes, e quem ouve ignora o início repetido; sem isso, perder um deles atrasa ou cala a frase inteira.
 - **Nunca `unreliable_ordered`:** o `SteamMultiplayerPeer` do GodotSteam envia esse modo como confiável (lido no código-fonte, não medido), e um pacote perdido segura os seguintes. Estado contínuo e som da voz usam `unreliable`.
 - **ENet (M1.1):** o host chama `throttle_configure(1, 32, 0)` em cada conexão; o ENet repassa o ajuste para a outra ponta. Sem isso ele descarta por conta própria pacotes `unreliable` quando o atraso varia.
+- **Quem some sem avisar (M1.1, medido no mesmo PC, matando o processo):** o host percebe a queda de um cliente em cerca de 5 s, e os clientes percebem a do host em 5 a 10 s. São os tempos de fábrica do ENet.
+- **Endereço onde ninguém responde (M1.1):** o ENet sozinho leva cerca de 31 s para desistir; o `NetworkManager` desiste em 6 s.
 
 Medido em 24/12/2026 com 1 host e 3 clientes no mesmo PC Linux, atraso, variação e perda simulados (`tc netem`), vassoura de produção em 67 m de voo reto a até 8,8 m/s. As faixas cobrem todas as execuções com os ajustes acima:
 
