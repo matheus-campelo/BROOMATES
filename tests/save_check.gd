@@ -45,12 +45,12 @@ func _progress_survives_closing() -> void:
 ## CONTRACTS 4.4: a rescue without the coins is owed to the next sale.
 func _a_debt_survives_closing() -> void:
 	var game: GameManagerNode = _open_game()
-	_economy(game).pay_rescue()
+	_economy_of(game).pay_rescue()
 	_close(game)
 	game = _open_game()
-	_equal(_economy(game).balance, -60, "a group that owes a rescue still owes it")
-	_economy(game).sell_book([PUSH, SWAP])
-	_equal(_economy(game).balance, 80, "and the next sale pays it")
+	_equal(_economy_of(game).balance, -60, "a group that owes a rescue still owes it")
+	_economy_of(game).sell_book([PUSH, SWAP])
+	_equal(_economy_of(game).balance, 80, "and the next sale pays it")
 	_close(game)
 
 
@@ -72,7 +72,7 @@ func _a_missed_quota_takes_coins_and_broom() -> void:
 func _a_night_is_saved_whole() -> void:
 	var game: GameManagerNode = _open_game()
 	game.start_night(1, 3)
-	_economy(game).balance = 1000
+	_economy_of(game).balance = 1000
 	await process_frame
 	var written: Array[Array] = []
 	var save: SaveManagerNode = game.get_node(^"../SaveManager")
@@ -87,7 +87,7 @@ func _a_night_is_saved_whole() -> void:
 func _a_damaged_save_gives_way_to_the_backup() -> void:
 	var game: GameManagerNode = _open_game()
 	for coins: int in [300, 700]:
-		_economy(game).balance = coins
+		_economy_of(game).balance = coins
 		await process_frame
 	_close(game)
 	var whole: String = FileAccess.get_file_as_string(_path)
@@ -109,10 +109,10 @@ func _a_damaged_save_gives_way_to_the_backup() -> void:
 		_put(_path + ".bak", backup.to_utf8_buffer())
 		game = _open_game()
 		await process_frame
-		_equal([_economy(game).balance, _recovered, FileAccess.get_file_as_bytes(_path) == damages[damage]],
+		_equal([_economy_of(game).balance, _recovered, FileAccess.get_file_as_bytes(_path) == damages[damage]],
 				[300, [true], true], "a save %s: the backup opens, and opening changes no file" % damage)
 		_recovered.clear()
-		_economy(game).balance = 350
+		_economy_of(game).balance = 350
 		_close(game)
 		_equal([_on_disk()[0], FileAccess.get_file_as_string(_path + ".bak") == backup,
 				FileAccess.get_file_as_bytes(_path + ".unread") == damages[damage]], [350.0, true, true],
@@ -128,25 +128,25 @@ func _a_damaged_save_gives_way_to_the_backup() -> void:
 ## already moved to the backup.
 func _a_write_cut_short_loses_nothing() -> void:
 	var game: GameManagerNode = _open_game()
-	_economy(game).balance = 500
+	_economy_of(game).balance = 500
 	_close(game)
 	_put(_path + ".tmp", "{\"version\": 1, \"bal".to_utf8_buffer())
 	game = _open_game()
-	_equal([_economy(game).balance, _recovered], [500, []], "an unfinished file does not count")
-	_economy(game).balance = 600
+	_equal([_economy_of(game).balance, _recovered], [500, []], "an unfinished file does not count")
+	_economy_of(game).balance = 600
 	_close(game)
 	DirAccess.rename_absolute(_path, _path + ".bak")
 	game = _open_game()
-	_equal([_economy(game).balance, _recovered], [600, [true]], "and between the two renames there is the backup")
+	_equal([_economy_of(game).balance, _recovered], [600, [true]], "and between the two renames there is the backup")
 	_close(game)
 
 
 func _a_disk_that_refuses_is_tried_again() -> void:
 	DirAccess.remove_absolute(_folder)
 	var game: GameManagerNode = _open_game()
-	_economy(game).balance = 500
+	_economy_of(game).balance = 500
 	await process_frame
-	_equal([_economy(game).balance, FileAccess.file_exists(_path)], [500, false], "the game goes on without its folder")
+	_equal([_economy_of(game).balance, FileAccess.file_exists(_path)], [500, false], "the game goes on without its folder")
 	DirAccess.make_dir_absolute(_folder)
 	await _until(func() -> bool: return FileAccess.file_exists(_path))
 	_equal(_on_disk(), [500.0, 1.0, 1.0], "and saves once the disk lets it")
@@ -159,19 +159,19 @@ func _a_guest_keeps_their_own_progress() -> void:
 	var guest_path: String = _folder.path_join("guest.json")
 	var host: GameManagerNode = _open_game()
 	var guest: GameManagerNode = _open_game(guest_path)
-	_economy(guest).balance = 40
+	_economy_of(guest).balance = 40
 	await process_frame
 	var file: String = FileAccess.get_file_as_string(guest_path)
-	await _gather([_net(host), _net(guest)])
+	await _gather([_net_of(host), _net_of(guest)])
 	for game: GameManagerNode in [host, guest]:
-		_economy(game).balance = 777
+		_economy_of(game).balance = 777
 	await process_frame
 	_equal([_on_disk()[0], FileAccess.get_file_as_string(guest_path) == file], [777.0, true],
 			"in a room the host's file changes and the guest's does not")
-	_net(guest).leave_room()
-	_equal(_economy(guest).balance, 40, "out of the room the guest has their own coins again")
+	_net_of(guest).leave_room()
+	_equal(_economy_of(guest).balance, 40, "out of the room the guest has their own coins again")
 	_close(host)
-	_net(guest).create_room()
+	_net_of(guest).create_room()
 	_close(guest)
 	_equal(FileAccess.get_file_as_string(guest_path), file, "and their file is as it was")
 
@@ -180,14 +180,14 @@ func _a_guest_keeps_their_own_progress() -> void:
 func _a_room_opens_with_what_the_file_says() -> void:
 	var idle: GameManagerNode = _open_game()
 	var other: GameManagerNode = _open_game()
-	_economy(other).balance = 900
+	_economy_of(other).balance = 900
 	_close(other)
-	_net(idle).create_room()
-	_equal(_economy(idle).balance, 900, "a copy that was open all along hosts with what the other one saved")
-	_net(idle).leave_room()
+	_net_of(idle).create_room()
+	_equal(_economy_of(idle).balance, 900, "a copy that was open all along hosts with what the other one saved")
+	_net_of(idle).leave_room()
 	_put(_path, "{".to_utf8_buffer())
-	_net(idle).create_room()
-	_equal([_economy(idle).balance, _recovered], [900, []], "and keeps it if the file goes bad while it is open")
+	_net_of(idle).create_room()
+	_equal([_economy_of(idle).balance, _recovered], [900, []], "and keeps it if the file goes bad while it is open")
 	_close(idle)
 
 
@@ -211,11 +211,11 @@ func _open_game(path: String = _path) -> GameManagerNode:
 
 
 func _close(game: GameManagerNode) -> void:
-	_close_games([_net(game)])
+	_close_games([_net_of(game)])
 
 
 func _play_to_the_second_cycle(game: GameManagerNode) -> void:
-	var economy: EconomyManagerNode = _economy(game)
+	var economy: EconomyManagerNode = _economy_of(game)
 	for page: SpellData in [PUSH, PUSH, SWAP]:
 		economy.sell_book([page], 0)
 	economy.equip_page(SWAP.id)
@@ -230,7 +230,7 @@ func _play_to_the_second_cycle(game: GameManagerNode) -> void:
 
 
 static func _progress(game: GameManagerNode) -> Array:
-	var economy: EconomyManagerNode = _economy(game)
+	var economy: EconomyManagerNode = _economy_of(game)
 	return [economy.balance, game.cycle, game.night, economy.quota, economy.pages, economy.equipped,
 			economy.broom_id, economy.cosmetics_unlocked, economy.cosmetics_equipped]
 

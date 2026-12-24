@@ -64,11 +64,11 @@ static func _add_night(net: NetworkManagerNode) -> GameManagerNode:
 	return game
 
 
-static func _net(game: GameManagerNode) -> NetworkManagerNode:
+static func _net_of(game: GameManagerNode) -> NetworkManagerNode:
 	return game.get_node(^"../NetworkManager")
 
 
-static func _economy(game: GameManagerNode) -> EconomyManagerNode:
+static func _economy_of(game: GameManagerNode) -> EconomyManagerNode:
 	return game.get_node(^"../EconomyManager")
 
 

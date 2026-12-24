@@ -67,7 +67,7 @@ func _a_new_night_frees_the_slot() -> void:
 	var games: Array[NetworkManagerNode] = await _match_of(["host", "Ana", "Bia"])
 	var host: NetworkManagerNode = games[0]
 	var game: GameManagerNode = _add_night(host)
-	var economy: EconomyManagerNode = _economy(game)
+	var economy: EconomyManagerNode = _economy_of(game)
 	_equal(economy.quota, 1150, "three players owe the quota of three")
 	games[1].leave_room()
 	await _until(func() -> bool: return host.peer_at(1) == 0)
