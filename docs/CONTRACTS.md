@@ -193,22 +193,22 @@ Regras de RPC:
 Contratos que saem das medidas:
 
 - **Vassoura nos clientes (M1.3):** o host manda posição, rotação e velocidade a 30 Hz por RPC `unreliable`. O cliente descarta o que chega fora de ordem e desenha 100 ms atrás do pacote que chegou com menos atraso, não do relógio do host: na tela, a vassoura fica o atraso da rede mais 100 ms no passado. Sem pacote novo, extrapola pela velocidade por no máximo 250 ms.
-- **Passageiro (M1.3):** nos clientes o mago sentado fica preso pela transformação **local**, como filho do marcador do assento, e por construção não sai dele. Copiar a posição global em `_physics_process`, como o `SeatController` faz hoje, deixa o mago até 0,30 m fora do assento (medido).
+- **Passageiro (M1.3):** nos clientes o mago sentado fica preso pela transformação **local**, como filho do marcador do assento, e por construção não sai dele. Copiar a posição global em `_physics_process`, como o `SeatController` faz hoje, deixa o mago até 0,31 m fora do assento (medido).
 - **Voz (M1.5):** deve ir direto de um jogador para o outro, nunca repassada pelo host fora da LAN de dev: um salto coube no limite, dois não. No two-voip: `audio_buffer_lag_time_target` 0,06 e `lead_time` 0. O som vai por `unreliable`; os pacotes de controle, início e fim da frase, vão por `reliable`. O início e o primeiro som vão também repetidos em `unreliable` junto dos três pacotes seguintes, e quem ouve ignora o início repetido; sem isso, perder um deles atrasa ou cala a frase inteira.
 - **Nunca `unreliable_ordered`:** o `SteamMultiplayerPeer` do GodotSteam envia esse modo como confiável (lido no código-fonte, não medido), e um pacote perdido segura os seguintes. Estado contínuo e som da voz usam `unreliable`.
 - **ENet (M1.1):** o host chama `throttle_configure(1, 32, 0)` em cada conexão; o ENet repassa o ajuste para a outra ponta. Sem isso ele descarta por conta própria pacotes `unreliable` quando o atraso varia.
 
-Medido em 24/12/2026 com 1 host e 3 clientes no mesmo PC Linux, atraso, variação e perda simulados (`tc netem`), vassoura de produção em 67 m de voo reto a até 8,8 m/s:
+Medido em 24/12/2026 com 1 host e 3 clientes no mesmo PC Linux, atraso, variação e perda simulados (`tc netem`), vassoura de produção em 67 m de voo reto a até 8,8 m/s. As faixas cobrem todas as execuções com os ajustes acima:
 
 | Medida | 150 ms ±20, perda 2 % | 250 ms ±20, perda 5 % | Limite |
 | --- | --- | --- | --- |
-| Maior correção da vassoura em um quadro, interpolação manual | **0,014 m** | **0,012 m** | 0,5 m |
-| Idem, netfox (varia de 0,15 a 0,37 m entre execuções) | 0,24 m | 0,20 m | 0,5 m |
-| Idem, sem suavização (controle) | 0,43 m | 0,44 m | - |
-| Maior congelamento: manual / netfox / sem suavização | 0 / 83 / 83 ms | 0 / 67 / 100 ms | - |
-| Atraso da vassoura na tela (mediana): manual / netfox | 176 / 114 ms | 217 / 159 ms | - |
+| Maior correção da vassoura em um quadro, interpolação manual | **até 0,014 m** | **até 0,014 m** | 0,5 m |
+| Idem, netfox | 0,15 a 0,28 m | 0,20 a 0,38 m | 0,5 m |
+| Idem, sem suavização (controle) | 0,42 a 0,66 m | 0,43 a 0,99 m | 0,5 m |
+| Maior congelamento: manual / netfox / sem suavização | 0 / 83 / 83 ms | 0 / 84 / 133 ms | - |
+| Atraso da vassoura na tela (mediana): manual / netfox | 166 a 179 / 102 a 114 ms | 217 a 229 / 159 a 166 ms | - |
 | RTT medido no jogo, p50 / p95 | 167 / 183 ms | 267 / 283 ms | gate: relay real |
-| Perda medida no jogo | 1,2 a 2,3 % | 4,1 a 6,0 % | gate: relay real |
+| Perda medida no jogo | 0,9 a 2,8 % | 3,5 a 7,5 % | gate: relay real |
 | Upload do host com os 4 falando e a voz passando por ele (teto) | 494 kbit/s, 658 pacotes/s | 487 kbit/s, 648 pacotes/s | - |
 | Upload do host, sem voz | 191 kbit/s, 214 pacotes/s | não medido | - |
 
@@ -216,14 +216,24 @@ Voz da entrada do microfone à saída do alto-falante, em dispositivos virtuais,
 
 | Caso | Resultado |
 | --- | --- |
-| Um salto, perda 2 % | 214 a 255 ms em 18 gravações, nenhuma cortada |
-| Um salto, perda 8 % | 209 a 276 ms em 24 gravações, nenhuma cortada |
-| Dois saltos, cliente a cliente pelo host, perda 2 % e 8 % | 296 a 359 ms em 14 gravações: estoura o limite |
-| Um salto, two-voip com valores de fábrica | cerca de 905 ms |
+| Um salto, perda 2 % | 214 a 255 ms em 21 gravações, nenhuma cortada |
+| Um salto, perda 8 % | 209 a 276 ms em 25 gravações, nenhuma cortada |
+| Dois saltos, cliente a cliente pelo host, perda 2 % e 8 % | 296 a 359 ms em 15 gravações: estoura o limite |
+| Um salto, two-voip com valores de fábrica | cerca de 900 ms |
 | Volume a 2 / 10 / 25 m (`unit_size` 6, `max_distance` 40) | -19 / -28 / -42 dB |
-| Palavras reconhecidas por transcrição automática a 2 / 10 / 25 m | 94 / 88 / 88 %; com a voz desligada, 0 |
+| Palavras reconhecidas por transcrição automática a 2 / 10 / 25 m | 91 a 94 / 88 / 88 %; com a voz desligada, 0 |
 
-Relay da Steam com o app de testes 480: **ainda não medido**.
+Relay da Steam com o app de testes 480, medido em 24/12/2026 entre duas máquinas do GitHub, com sessões anônimas, conexão direta desligada e 60 s de tráfego (210 mensagens de 64 bytes por segundo em cada sentido):
+
+| Medida | Resultado |
+| --- | --- |
+| Caminho informado pela Steam | relay nas duas pontas, o mesmo `iad` (Estados Unidos) |
+| Controle: só os relays da Valve bloqueados | entra na Steam, mas as pontas não se conectam |
+| RTT medido no jogo, p50 / p95 | 14 / 14 ms; o ping informado pela Steam é 2 ms |
+| Perda | 0 em 12.600 mensagens por sentido |
+| Upload de cada ponta | 163 kbit/s para 108 kbit/s de dados: cerca de 33 bytes a mais por mensagem |
+
+O atraso e a perda daqui não servem de estimativa para o Brasil: as duas máquinas estavam ao lado do mesmo relay.
 
 O que continua **não provado**:
 
