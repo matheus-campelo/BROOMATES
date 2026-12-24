@@ -1,8 +1,17 @@
 @abstract
 class_name NetworkTransport
 extends RefCounted
-## What NetworkManager needs from a connection layer: ENet on a local network
-## today, Steam later. Gameplay and screens never see a transport.
+## What NetworkManager needs from a connection layer: Steam between homes, ENet
+## on a local network. Gameplay and screens never see which one is in use.
+##
+## Friends reach a room in one of two ways: by typing one of room_addresses(),
+## or, where uses_invites() is true, by accepting an invite.
+
+## The player accepted an invite to the room at `address`.
+signal invite_accepted(address: String)
+
+## How long a join may stay unanswered before NetworkManager gives up.
+var join_timeout_sec: float
 
 
 ## A peer already listening for `max_guests` connections, or null when the
@@ -27,3 +36,18 @@ extends RefCounted
 
 ## What a friend types to reach a room opened here, best guess first.
 @abstract func room_addresses() -> PackedStringArray
+
+
+@abstract func uses_invites() -> bool
+
+
+## Friends who can get an invite now: id to name, in the order to show them.
+@abstract func online_friends() -> Dictionary[int, String]
+
+
+## Asks a friend into the room this player is in. False when it was not sent.
+@abstract func invite(friend_id: int) -> bool
+
+
+## Whether friends may enter the current room by themselves, without an invite.
+@abstract func share_room(shared: bool) -> void

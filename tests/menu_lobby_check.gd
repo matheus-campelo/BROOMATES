@@ -1,4 +1,4 @@
-extends RoomCheck
+extends MenuCheck
 ## The real main menu, driven by key and gamepad events, with a second game in
 ## this process that hosts or joins over ENet.
 ## Intent: docs/PROGRESS.md M1.1 "menu principal leva ao lobby; host cria sala,
@@ -14,7 +14,9 @@ func _run() -> void:
 	_mine.transport = EnetTransport.new(_port)
 	_friend = _new_game(_port)
 	change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
-	await _until(func() -> bool: return _focused() == "CreateButton")
+	await _until_menu()
+	_equal(_status(), "Para chamar amigos, abra a Steam e reinicie o jogo.",
+			"without Steam the menu says what is missing (CONTRACTS 7)")
 	await _host_with_a_gamepad()
 	await _wrong_address_and_cancel()
 	await _join_by_typing_the_address()
@@ -42,7 +44,7 @@ func _host_with_a_gamepad() -> void:
 		return _mine.peer_at(1) == 0 and pad.find_children("*", "WizardVisual", true, false).is_empty())
 	_equal(_names(), ["Você", "", "", ""], "a friend who leaves while falling leaves no name behind")
 	_push_pad(JOY_BUTTON_B)
-	await _until(func() -> bool: return _focused() == "CreateButton")
+	await _until_menu()
 	_equal([_mine.state, _names()], [&"offline", []], "B closes the room and returns to the menu")
 
 
@@ -82,7 +84,7 @@ func _join_by_typing_the_address() -> void:
 	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])
 	_equal(_names(), ["Aprendiz 1", "Você", "", ""], "typing the address enters the lobby")
 	_friend.leave_room()
-	await _until(func() -> bool: return _focused() == "CreateButton")
+	await _until_menu()
 	_equal(_status(), "O anfitrião fechou a sala.", "the menu says why the room ended")
 
 
@@ -98,7 +100,7 @@ func _training_opens_the_arena() -> void:
 ## CONTRACTS 7: 2 to 4 players, and the host decides.
 func _the_host_starts_the_match() -> void:
 	change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
-	await _until(func() -> bool: return _focused() == "CreateButton")
+	await _until_menu()
 	_friend.create_room()
 	_mine.join_room(LOCALHOST)
 	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])
@@ -122,40 +124,3 @@ func _the_host_starts_the_match() -> void:
 
 func _start_button() -> JuicyButton:
 	return current_scene.get_node(^"Lobby/Screen/Hud/StartButton") as JuicyButton
-
-
-## Name over each place, "" when it is free; empty when there is no lobby.
-func _names() -> Array[String]:
-	var names: Array[String] = []
-	var pads: Node = current_scene.get_node_or_null(^"Lobby/Pads")
-	if pads != null and not pads.get_parent().is_queued_for_deletion():
-		for pad: LobbyPad in pads.get_children():
-			var tag: Label = pad.get_node(^"Tag/NameLabel") as Label
-			names.append(tag.text if tag.is_visible_in_tree() else "")
-	return names
-
-
-func _status() -> String:
-	return (current_scene.get_node(^"Screen/Menu/Column/Status") as Label).text
-
-
-func _field() -> LineEdit:
-	return current_scene.get_node(^"Screen/Menu/Column/JoinRow/AddressField") as LineEdit
-
-
-func _focused() -> String:
-	var control: Control = root.gui_get_focus_owner()
-	return str(control.name) if control != null else ""
-
-
-func _point_at(button: String) -> void:
-	var target: Control = current_scene.get_node(^"Screen/Menu/Column").get_node(button) as Control
-	var event: InputEventMouseMotion = InputEventMouseMotion.new()
-	event.position = target.get_global_rect().get_center()
-	event.global_position = event.position
-	root.push_input(event, true)
-
-
-func _type(text: String) -> void:
-	for letter: String in text:
-		_push_key(OS.find_keycode_from_string(letter), letter.unicode_at(0))

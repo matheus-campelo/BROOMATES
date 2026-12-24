@@ -1,8 +1,10 @@
 class_name MainMenu
 extends Node3D
-## First screen of the game: open a room, enter one by address, or play the M0
-## arena on this computer. While a room is open the lobby lives inside this
-## scene, so the island, the camera and the music carry on without a cut.
+## First screen of the game: open a room, enter a friend's, or play the M0 arena
+## on this computer. Through Steam a friend's room is entered by accepting an
+## invite; on a local network, by typing its address. While a room is open the
+## lobby lives inside this scene, so the island, the camera and the music carry
+## on without a cut.
 ##
 ## Tree: MainMenu (Node3D)
 ##       |- Backdrop (MenuBackdrop), Audio (AudioDirector)
@@ -25,10 +27,12 @@ const HIDDEN_SHIFT: float = -160.0
 const MESSAGES: Dictionary[StringName, String] = {
 	NetworkManagerNode.ERROR_CANNOT_HOST: "Já existe uma sala aberta neste computador.",
 	NetworkManagerNode.ERROR_BAD_ADDRESS: "Endereço inválido. Exemplo: 192.168.0.10",
-	NetworkManagerNode.ERROR_UNREACHABLE: "Ninguém respondeu nesse endereço.",
+	NetworkManagerNode.ERROR_UNREACHABLE: "Essa sala não respondeu.",
 	NetworkManagerNode.ERROR_ROOM_FULL: "Essa sala já está cheia.",
 	NetworkManagerNode.ERROR_HOST_LEFT: "O anfitrião fechou a sala.",
 }
+const STEAM_LOST: String = "A Steam está sem conexão."
+const STEAM_MISSING: String = "Para chamar amigos, abra a Steam e reinicie o jogo."
 
 var _lobby: Lobby = null
 var _slide: Tween = null
@@ -56,8 +60,8 @@ func _ready() -> void:
 	_menu.theme = HudTheme.build()
 	_column_x = _column.position.x
 	_status.add_theme_stylebox_override(&"normal", HudTheme.label_panel_style())
-	_say("")
-	_join_row.hide()
+	_fold_join_row()
+	_address.visible = not _by_invite()
 	_create.pressed.connect(_net.create_room)
 	_join.pressed.connect(_open_join_row)
 	_enter.pressed.connect(_enter_or_cancel)
@@ -69,11 +73,17 @@ func _ready() -> void:
 		button.sound_through(_audio)
 	_net.connection_state_changed.connect(_on_state_changed)
 	_net.match_started.connect(_depart)
+	# NetworkManager hears it first and is already looking for the room.
+	_net.transport.invite_accepted.connect(_show_search.unbind(1))
 	get_window().size_changed.connect(_fit_window)
 	_fit_window()
 	_backdrop.glide_to(&"MenuView", 2.6)
-	_create.grab_focus.call_deferred()
-	_say_what_went_wrong()  # the room may have ended in the arena
+	_create.grab_focus()
+	_on_state_changed(_net.state)
+	if _status.text.is_empty() and not _by_invite() and not NetworkManagerNode.lan_requested():
+		_say(STEAM_MISSING, HudTheme.CREAM)
+	# An invite accepted in the arena opens this scene with the search under way.
+	_show_search()
 
 
 func _exit_tree() -> void:
@@ -109,14 +119,14 @@ func _on_state_changed(state: StringName) -> void:
 	_set_joining(false)
 	if state != NetworkManagerNode.OFFLINE:
 		_open_lobby()
-	else:
-		_say_what_went_wrong()
+	elif _net.last_error == NetworkManagerNode.ERROR_CANNOT_HOST and _by_invite():
+		_complain(STEAM_LOST)
+	elif MESSAGES.has(_net.last_error):
+		_complain(MESSAGES[_net.last_error])
 
 
-func _say_what_went_wrong() -> void:
-	if MESSAGES.has(_net.last_error):
-		_say(MESSAGES[_net.last_error])
-		_complain()
+func _by_invite() -> bool:
+	return _net.transport.uses_invites()
 
 
 func _open_lobby() -> void:
@@ -159,7 +169,7 @@ func _close_join_row() -> void:
 
 func _fold_join_row() -> void:
 	_join_row.hide()
-	_join.show()
+	_join.visible = not _by_invite()
 
 
 ## The field keeps the first Esc to itself, to stop editing: one press has to
@@ -174,9 +184,17 @@ func _enter_or_cancel() -> void:
 	if _net.state == NetworkManagerNode.CONNECTING:
 		_net.leave_room()
 	else:
-		_say("Procurando a sala...", HudTheme.CREAM)
-		_set_joining(true)
 		_net.join_room(_address.text)
+		_show_search()
+
+
+func _show_search() -> void:
+	if _net.state != NetworkManagerNode.CONNECTING:
+		return
+	_say("Procurando a sala...", HudTheme.CREAM)
+	_join.hide()
+	_join_row.show()
+	_set_joining(true)
 
 
 func _set_joining(joining: bool) -> void:
@@ -186,6 +204,9 @@ func _set_joining(joining: bool) -> void:
 		button.set_usable(not joining)
 	if joining:
 		_enter.grab_focus()
+	elif _join_row.visible and _by_invite():
+		_fold_join_row()
+		_create.grab_focus()
 	elif _join_row.visible:
 		_address.grab_focus()
 
@@ -226,7 +247,8 @@ func _say(message: String, color: Color = HudTheme.CORAL) -> void:
 	_status.add_theme_color_override(&"font_color", color)
 
 
-func _complain() -> void:
+func _complain(message: String) -> void:
+	_say(message)
 	_audio.play_ui(&"ui_denied")
 	if _shake != null:
 		_shake.kill()

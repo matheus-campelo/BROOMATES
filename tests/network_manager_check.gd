@@ -4,9 +4,6 @@ extends RoomCheck
 ## Intent: docs/PROGRESS.md M1.1 "Pronto quando" and docs/CONTRACTS.md 5 and 7.1.
 ## Run: godot --headless --path . --script res://tests/network_manager_check.gd
 
-## Not the game's port, so a game already open here does not break the check.
-const TEST_PORT: int = 47770
-
 var _logs: Dictionary[NetworkManagerNode, Array] = {}
 
 
@@ -99,7 +96,7 @@ func _failed_joins_say_why() -> void:
 	var game: NetworkManagerNode = _logged_game()
 	game.join_room("192.168.0")
 	_equal([game.state, game.last_error], [&"offline", &"bad_address"], "incomplete address")
-	game.join_timeout_sec = 0.3
+	game.transport.join_timeout_sec = 0.3
 	game.join_room(LOCALHOST)
 	_equal(game.state, &"connecting", "trying an address where nobody hosts")
 	await _until(func() -> bool: return game.state == &"offline")
@@ -144,7 +141,7 @@ func _room_with(guests: int) -> Array[NetworkManagerNode]:
 
 ## A game whose signals are written down, in order.
 func _logged_game() -> NetworkManagerNode:
-	var manager: NetworkManagerNode = _new_game(TEST_PORT)
+	var manager: NetworkManagerNode = _new_game(_port)
 	var lines: Array[String] = []
 	_logs[manager] = lines
 	manager.connection_state_changed.connect(func(state: StringName) -> void:

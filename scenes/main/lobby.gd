@@ -1,18 +1,18 @@
 class_name Lobby
 extends Node3D
-## Inside a room: one place on the dock per player, the address to share, a way
-## out and, for the host, the start. Shown by MainMenu over the menu's island.
+## Inside a room: one place on the dock per player, a way to call friends (an
+## invite, or the address on a local network), a way out and, for the host, the
+## start. Shown by MainMenu over the menu's island.
 ##
 ## Tree: Lobby (Node3D)
 ##       |- Pads > Pad1..Pad4 (LobbyPad)
 ##       '- Screen (CanvasLayer) > Hud (Control)
-##            Room (VBoxContainer: Caption, AddressButton, OtherAddress), LeaveButton,
-##            StartButton
+##            Room (VBoxContainer: Caption, AddressButton, OtherAddress),
+##            Invites (InviteList), LeaveButton, StartButton
 ## Hears NetworkManager.peer_connected_game and peer_disconnected_game.
 
 signal start_pressed
 
-const COPIED_SEC: float = 1.2
 const MIN_PLAYERS: int = 2
 const LAUNCH_GAP_SEC: float = 0.09
 const ARRIVAL_GAP_SEC: float = 0.22
@@ -25,20 +25,20 @@ var audio: AudioDirector
 var _opening: bool = true
 var _pad_of: Dictionary[int, LobbyPad] = {}
 var _address: String = ""
-var _copied: Tween = null
 
 @onready var _pads: Node3D = $Pads
 @onready var _hud: Control = $Screen/Hud
 @onready var _room: VBoxContainer = $Screen/Hud/Room
 @onready var _address_button: JuicyButton = $Screen/Hud/Room/AddressButton
 @onready var _other_address: Label = $Screen/Hud/Room/OtherAddress
+@onready var _invites: InviteList = $Screen/Hud/Invites
 @onready var _leave: JuicyButton = $Screen/Hud/LeaveButton
 @onready var _start: JuicyButton = $Screen/Hud/StartButton
 
 
 func _ready() -> void:
 	_hud.theme = HudTheme.build()
-	_show_addresses()
+	_show_way_in()
 	_leave.pressed.connect(net.leave_room)
 	_start.pressed.connect(start_pressed.emit)
 	_start.visible = net.state == NetworkManagerNode.HOSTING
@@ -50,8 +50,12 @@ func _ready() -> void:
 		pad.landed.connect(_on_landed)
 	net.peer_connected_game.connect(_on_peer_connected)
 	net.peer_disconnected_game.connect(_on_peer_disconnected)
-	# The players already in are announced right after the state that opened this
-	# scene, in the same frame.
+	# An invite accepted outside the menu can be answered before this scene opens.
+	for slot: int in NetworkManagerNode.MAX_PLAYERS:
+		if net.peer_at(slot) > 0:
+			_on_peer_connected(net.peer_at(slot))
+	# Otherwise the players already in are announced right after the state that
+	# opened this scene, in the same frame.
 	set_deferred(&"_opening", false)
 	_hud.modulate.a = 0.0
 	create_tween().tween_property(_hud, ^"modulate:a", 1.0, 0.5).set_delay(0.8)
@@ -75,12 +79,18 @@ func depart() -> void:
 		launch.tween_interval(LAUNCH_GAP_SEC)
 
 
-## Only the host knows an address worth sharing.
+## Anyone in the room can invite, but only the host knows an address to type.
+func _show_way_in() -> void:
+	_leave.grab_focus()
+	_invites.visible = net.transport.uses_invites()
+	_room.visible = not _invites.visible and net.state == NetworkManagerNode.HOSTING
+	if _invites.visible:
+		_invites.open(net.transport, audio)
+	elif _room.visible:
+		_show_addresses()
+
+
 func _show_addresses() -> void:
-	_room.visible = net.state == NetworkManagerNode.HOSTING
-	if not _room.visible:
-		_leave.grab_focus()
-		return
 	var addresses: PackedStringArray = net.transport.room_addresses()
 	_address = addresses[0] if not addresses.is_empty() else "127.0.0.1"
 	_address_button.text = _address
@@ -92,11 +102,7 @@ func _show_addresses() -> void:
 
 func _copy_address() -> void:
 	DisplayServer.clipboard_set(_address)
-	_address_button.text = "Copiado"
-	if _copied != null:
-		_copied.kill()
-	_copied = create_tween()
-	_copied.tween_callback(_address_button.set_text.bind(_address)).set_delay(COPIED_SEC)
+	_address_button.answer("Copiado")
 
 
 func _on_peer_connected(peer_id: int) -> void:

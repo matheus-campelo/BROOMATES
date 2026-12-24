@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/audio/audio_director.tscn" id="9_audio"]
 [ext_resource type="PackedScene" path="res://scenes/vfx/vfx_director.tscn" id="10_vfx"]
 [ext_resource type="Script" path="res://scenes/traps/tumble_pad.gd" id="13_tumble_pad"]
+[ext_resource type="Script" path="res://scenes/main/invite_exit.gd" id="14_invite_exit"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_u04jg"]
 size = Vector3(1.6, 1.6, 1.6)
@@ -831,3 +832,6 @@ chapéu e barba voam! Recolha com [E]"
 [node name="AudioDirector" parent="." instance=ExtResource("9_audio")]
 
 [node name="VfxDirector" parent="." instance=ExtResource("10_vfx")]
+
+[node name="InviteExit" type="Node" parent="."]
+script = ExtResource("14_invite_exit")
