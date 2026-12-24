@@ -127,7 +127,7 @@ func _build_model() -> void:
 	# so the .glb itself is never found there.
 	var scene: PackedScene = load(MODEL_PATH) as PackedScene
 	if scene == null:
-		_fail_asset("%s nao carregou (ausente ou LFS quebrado?)" % MODEL_PATH)
+		_fail_asset("%s nao carregou (ausente ou corrompido?)" % MODEL_PATH)
 		return
 	_model = scene.instantiate() as Node3D
 	_model.name = "WizardModel"
