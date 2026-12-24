@@ -13,6 +13,9 @@ signal freed
 const STIFFNESS: float = 2.6
 const HOLD_ACCEL: float = 9.0
 const NUDGE_SPEED: float = 1.1
+## How far ahead of the broom a seat may move the point: a little more than the broom
+## trails by in the open, so that a floor or a roof in the way stores nothing to undo.
+const LEAD_M: float = 2.1 * NUDGE_SPEED / STIFFNESS
 ## Pilots stop the broom over the hole, not its nose, which is 2.3 m ahead: anything to
 ## lift this near the nose is what they came for.
 const GRASP_M: float = 3.5
@@ -45,7 +48,7 @@ func toggle() -> bool:
 	_point = _broom.global_position + _broom.linear_velocity / STIFFNESS
 	var below: PhysicsBody3D = _broom.get_winch().find_below(GRASP_M)
 	if below != null:
-		var off: Vector3 = (WinchAim.hook_point(below) - _broom.get_winch().get_muzzle_position()
+		var off: Vector3 = (below.global_position - _broom.get_winch().get_muzzle_position()
 				+ _broom.global_position - _point)
 		_point += Vector3(off.x, 0.0, off.z)
 	_set_on(not _on)
@@ -59,7 +62,10 @@ func show_state(on: bool) -> void:
 
 ## What keeps the broom on its point, on top of holding its weight.
 func accel(state: PhysicsDirectBodyState3D, alt_axis: float) -> Vector3:
-	_point.y += alt_axis * NUDGE_SPEED * state.step
+	var height: float = state.transform.origin.y
+	var lead: float = maxf((_point.y - height) * signf(alt_axis), 0.0)
+	if alt_axis != 0.0 and lead < LEAD_M:
+		_point.y = height + signf(alt_axis) * lead + alt_axis * NUDGE_SPEED * state.step
 	var off: Vector3 = _point - state.transform.origin
 	if off.length() > LEASH_M:
 		off = off.limit_length(LEASH_M)

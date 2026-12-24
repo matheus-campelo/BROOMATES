@@ -74,6 +74,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.is_pressed():
 		_set_open(false)
+		_input.gate.skip_click(_input)
 		accept_event()
 
 

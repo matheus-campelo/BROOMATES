@@ -32,7 +32,7 @@ func _add_wall(place: Vector3) -> void:
 	_add_block(place, Vector3(1.0, 12.0, 12.0) if place.z == 0.0 else Vector3(12.0, 12.0, 1.0))
 
 
-func _add_block(place: Vector3, size: Vector3) -> void:
+func _add_block(place: Vector3, size: Vector3) -> StaticBody3D:
 	var shape: CollisionShape3D = CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
 	(shape.shape as BoxShape3D).size = size
@@ -40,3 +40,4 @@ func _add_block(place: Vector3, size: Vector3) -> void:
 	block.position = place
 	block.add_child(shape)
 	root.add_child(block)
+	return block

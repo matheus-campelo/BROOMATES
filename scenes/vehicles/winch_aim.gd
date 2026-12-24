@@ -33,7 +33,7 @@ static func pick(world: World3D, eye: Vector3, aim: Vector3, muzzle: Vector3) ->
 	for body: PhysicsBody3D in _within_reach(world, muzzle):
 		var at: Vector3 = hook_point(body)
 		var cos_off: float = (at - eye).normalized().dot(aim)
-		if cos_off > best_cos and _is_clear(world, muzzle, at, body):
+		if cos_off > best_cos and _is_clear(world, muzzle, body):
 			best = body
 			best_cos = cos_off
 	return best
@@ -45,10 +45,9 @@ static func pick_below(world: World3D, muzzle: Vector3, radius_m: float) -> Phys
 	var best: PhysicsBody3D = null
 	var best_m: float = radius_m
 	for body: PhysicsBody3D in _within_reach(world, muzzle):
-		var at: Vector3 = hook_point(body)
+		var at: Vector3 = body.global_position
 		var over: Vector3 = Vector3(at.x, muzzle.y, at.z)
-		if at.y < muzzle.y and over.distance_to(muzzle) < best_m \
-				and _is_clear(world, over, at, body):
+		if at.y < muzzle.y and over.distance_to(muzzle) < best_m and _is_clear(world, over, body):
 			best = body
 			best_m = over.distance_to(muzzle)
 	return best
@@ -69,6 +68,8 @@ static func _within_reach(world: World3D, muzzle: Vector3) -> Array[PhysicsBody3
 	return bodies
 
 
-static func _is_clear(world: World3D, from: Vector3, to: Vector3, target: PhysicsBody3D) -> bool:
-	return world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
-			from, to, WALL_LAYER_BIT, [target.get_rid()])).is_empty()
+## To its ring or to its middle: a crate that fell on its ring has it inside the floor.
+static func _is_clear(world: World3D, from: Vector3, target: PhysicsBody3D) -> bool:
+	return [hook_point(target), target.global_position].any(func(to: Vector3) -> bool:
+		return world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+				from, to, WALL_LAYER_BIT, [target.get_rid()])).is_empty())

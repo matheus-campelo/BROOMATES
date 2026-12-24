@@ -65,6 +65,14 @@ func enter(state: State) -> void:
 		_held_over[field] = true
 
 
+## The click that only brings the mouse back into the game: what starts with it waits to
+## be let go too, and what was already held goes on.
+func skip_click(input: InputSnapshot) -> void:
+	for field: StringName in FIELDS[_state]:
+		if not input.get(field):
+			_held_over[field] = true
+
+
 func apply(input: InputSnapshot) -> void:
 	for field: StringName in _held_over.keys():
 		if not input.get(field):

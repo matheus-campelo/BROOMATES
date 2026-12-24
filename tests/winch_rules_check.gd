@@ -18,8 +18,10 @@ const FLOOR_DROP_M: float = 3.0
 func _run() -> void:
 	await _a_spring_and_no_chain_tows_the_crate()
 	await _a_wall_keeps_the_hook_out()
+	await _a_crate_can_be_hooked_however_it_lies()
 	await _a_post_moors_the_broom()
 	await _the_crane_needs_a_pilot_in_the_air()
+	await _the_crane_stores_nothing_against_what_stops_it()
 	await _a_crash_empties_the_basket_unless_somebody_holds_on()
 	await _what_falls_out_can_be_picked_up_again()
 	_finish("WINCH RULES")
@@ -61,6 +63,10 @@ func _a_wall_keeps_the_hook_out() -> void:
 	var eye: Vector3 = broom.position + Vector3.UP
 	var aim: Vector3 = (WinchAim.hook_point(crate) - eye).normalized()
 	_equal(broom.get_winch().find_target(eye, aim), crate, "a crate in the open can be hooked")
+	_add_block(broom.position + Vector3(0.0, -5.6, -8.0), Vector3(12.0, 12.0, 0.3))
+	await physics_frame
+	await physics_frame
+	_equal(broom.get_winch().find_target(eye, aim), crate, "and one whose ring shows over a low wall")
 	_add_wall(broom.position + Vector3(0.0, 0.0, -6.0))
 	await physics_frame
 	await physics_frame
@@ -72,6 +78,29 @@ func _a_wall_keeps_the_hook_out() -> void:
 	_equal(broom.get_winch().use(eye, aim), false, "only once")
 	await _until(func() -> bool: return not seen.is_empty())
 	_equal(seen, ["stowed"], "and comes back from the wall with nothing")
+
+
+## Thrown and spilled crates tumble. On its ring, or against a wall, a crate has the ring
+## inside the floor or the wall.
+func _a_crate_can_be_hooked_however_it_lies() -> void:
+	for turned: float in [PI, -PI / 2.0]:
+		var broom: Broom = _new_broom()
+		_fill(broom, 2)
+		broom.freeze = true
+		var low: Vector3 = broom.position + Vector3.DOWN * 2.0
+		_add_floor(low)
+		_add_wall(broom.position + Vector3.FORWARD * 5.03)
+		var crate: RigidBody3D = _add(CRATE, low + Vector3(0.0, 0.53 - FLOOR_DROP_M, -4.0))
+		crate.rotation.x = turned
+		await physics_frame
+		await physics_frame
+		var eye: Vector3 = broom.position + Vector3.UP
+		var winch: Winch = broom.get_winch()
+		_equal([winch.find_target(eye, (crate.position - eye).normalized()), winch.find_below(BroomCrane.GRASP_M)],
+				[crate, crate], "a crate turned over by %d degrees can be aimed at and hovered over" % rad_to_deg(turned))
+		winch.use(eye, (crate.position - eye).normalized())
+		await _until(func() -> bool: return crate.position.y > low.y - 1.5)
+		_equal([winch.get_load(), crate.position.y > low.y - 1.5], [crate, true], "and the rope lifts it")
 
 
 ## GDD 3.2: the winch holds the broom in an emergency landing. The post stands aside, so
@@ -103,6 +132,36 @@ func _the_crane_needs_a_pilot_in_the_air() -> void:
 	broom.release_seat(crew[0])
 	await _until(func() -> bool: return not broom.get_crane().is_on())
 	_equal(broom.get_crane().is_on(), false, "until nobody steers")
+
+
+## Lowering onto a roof is what the mode is for. What a seat holds against it must neither
+## have to be undone nor come out when the roof is gone.
+func _the_crane_stores_nothing_against_what_stops_it() -> void:
+	var brooms: Array[Broom] = []
+	var blocks: Array[StaticBody3D] = []
+	var ways: Array[float] = [-1.0, 1.0, -1.0, 1.0]
+	for way: float in ways:
+		var broom: Broom = _new_broom()
+		brooms.append(broom)
+		_fill(broom, 2)
+		blocks.append(_add_block(broom.position + Vector3.UP * way * 3.5, Vector3(12.0, 1.0, 12.0)))
+		broom.get_crane().toggle()
+		broom.set_input_override(0.0, false, way)
+	await create_timer(6.0).timeout
+	var stopped: Array = brooms.map(func(broom: Broom) -> float: return broom.position.y)
+	for each: int in 4:
+		brooms[each].set_input_override(0.0, false, -ways[each] if each < 2 else 0.0)
+		if each >= 2:
+			blocks[each].free()
+	await create_timer(1.0).timeout
+	var on_m: Array = range(4).map(func(each: int) -> float:
+		return (brooms[each].position.y - stopped[each]) * ways[each])
+	_equal(brooms.map(func(broom: Broom) -> bool: return broom.get_crane().is_on()), [true, true, true, true],
+			"resting against something, the crane stays on")
+	_equal(on_m.map(func(metres: float) -> bool: return metres < -0.3), [true, true, false, false],
+			"turned back, it comes back within a second (%.2f and %.2f m)" % [-on_m[0], -on_m[1]])
+	_equal([on_m[2] < 1.0, on_m[3] < 1.0], [true, true],
+			"let go and with nothing in its way, it goes on by less than a metre (%.2f and %.2f m)" % [on_m[2], on_m[3]])
 
 
 func _a_crash_empties_the_basket_unless_somebody_holds_on() -> void:

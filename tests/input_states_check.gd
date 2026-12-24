@@ -104,6 +104,8 @@ func _pad_button_leaves_only_on_the_ground() -> void:
 func _both_devices_reach_the_winch_and_the_crane() -> void:
 	_equal([await _shoots(_click), await _shoots(_tap_pad.bind(JOY_BUTTON_RIGHT_SHOULDER))], [true, true],
 			"the left mouse button and the right shoulder shoot the hook")
+	await _tap(KEY_ESCAPE)
+	_equal([await _shoots(_click), await _shoots(_click)], [false, true], "the click that closes Esc's panel does not, the next one does")
 	await _swap_to(0)
 	var hovers: Array[bool] = []
 	for press: Callable in [_tap.bind(KEY_SPACE), _tap_pad.bind(JOY_BUTTON_A)]:
@@ -213,17 +215,15 @@ func _hold(keys: Array[Key], down: bool) -> void:
 
 
 func _press_again(key: Key) -> void:
-	press_key(key, false)
-	await _ticks(4)
-	press_key(key, true)
-	await _ticks(4)
+	for down: bool in [false, true]:
+		press_key(key, down)
+		await _ticks(4)
 
 
 func _tap(key: Key) -> void:
-	press_key(key, true)
-	await _ticks(4)
-	press_key(key, false)
-	await _ticks(4)
+	for down: bool in [true, false]:
+		press_key(key, down)
+		await _ticks(4)
 
 
 func _click() -> void:
