@@ -19,6 +19,16 @@ static func is_target(body: Node) -> bool:
 			and (body as PhysicsBody3D).collision_layer & TARGET_LAYER_BIT != 0
 
 
+## Where the hook goes for it from there: to its ring or, when that is inside the floor or
+## a wall as in a crate that fell over, to its middle. INF when something stops it first.
+static func way_to(world: World3D, from: Vector3, target: PhysicsBody3D) -> Vector3:
+	for to: Vector3 in [hook_point(target), target.global_position]:
+		if world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+				from, to, WALL_LAYER_BIT | TARGET_LAYER_BIT, [target.get_rid()])).is_empty():
+			return to
+	return Vector3.INF
+
+
 ## Where the hook holds it.
 static func hook_point(body: Node3D) -> Vector3:
 	var ring: Marker3D = body.get_node_or_null(^"HookPoint") as Marker3D
@@ -33,7 +43,7 @@ static func pick(world: World3D, eye: Vector3, aim: Vector3, muzzle: Vector3) ->
 	for body: PhysicsBody3D in _within_reach(world, muzzle):
 		var at: Vector3 = hook_point(body)
 		var cos_off: float = (at - eye).normalized().dot(aim)
-		if cos_off > best_cos and _is_clear(world, muzzle, body):
+		if cos_off > best_cos and way_to(world, muzzle, body).is_finite():
 			best = body
 			best_cos = cos_off
 	return best
@@ -47,7 +57,8 @@ static func pick_below(world: World3D, muzzle: Vector3, radius_m: float) -> Phys
 	for body: PhysicsBody3D in _within_reach(world, muzzle):
 		var at: Vector3 = body.global_position
 		var over: Vector3 = Vector3(at.x, muzzle.y, at.z)
-		if at.y < muzzle.y and over.distance_to(muzzle) < best_m and _is_clear(world, over, body):
+		if at.y < muzzle.y and over.distance_to(muzzle) < best_m \
+				and way_to(world, over, body).is_finite():
 			best = body
 			best_m = over.distance_to(muzzle)
 	return best
@@ -66,10 +77,3 @@ static func _within_reach(world: World3D, muzzle: Vector3) -> Array[PhysicsBody3
 		if muzzle.distance_to(hook_point(body)) <= REACH_M:
 			bodies.append(body)
 	return bodies
-
-
-## To its ring or to its middle: a crate that fell on its ring has it inside the floor.
-static func _is_clear(world: World3D, from: Vector3, target: PhysicsBody3D) -> bool:
-	return [hook_point(target), target.global_position].any(func(to: Vector3) -> bool:
-		return world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
-				from, to, WALL_LAYER_BIT, [target.get_rid()])).is_empty())

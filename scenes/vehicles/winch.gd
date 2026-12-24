@@ -109,10 +109,10 @@ func _fly(delta: float) -> void:
 	var from: Vector3 = _hook.global_position
 	var step: float = HOOK_SPEED * delta
 	var to: Vector3 = from + _aim * step
-	if _has_target():
-		var ring: Vector3 = WinchAim.hook_point(_target)
-		to = from.move_toward(ring, step)
-		if to.is_equal_approx(ring):
+	var way: Vector3 = WinchAim.way_to(get_world_3d(), from, _target) if _has_target() else Vector3.INF
+	if way.is_finite():
+		to = from.move_toward(way, step)
+		if to.is_equal_approx(way):
 			_catch(_target)
 			return
 	var ray: PhysicsRayQueryParameters3D = PhysicsRayQueryParameters3D.create(

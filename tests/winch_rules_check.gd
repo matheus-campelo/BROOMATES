@@ -63,6 +63,12 @@ func _a_wall_keeps_the_hook_out() -> void:
 	var eye: Vector3 = broom.position + Vector3.UP
 	var aim: Vector3 = (WinchAim.hook_point(crate) - eye).normalized()
 	_equal(broom.get_winch().find_target(eye, aim), crate, "a crate in the open can be hooked")
+	var nearer: RigidBody3D = _add(CRATE, broom.position + Vector3(0.0, 0.0, -5.0))
+	nearer.freeze = true
+	await physics_frame
+	await physics_frame
+	_equal(broom.get_winch().find_target(eye, aim), nearer, "one that stands in its way is what the hook would catch")
+	nearer.free()
 	_add_block(broom.position + Vector3(0.0, -5.6, -8.0), Vector3(12.0, 12.0, 0.3))
 	await physics_frame
 	await physics_frame
@@ -81,26 +87,30 @@ func _a_wall_keeps_the_hook_out() -> void:
 
 
 ## Thrown and spilled crates tumble. On its ring, or against a wall, a crate has the ring
-## inside the floor or the wall.
+## inside the floor or the wall, which from low and far is what a hook would meet first.
 func _a_crate_can_be_hooked_however_it_lies() -> void:
-	for turned: float in [PI, -PI / 2.0]:
-		var broom: Broom = _new_broom()
-		_fill(broom, 2)
-		broom.freeze = true
-		var low: Vector3 = broom.position + Vector3.DOWN * 2.0
-		_add_floor(low)
-		_add_wall(broom.position + Vector3.FORWARD * 5.03)
-		var crate: RigidBody3D = _add(CRATE, low + Vector3(0.0, 0.53 - FLOOR_DROP_M, -4.0))
-		crate.rotation.x = turned
-		await physics_frame
-		await physics_frame
-		var eye: Vector3 = broom.position + Vector3.UP
-		var winch: Winch = broom.get_winch()
-		_equal([winch.find_target(eye, (crate.position - eye).normalized()), winch.find_below(BroomCrane.GRASP_M)],
-				[crate, crate], "a crate turned over by %d degrees can be aimed at and hovered over" % rad_to_deg(turned))
-		winch.use(eye, (crate.position - eye).normalized())
-		await _until(func() -> bool: return crate.position.y > low.y - 1.5)
-		_equal([winch.get_load(), crate.position.y > low.y - 1.5], [crate, true], "and the rope lifts it")
+	for turned: Vector3 in [Vector3(PI, 0.0, 0.0), Vector3(0.0, 0.0, -PI / 2.0)]:
+		for place: Vector3 in [Vector3(0.0, -4.47, -4.0), Vector3(0.0, -1.47, -10.3)]:
+			var broom: Broom = _new_broom()
+			var winch: Winch = broom.get_winch()
+			_fill(broom, 2)
+			broom.freeze = true
+			_add_floor(broom.position + Vector3.UP * (place.y - 0.53 + FLOOR_DROP_M))
+			_add_block(broom.position + Vector3.RIGHT * 1.03, Vector3(1.0, 12.0, 30.0))
+			var crate: RigidBody3D = _add(CRATE, broom.position + place)
+			crate.rotation = turned
+			await physics_frame
+			await physics_frame
+			var eye: Vector3 = broom.position + Vector3.UP
+			var aim: Vector3 = (crate.position - eye).normalized()
+			var lit: Array = [winch.find_target(eye, aim), winch.find_below(BroomCrane.GRASP_M)]
+			winch.use(eye, aim)
+			await _until(func() -> bool: return winch.get_state() != Winch.State.OUT)
+			_equal(lit + [winch.get_load()], [crate, crate if place.z > -5.0 else null, crate],
+					"turned over by %.0v degrees and %.1f m ahead, a crate lights up and is caught"
+					% [turned * 180.0 / PI, -place.z])
+			await _until(func() -> bool: return crate.position.distance_to(winch.get_muzzle_position()) < 2.9)
+			_equal(crate.position.distance_to(winch.get_muzzle_position()) < 2.9, true, "and comes along")
 
 
 ## GDD 3.2: the winch holds the broom in an emergency landing. The post stands aside, so

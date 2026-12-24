@@ -39,7 +39,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | Armadilhas | `7` | `2, 3, 4, 5, 6` | Ventilador afeta magos, chapéus e loot |
 | Raycast LOS Manequim | *(consulta)* | `1, 6, 10` | Origem na **cabeça do mago** — nunca no frustum da câmera |
 | Raio do Ímã Caótico | *(consulta)* | `11` | Raio de 10m; puxa também minas/carrinhos |
-| Mira e gancho do guincho | *(consulta)* | `1, 9` | Alcance de 14 m a partir do nariz da vassoura; parede no meio impede |
+| Mira e gancho do guincho | *(consulta)* | `1, 9` | Alcance de 14 m a partir do nariz da vassoura; parede ou outra carga no meio impede |
 
 ---
 
@@ -165,7 +165,7 @@ Três filhos da vassoura, simulados só no host; nos clientes eles mostram o que
 | `ArcaneHorn` (`scenes/vehicles/arcane_horn.tscn`) | `blown()` | `blow()` soa, com `BroomData.horn_cooldown_s` de fôlego entre um toque e outro |
 
 - **A corda é uma mola só, nunca uma cadeia de corpos:** `WinchSpring` puxa o nariz da vassoura e o alvo um contra o outro, nunca empurra, e recolhe a 3 m/s até 1,7 m. O desenho é um cilindro esticado do nariz ao gancho.
-- **Alcance:** 14 m do nariz da vassoura, sem parede até o anel ou até o meio do alvo: uma caixa caída sobre o próprio anel também engata. A carga que foge mais 4 m além disso escapa.
+- **Alcance:** 14 m do nariz da vassoura, sem parede nem outra carga até o anel ou, com o anel dentro do chão ou da parede, até o meio do alvo: uma caixa caída sobre o próprio anel também engata. O gancho voa para o mesmo ponto que a mira achou livre (`WinchAim.way_to`). A carga que foge mais 4 m além disso escapa.
 - **Mira:** `WinchAim.pick` serve ao marcador na tela do operador e à resposta do host, então o que acende é o que engata: o alvo mais perto do centro da câmera, até 20° dele. Sem alvo, o gancho voa para onde o jogador olha e volta.
 - **Alvo fixo** (`StaticBody3D`): quem vem é a vassoura.
 - **Peso:** a parte da carga pendurada que a corda sustenta entra na conta do voo, como a do cesto. A vassoura a sustenta sem descer: o que a carga tira é subida, aceleração e guinada.
