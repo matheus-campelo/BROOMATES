@@ -29,7 +29,7 @@ var falling: bool = false
 
 var _device: String = VoiceSettings.ANY_DEVICE
 var _is_open: bool = false
-var _last_chunk: int = -1
+var _last_heard: float = 0.0
 var _quiet_sec: float = 0.0
 
 @onready var _mic: TwoVoipMic = $TwoVoipMic
@@ -48,15 +48,17 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	var open: bool = not muted and not falling
+	var open: bool = is_working() and not muted and not falling
 	_voice_activity.button_pressed = open and not push_to_talk
 	if not _voice_activity.button_pressed:
 		_talk.toggle_mode = true  # two-voip clears it, and then it cannot be pressed from code
 		_talk.button_pressed = open and held
 	if int(AudioServer.get_input_mix_rate()) != int(_mic.input_mix_rate):
 		_configure()
-	_quiet_sec = _quiet_sec + delta if _mic.input_chunk_number == _last_chunk else 0.0
-	_last_chunk = _mic.input_chunk_number
+	# Not its count of chunks: when the device stops in the middle of a sentence,
+	# two-voip fills the gap with silent ones for as long as it lasts.
+	_quiet_sec = _quiet_sec + delta if _mic.predicted_first_frame_time == _last_heard else 0.0
+	_last_heard = _mic.predicted_first_frame_time
 
 
 func _notification(what: int) -> void:
@@ -80,7 +82,7 @@ func is_talking() -> bool:
 
 ## Loudness (RMS) of the last 20 ms, heard by the others or not.
 func level() -> float:
-	return _mic.conditioner.get_rms() if is_working() and _last_chunk >= 0 else 0.0
+	return _mic.conditioner.get_rms() if is_working() and _last_heard > 0.0 else 0.0
 
 
 func use_device(device: String) -> void:
@@ -94,7 +96,6 @@ func reopen() -> void:
 	_is_open = AudioServer.set_input_device_active(true) == OK
 	# Only now: on Linux the first opening forgets a device chosen before it.
 	AudioServer.input_device = VoiceSettings.plugged_in(_device, AudioServer.get_input_device_list())
-	_quiet_sec = 0.0
 
 
 ## What somebody needs to understand a sentence from here on.

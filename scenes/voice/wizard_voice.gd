@@ -131,18 +131,14 @@ func _keep_pace(packet: PackedByteArray) -> void:
 ## The decoder trusts what these packets say, and anybody in the room can send one.
 static func _is_from_this_game(fields: Array) -> bool:
 	const Header = TwoVoipPacket.HeaderField
-	if fields.is_empty():
-		return false
-	var numbers: Array = fields.slice(1)
-	if fields[0] == TwoVoipPacket.TYPE_START:
-		if (not TwoVoipPacket.header_is_valid(fields)
-				or fields[Header.AUDIO_ENCODING] != TwoVoipPacket.ENCODING_BINARY
-				or fields[Header.OPUS_SAMPLE_RATE] != VoiceMicrophone.SAMPLE_RATE
-				or fields[Header.OPUS_CHANNELS] != VoiceMicrophone.CHANNELS
-				or fields[Header.OPUS_FRAME_SIZE] != FRAME_SIZE
-				or fields[Header.CHUNK_PREFIX_LENGTH] != TwoVoipPacket.CHUNK_SEQUENCE_PREFIX_SIZE):
+	for field: int in fields.size():
+		var is_word: bool = field == Header.TYPE or field == Header.AUDIO_ENCODING
+		if typeof(fields[field]) != (TYPE_STRING if is_word else TYPE_FLOAT):
 			return false
-		numbers.remove_at(Header.AUDIO_ENCODING - 1)
-	elif fields[0] != TwoVoipPacket.TYPE_MID and fields[0] != TwoVoipPacket.TYPE_END:
-		return false
-	return numbers.all(func(number: Variant) -> bool: return number is float)
+	if not TwoVoipPacket.header_is_valid(fields):
+		return TwoVoipPacket.mid_is_valid(fields) or TwoVoipPacket.footer_is_valid(fields)
+	return (fields[Header.AUDIO_ENCODING] == TwoVoipPacket.ENCODING_BINARY
+			and fields[Header.OPUS_SAMPLE_RATE] == VoiceMicrophone.SAMPLE_RATE
+			and fields[Header.OPUS_CHANNELS] == VoiceMicrophone.CHANNELS
+			and fields[Header.OPUS_FRAME_SIZE] == FRAME_SIZE
+			and fields[Header.CHUNK_PREFIX_LENGTH] == TwoVoipPacket.CHUNK_SEQUENCE_PREFIX_SIZE)

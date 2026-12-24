@@ -168,7 +168,7 @@ jobs:
       # tempo de frame e impresso p/ comparacao, nunca assertado --
       # runner compartilhado nao mede GPU/CPU de forma estavel, e
       # fps/VRAM/draw calls reais seguem N/D headless (CONTRACTS 11).
-      - name: Run broom feel, P2, objective, cargo, audio, VFX, perf, juice, rooms, menu + player sync checks
+      - name: Run broom feel, P2, objective, cargo, audio, VFX, perf, juice, rooms, menu, player sync + voice checks
         timeout-minutes: 10
         run: |
           failed=0
@@ -188,7 +188,8 @@ jobs:
             "tests/broom_rules_check.gd|^BROOM RULES SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/input_states_check.gd|^INPUT STATES SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/broom_sync_check.gd|^BROOM SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/broom_crew_check.gd|^BROOM CREW SUMMARY: [1-9][0-9]* passed, 0 failed"; do
+            "tests/broom_crew_check.gd|^BROOM CREW SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/voice_check.gd|^VOICE SUMMARY: [1-9][0-9]* passed, 0 failed"; do
             script="${spec%%|*}"
             marker="${spec#*|}"
             log="/tmp/$(basename "${script}" .gd).log"

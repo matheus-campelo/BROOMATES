@@ -6,7 +6,7 @@ extends Control
 ## Tree: VoicePanel (Control, fills the window to catch a click outside, after Hud)
 ##       '- Box (PanelContainer) > Rows (VBoxContainer)
 ##            |- Title, Talk > OpenButton, HoldButton, MuteButton
-##            |- Devices (GridContainer) > InputDevice, Level, OutputDevice
+##            |- Devices (GridContainer) > OutputDevice, InputDevice, Level
 ##            |- Help (VBoxContainer) > Text, SystemButton
 ##            |- Others (VoiceList)
 ##            '- BackButton

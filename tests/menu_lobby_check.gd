@@ -26,7 +26,7 @@ func _run() -> void:
 
 
 func _host_with_a_gamepad() -> void:
-	_press_pad(JOY_BUTTON_A)
+	_tap_pad(JOY_BUTTON_A)
 	_equal(_status(), "", "opening a room is not a search")
 	await _until(func() -> bool: return _names() == ["Você", "", "", ""])
 	_equal(_names(), ["Você", "", "", ""], "the host stands alone in the lobby")
@@ -43,44 +43,44 @@ func _host_with_a_gamepad() -> void:
 	await _until(func() -> bool:
 		return _mine.peer_at(1) == 0 and pad.find_children("*", "WizardVisual", true, false).is_empty())
 	_equal(_names(), ["Você", "", "", ""], "a friend who leaves while falling leaves no name behind")
-	_press_pad(JOY_BUTTON_B)
+	_tap_pad(JOY_BUTTON_B)
 	await _until(func() -> bool: return _focused() == "CreateButton")
 	_equal([_mine.state, _names()], [&"offline", []], "B closes the room and returns to the menu")
 
 
 func _wrong_address_and_cancel() -> void:
-	_press_pad(JOY_BUTTON_DPAD_DOWN)
+	_tap_pad(JOY_BUTTON_DPAD_DOWN)
 	_equal(_focused(), "JoinButton", "down moves to the next option")
-	_press_key(KEY_ENTER)
+	_tap_key(KEY_ENTER)
 	_type("192.168")
-	_press_key(KEY_ENTER)
+	_tap_key(KEY_ENTER)
 	await _until(func() -> bool: return _status() != "")
 	_equal(_status(), "Endereço inválido. Exemplo: 192.168.0.10", "a wrong address says so")
 	_type(".0.10")
 	_equal(_field().text, "192.168.0.10", "typing goes on right after the error")
 	_field().clear()
 	_type(LOCALHOST)
-	_press_key(KEY_ENTER)
+	_tap_key(KEY_ENTER)
 	_equal(_status(), "Procurando a sala...", "the menu says it is looking for the room")
 	_point_at("CreateButton")
-	_press_key(KEY_DOWN)
+	_tap_key(KEY_DOWN)
 	_equal(_focused(), "EnterButton", "only Cancelar can be reached meanwhile")
-	_press_key(KEY_ENTER)
+	_tap_key(KEY_ENTER)
 	_type("0")
 	_equal([_status(), _field().text], ["", LOCALHOST + "0"], "after cancelling, typing goes on too")
 	_point_at("TrainingButton")
 	_equal(_focused(), "TrainingButton", "pointing at an option selects it again")
 	_field().grab_focus()
-	_press_key(KEY_ESCAPE)
+	_tap_key(KEY_ESCAPE)
 	_equal([_focused(), _status()], ["JoinButton", ""], "one Esc closes the address field")
 
 
 func _join_by_typing_the_address() -> void:
 	_friend.create_room()
-	_press_key(KEY_ENTER)
+	_tap_key(KEY_ENTER)
 	_field().clear()
 	_type(LOCALHOST)
-	_press_key(KEY_ENTER)
+	_tap_key(KEY_ENTER)
 	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])
 	_equal(_names(), ["Aprendiz 1", "Você", "", ""], "typing the address enters the lobby")
 	_friend.leave_room()
@@ -89,9 +89,9 @@ func _join_by_typing_the_address() -> void:
 
 
 func _training_opens_the_arena() -> void:
-	_press_pad(JOY_BUTTON_DPAD_DOWN)
-	_press_pad(JOY_BUTTON_DPAD_DOWN)
-	_press_pad(JOY_BUTTON_A)
+	_tap_pad(JOY_BUTTON_DPAD_DOWN)
+	_tap_pad(JOY_BUTTON_DPAD_DOWN)
+	_tap_pad(JOY_BUTTON_A)
 	var arena: String = "res://scenes/main/game_world.tscn"
 	await _until(func() -> bool: return current_scene != null and current_scene.scene_file_path == arena)
 	_equal(current_scene.scene_file_path, arena, "the M0 arena still opens from the menu")
@@ -108,15 +108,15 @@ func _the_host_starts_the_match() -> void:
 	_mine.leave_room()
 	_friend.leave_room()
 	await _until(func() -> bool: return not current_scene.has_node(^"Lobby"))
-	_press_pad(JOY_BUTTON_A)
+	_tap_pad(JOY_BUTTON_A)
 	await _until(func() -> bool: return _names() == ["Você", "", "", ""])
 	_equal([_start_button().is_visible_in_tree(), _start_button().disabled], [true, true],
 			"a host alone sees it but cannot press it")
 	_friend.join_room(LOCALHOST)
 	await _until(func() -> bool: return not _start_button().disabled)
-	_press_pad(JOY_BUTTON_DPAD_RIGHT)
+	_tap_pad(JOY_BUTTON_DPAD_RIGHT)
 	_equal(_focused(), "StartButton", "with a friend in, the gamepad reaches it")
-	_press_pad(JOY_BUTTON_A)
+	_tap_pad(JOY_BUTTON_A)
 	await _until(func() -> bool: return _friend.playing)
 	_equal([_friend.playing, current_scene.scene_file_path],
 			[true, "res://scenes/main/online_world.tscn"], "the host is in the arena and calls the friend")
@@ -150,23 +150,6 @@ func _focused() -> String:
 	return str(control.name) if control != null else ""
 
 
-func _press_pad(button: JoyButton) -> void:
-	for pressed: bool in [true, false]:
-		var event: InputEventJoypadButton = InputEventJoypadButton.new()
-		event.button_index = button
-		event.pressed = pressed
-		root.push_input(event)
-
-
-func _press_key(key: Key, unicode: int = 0) -> void:
-	for pressed: bool in [true, false]:
-		var event: InputEventKey = InputEventKey.new()
-		event.keycode = key
-		event.unicode = unicode
-		event.pressed = pressed
-		root.push_input(event)
-
-
 func _point_at(button: String) -> void:
 	var target: Control = current_scene.get_node(^"Screen/Menu/Column").get_node(button) as Control
 	var event: InputEventMouseMotion = InputEventMouseMotion.new()
@@ -177,4 +160,4 @@ func _point_at(button: String) -> void:
 
 func _type(text: String) -> void:
 	for letter: String in text:
-		_press_key(OS.find_keycode_from_string(letter), letter.unicode_at(0))
+		_tap_key(OS.find_keycode_from_string(letter), letter.unicode_at(0))

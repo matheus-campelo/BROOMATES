@@ -1,6 +1,6 @@
 class_name ProximityVoice
 extends Node
-## Players hear each other by distance (CONTRACTS 7.3). The microphone goes straight
+## Players hear each other by distance (CONTRACTS 7.4). The microphone goes straight
 ## to each player in the arena, and each of them plays it from this wizard.
 ##
 ## Tree: ProximityVoice (proximity_voice.tscn, in online_world.tscn)
