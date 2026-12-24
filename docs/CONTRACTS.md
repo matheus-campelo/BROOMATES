@@ -173,6 +173,27 @@ Três filhos da vassoura, simulados só no host; nos clientes eles mostram o que
 - **Modo Guindaste:** a vassoura fica no ponto e volta para ele depois de rajada ou puxão. A altitude move o ponto a 1,1 m/s, sem levá-lo mais de 0,9 m à frente da vassoura: um telhado no caminho não deixa nada para desfazer. A direção gira a vassoura, turbo e cruzeiro param. Ao travar, o nariz desliza para cima do alvo mais perto, até 3,5 m, que possa subir reto; o gancho então cai do nariz, sem mira. Batida e assento da direção vazio desligam o modo. Encostar no chão, não: a vassoura só ancora sozinha com o modo desligado, ou num pouso duro, mais rápido do que a descida do modo.
 - **Câmera:** no Modo Guindaste ela descansa de lado e do alto (`ThirdPersonCamera.Mode.CRANE`), porque de trás os magos escondem a carga. O mouse e o stick continuam livres.
 
+### 4.3 Valores e visual aprovados para o M2 (24/12/2026)
+
+Decisões do tcortega sobre o que o GDD deixa em aberto.
+Os números são hipótese até a telemetria do M3.11, que pode recalibrá-los.
+
+- **Valor base das magias:** `SpellData.base_value` é 70 em todas, inclusive no Ímã Caótico do M3.5. Três cópias iguais rendem 70 × (100% + 60% + 40%) × 1,65 = 231, mais que as 210 de três magias diferentes, como o GDD §0.2 item 5 pede.
+- **Equipamentos à venda:** nenhum no M2. A loja vende vassouras e os cosméticos abaixo.
+- **Terminais da Ilha-Base (M2.10):** repartição pública da Guilda. Balcão de madeira, Mapa Estelar e cota em telas de tubo gordinhas com números legíveis de longe, balança e carimbo no balcão, espelho de pé com os chapéus ao lado.
+- **Chapéus e barbas** (os do GDD §6.3): os cinco comprados somam 430 moedas.
+
+| Cosmético | `slot` | `cost` | Como se consegue |
+| --- | --- | --- | --- |
+| Pontudo gigante | `&"hat"` | 0 | Já vem com o mago |
+| Cone de trânsito | `&"hat"` | 60 | Compra |
+| Chapéu de chef | `&"hat"` | 90 | Compra |
+| Cartola | `&"hat"` | 150 | Compra |
+| Balde furado | `&"hat"` | não se compra | Conquista: perder o Grimório na primeira noite |
+| Clássica volumosa | `&"beard"` | 0 | Já vem com o mago |
+| Bigode postiço enorme | `&"beard"` | 50 | Compra |
+| Trançada curta | `&"beard"` | 80 | Compra |
+
 ---
 
 ## 5. Autoloads e Sinais Canônicos
@@ -414,6 +435,7 @@ O áudio é o do two-voip v7.0.2 com os ajustes da §7.1: Opus mono a 48 kHz, qu
 - **Atraso que se acumula:** uma frase que começou atrasada continuaria atrasada até o fim. Se no último segundo todos os sons chegaram com mais de 60 ms de folga, o resto toca um pouco mais rápido (até 1,08×) até recuperar.
 - **Chapéu e barba:** `WizardVoiceModifier` soma o tremor às molas da camada de vida, com o RMS do que está sendo ouvido naquele instante. No próprio mago, é o RMS do microfone enquanto transmite.
 - **Volume de cada amigo (M1.7):** fica salvo pela identidade estável (§7) e vale nas próximas sessões, seja qual for a ordem de entrada. O mudo do próprio microfone vale só na partida.
+- **Eco e sala (decisão aprovada, 24/12/2026):** o corte de eco do two-voip está desligado e entra no M2.20. A voz só existe na partida; no M2.21 ela passa a funcionar também na sala, no mesmo volume para todos.
 
 Medido em 24/12/2026, da entrada do microfone de um jogo à saída do alto-falante do outro (limite: 300 ms).
 As medidas são de antes de a vassoura do M1.3 entrar na partida.
@@ -480,7 +502,7 @@ O limite do gate é 0,5 m:
 - Game over do save (cota não paga, GDD §2.1): zera ciclo/saldo/upgrades conforme o GDD, **mantém** cosméticos desbloqueados.
 - Configurações (volume, preset gráfico, sensibilidade) vivem em `user://settings.cfg`, separadas do save de progressão. Hoje ele tem a seção `[voice]` (M1.5): `push_to_talk` (bool), `input_device` e `output_device` (nome do aparelho; `Default` segue o do sistema). Aparelho salvo que não está ligado não é esquecido: o jogo usa o do sistema até ele voltar. A seção `[volumes]` (M1.7) guarda o volume de cada amigo, de 0 a 2, com a identidade estável (§7) como chave; quem está em 1 não aparece nela. Quem grava uma seção preserva as outras. Remapeamento de teclas pelo jogador é pós-MVP (§2.4) — não prometer no painel do M4.6.
 - `user://identity.key` (M1.7) é quem o jogador é na rede local (§7). Apagar o arquivo faz dele outra pessoa para os amigos; copiá-lo para outro PC deixa os dois com a mesma identidade.
-- **Save mora no host (limitação declarada):** se o grupo trocar de host, a progressão não migra sozinha no MVP. O M2.2 registra a decisão explícita: export/import manual do arquivo de save entre hosts **ou** limitação declarada no gate de diversão/M4.10 — o que não pode é a limitação ser descoberta pelos amigos no playtest.
+- **Save mora no host (decisão aprovada, 24/12/2026):** o progresso do grupo fica no computador de quem abre a sala, e o MVP não tem ferramenta para levá-lo a outro. Se o grupo trocar de host, ele joga com o save do novo host. Os grupos precisam saber disso antes do gate de diversão, não descobrir jogando.
 
 ## 9. Addons e Dependências Externas
 

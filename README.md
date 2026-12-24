@@ -49,7 +49,7 @@ res://
 
 Estimativa operacional reestimada (Onda 1 Nota 10, 23/12/2026): **M1 = 4–7 semanas** (não 2–4: rede física host-autoridade + VoIP inegociável + Steam relay/app id/build são o risco central, com spike Steam/VoIP **cedo**, no M1.0). Aritmética honesta: M0 (~1) + M1 (4–7) + M2 (3–4) + M3 (3–5) = **11–17 semanas até o gate de diversão**; o M4 fica **à parte** e condicionado. A estimativa "9–14 semanas até demo" do GDD §9 está superada por esta reestimativa operacional até o GDD ser atualizado por decisão registrada — não usar o número antigo para prometer data.
 
-Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-go de cada gate: [`docs/PROGRESS.md`](docs/PROGRESS.md) §"Gates mensuráveis" (fonte única; a tabela abaixo é resumo).
+Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-go de cada gate: [`docs/PROGRESS.md`](docs/PROGRESS.md) §"Gates mensuráveis" (fonte única; a tabela abaixo é resumo). Os gates M1 e M2 rodam depois do M3, junto do gate de diversão: a construção não espera por eles.
 
 | Marco | Escopo | Gate de Aceitação (resumo mensurável) |
 | --- | --- | --- |

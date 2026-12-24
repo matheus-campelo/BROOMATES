@@ -4,7 +4,8 @@ Roteiro do primeiro teste do jogo com contas Steam reais, entre casas diferentes
 Até aqui, tudo o que depende da Steam só foi provado com um substituto dela ([`CONTRACTS.md`](CONTRACTS.md) §7.1).
 Os números que aprovam ou reprovam o gate M1 vivem só no [`PROGRESS.md`](PROGRESS.md), na tabela "Gates mensuráveis"; este roteiro diz como colher cada um.
 
-**Quando:** depois do M3, com arte e som finais, por decisão do Matheus.
+**Quando:** depois do M3, com todas as regras do jogo prontas.
+Não espera arte nem som finais: eles são do M4, que só abre se este teste aprovar.
 **Quem:** 4 pessoas, cada uma com a própria conta Steam, em pelo menos 2 casas (melhor 4).
 Uma 5ª pessoa serve só para o passo 9.
 Todos precisam ser amigos de quem abre a sala, na Steam.
