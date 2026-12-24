@@ -359,6 +359,7 @@ O áudio é o do two-voip v7.0.2 com os ajustes da §7.1: Opus mono a 48 kHz, qu
 - **Só nesta partida:** mudo e volume de cada jogador não são salvos. O volume por jogador precisa da identidade estável do M1.7.
 
 Medido em 24/12/2026, da entrada do microfone de um jogo à saída do alto-falante do outro (limite: 300 ms).
+As medidas são de antes de a vassoura do M1.3 entrar na partida.
 Os aparelhos de áudio são virtuais, a voz é sintética, e as palavras foram conferidas por transcrição automática.
 
 Três jogos no mesmo PC Linux, por ENet, com 75 ms ±10 de ida e perda de 2 % simulados, duas frases por caso:
@@ -369,7 +370,7 @@ Três jogos no mesmo PC Linux, por ENet, com 75 ms ±10 de ida e perda de 2 % si
 | 10 m | 195 e 208 (213) ms | -29 e -30 dB | quase todas certas |
 | 25 m | 213 e 215 (220) ms | -44 e -45 dB | algumas trocadas |
 | Caindo no abismo | - | silêncio | nenhuma |
-| Entre dois clientes, repassada pelo host | 311 a 321 ms: **estoura o limite** | - | - |
+| Entre dois clientes, repassada pelo host | 311 a 321 ms: **estoura o limite até o M1.6** | - | - |
 
 Pela internet, entre um host Linux e um cliente Windows Server 2025, duas máquinas do GitHub que só se falavam pelo relay da Valve (app 480, sessões anônimas, conexão direta desligada).
 O jogo é o de produção, por ENet, e um programa à parte leva os pacotes dele pelo relay.
