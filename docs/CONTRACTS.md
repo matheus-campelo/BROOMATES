@@ -517,7 +517,10 @@ O áudio é o do two-voip v7.0.2 com os ajustes da §7.1: Opus mono a 48 kHz, qu
 - **Atraso que se acumula:** uma frase que começou atrasada continuaria atrasada até o fim. Se no último segundo todos os sons chegaram com mais de 60 ms de folga, o resto toca um pouco mais rápido (até 1,08×) até recuperar.
 - **Chapéu e barba:** `WizardVoiceModifier` soma o tremor às molas da camada de vida, com o RMS do que está sendo ouvido naquele instante. No próprio mago, é o RMS do microfone enquanto transmite.
 - **Volume de cada amigo (M1.7):** fica salvo pela identidade estável (§7) e vale nas próximas sessões, seja qual for a ordem de entrada. O mudo do próprio microfone vale só na partida.
-- **Eco e sala (decisão aprovada, 24/12/2026):** o corte de eco do two-voip está desligado e entra no M2.20. A voz só existe na partida; no M2.21 ela passa a funcionar também na sala, no mesmo volume para todos.
+- **Eco (M2.20):** o corte de eco do two-voip fica sempre ligado, para quem joga com caixa de som. Ele compara o microfone com o som do jogo, lido por um `AudioEffectCapture` que o two-voip põe no fim do bus `Master`: som que não passe por ali volta como eco.
+- **O som da caixa não pode chegar atrasado ao corte:** 20 a 40 ms já bastam para o eco voltar em alguns PCs. O atraso cresce quando o som da caixa falha ou quando o relógio dela corre mais que o do microfone, e o two-voip não o recupera. Por isso, uma vez por segundo, `VoiceMicrophone` descarta o que sobrou.
+- **Saída 5.1 ou 7.1:** o corte não funciona, porque o Godot grava todos os pares de canais no mesmo `AudioEffectCapture`, um depois do outro. O eco volta como antes, e a voz não piora.
+- **Sala (decisão aprovada, 24/12/2026):** a voz só existe na partida; no M2.21 ela passa a funcionar também na sala, no mesmo volume para todos.
 
 Medido em 24/12/2026, da entrada do microfone de um jogo à saída do alto-falante do outro (limite: 300 ms).
 As medidas são de antes de a vassoura do M1.3 entrar na partida.
@@ -532,6 +535,24 @@ Três jogos no mesmo PC Linux, por ENet, com 75 ms ±10 de ida e perda de 2 % si
 | 25 m | 213 e 215 (220) ms | -44 e -45 dB | algumas trocadas |
 | Caindo no abismo | - | silêncio | nenhuma |
 | Entre dois clientes, repassada pelo host (só no ENet, desde o M1.6) | 311 a 321 ms: **estoura o limite** | - | - |
+
+Com caixa de som aberta (M2.20), dois jogos no mesmo PC Linux, com a rede e os aparelhos virtuais do caso acima, os sons do jogo ligados e a vassoura já na partida.
+Entre a caixa e o microfone entra a acústica de quatro PCs reais, tirada das gravações públicas do [AEC Challenge](https://github.com/microsoft/AEC-Challenge) da Microsoft.
+São três frases do amigo por PC, e depois frases de quem está com a caixa:
+
+| | Sem o corte | Com o corte |
+| --- | --- | --- |
+| Tempo em que o amigo se ouve de volta enquanto fala | 70 a 79 % | 0 a 20 %, metade das frases até 3 % |
+| Palavras dele reconhecidas nesse retorno | 50 a 94 % | nenhuma em 11 das 12 frases, 11 % na outra |
+| Atraso até a caixa de som: mediana por PC (maior) | 219 a 231 (244) ms | 231 a 238 (254) ms |
+| Atraso até o amigo: mediana por PC (maior) | 203 a 239 (250) ms | 231 a 235 (245) ms |
+| Palavras de quem está com a caixa, falando sozinho | 83 a 94 % | 83 a 89 % |
+| Palavras de quem está com a caixa, com os dois falando juntos | 72 a 89 % | **17 a 89 %** |
+
+Com fone, o corte não mudou nem as palavras nem o atraso.
+Nas gravações de 24 PCs reais, passadas pelo mesmo microfone do jogo, o tempo com som voltando caiu de 90 % para 8 % (mediana); no pior PC, de 100 % para 49 %.
+Com o relógio da caixa correndo mais que o do microfone, acelerado para caber em 90 s, o amigo voltava a se ouvir em até 57 % do tempo sem o descarte, e em até 9 % com ele.
+Falta conferir com gente de verdade, numa casa, com caixa e microfone de verdade.
 
 Pela internet, entre um host Linux e um cliente Windows Server 2025, duas máquinas do GitHub que só se falavam pelo relay da Valve (app 480, sessões anônimas, conexão direta desligada).
 O jogo é o de produção, por ENet, e um programa à parte leva os pacotes dele pelo relay.

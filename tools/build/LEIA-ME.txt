@@ -10,7 +10,8 @@ PARA JOGAR
 4. Para receber um convite, deixe o jogo aberto e aceite o convite na conversa da Steam.
    Para chamar os amigos, escolha "Criar sala" e clique no nome de cada um.
 
-Use fone de ouvido: a voz dos amigos sai pelo jogo.
+Prefira fone de ouvido: a voz dos amigos sai pelo jogo. Com caixa de som eles não
+se ouvem de volta, mas perdem palavras suas quando vocês falam juntos.
 
 
 É NORMAL
