@@ -38,8 +38,8 @@ res://
 │   ├── traps/                # Ventilador, Mina de Mola e Esteira
 │   └── voice/                # Voz por proximidade: microfone, quem fala e ajustes
 ├── assets/
-│   ├── environments/         # WorldEnvironment (AgX, SSAO, luz quente #FFF1D6)
-│   ├── materials/            # Palette atlas, materiais foscos e triplanar
+│   ├── environments/         # WorldEnvironment dos climas quente e frio (AgX, SSAO)
+│   ├── materials/            # Palette atlas, materiais foscos, triplanar e especiais
 │   ├── models/               # Modelos GLB Stylized Toy PBR
 │   └── audio/                # SFX e ambientes 3D
 └── tools/                    # Scripts de desenvolvimento e a build para os amigos (build/)

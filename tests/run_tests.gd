@@ -154,42 +154,10 @@ func _test_scene_contracts(world: Node3D) -> void:
 	_assert_equal(pad.collision_mask, 2,
 		"TumbleTestPad fixture collision_mask == 2")
 	pad.free()
-	_test_graphics_preset(world)
+	GraphicsPresetTests.new().run(world, _assert_equal)
 	var ui_tests: SceneUiContractTests = SceneUiContractTests.new()
 	ui_tests.run(world)
 	_absorb(ui_tests.passed, ui_tests.failed)
-
-
-func _test_graphics_preset(world: Node3D) -> void:
-	var sun: DirectionalLight3D = world.get_node_or_null(^"Sun") \
-		as DirectionalLight3D
-	var we: WorldEnvironment = world.get_node_or_null(^"WorldEnvironment") \
-		as WorldEnvironment
-	_assert_true(sun != null and we != null,
-		"Sun + WorldEnvironment exist for preset")
-	if sun == null or we == null:
-		return
-	world.call(&"apply_preset", 1)  # Preset.LOW
-	_assert_true(not we.environment.ssao_enabled, "LOW preset disables SSAO")
-	_assert_true(not we.environment.fog_enabled, "LOW preset disables fog")
-	_assert_true(not we.environment.volumetric_fog_enabled,
-		"LOW preset disables volumetric fog")
-	_assert_true(not we.environment.glow_enabled, "LOW preset disables glow")
-	_assert_true(not sun.shadow_enabled, "LOW preset disables sun shadow")
-	_assert_true(root.msaa_3d == Viewport.MSAA_DISABLED
-		and root.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED,
-		"LOW preset disables AA (MSAA sempre off, SMAA off no LOW)")
-	_assert_true(root.scaling_3d_scale < 1.0,
-		"LOW preset lowers render scale")
-	world.call(&"apply_preset", 0)  # Preset.MEDIUM (restaura p/ a suite)
-	_assert_true(we.environment.ssao_enabled and sun.shadow_enabled,
-		"MEDIUM preset restores SSAO + sun shadow")
-	_assert_true(root.msaa_3d == Viewport.MSAA_DISABLED
-		and root.screen_space_aa == Viewport.SCREEN_SPACE_AA_SMAA
-		and root.scaling_3d_scale == 1.0,
-		"MEDIUM preset: AA unico SMAA (sem MSAA duplicado) + scale 1.0")
-
-
 
 
 func _test_grabbable_contract(world: Node3D, node_name: NodePath,

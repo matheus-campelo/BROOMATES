@@ -1,7 +1,8 @@
 class_name PaletteTests
 extends RefCounted
-## Palette atlas on the reference props and the arena floor: no tone bleeds into
-## another at 25 m, roughness 0.70 to 0.92 (docs/PROGRESS.md, M2.7a).
+## Palette atlas on the reference props, the arena floor and the special materials:
+## no tone bleeds into another at 25 m, and what is matte has a roughness of 0.70
+## to 0.92 (docs/PROGRESS.md, M2.7a and M2.7b).
 
 const ATLAS: Texture2D = preload("res://assets/materials/palette_atlas.png")
 ## The third mipmap puts 8 texels in a pixel. At 25 m, in 1080p, that is a flat
@@ -16,6 +17,12 @@ const REFERENCES: Array[NodePath] = [
 const TOY_MATERIALS: Array[Material] = [
 	preload("res://assets/materials/toy_matte_base.tres"),
 	preload("res://assets/materials/triplanar_noise.tres"),
+	preload("res://assets/materials/emissive_arcane.tres"),
+]
+## Glass and acid shine, so the matte roughness is not for them.
+const SHINY_MATERIALS: Array[Material] = [
+	preload("res://assets/materials/glass_stylized.tres"),
+	preload("res://assets/materials/acid_puddle.tres"),
 ]
 
 var passed: int = 0
@@ -38,7 +45,10 @@ func run(world: Node3D) -> void:
 		if _uses_atlas(material) and not materials.has(material):
 			materials.append(material)
 	for material: Material in materials:
-		_test_material(material)
+		_test_points(material)
+		_test_roughness(material)
+	for material: Material in SHINY_MATERIALS:
+		_test_points(material)
 
 
 func _uses_atlas(material: Material) -> bool:
@@ -48,27 +58,29 @@ func _uses_atlas(material: Material) -> bool:
 		and (material as StandardMaterial3D).albedo_texture == ATLAS
 
 
-func _test_material(material: Material) -> void:
+func _test_points(material: Material) -> void:
 	var label: String = material.resource_path.get_file()
 	var points: Dictionary[String, Variant] = {}
-	var roughness: Variant = null
 	if material is ShaderMaterial:
 		var drawn: ShaderMaterial = material as ShaderMaterial
 		for uniform: Dictionary in drawn.shader.get_shader_uniform_list():
 			var uniform_name: String = uniform["name"]
 			if uniform_name.ends_with("_tone"):
 				points[uniform_name] = drawn.get_shader_parameter(uniform_name)
-		roughness = drawn.get_shader_parameter(&"roughness_value")
 	elif _uses_atlas(material):
 		var toy: StandardMaterial3D = material as StandardMaterial3D
 		points["uv1_offset"] = Vector2(toy.uv1_offset.x, toy.uv1_offset.y)
-		roughness = toy.roughness
-	_assert_true(not points.is_empty(), "%s points at the palette atlas" % label)
+	_assert_true(_uses_atlas(material) and not points.is_empty(), "%s points at the palette atlas" % label)
 	for point: String in points:
 		_assert_true(points[point] is Vector2 and _is_clean(points[point]),
 			"%s: %s is one flat tone, also in the mipmaps seen at 25 m" % [label, point])
+
+
+func _test_roughness(material: Material) -> void:
+	var roughness: Variant = material.get(&"shader_parameter/roughness_value") \
+		if material is ShaderMaterial else material.get(&"roughness")
 	_assert_true(roughness is float and roughness >= 0.70 and roughness <= 0.92,
-		"%s: roughness %s is within 0.70 to 0.92" % [label, roughness])
+		"%s: roughness %s is within 0.70 to 0.92" % [material.resource_path.get_file(), roughness])
 
 
 func _read_levels() -> void:
