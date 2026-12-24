@@ -34,18 +34,23 @@ func _hears(slot: int, listeners: Array[int], what: String) -> void:
 ## How loud (RMS) the voices are at the speakers over one whole sentence. It takes
 ## every sample: the meter of a bus only knows the last mix, and slow frames skip many.
 func _heard_db() -> float:
-	var bus: int = AudioServer.get_bus_index(&"Voice")
-	var frames: int = int(SENTENCE_SEC * AudioServer.get_mix_rate())
-	var ear: AudioEffectCapture = AudioEffectCapture.new()
-	ear.buffer_length = SENTENCE_SEC * 2.0
 	await _wait(0.3)  # what was on its way before the change
+	var heard: PackedVector2Array = await _what_plays(&"Voice", SENTENCE_SEC)
+	var energy: float = 0.0
+	for frame: Vector2 in heard:
+		energy += frame.length_squared() / 2.0
+	return linear_to_db(sqrt(energy / heard.size()))
+
+
+func _what_plays(bus_name: StringName, sec: float) -> PackedVector2Array:
+	var bus: int = AudioServer.get_bus_index(bus_name)
+	var frames: int = int(sec * AudioServer.get_mix_rate())
+	var ear: AudioEffectCapture = AudioEffectCapture.new()
+	ear.buffer_length = sec * 2.0
 	AudioServer.add_bus_effect(bus, ear)
 	await _until(func() -> bool: return ear.get_frames_available() >= frames)
 	AudioServer.remove_bus_effect(bus, AudioServer.get_bus_effect_count(bus) - 1)
-	var energy: float = 0.0
-	for frame: Vector2 in ear.get_buffer(frames):
-		energy += frame.length_squared() / 2.0
-	return linear_to_db(sqrt(energy / frames))
+	return ear.get_buffer(frames)
 
 
 func _panel() -> VoicePanel:

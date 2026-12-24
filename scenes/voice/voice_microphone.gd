@@ -23,6 +23,8 @@ const DEAD_AFTER_SEC: float = 2.0
 ## just the uneven pace of the two devices.
 const SPARE_WINDOW_SEC: float = 1.0
 const MAX_SPARE_SEC: float = 0.01
+## The echo cut takes 8 s of sound to settle, 2 of them to notice it is stereo.
+const WARM_UP_SEC: float = 10.0
 
 var push_to_talk: bool = false
 ## Push-to-talk is being held.
@@ -147,3 +149,18 @@ func _configure() -> void:
 	_mic.conditioner = null
 	_mic.set_opus_values(SAMPLE_RATE, FRAME_MSEC, CHANNELS, BITRATE, COMPLEXITY, true,
 			EXPECTED_LOSS_PCT, TwoVoipMic.ConditionerBackend.WEBRTC)
+	_warm_up_the_echo_cut()
+
+
+## A new echo cut takes all that the speakers play for an echo, even the ambience, and
+## the player's first words go with it. It only stops after seconds of sound that did not
+## come back, so it gets them here, before anybody talks. The two sides differ because it
+## starts over when they first do, and again after five minutes in which they do not: the
+## panner on the Master bus keeps them apart by a hair.
+func _warm_up_the_echo_cut() -> void:
+	var silence: PackedVector2Array = []
+	silence.resize(_mic.audio_chunk_size)
+	var speakers: PackedVector2Array = silence.duplicate()
+	speakers.fill(Vector2(0.03, 0.0))
+	for chunk: int in int(WARM_UP_SEC * 1000.0 / FRAME_MSEC):
+		_mic.conditioner.condition(silence, speakers)

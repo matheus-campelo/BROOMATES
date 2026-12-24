@@ -2,13 +2,17 @@ extends VoiceGamesCheck
 ## A friend talks to a wizard with open speakers, in two real games on this computer:
 ## this process hosts and has the speakers.
 ## Intent: docs/PROGRESS.md M2.20 (with open speakers a friend's voice does not go
-## back to them) and docs/CONTRACTS.md 7.4 (the echo cut keeps up with the speakers).
+## back to them) and docs/CONTRACTS.md 7.4 (the echo cut keeps up with the speakers and
+## leaves the player's own words whole).
 ## Run: godot --headless --path . --script res://tests/voice_echo_check.gd
 
 const LISTEN_SEC: float = 5.0
+## With silent speakers the measure itself reaches 20 ms.
+const MAX_LOST_MSEC: int = 20
 
 
 func _play() -> void:
+	await _the_cut_spares_the_player()  # alone, because it stops this game for seconds
 	await _open_game(1)
 	current_scene.call(&"_depart")
 	await _until(func() -> bool: return _probe.in_arena() == [0, 1], ARENA_SEC)
@@ -17,6 +21,21 @@ func _play() -> void:
 	await _who_has_open_speakers_is_heard()
 	await _the_cut_keeps_up_with_the_speakers()
 	await _end("VOICE ECHO")
+
+
+## Before their first sentence. The sound is the lobby's own, as if from one side in the
+## second case, and long enough in the third for the cut to start over.
+func _the_cut_spares_the_player() -> void:
+	var lobby: PackedVector2Array = await _what_plays(&"Master", 1.0)
+	var beside: PackedVector2Array = Transform2D(Vector2.RIGHT, Vector2.DOWN * 0.5, Vector2.ZERO) * lobby
+	var sentence: Array[PackedVector2Array] = _probe.spoken.sentence()
+	var lost: Array[int] = []
+	for before: Array in [[lobby, 5.0], [beside, 5.0], [lobby, 305.0]]:
+		var trial: EchoCutTrial = EchoCutTrial.new(_probe.room().microphone)
+		trial.listen(before[0], before[1])
+		lost.append(trial.lost_msec(sentence, lobby))
+	print("ms lost after 5 s of lobby, of a friend on one side, after 5 min of lobby: ", lost)
+	_equal(lost.max() <= MAX_LOST_MSEC, true, "the echo cut leaves the player's words whole")
 
 
 func _a_friend_does_not_come_back() -> void:

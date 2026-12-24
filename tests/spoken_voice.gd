@@ -55,10 +55,7 @@ func _hand_over(first_frame_usec: int) -> void:
 	var raw: PackedVector2Array = []
 	raw.resize(mic.audio_chunk_size)
 	if speaking:
-		for frame: int in raw.size():
-			# The recording has half the samples per second of the device.
-			var sample: int = ((_chunks - _first_chunk) * raw.size() + frame) / 2 * 2 % _speech.size()
-			raw[frame] = Vector2.ONE * _speech.decode_s16(sample) / 32768.0
+		_say(_chunks - _first_chunk, raw)
 	if _speakers != null:
 		_played.append_array(_next(_speakers, raw.size()))
 		_played = _played.slice(-raw.size() - int(ECHO_SEC * AudioServer.get_mix_rate()))
@@ -74,6 +71,23 @@ func _hand_over(first_frame_usec: int) -> void:
 			else mic.conditioner.get_peak(), 0.0, chunk)
 	if mic.currentlytalking:
 		mic.processopuschunk(0)
+
+
+## The sentence from beginning to end, in the 20 ms chunks of the device.
+func sentence() -> Array[PackedVector2Array]:
+	var chunks: Array[PackedVector2Array] = []
+	chunks.resize(_speech.size() / _microphone._mic.audio_chunk_size)
+	for chunk: int in chunks.size():
+		chunks[chunk].resize(_microphone._mic.audio_chunk_size)
+		_say(chunk, chunks[chunk])
+	return chunks
+
+
+func _say(chunk: int, raw: PackedVector2Array) -> void:
+	for frame: int in raw.size():
+		# The recording has half the samples per second of the device.
+		var sample: int = (chunk * raw.size() + frame) / 2 * 2 % _speech.size()
+		raw[frame] = Vector2.ONE * _speech.decode_s16(sample) / 32768.0
 
 
 func _next(capture: AudioEffectCapture, frames: int) -> PackedVector2Array:
