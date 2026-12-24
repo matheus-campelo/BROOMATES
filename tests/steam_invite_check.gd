@@ -52,6 +52,7 @@ func _run() -> void:
 	await _accept_inside_another_room()
 	await _accept_in_the_arena()
 	await _accept_while_the_arena_opens()
+	await _accept_while_the_arena_loads()
 	_finish("INVITE")
 
 
@@ -144,10 +145,7 @@ func _accept_in_the_arena() -> void:
 
 
 func _accept_while_the_arena_opens() -> void:
-	_mine.leave_room()
-	await _until_menu()
-	(current_scene.get_node(^"Screen/Menu/Column/TrainingButton") as Button).grab_focus()
-	_press_pad(JOY_BUTTON_A)
+	await _start_training()
 	await process_frame
 	_steam.invite_accepted.emit(LOCALHOST)
 	_equal([_status(), _focused()], ["Procurando a sala...", "EnterButton"],
@@ -157,6 +155,24 @@ func _accept_while_the_arena_opens() -> void:
 				or not (current_scene.get_node(^"Curtain/Shade") as Control).visible))
 	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])
 	_equal(_names(), ["Aprendiz 1", "Você", "", ""], "and the arena does not open over the lobby")
+
+
+## Loading the arena leaves a moment with neither scene in the tree.
+func _accept_while_the_arena_loads() -> void:
+	await _start_training()
+	await _until(func() -> bool: return current_scene == null)
+	var between_scenes: bool = current_scene == null
+	_steam.invite_accepted.emit(LOCALHOST)
+	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])
+	_equal([between_scenes, _names()], [true, ["Aprendiz 1", "Você", "", ""]],
+			"an arena that opens with the search under way gives way too")
+
+
+func _start_training() -> void:
+	_mine.leave_room()
+	await _until_menu()
+	(current_scene.get_node(^"Screen/Menu/Column/TrainingButton") as Button).grab_focus()
+	_press_pad(JOY_BUTTON_A)
 
 
 func _friends() -> Array[String]:

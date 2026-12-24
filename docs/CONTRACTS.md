@@ -204,7 +204,7 @@ O CI confere cada script sozinho, sem os autoloads, então o nome `NetworkManage
 
 - **Ordem dos sinais ao entrar:** `connection_state_changed`, `seed_synced`, `peer_connected_game` e, se a partida já começou, `match_started`. `peer_connected_game` sai uma vez por jogador na sala, inclusive o próprio.
 - **Ordem ao sair ou cair:** `peer_disconnected_game` de cada um, depois `connection_state_changed(&"offline")`, com `last_error` já preenchido.
-- **Convite aceito (M1.6):** `transport.invite_accepted` chama `join_room` de qualquer lugar do jogo, sem passar por tela nenhuma. Quem estiver numa cena de jogo sai dela: o nó `InviteExit` da arena volta ao menu quando o estado vira `&"connecting"`, e o menu mostra a busca. Toda cena nova de partida precisa do mesmo nó, e uma transição que leve a outra cena para quando o convite chega (`_show_search` no menu).
+- **Convite aceito (M1.6):** `transport.invite_accepted` chama `join_room` de qualquer lugar do jogo, sem passar por tela nenhuma. Quem estiver numa cena de jogo sai dela: o nó `InviteExit` da arena volta ao menu quando o estado vira `&"connecting"`, ou já está assim quando a cena abre, e o menu mostra a busca. Toda cena nova de partida precisa do mesmo nó, e uma transição que leve a outra cena para quando o convite chega (`_show_search` no menu).
 
 ---
 

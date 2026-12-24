@@ -190,7 +190,7 @@ func _enter_or_cancel() -> void:
 
 
 func _show_search() -> void:
-	if _net.state != NetworkManagerNode.CONNECTING:
+	if _net.state != NetworkManagerNode.CONNECTING or not is_inside_tree():
 		return
 	if _shade.visible:
 		_fade.kill()
