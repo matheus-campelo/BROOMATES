@@ -80,3 +80,18 @@ offset_right = 352.0
 offset_bottom = -56.0
 text = "Sair da sala"
 script = ExtResource("3")
+
+[node name="StartButton" type="Button" parent="Screen/Hud"]
+custom_minimum_size = Vector2(280, 72)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -352.0
+offset_top = -128.0
+offset_right = -72.0
+offset_bottom = -56.0
+text = "Começar"
+script = ExtResource("3")

@@ -4,7 +4,7 @@ extends Node
 ## que decide o que um toque de interagir/agarrar/arremessar significa.
 ## Maos (PlayerHands) e assento (SeatController) sao executores sem
 ## leitura de Input; o snapshot completo vem do PlayerInput (perfil
-## P1/P2 ou injetado pela rede). Um verbo por tick, por jogador:
+## P1/P2 ou injetado por um teste). Um verbo por tick, por jogador:
 ##
 ## P1 (tecla unificada E): segurando guarda no cesto/solta; livre, o
 ## alvo mais perto vence (item vs vassoura ancorada); sentado desembarca

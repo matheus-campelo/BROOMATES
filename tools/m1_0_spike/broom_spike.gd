@@ -4,7 +4,6 @@ extends Node
 ## method=manual|netfox|raw seconds=N out=FILE [speech=WAV] [ip=ADDRESS]
 ## [throttle=default].
 
-const SnapshotBuffer: GDScript = preload("res://tools/m1_0_spike/snapshot_buffer.gd")
 const EnetThrottle: GDScript = preload("res://tools/m1_0_spike/enet_throttle.gd")
 const BROOM: PackedScene = preload("res://scenes/vehicles/broom.tscn")
 const PORT: int = 7777
@@ -143,7 +142,8 @@ func _process(delta: float) -> void:
 		return
 	match _args["method"]:
 		"manual":
-			_broom.global_transform = _buffer.sample(Time.get_unix_time_from_system(), delta)
+			var shown: BodySnapshot = _buffer.sample(Time.get_unix_time_from_system(), delta)
+			_broom.global_transform = Transform3D(Basis(shown.rotation), shown.position)
 		"netfox":
 			_broom.global_transform = _proxy.transform
 		"raw":
@@ -191,7 +191,7 @@ func _finish() -> void:
 # Not unreliable_ordered: GodotSteam's peer sends that mode as reliable.
 @rpc("authority", "call_remote", "unreliable", 1)
 func _snapshot(time: float, at: Vector3, rotation: PackedFloat32Array, velocity: Vector3) -> void:
-	var snapshot: SnapshotBuffer.Snapshot = SnapshotBuffer.Snapshot.new()
+	var snapshot: BodySnapshot = BodySnapshot.new()
 	snapshot.time = time
 	snapshot.position = at
 	snapshot.rotation = Quaternion(rotation[0], rotation[1], rotation[2], rotation[3])

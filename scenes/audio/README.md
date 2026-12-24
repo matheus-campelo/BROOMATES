@@ -66,7 +66,7 @@ por sinal (duck-typed): `tumble_started/ended`, `cosmetic_detached`,
 `item_grabbed/released`, `cosmetic_reattached`, `boarded/disembarked` +
 `board_denied/disembark_denied`, `anchor_engaged/released`,
 `ring_passed`, `body_returned`. Passos/pulo/pouso/esforço por polling de
-cada mago (`is_on_floor`/`velocity`). O amount do turbo é a **velocidade**
+cada mago (`is_grounded`/`velocity`). O amount do turbo é a **velocidade**
 normalizada (cruzeiro→máxima), nunca a carga: o sinal
 `turbo_state_changed` só liga/desliga (e avisa superaquecimento).
 Se um dia houver sinais de locomoção, trocar o polling por eles.

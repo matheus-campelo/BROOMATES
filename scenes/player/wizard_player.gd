@@ -38,7 +38,7 @@ signal cosmetic_detached(slot: StringName, prop: DetachedProp)
 @export var cosmetic_detach_chance: float = 0.85
 @export var detached_prop_scene: PackedScene = preload("res://scenes/player/detached_prop.tscn")
 @export_range(0, 3) var color_variant: int = 0  # 0=P1 teal, 1=P2, 2=P3, 3=P4
-## False = avatar sem device proprio (remoto; embarca em cascata).
+## False = avatar sem device proprio (embarca em cascata).
 @export var accepts_local_input: bool = true
 ## Perfil local: 0=P1 canonico/gamepad 0, 1=P2 p2_*/gamepad 1.
 @export_range(0, 1) var local_player_index: int = 0
@@ -50,17 +50,21 @@ signal cosmetic_detached(slot: StringName, prop: DetachedProp)
 		_refresh_name_label()
 ## Mago cuja camera define a base de movimento (P2 -> P1); vazio = si.
 @export var movement_reference_path: NodePath = NodePath("")
+## Where the wizard looks; the body itself never turns, only what is drawn.
+var facing_yaw: float:
+	get: return _visual_root.rotation.y
+	set(value): _visual_root.rotation.y = value
 
 var _state: State = State.ACTIVE
 var _stamina: WizardStamina = WizardStamina.new()
 var _posture: WizardPosture = WizardPosture.new()
 var _tumble_timer: float = 0.0
 var _assist_used: bool = false  # 1 ajuda/tombo
-var _tumble_tween: Tween = null  # tween do tombo (VisualRoot)
 
 @onready var _collider: CollisionShape3D = $CollisionShape3D
 @onready var _ceiling_ray: RayCast3D = $CeilingRay  # teto p/ levantar do agachar
 @onready var _visual_root: WizardVisual = $VisualRoot
+@onready var _tilt: TumbleTilt = TumbleTilt.new(_visual_root)
 @onready var _ledge_low_ray: RayCast3D = $VisualRoot/LedgeLowRay
 @onready var _ledge_high_ray: RayCast3D = $VisualRoot/LedgeHighRay
 @onready var _head_anchor: Marker3D = $HeadAnchor
@@ -159,7 +163,7 @@ func trigger_tumble(impact_impulse: Vector3, duration: float = 1.6, guaranteed_d
 	if owns_presentation:
 		_camera_rig.set_mode(ThirdPersonCamera.Mode.TUMBLE)
 		_camera_rig.add_shake(0.55)
-	_play_tumble_tween(clamped)
+	_tilt.lie_down(clamped)
 	_visual_root.play_tumble(clamped)
 	_cosmetics.maybe_detach(SLOT_HAT, guaranteed_detach)
 	_cosmetics.maybe_detach(SLOT_BEARD, guaranteed_detach)
@@ -174,6 +178,7 @@ func assist_recovery() -> bool:
 
 func get_tumble_time_remaining() -> float: return maxf(0.0, _tumble_timer)
 func is_tumbled() -> bool: return _state == State.TUMBLED
+func is_grounded() -> bool: return is_on_floor()
 func is_seated() -> bool: return _state == State.SEATED
 func set_seated(seated: bool) -> void:
 	_state = State.SEATED if seated else State.ACTIVE
@@ -205,19 +210,11 @@ func _on_item_grabbed(_b: RigidBody3D, _w: int) -> void: _visual_root.play_picku
 func reattach_cosmetic(slot: StringName) -> void:
 	_cosmetics.reattach(slot)
 
-func _play_tumble_tween(duration: float) -> void:
-	if _tumble_tween != null and _tumble_tween.is_valid(): _tumble_tween.kill()
-	_tumble_tween = create_tween()
-	_tumble_tween.tween_property(_visual_root, "rotation:x", deg_to_rad(-82.0), 0.18).set_trans(Tween.TRANS_BACK)
-	_tumble_tween.tween_property(_visual_root, "rotation:x", deg_to_rad(-72.0), maxf(0.1, duration * 0.25))
-
 func _end_tumble() -> void:
 	_state = State.ACTIVE
 	_tumble_timer = 0.0
 	if owns_presentation:
 		_camera_rig.set_mode(ThirdPersonCamera.Mode.EXPLORE)
 	_hands.set_input_enabled(_hands_input_allowed())
-	if _tumble_tween != null and _tumble_tween.is_valid(): _tumble_tween.kill()
-	_tumble_tween = create_tween()
-	_tumble_tween.tween_property(_visual_root, "rotation:x", 0.0, 0.22).set_trans(Tween.TRANS_QUAD)
+	_tilt.stand_up()
 	tumble_ended.emit()

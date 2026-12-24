@@ -12,10 +12,14 @@ extends Node3D
 ##       |- Curtain (CanvasLayer) > Shade (ColorRect)
 ##       '- Lobby (only while in a room)
 ## Hears NetworkManager.connection_state_changed; calls create_room, join_room
-## and leave_room.
+## and leave_room. The host's lobby asks for the match; the guests hear
+## match_started and follow it into the arena.
 
 const LOBBY_SCENE: PackedScene = preload("res://scenes/main/lobby.tscn")
-const ARENA_PATH: String = "res://scenes/main/game_world.tscn"
+const TRAINING_PATH: String = "res://scenes/main/game_world.tscn"
+const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
+## Long enough to see everyone thrown into the sky.
+const DEPARTURE_SEC: float = 0.75
 const DESIGN_SIZE: Vector2 = Vector2(1920.0, 1080.0)
 const HIDDEN_SHIFT: float = -160.0
 const MESSAGES: Dictionary[StringName, String] = {
@@ -59,15 +63,17 @@ func _ready() -> void:
 	_enter.pressed.connect(_enter_or_cancel)
 	_address.text_submitted.connect(func(_text: String) -> void: _enter_or_cancel())
 	_address.gui_input.connect(_on_field_input)
-	_training.pressed.connect(_start_training)
+	_training.pressed.connect(_leave_for.bind(TRAINING_PATH))
 	_quit.pressed.connect(get_tree().quit)
 	for button: JuicyButton in [_create, _join, _enter, _training, _quit]:
 		button.sound_through(_audio)
 	_net.connection_state_changed.connect(_on_state_changed)
+	_net.match_started.connect(_depart)
 	get_window().size_changed.connect(_fit_window)
 	_fit_window()
 	_backdrop.glide_to(&"MenuView", 2.6)
 	_create.grab_focus.call_deferred()
+	_say_what_went_wrong()  # the room may have ended in the arena
 
 
 func _exit_tree() -> void:
@@ -103,7 +109,12 @@ func _on_state_changed(state: StringName) -> void:
 	_set_joining(false)
 	if state != NetworkManagerNode.OFFLINE:
 		_open_lobby()
-	elif MESSAGES.has(_net.last_error):
+	else:
+		_say_what_went_wrong()
+
+
+func _say_what_went_wrong() -> void:
+	if MESSAGES.has(_net.last_error):
 		_say(MESSAGES[_net.last_error])
 		_complain()
 
@@ -115,6 +126,7 @@ func _open_lobby() -> void:
 	_lobby = LOBBY_SCENE.instantiate() as Lobby
 	_lobby.net = _net
 	_lobby.audio = _audio
+	_lobby.start_pressed.connect(_depart)
 	add_child(_lobby)
 
 
@@ -178,12 +190,18 @@ func _set_joining(joining: bool) -> void:
 		_address.grab_focus()
 
 
-func _start_training() -> void:
+func _depart() -> void:
+	_lobby.depart()
+	_leave_for(ONLINE_PATH, DEPARTURE_SEC)
+
+
+func _leave_for(scene_path: String, delay_sec: float = 0.0) -> void:
 	_show_menu(false)
+	_shade.modulate.a = 0.0
 	_shade.show()
 	var fade: Tween = create_tween()
-	fade.tween_property(_shade, ^"modulate:a", 1.0, 0.35).from(0.0)
-	fade.tween_callback(get_tree().change_scene_to_file.bind(ARENA_PATH))
+	fade.tween_property(_shade, ^"modulate:a", 1.0, 0.35).set_delay(delay_sec)
+	fade.tween_callback(get_tree().change_scene_to_file.bind(scene_path))
 
 
 func _show_menu(shown: bool) -> void:

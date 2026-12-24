@@ -5,7 +5,7 @@ extends Node
 ##
 ## Tree: NetworkManager (Node, autoload)
 ##       '- JoinTimer (Timer, one shot)
-## Entering a room goes state, seed, players; leaving goes players, state. The
+## Entering a room goes state, seed, players, match; leaving goes players, state. The
 ## local player is in the roster too, so its own peer_connected_game fires as well.
 ##
 ## CI checks each script alone, where autoload names do not exist: reach this node
@@ -15,6 +15,9 @@ signal peer_connected_game(peer_id: int)
 signal peer_disconnected_game(peer_id: int)
 signal seed_synced(world_seed: int)
 signal connection_state_changed(state: StringName)
+## The host is in the arena and everyone else follows. A player who enters the room
+## later hears it on entering.
+signal match_started
 
 const MAX_PLAYERS: int = 4
 const HOST_ID: int = 1
@@ -39,6 +42,7 @@ var state: StringName = OFFLINE
 ## Why the last room ended or never opened; empty when the player chose to leave.
 var last_error: StringName = ERROR_NONE
 var world_seed: int = 0
+var playing: bool = false
 
 ## Index is the slot (0 is the host), value is the peer id, 0 is a free slot.
 var _slots: PackedInt32Array = _empty_slots()
@@ -68,7 +72,7 @@ func create_room() -> void:
 	multiplayer.multiplayer_peer = peer
 	var slots: PackedInt32Array = _empty_slots()
 	slots[0] = HOST_ID
-	_apply_room(HOSTING, randi(), slots)
+	_apply_room(HOSTING, randi(), slots, false)
 
 
 func join_room(address: String) -> void:
@@ -90,6 +94,11 @@ func leave_room() -> void:
 	_end_room(ERROR_NONE)
 
 
+## Called by the host once its own arena is up, so nobody gets there before it.
+func start_match() -> void:
+	_share_room(_slots, true)
+
+
 ## Peer id on a slot, 0 when it is free.
 func peer_at(slot: int) -> int:
 	return _slots[slot]
@@ -101,9 +110,9 @@ func slot_of(peer_id: int) -> int:
 
 
 @rpc("authority", "call_remote", "reliable")
-func sync_room(new_seed: int, new_slots: PackedInt32Array) -> void:
+func sync_room(new_seed: int, new_slots: PackedInt32Array, new_playing: bool) -> void:
 	_join_timer.stop()
-	_apply_room(CONNECTED, new_seed, new_slots)
+	_apply_room(CONNECTED, new_seed, new_slots, new_playing)
 
 
 @rpc("authority", "call_remote", "reliable")
@@ -137,19 +146,27 @@ func _on_server_disconnected() -> void:
 func _replace_slot(slot: int, peer_id: int) -> void:
 	var slots: PackedInt32Array = _slots.duplicate()
 	slots[slot] = peer_id
+	_share_room(slots, playing)
+
+
+func _share_room(slots: PackedInt32Array, new_playing: bool) -> void:
 	for guest: int in slots:
 		if guest > HOST_ID:
-			sync_room.rpc_id(guest, world_seed, slots)
-	_apply_room(HOSTING, world_seed, slots)
+			sync_room.rpc_id(guest, world_seed, slots, new_playing)
+	_apply_room(HOSTING, world_seed, slots, new_playing)
 
 
-func _apply_room(new_state: StringName, new_seed: int, new_slots: PackedInt32Array) -> void:
+func _apply_room(new_state: StringName, new_seed: int, new_slots: PackedInt32Array,
+		new_playing: bool) -> void:
 	var entering: bool = state != new_state
 	world_seed = new_seed
 	_set_state(new_state)
 	if entering:
 		seed_synced.emit(world_seed)
 	_apply_slots(new_slots)
+	if new_playing and not playing:
+		playing = true
+		match_started.emit()
 
 
 func _apply_slots(new_slots: PackedInt32Array) -> void:
@@ -169,6 +186,7 @@ func _end_room(reason: StringName) -> void:
 	multiplayer.multiplayer_peer.close()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()
 	world_seed = 0
+	playing = false
 	_apply_slots(_empty_slots())
 	_set_state(OFFLINE)
 

@@ -155,27 +155,27 @@ func _spawn(scene: PackedScene, world_position: Vector3) -> VfxEffect:
 	return effect
 
 func _on_tumble_started(duration: float, _dir: Vector3, wizard: Node3D) -> void:
-	var entry: Dictionary = _wizards.get(wizard.get_instance_id(), {}) as Dictionary
-	var stars: TumbleStars = entry.get("stars") as TumbleStars
-	if stars != null: stars.play(duration)
+	_stars_of(wizard).play(duration)
 	play_dust_at(wizard.global_position + Vector3(0.0, 0.08, 0.0), 1.1)
+	if wizard is RemoteWizard: return  # someone else's fall does not shake this screen
 	if _juice != null:
 		_juice.add_shake(0.5)
 		_juice.kick_fov(-2.5)
 	hitstop(0.05)
 
 func _on_tumble_ended(wizard: Node3D) -> void:
-	var entry: Dictionary = _wizards.get(wizard.get_instance_id(), {}) as Dictionary
-	var stars: TumbleStars = entry.get("stars") as TumbleStars
-	if stars != null: stars.stop()
+	_stars_of(wizard).stop()
+
+func _stars_of(wizard: Node3D) -> TumbleStars:
+	return (_wizards[wizard.get_instance_id()] as Dictionary)["stars"] as TumbleStars
 
 func _on_ring_passed(_ring_index: int, body: Node3D) -> void:
 	if body != null: play_ring_glow_at(body.global_position + Vector3(0.0, 0.6, 0.0))
 	if _juice != null: _juice.kick_fov(2.0)
 
-func _on_body_returned(_body: Node3D, return_point: Vector3) -> void:
+func _on_body_returned(body: Node3D, return_point: Vector3) -> void:
 	play_splash_at(return_point + Vector3(0.0, 0.05, 0.0))
-	if _juice != null: _juice.add_shake(0.22)
+	if _juice != null and not body is RemoteWizard: _juice.add_shake(0.22)
 
 func _on_anchor_engaged() -> void:
 	if _broom != null: play_dust_at(_broom.global_position + Vector3(0.0, -0.25, 0.0), 0.9)
@@ -198,17 +198,16 @@ func _on_item_released(body: Node3D) -> void:
 	play_crate_impact_at(body.global_position, clampf(0.35 + speed * 0.12, 0.35, 1.6))
 
 func _physics_process(_delta: float) -> void:
-	for id: Variant in _wizards.keys():
-		var entry: Dictionary = _wizards[id] as Dictionary
-		_poll_wizard(entry)
+	for id: int in _wizards.keys():
+		if is_instance_id_valid(id):
+			_poll_wizard(_wizards[id] as Dictionary)
+		else:
+			_wizards.erase(id)
 	_poll_broom_speed()
 
 func _poll_wizard(entry: Dictionary) -> void:
 	var wizard: Node3D = entry.get("wizard") as Node3D
-	if wizard == null or not is_instance_valid(wizard) \
-			or not wizard.has_method(&"is_on_floor"):
-		return
-	var on_floor: bool = bool(wizard.call(&"is_on_floor"))
+	var on_floor: bool = bool(wizard.call(&"is_grounded"))
 	var velocity: Variant = wizard.get("velocity")
 	var vel: Vector3 = velocity if velocity is Vector3 else Vector3.ZERO
 	var fall: float = float(entry.get("fall", 0.0))
@@ -218,7 +217,7 @@ func _poll_wizard(entry: Dictionary) -> void:
 		if fall >= land_dust_min_fall:
 			play_dust_at(wizard.global_position + Vector3(0.0, 0.08, 0.0),
 					clampf(fall / 6.0, 0.4, 1.8))
-			if _juice != null and fall >= 7.0:
+			if _juice != null and fall >= 7.0 and not wizard is RemoteWizard:
 				_juice.add_shake(0.3)
 		fall = 0.0
 	entry["fall"] = fall

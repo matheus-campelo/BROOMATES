@@ -21,6 +21,7 @@ func _run() -> void:
 	await _wrong_address_and_cancel()
 	await _join_by_typing_the_address()
 	await _training_opens_the_arena()
+	await _the_host_starts_the_match()
 	_finish("MENU")
 
 
@@ -94,6 +95,35 @@ func _training_opens_the_arena() -> void:
 	var arena: String = "res://scenes/main/game_world.tscn"
 	await _until(func() -> bool: return current_scene != null and current_scene.scene_file_path == arena)
 	_equal(current_scene.scene_file_path, arena, "the M0 arena still opens from the menu")
+
+
+## CONTRACTS 7: 2 to 4 players, and the host decides.
+func _the_host_starts_the_match() -> void:
+	change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
+	await _until(func() -> bool: return _focused() == "CreateButton")
+	_friend.create_room()
+	_mine.join_room(LOCALHOST)
+	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])
+	_equal(_start_button().is_visible_in_tree(), false, "a guest has no start button")
+	_mine.leave_room()
+	_friend.leave_room()
+	await _until(func() -> bool: return not current_scene.has_node(^"Lobby"))
+	_press_pad(JOY_BUTTON_A)
+	await _until(func() -> bool: return _names() == ["Você", "", "", ""])
+	_equal([_start_button().is_visible_in_tree(), _start_button().disabled], [true, true],
+			"a host alone sees it but cannot press it")
+	_friend.join_room(LOCALHOST)
+	await _until(func() -> bool: return not _start_button().disabled)
+	_press_pad(JOY_BUTTON_DPAD_RIGHT)
+	_equal(_focused(), "StartButton", "with a friend in, the gamepad reaches it")
+	_press_pad(JOY_BUTTON_A)
+	await _until(func() -> bool: return _friend.playing)
+	_equal([_friend.playing, current_scene.scene_file_path],
+			[true, "res://scenes/main/online_world.tscn"], "the host is in the arena and calls the friend")
+
+
+func _start_button() -> JuicyButton:
+	return current_scene.get_node(^"Lobby/Screen/Hud/StartButton") as JuicyButton
 
 
 ## Name over each place, "" when it is free; empty when there is no lobby.

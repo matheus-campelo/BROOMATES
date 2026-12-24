@@ -6,7 +6,6 @@ extends RefCounted
 ## So detecta e pede play_at/play_footstep ao diretor; nao toca som.
 
 var _director: AudioDirector = null
-var _wizards: Array[CharacterBody3D] = []
 var _loco: Dictionary = {}  # estado por instance_id
 
 
@@ -15,26 +14,29 @@ func _init(director: AudioDirector) -> void:
 
 
 func register_wizard(wizard: CharacterBody3D) -> void:
-	_wizards.append(wizard)
+	_loco[wizard.get_instance_id()] = {}
 
 
 func wizard_count() -> int:
-	return _wizards.size()
+	return _loco.size()
 
 
 func poll_all(delta: float) -> void:
-	for wizard: CharacterBody3D in _wizards:
-		if wizard != null and is_instance_valid(wizard):
+	for id: int in _loco.keys():
+		var wizard: CharacterBody3D = instance_from_id(id) as CharacterBody3D
+		if wizard != null:
 			_poll_wizard(wizard, delta)
+		else:
+			_loco.erase(id)
 
 
 func _poll_wizard(wizard: CharacterBody3D, delta: float) -> void:
-	var state: Dictionary = _loco.get(wizard.get_instance_id(), {}) as Dictionary
+	var state: Dictionary = _loco[wizard.get_instance_id()] as Dictionary
 	if _flag(wizard, &"is_seated") or _flag(wizard, &"is_tumbled"):
 		state["primed"] = false
 		_loco[wizard.get_instance_id()] = state
 		return
-	var on_floor: bool = wizard.is_on_floor()
+	var on_floor: bool = _flag(wizard, &"is_grounded")
 	var velocity: Vector3 = wizard.velocity
 	var h_speed: float = Vector2(velocity.x, velocity.z).length()
 	if not bool(state.get("primed", false)):

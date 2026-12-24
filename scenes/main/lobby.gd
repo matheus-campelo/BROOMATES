@@ -1,15 +1,20 @@
 class_name Lobby
 extends Node3D
-## Inside a room: one place on the dock per player, the address to share, and a
-## way out. Shown by MainMenu over the menu's island.
+## Inside a room: one place on the dock per player, the address to share, a way
+## out and, for the host, the start. Shown by MainMenu over the menu's island.
 ##
 ## Tree: Lobby (Node3D)
 ##       |- Pads > Pad1..Pad4 (LobbyPad)
 ##       '- Screen (CanvasLayer) > Hud (Control)
-##            Room (VBoxContainer: Caption, AddressButton, OtherAddress), LeaveButton
+##            Room (VBoxContainer: Caption, AddressButton, OtherAddress), LeaveButton,
+##            StartButton
 ## Hears NetworkManager.peer_connected_game and peer_disconnected_game.
 
+signal start_pressed
+
 const COPIED_SEC: float = 1.2
+const MIN_PLAYERS: int = 2
+const LAUNCH_GAP_SEC: float = 0.09
 const ARRIVAL_GAP_SEC: float = 0.22
 const FIRST_ARRIVAL_SEC: float = 0.75
 
@@ -28,14 +33,18 @@ var _copied: Tween = null
 @onready var _address_button: JuicyButton = $Screen/Hud/Room/AddressButton
 @onready var _other_address: Label = $Screen/Hud/Room/OtherAddress
 @onready var _leave: JuicyButton = $Screen/Hud/LeaveButton
+@onready var _start: JuicyButton = $Screen/Hud/StartButton
 
 
 func _ready() -> void:
 	_hud.theme = HudTheme.build()
 	_show_addresses()
 	_leave.pressed.connect(net.leave_room)
+	_start.pressed.connect(start_pressed.emit)
+	_start.visible = net.state == NetworkManagerNode.HOSTING
+	_start.set_usable(false)
 	_address_button.pressed.connect(_copy_address)
-	for button: JuicyButton in [_address_button, _leave]:
+	for button: JuicyButton in [_address_button, _leave, _start]:
 		button.sound_through(audio)
 	for pad: LobbyPad in _pads.get_children():
 		pad.landed.connect(_on_landed)
@@ -52,6 +61,18 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		net.leave_room()
+
+
+## Into the arena: everyone is thrown off the island, one right after the other.
+func depart() -> void:
+	set_process_unhandled_input(false)
+	net.peer_connected_game.disconnect(_on_peer_connected)
+	net.peer_disconnected_game.disconnect(_on_peer_disconnected)
+	_hud.hide()
+	var launch: Tween = create_tween()
+	for peer_id: int in _pad_of.keys():
+		launch.tween_callback(_throw.bind(peer_id))
+		launch.tween_interval(LAUNCH_GAP_SEC)
 
 
 ## Only the host knows an address worth sharing.
@@ -84,9 +105,15 @@ func _on_peer_connected(peer_id: int) -> void:
 	_pad_of[peer_id] = pad
 	pad.welcome(peer_id == multiplayer.get_unique_id(),
 			FIRST_ARRIVAL_SEC + slot * ARRIVAL_GAP_SEC if _opening else 0.0)
+	_start.set_usable(_pad_of.size() >= MIN_PLAYERS)
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
+	_throw(peer_id)
+	_start.set_usable(_pad_of.size() >= MIN_PLAYERS)
+
+
+func _throw(peer_id: int) -> void:
 	var pad: LobbyPad = _pad_of[peer_id]
 	_pad_of.erase(peer_id)
 	pad.farewell()
