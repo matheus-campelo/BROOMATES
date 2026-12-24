@@ -31,6 +31,11 @@ func _who_drops_out_gets_the_slot_back() -> void:
 	_logs[host].clear()
 	var back: NetworkManagerNode = _logged_game("Ana")
 	back.join_room(LOCALHOST)
+	await _until(func() -> bool: return host.peer_at(1) != before)
+	var enet: ENetConnection = (host.multiplayer.multiplayer_peer as ENetMultiplayerPeer).host
+	var open: Array = enet.get_peers().filter(func(end: ENetPacketPeer) -> bool: return end.is_active())
+	_equal([host.multiplayer.get_peers().has(before), open.size()], [false, 2],
+			"the dead connection is gone in the frame its player is back, for Godot and for ENet")
 	await _until(func() -> bool: return back.playing)
 	var now: int = back.multiplayer.get_unique_id()
 	_equal([back.world_seed == host.world_seed, back.slot_of(now)], [true, 1],
@@ -38,8 +43,6 @@ func _who_drops_out_gets_the_slot_back() -> void:
 	_equal(_logs[host], ["out %d" % before, "in %d" % now], "the host sees the old game go and the new one come")
 	await _until(func() -> bool: return games[2].peer_at(1) == now)
 	_equal([games[2].peer_at(1), games[2].person_of(now)], [now, back.person_of(now)], "and so do the others")
-	await _until(func() -> bool: return host.multiplayer.get_peers().size() == 2, NOTICED_SEC)
-	_equal(host.multiplayer.get_peers().has(before), false, "the dead connection goes when ENet gives up on it")
 	games.append(back)
 	_close_games(games)
 

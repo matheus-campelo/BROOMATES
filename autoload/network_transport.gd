@@ -52,6 +52,11 @@ var join_timeout_sec: float
 @abstract func drop_connection(peer: MultiplayerPeer, peer_id: int) -> void
 
 
+## For a game that will not answer: the connection is gone when this returns, along with
+## whatever that player had not confirmed.
+@abstract func cut_connection(peer: MultiplayerPeer, peer_id: int) -> void
+
+
 ## Host only, when the room ends: gets what `send` sends to every guest before their
 ## connections close.
 @abstract func say_goodbye(peer: MultiplayerPeer, guests: PackedInt32Array,
