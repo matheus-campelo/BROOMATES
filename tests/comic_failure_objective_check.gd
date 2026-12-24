@@ -33,36 +33,7 @@ func _group(test: Callable) -> void:
 	await physics_frame
 
 func _test_thresholds_and_yaw() -> void:
-	var data: BroomData = load(
-		"res://data/brooms/apprentice_broom.tres") as BroomData
-	var impact: BroomImpact = BroomImpact.new()
-	_check(impact.classify_collision(Vector3(5.4, 0, 0), 5.0, data) \
-		== BroomImpact.Kind.NONE, "colisao 5,4 m/s: nada voa")
-	_check(impact.classify_collision(Vector3(5.5, 0, 0), 5.0, data) \
-		== BroomImpact.Kind.HAT, "colisao 5,5 m/s: chapeu voa")
-	_check(impact.classify_collision(Vector3(7.0, 0, 0), 5.0, data) \
-		== BroomImpact.Kind.BEARD, "colisao 7,0 m/s: barba tambem voa")
-	_check(impact.classify_collision(Vector3(0, -2.4, 0), 0.5, data) \
-		!= BroomImpact.Kind.HARD_LANDING, "descida 2,4 m/s: pouso seguro")
-	_check(impact.classify_collision(Vector3(0, -3.2, 0), 0.5, data) \
-		== BroomImpact.Kind.HARD_LANDING, "descida total 3,2: pouso duro")
-	_check(impact.classify_collision(Vector3(0, -3.2, 0), 5.0, data) \
-		!= BroomImpact.Kind.HARD_LANDING, "descida longe do chao nao e pouso")
-	var fired: bool = false
-	for i: int in 40:
-		fired = impact.update_wind(1.0 / 60.0, true, 9.0, 1.0, data) or fired
-	_check(fired, "vento: turbo+guinada cheia sustentados arrancam chapeu")
-	var gentle: BroomImpact = BroomImpact.new()
-	var fired_gentle: bool = false
-	for i: int in 120:
-		fired_gentle = gentle.update_wind(
-			1.0 / 60.0, true, 9.0, 0.4, data) or fired_gentle
-	_check(not fired_gentle, "vento: curva suave no turbo nao arranca")
-	var yaw_turbo_rad: float = deg_to_rad(data.yaw_rate_deg) \
-		* data.turbo_yaw_factor
-	var radius: float = data.max_speed / yaw_turbo_rad
-	_check(radius < 10.0,
-		"yaw turbo: raio de curva %.1f m cabe na arena 40 m" % radius)
+	ComicThresholdsCheck.run(_check)
 
 func _test_objective_complete(world: Node3D) -> void:
 	var ctx: Dictionary = await _board_crew(world)

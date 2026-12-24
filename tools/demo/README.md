@@ -5,6 +5,10 @@ Operação Nota 10 (Onda 1): têm **zero asserts** e terminam com `quit(0)`
 incondicional — sempre "verdes", mesmo se nada funcionar. Nunca citar
 como prova de regressão; a prova é `tests/` + CI.
 
+- `m0_nota10_demo_director.gd` — vídeo FINAL do M0 Nota 10 (Onda 4,
+  ~56 s): spawn olhando a vassoura, P1+P2 a pé, carry+cesto, embarque
+  E/Enter, campainha, 3 anéis do objetivo, chapéu na curva turbo, pouso
+  duro/tombo coletivo, idle vivo. Saída: `BROOMMATES_M0_nota10.mp4`.
 - `m0_demo_director.gd` — loop completo do M0 (~55 s).
 - `anim_life_demo_director.gd` — passe de vida da animação (M0.5).
 - `carry_fix_demo_director.gd` — clipe da âncora do carry (órbita 360°).

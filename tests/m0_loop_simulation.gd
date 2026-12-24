@@ -1,12 +1,10 @@
 extends SceneTree
-## Simulacao do loop completo do M0 integrado (prova de integracao):
-## spawn P1+P2 -> andar/correr/agachar/pular com animacao -> agarrar caixa
-## -> tombo soltando chapeu/barba reais e recolher -> embarcar tripulacao
-## na vassoura ancorada -> decolar (P2 altitude) -> turbo/giro (P1) ->
-## passar anel -> freio/ancora (P2) -> pousar -> desembarcar -> abismo e
-## retorno (mago e vassoura). Asserts numericos; exit != 0 se algo falhar.
-## Gate do CI (step proprio, sem retry). Rodar: godot --headless
-## --path . --script res://tests/m0_loop_simulation.gd
+## Loop completo do M0 integrado (prova de integracao): spawn P1+P2 ->
+## locomocao/animacao -> agarrar caixa -> tombo + recolher chapeu/barba
+## -> embarcar -> decolar (P2) -> turbo/giro (P1) -> anel -> freio/
+## ancora -> pousar -> desembarcar -> abismo e retorno. Gate do CI
+## (step proprio, sem retry): godot --headless --path . --script
+## res://tests/m0_loop_simulation.gd
 
 const WORLD: PackedScene = preload("res://scenes/main/game_world.tscn")
 var _passed: int = 0
@@ -29,7 +27,7 @@ func _run() -> void:
 	_arena = world.get_node_or_null(^"GreyboxArena") as GreyboxArena
 	_assert(_p1 != null and _p2 != null and _broom != null and _arena != null, "P1+P2+broom+arena instanciados")
 	if _p1 == null or _p2 == null or _broom == null or _arena == null:
-		# Fail-fast legivel: sem os nos, o resto so cascatearia SCRIPT ERROR.
+		# Fail-fast: sem os nos, o resto so cascatearia SCRIPT ERROR.
 		_release_all()
 		print("LOOP SUMMARY: %d passed, %d failed" % [_passed, _failed])
 		quit(1)
@@ -89,7 +87,7 @@ func _grab_box(world: Node3D) -> void:
 	await _frames(20)
 
 func _tumble_and_recover(world: Node3D) -> void:
-	# Pad saiu da cena de producao (Onda 1): o loop instancia o fixture.
+	# Pad fora da producao (Onda 1): fixture instanciado aqui.
 	var pad: TumbleTestPad = TumbleTestPad.new()
 	var pad_shape: CollisionShape3D = CollisionShape3D.new()
 	var sphere: SphereShape3D = SphereShape3D.new()
@@ -113,17 +111,28 @@ func _tumble_and_recover(world: Node3D) -> void:
 		if not _p1.is_tumbled():
 			break
 	_assert(not _p1.is_tumbled(), "mago levanta do tombo sozinho")
+	pad.queue_free()  # recolha perto do pad re-disparava o tombo (flake)
+	await _frames(2)
 	for prop: DetachedProp in props:
-		# Prop fisico para onde quer: reposiciona e tenta o E ate 4x
-		# (a interacao continua obrigatoria; so o staging e robusto).
-		for attempt: int in 4:
-			if not is_instance_valid(prop):
+		# Recolha deterministica: freeze = staging (E -> collect segue
+		# real/obrigatorio); sem ele o prop rolava e o E caia no vazio.
+		if not is_instance_valid(prop):
+			continue
+		prop.freeze = true
+		prop.linear_velocity = Vector3.ZERO
+		prop.angular_velocity = Vector3.ZERO
+		for attempt: int in 6:
+			if not is_instance_valid(prop) \
+					or not _p1.is_cosmetic_detached(prop.slot):
 				break
-			_teleport(_p1, prop.global_position + Vector3(0.0, 0.2, 0.8))
-			await _frames(15)
+			_teleport(_p1, prop.global_position + Vector3(0.0, 0.1, 0.7))
+			await _frames(6)  # GrabArea registra o overlap
 			await _tap(&"grab_interact")
-			await _frames(10)
-	_assert(not _p1.is_cosmetic_detached(&"hat") and not _p1.is_cosmetic_detached(&"beard"), "chapeu/barba recolhidos com E")
+			await _frames(6)
+	_assert(not _p1.is_cosmetic_detached(&"hat") and not _p1.is_cosmetic_detached(&"beard"),
+			"chapeu/barba recolhidos com E (hat=%s beard=%s pos=%s)" % [
+			_p1.is_cosmetic_detached(&"hat"), _p1.is_cosmetic_detached(&"beard"),
+			_p1.global_position])
 
 func _flight() -> void:
 	_teleport(_p1, _broom.global_position + Vector3(1.6, -0.6, 0.0))
@@ -192,7 +201,6 @@ func _flight() -> void:
 	_assert(not seat1.is_seated() and not seat2.is_seated(), "desembarque da tripulacao apos pousar")
 	_assert(_broom.get_crew_count() == 0, "vassoura vazia apos desembarque")
 	await _frames(20)
-
 func _abyss() -> void:
 	_teleport(_p1, Vector3(15.0, 0.5, 14.0))
 	_p1.velocity = Vector3(0.0, -2.0, 0.0)
@@ -210,37 +218,29 @@ func _abyss() -> void:
 		if _broom.global_position.distance_to(_arena.get_broom_spawn_point()) < 1.5:
 			break
 	_assert(_broom.global_position.distance_to(_arena.get_broom_spawn_point()) < 1.5, "abismo devolve a vassoura ao pad (pos=%s)" % _broom.global_position)
-
 func _anim(wizard: WizardPlayer) -> StringName:
 	var visual: WizardVisual = wizard.get_node("VisualRoot") as WizardVisual
 	return visual.get_animator().current_animation_name()
-
 func _flat_speed(wizard: WizardPlayer) -> float:
 	return Vector2(wizard.velocity.x, wizard.velocity.z).length()
-
 func _heading() -> float:
 	var fwd: Vector3 = -_broom.global_transform.basis.z
 	return atan2(-fwd.x, -fwd.z)
-
 func _teleport(wizard: WizardPlayer, pos: Vector3) -> void:
 	wizard.global_position = pos
 	wizard.velocity = Vector3.ZERO
-
 func _tap(action: StringName) -> void:
 	Input.action_press(action)
 	await _frames(3)
 	Input.action_release(action)
 	await _frames(3)
-
 func _frames(count: int) -> void:
 	for i: int in count:
 		await physics_frame
-
 func _release_all() -> void:
 	for action: StringName in [&"move_right", &"sprint", &"crouch", &"jump", &"grab_interact",
 			&"p1_yaw_left", &"p1_yaw_right", &"p1_turbo", &"p2_alt_up", &"p2_alt_down", &"p2_winch", &"p2_interact", &"p2_bell"]:
 		Input.action_release(action)
-
 func _assert(condition: bool, label: String) -> void:
 	if condition:
 		_passed += 1
