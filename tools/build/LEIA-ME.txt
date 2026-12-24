@@ -28,8 +28,8 @@ SE ALGO DER ERRADO
 - "A sala usa a versão ... do jogo, e a sua é a ...": alguém está com um zip
   antigo. Todos precisam do mais novo.
 - Para qualquer outra coisa, mande o registro do jogo a quem convidou você. Ele
-  traz o nome e o número da conta Steam de quem jogou junto. Pegue os arquivos da
-  pasta antes de abrir o jogo mais cinco vezes, porque ele guarda só os últimos.
+  traz o nome e o número da conta Steam de quem jogou junto. São os arquivos
+  desta pasta:
   Windows: aperte Windows + R e cole %APPDATA%\Godot\app_userdata\BROOMMATES\logs
   Linux: ~/.local/share/godot/app_userdata/BROOMMATES/logs
 

@@ -12,7 +12,7 @@ fail() {
 }
 
 version="$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)"
-commit="$(git rev-parse --short HEAD)"
+commit="$(git rev-parse HEAD)"
 godot_dir="$(realpath -m "${GODOT_DIR:-builds/godot}")"
 godot="$godot_dir/Godot_v4.7.2-stable_linux.x86_64"
 work="$PWD/builds/work"
@@ -24,7 +24,7 @@ fi
 # The tag is made when a build goes to friends. Two builds with the same number
 # would enter each other's rooms and disagree about the game.
 if tagged="$(git rev-parse --quiet --verify "refs/tags/v$version^{commit}")" \
-    && [ "$tagged" != "$(git rev-parse HEAD)" ]; then
+    && [ "$tagged" != "$commit" ]; then
   fail "version $version already went to friends. Raise config/version in project.godot."
 fi
 
@@ -66,7 +66,7 @@ grep -m1 "Completed load for: 'res://assets/models/char_wizard.glb'" "$opened" \
 
 for platform in windows linux; do
   folder="$work/$platform/$name"
-  sed -e "s/{VERSAO}/$version/" -e "s/{COMMIT}/$commit/" tools/build/LEIA-ME.txt >"$folder/LEIA-ME.txt"
+  sed -e "s/{VERSAO}/$version/" -e "s/{COMMIT}/${commit:0:7}/" tools/build/LEIA-ME.txt >"$folder/LEIA-ME.txt"
   cp "$godot_dir/COPYRIGHT.txt" "$folder/licencas/godot.txt"
   cp addons/godotsteam/license.md "$folder/licencas/godotsteam.txt"
   cat addons/twovoip/LICENSE addons/twovoip/THIRD_PARTY_NOTICES.txt >"$folder/licencas/twovoip.txt"

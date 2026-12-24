@@ -19,6 +19,9 @@ NetworkManager="*res://autoload/network_manager.gd"
 
 [debug]
 
+; One per time the game was opened. With the default of 5, reopening it in the test
+; with friends deletes the log of the first match.
+file_logging/max_log_files=50
 gdscript/warnings/untyped_declaration=2
 gdscript/warnings/inferred_declaration=1
 gdscript/warnings/unsafe_property_access=1

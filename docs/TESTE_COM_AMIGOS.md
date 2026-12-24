@@ -11,11 +11,7 @@ Todos precisam ser amigos de quem abre a sala, na Steam.
 
 ## Antes do dia
 
-1. [ ] Suba `config/version` no `project.godot`, em um PR, se o número atual já foi para alguém.
-2. [ ] Com a `main` limpa, rode `tools/build/build.sh`. Ele deixa os dois zips em `builds/`.
-3. [ ] O Matheus aprova o envio. Sem isso, nada sai do computador.
-4. [ ] Guarde os zips no próprio repositório, o que também cria a tag que impede repetir o número: `gh release create v<versão> builds/BROOMMATES-<versão>-*.zip --target <commit> --prerelease`.
-5. [ ] Mande a cada pessoa o zip do sistema dela. O repositório é privado, então o arquivo vai pelo canal que o grupo já usa.
+1. [ ] Faça e mande a build pelos passos do "Canal de distribuição", em [`CONTRACTS.md`](CONTRACTS.md) §11.
 
 Ninguém recebe instrução além do `LEIA-ME.txt` que está no zip.
 O que precisar ser explicado é falha do jogo: anote.
@@ -35,7 +31,7 @@ Steam 20:31:40: Ana (76561198000000001) acabou (1000): ...
 
 Cada pessoa vê as conexões dela com o anfitrião e com cada um dos outros.
 No fim, cada um manda a pasta `logs`, cujo caminho está no `LEIA-ME.txt`.
-O jogo guarda só os últimos cinco registros, um por vez que foi aberto.
+O jogo guarda os últimos 50 registros, um por vez que foi aberto.
 
 ## No dia
 
@@ -48,8 +44,9 @@ Anote ao lado de cada passo o que aconteceu, com a hora.
 2. [ ] **Convite.** O anfitrião cria a sala e clica no nome de um amigo, que está com o jogo aberto e aceita na conversa da Steam.
    - Deve acontecer: o amigo cai na sala sem digitar nada e some da lista de convites.
    - Anote: quanto demorou, e se o convite também apareceu por cima do jogo.
-3. [ ] **"Entrar no jogo".** Outro amigo entra sem convite: na lista de amigos da Steam, botão direito no nome do anfitrião e "Entrar no jogo".
+3. [ ] **"Entrar no jogo".** Os outros entram sem convite: na lista de amigos da Steam, botão direito no nome do anfitrião e "Entrar no jogo".
    - Deve acontecer: o mesmo do passo 2.
+   - Durante uma partida este é o caminho, porque os convites do jogo só existem no lobby.
 4. [ ] **Relay em todas as conexões.** Com os 4 na sala, espere um minuto.
    - Deve acontecer: nos registros, cada pessoa tem 3 conexões, todas `pelo relay`. Entre dois convidados também.
    - Anote: o código do relay de cada par.
@@ -60,18 +57,19 @@ Anote ao lado de cada passo o que aconteceu, com a hora.
    - Deve acontecer: dá para entender a 2 m e a 10 m, a voz fica fraca a 25 m, e ninguém fala por cima do outro por causa do atraso.
    - Anote: as frases que não deram para entender e o ping do par naquela hora. Entre casas não há relógio comum para medir a voz, então estime o atraso: 200 ms mais metade do ping, o que bate com as duas medidas do M1.5 (`CONTRACTS.md` §7.4). O limite é 300 ms.
 7. [ ] **Sair e voltar.** No meio do voo, um convidado de cada vez:
-   - [ ] Fecha o jogo pela janela, abre de novo e volta por um convite novo.
-   - [ ] Fecha o jogo pelo Gerenciador de Tarefas e volta o mais rápido que conseguir. A conexão antiga ainda está aberta para os outros.
+   - [ ] Fecha o jogo pela janela, abre de novo e volta por "Entrar no jogo".
+   - [ ] Fecha o jogo pelo Gerenciador de Tarefas e volta do mesmo jeito, o mais rápido que conseguir. A conexão antiga ainda está aberta para os outros.
    - [ ] Desliga a internet por 20 s, liga e usa o botão "Voltar para a sala".
    - Deve acontecer: o mago dorme no assento com "(ausente)" no nome, e a pessoa volta para o mesmo assento em até 60 s, com voz e sem outro mago igual.
    - Anote: quantos segundos levou cada volta. Nos registros dos outros convidados, procure uma conexão nova `pelo relay` com quem voltou.
 8. [ ] **Ligação recusada entre dois convidados.** A Steam só aceita uma ligação por par, então a volta rápida do passo 7, com a antiga ainda aberta, é a melhor chance de ver uma recusa. Repita aquela volta 5 vezes.
-   - Deve acontecer: se um registro mostra `acabou` para um convidado que está na sala, logo depois há outra linha `pelo relay` com a mesma pessoa, e os dois se ouvem.
-   - Anote: a hora e o texto depois de cada `acabou`, ou "nenhuma recusa".
-9. [ ] **Sala cheia.** Com os 4 na sala, a 5ª pessoa aceita um convite.
+   - A recusa aparece no registro de um dos dois convidados, de um destes jeitos: `acabou` com o nome do outro, ou uma linha `ERROR:` que termina em `ERR_CANT_CREATE`, sem nome nem hora.
+   - Deve acontecer: depois da última recusa há outra linha `pelo relay` com a mesma pessoa, e os dois se ouvem.
+   - Anote: quantas recusas de cada tipo e o texto depois de cada `acabou`, ou "nenhuma recusa".
+9. [ ] **Sala cheia.** Com os 4 na sala, a 5ª pessoa tenta "Entrar no jogo".
    - Deve acontecer: ela lê "Essa sala já está cheia.", e os 4 não percebem nada.
    - Anote: "sem 5ª pessoa", se for o caso.
-10. [ ] **O anfitrião fecha a sala.** Primeiro pelo botão "Sair da sala", com todos no lobby. Depois fechando o jogo no meio de uma partida.
+10. [ ] **O anfitrião fecha a sala.** Primeiro fechando o jogo no meio da partida. Depois ele abre o jogo, cria outra sala, espera todos no lobby e usa o botão "Sair da sala".
     - Deve acontecer: nas duas vezes todos os convidados voltam ao menu e leem "O anfitrião fechou a sala.".
     - Anote: quanto demorou para cada um. Na Steam essa despedida nunca foi medida.
 11. [ ] **Sala que já fechou.** Um convidado aceita um convite antigo, com a sala fechada e o jogo do anfitrião aberto.
