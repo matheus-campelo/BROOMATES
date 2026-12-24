@@ -29,11 +29,17 @@ func setup(
 	prop_slot: StringName,
 	visual_template: Node3D,
 	launch_velocity: Vector3,
-	spin_velocity: Vector3
+	spin_velocity: Vector3,
+	collision_radius: float = 0.22
 ) -> void:
 	slot = prop_slot
 	_age = 0.0
 	_collected = false
+	# Esfera por slot (aba do chapeu >> greybox) sem vazar p/ outros props.
+	var shape_node: CollisionShape3D = get_node("CollisionShape3D") as CollisionShape3D
+	var sphere: SphereShape3D = (shape_node.shape as SphereShape3D).duplicate() as SphereShape3D
+	sphere.radius = collision_radius
+	shape_node.shape = sphere
 
 	var pivot: Node3D = _visual_pivot if _visual_pivot != null else get_node("VisualPivot") as Node3D
 	for child: Node in pivot.get_children():

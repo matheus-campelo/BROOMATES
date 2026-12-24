@@ -37,7 +37,7 @@ Ao adotar, registrar aqui: nome, **versão exata**, URL de origem, licença, pas
 
 ## Assets de terceiros e gerados por IA
 
-Nenhum ainda. Política vigente (GDD §0.2 item 9, reversão de 22/12/2026): **não há arte humana** — arte 3D, texturas, animações, cápsula, UI e SFX são gerados por IA ou derivados de modelos gratuitos modificados por IA, com três travas:
+Política vigente (GDD §0.2 item 9, reversão de 22/12/2026): **não há arte humana** — arte 3D, texturas, animações, cápsula, UI e SFX são gerados por IA ou derivados de modelos gratuitos modificados por IA, com três travas:
 
 1. **Divulgação no Steam:** conteúdo gerado por IA consumido pelo jogador é divulgado no formulário/página do Steam.
 2. **Licença comercial compatível:** modelo/textura/SFX de terceiros só entra com CC0/CC-BY ou equivalente (proibido NC/ND e "free for personal use"), registrado nesta seção **antes do merge do asset** com: arquivo no repo, origem (URL), licença, data de obtenção e modificações feitas por IA.
@@ -45,4 +45,4 @@ Nenhum ainda. Política vigente (GDD §0.2 item 9, reversão de 22/12/2026): **n
 
 | Arquivo | Origem (URL) | Licença | Data | Modificação por IA |
 | --- | --- | --- | --- | --- |
-| _(nenhum ainda)_ | | | | |
+| `assets/models/char_wizard.glb` (+ `char_wizard_atlas_1024_p1.png` extraído no import) | Gerado por IA em pipeline próprio (regeneração guiada peça a peça, 20 especialistas, 3 ciclos de QA visual 8,03/10; sem arte humana, sem asset de terceiros, sem IP de terceiros) | Próprio do projeto (divulgação de IA no Steam) | 23/12/2026 | Geometria procedural/IA + atlas gerado por script; 17.870 tris, 12 meshes, rig 18 ossos + sockets, animações procedurais em código (`scenes/player/wizard_animations.gd`, sem binário) |
