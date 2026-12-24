@@ -23,7 +23,7 @@ var _shown: BroomData.Flight = BroomData.Flight.CLASSIC
 
 @onready var _broom: Broom = $"../Broom"
 @onready var _rings: RingSequence = $"../GreyboxArena/TestRings"
-@onready var _audio: AudioDirector = $"../AudioDirector"
+@onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 @onready var _vfx: VfxDirector = $"../VfxDirector"
 @onready var _board: Node3D = $Board
 @onready var _title: Label3D = $Board/TitleLabel
