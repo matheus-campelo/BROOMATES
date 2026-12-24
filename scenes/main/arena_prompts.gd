@@ -41,10 +41,12 @@ func update_prompts() -> void:
 	var main_text: String = ""
 	if _flag(_p1, &"is_tumbled"):
 		main_text = "P1 tombado — P2 ajuda com [Enter] perto"
+	elif p1_seated and anchored and not p2_seated:
+		main_text = "[E] Desembarcar · aguardando P2 — P2 [Enter] embarca"
 	elif p1_seated:
 		main_text = "[E] Desembarcar" if anchored else "P1: [A/D] direção · [Shift] turbo"
 	elif _holding(_p1) and anchored and _near_broom(_p1) and not cargo_full:
-		main_text = "[E] Guardar no cesto"
+		main_text = "[E] Guardar no cesto (+%d pts)" % _held_value(_p1)
 	elif _holding(_p1):
 		main_text = "[F] Arremessar (segure p/ força) · [E] Soltar" \
 			+ (" (cesto cheio)" if anchored and _near_broom(_p1) else "")
@@ -67,9 +69,9 @@ func update_prompts() -> void:
 			if _p2 != null and _p2.global_position.distance_to(_p1.global_position) <= 2.4 \
 			else "P2: corra até o P1 · [Enter] ajuda a levantar"
 	elif _holding(_p2) and anchored and _near_broom(_p2) and not cargo_full:
-		sub_text = "P2: [,] guardar no cesto"
+		sub_text = "P2: [,] guardar no cesto (+%d pts) · [M] arremessar" % _held_value(_p2)
 	elif _holding(_p2):
-		sub_text = "P2: [,] soltar · [.] agachar · setas andar"
+		sub_text = "P2: [M] arremessar (segure p/ força) · [,] soltar · [.] agachar"
 	elif _p2 != null and anchored and _near_broom(_p2) and cargo_count > 0:
 		sub_text = "P2: [Enter] embarcar · [,] tirar caixa do cesto"
 	elif _p2 != null and anchored and _near_broom(_p2):
@@ -91,3 +93,14 @@ func _grabbable_near(wizard: CharacterBody3D) -> bool:
 		if item != null and item.global_position.distance_to(wizard.global_position) < 1.9:
 			return true
 	return false
+
+## Valor da caixa na mao, espelhando BroomCargo.get_score (meta
+## score_value vence; pesada 150, leve 50) sem acoplar ao cesto.
+func _held_value(wizard: CharacterBody3D) -> int:
+	var hands: Node = wizard.get_node_or_null(^"HandsController") \
+			if wizard != null else null
+	if hands == null or not hands.has_method(&"get_held_body"): return 0
+	var body: RigidBody3D = hands.call(&"get_held_body") as RigidBody3D
+	if body == null: return 0
+	return int(body.get_meta(&"score_value",
+			150 if bool(body.get_meta(&"heavy", false)) else 50))

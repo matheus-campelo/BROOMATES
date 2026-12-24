@@ -83,9 +83,12 @@ shape = SubResource("SphereShape3D_grab")
 [node name="NameLabel" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.22, 0)
 billboard = 1
+pixel_size = 0.0065
 text = "Aprendiz"
 font_size = 28
-outline_size = 6
+modulate = Color(1, 0.98, 0.9, 1)
+outline_size = 8
+outline_modulate = Color(0.05, 0.08, 0.1, 0.95)
 
 [node name="PlayerHud" type="CanvasLayer" parent="."]
 script = ExtResource("4_hud")

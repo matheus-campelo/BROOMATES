@@ -5,7 +5,7 @@ extends Resource
 ## Números vivem em guild_trial.tres; ObjectiveDirector só aplica.
 
 ## Tempo da corrida, da decolagem ao pouso ancorado final (s).
-@export var time_limit_s: float = 75.0
+@export var time_limit_s: float = 40.0
 ## Anel na ordem da sequência (1→2→3): pontos + fôlego no relógio.
 @export var ring_points: int = 100
 @export var ring_time_bonus_s: float = 3.0

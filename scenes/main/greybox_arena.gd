@@ -22,6 +22,8 @@ var _p2: CharacterBody3D = null
 var _broom: Node3D = null
 var _prompts: ArenaPrompts = ArenaPrompts.new()
 var _juice_bound: bool = false
+var _last_score: int = 0
+var _objective_just_finished: bool = false
 @onready var _spawn_p1: Marker3D = $SpawnPoints/SpawnPointP1
 @onready var _spawn_p2: Marker3D = $SpawnPoints/SpawnPointP2
 @onready var _broom_spawn: Marker3D = $SpawnPoints/BroomSpawnPoint
@@ -146,6 +148,7 @@ func _bind_juice() -> void:
 	if world == null or _p1 == null or _broom == null: return
 	var audio: Node = world.get_node_or_null(^"AudioDirector")
 	if audio != null: audio.call(&"bind_world", world)
+	_bind_objective(audio)
 	var vfx: Node = world.get_node_or_null(^"VfxDirector")
 	var juice: Node = null
 	if vfx != null:
@@ -192,3 +195,28 @@ func _bind_p2_verbs(audio: Node, vfx: Node) -> void:
 			audio.call(&"play_at", &"land", _broom.global_position, 0.7, 0.8))
 		cargo.connect(&"cargo_retrieved", func(_b: RigidBody3D, _kg: float) -> void:
 			audio.call(&"play_at", &"grab", _broom.global_position, 0.9, 1.2))
+
+## Objetivo -> juice: os 4 sinais do ObjectiveDirector ganham ouvinte
+## (antes 0). So SFX existentes do banco (ui_confirm/ui_denied/
+## ring_success); HUD nao tem toast generico de pontos (so o de
+## negacao de embarque), entao delta de score vira SFX de UI, nao toast.
+func _bind_objective(audio: Node) -> void:
+	var director: Node = get_node_or_null(^"ObjectiveDirector")
+	if director == null or audio == null: return
+	director.connect(&"objective_started", func() -> void:
+		_objective_just_finished = false
+		_last_score = int(director.call(&"get_score"))
+		audio.call(&"play_ui", &"ui_confirm", 0.9, 1.15))
+	director.connect(&"objective_finished", func(_final: int) -> void:
+		_objective_just_finished = true
+		audio.call(&"play_at", &"ring_success", _broom.global_position, 1.0, 0.8))
+	director.connect(&"objective_time_up", func() -> void:
+		audio.call(&"play_ui", &"ui_denied", 0.9, 0.85))
+	director.connect(&"score_changed", func(score: int) -> void:
+		var delta: int = score - _last_score
+		_last_score = score
+		if delta == 0 or _objective_just_finished: return
+		if delta > 0:
+			audio.call(&"play_ui", &"ui_confirm", 0.55, 1.3)
+		else:
+			audio.call(&"play_ui", &"ui_denied", 0.7, 0.9))

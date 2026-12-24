@@ -13,11 +13,11 @@ extends Node3D
 ## brilha forte, os futuros ficam apagados e os passados viram verdes,
 ## para a ordem 1→2→3 ser legível voando, sem placa nova.
 
-const EMISSION_NEXT: float = 1.4
-const EMISSION_PASSED: float = 0.9
+const EMISSION_NEXT: float = 0.8
+const EMISSION_PASSED: float = 0.5
 const EMISSION_FUTURE: float = 0.12
-const PASSED_COLOR: Color = Color(0.35, 0.95, 0.45)
-const FUTURE_DIM: float = 0.35
+const PASSED_COLOR: Color = Color(0.25, 0.75, 0.42)
+const FUTURE_DIM: float = 0.6
 
 var _passed: Dictionary = {}
 var _materials: Array[StandardMaterial3D] = []
@@ -95,5 +95,6 @@ func _apply_state(
 		material.emission = color
 		material.emission_energy_multiplier = emission_energy
 	if label != null:
-		label.modulate = Color(
-			color.r * brightness, color.g * brightness, color.b * brightness)
+		# Numero sem dim: ordem legivel mesmo no anel futuro apagado;
+		# quem apaga e o torus (albedo/emissao acima).
+		label.modulate = color

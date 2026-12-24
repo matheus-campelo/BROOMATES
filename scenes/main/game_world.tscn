@@ -600,7 +600,7 @@ material_override = ExtResource("27_arena_gondola_pillar")
 mesh = SubResource("Mesh_14")
 
 [node name="SlalomPillarCenter" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 0, 1.6, -9)
+transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 1.4, 1.6, -9)
 collision_mask = 0
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/SlalomPillarCenter"]
@@ -810,7 +810,7 @@ font_size = 80
 modulate = Color(1, 0.98, 0.9, 1)
 outline_size = 20
 outline_modulate = Color(0.08, 0.06, 0.12, 1)
-text = "ENTREGA: 3 anéis em 75s · carga no cesto pontua"
+text = "ENTREGA: 3 anéis em 40s · carga no cesto pontua"
 
 [node name="ObjectiveDirector" type="Node3D" parent="GreyboxArena"]
 script = ExtResource("11_objective")
@@ -897,7 +897,7 @@ pixel_size = 0.0038
 font_size = 36
 modulate = Color(1, 0.98, 0.9, 1)
 outline_size = 8
-text = "ENTREGA DA GUILDA — 3 anéis em 75s
+text = "ENTREGA DA GUILDA — 3 anéis em 40s
 na ordem: +100 e +3s · fora: +40
 carga no cesto pontua · pouse ancorado p/ fechar"
 

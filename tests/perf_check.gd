@@ -1,17 +1,16 @@
 extends SceneTree
 ## Medicao de performance headless (Nota 10, Onda 1). Uso:
 ## godot --headless --path . -s res://tests/perf_check.gd
-## Driver dummy: NAO mede GPU/VRAM/draw calls reais. Mede censo estatico
-## (proxy de draw calls), CPU de frame, custo A/B dos SkeletonModifier3D
-## e hitch de variante. Orcamentos CONTRACTS 10-11; exit 1 so em quebra
-## estatica. Sem tipos de gameplay: mago = grupo "players", variante via
-## call(), p/ nao quebrar com churn de outras frentes.
+## Driver dummy: NAO mede GPU/VRAM/draw calls reais. Mede censo estatico (proxy de draw calls), CPU de frame, custo A/B dos SkeletonModifier3D e hitch de variante. Orcamentos CONTRACTS 10-11; exit 1 so em quebra estatica. Sem tipos de gameplay: mago = grupo "players", variante via call().
 
 const GAME_WORLD_SCENE: PackedScene = preload("res://scenes/main/game_world.tscn")
 const WIZARD_SCENE: PackedScene = preload("res://scenes/player/wizard_player.tscn")
 const BUDGET_CHAR_TRIS: int = 20000
 const BUDGET_DRAW_CALLS: int = 700
 const BUDGET_SHADOW_LIGHTS: int = 2
+const BUDGET_NON_WIZARD_TRIS: int = 60000
+const BUDGET_MAX_NON_WIZARD_MESH_TRIS: int = 5000
+const BUDGET_PARTICLE_AMOUNT: int = 512
 const BUDGET_FRAME_MS: float = 16.6
 const MEASURE_FRAMES: int = 240
 const WARMUP_FRAMES: int = 30  # frames de aquecimento por condicao
@@ -42,10 +41,9 @@ func _run() -> void:
 		var per_wizard: int = int(census1["wizard_tris"]) / maxi(1, int(census1["players"]))
 		_verdict("tris por mago <= %d" % BUDGET_CHAR_TRIS, per_wizard <= BUDGET_CHAR_TRIS,
 			"%d tris/mago (%d magos)" % [per_wizard, int(census1["players"])])
-	_verdict("superficies vista (proxy draw) <= %d" % BUDGET_DRAW_CALLS,
-		int(census1["surfaces_visible"]) <= BUDGET_DRAW_CALLS, "%d" % int(census1["surfaces_visible"]))
-	_verdict("luzes c/ sombra <= %d/modulo" % BUDGET_SHADOW_LIGHTS,
-		int(census1["shadow_lights"]) <= BUDGET_SHADOW_LIGHTS, "%d na cena" % int(census1["shadow_lights"]))
+	var non_wizard_tris: int = int(census1["tris_visible"]) - int(census1["wizard_tris"])
+	for v: Array in [["superficies vista (proxy draw) <= %d" % BUDGET_DRAW_CALLS, int(census1["surfaces_visible"]) <= BUDGET_DRAW_CALLS, "%d" % int(census1["surfaces_visible"])], ["luzes c/ sombra <= %d/modulo" % BUDGET_SHADOW_LIGHTS, int(census1["shadow_lights"]) <= BUDGET_SHADOW_LIGHTS, "%d na cena" % int(census1["shadow_lights"])], ["tris nao-mago <= %d" % BUDGET_NON_WIZARD_TRIS, non_wizard_tris <= BUDGET_NON_WIZARD_TRIS, "%d" % non_wizard_tris], ["maior mesh nao-mago <= %d tris" % BUDGET_MAX_NON_WIZARD_MESH_TRIS, int(census1["max_non_wizard_mesh_tris"]) <= BUDGET_MAX_NON_WIZARD_MESH_TRIS, "%d (%s)" % [int(census1["max_non_wizard_mesh_tris"]), String(census1["max_non_wizard_mesh_name"])]], ["soma amount particulas <= %d" % BUDGET_PARTICLE_AMOUNT, int(census1["particle_amount"]) <= BUDGET_PARTICLE_AMOUNT, "%d em %d emissores" % [int(census1["particle_amount"]), int(census1["particles"])]]]:
+		_verdict(String(v[0]), bool(v[1]), String(v[2]))
 	await _measure_variant_hitch(world)
 	_print_frame_stats("game_world idle", await _frame_stats())
 	await _measure_modifiers(world)
@@ -57,8 +55,11 @@ func _print_rendering_settings() -> void:
 	var keys: Array[String] = ["rendering/anti_aliasing/quality/msaa_3d", "rendering/anti_aliasing/quality/screen_space_aa", "rendering/lights_and_shadows/directional_shadow/size", "rendering/lights_and_shadows/positional_shadow/atlas_size", "rendering/environment/ssao/quality", "rendering/environment/volumetric_fog/volume_size", "rendering/reflections/sky_reflections/roughness_layers", "rendering/textures/default_filters/anisotropic_filtering_level", "rendering/textures/vram_compression/import_s3tc_bptc"]
 	for key: String in keys:
 		print("PERF setting ", key, "=", ProjectSettings.get_setting(key))
+	var msaa: int = int(ProjectSettings.get_setting("rendering/anti_aliasing/quality/msaa_3d", 0))
+	var ssaa: int = int(ProjectSettings.get_setting("rendering/anti_aliasing/quality/screen_space_aa", 0))
+	_verdict("settings AA: msaa_3d=0 (off) + screen_space_aa=2 (SMAA)", msaa == 0 and ssaa == 2, "msaa_3d=%d screen_space_aa=%d" % [msaa, ssaa])
 func _census(root_node: Node) -> Dictionary:
-	var c: Dictionary = {"nodes": 0, "mesh_instances": 0, "surfaces_visible": 0, "surfaces_shadow_casters": 0, "tris_visible": 0, "wizard_tris": 0, "skinned_surfaces": 0, "shadow_lights": 0, "physics_bodies": 0, "skeleton_bones": 0, "modifiers": 0, "particles": 0, "players": 0}
+	var c: Dictionary = {"nodes": 0, "mesh_instances": 0, "surfaces_visible": 0, "surfaces_shadow_casters": 0, "tris_visible": 0, "wizard_tris": 0, "skinned_surfaces": 0, "shadow_lights": 0, "physics_bodies": 0, "skeleton_bones": 0, "modifiers": 0, "particles": 0, "particle_amount": 0, "max_non_wizard_mesh_tris": 0, "max_non_wizard_mesh_name": "", "players": 0}
 	var materials: Dictionary = {}
 	var stack: Array[Node] = [root_node]
 	while not stack.is_empty():
@@ -80,6 +81,7 @@ func _census(root_node: Node) -> Dictionary:
 			c["modifiers"] = int(c["modifiers"]) + 1
 		elif node is GPUParticles3D or node is CPUParticles3D:
 			c["particles"] = int(c["particles"]) + 1
+			c["particle_amount"] = int(c["particle_amount"]) + int(node.get(&"amount"))
 	c["unique_materials"] = materials.size()
 	return c
 func _census_mesh(mi: MeshInstance3D, c: Dictionary, materials: Dictionary) -> void:
@@ -87,12 +89,15 @@ func _census_mesh(mi: MeshInstance3D, c: Dictionary, materials: Dictionary) -> v
 		return
 	c["mesh_instances"] = int(c["mesh_instances"]) + 1
 	var in_wizard: bool = _is_in_wizard(mi)
+	var mesh_tris: int = 0
 	for s: int in mi.mesh.get_surface_count():
 		if mi.is_visible_in_tree():
 			c["surfaces_visible"] = int(c["surfaces_visible"]) + 1
-			c["tris_visible"] = int(c["tris_visible"]) + _surface_tris(mi.mesh, s)
+			var surf_tris: int = _surface_tris(mi.mesh, s)
+			mesh_tris += surf_tris
+			c["tris_visible"] = int(c["tris_visible"]) + surf_tris
 			if in_wizard:
-				c["wizard_tris"] = int(c["wizard_tris"]) + _surface_tris(mi.mesh, s)
+				c["wizard_tris"] = int(c["wizard_tris"]) + surf_tris
 			if mi.skin != null:
 				c["skinned_surfaces"] = int(c["skinned_surfaces"]) + 1
 		if mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
@@ -102,6 +107,9 @@ func _census_mesh(mi: MeshInstance3D, c: Dictionary, materials: Dictionary) -> v
 			mat = mi.mesh.surface_get_material(s)
 		if mat != null:
 			materials[mat.get_instance_id()] = true
+	if not in_wizard and mesh_tris > int(c["max_non_wizard_mesh_tris"]):
+		c["max_non_wizard_mesh_tris"] = mesh_tris
+		c["max_non_wizard_mesh_name"] = String(mi.get_parent().name) + "/" + String(mi.name)
 func _is_in_wizard(node: Node) -> bool:
 	var n: Node = node
 	while n != null:
@@ -125,7 +133,7 @@ func _surface_tris(mesh: Mesh, surface: int) -> int:
 	_mesh_tris_cache[key] = tris
 	return tris
 func _print_census(label: String, c: Dictionary) -> void:
-	print("PERF census[", label, "] nodes=", c["nodes"], " mesh_instances=", c["mesh_instances"], " surfaces_visible=", c["surfaces_visible"], " shadow_caster_surfaces=", c["surfaces_shadow_casters"], " tris_visible=", c["tris_visible"], " wizard_tris=", c["wizard_tris"], " skinned_surfaces=", c["skinned_surfaces"], " unique_materials=", c["unique_materials"], " shadow_lights=", c["shadow_lights"], " physics_bodies=", c["physics_bodies"], " skeleton_bones=", c["skeleton_bones"], " modifiers=", c["modifiers"], " particles=", c["particles"])
+	print("PERF census[", label, "] nodes=", c["nodes"], " mesh_instances=", c["mesh_instances"], " surfaces_visible=", c["surfaces_visible"], " shadow_caster_surfaces=", c["surfaces_shadow_casters"], " tris_visible=", c["tris_visible"], " wizard_tris=", c["wizard_tris"], " skinned_surfaces=", c["skinned_surfaces"], " unique_materials=", c["unique_materials"], " shadow_lights=", c["shadow_lights"], " physics_bodies=", c["physics_bodies"], " skeleton_bones=", c["skeleton_bones"], " modifiers=", c["modifiers"], " particles=", c["particles"], " particle_amount=", c["particle_amount"], " max_non_wizard_mesh=", c["max_non_wizard_mesh_name"], ":", c["max_non_wizard_mesh_tris"])
 	print("PERF draw_proxy[", label, "] main_pass~", c["surfaces_visible"], " + sombra PSSM ate 4x", c["surfaces_shadow_casters"], " + depth prepass ~", c["surfaces_visible"], " (proxy estatico; culling real so com GPU)")
 func _measure_variant_hitch(world: Node3D) -> void:
 	var wizard: Node = world.get_node_or_null("WizardPlayer")
@@ -147,8 +155,7 @@ func _measure_modifiers(world: Node3D) -> void:
 	if mods.is_empty() or anims.is_empty():
 		print("PERF modifiers N/D: mods=", mods.size(), " anim_players=", anims.size())
 		return
-	# Micro-benchmark: advance() sincrono em loop = animacao + modifiers,
-	# sem fisica/render/throttling. 2 ciclos p/ expor o ruido.
+	# Micro-benchmark: advance() sincrono = animacao + modifiers, sem fisica/render/throttling; 2 ciclos p/ expor o ruido.
 	var types: Array[String] = []
 	for mod: SkeletonModifier3D in mods:
 		if not types.has(_mod_label(mod)):
@@ -202,8 +209,7 @@ func _frame_stats() -> Dictionary:
 		wall.append(float(now - prev) / 1000.0)
 		prev = now
 	wall.sort()
-	# CPU do processo (utime+stime): imune a throttling de quota da VM,
-	# que contamina wall e os monitores TIME_* (p95 ~82 ms nesta VM).
+	# CPU do processo (utime+stime): imune a throttling de quota da VM, que contamina wall/TIME_* (p95 ~82 ms nesta VM).
 	var cpu_ms: float = (_cpu_time_ms() - cpu0) / float(MEASURE_FRAMES)
 	return {"wall_median_ms": wall[MEASURE_FRAMES / 2], "wall_p95_ms": wall[int(float(MEASURE_FRAMES) * 0.95)], "wall_max_ms": wall[MEASURE_FRAMES - 1], "cpu_ms": cpu_ms}
 func _cpu_time_ms() -> float:

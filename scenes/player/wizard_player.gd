@@ -43,7 +43,11 @@ signal cosmetic_detached(slot: StringName, prop: DetachedProp)
 ## Perfil local: 0=P1 canonico/gamepad 0, 1=P2 p2_*/gamepad 1.
 @export_range(0, 1) var local_player_index: int = 0
 ## Dono da camera/HUD da tela compartilhada (P2 joga sem os proprios).
-@export var owns_presentation: bool = true
+## Tambem oculta o proprio NameLabel: nome so do parceiro em tela.
+@export var owns_presentation: bool = true:
+	set(value):
+		owns_presentation = value
+		_refresh_name_label()
 ## Mago cuja camera define a base de movimento (P2 -> P1); vazio = si.
 @export var movement_reference_path: NodePath = NodePath("")
 
@@ -63,13 +67,19 @@ var _tumble_tween: Tween = null  # tween do tombo (VisualRoot)
 @onready var _camera_rig: ThirdPersonCamera = $CameraRig
 @onready var _hands: PlayerHands = $HandsController
 @onready var _hud: PlayerHud = $PlayerHud
+@onready var _name_label: Label3D = $NameLabel
 @onready var _input: PlayerInput = $PlayerInput
 @onready var _seat: SeatController = $SeatController
 @onready var _cosmetics: WizardCosmetics = $WizardCosmetics
 var _movement_reference: WizardPlayer = null
 var _locomotion: WizardLocomotion = WizardLocomotion.new()
 
+func _refresh_name_label() -> void:
+	if _name_label != null:
+		_name_label.visible = not owns_presentation
+
 func _ready() -> void:
+	_refresh_name_label()
 	if not is_in_group(&"players"):
 		add_to_group(&"players")
 	_stamina.setup(max_stamina, stamina_drain_rate, stamina_regen_rate,

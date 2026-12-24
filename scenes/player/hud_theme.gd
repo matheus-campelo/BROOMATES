@@ -13,6 +13,8 @@ const INK: Color = Color(0.05, 0.08, 0.10, 0.95)
 const PANEL_BG: Color = Color(0.07, 0.14, 0.16, 0.72)
 const BAR_BG: Color = Color(0.05, 0.08, 0.10, 0.55)
 const BAR_FILL: Color = Color(0.35, 0.85, 0.80)
+## Estamina: violeta magico, distinto do teal do turbo (BAR_FILL).
+const STAMINA_FILL: Color = Color(0.62, 0.52, 1.0)
 const DISPLAY_FONTS: Array[String] = [
 	"Fredoka", "Baloo 2", "Comic Sans MS", "Chalkboard SE",
 	"Segoe UI", "Verdana", "Noto Sans", "DejaVu Sans", "Liberation Sans",
@@ -38,6 +40,22 @@ static func bar_style(color: Color) -> StyleBoxFlat:
 	style.set_corner_radius_all(6)
 	style.set_border_width_all(2)
 	style.border_color = INK
+	return style
+
+
+## Fundo de placa p/ labels sobre ceu claro (objetivo/prompt/titulo):
+## PANEL_BG translucido com respiro p/ o contorno nao encostar na borda.
+static func label_panel_style() -> StyleBoxFlat:
+	var style: StyleBoxFlat = StyleBoxFlat.new()
+	style.bg_color = PANEL_BG
+	style.set_corner_radius_all(10)
+	style.set_border_width_all(2)
+	var border: Color = AMBER
+	border.a = 0.55
+	style.border_color = border
+	style.set_content_margin_all(6.0)
+	style.content_margin_left = 14.0
+	style.content_margin_right = 14.0
 	return style
 
 

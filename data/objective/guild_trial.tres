@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_data")
-time_limit_s = 75.0
+time_limit_s = 40.0
 ring_points = 100
 ring_time_bonus_s = 3.0
 ring_out_of_order_points = 40

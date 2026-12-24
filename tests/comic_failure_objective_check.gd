@@ -71,12 +71,31 @@ func _test_objective_complete(world: Node3D) -> void:
 	var arena: GreyboxArena = ctx["arena"]
 	var crate: RigidBody3D = world.get_node(^"TestHeavyCrate") as RigidBody3D
 	var cargo: BroomCargo = broom.get_node(^"BroomCargo") as BroomCargo
+	var pillar: Node3D = world.get_node(
+			^"GreyboxArena/Obstacles/SlalomPillarCenter") as Node3D
+	_check(is_equal_approx(pillar.global_position.x, 1.4),
+			"fun: pilar central fora da linha spawn-anel1 (x=%.1f)"
+			% pillar.global_position.x)
+	_check(director.data.time_limit_s == 40.0
+			and GuildTrialData.new().time_limit_s == 40.0,
+			"fun: relogio do objetivo em 40s (.tres e default)")
+	for sig: Signal in [director.objective_started,
+			director.objective_finished, director.objective_time_up,
+			director.score_changed]:
+		_check(sig.get_connections().size() >= 1,
+				"fun: sinal do objetivo com ouvinte (%s)" % sig.get_name())
+	var heard: Array[StringName] = []
+	var audio: Node = world.get_node(^"AudioDirector")
+	audio.connect(&"sfx_played",
+			func(sfx_id: StringName) -> void: heard.append(sfx_id))
 	_check(cargo.deposit(crate, (ctx["p1"] as Node3D).global_position),
 		"objetivo: caixa pesada guardada no cesto")
 	_check(broom.get_cargo_score() == 150, "objetivo: carga pesada vale 150")
 	await _takeoff(broom)
 	_check(director.get_state() == ObjectiveDirector.State.RUNNING,
 		"objetivo: decolagem larga o relogio")
+	_check(heard.has(&"ui_confirm"),
+		"fun: largada do objetivo toca SFX existente (ui_confirm)")
 	arena.ring_passed.emit(1, broom)  # fora de ordem primeiro
 	_check(director.get_score() == 150 + 40,
 		"objetivo: anel fora de ordem +40 (score %d)" % director.get_score())
