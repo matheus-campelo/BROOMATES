@@ -1,7 +1,7 @@
 class_name HudTheme
 extends RefCounted
-## Tema proprio do HUD (Onda 3): um Theme so, aplicado ao RootControl,
-## em vez de overrides soltos por widget. Fonte display do SISTEMA com
+## Tema proprio do jogo (Onda 3): um Theme so, aplicado a raiz do HUD, do
+## menu e do lobby, em vez de overrides soltos por widget. Fonte display do SISTEMA com
 ## pilha de fallback (sem asset de fonte no repo, sem licenca nova):
 ## tenta display arredondadas comuns e cai p/ sans do sistema; o peso
 ## 700 e o contorno escuro dao a leitura "toy" em qualquer plataforma.
@@ -63,7 +63,7 @@ static func label_panel_style() -> StyleBoxFlat:
 	return style
 
 
-## Theme compartilhado (cache: os 2 HUDs locais usam o mesmo).
+## Theme compartilhado (cache: todas as telas usam o mesmo).
 static func build() -> Theme:
 	if _cached != null:
 		return _cached

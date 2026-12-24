@@ -5,8 +5,9 @@ extends "res://scenes/main/graphics_preset.gd"
 ##
 ## Tree: Backdrop (Node3D)
 ##       |- WorldEnvironment, Sun      (names graphics_preset.gd looks for)
-##       |- Camera, SkyView, MenuView, LobbyView   (Marker3D the camera flies to)
-##       |- Home (island, dock, hat house), Market, Rocks, Clouds
+##       |- Camera, and MenuView and LobbyView (Marker3D it flies to)
+##       |- Home (island, dock, hat house, menu_tree.tscn in two colors),
+##       |    Market, Rocks, Clouds (menu_cloud.tscn)
 ##       '- Flyby (BroomFlyby)
 
 const CLOUD_SPEED: float = 0.35

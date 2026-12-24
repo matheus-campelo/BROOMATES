@@ -36,8 +36,7 @@ func _ready() -> void:
 	_leave.pressed.connect(net.leave_room)
 	_address_button.pressed.connect(_copy_address)
 	for button: JuicyButton in [_address_button, _leave]:
-		button.focus_entered.connect(audio.play_ui.bind(&"ui_click", 0.35, 1.25))
-		button.pressed.connect(audio.play_ui.bind(&"ui_confirm"))
+		button.sound_through(audio)
 	for pad: LobbyPad in _pads.get_children():
 		pad.landed.connect(_on_landed)
 	net.peer_connected_game.connect(_on_peer_connected)

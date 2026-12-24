@@ -5,8 +5,8 @@ extends Node
 ##
 ## Tree: NetworkManager (Node, autoload)
 ##       '- JoinTimer (Timer, one shot)
-## Every change follows one order: state, then seed, then players. The local
-## player is in the roster too, so its own peer_connected_game fires as well.
+## Entering a room goes state, seed, players; leaving goes players, state. The
+## local player is in the roster too, so its own peer_connected_game fires as well.
 ##
 ## CI checks each script alone, where autoload names do not exist: reach this node
 ## with get_node(^"/root/NetworkManager"), typed by the class name.

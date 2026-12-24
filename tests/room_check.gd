@@ -1,0 +1,54 @@
+@abstract
+class_name RoomCheck
+extends SceneTree
+## Shared base of the checks that open rooms over real ENet sockets: more games
+## in this process, waiting on an event, and the PASS/FAIL lines the CI reads.
+
+const WAIT_SEC: float = 8.0
+const LOCALHOST: String = "127.0.0.1"
+
+var _passed: int = 0
+var _failed: int = 0
+var _games: int = 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+@abstract func _run() -> void
+
+
+## Another game: its NetworkManager under a multiplayer branch of its own.
+func _new_game(port: int) -> NetworkManagerNode:
+	_games += 1
+	var branch: Node = Node.new()
+	branch.name = "Game%d" % _games
+	root.add_child(branch)
+	set_multiplayer(SceneMultiplayer.new(), branch.get_path())
+	var manager: NetworkManagerNode = NetworkManagerNode.new()
+	manager.name = &"NetworkManager"
+	manager.transport = EnetTransport.new(port)
+	branch.add_child(manager)
+	return manager
+
+
+## Waits on the event, never on a fixed time: the limit only ends a broken run.
+func _until(done: Callable) -> void:
+	var limit: int = Time.get_ticks_msec() + int(WAIT_SEC * 1000.0)
+	while not done.call() and Time.get_ticks_msec() < limit:
+		await process_frame
+
+
+func _equal(actual: Variant, expected: Variant, what: String) -> void:
+	if actual == expected:
+		_passed += 1
+		print("PASS: ", what)
+	else:
+		_failed += 1
+		printerr("FAIL: %s: expected %s, got %s" % [what, expected, actual])
+
+
+func _finish(suite: String) -> void:
+	print("%s SUMMARY: %d passed, %d failed" % [suite, _passed, _failed])
+	quit(0 if _failed == 0 else 1)

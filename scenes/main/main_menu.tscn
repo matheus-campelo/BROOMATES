@@ -70,6 +70,7 @@ custom_minimum_size = Vector2(460, 78)
 layout_mode = 2
 placeholder_text = "192.168.0.10"
 max_length = 45
+keep_editing_on_text_submit = true
 
 [node name="EnterButton" type="Button" parent="Screen/Menu/Column/JoinRow"]
 custom_minimum_size = Vector2(220, 78)

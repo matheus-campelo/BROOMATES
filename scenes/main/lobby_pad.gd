@@ -4,7 +4,7 @@ extends Node3D
 ## who drops from the sky on arrival and is thrown back up on leaving.
 ##
 ## Tree: Pad (Node3D)
-##       |- Emblem (WizardPalette.build_back_emblem, laid flat)
+##       |- Emblem (WizardPalette.build_back_emblem, laid flat), DustPuff
 ##       |- Tag (CanvasLayer) > NameLabel (Label, kept over the wizard's hat: text
 ##       |    drawn in the world comes out grey from the tonemapper)
 ##       '- WizardVisual while the place is taken

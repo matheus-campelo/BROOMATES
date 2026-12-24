@@ -62,8 +62,7 @@ func _ready() -> void:
 	_training.pressed.connect(_start_training)
 	_quit.pressed.connect(get_tree().quit)
 	for button: JuicyButton in [_create, _join, _enter, _training, _quit]:
-		button.focus_entered.connect(_audio.play_ui.bind(&"ui_click", 0.35, 1.25))
-		button.pressed.connect(_audio.play_ui.bind(&"ui_confirm"))
+		button.sound_through(_audio)
 	_net.connection_state_changed.connect(_on_state_changed)
 	get_window().size_changed.connect(_fit_window)
 	_fit_window()
@@ -96,21 +95,17 @@ func _fit_window() -> void:
 
 
 func _on_state_changed(state: StringName) -> void:
-	match state:
-		NetworkManagerNode.CONNECTING:
-			_say("Procurando a sala...", HudTheme.CREAM)
-			_set_joining(true)
-		NetworkManagerNode.OFFLINE:
-			_say("")
-			if _lobby != null:
-				_close_lobby()
-			_set_joining(false)
-			if MESSAGES.has(_net.last_error):
-				_say(MESSAGES[_net.last_error])
-				_complain()
-		_:
-			_set_joining(false)
-			_open_lobby()
+	if state == NetworkManagerNode.CONNECTING:
+		return
+	_say("")
+	if _lobby != null:
+		_close_lobby()
+	_set_joining(false)
+	if state != NetworkManagerNode.OFFLINE:
+		_open_lobby()
+	elif MESSAGES.has(_net.last_error):
+		_say(MESSAGES[_net.last_error])
+		_complain()
 
 
 func _open_lobby() -> void:
@@ -167,6 +162,8 @@ func _enter_or_cancel() -> void:
 	if _net.state == NetworkManagerNode.CONNECTING:
 		_net.leave_room()
 	else:
+		_say("Procurando a sala...", HudTheme.CREAM)
+		_set_joining(true)
 		_net.join_room(_address.text)
 
 
@@ -174,8 +171,8 @@ func _set_joining(joining: bool) -> void:
 	_enter.text = "Cancelar" if joining else "Entrar"
 	_address.editable = not joining
 	for button: JuicyButton in [_create, _training, _quit]:
-		button.disabled = joining
-	if joining and _join_row.visible:
+		button.set_usable(not joining)
+	if joining:
 		_enter.grab_focus()
 	elif _join_row.visible:
 		_address.grab_focus()

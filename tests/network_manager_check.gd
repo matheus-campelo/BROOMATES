@@ -1,4 +1,4 @@
-extends SceneTree
+extends RoomCheck
 ## Rooms over real ENet sockets on this computer, several NetworkManager in one
 ## process, each under its own multiplayer branch.
 ## Intent: docs/PROGRESS.md M1.1 "Pronto quando" and docs/CONTRACTS.md 5 and 7.1.
@@ -6,17 +6,8 @@ extends SceneTree
 
 ## Not the game's port, so a game already open here does not break the check.
 const TEST_PORT: int = 47770
-const WAIT_SEC: float = 5.0
-const LOCALHOST: String = "127.0.0.1"
 
-var _passed: int = 0
-var _failed: int = 0
-var _games: int = 0
 var _logs: Dictionary[NetworkManagerNode, Array] = {}
-
-
-func _initialize() -> void:
-	_run.call_deferred()
 
 
 func _run() -> void:
@@ -27,15 +18,14 @@ func _run() -> void:
 	await _failed_joins_say_why()
 	await _second_room_on_the_same_port_says_why()
 	_addresses_are_ranked_for_a_home_network()
-	print("NETWORK SUMMARY: %d passed, %d failed" % [_passed, _failed])
-	quit(0 if _failed == 0 else 1)
+	_finish("NETWORK")
 
 
 ## PROGRESS M1.1: "cliente entra por IP em LAN; sinais canonicos disparam".
 func _client_enters_by_ip() -> void:
-	var host: NetworkManagerNode = _new_game()
+	var host: NetworkManagerNode = _logged_game()
 	host.create_room()
-	var client: NetworkManagerNode = _new_game()
+	var client: NetworkManagerNode = _logged_game()
 	client.join_room(" %s\n" % LOCALHOST)
 	await _until(func() -> bool: return client.state == &"connected")
 	var id: int = client.multiplayer.get_unique_id()
@@ -75,7 +65,7 @@ func _client_leaving_keeps_the_room() -> void:
 ## CONTRACTS 7: 2 to 4 players.
 func _fifth_player_is_told_the_room_is_full() -> void:
 	var games: Array[NetworkManagerNode] = await _room_with(3)
-	var fifth: NetworkManagerNode = _new_game()
+	var fifth: NetworkManagerNode = _logged_game()
 	fifth.join_room(LOCALHOST)
 	await _until(func() -> bool: return fifth.state == &"offline")
 	_equal(fifth.last_error, &"room_full", "the fifth player reads why")
@@ -106,7 +96,7 @@ func _host_leaving_ends_the_room_for_all() -> void:
 
 
 func _failed_joins_say_why() -> void:
-	var game: NetworkManagerNode = _new_game()
+	var game: NetworkManagerNode = _logged_game()
 	game.join_room("192.168.0")
 	_equal([game.state, game.last_error], [&"offline", &"bad_address"], "incomplete address")
 	game.join_timeout_sec = 0.3
@@ -121,9 +111,9 @@ func _failed_joins_say_why() -> void:
 
 
 func _second_room_on_the_same_port_says_why() -> void:
-	var first: NetworkManagerNode = _new_game()
+	var first: NetworkManagerNode = _logged_game()
 	first.create_room()
-	var second: NetworkManagerNode = _new_game()
+	var second: NetworkManagerNode = _logged_game()
 	second.create_room()
 	_equal([second.state, second.last_error], [&"offline", &"cannot_host"], "port already taken")
 	_close_games([second, first])
@@ -141,10 +131,10 @@ func _addresses_are_ranked_for_a_home_network() -> void:
 
 ## A host and `guests` clients, all in the room.
 func _room_with(guests: int) -> Array[NetworkManagerNode]:
-	var games: Array[NetworkManagerNode] = [_new_game()]
+	var games: Array[NetworkManagerNode] = [_logged_game()]
 	games[0].create_room()
 	for slot: int in range(1, guests + 1):
-		var guest: NetworkManagerNode = _new_game()
+		var guest: NetworkManagerNode = _logged_game()
 		games.append(guest)
 		guest.join_room(LOCALHOST)
 		await _until(func() -> bool: return guest.state == &"connected")
@@ -152,16 +142,9 @@ func _room_with(guests: int) -> Array[NetworkManagerNode]:
 	return games
 
 
-func _new_game() -> NetworkManagerNode:
-	_games += 1
-	var branch: Node = Node.new()
-	branch.name = "Game%d" % _games
-	root.add_child(branch)
-	set_multiplayer(SceneMultiplayer.new(), branch.get_path())
-	var manager: NetworkManagerNode = NetworkManagerNode.new()
-	manager.name = &"NetworkManager"
-	manager.transport = EnetTransport.new(TEST_PORT)
-	branch.add_child(manager)
+## A game whose signals are written down, in order.
+func _logged_game() -> NetworkManagerNode:
+	var manager: NetworkManagerNode = _new_game(TEST_PORT)
 	var lines: Array[String] = []
 	_logs[manager] = lines
 	manager.connection_state_changed.connect(func(state: StringName) -> void:
@@ -177,19 +160,3 @@ func _close_games(games: Array[NetworkManagerNode]) -> void:
 		game.leave_room()
 		_logs.erase(game)
 		game.get_parent().free()
-
-
-## Waits on the event, never on a fixed time: the limit only ends a broken run.
-func _until(done: Callable) -> void:
-	var limit: int = Time.get_ticks_msec() + int(WAIT_SEC * 1000.0)
-	while not done.call() and Time.get_ticks_msec() < limit:
-		await process_frame
-
-
-func _equal(actual: Variant, expected: Variant, what: String) -> void:
-	if actual == expected:
-		_passed += 1
-		print("PASS: ", what)
-	else:
-		_failed += 1
-		printerr("FAIL: %s: expected %s, got %s" % [what, expected, actual])
