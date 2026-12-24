@@ -100,6 +100,7 @@ Regra: transição de estado cancela ações contínuas do estado anterior (turb
 
 O que estava segurado na hora de embarcar, desembarcar ou trocar de assento só volta a valer depois de solto: correr para a vassoura segurando W não a faz subir.
 Quem tomba a pé e se levanta continua andando com a tecla que não soltou.
+O clique que devolve o mouse ao jogo, ao fechar o painel de voz ou depois do Esc, só faz isso: não dispara o guincho nem arremessa.
 O estado do Grimório e do Contrato entra no `InputGate` junto com eles.
 
 ### 2.4 Gamepad (paridade obrigatória)
@@ -164,11 +165,11 @@ Três filhos da vassoura, simulados só no host; nos clientes eles mostram o que
 | `ArcaneHorn` (`scenes/vehicles/arcane_horn.tscn`) | `blown()` | `blow()` soa, com `BroomData.horn_cooldown_s` de fôlego entre um toque e outro |
 
 - **A corda é uma mola só, nunca uma cadeia de corpos:** `WinchSpring` puxa o nariz da vassoura e o alvo um contra o outro, nunca empurra, e recolhe a 3 m/s até 1,7 m. O desenho é um cilindro esticado do nariz ao gancho.
-- **Alcance:** 14 m do nariz da vassoura, sem parede no meio. A carga que foge mais 4 m além disso escapa.
+- **Alcance:** 14 m do nariz da vassoura, sem parede até o anel ou até o meio do alvo: uma caixa caída sobre o próprio anel também engata. A carga que foge mais 4 m além disso escapa.
 - **Mira:** `WinchAim.pick` serve ao marcador na tela do operador e à resposta do host, então o que acende é o que engata: o alvo mais perto do centro da câmera, até 20° dele. Sem alvo, o gancho voa para onde o jogador olha e volta.
 - **Alvo fixo** (`StaticBody3D`): quem vem é a vassoura.
-- **Peso:** a parte da carga pendurada que a corda sustenta entra na conta do voo, como a do cesto. Ela puxa a vassoura para baixo, e a tripulação compensa com altitude.
-- **Modo Guindaste:** a vassoura fica no ponto e volta para ele depois de rajada ou puxão. A altitude move o ponto a 1,1 m/s, a direção gira a vassoura, turbo e cruzeiro param. Ao travar, o nariz desliza para cima do alvo mais perto, até 3,5 m, que possa subir reto; o gancho então cai do nariz, sem mira. Batida, pouso e assento da direção vazio desligam o modo.
+- **Peso:** a parte da carga pendurada que a corda sustenta entra na conta do voo, como a do cesto. A vassoura a sustenta sem descer: o que a carga tira é subida, aceleração e guinada.
+- **Modo Guindaste:** a vassoura fica no ponto e volta para ele depois de rajada ou puxão. A altitude move o ponto a 1,1 m/s, sem levá-lo mais de 0,9 m à frente da vassoura: um telhado no caminho não deixa nada para desfazer. A direção gira a vassoura, turbo e cruzeiro param. Ao travar, o nariz desliza para cima do alvo mais perto, até 3,5 m, que possa subir reto; o gancho então cai do nariz, sem mira. Batida e assento da direção vazio desligam o modo. Encostar no chão, não: a vassoura só ancora sozinha com o modo desligado, ou num pouso duro, mais rápido do que a descida do modo.
 - **Câmera:** no Modo Guindaste ela descansa de lado e do alto (`ThirdPersonCamera.Mode.CRANE`), porque de trás os magos escondem a carga. O mouse e o stick continuam livres.
 
 ---

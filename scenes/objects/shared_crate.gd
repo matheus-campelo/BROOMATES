@@ -5,7 +5,7 @@ extends RigidBody3D
 ## hands or the basket that keep it on that computer.
 ##
 ## Tree: SharedCrate (RigidBody3D, layers grabbable_loot and winch_target, group
-##       grabbable) > CollisionShape3D, Body (Node3D) > meshes, HookPoint (Marker3D)
+##       grabbable) > CollisionShape3D, BoxMesh, PlateMesh, RingMesh, HookPoint (Marker3D)
 
 ## Put somewhere by the host instead of moving there.
 signal placed(at: Vector3)

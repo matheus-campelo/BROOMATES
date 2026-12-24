@@ -3,7 +3,7 @@ extends Node3D
 ## The ring around what the hook would catch right now, on the screen of whoever has
 ## the winch. BroomSync says whose screen this is; without that it never shows.
 ##
-## Tree: Winch > WinchSight (Node3D, top level) > Ring (MeshInstance3D)
+## Tree: Winch > WinchSight (Node3D, top level) > Ring (Node3D) > meshes
 
 const TURNS_PER_S: float = 0.35
 const PULSE: float = 0.08
