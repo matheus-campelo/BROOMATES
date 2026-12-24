@@ -1,0 +1,158 @@
+class_name WinchProbe
+extends BroomProbe
+## BroomProbe for the checks of the winch and the crates: also tells what each game
+## shows of the hook, the crane, the horn and every crate, and measures on the host
+## whether they all show a crate in the same place. A guest sees everything a tenth of
+## a second late (CONTRACTS 7.1), so what counts for a loose crate is how far it is
+## from the way the host's crate just came, and for a held one whose hands it is in.
+
+const PAD: int = 0
+const SHOP: int = 1
+## A lost message holds up those behind it: on a bad connection a report is a second old.
+const TRAIL_TICKS: int = 120
+## Only ends a walk that something blocks.
+const WALK_TICKS: int = 900
+
+signal arrived
+
+## On the host, in metres, the worst since they were last set to 0.
+var worst_off_path_m: float = 0.0
+var worst_off_hands_m: float = 0.0
+
+var _trail: Array[Array] = []
+var _hears_tools: bool = false
+var _tools: Array[String] = []
+
+
+func crate(index: int) -> SharedCrate:
+	return get_tree().current_scene.get_node(^"Crates").get_child(index) as SharedCrate
+
+
+func _observe() -> Dictionary:
+	var report: Dictionary = super()
+	var shown: Broom = broom()
+	if not _hears_tools:
+		_hears_tools = true
+		shown.get_winch().fired.connect(_tools.append.bind("fired"))
+		shown.get_winch().caught.connect(_tools.append.bind("caught"))
+		shown.get_winch().let_go.connect(_tools.append.bind("let go"))
+		shown.get_horn().blown.connect(_tools.append.bind("horn"))
+		shown.get_cargo().cargo_slid.connect(func(held: bool) -> void:
+			_tools.append("cargo held" if held else "cargo lost"))
+	var crates: Array[SharedCrate] = []
+	crates.assign(shown.get_node(^"../Crates").get_children())
+	report.merge({
+		"crates": crates.map(func(one: SharedCrate) -> Vector3: return one.global_position),
+		"holders": crates.map(_holder_shown),
+		"basket": shown.get_cargo().get_items().map(func(item: CargoItem) -> int:
+			return crates.find(item.body)),
+		"hook": shown.get_winch().get_state(),
+		"aims": shown.get_winch().get_sight().has_target(),
+		"crane": shown.get_crane().is_on(),
+		"tools": _tools,
+	})
+	return report
+
+
+## The slot of the wizard whose hands have it in this game, or -1.
+func _holder_shown(one: SharedCrate) -> int:
+	for body: Node in get_tree().get_nodes_in_group(&"players"):
+		if CarryHands.of(body).get_held_body() == one:
+			return _slot_shown(body)
+	return -1
+
+
+@rpc("any_peer", "call_local", "reliable")
+func tell(report: Dictionary) -> void:
+	super(report)
+	if multiplayer.get_remote_sender_id() == NetworkManagerNode.HOST_ID:
+		_trail.append(report["crates"])
+		if _trail.size() > TRAIL_TICKS:
+			_trail.pop_front()
+	for index: int in report["crates"].size():
+		var there: Vector3 = report["crates"][index]
+		var holder: int = report["holders"][index]
+		if holder >= 0:
+			var chest: Vector3 = report["wizards"][holder]["at"] + Vector3.UP * CarryHands.CHEST_HEIGHT
+			worst_off_hands_m = maxf(worst_off_hands_m, there.distance_to(chest))
+		else:
+			worst_off_path_m = maxf(worst_off_path_m, _trail.map(func(crates: Array) -> float:
+				return there.distance_to(crates[index])).min())
+
+
+func forget_crates() -> void:
+	worst_off_path_m = 0.0
+	worst_off_hands_m = 0.0
+
+
+## Walks that game's wizard there, along the arena until row_m is left that way and
+## then across until near_m is left. Its own screen says when to stop: the host sees it
+## late, by which time it would be past the place.
+@rpc("authority", "call_local", "reliable")
+func walk_to(there: Vector3, row_m: float, near_m: float) -> void:
+	var at: Vector3 = wizard().global_position
+	await _walk(KEY_W if at.z > there.z else KEY_S,
+			func() -> bool: return absf(wizard().global_position.z - there.z) < row_m)
+	await _walk(KEY_D if at.x < there.x else KEY_A,
+			func() -> bool: return wizard().global_position.distance_to(there) < near_m)
+	told_arrived.rpc_id(NetworkManagerNode.HOST_ID)
+
+
+func _walk(key: Key, is_there: Callable) -> void:
+	press(key, true)
+	for tick: int in WALK_TICKS:
+		if is_there.call():
+			break
+		await get_tree().physics_frame
+	press(key, false)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func told_arrived() -> void:
+	arrived.emit()
+
+
+## Turns the camera of that game to a place, as its mouse would.
+@rpc("authority", "call_local", "reliable")
+func look_at(place_there: Vector3) -> void:
+	var rig: ThirdPersonCamera = wizard().get_node(^"CameraRig") as ThirdPersonCamera
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	var now: Vector3 = -camera.global_basis.z
+	var wanted: Vector3 = (place_there - Winch.eye_of(wizard())).normalized()
+	rig.apply_look_delta(angle_difference(atan2(-now.x, -now.z), atan2(-wanted.x, -wanted.z)),
+			asin(wanted.y) - asin(now.y))
+
+
+@rpc("authority", "call_local", "reliable")
+func click() -> void:
+	RoomCheck.press_mouse(MOUSE_BUTTON_LEFT, true)
+	await get_tree().create_timer(0.1).timeout
+	RoomCheck.press_mouse(MOUSE_BUTTON_LEFT, false)
+
+
+## Everything a changed game could send to have a crate, the hook or the crane. What
+## only the host may tell goes to another guest alone: the host would notice and tell
+## everybody how it really is.
+@rpc("authority", "call_remote", "reliable")
+func cheat_at_crates(victim: int) -> void:
+	var host: int = NetworkManagerNode.HOST_ID
+	var crates: CrateSync = get_tree().current_scene.get_node(^"CrateSync") as CrateSync
+	for index: int in [PAD, SHOP, -1, 99]:
+		crates.request_hands.rpc_id(host, PlayerHands.Act.GRAB, index, Vector3.FORWARD, 0.0)
+	for act: SeatController.Act in [SeatController.Act.WINCH, SeatController.Act.CRANE, SeatController.Act.HORN]:
+		sync().request_act.rpc_id(host, act, Vector3.DOWN)
+	var elsewhere: PackedByteArray = _far_from_now().to_bytes()
+	var places: Array[PackedByteArray] = [elsewhere, elsewhere]
+	crates.share_places.rpc_id(victim, places)
+	crates.share_holder.rpc_id(victim, PAD, _me(), Vector3.UP)
+	crates.share_basket.rpc_id(victim, PackedInt32Array([SHOP]), PackedFloat32Array([0.0]))
+
+
+## Made-up numbers from somebody who may ask.
+@rpc("authority", "call_remote", "reliable")
+func throw_nowhere() -> void:
+	var crates: CrateSync = get_tree().current_scene.get_node(^"CrateSync") as CrateSync
+	for aim: Vector3 in [Vector3(NAN, 0.0, 0.0), Vector3(INF, 0.0, 0.0)]:
+		crates.request_hands.rpc_id(NetworkManagerNode.HOST_ID, PlayerHands.Act.THROW, -1, aim, 1.0)
+	crates.request_hands.rpc_id(NetworkManagerNode.HOST_ID, PlayerHands.Act.THROW, -1, Vector3.FORWARD, NAN)
+	crates.request_hands.rpc_id(NetworkManagerNode.HOST_ID, 77 as PlayerHands.Act, -1, Vector3.FORWARD, 1.0)

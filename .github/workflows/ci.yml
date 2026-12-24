@@ -189,6 +189,9 @@ jobs:
             "tests/input_states_check.gd|^INPUT STATES SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/broom_sync_check.gd|^BROOM SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/broom_crew_check.gd|^BROOM CREW SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/winch_rules_check.gd|^WINCH RULES SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/winch_sync_check.gd|^WINCH SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/crate_sync_check.gd|^CRATE SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/voice_check.gd|^VOICE SUMMARY: [1-9][0-9]* passed, 0 failed"; do
             script="${spec%%|*}"
             marker="${spec#*|}"

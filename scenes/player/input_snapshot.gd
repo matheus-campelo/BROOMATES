@@ -31,6 +31,8 @@ var seat_brake_held: bool = false
 var seat_verb_held: bool = false
 var seat_verb_just_pressed: bool = false
 var seat_swap_just_pressed: bool = false
+var seat_winch_just_pressed: bool = false
+var seat_crane_just_pressed: bool = false
 var cast_just_pressed: bool = false
 var inspect_grimoire_held: bool = false
 var inspect_contract_held: bool = false
@@ -56,6 +58,8 @@ func make_snapshot() -> Dictionary:
 		&"seat_turbo": seat_turbo_held, &"seat_brake": seat_brake_held,
 		&"seat_verb_held": seat_verb_held, &"seat_verb_edge": seat_verb_just_pressed,
 		&"seat_swap_edge": seat_swap_just_pressed,
+		&"seat_winch_edge": seat_winch_just_pressed,
+		&"seat_crane_edge": seat_crane_just_pressed,
 		&"cast_edge": cast_just_pressed,
 		&"inspect_grimoire": inspect_grimoire_held,
 		&"inspect_contract": inspect_contract_held,
@@ -103,6 +107,8 @@ func _apply_snapshot_data(data: Dictionary) -> void:
 	seat_verb_held = bool(data.get(&"seat_verb_held", false))
 	seat_verb_just_pressed = bool(data.get(&"seat_verb_edge", false))
 	seat_swap_just_pressed = bool(data.get(&"seat_swap_edge", false))
+	seat_winch_just_pressed = bool(data.get(&"seat_winch_edge", false))
+	seat_crane_just_pressed = bool(data.get(&"seat_crane_edge", false))
 	cast_just_pressed = bool(data.get(&"cast_edge", false))
 	inspect_grimoire_held = bool(data.get(&"inspect_grimoire", false))
 	inspect_contract_held = bool(data.get(&"inspect_contract", false))

@@ -136,7 +136,16 @@ func cheat_at_broom(victim: int) -> void:
 	sync().request_act.rpc_id(host, SeatController.Act.VERB, Vector3(NAN, 0.0, 0.0))
 	sync().request_act.rpc_id(host, 99 as SeatController.Act, Vector3.FORWARD)
 	sync().request_fly.rpc_id(host, 1 << 40, Vector2(9.0, 9.0), true, true)
+	var elsewhere: PackedByteArray = _far_from_now().to_bytes()
 	for target: int in [host, victim]:
 		sync().share_crew.rpc_id(target, PackedInt32Array([_me(), _me()]), PackedInt32Array([-1, -1]))
-		sync().share_broom.rpc_id(target, PackedByteArray([1]), PackedByteArray(), PackedByteArray())
+		sync().share_broom.rpc_id(target, elsewhere, PackedByteArray([0, 0, 9]), PackedByteArray(), elsewhere)
 		sync().show_hit.rpc_id(target, 9.0, BroomSync.Hit.HARD_LANDING)
+
+
+## A place that every true one would be too old to replace.
+func _far_from_now() -> BodySnapshot:
+	var there: BodySnapshot = BodySnapshot.new()
+	there.time = 1e5
+	there.position = Vector3(9.0, 40.0, 9.0)
+	return there

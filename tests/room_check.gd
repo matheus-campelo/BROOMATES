@@ -52,6 +52,13 @@ static func press_key(key: Key, down: bool) -> void:
 	Input.parse_input_event(event)
 
 
+static func press_mouse(button: MouseButton, down: bool) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = down
+	Input.parse_input_event(event)
+
+
 static func press_pad(button: JoyButton, down: bool) -> void:
 	var event: InputEventJoypadButton = InputEventJoypadButton.new()
 	event.button_index = button
@@ -83,6 +90,11 @@ func _until(done: Callable, wait_sec: float = WAIT_SEC) -> void:
 	var limit: int = Time.get_ticks_msec() + int(wait_sec * 1000.0)
 	while not done.call() and Time.get_ticks_msec() < limit:
 		await process_frame
+
+
+## Asleep and not only slow: a crate that rocks on an edge has no speed for a moment too.
+func _comes_to_rest(body: RigidBody3D) -> void:
+	await _until(func() -> bool: return body.sleeping)
 
 
 func _equal(actual: Variant, expected: Variant, what: String) -> void:

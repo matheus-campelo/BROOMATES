@@ -131,10 +131,10 @@ func _physics_process(delta: float) -> void:
 	_input.poll_if_stale(delta)
 	_input.note_grounded(is_on_floor(), delta)
 	if _state == State.SEATED:  # SeatController trava; sem locomocao ao pilotar
-		if owns_presentation:
-			_camera_rig.set_mode(ThirdPersonCamera.Mode.FLIGHT)
 		var broom: Broom = _seat.get_broom()
 		if owns_presentation:
+			_camera_rig.set_mode(ThirdPersonCamera.Mode.CRANE if broom != null
+				and broom.get_crane().is_on() else ThirdPersonCamera.Mode.FLIGHT)
 			_camera_rig.set_flight_speed_factor(
 				clampf(broom.linear_velocity.length() / 14.0, 0.0, 1.0) if broom != null else 0.0)
 	elif _state == State.ACTIVE:

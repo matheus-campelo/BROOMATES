@@ -4,7 +4,7 @@ extends GamesCheck
 ## Base of the checks that fly the shared broom in several real games: who comes,
 ## what they press and what every game shows.
 
-var _probe: BroomProbe = BroomProbe.new()
+var _probe: WinchProbe = WinchProbe.new()
 
 
 func _add_probe() -> void:
@@ -37,17 +37,15 @@ func _hover() -> void:
 	await _until(func() -> bool: return absf(_probe.broom().linear_velocity.y) < 0.2)
 
 
-## From a start beside the broom's pad, forward and then sideways.
+## From a start beside the broom's pad.
 func _walk_aboard(slot: int) -> void:
-	var there: Vector3 = _probe.broom().global_position
-	var aside: Key = KEY_D if _probe.place(slot).x < there.x else KEY_A
-	_press(slot, KEY_W, true)
-	await _until(func() -> bool: return _probe.place(slot).z < there.z + 1.0)
-	_press(slot, KEY_W, false)
-	_press(slot, aside, true)
-	await _until(func() -> bool: return _probe.place(slot).distance_to(there) < 2.6)
-	_press(slot, aside, false)
+	await _walk_to(slot, _probe.broom().global_position, 1.0, 2.6)
 	_tap(slot, KEY_E)
+
+
+func _walk_to(slot: int, there: Vector3, row_m: float, near_m: float) -> void:
+	_probe.walk_to.rpc_id(_net.peer_at(slot), there, row_m, near_m)
+	await _probe.arrived
 
 
 func _all_show(what: String, value: Variant, text: String) -> void:

@@ -1,21 +1,17 @@
-extends RoomCheck
+extends BroomYardCheck
 ## The rules of the shared broom that one game can prove alone: who controls what,
 ## trading seats, the slide and the front shield.
 ## Intent: docs/GDD.md 3.2 (seat table by group size, swaps in flight, seats never
 ## decide who can play) and docs/CONTRACTS.md 7.3 (how a swap is agreed on).
 ## Run: godot --headless --path . --script res://tests/broom_rules_check.gd
 
-const BROOM: PackedScene = preload("res://scenes/vehicles/broom.tscn")
-## GDD 3.2. Until the winch and the horn exist, whoever will have them has the rest
-## of the seat, and the pair's seat 2 brakes with the winch's key.
+## GDD 3.2. The pair has nobody else for the brake, so seat 2 has that too.
 const SEATS: Dictionary[int, Array] = {
-	2: [["yaw", "turbo"], ["altitude", "brake"]],
-	3: [["yaw", "turbo"], ["altitude", "brake"], ["shield"]],
-	4: [["yaw"], ["turbo", "brake"], ["altitude", "shield"], ["bait"]],
+	2: [["yaw", "turbo"], ["altitude", "brake", "winch"]],
+	3: [["yaw", "turbo"], ["altitude", "brake"], ["winch", "shield"]],
+	4: [["yaw", "horn"], ["turbo", "brake"], ["altitude", "shield"], ["winch", "bait"]],
 }
 const SPEED: float = 8.0
-
-var _next_place: Vector3 = Vector3(0.0, 20.0, 0.0)
 
 
 func _run() -> void:
@@ -120,25 +116,6 @@ func _four_climb_like_two() -> void:
 			"a broom with four climbs like one with two")
 
 
-## Far from the others: they are all in the same world.
-func _new_broom() -> Broom:
-	var broom: Broom = BROOM.instantiate() as Broom
-	broom.position = _next_place
-	_next_place.x += 40.0
-	root.add_child(broom)
-	return broom
-
-
-func _fill(broom: Broom, group: int) -> Array[Node]:
-	broom.set_group_size(group)
-	var crew: Array[Node] = []
-	for seat: int in group:
-		crew.append(Node.new())
-		root.add_child(crew[seat])
-		broom.claim_seat(crew[seat])
-	return crew
-
-
 func _greedy_wizard() -> Node:
 	var input: InputSnapshot = InputSnapshot.new()
 	input.name = &"PlayerInput"
@@ -159,17 +136,9 @@ func _obeyed(broom: Broom, wizard: Node) -> Array:
 		"turbo": crew.read_turbo_requested(),
 		"altitude": crew.read_alt_axis() != 0.0,
 		"brake": crew.read_brake(),
+		"winch": crew.can_use(wizard, &"winch"),
 		"shield": crew.can_use(wizard, &"shield"),
 		"bait": crew.can_use(wizard, &"bait"),
+		"horn": crew.can_use(wizard, &"horn"),
 	}
 	return parts.keys().filter(func(part: String) -> bool: return parts[part])
-
-
-func _add_wall(place: Vector3) -> void:
-	var shape: CollisionShape3D = CollisionShape3D.new()
-	shape.shape = BoxShape3D.new()
-	(shape.shape as BoxShape3D).size = Vector3(1.0, 12.0, 12.0) if place.z == 0.0 else Vector3(12.0, 12.0, 1.0)
-	var wall: StaticBody3D = StaticBody3D.new()
-	wall.position = place
-	wall.add_child(shape)
-	root.add_child(wall)

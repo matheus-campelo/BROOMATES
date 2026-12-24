@@ -104,6 +104,11 @@ func _a_stranger_cannot_touch_it() -> void:
 	await _wait(1.0)
 	_equal([_probe.all_show("seats"), _probe.all_show("hits"), absf(_probe.broom().global_rotation.y - heading) < 0.05],
 			[[[1, 0], [1, 0], [1, 0]], [[], [], []], true], "forged messages change nothing in any game")
+	var height: float = _probe.broom().global_position.y
+	_press(0, KEY_W, true)
+	await _until(func() -> bool: return _probe.all_show("height").min() > height + 1.0)
+	_press(0, KEY_W, false)
+	_equal(_probe.all_show("height").min() > height + 1.0, true, "and every game goes on seeing where the broom flies")
 
 
 func _farthest_heading() -> float:

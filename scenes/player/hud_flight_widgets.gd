@@ -167,6 +167,18 @@ func on_board_denied(reason: StringName) -> void:
 			text = "A isca ainda está solta por aí"
 		&"seat_without_verb":
 			text = "Este assento não usa o [F]"
+		&"seat_without_winch":
+			text = "O guincho é de outro assento"
+		&"seat_without_crane":
+			text = "Quem paira a vassoura é o assento da direção"
+		&"crane_on_ground":
+			text = "Decole antes de pairar"
+		&"seat_without_horn":
+			text = "A buzina é do piloto, com quatro a bordo"
+		&"horn_out_of_breath":
+			text = "A buzina ainda está tomando fôlego"
+		&"crate_taken":
+			text = "Outro aprendiz pegou a caixa primeiro"
 		&"not_seated":
 			text = ""
 		_:

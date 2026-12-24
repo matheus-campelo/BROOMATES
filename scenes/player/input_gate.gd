@@ -42,6 +42,8 @@ const FIELDS: Dictionary[State, Dictionary] = {
 		&"seat_verb_held": false,
 		&"seat_verb_just_pressed": false,
 		&"seat_swap_just_pressed": false,
+		&"seat_winch_just_pressed": false,
+		&"seat_crane_just_pressed": false,
 	},
 	State.TUMBLED: {},
 }
@@ -61,6 +63,14 @@ func enter(state: State) -> void:
 	_held_over.clear()
 	for field: StringName in FIELDS[state]:
 		_held_over[field] = true
+
+
+## The click that only brings the mouse back into the game: what starts with it waits to
+## be let go too, and what was already held goes on.
+func skip_click(input: InputSnapshot) -> void:
+	for field: StringName in FIELDS[_state]:
+		if not input.get(field):
+			_held_over[field] = true
 
 
 func apply(input: InputSnapshot) -> void:

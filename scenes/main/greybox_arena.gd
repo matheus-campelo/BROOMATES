@@ -15,6 +15,8 @@ const KILL_Y: float = -10.0
 const RING_PULSE_SCALE: float = 1.18
 const RING_PULSE_SEC: float = 0.35
 const BOARD_RANGE_M: float = 3.2
+## Frozen, they are in somebody's hands or in the basket.
+const LOOSE_GROUPS: Array[StringName] = [&"broom", &"grabbable", &"detached_cosmetic"]
 var _passed_rings: Dictionary = {}
 var _return_queued: Dictionary = {}
 var _p1: CharacterBody3D = null
@@ -60,10 +62,11 @@ func _physics_process(_delta: float) -> void:
 		var body: Node3D = node as Node3D
 		if body != null and not is_position_inside_bounds(body.global_position):
 			queue_return(body)
-	for node: Node in get_tree().get_nodes_in_group(&"broom"):
-		var broom_body: Node3D = node as Node3D
-		if broom_body != null and not is_position_inside_bounds(broom_body.global_position):
-			queue_return(broom_body)
+	for group: StringName in LOOSE_GROUPS:
+		for node: Node in get_tree().get_nodes_in_group(group):
+			var loose: RigidBody3D = node as RigidBody3D
+			if loose != null and not loose.freeze and not is_position_inside_bounds(loose.global_position):
+				queue_return(loose)
 	prompts.update_prompts()
 func get_spawn_point(player_index: int) -> Vector3:
 	return (_spawns[player_index] as Marker3D).global_position
@@ -186,6 +189,7 @@ func _bind_juice() -> void:
 		shield.blocked.connect(func(speed: float) -> void:
 			vfx.call(&"play_ring_glow_at", shield.global_position, 1.4)
 			if juice != null: juice.call(&"add_shake", clampf(speed * 0.04, 0.15, 0.4)))
+	if vfx != null: BroomToolEffects.bind(_broom as Broom, vfx as VfxDirector)
 	_bind_p2_verbs(audio, vfx)
 	hud.call(&"on_turbo_state_changed", float(_broom.call(&"get_turbo_charge")),
 			bool(_broom.call(&"is_turbo_active")), bool(_broom.call(&"is_turbo_overheated")))

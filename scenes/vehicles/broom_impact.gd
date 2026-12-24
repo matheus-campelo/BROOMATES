@@ -13,6 +13,18 @@ var _wind_time: float = 0.0
 var _wind_cooldown: float = 0.0
 
 
+## What a collision in flight does. peak_descent is how fast the broom was coming
+## down just before, which the solver has already softened in velocity.
+func collide(broom: Broom, crew: BroomCrew, velocity: Vector3, peak_descent: float) -> void:
+	var impact_velocity: Vector3 = Vector3(
+			velocity.x, -maxf(peak_descent, -velocity.y), velocity.z)
+	if classify_collision(impact_velocity, broom.get_ground_clearance_m(),
+			broom.data) == Kind.HARD_LANDING and crew.count() > 0:
+		hard_landing(broom, crew, -impact_velocity.y, impact_velocity)
+	else:
+		broom.apply_impact_wobble(velocity.length())
+
+
 ## Colisão: pouso duro (descida rápida perto do chão) vence o resto;
 ## senão velocidade total decide chapéu (limiar baixo) e barba (alto).
 func classify_collision(velocity: Vector3, clearance_m: float,

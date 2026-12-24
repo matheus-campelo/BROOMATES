@@ -6,6 +6,8 @@ extends RefCounted
 ## (converge sem espiral, balanca no modelo aprendiz). Input vem do
 ## BroomCrew (snapshot do ocupante); tuning vem do BroomData.
 
+const CRANE_YAW_FACTOR: float = 0.4
+
 var _broom: Broom = null
 var _crew: BroomCrew = null
 var _feel: BroomFeel = null
@@ -22,6 +24,12 @@ func apply_linear(state: PhysicsDirectBodyState3D, basis_now: Basis,
 	var forward_flat: Vector3 = -basis_now.z
 	forward_flat.y = 0.0
 	forward_flat = forward_flat.normalized()
+	var held_up: Vector3 = Vector3.UP * Broom.GRAVITY * (_broom.mass
+			+ _broom.get_winch().get_hanging_mass())
+	if _broom.get_crane().is_on():
+		state.apply_central_force(
+				_broom.mass * _broom.get_crane().accel(state, alt_axis) + held_up)
+		return
 	var empty: bool = _broom.get_crew_count() == 0
 	var target_speed: float = _broom.data.max_speed if _feel.turbo_active else _broom.data.cruise_speed
 	if _crew.read_brake() or empty: target_speed = 0.0
@@ -36,7 +44,9 @@ func apply_linear(state: PhysicsDirectBodyState3D, basis_now: Basis,
 	accel.x = horiz.x
 	accel.z = horiz.z
 	accel.y = clampf(accel.y, -_broom.data.lift_accel, _broom.data.lift_accel * load_factor)
-	state.apply_central_force(_broom.mass * (accel + Vector3.UP * Broom.GRAVITY))
+	state.apply_central_force(_broom.mass * accel + held_up)
+
+
 func apply_angular(state: PhysicsDirectBodyState3D, basis_now: Basis,
 		yaw_axis: float, load_factor: float) -> void:
 	var roll: float = atan2(basis_now.x.y, basis_now.x.x)
@@ -48,11 +58,17 @@ func apply_angular(state: PhysicsDirectBodyState3D, basis_now: Basis,
 	if _feel.turbo_active: gain *= 0.8
 	var yaw_rate: float = deg_to_rad(_broom.data.yaw_rate_deg) * sqrt(load_factor)
 	if _feel.turbo_active: yaw_rate *= _broom.data.turbo_yaw_factor
+	if _broom.get_crane().is_on():
+		target_roll = cargo_tilt
+		yaw_rate *= CRANE_YAW_FACTOR
 	var local_w: Vector3 = Vector3((target_pitch - pitch) * gain,
 			-yaw_axis * yaw_rate, (target_roll - roll) * gain)
 	# Auto-estabilizacao assistida: converge sem espiral, mas balanca (aprendiz).
 	state.angular_velocity = state.angular_velocity.lerp(basis_now * local_w, 0.35)
-## Only cargo weighs the broom down: a full crew flies like a pair (GDD 3.2, the
-## seats grow with the group and never decide who can play).
+
+
+## Only cargo weighs the broom down, in the basket or on the hook: a full crew flies
+## like a pair (GDD 3.2, the seats grow with the group and never decide who can play).
 func load_factor() -> float:
-	return 1.0 - _broom.get_cargo_kg() / _broom.get_total_mass_kg()
+	var hanging_kg: float = _broom.get_winch().get_hanging_mass() * BroomCargo.CARGO_KG_PER_MASS
+	return 1.0 - (_broom.get_cargo_kg() + hanging_kg) / (_broom.get_total_mass_kg() + hanging_kg)
