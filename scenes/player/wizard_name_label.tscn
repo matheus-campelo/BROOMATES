@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[node name="NameLabel" type="Label3D"]
+billboard = 1
+pixel_size = 0.0065
+text = "Aprendiz"
+font_size = 28
+modulate = Color(1, 0.98, 0.9, 1)
+outline_size = 8
+outline_modulate = Color(0.05, 0.08, 0.1, 0.95)

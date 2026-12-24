@@ -1,0 +1,56 @@
+class_name BodySnapshot
+extends RefCounted
+## Where a moving body was at one moment, and the 32 bytes that carry it between
+## computers. What each flag means belongs to whoever sends the body.
+
+const BYTES: int = 32
+
+## Seconds on the sender's own clock, exact to 1 ms.
+var time: float = 0.0
+var position: Vector3 = Vector3.ZERO
+var rotation: Quaternion = Quaternion.IDENTITY
+var velocity: Vector3 = Vector3.ZERO
+var flags: int = 0
+## Goes up each time the body is put somewhere instead of moving there.
+var teleports: int = 0
+
+
+func has_flag(flag: int) -> bool:
+	return flags & flag != 0
+
+
+func to_bytes() -> PackedByteArray:
+	var bytes: PackedByteArray = []
+	bytes.resize(BYTES)
+	bytes.encode_u32(0, roundi(time * 1000.0))
+	for axis: int in 3:
+		bytes.encode_float(4 + axis * 4, position[axis])
+		bytes.encode_half(24 + axis * 2, velocity[axis])
+	var turn: Vector4 = Vector4(rotation.x, rotation.y, rotation.z, rotation.w)
+	for part: int in 4:
+		bytes.encode_half(16 + part * 2, turn[part])
+	bytes.encode_u8(30, flags)
+	bytes.encode_u8(31, teleports)
+	return bytes
+
+
+## Null when the bytes, which another computer wrote, are not a body.
+static func from_bytes(bytes: PackedByteArray) -> BodySnapshot:
+	if bytes.size() != BYTES:
+		return null
+	var snapshot: BodySnapshot = BodySnapshot.new()
+	snapshot.time = bytes.decode_u32(0) / 1000.0
+	for axis: int in 3:
+		snapshot.position[axis] = bytes.decode_float(4 + axis * 4)
+		snapshot.velocity[axis] = bytes.decode_half(24 + axis * 2)
+	var turn: Vector4 = Vector4.ZERO
+	for part: int in 4:
+		turn[part] = bytes.decode_half(16 + part * 2)
+	snapshot.flags = bytes.decode_u8(30)
+	snapshot.teleports = bytes.decode_u8(31)
+	if not (snapshot.position.is_finite() and snapshot.velocity.is_finite()
+			and turn.length() > 0.9 and turn.length() < 1.1):
+		return null
+	turn = turn.normalized()
+	snapshot.rotation = Quaternion(turn.x, turn.y, turn.z, turn.w)
+	return snapshot

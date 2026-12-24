@@ -1,0 +1,148 @@
+class_name RemoteWizard
+extends CharacterBody3D
+## Another player's wizard: it goes where the snapshots from the host say, and no
+## input, physics or trap of this computer moves it.
+##
+## Tree: RemoteWizard (CharacterBody3D, layer player, no mask)
+##       |- CollisionShape3D, NameLabel (wizard_name_label.tscn)
+##       |- VisualRoot (wizard_puppet.tscn)
+##       '- WizardCosmetics
+## The signals are WizardPlayer's, so sounds and effects treat both the same.
+
+signal tumble_started(duration: float, impact_dir: Vector3)
+signal tumble_ended
+signal cosmetic_detached(slot: StringName, prop: DetachedProp)
+## Put somewhere by the host instead of walking there.
+signal placed(at: Vector3)
+
+## What a wizard's BodySnapshot.flags say.
+enum Flag { GROUNDED = 1, CROUCHING = 2, TUMBLED = 4, HAT_OFF = 8, BEARD_OFF = 16 }
+
+const PLAYER_LAYER_BIT: int = 2
+const PROP_SCENE: PackedScene = preload("res://scenes/player/detached_prop.tscn")
+const TUMBLE_SEC: float = 1.6
+
+var _buffer: SnapshotBuffer = SnapshotBuffer.new()
+var _shown: BodySnapshot = BodySnapshot.new()
+var _posture: WizardPosture = WizardPosture.new()
+var _props: Dictionary[StringName, DetachedProp] = {}
+
+@onready var _collider: CollisionShape3D = $CollisionShape3D
+@onready var _capsule: CapsuleShape3D = _collider.shape as CapsuleShape3D
+@onready var _visual: WizardVisual = $VisualRoot
+@onready var _tilt: TumbleTilt = TumbleTilt.new(_visual)
+@onready var _name_label: Label3D = $NameLabel
+@onready var _cosmetics: WizardCosmetics = $WizardCosmetics
+
+
+func _ready() -> void:
+	_posture.setup(_collider, null, _visual)
+	_cosmetics.setup(_visual, PROP_SCENE, 1.0)
+	_cosmetics.cosmetic_detached.connect(_on_cosmetic_detached)
+
+
+## What this computer's own wizard looks like to the others.
+static func snapshot_of(wizard: WizardPlayer) -> BodySnapshot:
+	var snapshot: BodySnapshot = BodySnapshot.new()
+	snapshot.position = wizard.global_position
+	snapshot.rotation = Quaternion(Vector3.UP, wizard.facing_yaw)
+	snapshot.velocity = wizard.velocity
+	snapshot.flags = (Flag.GROUNDED * int(wizard.is_grounded())
+			| Flag.CROUCHING * int(wizard.is_crouching())
+			| Flag.TUMBLED * int(wizard.is_tumbled())
+			| Flag.HAT_OFF * int(wizard.is_cosmetic_detached(WizardCosmetics.SLOT_HAT))
+			| Flag.BEARD_OFF * int(wizard.is_cosmetic_detached(WizardCosmetics.SLOT_BEARD)))
+	return snapshot
+
+
+func wear_slot(slot: int) -> void:
+	_visual.set_color_variant(slot)
+	_name_label.text = "Aprendiz %d" % (slot + 1)
+
+
+func receive(snapshot: BodySnapshot, now: float) -> void:
+	_buffer.push(snapshot, now)
+
+
+## The host put this wizard here: nothing it heard before counts any more.
+func put(snapshot: BodySnapshot) -> void:
+	_buffer = SnapshotBuffer.new()
+	_shown = snapshot
+	global_position = snapshot.position
+
+
+func advance(now: float, delta: float) -> void:
+	if _buffer.is_empty():
+		return
+	var before: BodySnapshot = _shown
+	_shown = _buffer.sample(now, delta)
+	global_position = _shown.position
+	velocity = _shown.velocity
+	_visual.rotation.y = _shown.rotation.get_euler().y
+	_posture.update(delta, is_crouching())
+	_follow_tumble(before.has_flag(Flag.TUMBLED))
+	_follow_cosmetic(WizardCosmetics.SLOT_HAT, Flag.HAT_OFF)
+	_follow_cosmetic(WizardCosmetics.SLOT_BEARD, Flag.BEARD_OFF)
+	_visual.update_animation(delta, Vector2(velocity.x, velocity.z).length(),
+			is_grounded(), velocity.y, is_crouching(), 0, is_tumbled())
+	if _shown.teleports != before.teleports:
+		placed.emit(global_position)
+
+
+## Solid to whoever walks into it, but never to somebody it walked into: a body
+## moved by another player's input must not push this computer's wizard.
+func give_way_to(wizard: WizardPlayer) -> void:
+	var apart: Vector3 = wizard.global_position - global_position
+	var touching: bool = (Vector2(apart.x, apart.z).length() < _capsule.radius * 2.0
+			and absf(apart.y) < _capsule.height - 0.05)
+	collision_layer = 0 if touching else PLAYER_LAYER_BIT
+
+
+func is_grounded() -> bool:
+	return _shown.has_flag(Flag.GROUNDED)
+
+
+func is_crouching() -> bool:
+	return _shown.has_flag(Flag.CROUCHING)
+
+
+func is_tumbled() -> bool:
+	return _shown.has_flag(Flag.TUMBLED)
+
+
+func _follow_tumble(was_tumbled: bool) -> void:
+	if is_tumbled() and not was_tumbled:
+		_tilt.lie_down(TUMBLE_SEC)
+		_visual.play_tumble(TUMBLE_SEC)
+		tumble_started.emit(TUMBLE_SEC, velocity.normalized())
+	elif was_tumbled and not is_tumbled():
+		_tilt.stand_up()
+		tumble_ended.emit()
+
+
+func _follow_cosmetic(slot: StringName, off: Flag) -> void:
+	var is_off: bool = _shown.has_flag(off)
+	if is_off == _cosmetics.is_detached(slot):
+		return
+	if is_off:
+		_cosmetics.detach(slot, velocity)
+	else:
+		_cosmetics.reattach(slot)
+		_drop_prop(slot)
+
+
+## Only its owner can pick it up, so here it is off every layer that hands reach.
+func _on_cosmetic_detached(slot: StringName, prop: DetachedProp) -> void:
+	prop.collision_layer = 0
+	_props[slot] = prop
+	cosmetic_detached.emit(slot, prop)
+
+
+func _drop_prop(slot: StringName) -> void:
+	_props[slot].queue_free()
+	_props.erase(slot)
+
+
+func _exit_tree() -> void:
+	for slot: StringName in _props.keys():
+		_drop_prop(slot)

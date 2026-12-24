@@ -10,7 +10,7 @@ class WizardStub:
 	signal tumble_ended
 	var velocity: Vector3 = Vector3.ZERO
 	var on_floor: bool = true
-	func is_on_floor() -> bool: return on_floor
+	func is_grounded() -> bool: return on_floor
 class ArenaStub:
 	extends Node3D
 	signal ring_passed(ring_index: int, body: Node3D)

@@ -7,6 +7,9 @@ extends SceneTree
 const WAIT_SEC: float = 8.0
 const LOCALHOST: String = "127.0.0.1"
 
+## Free on this computer: with a fixed port, two checks running at the same time
+## would walk into each other's rooms.
+var _port: int = _free_port()
 var _passed: int = 0
 var _failed: int = 0
 var _games: int = 0
@@ -33,9 +36,17 @@ func _new_game(port: int) -> NetworkManagerNode:
 	return manager
 
 
+static func _free_port() -> int:
+	var probe: PacketPeerUDP = PacketPeerUDP.new()
+	probe.bind(0)
+	var port: int = probe.get_local_port()
+	probe.close()
+	return port
+
+
 ## Waits on the event, never on a fixed time: the limit only ends a broken run.
-func _until(done: Callable) -> void:
-	var limit: int = Time.get_ticks_msec() + int(WAIT_SEC * 1000.0)
+func _until(done: Callable, wait_sec: float = WAIT_SEC) -> void:
+	var limit: int = Time.get_ticks_msec() + int(wait_sec * 1000.0)
 	while not done.call() and Time.get_ticks_msec() < limit:
 		await process_frame
 

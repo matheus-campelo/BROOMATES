@@ -24,8 +24,8 @@ var _prompts: ArenaPrompts = ArenaPrompts.new()
 var _juice_bound: bool = false
 var _last_score: int = 0
 var _objective_just_finished: bool = false
-@onready var _spawn_p1: Marker3D = $SpawnPoints/SpawnPointP1
-@onready var _spawn_p2: Marker3D = $SpawnPoints/SpawnPointP2
+## One per player of the scene: two in training, four online.
+@onready var _spawns: Array[Node] = $SpawnPoints.find_children("SpawnPointP*", "Marker3D", false)
 @onready var _broom_spawn: Marker3D = $SpawnPoints/BroomSpawnPoint
 @onready var _prop_return: Marker3D = $SpawnPoints/PropReturnPoint
 @onready var _abyss_zone: Area3D = $Abyss/AbyssReturnZone
@@ -65,7 +65,7 @@ func _physics_process(_delta: float) -> void:
 			queue_return(broom_body)
 	_prompts.update_prompts()
 func get_spawn_point(player_index: int) -> Vector3:
-	return _spawn_p2.global_position if player_index == 1 else _spawn_p1.global_position
+	return (_spawns[player_index] as Marker3D).global_position
 func get_broom_spawn_point() -> Vector3: return _broom_spawn.global_position
 func get_prop_return_point() -> Vector3: return _prop_return.global_position
 func get_ring_count() -> int: return _rings_root.get_child_count()
@@ -83,6 +83,8 @@ func is_position_inside_bounds(position: Vector3) -> bool:
 	return position.y >= KILL_Y and absf(position.x) <= limit and absf(position.z) <= limit
 func queue_return(body: Node3D) -> void:
 	if body == null or _return_queued.has(body.get_instance_id()): return
+	# Online the host returns every wizard, a guest's own one included.
+	if body is CharacterBody3D and not multiplayer.is_server(): return
 	_return_queued[body.get_instance_id()] = true
 	_apply_return.call_deferred(body)
 func _face_toward(body: Node3D, target: Vector3) -> void:
@@ -114,11 +116,7 @@ func _apply_return(body: Node3D) -> void:
 			var other: Node3D = node as Node3D
 			if other != null and other != character and other.global_position.distance_to(target) < 1.2:
 				target += Vector3(1.1, 0.0, 0.0)
-		character.global_position = target
-		character.velocity = Vector3.ZERO
-		character.reset_physics_interpolation()
-		_face_toward(character, _broom_spawn.global_position)
-		body_returned.emit(body, target)
+		place_wizard(character, target)
 		return
 	var rigid: RigidBody3D = body as RigidBody3D
 	if rigid != null:
@@ -133,10 +131,19 @@ func _apply_return(body: Node3D) -> void:
 		rigid.sleeping = false
 		rigid.reset_physics_interpolation()
 		body_returned.emit(body, target)
+func place_wizard(wizard: CharacterBody3D, target: Vector3) -> void:
+	wizard.global_position = target
+	wizard.velocity = Vector3.ZERO
+	wizard.reset_physics_interpolation()
+	_face_toward(wizard, _broom_spawn.global_position)
+	body_returned.emit(wizard, target)
 func _nearest_spawn(from_position: Vector3) -> Vector3:
-	var p1: Vector3 = _spawn_p1.global_position
-	var p2: Vector3 = _spawn_p2.global_position
-	return p2 if from_position.distance_squared_to(p2) < from_position.distance_squared_to(p1) else p1
+	var nearest: Vector3 = get_spawn_point(0)
+	for index: int in _spawns.size():
+		var spawn: Vector3 = get_spawn_point(index)
+		if from_position.distance_squared_to(spawn) < from_position.distance_squared_to(nearest):
+			nearest = spawn
+	return nearest
 ## Juice: liga AudioDirector + VfxDirector + HUD de voo. Audio via
 ## bind_world (P1+P2); VFX por mago P1+P2 (camera/juice so no P1, dono
 ## unico e o rig); turbo/speedlines/impacto o VfxDirector resolve por
@@ -145,7 +152,7 @@ func _bind_juice() -> void:
 	if _juice_bound: return
 	_juice_bound = true
 	var world: Node = get_parent()
-	if world == null or _p1 == null or _broom == null: return
+	if world == null or _p1 == null: return
 	var audio: Node = world.get_node_or_null(^"AudioDirector")
 	if audio != null: audio.call(&"bind_world", world)
 	_bind_objective(audio)
@@ -162,7 +169,7 @@ func _bind_juice() -> void:
 		var camera: Camera3D = _p1.get_node_or_null(^"CameraRig/SpringArm3D/Camera3D") as Camera3D
 		if camera != null: juice = vfx.call(&"bind_camera", camera) as Node
 	var hud: Node = _p1.get_node_or_null(^"PlayerHud")
-	if hud == null: return
+	if hud == null or _broom == null: return
 	_broom.connect(&"turbo_state_changed", Callable(hud, &"on_turbo_state_changed"))
 	_broom.connect(&"landing_state_changed", Callable(hud, &"on_landing_state_changed"))
 	for wizard: CharacterBody3D in [_p1, _p2]:

@@ -80,7 +80,7 @@ Mapa sinal → efeito:
 | `GreyboxArena.body_returned(body, ponto)` | splash no ponto de retorno, shake 0.22 |
 | `Broom.anchor_engaged/released` | poeira sob o casco, shake leve ao ancorar |
 | `PlayerHands.item_released(body)` | impacto de caixa ∝ velocidade do corpo |
-| polling do mago (`velocity`/`is_on_floor`) | poeira de pouso ∝ queda; corrida ≥ 4.2 m/s |
+| polling do mago (`velocity`/`is_grounded`) | poeira de pouso ∝ queda; corrida ≥ 4.2 m/s |
 
 Pouso/corrida usam polling porque o M0 não tem sinal de pouso; se um
 sinal `landed(fall_speed)` nascer no gameplay, trocar o polling por ele

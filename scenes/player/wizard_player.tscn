@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/wizard_player.gd" id="1_wiz"]
 [ext_resource type="Script" path="res://scenes/player/third_person_camera.gd" id="2_cam"]
@@ -10,6 +10,7 @@
 [ext_resource type="Script" path="res://scenes/player/player_input.gd" id="8_input"]
 [ext_resource type="Script" path="res://scenes/player/interaction_arbiter.gd" id="9_arbiter"]
 [ext_resource type="Script" path="res://scenes/player/wizard_cosmetics.gd" id="10_cosmetics"]
+[ext_resource type="PackedScene" path="res://scenes/player/wizard_name_label.tscn" id="11_label"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -80,15 +81,8 @@ collision_mask = 24
 [node name="CollisionShape3D" type="CollisionShape3D" parent="HandsController/GrabArea"]
 shape = SubResource("SphereShape3D_grab")
 
-[node name="NameLabel" type="Label3D" parent="."]
+[node name="NameLabel" parent="." instance=ExtResource("11_label")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.22, 0)
-billboard = 1
-pixel_size = 0.0065
-text = "Aprendiz"
-font_size = 28
-modulate = Color(1, 0.98, 0.9, 1)
-outline_size = 8
-outline_modulate = Color(0.05, 0.08, 0.1, 0.95)
 
 [node name="PlayerHud" type="CanvasLayer" parent="."]
 script = ExtResource("4_hud")

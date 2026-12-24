@@ -18,6 +18,7 @@ var _is_crouching: bool = false
 
 ## Refs da arvore do mago; a capsula ja vem duplicada por instancia
 ## (sub-recurso compartilhado vazaria o agachar p/ o outro jogador).
+## A remote wizard has no ceiling ray: its owner already decided the posture.
 func setup(collider: CollisionShape3D, ceiling_ray: RayCast3D,
 		visual_root: WizardVisual) -> void:
 	_collider = collider
@@ -33,7 +34,7 @@ func is_crouching() -> bool:
 func update(delta: float, wants_crouch: bool) -> bool:
 	if wants_crouch:
 		_is_crouching = true
-	elif _is_crouching and not _ceiling_ray.is_colliding():
+	elif _is_crouching and (_ceiling_ray == null or not _ceiling_ray.is_colliding()):
 		_is_crouching = false
 	var t: float = clampf(LERP_RATE * delta, 0.0, 1.0)
 	var capsule: CapsuleShape3D = _collider.shape as CapsuleShape3D

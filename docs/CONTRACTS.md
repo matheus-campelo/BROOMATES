@@ -107,7 +107,7 @@ Elas aceitam qualquer controle (`device=-1`): no menu ainda não existe jogador 
 
 | Grupo | Quem entra | Quem consulta |
 | --- | --- | --- |
-| `players` | `wizard_player.tscn` | Inimigos, armadilhas, câmara fria, âncora |
+| `players` | `wizard_player.tscn`, `remote_wizard.tscn` (mago de outro computador, §7.2) | Inimigos, armadilhas, câmara fria, âncora |
 | `broom` | `broom.tscn` | Magos, guincho, extração, Sombra de Fenda |
 | `grimoire` | `grimoire.tscn` | Fiscal da Guilda, altares, balança arcana |
 | `grabbable` | `loot_item.tscn`, `grimoire.tscn`, `guild_contract.tscn` | Mãos físicas do mago |
@@ -147,7 +147,7 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | Singleton | Caminho | Responsabilidade | Sinais canônicos previstos |
 | --- | --- | --- | --- |
 | `GameManager` | `res://autoload/game_manager.gd` | Estado da partida, ciclo de 3 noites, cota e timer da Tempestade Arcana | `phase_changed(new_phase: StringName)`, `night_started(cycle: int, night: int)`, `storm_timer_updated(seconds_left: float)`, `storm_expired()` |
-| `NetworkManager` | `res://autoload/network_manager.gd` | ENet (LAN dev) / Steam P2P (externo), lobby host/join, RPCs e seed | `peer_connected_game(peer_id: int)`, `peer_disconnected_game(peer_id: int)`, `seed_synced(world_seed: int)`, `connection_state_changed(state: StringName)` |
+| `NetworkManager` | `res://autoload/network_manager.gd` | ENet (LAN dev) / Steam P2P (externo), lobby host/join, RPCs e seed | `peer_connected_game(peer_id: int)`, `peer_disconnected_game(peer_id: int)`, `seed_synced(world_seed: int)`, `connection_state_changed(state: StringName)`, `match_started()` |
 | `EconomyManager` | `res://autoload/economy_manager.gd` | Sinergias do Grimório, página arrancada (teto 2 equipadas), saldo e upgrades | `balance_changed(new_balance: int)`, `quota_updated(paid: int, target: int)`, `torn_page_saved(spell_id: StringName)`, `cycle_quota_result(success: bool)` |
 | `NoiseSystem` | `res://autoload/noise_system.gd` | Pulsos de ruído com raio por fonte (buzina 25m, quebra 15m, registradora 12m, torradeira/transcrição 10m, corrida 6m) | `noise_emitted(origin: Vector3, radius: float, source_tag: StringName)` |
 | `AudioManager` | `res://autoload/audio_manager.gd` | Pool de SFX 3D espaciais e troca de ambiência por módulo | `ambience_changed(zone_id: StringName)` |
@@ -166,7 +166,9 @@ O CI confere cada script sozinho, sem os autoloads, então o nome `NetworkManage
 | `world_seed: int` | Sorteada pelo host ao abrir a sala, igual em todos; 0 fora de sala |
 | `peer_at(slot: int)`, `slot_of(peer_id: int)` | Lugar de 0 a 3, com o host sempre no 0. O lugar decide a cor do mago (`WizardPalette`); quem entra ocupa o primeiro livre |
 
-- **Ordem dos sinais ao entrar:** `connection_state_changed`, `seed_synced`, `peer_connected_game`. Este último sai uma vez por jogador na sala, inclusive o próprio.
+| `start_match()`, `playing: bool`, `match_started()` | O host chama `start_match()` quando a arena dele já carregou; os outros ouvem `match_started` e vão atrás. `playing` volta a `false` ao sair da sala (M1.2) |
+
+- **Ordem dos sinais ao entrar:** `connection_state_changed`, `seed_synced`, `peer_connected_game` e, se a partida já começou, `match_started`. `peer_connected_game` sai uma vez por jogador na sala, inclusive o próprio.
 - **Ordem ao sair ou cair:** `peer_disconnected_game` de cada um, depois `connection_state_changed(&"offline")`, com `last_error` já preenchido.
 
 ---
@@ -201,11 +203,11 @@ Regras de RPC:
 
 - Cliente **nunca** chama RPC que altere estado do mundo diretamente: envia intenção (`request_*`, ex.: `request_grab(item_id)`, `request_transcribe(altar_id)`, `request_cast(spell_id, target)`) e o host valida distância, posse, cooldown e fase da noite antes de executar e replicar o resultado (`*_applied` / sincronização de propriedade).
 - Todo RPC novo entra nesta seção no mesmo PR: nome, direção (cliente→host ou host→todos), parâmetros tipados e validação do host.
-- RPCs existentes (todas em `NetworkManager`, confiáveis, só o host pode chamar):
+- RPCs do `NetworkManager` (confiáveis, só o host pode chamar); as dos magos estão na §7.2:
 
   | RPC | Direção | Parâmetros | Quando |
   | --- | --- | --- | --- |
-  | `sync_room` | host→cliente | `new_seed: int`, `new_slots: PackedInt32Array` (4 `peer_id`, 0 = livre) | A cada entrada ou saída, para todos os clientes |
+  | `sync_room` | host→cliente | `new_seed: int`, `new_slots: PackedInt32Array` (4 `peer_id`, 0 = livre), `new_playing: bool` | A cada entrada ou saída e quando a partida começa, para todos os clientes |
   | `refuse_join` | host→cliente | `reason: StringName` (um dos `last_error`) | Sala cheia, logo antes de o host desligar aquele cliente |
 
 - Input de voo/assento trafega como estado contínuo amostrado (não como evento por tecla); verbos ativos (turbo, guincho, escudo, isca, buzina) trafegam como intenção discreta.
@@ -271,6 +273,26 @@ O que continua **não provado**:
 - **Sem duas contas Steam conectadas (M1.6):** lobby, convite entre amigos e `SteamMultiplayerPeer` de ponta a ponta.
 - **Sem casas e pessoas reais (gate M1):** NAT de casa, NAT simétrico, atraso entre cidades do Brasil, voz julgada de ouvido, microfones e fones reais e atraso de áudio no Windows.
 
+### 7.2 Magos em rede (M1.2)
+
+Cena `scenes/main/online_world.tscn`, nó `WizardCrew` (`scenes/player/wizard_crew.gd`).
+Cada computador tem um `WizardPlayer`, o do próprio jogador, e um `RemoteWizard` para cada um dos outros.
+
+| RPC (`WizardCrew`) | Direção e modo | Parâmetros | Quando | Validação |
+| --- | --- | --- | --- | --- |
+| `request_enter` | cliente→host, `reliable` | nenhum | A arena do cliente terminou de carregar | Quem está na sala, uma vez só. Antes disso o host não manda nada para ele |
+| `request_move` | cliente→host, `unreliable`, 30 Hz | `move: PackedByteArray` (`BodySnapshot`, 32 bytes) | Sempre | Vale só para o mago de quem enviou. Tamanho errado, número inválido e pacote atrasado são ignorados; o resto passa pelo `MovementReferee` |
+| `share_moves` | host→cliente, `unreliable`, 30 Hz | `moves: Dictionary[int, PackedByteArray]` (`peer_id` → `BodySnapshot`) | Sempre, sem o mago de quem recebe | Só o host pode chamar |
+| `place_wizard` | host→cliente, `reliable` | `teleports: int`, `position: Vector3` | O mago voltou do abismo ou disse estar onde não podia | Só o host pode chamar |
+
+- **Vai o lugar, nunca a tecla:** o próprio mago anda na hora e o cliente conta ao host onde ele ficou. O código de rede não lê o `PlayerInput`: uma tecla só aparece na primeira leitura de cada quadro (PR #21), e quem lesse de novo a perderia.
+- **O que o host aceita:** até 12 m/s, somados por no máximo 1 s sem notícias; queda não conta. Lugar dentro de `world_static` é recusado. Quem é recusado volta para o último lugar aceito.
+- **O que isso não impede:** um jogo adulterado ainda anda a 12 m/s ou pula 12 m depois de 1 s parado. Só o mago dele muda de lugar.
+- **Voltar do abismo:** só o host devolve um mago, o de um cliente inclusive. `teleports` sobe a cada devolução, e o que o cliente mandou antes de saber dela não vale mais.
+- **O mago dos outros:** aparece 100 ms atrás, com as regras da §7.1 (`SnapshotBuffer`), e pula para onde o host o colocou, sem deslizar. É sólido para quem anda contra ele, mas deixa de ser enquanto está dentro do mago local, para nunca o empurrar.
+- **Quem sai:** o mago some na hora. Se o jogo dele travou, some quando o ENet desiste da conexão: 5 a 8 s nos testes, e mais de 30 s se ele tinha acabado de entrar.
+- **Ainda não é do host:** o chapéu e a barba que caem são só desenho na tela dos outros, e cada um pega de volta os seus. Passam ao host junto com os itens (tabela acima).
+
 ## 8. Save e Persistência
 
 - Um save local por instalação em `user://save.json`, escrito só pelo host/dono da progressão do grupo; clientes não escrevem economia.
@@ -319,11 +341,13 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 
 ## 12. Arena Greybox M0 (`GreyboxArena`, M0.4)
 
-Cena: `scenes/main/game_world.tscn` · script: `scenes/main/greybox_arena.gd` (`class_name GreyboxArena`). A arena é o espaço de teste do loop do M0; a vassoura (M0.3) integra nos pontos abaixo sem renomear nós.
+Cena: `scenes/main/arena_base.tscn` (o cenário) · script: `scenes/main/greybox_arena.gd` (`class_name GreyboxArena`).
+Duas cenas herdam dela: `scenes/main/game_world.tscn`, o treino de dois jogadores no mesmo PC com vassoura, caixas e objetivo, e `scenes/main/online_world.tscn`, a partida em rede com os magos (§7.2).
+A arena é o espaço de teste do loop do M0; a vassoura (M0.3) integra nos pontos abaixo sem renomear nós.
 
 | Nó | Tipo | Contrato |
 | :--- | :--- | :--- |
-| `GreyboxArena/SpawnPoints/SpawnPointP1` / `SpawnPointP2` | `Marker3D` | Spawns dos 2 jogadores locais; retorno do abismo usa o spawn mais próximo |
+| `GreyboxArena/SpawnPoints/SpawnPointP1` / `SpawnPointP2` | `Marker3D` | Spawns dos 2 jogadores locais; retorno do abismo usa o spawn mais próximo. `SpawnPointP3` e `SpawnPointP4` só existem em `online_world.tscn` |
 | `GreyboxArena/SpawnPoints/BroomSpawnPoint` | `Marker3D` | Centro do `LandingPad`; a vassoura do M0.3 nasce/pousa aqui |
 | `GreyboxArena/SpawnPoints/PropReturnPoint` | `Marker3D` | Props/`RigidBody3D` que caem no abismo retornam aqui (borda do poço) |
 | `GreyboxArena/PerimeterWalls/*` | `StaticBody3D` | Layer `1` (`world_static`), muro de 1,6 m nos 4 lados do piso 40×40 |
@@ -331,7 +355,7 @@ Cena: `scenes/main/game_world.tscn` · script: `scenes/main/greybox_arena.gd` (`
 | `GreyboxArena/TestRings/TestRing1..3` | `Area3D` | Layer `7` (`trap_hazard`), mask `6` (detecta `player`+`broom`); sem colisão sólida |
 | `GreyboxArena/Abyss/AbyssReturnZone` | `Area3D` | Layer `7`, mask `30` (detecta `player`+`broom`+`grabbable_loot`+`detached_props`) sob o poço `x[11,19] z[10,18]` |
 
-Sinais (locais da cena, não autoload): `ring_passed(ring_index: int, body: Node3D)` e `body_returned(body: Node3D, return_point: Vector3)`. API: `get_spawn_point(player_index)`, `get_broom_spawn_point()`, `get_prop_return_point()`, `get_ring_count()`, `get_passed_ring_count()`, `is_position_inside_bounds(position)`, `queue_return(body)`. Rede de segurança: corpo do grupo `players` abaixo de `y=-10` ou além de 28 m do centro retorna ao spawn — ninguém cai no vazio sem recuperação. `WizardPlayerP2` é a 2ª instância do mesmo mago no `SpawnPointP2` com `local_player_index=1`, `owns_presentation=false` (sem câmera `current`, HUD oculta), `movement_reference_path=../WizardPlayer`, cápsula duplicada por instância e `color_variant=1`; prompts do P2 vão na linha secundária do HUD do P1 (`ArenaPrompts`). Retorno do abismo/fora dos limites: mago sentado não é teleportado sozinho — quem retorna é a vassoura, ao `BroomSpawnPoint`, com a tripulação travada nos assentos; props soltos retornam ao `PropReturnPoint`. A rede também cobre a própria vassoura fora dos limites. Placas `GreyboxArena/Sign*` (`StaticBody3D` layer `1` + `Label3D`) são a instrução diegética do gate. **Objetivo/falha cômica (Onda 3):** `GreyboxArena/ObjectiveDirector` (`scenes/main/objective_director.gd`, tuning `data/objective/guild_trial.tres`/`GuildTrialData`) — decolar com tripulação larga o relógio (40 s), anel na ordem +100/+3 s, fora de ordem +40, carga no cesto (`BroomCargo.get_score()`, pesada 150/leve 50 ou meta `score_value`) pontua enquanto estiver no cesto, pouso duro −50 e derrama a carga, fechar = ancorar com os 3 anéis (tempo restante ×2 de bônus; sem tempo fecha sem bônus); contador final no `RingCounter` + HUD do P1 (`set_objective`), sinais `objective_started/finished(final_score)/time_up/score_changed`. `Broom` emite `hard_landing(descent_speed)` (antes de `anchor_engaged`) e `crew_cosmetic_detached(slot)`; limiares no `BroomData` (colisão sentado ≥5,5 m/s solta chapéu, ≥7,0 barba; turbo+guinada cheia ≥7,5 m/s por 0,55 s arranca o chapéu; descida ≥2,5 m/s ao tocar = tombo coletivo via `SeatController.force_eject_tumble` + `BroomCargo.spill_all`). `GreyboxArena/TumblePad` (`scenes/traps/tumble_pad.gd`, layer 7/mask player) é o pad verdadeiro da placa TOMBO: pisar a pé tomba com chapéu/barba garantidos. Yaw do aprendiz 78°/s e `turbo_yaw_factor` 0,8 (raio de curva no turbo ≈9 m, cabe na arena de 40 m).
+Sinais (locais da cena, não autoload): `ring_passed(ring_index: int, body: Node3D)` e `body_returned(body: Node3D, return_point: Vector3)`. API: `get_spawn_point(player_index)`, `get_broom_spawn_point()`, `get_prop_return_point()`, `get_ring_count()`, `get_passed_ring_count()`, `is_position_inside_bounds(position)`, `queue_return(body)`, `place_wizard(wizard, target)`. Rede de segurança: corpo do grupo `players` abaixo de `y=-10` ou além de 28 m do centro retorna ao spawn — ninguém cai no vazio sem recuperação. `WizardPlayerP2` é a 2ª instância do mesmo mago no `SpawnPointP2` com `local_player_index=1`, `owns_presentation=false` (sem câmera `current`, HUD oculta), `movement_reference_path=../WizardPlayer`, cápsula duplicada por instância e `color_variant=1`; prompts do P2 vão na linha secundária do HUD do P1 (`ArenaPrompts`). Retorno do abismo/fora dos limites: mago sentado não é teleportado sozinho — quem retorna é a vassoura, ao `BroomSpawnPoint`, com a tripulação travada nos assentos; props soltos retornam ao `PropReturnPoint`. A rede também cobre a própria vassoura fora dos limites. Placas `GreyboxArena/Sign*` (`StaticBody3D` layer `1` + `Label3D`) são a instrução diegética do gate. **Objetivo/falha cômica (Onda 3):** `GreyboxArena/ObjectiveDirector` (`scenes/main/objective_director.gd`, tuning `data/objective/guild_trial.tres`/`GuildTrialData`) — decolar com tripulação larga o relógio (40 s), anel na ordem +100/+3 s, fora de ordem +40, carga no cesto (`BroomCargo.get_score()`, pesada 150/leve 50 ou meta `score_value`) pontua enquanto estiver no cesto, pouso duro −50 e derrama a carga, fechar = ancorar com os 3 anéis (tempo restante ×2 de bônus; sem tempo fecha sem bônus); contador final no `RingCounter` + HUD do P1 (`set_objective`), sinais `objective_started/finished(final_score)/time_up/score_changed`. `Broom` emite `hard_landing(descent_speed)` (antes de `anchor_engaged`) e `crew_cosmetic_detached(slot)`; limiares no `BroomData` (colisão sentado ≥5,5 m/s solta chapéu, ≥7,0 barba; turbo+guinada cheia ≥7,5 m/s por 0,55 s arranca o chapéu; descida ≥2,5 m/s ao tocar = tombo coletivo via `SeatController.force_eject_tumble` + `BroomCargo.spill_all`). `GreyboxArena/TumblePad` (`scenes/traps/tumble_pad.gd`, layer 7/mask player) é o pad verdadeiro da placa TOMBO: pisar a pé tomba com chapéu/barba garantidos. Yaw do aprendiz 78°/s e `turbo_yaw_factor` 0,8 (raio de curva no turbo ≈9 m, cabe na arena de 40 m).
 
 ---
 
