@@ -11,7 +11,7 @@ permissions:
   actions: read
 
 env:
-  DIR: ${{ github.workspace }}/../spike
+  DIR: /tmp/spike
 
 jobs:
   host:
@@ -45,14 +45,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: until gh run download "$GITHUB_RUN_ID" -n host-id -D "$DIR"; do sleep 3; done
-      - name: Control - without the relay the ends must not meet
+      - name: Control - with only Valve's relays blocked the ends must not meet
         run: |
-          sudo iptables -I OUTPUT -p udp ! --dport 53 -j DROP
+          relays=$(curl -sSf "https://api.steampowered.com/ISteamApps/GetSDRConfig/v1/?appid=480" |
+            grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' | sort -u | paste -sd,)
+          echo "blocking $(tr , '\n' <<<"$relays" | wc -l) relays"
+          sudo iptables -I OUTPUT -p udp -d "$relays" -j DROP
           code=0
           bash tools/m1_0_spike/run_relay.sh "$DIR" denied role=client seconds=5 || code=$?
+          sudo iptables -D OUTPUT -p udp -d "$relays" -j DROP
           cat "$DIR/denied.log"
-          sudo iptables -D OUTPUT -p udp ! --dport 53 -j DROP
           [ "$code" = 3 ]
+          grep -q '"logged_on": true' "$DIR/denied.json"
       - name: Measure through the relay
         if: always()
         run: |

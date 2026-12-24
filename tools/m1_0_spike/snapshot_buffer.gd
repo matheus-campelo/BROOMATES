@@ -1,6 +1,7 @@
 extends RefCounted
 ## Manual interpolation candidate: plays host snapshots back a fixed delay
-## behind the host clock and extrapolates by velocity when they run out.
+## behind the least delayed arrival, so the display lags the host by the network
+## delay plus DELAY_S, and extrapolates by velocity when they run out.
 
 const DELAY_S: float = 0.1
 const MAX_EXTRAPOLATION_S: float = 0.25

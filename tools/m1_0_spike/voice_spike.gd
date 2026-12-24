@@ -29,10 +29,10 @@ func _ready() -> void:
 	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
 	if _args["role"] == "host":
 		assert(peer.create_server(PORT) == OK)
+		EnetThrottle.stop(multiplayer)
 	else:
 		assert(peer.create_client("127.0.0.1", PORT) == OK)
 	multiplayer.multiplayer_peer = peer
-	EnetThrottle.stop(multiplayer)
 	if _args["role"] == "listener" or (_args["role"] == "host" and _args["listener"] == "host"):
 		_add_speaker()
 	if _args["role"] == "talker" and _args.get("voice") != "off":

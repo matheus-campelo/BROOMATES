@@ -192,11 +192,11 @@ Regras de RPC:
 
 Contratos que saem das medidas:
 
-- **Vassoura nos clientes (M1.3):** o host manda posição, rotação e velocidade a 30 Hz por RPC `unreliable`; o cliente descarta o que chega fora de ordem, desenha 100 ms atrás do relógio do host e, sem pacote novo, extrapola pela velocidade por no máximo 250 ms.
-- **Passageiro (M1.3):** nos clientes o mago sentado segue a transformação **local** do assento, no mesmo quadro da vassoura. Copiar a posição global em `_physics_process`, como o `SeatController` faz hoje, deixa o mago até 0,30 m fora do assento.
-- **Voz (M1.5):** vai direto de um jogador para o outro, nunca pelo host fora da LAN de dev. No two-voip: `audio_buffer_lag_time_target` 0,06 e `lead_time` 0. O pacote de início da frase e o primeiro som vão repetidos junto dos três pacotes seguintes, e quem ouve ignora o início repetido; sem isso, perder um deles atrasa ou cala a frase inteira.
-- **Nunca `unreliable_ordered`:** o `SteamMultiplayerPeer` do GodotSteam envia esse modo como confiável (lido no código-fonte, não medido), e um pacote perdido segura os seguintes. Estado contínuo e voz usam `unreliable`.
-- **ENet (M1.1):** cada ponta chama `throttle_configure(1, 32, 0)` em cada conexão. Sem isso o ENet descarta por conta própria pacotes `unreliable` quando o atraso varia.
+- **Vassoura nos clientes (M1.3):** o host manda posição, rotação e velocidade a 30 Hz por RPC `unreliable`. O cliente descarta o que chega fora de ordem e desenha 100 ms atrás do pacote que chegou com menos atraso, não do relógio do host: na tela, a vassoura fica o atraso da rede mais 100 ms no passado. Sem pacote novo, extrapola pela velocidade por no máximo 250 ms.
+- **Passageiro (M1.3):** nos clientes o mago sentado fica preso pela transformação **local**, como filho do marcador do assento, e por construção não sai dele. Copiar a posição global em `_physics_process`, como o `SeatController` faz hoje, deixa o mago até 0,30 m fora do assento (medido).
+- **Voz (M1.5):** deve ir direto de um jogador para o outro, nunca repassada pelo host fora da LAN de dev: um salto coube no limite, dois não. No two-voip: `audio_buffer_lag_time_target` 0,06 e `lead_time` 0. O som vai por `unreliable`; os pacotes de controle, início e fim da frase, vão por `reliable`. O início e o primeiro som vão também repetidos em `unreliable` junto dos três pacotes seguintes, e quem ouve ignora o início repetido; sem isso, perder um deles atrasa ou cala a frase inteira.
+- **Nunca `unreliable_ordered`:** o `SteamMultiplayerPeer` do GodotSteam envia esse modo como confiável (lido no código-fonte, não medido), e um pacote perdido segura os seguintes. Estado contínuo e som da voz usam `unreliable`.
+- **ENet (M1.1):** o host chama `throttle_configure(1, 32, 0)` em cada conexão; o ENet repassa o ajuste para a outra ponta. Sem isso ele descarta por conta própria pacotes `unreliable` quando o atraso varia.
 
 Medido em 24/12/2026 com 1 host e 3 clientes no mesmo PC Linux, atraso, variação e perda simulados (`tc netem`), vassoura de produção em 67 m de voo reto a até 8,8 m/s:
 
@@ -212,14 +212,14 @@ Medido em 24/12/2026 com 1 host e 3 clientes no mesmo PC Linux, atraso, variaç�
 | Upload do host com os 4 falando e a voz passando por ele (teto) | 494 kbit/s, 658 pacotes/s | 487 kbit/s, 648 pacotes/s | - |
 | Upload do host, sem voz | 191 kbit/s, 214 pacotes/s | não medido | - |
 
-Voz da entrada do microfone à saída do alto-falante, em dispositivos virtuais, com 150 ms ±20 de RTT (limite: 300 ms):
+Voz da entrada do microfone à saída do alto-falante, em dispositivos virtuais, por ENet com 150 ms ±20 de RTT (limite: 300 ms). "Um salto" é um cliente falando para o host, a mesma distância de rede de uma ligação direta:
 
 | Caso | Resultado |
 | --- | --- |
-| Direta, perda 2 % | 214 a 255 ms em 18 gravações, nenhuma cortada |
-| Direta, perda 8 % | 209 a 276 ms em 24 gravações, nenhuma cortada |
-| Passando pelo host, perda 2 % e 8 % | 296 a 359 ms em 14 gravações: estoura o limite |
-| Direta, two-voip com valores de fábrica | cerca de 905 ms |
+| Um salto, perda 2 % | 214 a 255 ms em 18 gravações, nenhuma cortada |
+| Um salto, perda 8 % | 209 a 276 ms em 24 gravações, nenhuma cortada |
+| Dois saltos, cliente a cliente pelo host, perda 2 % e 8 % | 296 a 359 ms em 14 gravações: estoura o limite |
+| Um salto, two-voip com valores de fábrica | cerca de 905 ms |
 | Volume a 2 / 10 / 25 m (`unit_size` 6, `max_distance` 40) | -19 / -28 / -42 dB |
 | Palavras reconhecidas por transcrição automática a 2 / 10 / 25 m | 94 / 88 / 88 %; com a voz desligada, 0 |
 
@@ -227,6 +227,7 @@ Relay da Steam com o app de testes 480: **ainda não medido**.
 
 O que continua **não provado**:
 
+- **Fora deste protótipo:** voz direta entre dois clientes, two-voip junto do transporte Steam (M1.5 e M1.6) e a interpolação em curva e freada (M1.3). A sonda do relay usa o GodotSteam Server 4.13 com sockets crus, não o GodotSteam 4.24 escolhido nem o `SteamMultiplayerPeer` dele (M1.6).
 - **Sem app id próprio:** convite e overlay com o nome do jogo e que abram o jogo, espaço de lobbies só nosso e distribuição pela Steam. O app 480 é compartilhado por todos os desenvolvedores.
 - **Sem duas contas Steam conectadas (M1.6):** lobby, convite entre amigos e `SteamMultiplayerPeer` de ponta a ponta.
 - **Sem casas e pessoas reais (gate M1):** NAT de casa, NAT simétrico, atraso entre cidades do Brasil, voz julgada de ouvido, microfones e fones reais e atraso de áudio no Windows.
@@ -271,7 +272,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 
 - Alvos do MVP: **Windows (D3D12) e Linux (Vulkan, x86_64) via Steam**, renderer Forward+, 60 fps (`≤16,6 ms`) 1080p em GTX 1060 (preset médio).
 - **Shader Baker obrigatório (Godot 4.7.2-stable):** configurar no `M4.8`/`M4.9` para eliminar *shader stutter* na primeira partida em Windows e Linux.
-- **Build distribuível mínimo nasce no M1.8, não no M4.9:** o gate M1 (redes diferentes) e o gate de diversão (amigos) exigem build fora da LAN, e o M4 é condicionado — esperar o M4.9 deixaria os dois gates sem dono. O M1.8 entrega `export_presets.cfg` mínimo (`Windows Desktop` + `Linux/X11`, saída em `builds/` ignorado pelo Git, PCK embutido desligado), templates da **mesma versão pinada (4.7.2-stable)**, `application/config/version` no `project.godot` incrementada a cada build distribuída e um canal de distribuição registrado (Steam Playtest ou zip versionado). O `M4.9` endurece isso (build reproduzível de clone limpo sem passo manual fora do script, QA pré-demo, Shader Baker) — não cria do zero.
+- **Build distribuível mínimo nasce no M1.8, não no M4.9:** o gate M1 (redes diferentes) e o gate de diversão (amigos) exigem build fora da LAN, e o M4 é condicionado — esperar o M4.9 deixaria os dois gates sem dono. O M1.8 entrega `export_presets.cfg` mínimo (`Windows Desktop` + `Linux/X11`, saída em `builds/` ignorado pelo Git, PCK embutido desligado), templates da **mesma versão pinada (4.7.2-stable)**, `application/config/version` no `project.godot` incrementada a cada build distribuída e um canal de distribuição registrado (zip versionado enquanto não houver app id próprio). O `M4.9` endurece isso (build reproduzível de clone limpo sem passo manual fora do script, QA pré-demo, Shader Baker) — não cria do zero.
 - **App id Steam depois do teste com amigos (decisão de 24/12/2026):** até lá o desenvolvimento usa o app de testes da Valve (480), e a build do M1.8 vai para os amigos em zip versionado, não pela Steam. Criar o app, taxa, nome provisório e busca de marca USPTO/INPI continuam decisão humana (Matheus). O que o 480 não prova está na §7.1. A **página pública** continua decisão do `M4.10`, pós-gate de diversão; demo e Early Access usam o mesmo app id. Dono do build/distribuição em cada marco: item M1.8 no `docs/PROGRESS.md` (agente executa, Matheus aprova app id/marca e cada distribuição externa).
 - Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build registrado no PR do `M1.8` (e revisado no `M4.9`). Incompatibilidade de versão entre builds é detectada na conexão com mensagem clara (contrato no PR do M1.7/M1.8), nunca como dessincronia silenciosa.
 

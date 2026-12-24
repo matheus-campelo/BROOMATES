@@ -24,7 +24,6 @@ var _connected: bool = false
 var _settled_clients: int = 0
 var _physics_frame: int = 0
 var _physics_locked: Node3D = Node3D.new()
-var _seat_child: Node3D = Node3D.new()
 
 @onready var _proxy: Node3D = $BroomProxy
 @onready var _load: Node = $CrewLoad
@@ -83,12 +82,9 @@ func _run_client() -> void:
 	_broom.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	_broom.freeze = true
 	add_child(_physics_locked)
-	_broom.get_seat_marker(PASSENGER_SEAT).add_child(_seat_child)
 	var peer: ENetMultiplayerPeer = ENetMultiplayerPeer.new()
 	assert(peer.create_client(_args["ip"], PORT, 6) == OK)
 	multiplayer.multiplayer_peer = peer
-	if _args.get("throttle") != "default":
-		EnetThrottle.stop(multiplayer)
 	multiplayer.server_disconnected.connect(_save_and_quit)
 	multiplayer.connected_to_server.connect(_start_netfox)
 	await multiplayer.connected_to_server
@@ -153,9 +149,7 @@ func _process(delta: float) -> void:
 		"raw":
 			_broom.global_transform = _last_raw
 	var seat: Vector3 = _broom.get_seat_marker(PASSENGER_SEAT).global_position
-	_log_row([_broom.global_position, Vector3(
-			_seat_child.global_position.distance_to(seat),
-			_physics_locked.global_position.distance_to(seat), 0.0)])
+	_log_row([_broom.global_position, _physics_locked.global_position - seat])
 
 
 func _log_row(vectors: Array[Vector3]) -> void:

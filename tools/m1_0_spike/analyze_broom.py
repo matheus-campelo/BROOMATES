@@ -29,7 +29,7 @@ def analyze(folder):
     path = [along(r[1:4]) for r in host]
     result = {"run": folder.name, "path_m": round(length, 1),
               "top_speed": round(max(math.hypot(*r[4:7]) for r in host), 2)}
-    corrections, lags, freezes, gaps, locked, frames, rtts, up, down = ([] for _ in range(9))
+    corrections, lags, freezes, locked, frames, rtts, up, down = ([] for _ in range(8))
     for n in (1, 2, 3):
         client = rows(folder / f"client{n}.csv")
         frozen = 0.0
@@ -46,8 +46,7 @@ def analyze(folder):
             frozen = frozen + step if math.hypot(*moved) < 0.1 * math.hypot(*expected) else 0.0
             freezes.append(frozen * 1000)
             frames.append(step * 1000)
-            gaps.append(before[4])
-            locked.append(before[5])
+            locked.append(math.hypot(*before[4:7]))
         stats = json.loads((folder / f"client{n}.csv.json").read_text())
         rtts += stats["rtts_ms"]
         up.append(100 * (1 - stats["host_saw"] / stats["sent"]))
@@ -58,7 +57,6 @@ def analyze(folder):
         "longest_freeze_ms": round(max(freezes)),
         "display_lag_p50_ms": round(percentile(lags, 0.5)),
         "frame_max_ms": round(max(frames), 1),
-        "seat_gap_child_max_m": round(max(gaps), 4),
         "seat_gap_physics_lock_max_m": round(max(locked), 3),
         "rtt_p50_ms": round(percentile(rtts, 0.5)), "rtt_p95_ms": round(percentile(rtts, 0.95)),
         "loss_up_pct": round(sum(up) / 3, 2), "loss_down_pct": round(sum(down) / 3, 2),
