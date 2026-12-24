@@ -49,7 +49,7 @@ func apply_linear(state: PhysicsDirectBodyState3D, basis_now: Basis,
 
 func apply_angular(state: PhysicsDirectBodyState3D, basis_now: Basis,
 		yaw_axis: float, load_factor: float) -> void:
-	var roll: float = atan2(basis_now.x.y, basis_now.x.x)
+	var roll: float = atan2(basis_now.x.y, basis_now.y.y)
 	var pitch: float = asin(clampf(-basis_now.z.y, -1.0, 1.0))
 	var cargo_tilt: float = _broom.get_cargo_tilt_rad()
 	var target_roll: float = (-yaw_axis * Broom.MAX_BANK_RAD + cargo_tilt + _feel.wobble_roll()

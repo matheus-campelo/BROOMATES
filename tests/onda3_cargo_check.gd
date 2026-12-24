@@ -162,7 +162,7 @@ func _test_flight_bell_tilt() -> void:
 	for i: int in 180:  # alt segurado: mede o roll assentado no voo
 		await physics_frame
 		var roll: float = atan2(_broom.global_transform.basis.x.y,
-			_broom.global_transform.basis.x.x)
+			_broom.global_transform.basis.y.y)
 		min_roll = minf(min_roll, roll)
 	Input.action_release(&"p2_alt_up")
 	_check(min_roll < -0.04, "voo entortado p/ o lado da carga",
