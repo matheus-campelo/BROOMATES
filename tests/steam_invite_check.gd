@@ -186,7 +186,7 @@ func _accept_while_the_arena_opens() -> void:
 ## Loading an arena leaves a moment with neither scene in the tree.
 func _accept_while_an_arena_loads(start: Callable) -> void:
 	await start.call()
-	await _until(func() -> bool: return current_scene == null)
+	await current_scene.tree_exited
 	var between_scenes: bool = current_scene == null
 	_steam.invite_accepted.emit(LOCALHOST)
 	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])

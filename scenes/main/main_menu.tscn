@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scenes/main/menu_title.gd" id="5"]
 [ext_resource type="Script" path="res://scenes/main/menu_status.gd" id="6"]
 [ext_resource type="Script" path="res://scenes/main/version_label.gd" id="7"]
+[ext_resource type="Script" path="res://scenes/main/curtain.gd" id="8"]
 
 [node name="MainMenu" type="Node3D"]
 script = ExtResource("1")
@@ -116,6 +117,7 @@ script = ExtResource("7")
 
 [node name="Curtain" type="CanvasLayer" parent="."]
 layer = 10
+script = ExtResource("8")
 
 [node name="Shade" type="ColorRect" parent="Curtain"]
 visible = false

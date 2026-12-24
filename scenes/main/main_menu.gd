@@ -11,7 +11,7 @@ extends Node3D
 ##       |- Screen (CanvasLayer) > Version (VersionLabel), Menu (Control) > Column (VBoxContainer)
 ##       |    Title, Status (MenuStatus), ReturnButton, CreateButton, JoinButton,
 ##       |    JoinRow (AddressField, EnterButton), TrainingButton, QuitButton
-##       |- Curtain (CanvasLayer) > Shade (ColorRect)
+##       |- Curtain (Curtain)
 ##       '- Lobby (only while in a room)
 ## Hears NetworkManager.connection_state_changed; calls create_room, join_room
 ## and leave_room. The host's lobby asks for the match; the guests hear
@@ -28,7 +28,6 @@ const STEAM_MISSING: String = "Para chamar amigos, abra a Steam e reinicie o jog
 
 var _lobby: Lobby = null
 var _slide: Tween = null
-var _fade: Tween = null
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _backdrop: MenuBackdrop = $Backdrop
@@ -43,7 +42,7 @@ var _fade: Tween = null
 @onready var _enter: JuicyButton = $Screen/Menu/Column/JoinRow/EnterButton
 @onready var _training: JuicyButton = $Screen/Menu/Column/TrainingButton
 @onready var _quit: JuicyButton = $Screen/Menu/Column/QuitButton
-@onready var _shade: ColorRect = $Curtain/Shade
+@onready var _curtain: Curtain = $Curtain
 
 
 func _ready() -> void:
@@ -196,9 +195,7 @@ func _enter_or_cancel() -> void:
 func _show_search() -> void:
 	if _net.state != NetworkManagerNode.CONNECTING or not is_inside_tree():
 		return
-	if _shade.visible:
-		_fade.kill()
-		_shade.hide()
+	if _curtain.lift():
 		_show_menu(true)
 	_status.say("Procurando a sala...")
 	_join.hide()
@@ -227,11 +224,7 @@ func _depart() -> void:
 
 func _leave_for(scene_path: String, delay_sec: float = 0.0) -> void:
 	_show_menu(false)
-	_shade.modulate.a = 0.0
-	_shade.show()
-	_fade = create_tween()
-	_fade.tween_property(_shade, ^"modulate:a", 1.0, 0.35).set_delay(delay_sec)
-	_fade.tween_callback(get_tree().change_scene_to_file.bind(scene_path))
+	_curtain.leave_for(scene_path, delay_sec)
 
 
 func _show_menu(shown: bool) -> void:
