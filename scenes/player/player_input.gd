@@ -34,6 +34,14 @@ var _jump_buffer_timer: float = 0.0
 var _grounded: bool = false
 var _mouse_look_accum: Vector2 = Vector2.ZERO
 var _last_poll_frame: int = -1
+## Latch de borda: is_action_just_pressed e estado por process frame;
+## sem isto, ticks de fisica em burst (fps baixo) repetem o verbo
+## (embarca+desembarca no mesmo toque). Cache por acao:
+## [process_frame, poll_serial, resultado] — mesma poll le o mesmo
+## valor (interact/grab do P1 sao a mesma acao), poll seguinte no
+## mesmo process frame recebe false. Borda entregue uma unica vez.
+var _edge_cache: Dictionary = {}
+var _poll_serial: int = 0
 
 
 func _ready() -> void:
@@ -55,6 +63,7 @@ func poll_if_stale(delta: float) -> void:
 ## Le o input uma vez e atualiza o snapshot. Injetado tem prioridade.
 func poll(delta: float) -> void:
 	_last_poll_frame = Engine.get_physics_frames()
+	_poll_serial += 1
 	_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
 	if not _injected.is_empty():
 		_apply_snapshot_data(_injected)
@@ -65,6 +74,19 @@ func poll(delta: float) -> void:
 		_apply_snapshot_data({})
 	if jump_just_pressed:
 		_jump_buffer_timer = jump_buffer_time
+
+
+## Borda de acao entregue uma unica vez por process frame (ver latch
+## acima). Dentro da mesma poll, leituras repetidas da mesma acao
+## retornam o mesmo valor.
+func _edge(action: StringName) -> bool:
+	var frame: int = Engine.get_process_frames()
+	var cached: Array = _edge_cache.get(action, [])
+	if cached.size() == 3 and int(cached[0]) == frame:
+		return bool(cached[2]) if int(cached[1]) == _poll_serial else false
+	var pressed: bool = Input.is_action_just_pressed(action)
+	_edge_cache[action] = [frame, _poll_serial, pressed]
+	return pressed
 
 
 func _read_local() -> void:
@@ -80,27 +102,27 @@ func _read_local() -> void:
 	sprint_held = Input.is_action_pressed(_act(&"sprint"))
 	crouch_held = Input.is_action_pressed(_act(&"crouch"))
 	jump_held = Input.is_action_pressed(_act(&"jump"))
-	jump_just_pressed = Input.is_action_just_pressed(_act(&"jump"))
+	jump_just_pressed = _edge(_act(&"jump"))
 	interact_held = Input.is_action_pressed(_act(&"interact"))
-	interact_just_pressed = Input.is_action_just_pressed(_act(&"interact"))
+	interact_just_pressed = _edge(_act(&"interact"))
 	grab_held = Input.is_action_pressed(_act(&"grab"))
-	grab_just_pressed = Input.is_action_just_pressed(_act(&"grab"))
+	grab_just_pressed = _edge(_act(&"grab"))
 	throw_held = Input.is_action_pressed(_act(&"throw"))
-	throw_just_pressed = Input.is_action_just_pressed(_act(&"throw"))
-	bell_just_pressed = Input.is_action_just_pressed(_act(&"bell"))
+	throw_just_pressed = _edge(_act(&"throw"))
+	bell_just_pressed = _edge(_act(&"bell"))
 	seat_yaw_axis = Input.get_axis(_act(&"seat_yaw_left"), _act(&"seat_yaw_right"))
 	seat_alt_axis = Input.get_axis(_act(&"seat_alt_down"), _act(&"seat_alt_up"))
 	seat_turbo_held = Input.is_action_pressed(_act(&"seat_turbo"))
 	seat_brake_held = Input.is_action_pressed(_act(&"seat_brake"))
 	seat_verb_held = Input.is_action_pressed(_act(&"seat_verb"))
-	seat_verb_just_pressed = Input.is_action_just_pressed(_act(&"seat_verb"))
-	seat_swap_just_pressed = p2 == false and Input.is_action_just_pressed(&"broom_seat_swap")
-	cast_just_pressed = p2 == false and Input.is_action_just_pressed(&"cast_spell")
+	seat_verb_just_pressed = _edge(_act(&"seat_verb"))
+	seat_swap_just_pressed = p2 == false and _edge(&"broom_seat_swap")
+	cast_just_pressed = p2 == false and _edge(&"cast_spell")
 	inspect_grimoire_held = p2 == false and Input.is_action_pressed(&"inspect_grimoire")
 	inspect_contract_held = p2 == false and Input.is_action_pressed(&"inspect_contract")
-	spell_next_just_pressed = p2 == false and Input.is_action_just_pressed(&"spell_cycle_next")
-	spell_prev_just_pressed = p2 == false and Input.is_action_just_pressed(&"spell_cycle_prev")
-	ping_just_pressed = p2 == false and Input.is_action_just_pressed(&"ping_wheel")
+	spell_next_just_pressed = p2 == false and _edge(&"spell_cycle_next")
+	spell_prev_just_pressed = p2 == false and _edge(&"spell_cycle_prev")
+	ping_just_pressed = p2 == false and _edge(&"ping_wheel")
 	voice_ptt_held = p2 == false and Input.is_action_pressed(&"voice_ptt")
 
 
