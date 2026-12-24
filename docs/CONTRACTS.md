@@ -312,7 +312,7 @@ O que continua **não provado**:
 
 - **Fora deste protótipo:** voz direta entre dois clientes e two-voip no transporte Steam do jogo (M1.6; a §7.4 mede o two-voip pelo relay, com o ENet por dentro). A sonda do relay usa o GodotSteam Server 4.13 com sockets crus, não o GodotSteam 4.24 escolhido nem o `SteamMultiplayerPeer` dele (M1.6).
 - **Sem app id próprio:** convite e overlay com o nome do jogo e que abram o jogo fechado, e distribuição pela Steam. O app 480 é compartilhado por todos os desenvolvedores: por isso o jogo ignora, sem avisar, convite que não traga um SteamID64.
-- **Sem contas Steam conectadas (M1.6):** convite entre amigos, "Entrar no jogo" e `SteamMultiplayerPeer` de ponta a ponta. Os testes do CI usam um transporte falso por ENet no lugar da Steam.
+- **Sem contas Steam conectadas (fica para o teste com amigos, com a build do M1.8):** convite entre amigos, "Entrar no jogo" e `SteamMultiplayerPeer` de ponta a ponta, com o relay em todas as ligações, incluindo entre dois clientes. Os testes do CI usam um transporte falso por ENet no lugar da Steam.
 - **Sem casas e pessoas reais (gate M1):** NAT de casa, NAT simétrico, atraso entre cidades do Brasil, voz julgada de ouvido, microfones, fones e placas de som reais.
 
 ### 7.2 Magos em rede (M1.2)
