@@ -19,6 +19,7 @@ const LANDING_BITS: int = 3
 var _seats: PackedInt32Array = []
 var _wanted: PackedInt32Array = []
 var _launcher: BaitLauncher = null
+var _prompts: CrewPrompts = CrewPrompts.new()
 ## Host only.
 var _swaps: SeatSwaps = null
 var _referee: BroomReferee = null
@@ -46,7 +47,7 @@ func _ready() -> void:
 	_seat.host_decides = true
 	_seat.preferred_seat_index = -1
 	_seat.asked.connect(_on_asked)
-	_arena.prompts = CrewPrompts.new(self)
+	_arena.prompts = _prompts
 	if not multiplayer.is_server():
 		_mirror = BodyMirror.new(_broom)
 		_broom.set_physics_process(false)
@@ -62,26 +63,19 @@ func _ready() -> void:
 	_broom.hard_landing.connect(_tell_hit.bind(Hit.HARD_LANDING))
 
 
-## The slot of whoever wants the seat of this computer's player, or -1.
-func get_asker_slot() -> int:
+func _tell_prompts() -> void:
 	var asker: int = _wanted.find(_seat.get_seat_index()) if _seat.is_seated() else -1
-	return _net.slot_of(_seats[asker]) if asker >= 0 else -1
-
-
-## The slot of whoever this computer's player is waiting for, or -1.
-func get_asked_slot() -> int:
+	_prompts.asker_slot = _net.slot_of(_seats[asker]) if asker >= 0 else -1
 	var mine: int = _seat.get_seat_index()
 	var asked: int = _wanted[mine] if mine >= 0 and mine < _wanted.size() else -1
-	return _net.slot_of(_seats[asked]) if asked >= 0 else -1
-
-
-func is_bait_out() -> bool:
-	return _launcher.is_out()
+	_prompts.asked_slot = _net.slot_of(_seats[asked]) if asked >= 0 else -1
+	_prompts.bait_out = _launcher.is_out()
 
 
 func _physics_process(delta: float) -> void:
 	if _net.state == NetworkManagerNode.OFFLINE:
 		return
+	_tell_prompts()
 	var is_send_tick: bool = Engine.get_physics_frames() % WizardCrew.TICKS_PER_SEND == 0
 	if multiplayer.is_server():
 		_swaps.tick(delta)
