@@ -61,7 +61,7 @@ func _ready() -> void:
 		_spring_arm.spring_length = default_length
 		_spring_arm.position.x = shoulder_offset
 	_framing_fov = base_fov
-	if _camera != null: _camera.fov = base_fov
+	_compose_camera(0.0)  # a new scene is drawn once before its first _process
 	if capture_mouse_on_ready and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
