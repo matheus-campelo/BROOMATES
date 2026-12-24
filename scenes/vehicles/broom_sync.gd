@@ -5,7 +5,7 @@ extends Node
 ## hands do; the host answers with the crew list and with where the broom is.
 ##
 ## Tree: OnlineWorld (online_world.tscn)
-##       |- GreyboxArena, AudioDirector, VfxDirector, WizardPlayer, WizardCrew, Broom
+##       |- GreyboxArena, VfxDirector, WizardPlayer, WizardCrew, Broom
 ##       '- BroomSync (Node, after all of them)
 ##            '- BaitLauncher (Node)
 
@@ -32,8 +32,8 @@ var _shown_teleports: int = 0
 var _gauges: PackedByteArray = [255, 255, 0]
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
+@onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
-@onready var _audio: AudioDirector = $"../AudioDirector"
 @onready var _vfx: VfxDirector = $"../VfxDirector"
 @onready var _crew: WizardCrew = $"../WizardCrew"
 @onready var _broom: Broom = $"../Broom"

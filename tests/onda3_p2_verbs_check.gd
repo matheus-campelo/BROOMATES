@@ -68,7 +68,7 @@ func _run() -> void:
 	_broom = world.get_node(^"Broom") as Broom
 	_cargo = _broom.get_node(^"BroomCargo") as BroomCargo
 	_hud = _p1.get_node(^"PlayerHud") as PlayerHud
-	var audio: Node = world.get_node(^"AudioDirector")
+	var audio: Node = root.get_node(^"AudioManager")
 	audio.connect(&"sfx_played", func(id: StringName) -> void: _sfx.append(id))
 	_check(_broom.is_anchored() and _cargo != null, "staging: vassoura ancorada c/ cesto")
 	await _test_shared_e_trap(world)

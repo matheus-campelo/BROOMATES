@@ -7,7 +7,7 @@ extends Node3D
 ## on without a cut.
 ##
 ## Tree: MainMenu (Node3D)
-##       |- Backdrop (MenuBackdrop), Audio (AudioDirector)
+##       |- Backdrop (MenuBackdrop)
 ##       |- Screen (CanvasLayer) > Version (VersionLabel), Menu (Control) > Column (VBoxContainer)
 ##       |    Title, Status (MenuStatus), ReturnButton, CreateButton, JoinButton,
 ##       |    JoinRow (AddressField, EnterButton), TrainingButton, QuitButton
@@ -30,8 +30,8 @@ var _lobby: Lobby = null
 var _slide: Tween = null
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
+@onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 @onready var _backdrop: MenuBackdrop = $Backdrop
-@onready var _audio: AudioDirector = $Audio
 @onready var _menu: Control = $Screen/Menu
 @onready var _status: MenuStatus = $Screen/Menu/Column/Status
 @onready var _return: JuicyButton = $Screen/Menu/Column/ReturnButton

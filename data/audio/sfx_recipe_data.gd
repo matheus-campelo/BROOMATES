@@ -14,6 +14,8 @@ extends Resource
 ## Variacao aleatoria de pitch por disparo (fracao, ex.: 0.06 = +/-6%).
 @export_range(0.0, 0.3) var pitch_jitter: float = 0.04
 @export var loop: bool = false
+## How many takes with other noise are made of it, for a sound heard many times in a row.
+@export_range(1, 6) var takes: int = 1
 @export_group("Tom (senoide + harmonicos)")
 @export_range(0.0, 1.0) var tone_amount: float = 0.7
 @export_range(20.0, 8000.0) var freq_start_hz: float = 440.0

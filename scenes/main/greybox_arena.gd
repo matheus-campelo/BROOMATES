@@ -157,8 +157,8 @@ func _bind_juice() -> void:
 	_juice_bound = true
 	var world: Node = get_parent()
 	if world == null or _p1 == null: return
-	var audio: Node = world.get_node_or_null(^"AudioDirector")
-	if audio != null: audio.call(&"bind_world", world)
+	(world.get_node(^"AudioDirector") as AudioDirector).bind_world(world)
+	var audio: AudioManagerNode = get_node(^"/root/AudioManager")
 	_bind_objective(audio)
 	var vfx: Node = world.get_node_or_null(^"VfxDirector")
 	var juice: Node = null
@@ -197,43 +197,43 @@ func _bind_juice() -> void:
 
 ## Verbos do P2: campainha/ajuda do arbitro dele e cesto viram som/VFX
 ## pelos diretores existentes — hooks, sem gameplay novo aqui.
-func _bind_p2_verbs(audio: Node, vfx: Node) -> void:
+func _bind_p2_verbs(audio: AudioManagerNode, vfx: Node) -> void:
 	var arbiter: Node = _p2.get_node_or_null(^"InteractionArbiter") if _p2 != null else null
 	if arbiter != null:
 		arbiter.bell_rung.connect(func(pitch: float) -> void:
-			if audio != null: audio.call(&"play_at", &"bell", _broom.global_position, 1.0, pitch)
+			audio.play_at(&"bell", _broom.global_position, 1.0, pitch)
 			if vfx != null: vfx.call(&"play_ring_glow_at", _broom.global_position + Vector3(0.0, 0.7, 0.0), 0.7))
 		arbiter.assist_given.connect(func(partner: CharacterBody3D) -> void:
-			if audio != null: audio.call(&"play_at", &"grab", partner.global_position, 1.0, 1.4)
+			audio.play_at(&"grab", partner.global_position, 1.0, 1.4)
 			if vfx != null: vfx.call(&"play_dust_at", partner.global_position + Vector3(0.0, 0.1, 0.0), 0.8))
 	var cargo: Node = _broom.get_node_or_null(^"BroomCargo")
-	if cargo != null and audio != null:
+	if cargo != null:
 		cargo.connect(&"cargo_deposited", func(_b: RigidBody3D, _kg: float) -> void:
-			audio.call(&"play_at", &"land", _broom.global_position, 0.7, 0.8))
+			audio.play_at(&"land", _broom.global_position, 0.7, 0.8))
 		cargo.connect(&"cargo_retrieved", func(_b: RigidBody3D, _kg: float) -> void:
-			audio.call(&"play_at", &"grab", _broom.global_position, 0.9, 1.2))
+			audio.play_at(&"grab", _broom.global_position, 0.9, 1.2))
 
 ## Objetivo -> juice: os 4 sinais do ObjectiveDirector ganham ouvinte
 ## (antes 0). So SFX existentes do banco (ui_confirm/ui_denied/
 ## ring_success); HUD nao tem toast generico de pontos (so o de
 ## negacao de embarque), entao delta de score vira SFX de UI, nao toast.
-func _bind_objective(audio: Node) -> void:
+func _bind_objective(audio: AudioManagerNode) -> void:
 	var director: Node = get_node_or_null(^"ObjectiveDirector")
-	if director == null or audio == null: return
+	if director == null: return
 	director.connect(&"objective_started", func() -> void:
 		_objective_just_finished = false
 		_last_score = int(director.call(&"get_score"))
-		audio.call(&"play_ui", &"ui_confirm", 0.9, 1.15))
+		audio.play_ui(&"ui_confirm", 0.9, 1.15))
 	director.connect(&"objective_finished", func(_final: int) -> void:
 		_objective_just_finished = true
-		audio.call(&"play_at", &"ring_success", _broom.global_position, 1.0, 0.8))
+		audio.play_at(&"ring_success", _broom.global_position, 1.0, 0.8))
 	director.connect(&"objective_time_up", func() -> void:
-		audio.call(&"play_ui", &"ui_denied", 0.9, 0.85))
+		audio.play_ui(&"ui_denied", 0.9, 0.85))
 	director.connect(&"score_changed", func(score: int) -> void:
 		var delta: int = score - _last_score
 		_last_score = score
 		if delta == 0 or _objective_just_finished: return
 		if delta > 0:
-			audio.call(&"play_ui", &"ui_confirm", 0.55, 1.3)
+			audio.play_ui(&"ui_confirm", 0.55, 1.3)
 		else:
-			audio.call(&"play_ui", &"ui_denied", 0.7, 0.9))
+			audio.play_ui(&"ui_denied", 0.7, 0.9))
