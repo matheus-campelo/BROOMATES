@@ -33,7 +33,7 @@ func _a_spring_and_no_chain_tows_the_crate() -> void:
 	_add_floor(broom.position)
 	var crate: RigidBody3D = _add(CRATE, broom.position + Vector3(0.0, 0.55 - FLOOR_DROP_M, -5.0))
 	broom.set_input_override(0.0, false, 0.0, true)
-	await _until(func() -> bool: return crate.linear_velocity.length() < 0.01)
+	await _comes_to_rest(crate)
 	var parts: int = _physics_parts()
 	_shoot_at(broom, crate)
 	await _until(func() -> bool: return broom.get_winch().get_load() == crate)
@@ -202,7 +202,7 @@ func _what_falls_out_can_be_picked_up_again() -> void:
 	_add_floor(broom.position)
 	var crate: RigidBody3D = broom.get_cargo().get_items()[0].body
 	broom.get_cargo().spill_all(Vector3.ZERO)
-	await _until(func() -> bool: return crate.linear_velocity.length() < 0.01)
+	await _comes_to_rest(crate)
 	_equal([absf(crate.position.y - broom.position.y + FLOOR_DROP_M - 0.525) < 0.05, WinchAim.is_target(crate),
 			crate.is_in_group(&"grabbable")], [true, true, true], "a spilled crate lies on the floor for hands and hook")
 

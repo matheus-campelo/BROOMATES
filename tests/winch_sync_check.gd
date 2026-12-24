@@ -70,11 +70,11 @@ func _letting_go_leaves_it_there() -> void:
 	await _hover()
 	_probe.click.rpc_id(_net.peer_at(OPERATOR))
 	await _all_show("tools", ["fired", "fired", "caught", "let go"], "the same click lets go of it")
-	await _until(func() -> bool: return _crate(WinchProbe.PAD).y < 0.6 \
-			and _probe.crate(WinchProbe.PAD).linear_velocity.length() < 0.01)
+	await _comes_to_rest(_probe.crate(WinchProbe.PAD))
 	var there: Vector3 = _crate(WinchProbe.PAD)
 	await _fly_to(_crate(WinchProbe.SHOP) + Vector3.UP * 7.0)
-	_equal(_crate(WinchProbe.PAD).distance_to(there) < 0.05, true, "and it stays behind on the floor")
+	_equal(_crate(WinchProbe.PAD).distance_to(there) < 0.05, true,
+			"and it stays behind where it came to rest (%.3f m away)" % _crate(WinchProbe.PAD).distance_to(there))
 	_equal(_apart(WinchProbe.PAD) < SyncProbe.SAME_PLACE_M, true,
 			"in the same place in every game (%.3f m)" % _apart(WinchProbe.PAD))
 

@@ -92,6 +92,11 @@ func _until(done: Callable, wait_sec: float = WAIT_SEC) -> void:
 		await process_frame
 
 
+## Asleep and not only slow: a crate that rocks on an edge has no speed for a moment too.
+func _comes_to_rest(body: RigidBody3D) -> void:
+	await _until(func() -> bool: return body.sleeping)
+
+
 func _equal(actual: Variant, expected: Variant, what: String) -> void:
 	if actual == expected:
 		_passed += 1
