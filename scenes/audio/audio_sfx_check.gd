@@ -29,6 +29,7 @@ func _run() -> void:
 	director.sfx_played.connect(func(sfx_id: StringName) -> void: _played.append(sfx_id))
 	await _test_play_all(director)
 	_test_buses_beds_ui(director)
+	_test_next_scene(director)
 	await _test_turbo(director)
 	await _test_bind_world(director)
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failed])
@@ -95,6 +96,20 @@ func _test_buses_beds_ui(director: AudioDirector) -> void:
 			and AudioDirector.speed_ratio_for(10.0, 10.0) == 1.0
 			and AudioDirector.speed_ratio_for(5.75, 10.0) > 0.45,
 			"amount do turbo e funcao da velocidade")
+
+
+## The menu and the arena have a director each, and making the sounds again would freeze
+## the screen on the way from one to the other.
+func _test_next_scene(director: AudioDirector) -> void:
+	var next: AudioDirector = DIRECTOR_SCENE.instantiate() as AudioDirector
+	root.add_child(next)
+	var remade: Array[StringName] = director.sfx_ids().filter(func(id: StringName) -> bool:
+		return next.get_stream(id) != director.get_stream(id))
+	_assert(remade.is_empty(), "the next scene plays the same sounds, not made again (%s)" % [remade])
+	for bed: String in ["AudioMix/AmbienceLoop", "AudioMix/MusicLoop"]:
+		_assert(next.get_node(bed).get("stream") == director.get_node(bed).get("stream"),
+				"the next scene plays the same %s, not made again" % bed)
+	next.free()
 
 
 func _test_turbo(director: AudioDirector) -> void:

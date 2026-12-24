@@ -159,9 +159,14 @@ func _the_host_starts_the_match() -> void:
 	_push_pad(JOY_BUTTON_DPAD_RIGHT)
 	_equal(_focused(), "StartButton", "with a friend in, the gamepad reaches it")
 	_push_pad(JOY_BUTTON_A)
-	await _until(func() -> bool: return _friend.playing)
+	# Looked at once per frame, before anything else in it: what the last picture showed.
+	var bare: Array[bool] = []
+	await _until(func() -> bool:
+		bare.append(current_scene == null)
+		return _friend.playing)
 	_equal([_friend.playing, current_scene.scene_file_path],
 			[true, "res://scenes/main/online_world.tscn"], "the host is in the arena and calls the friend")
+	_equal(bare.count(true), 0, "no picture between the lobby and the arena is without a scene")
 
 
 ## Only what the player can see, "" otherwise.

@@ -10,8 +10,23 @@ const MAX_PEAK: float = 0.89
 const LOOP_CROSSFADE_SEC: float = 0.25
 const TAIL_FADE_SEC: float = 0.003
 
+static var _made: Dictionary[Variant, AudioStreamWAV] = {}
+
+
+## The sound under that key, made on the first call only. All of them together take most of
+## a second, and the menu and the arena, which use the same ones, would each stand still
+## for that long on opening.
+static func once(key: Variant, make: Callable) -> AudioStreamWAV:
+	if not _made.has(key):
+		_made[key] = make.call()
+	return _made[key]
+
 
 static func render(recipe: SfxRecipeData, seed_value: int) -> AudioStreamWAV:
+	return once([recipe, seed_value], _render.bind(recipe, seed_value))
+
+
+static func _render(recipe: SfxRecipeData, seed_value: int) -> AudioStreamWAV:
 	var samples: PackedFloat32Array = render_samples(recipe, seed_value)
 	var stream: AudioStreamWAV = AudioStreamWAV.new()
 	stream.format = AudioStreamWAV.FORMAT_16_BITS

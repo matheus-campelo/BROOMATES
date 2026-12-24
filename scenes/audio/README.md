@@ -1,8 +1,8 @@
 # Áudio / Juice Sonoro Procedural (ONDA 1)
 
 SFX 100% sintetizados em runtime — **nenhum asset externo, nenhum autoload**.
-Cada som é uma receita (`SfxRecipeData`) renderizada uma vez no `_ready`
-num `AudioStreamWAV` mono 16-bit/22050 Hz e tocada por pool 3D.
+Cada som é uma receita (`SfxRecipeData`) renderizada uma vez por jogo aberto
+(`SfxSynth.once`) num `AudioStreamWAV` mono 16-bit/22050 Hz e tocada por pool 3D.
 
 ## Árvore
 

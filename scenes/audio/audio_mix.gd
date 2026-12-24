@@ -2,7 +2,7 @@ class_name AudioMix
 extends Node
 ## Mixagem nao-3D do juice sonoro: buses (SFX/Ambience/Music/UI/Voice
 ## -> Master), pool de UI e camadas procedurais leves de ambiencia +
-## musica (sem asset externo, geradas uma vez em _build_beds).
+## musica (sem asset externo, geradas uma vez por jogo aberto).
 ## Arvore: AudioDirector > AudioMix > AmbienceLoop + MusicLoop +
 ## UiPool (4x AudioStreamPlayer). O layout persistido vive em
 ## assets/audio/default_bus_layout.tres; ensure_buses() e a rede de
@@ -47,8 +47,9 @@ func setup(beds_enabled: bool = true) -> void:
 		add_child(player)
 		_ui_pool.append(player)
 	_ambience = _make_bed_player("AmbienceLoop", &"Ambience",
-			_render_ambience())
-	_music = _make_bed_player("MusicLoop", &"Music", _render_music())
+			SfxSynth.once(&"ambience", _render_ambience))
+	_music = _make_bed_player("MusicLoop", &"Music",
+			SfxSynth.once(&"music", _render_music))
 	if beds_enabled:
 		_ambience.play()
 		_music.play()
