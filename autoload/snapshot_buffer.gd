@@ -89,9 +89,9 @@ func _spun(from: BodySnapshot, ahead: float) -> Quaternion:
 	if _before == null or _before.teleports != from.teleports \
 			or from.time <= _before.time or ahead <= 0.0:
 		return from.rotation
-	var spin: Quaternion = from.rotation * _before.rotation.inverse()
-	var angle: float = spin.get_angle()
-	if angle < 0.0001:
-		return from.rotation
-	var rate: float = minf(angle / (from.time - _before.time), MAX_SPIN_RAD_S)
-	return Quaternion(spin.get_axis().normalized(), rate * ahead) * from.rotation
+	# Past the end of a slerp, never Quaternion(axis, angle): a body that does not turn
+	# has no axis, which a release build draws as NaN, and the same heading sent with the
+	# other sign reads as a full circle.
+	var angle: float = _before.rotation.angle_to(from.rotation)
+	var turning_s: float = maxf(from.time - _before.time, angle / MAX_SPIN_RAD_S)
+	return _before.rotation.slerp(from.rotation, 1.0 + ahead / turning_s).normalized()
