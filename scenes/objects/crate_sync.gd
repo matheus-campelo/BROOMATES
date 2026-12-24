@@ -106,7 +106,7 @@ func share_basket(crates: PackedInt32Array, laterals: PackedFloat32Array) -> voi
 @rpc("authority", "call_remote", "unreliable")
 func share_places(places: Array[PackedByteArray]) -> void:
 	for index: int in places.size():
-		_crates[index].receive(places[index], WizardCrew.real_clock())
+		_crates[index].receive(places[index], RoomClock.real())
 
 
 func _notice_hands() -> void:

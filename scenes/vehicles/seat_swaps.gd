@@ -1,7 +1,7 @@
 class_name SeatSwaps
 extends RefCounted
 ## Trading seats aboard (GDD 3.2), decided on the host. Asking takes the next seat
-## at once when nobody is in it. Otherwise whoever sits there has a moment to agree
+## at once when nobody awake is in it. Otherwise whoever sits there has a moment to agree
 ## by asking too: nobody loses the controls they hold without wanting to.
 
 ## The crew or what it asks for is different now.
@@ -33,7 +33,7 @@ func ask(seat: int) -> void:
 	var target: int = _after(_wanted[seat] if _wanted[seat] >= 0 else seat)
 	if target == seat:
 		target = _after(seat)
-	if not _broom.is_seat_occupied(target):
+	if not _broom.get_crew().is_awake(target):
 		_broom.swap_seats(seat, target)
 		return
 	_wanted[seat] = target

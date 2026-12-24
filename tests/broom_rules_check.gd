@@ -1,8 +1,9 @@
 extends BroomYardCheck
 ## The rules of the shared broom that one game can prove alone: who controls what,
-## trading seats, the slide and the front shield.
+## trading seats, the slide, the front shield and riders whose players dropped out.
 ## Intent: docs/GDD.md 3.2 (seat table by group size, swaps in flight, seats never
-## decide who can play) and docs/CONTRACTS.md 7.3 (how a swap is agreed on).
+## decide who can play) and docs/CONTRACTS.md 7.3 (how a swap is agreed on, and what a
+## sleeping crew does to the broom).
 ## Run: godot --headless --path . --script res://tests/broom_rules_check.gd
 
 ## GDD 3.2. The pair has nobody else for the brake, so seat 2 has that too.
@@ -17,6 +18,7 @@ const SPEED: float = 8.0
 func _run() -> void:
 	_each_seat_has_its_part()
 	_asking_goes_round_the_seats()
+	await _a_sleeping_crew_comes_down()
 	await _the_shield_takes_a_crash_in_front()
 	await _a_crash_throws_who_is_out_of_the_seat()
 	await _four_climb_like_two()
@@ -63,6 +65,19 @@ func _asking_goes_round_the_seats() -> void:
 			"and so is every offer when somebody leaves")
 	swaps.ask(3)
 	_equal(broom.get_crew().seat_of(crew[3]), 0, "a free seat needs nobody's yes")
+
+
+func _a_sleeping_crew_comes_down() -> void:
+	var broom: Broom = _new_broom()
+	var crew: Array[Node] = [_greedy_wizard(), _greedy_wizard()]
+	for wizard: Node in crew:
+		broom.claim_seat(wizard)
+	crew[1].add_to_group(RemoteWizard.ASLEEP)
+	_equal(_obeyed(broom, crew[1]), SEATS[2][0], "only who is awake controls anything")
+	crew[0].add_to_group(RemoteWizard.ASLEEP)
+	await _until(func() -> bool: return broom.linear_velocity.y < -0.5)
+	_equal([broom.linear_velocity.y < -0.5, broom.get_crew().occupants().size()], [true, 2],
+			"with everyone asleep the broom comes down with them aboard")
 
 
 func _the_shield_takes_a_crash_in_front() -> void:

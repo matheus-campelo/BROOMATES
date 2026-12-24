@@ -26,17 +26,21 @@ var join_timeout_sec: float
 @abstract func connect_to_room(address: String) -> MultiplayerPeer
 
 
-## Host only, once per connection, before anything is sent on it.
+## Once per connection, on both ends, before anything is sent on it.
 @abstract func tune_connection(peer: MultiplayerPeer, peer_id: int) -> void
 
 
-## Host only. How the other guests reach this one without going through the
-## host, empty where the host passes everything on.
-@abstract func guest_address(peer: MultiplayerPeer, peer_id: int) -> String
+## What this player shows a host, and nobody else, to be known again (CONTRACTS 7).
+@abstract func credential() -> String
 
 
-## Whenever the host tells a guest who is in the room: peer id to guest_address(),
-## the player's own included. Nobody once the room ends.
+## Host only. Who a player is, the same every time they come back and safe to tell
+## the other guests: from their credential, or from the connection when it knows.
+@abstract func person_of(peer: MultiplayerPeer, peer_id: int, shown: String) -> String
+
+
+## Whenever the host tells a guest who is in the room: peer id to person_of(), the
+## player's own included. Nobody once the room ends.
 @abstract func meet_guests(peer: MultiplayerPeer, guests: Dictionary[int, String]) -> void
 
 
@@ -46,6 +50,12 @@ var join_timeout_sec: float
 
 ## Whatever was already sent to this player still arrives.
 @abstract func drop_connection(peer: MultiplayerPeer, peer_id: int) -> void
+
+
+## Host only, when the room ends: gets what `send` sends to every guest before their
+## connections close.
+@abstract func say_goodbye(peer: MultiplayerPeer, guests: PackedInt32Array,
+		send: Callable) -> void
 
 
 ## What a friend types to reach a room opened here, best guess first.

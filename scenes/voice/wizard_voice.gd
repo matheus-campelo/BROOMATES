@@ -23,6 +23,8 @@ const PACE_SOUNDS: int = 50
 const EARLY_SAMPLES: int = VoiceMicrophone.SAMPLE_RATE * 60 / 1000
 
 var wizard: RemoteWizard
+## NetworkManager.person_of its player.
+var person: String
 ## 1 is as sent, 2 is the loudest, 0 is silent.
 var volume: float = 1.0: set = set_volume
 

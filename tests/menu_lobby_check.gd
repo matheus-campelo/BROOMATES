@@ -2,7 +2,8 @@ extends MenuCheck
 ## The real main menu, driven by key and gamepad events, with a second game in
 ## this process that hosts or joins over ENet.
 ## Intent: docs/PROGRESS.md M1.1 "menu principal leva ao lobby; host cria sala,
-## cliente entra por IP" and AGENTS.md 2 "Gamepad com paridade".
+## cliente entra por IP", M1.7 "UI minima de erro/reconexao" and AGENTS.md 2 "Gamepad
+## com paridade".
 ## Run: godot --headless --path . --script res://tests/menu_lobby_check.gd
 
 var _mine: NetworkManagerNode
@@ -20,6 +21,8 @@ func _run() -> void:
 	await _host_with_a_gamepad()
 	await _wrong_address_and_cancel()
 	await _join_by_typing_the_address()
+	await _go_back_to_a_room_that_was_lost()
+	await _another_version_says_which_one()
 	await _training_opens_the_arena()
 	await _the_host_starts_the_match()
 	_finish("MENU")
@@ -88,6 +91,42 @@ func _join_by_typing_the_address() -> void:
 	_equal(_status(), "O anfitrião fechou a sala.", "the menu says why the room ended")
 
 
+func _go_back_to_a_room_that_was_lost() -> void:
+	_friend.create_room()
+	_mine.join_room(LOCALHOST)
+	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])
+	_friend.transport.drop_connection(_friend.multiplayer.multiplayer_peer, _friend.peer_at(1))
+	await _until_menu("ReturnButton")
+	_equal([_status(), _focused()], ["A conexão com o anfitrião caiu.", "ReturnButton"],
+			"the menu says that the connection was lost, and going back comes first")
+	_mine.transport.join_timeout_sec = 0.3
+	_friend.leave_room()
+	_push_pad(JOY_BUTTON_A)
+	await _until(func() -> bool: return _mine.last_error == &"unreachable")
+	_equal([_status(), _focused()], ["Essa sala não respondeu.", "ReturnButton"],
+			"a try that nobody answers leaves the gamepad on the button")
+	_mine.transport.join_timeout_sec = WAIT_SEC
+	_friend.create_room()
+	_push_pad(JOY_BUTTON_A)
+	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])
+	_equal(_names(), ["Aprendiz 1", "Você", "", ""], "one press on the gamepad and the player is back")
+	_friend.leave_room()
+	await _until_menu()
+	_equal(_return_button().visible, false, "a room that the host closed has no way back")
+
+
+func _another_version_says_which_one() -> void:
+	var ours: String = _friend.door.version
+	_friend.door.version = "9.9.9"
+	_friend.create_room()
+	_mine.join_room(LOCALHOST)
+	await _until(func() -> bool: return _mine.state == &"offline")
+	_equal(_status(), "A sala usa a versão 9.9.9 do jogo, e a sua é a %s." % ours,
+			"a room of another version says both, so that the two know who updates")
+	_friend.leave_room()
+	_friend.door.version = ours
+
+
 func _training_opens_the_arena() -> void:
 	_push_pad(JOY_BUTTON_DPAD_DOWN)
 	_push_pad(JOY_BUTTON_DPAD_DOWN)
@@ -124,3 +163,7 @@ func _the_host_starts_the_match() -> void:
 
 func _start_button() -> JuicyButton:
 	return current_scene.get_node(^"Lobby/Screen/Hud/StartButton") as JuicyButton
+
+
+func _return_button() -> JuicyButton:
+	return current_scene.get_node(^"Screen/Menu/Column/ReturnButton") as JuicyButton

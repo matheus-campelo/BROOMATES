@@ -1,7 +1,7 @@
 class_name InviteList
 extends VBoxContainer
-## The friends who are online, side by side: pressing one calls that friend into
-## the room. Follows who comes and goes while the room is open.
+## The friends who are online and not in the room, side by side: pressing one calls
+## that friend in. Follows who comes and goes while the room is open.
 ##
 ## Tree: InviteList (VBoxContainer)
 ##       |- Caption (Label)
@@ -13,8 +13,9 @@ const FRIEND_SIZE: Vector2 = Vector2(320.0, 72.0)
 const FRIEND_FONT_SIZE: int = 28
 const CAPTION: String = "Convidar amigos"
 const NOBODY: String = "Nenhum amigo online na Steam"
+const ALL_HERE: String = "Os amigos online já estão aqui"
 
-var _transport: NetworkTransport
+var _net: NetworkManagerNode
 var _audio: AudioDirector
 var _button_of: Dictionary[int, JuicyButton] = {}
 
@@ -24,9 +25,11 @@ var _button_of: Dictionary[int, JuicyButton] = {}
 @onready var _refresh: Timer = $Refresh
 
 
-func open(transport: NetworkTransport, audio: AudioDirector) -> void:
-	_transport = transport
+func open(net: NetworkManagerNode, audio: AudioDirector) -> void:
+	_net = net
 	_audio = audio
+	_net.peer_connected_game.connect(_show_friends.unbind(1))
+	_net.peer_disconnected_game.connect(_show_friends.unbind(1))
 	_refresh.timeout.connect(_show_friends)
 	_refresh.start()
 	_show_friends()
@@ -35,18 +38,19 @@ func open(transport: NetworkTransport, audio: AudioDirector) -> void:
 
 
 func _show_friends() -> void:
-	var online: Dictionary[int, String] = _transport.online_friends()
+	var online: Dictionary[int, String] = _net.transport.online_friends()
+	var missing: Array[int] = online.keys().filter(
+			func(friend_id: int) -> bool: return not _net.has_person(str(friend_id)))
 	for friend_id: int in _button_of.keys():
-		if not online.has(friend_id):
+		if not missing.has(friend_id):
 			_remove(friend_id)
-	for friend_id: int in online:
-		if not _button_of.has(friend_id):
-			_add(friend_id, online[friend_id])
-	var place: int = 0
-	for friend_id: int in online:
-		_friends.move_child(_button_of[friend_id], place)
-		place += 1
-	_caption.text = NOBODY if online.is_empty() else CAPTION
+	for place: int in missing.size():
+		if not _button_of.has(missing[place]):
+			_add(missing[place], online[missing[place]])
+		_friends.move_child(_button_of[missing[place]], place)
+	_caption.text = CAPTION
+	if missing.is_empty():
+		_caption.text = NOBODY if online.is_empty() else ALL_HERE
 
 
 func _add(friend_id: int, friend_name: String) -> void:
@@ -90,7 +94,7 @@ func _invite(friend_id: int) -> void:
 	var button: JuicyButton = _button_of[friend_id]
 	if button.is_answering():
 		return
-	if _transport.invite(friend_id):
+	if _net.transport.invite(friend_id):
 		button.answer("Convite enviado")
 	else:
 		button.answer("Não foi enviado")

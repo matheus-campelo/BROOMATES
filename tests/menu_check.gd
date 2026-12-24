@@ -6,9 +6,9 @@ extends RoomCheck
 
 
 ## A lobby that is closing hears the keys until the frame ends.
-func _until_menu() -> void:
+func _until_menu(first_button: String = "CreateButton") -> void:
 	await _until(func() -> bool:
-		return _focused() == "CreateButton" and not current_scene.has_node(^"Lobby"))
+		return _focused() == first_button and not current_scene.has_node(^"Lobby"))
 
 
 ## Name over each place, "" when it is free; empty when there is no lobby.
