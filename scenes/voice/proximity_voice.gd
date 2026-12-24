@@ -15,7 +15,7 @@ signal voice_added(voice: WizardVoice)
 const OPENING_COPIES: int = 3
 const VOICE_SCENE: PackedScene = preload("res://scenes/voice/wizard_voice.tscn")
 
-## Nothing to stand on is below this: a wizard there is falling into the abyss.
+## Nothing to stand on is below this: a wizard on foot there is falling into the abyss.
 @export var abyss_y: float = -1.0
 
 var settings: VoiceSettings = VoiceSettings.new()
@@ -42,7 +42,7 @@ func _ready() -> void:
 
 func _process(_delta: float) -> void:
 	microphone.held = _input.voice_ptt_held
-	microphone.falling = _wizard.global_position.y < abyss_y
+	microphone.falling = _wizard.global_position.y < abyss_y and not _wizard.is_seated()
 	_shake.loudness = microphone.level() if microphone.is_talking() else 0.0
 	var ears: Camera3D = get_viewport().get_camera_3d()
 	for voice: WizardVoice in _voices.values():

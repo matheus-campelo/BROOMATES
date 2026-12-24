@@ -137,6 +137,19 @@ func _mute_and_abyss_silence_everyone() -> void:
 	_probe.wizard().global_position.y = 1.0
 	await _until(func() -> bool: return _probe.listeners(0) == [1, 2])
 	_equal(_probe.listeners(0), [1, 2], "and is heard again when it is back")
+	await _fly_below_the_ground()
+	_equal(_probe.listeners(0), [1, 2], "low on the broom nobody is falling, so everyone still hears it")
+
+
+func _fly_below_the_ground() -> void:
+	var broom: Broom = current_scene.get_node(^"Broom") as Broom
+	_probe.wizard().global_position = broom.global_position + Vector3(1.8, 0.0, 0.0)
+	_probe.wizard().set_physics_process(true)
+	press_key(KEY_E, true)
+	await _until(_probe.wizard().is_seated)
+	press_key(KEY_E, false)
+	broom.global_position.y = -3.0
+	await _wait(1.0)
 
 
 func _a_dead_microphone_says_so() -> void:
