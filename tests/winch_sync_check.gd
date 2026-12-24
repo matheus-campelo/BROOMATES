@@ -38,14 +38,15 @@ func _the_guest_hooks_a_crate() -> void:
 	await _until(func() -> bool: return _probe.all_show("height").min() > 2.6)
 	_press(OPERATOR, KEY_W, false)
 	await _hover()
-	_aim(Vector3(0.0, 6.0, -10.0))
+	_aim(OPERATOR, Vector3(0.0, 6.0, -10.0))
 	_probe.click.rpc_id(_net.peer_at(OPERATOR))
 	await _all_show("tools", ["fired"], "a shot at nothing flies out in every game")
 	await _all_show("hook", Winch.State.STOWED, "and comes back")
 	_equal(_probe.all_show("tools"), [["fired"], ["fired"]], "with nothing on it")
-	_aim(_crate(WinchProbe.PAD))
+	for slot: int in [PILOT, OPERATOR]:
+		_aim(slot, _crate(WinchProbe.PAD))
 	await _until(func() -> bool: return _probe.shown_by(OPERATOR, "aims"))
-	_equal(_probe.all_show("aims"), [false, true], "the ring is on the operator's screen only")
+	_equal(_probe.all_show("aims"), [false, true], "both look at the crate, and the ring is on the operator's screen only")
 	_probe.click.rpc_id(_net.peer_at(OPERATOR))
 	await _all_show("hook", Winch.State.CAUGHT, "the hook holds the crate in every game")
 
@@ -100,7 +101,7 @@ func _the_crate_comes_out_of_the_roof() -> void:
 	await _until(func() -> bool: return _lowest(WinchProbe.SHOP) > ROOF_M)
 	_equal(_lowest(WinchProbe.SHOP) > ROOF_M, true,
 			"the hook lifts the crate out through the roof in every game (%.1f m up)" % _lowest(WinchProbe.SHOP))
-	_equal(_probe.broom().global_position.distance_to(over) < 0.3, true,
+	_equal(_probe.broom().global_position.distance_to(over) < 0.04, true,
 			"and the broom bears the weight (%.2f m)" % _probe.broom().global_position.distance_to(over))
 	_tap(PILOT, KEY_SPACE)
 	await _all_show("crane", false, "the pilot flies on")
@@ -177,8 +178,8 @@ func _fly_to(there: Vector3) -> void:
 		_press(keys[key], key, key == KEY_CTRL)
 
 
-func _aim(there: Vector3) -> void:
-	_probe.look_at.rpc_id(_net.peer_at(OPERATOR), there)
+func _aim(slot: int, there: Vector3) -> void:
+	_probe.look_at.rpc_id(_net.peer_at(slot), there)
 
 
 func _crate(index: int) -> Vector3:

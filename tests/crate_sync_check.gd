@@ -124,8 +124,11 @@ func _a_changed_game_gets_nothing() -> void:
 	_equal([_probe.all_show("holders"), _probe.all_show("basket")],
 			[_in_each_game([NOBODY, NOBODY]), _in_each_game([])], "forged messages give nobody a crate")
 	_equal(_off_the_host(places) < SyncProbe.SAME_PLACE_M, true, "nor move one")
+	# There is a ramp between them, which may stop it.
+	_probe.stand_at.rpc_id(_net.peer_at(3), Vector3(_crate().x - 2.5, 0.1, _crate().z))
+	await _until(func() -> bool: return _probe.place(3).distance_to(_crate()) < 3.0)
 	await _walk_to(3, _crate(), 1.0, 1.4)
-	for time: int in 2:  # the first E may pick up the hat that came back there too
+	for time: int in 3:  # E takes the hat and the beard first if they came back there too
 		if _probe.shown_by(3, "holders")[WinchProbe.PAD] == NOBODY:
 			await _tap(3, KEY_E)
 			await _until(func() -> bool: return _probe.shown_by(3, "holders")[WinchProbe.PAD] == 3, 1.0)
@@ -141,7 +144,7 @@ func _who_leaves_drops_it() -> void:
 	await _held_by(NOBODY, "whoever is gone holds nothing")
 	await _until(func() -> bool: return _crate().y < 0.6)
 	await _is_in_one_place("where they stood")
-	_equal(_crate().y > 0.4, true, "and it lies on the floor")
+	_equal([_crate().y > 0.4, _crate().y < 0.6], [true, true], "and it lies on the floor")
 
 
 func _held_by(slot: int, text: String) -> void:

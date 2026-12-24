@@ -130,7 +130,9 @@ func click() -> void:
 	RoomCheck.press_mouse(MOUSE_BUTTON_LEFT, false)
 
 
-## Everything a changed game could send to have a crate, the hook or the crane.
+## Everything a changed game could send to have a crate, the hook or the crane. What
+## only the host may tell goes to another guest alone: the host would notice and tell
+## everybody how it really is.
 @rpc("authority", "call_remote", "reliable")
 func cheat_at_crates(victim: int) -> void:
 	var host: int = NetworkManagerNode.HOST_ID
@@ -139,11 +141,11 @@ func cheat_at_crates(victim: int) -> void:
 		crates.request_hands.rpc_id(host, PlayerHands.Act.GRAB, index, Vector3.FORWARD, 0.0)
 	for act: SeatController.Act in [SeatController.Act.WINCH, SeatController.Act.CRANE, SeatController.Act.HORN]:
 		sync().request_act.rpc_id(host, act, Vector3.DOWN)
-	var nowhere: Array[PackedByteArray] = [[], []]
-	for target: int in [host, victim]:
-		crates.share_holder.rpc_id(target, PAD, _me(), Vector3.UP)
-		crates.share_basket.rpc_id(target, PackedInt32Array([PAD]), PackedFloat32Array([0.0]))
-		crates.share_places.rpc_id(target, nowhere)
+	var elsewhere: PackedByteArray = _far_from_now().to_bytes()
+	var places: Array[PackedByteArray] = [elsewhere, elsewhere]
+	crates.share_places.rpc_id(victim, places)
+	crates.share_holder.rpc_id(victim, PAD, _me(), Vector3.UP)
+	crates.share_basket.rpc_id(victim, PackedInt32Array([SHOP]), PackedFloat32Array([0.0]))
 
 
 ## Made-up numbers from somebody who may ask.

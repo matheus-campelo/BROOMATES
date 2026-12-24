@@ -33,7 +33,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | Vassoura (`broom`) | `3` | `1, 2, 3, 4, 6, 7` | Passageiros travados no assento ignoram colisão com o próprio casco |
 | Loot físico (`loot_item`) | `4` *(+ `11` se metálico, `9` se rebocável)* | `1, 2, 3, 4, 6, 7` | Dano por impacto acima de 4 m/s |
 | Caixa compartilhada (`shared_crate`) | `4, 9` | `1, 2, 3, 4, 6, 7` | Loot rebocável do M1.4 (§7.5), ainda sem dano |
-| Poste de amarração (`mooring_post`) | `1, 9` | — | Alvo fixo: o guincho puxa a vassoura até ele |
+| Poste de amarração (`mooring_post`) | `1, 9` | nenhuma | Alvo fixo: o guincho puxa a vassoura até ele |
 | Chapéu/Barba soltos | `5` | `1` | Quicam apenas no cenário (evita travar mago/vassoura); Pombo detecta via `Area3D` |
 | Inimigos (`BaseEnemy`) | `6` | `1, 2, 3, 4, 6, 7` | Pombo também consulta grupo `detached_cosmetic` |
 | Armadilhas | `7` | `2, 3, 4, 5, 6` | Ventilador afeta magos, chapéus e loot |
@@ -432,13 +432,14 @@ Só o host move caixas. O loot do M2.6 entra pelo mesmo caminho.
 - **Embarcar com a caixa na mão não dá:** guarde no cesto, com E perto da vassoura, ou solte antes.
 
 Medido em 24/12/2026 com `tests/winch_sync_check.gd` e `tests/crate_sync_check.gd`, no mesmo PC Linux, dois a quatro jogos, com atraso, variação e perda simulados (`tc netem`).
-A distância é a da caixa solta na tela de cada jogo até o caminho que ela fez no host; o limite do gate é 0,5 m:
+A distância é a da caixa solta na tela de cada jogo até o caminho que ela fez no host, e a tabela traz a pior de três rodadas.
+O limite do gate é 0,5 m:
 
 | Maior distância | Mesmo PC | 150 ms ±20, perda 2 % | 250 ms ±20, perda 5 % |
 | --- | --- | --- | --- |
-| Rebocada e solta | @T0 | @T1 | @T2 |
-| Içada pelo teto e levada | @C0 | @C1 | @C2 |
-| Arremessada | @A0 | @A1 | @A2 |
+| Rebocada e solta | 0,01 m | 0,06 m | 0,06 m |
+| Içada pelo teto e levada | 0,01 m | 0,07 m | 0,07 m |
+| Arremessada | 0,05 m | 0,05 m | 0,17 m |
 
 ## 8. Save e Persistência
 

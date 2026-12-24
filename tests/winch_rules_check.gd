@@ -74,12 +74,13 @@ func _a_wall_keeps_the_hook_out() -> void:
 	_equal(seen, ["stowed"], "and comes back from the wall with nothing")
 
 
-## GDD 3.2: the winch holds the broom in an emergency landing.
+## GDD 3.2: the winch holds the broom in an emergency landing. The post stands aside, so
+## that only the rope can stop the broom and not the post itself.
 func _a_post_moors_the_broom() -> void:
 	var brooms: Array[Broom] = [_new_broom(), _new_broom()]
 	for broom: Broom in brooms:
 		_fill(broom, 2)
-	var post: PhysicsBody3D = _add(POST, brooms[0].position + Vector3(0.0, -2.0, -5.0))
+	var post: PhysicsBody3D = _add(POST, brooms[0].position + Vector3(5.0, -2.0, 0.0))
 	await physics_frame
 	_shoot_at(brooms[0], post)
 	await _until(func() -> bool: return brooms[0].get_winch().get_load() == post)
