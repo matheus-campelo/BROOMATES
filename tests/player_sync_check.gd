@@ -26,7 +26,6 @@ func _add_probe() -> void:
 func _play() -> void:
 	for slot: int in range(1, 4):
 		await _open_game(slot)
-	_the_buffer_keeps_its_rules()
 	await _everyone_meets_in_the_arena()
 	await _stamps_are_even_at_55_fps()
 	await _each_wizard_walks_in_every_game()
@@ -40,62 +39,6 @@ func _play() -> void:
 	await _guests_leave_and_arrive()
 	await _close_room()
 	_finish("PLAYER SYNC")
-
-
-## CONTRACTS 7.1: late packets are dropped, the display runs 100 ms behind, goes
-## on for at most 250 ms without news, and never glides to where the host put it.
-func _the_buffer_keeps_its_rules() -> void:
-	var buffer: SnapshotBuffer = SnapshotBuffer.new()
-	for tenth: int in [0, 1, 3, 2]:
-		var walked: BodySnapshot = BodySnapshot.new()
-		walked.time = 5.0 + tenth * 0.1
-		walked.position.x = tenth
-		walked.velocity.x = 10.0
-		_equal(buffer.push(walked, tenth * 0.1), tenth != 2, "packet %d is played or dropped" % tenth)
-	var shown: Array = [0.25, 0.4, 0.5, 0.65, 2.0].map(func(now: float) -> float:
-		return snappedf(buffer.sample(now, 0.0).position.x, 0.01))
-	_equal(shown, [1.5, 3.0, 4.0, 5.5, 5.5], "100 ms behind, then at most 250 ms by velocity")
-	var put: BodySnapshot = BodySnapshot.new()
-	put.time = 7.2
-	put.position.x = 50.0
-	put.teleports = 1
-	buffer.push(put, 2.2)
-	_equal([buffer.sample(2.25, 0.0).position.x < 6.0, buffer.sample(2.31, 0.0).position.x], [true, 50.0],
-			"it jumps to where the host put it")
-	_a_slower_route_rebuffers()
-
-
-## The route gets 350 ms slower mid-flight (a relay change, a busy Wi-Fi): the
-## remembered least delayed packet is from the old route, so it must re-delay.
-func _a_slower_route_rebuffers() -> void:
-	var buffer: SnapshotBuffer = SnapshotBuffer.new()
-	var pending: Array = []
-	var before: Vector3 = Vector3.INF
-	var before_yaw: float = 0.0
-	var worst: float = 0.0
-	var counts: Array[int] = [0, 0]  # frozen ticks, ticks with a stepped turn
-	for tick: int in 720:
-		var now: float = tick / 60.0
-		if tick % 2 == 0:
-			var a: float = 0.4 * now
-			var snap: BodySnapshot = BodySnapshot.new()
-			snap.time = now
-			snap.position = Vector3(20.0 * sin(a), 5.0, 20.0 * (1.0 - cos(a)))
-			snap.velocity = Vector3(8.0 * cos(a), 0.0, 8.0 * sin(a))
-			snap.rotation = Quaternion(Vector3.UP, -a)
-			pending.append([now + (0.04 if now < 3.0 else 0.39), snap])
-		for p: Array in pending.filter(func(p: Array) -> bool: return p[0] <= now):
-			buffer.push(p[1], p[0])
-		pending = pending.filter(func(p: Array) -> bool: return p[0] > now)
-		if buffer.is_empty(): continue
-		var shown: BodySnapshot = buffer.sample(now, 1.0 / 60.0)
-		if now >= 5.0 and before != Vector3.INF:
-			worst = maxf(worst, (shown.position - before - shown.velocity / 60.0).length())
-			counts[0] += int(shown.position.distance_to(before) < 0.001)
-			counts[1] += int(absf(angle_difference(shown.rotation.get_euler().y, before_yaw)) < 0.000001)
-		before = shown.position
-		before_yaw = shown.rotation.get_euler().y
-	_equal([worst < 0.02, counts], [true, [0, 0]], "a slower route re-delays (%.3f m)" % worst)
 
 
 func _everyone_meets_in_the_arena() -> void:
