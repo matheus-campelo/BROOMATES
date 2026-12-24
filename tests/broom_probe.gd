@@ -52,6 +52,8 @@ func _observe() -> Dictionary:
 		"turbo": shown_broom.is_turbo_active(),
 		"shield": shown_broom.get_shield().is_up(),
 		"bait": _bait != null,
+		"flight": (get_tree().current_scene.get_node(^"FlightSign/Board/TitleLabel") as Label3D).text,
+		"pulled": _pulled_arrows(shown_broom.get_node(^"PullArrows") as PullArrows),
 		"squawks": _squawks,
 		"hits": _hits,
 		"off_seat_m": _worst_off_seat_m,
@@ -72,6 +74,12 @@ func _process(_delta: float) -> void:
 		if not seat.is_sliding():
 			_worst_off_seat_m = maxf(_worst_off_seat_m, (occupant as Node3D).global_position.distance_to(
 					_shown_broom.get_seat_marker(seat.get_seat_index()).global_position))
+
+
+## The arrows that this game shows bigger than at rest, none when it shows no arrows.
+func _pulled_arrows(arrows: PullArrows) -> Array:
+	return range(4).filter(func(index: int) -> bool:
+		return arrows.visible and (arrows.get_child(index) as Node3D).scale.x > 1.0)
 
 
 func _is_asleep(occupant: Node) -> bool:
@@ -143,7 +151,8 @@ func cheat_at_broom(victim: int) -> void:
 	sync().request_fly.rpc_id(host, 1 << 40, Vector2(9.0, 9.0), true, true)
 	var elsewhere: PackedByteArray = _far_from_now().to_bytes()
 	for target: int in [host, victim]:
-		sync().share_crew.rpc_id(target, PackedInt32Array([_me(), _me()]), PackedInt32Array([-1, -1]))
+		sync().share_crew.rpc_id(target, PackedInt32Array([_me(), _me()]), PackedInt32Array([-1, -1]),
+				BroomData.Flight.SPLIT)
 		sync().share_broom.rpc_id(target, elsewhere, PackedByteArray([0, 0, 9]), PackedByteArray(), elsewhere)
 		sync().show_hit.rpc_id(target, 9.0, BroomSync.Hit.HARD_LANDING)
 

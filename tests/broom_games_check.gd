@@ -4,6 +4,10 @@ extends GamesCheck
 ## Base of the checks that fly the shared broom in several real games: who comes,
 ## what they press and what every game shows.
 
+## The gate of M1 allows 0.5 m. At full speed a broom that only jumps from one packet
+## to the next moves 0.15 m too far in a tick, so a smooth one must stay below that.
+const SMOOTH_M: float = 0.1
+
 var _probe: WinchProbe = WinchProbe.new()
 
 
@@ -30,6 +34,16 @@ func _land(pilot: int) -> void:
 		await _tap(pilot, KEY_S)
 		await _hover()
 	(current_scene.get_node(^"GreyboxArena") as GreyboxArena).queue_return(_probe.broom())
+
+
+func _flies_smoothly(how: String, seconds: float) -> void:
+	_probe.forget_measures.rpc()
+	await _wait(seconds)
+	var correction_m: float = _probe.all_show("correction_m").max()
+	var off_seat_m: float = _probe.all_show("off_seat_m").max()
+	_equal([correction_m < SMOOTH_M, off_seat_m < 0.01], [true, true],
+			"%s nothing jumps and nobody is off the seat (%.3f and %.4f m, now at %.1f m/s)" % [
+			how, correction_m, off_seat_m, _probe.broom().linear_velocity.length()])
 
 
 func _hover() -> void:
