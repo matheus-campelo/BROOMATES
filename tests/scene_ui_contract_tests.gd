@@ -1,7 +1,8 @@
 class_name SceneUiContractTests
 extends RefCounted
 ## Contratos de UI da cena (tema/fonte/titulo do HUD, rotulos dos
-## aneis/objetivo, texto das placas da arena), chamados por
+## aneis/objetivo, texto das placas da arena) e da cena exportada
+## (camera do P2 desligada, nome do P2), chamados por
 ## tests/run_tests.gd no grupo contracts+camera.
 
 var passed: int = 0
