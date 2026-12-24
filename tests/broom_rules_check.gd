@@ -86,7 +86,7 @@ func _a_sleeping_crew_comes_down() -> void:
 func _an_empty_broom_anchors_across_a_prop() -> void:
 	var under_nose: Vector3 = Vector3(0.0, -1.5, -1.2)
 	var empty: Broom = _new_broom()
-	_add_block(empty.position + under_nose, Vector3.ONE)
+	var prop: StaticBody3D = _add_block(empty.position + under_nose, Vector3.ONE)
 	var ridden: Broom = _new_broom()
 	_add_block(ridden.position + under_nose, Vector3.ONE)
 	_fill(ridden, 2)
@@ -101,6 +101,12 @@ func _an_empty_broom_anchors_across_a_prop() -> void:
 			"held up by a prop, an empty broom anchors and one with riders does not")
 	_equal([climbing.position.y < top - 1.0, climbing.is_anchored()], [true, false],
 			"one that loses its riders in a climb comes down without anchoring in the air")
+	prop.free()
+	empty.break_anchor()
+	var rest: float = empty.position.y
+	await _until(func() -> bool: return empty.is_anchored() or empty.position.y < rest - 1.0)
+	_equal([empty.position.y < rest - 1.0, empty.is_anchored()], [true, false],
+			"with the prop gone and its anchor broken, the empty broom goes down again")
 	var head: float = on_a_head.position.y
 	_equal([head > 18.5, on_a_head.is_anchored()], [true, false], "nor does it anchor on a wizard's head")
 	wizard.position.x += 5.0
