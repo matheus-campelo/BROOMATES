@@ -5,9 +5,9 @@ extends Node
 
 ## Campos do snapshot completo de input (verbos + assento) e sua forma
 ## serializavel em Dictionary. Separado do PlayerInput pelo teto de
-## linhas: aqui mora o DADO (o que trafega p/ o host no M1), la mora a
+## linhas: aqui mora o DADO, la mora a
 ## amostragem do device local (perfil P1/P2) e a semantica de pulo.
-## Quem consome le os campos publicos; quem produz (device, rede ou
+## Quem consome le os campos publicos; quem produz (device ou
 ## teste) preenche via apply_snapshot_data()/inject_snapshot_data().
 
 ## Snapshot do tick atual (convencao Input.get_vector: y+ = para tras).
@@ -65,7 +65,7 @@ func make_snapshot() -> Dictionary:
 	}
 
 
-## Injeta snapshot completo p/ o proximo poll() (peer remoto ou teste).
+## Injeta snapshot completo p/ o proximo poll() (teste).
 func inject_snapshot_data(data: Dictionary) -> void:
 	_injected = data.duplicate()
 

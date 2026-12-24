@@ -122,10 +122,23 @@ func cheat(victim: int) -> void:
 ## Tells the host this wizard is somewhere it did not walk to.
 @rpc("authority", "call_remote", "reliable")
 func claim(position: Vector3) -> void:
+	_claim(position, 0, 1)
+
+
+## Each refusal raises the host's count of returns, which a changed game can guess.
+@rpc("authority", "call_remote", "reliable")
+func jump_after_refusals(jumps: int, metres: float) -> void:
+	var start: Vector3 = wizard().global_position
+	for jump: int in jumps:
+		_claim(start + Vector3.FORWARD * 90.0, jump, jump * 2 + 1)
+		_claim(start + Vector3.FORWARD * metres * (jump + 1), jump + 1, jump * 2 + 2)
+
+
+func _claim(position: Vector3, returns_ahead: int, order: int) -> void:
 	var there: BodySnapshot = RemoteWizard.snapshot_of(wizard())
 	there.position = position
-	there.time = crew()._clock + 0.002
-	there.teleports = crew()._teleports
+	there.time = crew()._clock + order * 0.002
+	there.teleports = crew()._teleports + returns_ahead
 	crew().request_move.rpc_id(NetworkManagerNode.HOST_ID, there.to_bytes())
 
 

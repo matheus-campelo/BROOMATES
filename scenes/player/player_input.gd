@@ -4,16 +4,16 @@ extends InputSnapshot
 ## o snapshot daqui, ninguem mais chama Input.* nem tecla hardcoded.
 ## Dois perfis locais no mesmo processo: P1 (acoes canonicas, gamepad 0)
 ## e P2 (acoes p2_*, gamepad 1) — o P2 e o mesmo WizardPlayer com
-## local_player_index=1, sem driver externo na arena. Avatar remoto
-## (rede/teste) nao le device: recebe o snapshot do dono e injeta com
-## inject_snapshot_data(), que o proximo poll() consome uma vez.
+## local_player_index=1, sem driver externo na arena. Um teste
+## preenche o snapshot com inject_snapshot_data(), que o proximo poll()
+## consome uma vez. Em rede o mago de outro jogador nao tem PlayerInput:
+## viaja o lugar dele, nunca a tecla (RemoteWizard, CONTRACTS 7.2).
 ##
 ## Snapshot COMPLETO (verbos + assento), serializavel em Dictionary via
 ## make_snapshot()/inject_snapshot_data(): movimento/olhar analogicos,
 ## sprint/agachar/pulo, interagir, agarrar, arremessar, campainha/verbo
 ## do assento, eixos yaw/altitude, turbo/freio, troca de assento e os
-## verbos de Grimorio/voz/ping. E o pacote que um RPC unreliable de
-## input pede no M1; a vassoura le os campos seat_* do ocupante.
+## verbos de Grimorio/voz/ping. A vassoura le os campos seat_* do ocupante.
 ##
 ## Amostragem: _physics_process com prioridade -10 (antes do arbitro e
 ## do mago), uma vez por tick fisico (poll_if_stale). poll() direto
@@ -211,7 +211,7 @@ func coyote_remaining() -> float:
 	return _coyote_timer
 
 
-## False = avatar sem device proprio (remoto): poll() zera o snapshot.
+## False = avatar sem device proprio: poll() zera o snapshot.
 func set_local_enabled(enabled: bool) -> void:
 	_local_enabled = enabled
 	if not enabled:

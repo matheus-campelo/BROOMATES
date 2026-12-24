@@ -10,6 +10,8 @@ const HOST_LEFT: String = "O anfitrião fechou a sala."
 ## CONTRACTS 12: P1 to P4 side by side, the first two on the edge of the broom's pad.
 const STARTS: Array[Vector3] = [Vector3(-1.1, 0.06, 16.2), Vector3(1.1, 0.06, 16.2),
 		Vector3(-3.3, 0.0, 16.2), Vector3(3.3, 0.0, 16.2)]
+## A wizard walks 0.52 m in those 100 ms; the reports read here may be 2 ticks old.
+const BUFFERED_M: float = 0.3
 ## A game that crashes says no goodbye; ENet gives up on it after 5 to 30 s.
 const ENET_GIVES_UP_SEC: float = 31.0
 
@@ -44,6 +46,7 @@ func _run() -> void:
 	await _nobody_moves_another_wizard()
 	await _a_fall_comes_back_everywhere()
 	await _a_wizard_inside_another_does_not_push_it()
+	await _a_refusal_buys_no_distance()
 	await _guests_leave_and_arrive()
 	await _the_host_ends_it_for_all()
 	_finish("PLAYER SYNC")
@@ -101,13 +104,16 @@ func _each_wizard_walks_in_every_game() -> void:
 		var before: Array[Vector3] = _probe.places()
 		_press(slot, KEY_W, true)
 		await _until(func() -> bool: return before[slot].z - _probe.place(slot).z > 1.5)
+		var others: Array = range(4).filter(func(other: int) -> bool: return other != slot)
+		var behind: Array = others.map(func(other: int) -> float:
+			return _probe.shown(other, slot)["at"].z - _probe.own_place(slot).z)
 		_press(slot, KEY_W, false)
 		await _until(_probe.at_rest)
-		var others: Array = range(4).filter(func(other: int) -> bool: return other != slot)
 		_equal([before[slot].z - _probe.place(slot).z > 1.5, _probe.seen_at(slot, _probe.own_place(slot))], [true, 4],
 				"wizard %d walked and every game shows it where it stopped" % (slot + 1))
 		_equal(others.all(func(other: int) -> bool: return _probe.seen_at(other, before[other]) == 4),
 				true, "and nobody else moved")
+		_equal(behind.min() > BUFFERED_M, true, "no game showed it without the 100 ms of CONTRACTS 7.1")
 
 
 ## PlayerInput gives a key press to the first read of a frame only, and a slow game
@@ -185,6 +191,18 @@ func _a_wizard_inside_another_does_not_push_it() -> void:
 	await _until(func() -> bool: return _probe.seen_at(3, before) == 4 and _probe.at_rest())
 	_equal([_probe.seen_at(3, before), _probe.seen_at(1, before)], [4, 4],
 			"a guest that steps right into another wizard does not push it")
+
+
+## CONTRACTS 7.2: 12 m at once after a second standing still, and a refusal does not
+## renew them.
+func _a_refusal_buys_no_distance() -> void:
+	await _wait(1.1)
+	var before: Vector3 = _probe.place(3)
+	var returns: int = _probe.returns()
+	_probe.jump_after_refusals.rpc_id(_net.peer_at(3), 2, 11.0)
+	await _until(func() -> bool: return _probe.returns() > returns and _probe.at_rest())
+	_equal(roundi(before.distance_to(_probe.place(3))), 11,
+			"a guest that gets itself refused before every 11 m jump makes only the first")
 
 
 func _guests_leave_and_arrive() -> void:

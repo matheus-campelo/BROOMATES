@@ -38,7 +38,7 @@ signal cosmetic_detached(slot: StringName, prop: DetachedProp)
 @export var cosmetic_detach_chance: float = 0.85
 @export var detached_prop_scene: PackedScene = preload("res://scenes/player/detached_prop.tscn")
 @export_range(0, 3) var color_variant: int = 0  # 0=P1 teal, 1=P2, 2=P3, 3=P4
-## False = avatar sem device proprio (remoto; embarca em cascata).
+## False = avatar sem device proprio (embarca em cascata).
 @export var accepts_local_input: bool = true
 ## Perfil local: 0=P1 canonico/gamepad 0, 1=P2 p2_*/gamepad 1.
 @export_range(0, 1) var local_player_index: int = 0

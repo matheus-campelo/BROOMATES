@@ -17,8 +17,9 @@ const TICKS_PER_SEND: int = 2
 const CLOCK_SLEW: float = 0.1
 const CLOCK_SNAP_SEC: float = 0.25
 
-## Seconds, one even step per physics tick. A slow frame runs several ticks in a
-## row, and stamps from the real clock would bunch up with them.
+## Seconds, one even step per physics tick: a slow frame runs several ticks in a
+## row, and stamps from the real clock would bunch up with them. Never ahead of
+## the real clock, because SnapshotBuffer trusts the most advanced stamp it saw.
 var _clock: float = 0.0
 ## How many times the host has put this computer's wizard somewhere.
 var _teleports: int = 0
@@ -64,12 +65,14 @@ func _physics_process(delta: float) -> void:
 
 
 func _tick_clock(delta: float) -> void:
-	_clock += delta
-	var real: float = Time.get_ticks_usec() / 1000000.0
-	if absf(real - _clock) > CLOCK_SNAP_SEC:
+	var real: float = _real_clock()
+	_clock = minf(_clock + delta * (1.0 + CLOCK_SLEW), real)
+	if real - _clock > CLOCK_SNAP_SEC:
 		_clock = real
-	else:
-		_clock = move_toward(_clock, real, CLOCK_SLEW * delta)
+
+
+func _real_clock() -> float:
+	return Time.get_ticks_usec() / 1000000.0
 
 
 func _send_moves() -> void:
@@ -94,7 +97,7 @@ func request_enter() -> void:
 	var slot: int = _net.slot_of(guest)
 	if not multiplayer.is_server() or slot < 0 or _referees.has(guest):
 		return
-	var referee: MovementReferee = MovementReferee.new(_arena.get_spawn_point(slot), _clock)
+	var referee: MovementReferee = MovementReferee.new(_arena.get_spawn_point(slot), _real_clock())
 	_referees[guest] = referee
 	_add_remote(guest, referee.accepted)
 
@@ -109,8 +112,9 @@ func request_move(move: PackedByteArray) -> void:
 	if referee == null or claim == null or referee.is_stale(claim):
 		return
 	var remote: RemoteWizard = _remotes[guest]
-	if referee.accepts(claim, _clock, remote.get_world_3d().direct_space_state):
-		remote.receive(claim, _clock)
+	var now: float = _real_clock()
+	if referee.accepts(claim, now, remote.get_world_3d().direct_space_state):
+		remote.receive(claim, now)
 		_fresh[guest] = move
 	else:
 		_arena.place_wizard(remote, referee.accepted.position)
@@ -125,7 +129,7 @@ func share_moves(moves: Dictionary[int, PackedByteArray]) -> void:
 			continue
 		if not _remotes.has(peer_id):
 			_add_remote(peer_id, move)
-		_remotes[peer_id].receive(move, _clock)
+		_remotes[peer_id].receive(move, _real_clock())
 
 
 ## Host to guest: your wizard is here now, whatever it was doing.

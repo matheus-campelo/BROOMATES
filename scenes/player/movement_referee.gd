@@ -44,7 +44,8 @@ func accepts(claim: BodySnapshot, now: float, space: PhysicsDirectSpaceState3D) 
 
 
 ## The host itself puts the wizard somewhere: whatever its computer sent before
-## hearing about it no longer counts.
+## hearing about it no longer counts. The reach stays as it is, or a refused claim
+## would pay for the next jump.
 func put(position: Vector3) -> void:
 	var placed: BodySnapshot = BodySnapshot.new()
 	placed.time = accepted.time
@@ -52,7 +53,6 @@ func put(position: Vector3) -> void:
 	placed.flags = accepted.flags
 	placed.teleports = (accepted.teleports + 1) % 256
 	accepted = placed
-	_reach = MAX_REACH
 
 
 ## Late, repeated, or sent before the last put.
