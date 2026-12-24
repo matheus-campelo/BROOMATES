@@ -46,6 +46,15 @@ theme_override_font_sizes/font_size = 30
 vertical_alignment = 1
 script = ExtResource("6")
 
+[node name="ReturnButton" type="Button" parent="Screen/Menu/Column"]
+visible = false
+custom_minimum_size = Vector2(460, 78)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Voltar para a sala"
+alignment = 0
+script = ExtResource("4")
+
 [node name="CreateButton" type="Button" parent="Screen/Menu/Column"]
 custom_minimum_size = Vector2(460, 78)
 layout_mode = 2

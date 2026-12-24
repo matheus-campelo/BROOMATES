@@ -40,6 +40,7 @@ func _observe() -> Dictionary:
 		"seats": range(shown_broom.get_seat_count()).map(func(seat: int) -> int:
 			var occupant: Node = shown_broom.get_crew().occupant_of(seat)
 			return _slot_shown(occupant) if occupant != null else -1),
+		"asleep": shown_broom.get_crew().occupants().filter(_is_asleep).map(_slot_shown),
 		"sliding": is_sliding,
 		"name_heights": shown_broom.get_crew().occupants().map(_name_height),
 		"over_saddle_m": shown_broom.get_crew().occupants().map(_hips_over_saddle),
@@ -71,6 +72,10 @@ func _process(_delta: float) -> void:
 		if not seat.is_sliding():
 			_worst_off_seat_m = maxf(_worst_off_seat_m, (occupant as Node3D).global_position.distance_to(
 					_shown_broom.get_seat_marker(seat.get_seat_index()).global_position))
+
+
+func _is_asleep(occupant: Node) -> bool:
+	return "(ausente)" in (occupant.get_node(^"NameLabel") as Label3D).text
 
 
 func _name_height(occupant: Node) -> float:

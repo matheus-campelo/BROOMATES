@@ -19,6 +19,8 @@ class SteamOverLan extends SteamTransport:
 	var api: MultiplayerAPI
 	var links: Dictionary[int, SteamOverLan] = {}
 	var called: Array[String] = []
+	## How many of the next calls Steam refuses to make.
+	var refusals: int = 0
 	## Someone who never ends a connection by themselves, as our own game would.
 	var clings: bool = false
 	var _lan: EnetTransport
@@ -41,7 +43,7 @@ class SteamOverLan extends SteamTransport:
 	func share_room(_shared: bool) -> void:
 		pass
 
-	func guest_address(_peer: MultiplayerPeer, peer_id: int) -> String:
+	func person_of(_peer: MultiplayerPeer, peer_id: int, _shown: String) -> String:
 		if links.has(peer_id):
 			return links[peer_id].person
 		for someone: SteamOverLan in online:
@@ -59,11 +61,15 @@ class SteamOverLan extends SteamTransport:
 			other.lose(self)
 			other._on_connection_changed(0, ended(self, Steam.CONNECTION_STATE_CLOSED_BY_PEER), 0)
 
-	func _dial(_peer: MultiplayerPeer, address: String) -> void:
+	func _dial(_peer: MultiplayerPeer, address: String) -> Error:
 		called.append(address)
+		if refusals > 0:
+			refusals -= 1
+			return ERR_CANT_CREATE
 		for someone: SteamOverLan in online:
 			if someone.person == address:
 				ring(someone, api.get_unique_id())
+		return OK
 
 	## GodotSteam answers whoever calls and believes the peer id they claim.
 	func ring(other: SteamOverLan, claimed: int) -> void:
@@ -111,11 +117,12 @@ func _four_players_reach_each_other() -> void:
 
 func _a_lost_link_comes_back() -> void:
 	var games: Array[NetworkManagerNode] = await _linked_room(2)
+	_steam(games[1]).refusals = 1
 	_lose_link(games)
 	_equal([_reached(games[1]), _reached(games[2])], [[1], [1]], "the link between two guests is lost")
 	await _until(_all_linked.bind(games))
 	_equal([_reached(games[1]), _reached(games[2])],
-			[_everyone_but(games[1], games), _everyone_but(games[2], games)], "and comes back by itself")
+			[_everyone_but(games[1], games), _everyone_but(games[2], games)], "and comes back by itself, even when Steam refuses the first call")
 	_close_games(games)
 
 

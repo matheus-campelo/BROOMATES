@@ -14,8 +14,6 @@ const BUFFERED_M: float = 0.3
 ## Straight ahead to the east is the pit. From a wizard's own start the post of the
 ## pit's sign can stand in the way.
 const BY_THE_PIT: Vector3 = Vector3(9.0, 0.0, 16.2)
-## A game that crashes says no goodbye; ENet gives up on it after 5 to 30 s.
-const ENET_GIVES_UP_SEC: float = 31.0
 
 var _probe: SyncProbe = SyncProbe.new()
 
@@ -26,9 +24,8 @@ func _add_probe() -> void:
 
 
 func _play() -> void:
-	for guest: int in 3:
-		_open_game()
-	await _until(func() -> bool: return _net.peer_at(3) != 0)
+	for slot: int in range(1, 4):
+		await _open_game(slot)
 	_the_buffer_keeps_its_rules()
 	await _everyone_meets_in_the_arena()
 	await _stamps_are_even_at_55_fps()
@@ -199,11 +196,11 @@ func _guests_leave_and_arrive() -> void:
 	_probe.close_game.rpc_id(_net.peer_at(1))
 	await _until(func() -> bool: return _probe.games_showing(3) == 3)
 	_equal(_probe.games_showing(3), 3, "the wizard of a closed game goes away, the others play on")
-	_open_game()
+	await _open_game(1)
 	await _until(func() -> bool: return _probe.games_showing(4) == 4)
 	_equal(_probe.games_showing(4), 4, "somebody who enters later goes straight to the arena")
 	_probe.crash_game.rpc_id(_net.peer_at(2))
-	await _until(func() -> bool: return _probe.games_showing(3) == 3, ENET_GIVES_UP_SEC)
+	await _until(func() -> bool: return _probe.games_showing(3) == 3, NOTICED_SEC)
 	_equal(_probe.games_showing(3), 3, "the wizard of a game that crashed goes away too")
 
 

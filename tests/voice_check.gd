@@ -2,8 +2,8 @@ extends GamesCheck
 ## Players talk in real games on this computer: this process hosts, one guest is
 ## there from the start and another arrives in the middle of a sentence.
 ## Intent: docs/PROGRESS.md M1.5 (heard by distance, cut in the abyss, push-to-talk,
-## mute, volume of each player, choice of device, hat and beard that shake) and the
-## M1 gate (at most 300 ms from mouth to ear).
+## mute, volume of each player, choice of device, hat and beard that shake), the M1
+## gate (at most 300 ms from mouth to ear) and CONTRACTS 7.4 (that volume is kept).
 ## Run: godot --headless --path . --script res://tests/voice_check.gd
 
 ## How long the recorded sentence takes, pauses included.
@@ -22,8 +22,7 @@ func _add_probe() -> void:
 
 
 func _play() -> void:
-	_open_game()
-	await _until(func() -> bool: return _net.peer_at(1) != 0)
+	await _open_game(1)
 	current_scene.call(&"_depart")
 	await _until(func() -> bool: return _probe.spoken != null and _probe._heard.size() == 2)
 	await _a_voice_fades_with_distance()
@@ -65,8 +64,15 @@ func _each_player_has_a_volume() -> void:
 	for step: int in 20:
 		_push_key(KEY_RIGHT)
 	_equal(roundi((await _heard_db() - before) / 6.0), 1, "and up to 200% makes them twice as loud")
-	_probe.voice_of(1).volume = 1.0
 	_push_key(KEY_ESCAPE)
+	_probe.close_game.rpc_id(_net.peer_at(1))
+	await _until(func() -> bool: return _net.peer_at(1) == 0)
+	await _open_game(1)
+	await _until(func() -> bool: return _probe._heard.has(_net.peer_at(1)))
+	_equal(_probe.voice_of(1).volume, 2.0, "who comes back in a new game is as loud as the player chose")
+	_probe.voice_of(1).volume = 1.0
+	_probe.speak.rpc_id(_net.peer_at(1), true)
+	_stand_away(3.0)
 
 
 func _hat_and_beard_shake_with_the_voice() -> void:
@@ -94,7 +100,7 @@ func _a_late_sentence_catches_up() -> void:
 
 
 func _somebody_arrives_in_the_middle_of_a_sentence() -> void:
-	_open_game()
+	await _open_game(2)
 	await _until(func() -> bool: return _probe.listeners(1) == [0, 2])
 	_equal(_probe.listeners(1), [0, 2], "who arrives in the middle of a sentence hears it from there on")
 	_probe.speak.rpc_id(_net.peer_at(1), false)

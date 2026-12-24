@@ -96,7 +96,7 @@ func get_horn() -> ArcaneHorn: return _horn
 ## Muda o tamanho do grupo (lobby): layout novo do BroomData. Never in flight with
 ## people aboard: a new layout gives their seats other jobs.
 func set_group_size(size: int) -> bool:
-	if get_crew_count() > (size if _anchored else 0):
+	if _crew.occupants().size() > (size if _anchored else 0):
 		return false
 	group_size = clampi(size, 2, 4)
 	_crew.configure(data.seat_layout(group_size))
@@ -138,7 +138,7 @@ func set_crew(occupants: Array[Node]) -> void:
 	_seat_crew()
 ## The crew list is the truth, and each wizard's seat controller follows it.
 func _seat_crew() -> void:
-	set_crew_count(get_crew_count())
+	set_crew_count(_crew.occupants().size())
 	for occupant: Node in _crew.occupants():
 		var seat: SeatController = SeatController.of(occupant)
 		if seat != null: seat.sit(self, _crew.seat_of(occupant))

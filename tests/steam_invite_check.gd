@@ -4,7 +4,8 @@ extends MenuCheck
 ## friends list and rooms over ENet stand in for it, so what Steam itself does
 ## is only proved with real accounts (docs/CONTRACTS.md 7.1).
 ## Intent: docs/PROGRESS.md M1.6 "com convite via overlay/amigos como fluxo
-## principal" and AGENTS.md 2 "Gamepad com paridade".
+## principal", AGENTS.md 2 "Gamepad com paridade", and a friend already in the room is
+## not one to call (M1.7).
 ## Run: godot --headless --path . --script res://tests/steam_invite_check.gd
 
 const ARENA_PATH: String = "res://scenes/main/game_world.tscn"
@@ -28,6 +29,10 @@ class FriendsOverLan extends EnetTransport:
 	func open_room(max_guests: int) -> MultiplayerPeer:
 		return EnetTransport.new(0).open_room(max_guests)
 
+	## As with Steam, everyone in the room knows whose account it is.
+	func person_of(_peer: MultiplayerPeer, _peer_id: int, shown: String) -> String:
+		return shown
+
 	func uses_invites() -> bool:
 		return true
 
@@ -47,6 +52,7 @@ func _run() -> void:
 	change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	await _until_menu()
 	await _call_friends_from_the_lobby()
+	await _friends_in_the_room_are_not_called()
 	await _accept_in_the_menu()
 	await _give_up_searching()
 	await _accept_inside_another_room()
@@ -97,6 +103,24 @@ func _call_friends_from_the_lobby() -> void:
 	_steam.friends = {}
 	await _until(func() -> bool: return _friends().is_empty())
 	_equal([_caption(), _focused()], ["Nenhum amigo online na Steam", "LeaveButton"], "nobody online")
+	_push_pad(JOY_BUTTON_B)
+	await _until_menu()
+
+
+func _friends_in_the_room_are_not_called() -> void:
+	_steam.friends = {ANA: "Ana", CAIO: "Caio"}
+	_push_pad(JOY_BUTTON_A)
+	var room: ENetMultiplayerPeer = _mine.multiplayer.multiplayer_peer as ENetMultiplayerPeer
+	var caio: NetworkManagerNode = _new_game(room.host.get_local_port(), str(CAIO))
+	caio.join_room(LOCALHOST)
+	await _until(func() -> bool: return _friends() == ["Ana"])
+	_equal(_friends(), ["Ana"], "a friend who enters leaves the row at once")
+	_steam.friends = {CAIO: "Caio"}
+	await _until(func() -> bool: return _friends().is_empty())
+	_equal(_caption(), "Os amigos online já estão aqui", "with every friend in, it says so")
+	_close_games([caio])
+	await _until(func() -> bool: return _friends() == ["Caio"])
+	_equal(_friends(), ["Caio"], "and who leaves the room can be called again")
 	_push_pad(JOY_BUTTON_B)
 	await _until_menu()
 

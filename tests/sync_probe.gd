@@ -54,11 +54,11 @@ func wizard() -> WizardPlayer:
 func stamp_steps_ms(ticks: int) -> Array[float]:
 	var steps: Array[float] = []
 	await get_tree().physics_frame
-	var last: float = crew()._clock
+	var last: float = crew().get_clock()
 	while steps.size() < ticks:
 		await get_tree().physics_frame
-		steps.append((crew()._clock - last) * 1000.0)
-		last = crew()._clock
+		steps.append((crew().get_clock() - last) * 1000.0)
+		last = crew().get_clock()
 	return steps
 
 
@@ -151,7 +151,7 @@ func jump_after_refusals(jumps: int, metres: float) -> void:
 func _claim(position: Vector3, returns_ahead: int, order: int) -> void:
 	var there: BodySnapshot = RemoteWizard.snapshot_of(wizard())
 	there.position = position
-	there.time = crew()._clock + order * 0.002
+	there.time = crew().get_clock() + order * 0.002
 	there.teleports = crew()._teleports + returns_ahead
 	crew().request_move.rpc_id(NetworkManagerNode.HOST_ID, there.to_bytes())
 

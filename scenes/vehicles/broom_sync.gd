@@ -15,7 +15,8 @@ enum Flag { TURBO = 4, OVERHEATED = 8, SHIELD = 16, CRANE = 32 }
 
 const LANDING_BITS: int = 3
 
-## Peer id by seat, 0 for a free one; empty until the host tells it.
+## Whose wizard is in each seat, by slot, -1 for a free one; empty until the host
+## tells it.
 var _seats: PackedInt32Array = []
 var _wanted: PackedInt32Array = []
 var _launcher: BaitLauncher = null
@@ -70,10 +71,10 @@ func _ready() -> void:
 
 func _tell_prompts() -> void:
 	var asker: int = _wanted.find(_seat.get_seat_index()) if _seat.is_seated() else -1
-	_prompts.asker_slot = _net.slot_of(_seats[asker]) if asker >= 0 else -1
+	_prompts.asker_slot = _seats[asker] if asker >= 0 else -1
 	var mine: int = _seat.get_seat_index()
 	var asked: int = _wanted[mine] if mine >= 0 and mine < _wanted.size() else -1
-	_prompts.asked_slot = _net.slot_of(_seats[asked]) if asked >= 0 else -1
+	_prompts.asked_slot = _seats[asked] if asked >= 0 else -1
 	_prompts.bait_out = _launcher.is_out()
 
 
@@ -85,7 +86,8 @@ func _physics_process(delta: float) -> void:
 	if multiplayer.is_server():
 		_swaps.tick(delta)
 		_referee.fit_group(range(NetworkManagerNode.MAX_PLAYERS).filter(
-				func(slot: int) -> bool: return _net.peer_at(slot) != 0).size())
+				func(slot: int) -> bool: return (_net.peer_at(slot) != 0
+						or _crew.wizard_at(slot) != null)).size())
 		if is_send_tick:
 			_send_broom()
 		return
@@ -140,7 +142,7 @@ func share_crew(seats: PackedInt32Array, wanted: PackedInt32Array) -> void:
 @rpc("authority", "call_remote", "unreliable")
 func share_broom(broom: PackedByteArray, gauges: PackedByteArray, bait: PackedByteArray,
 		hook: PackedByteArray) -> void:
-	var now: float = WizardCrew.real_clock()
+	var now: float = RoomClock.real()
 	if not _mirror.receive(BodySnapshot.from_bytes(broom), now):
 		return
 	_gauges = gauges
@@ -181,7 +183,7 @@ func _send_broom() -> void:
 func _share_crew() -> void:
 	_seats.clear()
 	for seat: int in _broom.get_seat_count():
-		_seats.append(_crew.peer_of(_broom.get_crew().occupant_of(seat)))
+		_seats.append(_crew.slot_of(_broom.get_crew().occupant_of(seat)))
 	_wanted = _swaps.wanted()
 	for guest: int in _crew.get_guests():
 		_tell_crew(guest)
@@ -210,7 +212,7 @@ func _match_crew() -> void:
 	var crew: Array[Node] = []
 	var is_new: bool = false
 	for seat: int in _seats.size():
-		crew.append(_crew.wizard_of(_seats[seat]))
+		crew.append(_crew.rider_at(_seats[seat]))
 		is_new = is_new or crew[seat] != _broom.get_crew().occupant_of(seat)
 	if is_new:
 		_broom.set_crew(crew)

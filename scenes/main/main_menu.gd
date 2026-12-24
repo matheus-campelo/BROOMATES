@@ -9,7 +9,7 @@ extends Node3D
 ## Tree: MainMenu (Node3D)
 ##       |- Backdrop (MenuBackdrop), Audio (AudioDirector)
 ##       |- Screen (CanvasLayer) > Menu (Control) > Column (VBoxContainer)
-##       |    Title, Status (MenuStatus), CreateButton, JoinButton,
+##       |    Title, Status (MenuStatus), ReturnButton, CreateButton, JoinButton,
 ##       |    JoinRow (AddressField, EnterButton), TrainingButton, QuitButton
 ##       |- Curtain (CanvasLayer) > Shade (ColorRect)
 ##       '- Lobby (only while in a room)
@@ -35,6 +35,7 @@ var _fade: Tween = null
 @onready var _audio: AudioDirector = $Audio
 @onready var _menu: Control = $Screen/Menu
 @onready var _status: MenuStatus = $Screen/Menu/Column/Status
+@onready var _return: JuicyButton = $Screen/Menu/Column/ReturnButton
 @onready var _create: JuicyButton = $Screen/Menu/Column/CreateButton
 @onready var _join: JuicyButton = $Screen/Menu/Column/JoinButton
 @onready var _join_row: HBoxContainer = $Screen/Menu/Column/JoinRow
@@ -50,6 +51,7 @@ func _ready() -> void:
 	_menu.theme = HudTheme.build()
 	_fold_join_row()
 	_address.visible = not _by_invite()
+	_return.pressed.connect(_go_back)
 	_create.pressed.connect(_net.create_room)
 	_join.pressed.connect(_open_join_row)
 	_enter.pressed.connect(_enter_or_cancel)
@@ -57,7 +59,7 @@ func _ready() -> void:
 	_address.gui_input.connect(_on_field_input)
 	_training.pressed.connect(_leave_for.bind(TRAINING_PATH))
 	_quit.pressed.connect(get_tree().quit)
-	for button: JuicyButton in [_create, _join, _enter, _training, _quit]:
+	for button: JuicyButton in [_return, _create, _join, _enter, _training, _quit]:
 		button.sound_through(_audio)
 	_net.connection_state_changed.connect(_on_state_changed)
 	_net.match_started.connect(_depart)
@@ -66,9 +68,9 @@ func _ready() -> void:
 	get_window().size_changed.connect(_fit_window)
 	_fit_window()
 	_backdrop.glide_to(&"MenuView", 2.6)
-	_create.grab_focus()
+	_focus_first()
 	_on_state_changed(_net.state)
-	if _status.text.is_empty() and not _by_invite() and not NetworkManagerNode.lan_requested():
+	if _status.text.is_empty() and not _by_invite() and not EnetTransport.is_requested():
 		_status.say(STEAM_MISSING)
 	# An invite accepted in the arena opens this scene with the search under way.
 	_show_search()
@@ -109,7 +111,7 @@ func _on_state_changed(state: StringName) -> void:
 	if state != NetworkManagerNode.OFFLINE:
 		_open_lobby()
 	else:
-		_status.explain(_net.last_error, _by_invite(), _audio)
+		_status.explain(_net, _audio)
 
 
 func _by_invite() -> bool:
@@ -134,7 +136,23 @@ func _close_lobby() -> void:
 	_show_menu(true)
 	_backdrop.glide_to(&"MenuView", 1.7)
 	_backdrop.flyby.set_away(false)
-	_create.grab_focus()
+	_focus_first()
+
+
+## Whoever dropped out of a room most likely wants to go back to it.
+func _focus_first() -> void:
+	_return.visible = not _net.lost_room.is_empty()
+	(_return if _return.visible else _create).grab_focus()
+
+
+func _go_back() -> void:
+	_address.text = _net.lost_room
+	_enter_or_cancel()
+
+
+## The last room looked for was the one that the button goes back to.
+func _went_back() -> bool:
+	return _return.visible and _address.text == _net.lost_room
 
 
 func _open_join_row() -> void:
@@ -191,13 +209,13 @@ func _show_search() -> void:
 func _set_joining(joining: bool) -> void:
 	_enter.text = "Cancelar" if joining else "Entrar"
 	_address.editable = not joining
-	for button: JuicyButton in [_create, _training, _quit]:
+	for button: JuicyButton in [_return, _create, _training, _quit]:
 		button.set_usable(not joining)
 	if joining:
 		_enter.grab_focus()
-	elif _join_row.visible and _by_invite():
+	elif _join_row.visible and (_by_invite() or _went_back()):
 		_fold_join_row()
-		_create.grab_focus()
+		_focus_first()
 	elif _join_row.visible:
 		_address.grab_focus()
 

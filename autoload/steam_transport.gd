@@ -16,6 +16,8 @@ const PERSON: int = 0x01100001
 ## A guest who leaves ends the connections to the others before they hear it from
 ## the host, so whoever loses one waits before calling again.
 const CALL_AGAIN_SEC: float = 1.0
+## Steam sends from this process, which may be about to end.
+const GOODBYE_MSEC: int = 100
 
 ## The room this player is in or looking for, empty when there is none.
 var _room: String = ""
@@ -72,7 +74,12 @@ func tune_connection(_peer: MultiplayerPeer, _peer_id: int) -> void:
 	pass
 
 
-func guest_address(peer: MultiplayerPeer, peer_id: int) -> String:
+func credential() -> String:
+	return ""
+
+
+## Steam itself says who is on the other end.
+func person_of(peer: MultiplayerPeer, peer_id: int, _shown: String) -> String:
 	return str((peer as SteamMultiplayerPeer).get_steam_id_for_peer_id(peer_id))
 
 
@@ -96,13 +103,23 @@ func meet_guests(peer: MultiplayerPeer, guests: Dictionary[int, String]) -> void
 ## calls again.
 func check_guest(peer: MultiplayerPeer, peer_id: int) -> void:
 	if (peer_id != MultiplayerPeer.TARGET_PEER_SERVER
-			and _guests.get(peer_id, "") != guest_address(peer, peer_id)):
+			and _guests.get(peer_id, "") != person_of(peer, peer_id, "")):
 		drop_connection(peer, peer_id)
 
 
 ## Without force, GodotSteam closes the connection only after sending the rest.
 func drop_connection(peer: MultiplayerPeer, peer_id: int) -> void:
 	peer.disconnect_peer(peer_id)
+
+
+## Closing the peer would cut the connections at once. Nobody is told that the guests
+## left: the room ends for everyone.
+func say_goodbye(peer: MultiplayerPeer, guests: PackedInt32Array, send: Callable) -> void:
+	send.call()
+	peer.set_block_signals(true)
+	for guest: int in guests:
+		drop_connection(peer, guest)
+	OS.delay_msec(GOODBYE_MSEC)
 
 
 func room_addresses() -> PackedStringArray:
@@ -148,19 +165,24 @@ func _on_connection_changed(_handle: int, connection: Dictionary, _old_state: in
 	var address: String = str(connection["identity"])
 	if (_guests.values().has(address) and connection["connection_state"] in
 			[Steam.CONNECTION_STATE_CLOSED_BY_PEER, Steam.CONNECTION_STATE_PROBLEM_DETECTED_LOCALLY]):
-		(Engine.get_main_loop() as SceneTree).create_timer(CALL_AGAIN_SEC).timeout.connect(
-				_call_guest.bind(_guests.find_key(address), address))
+		_call_again(_guests.find_key(address), address)
+
+
+func _call_again(peer_id: int, address: String) -> void:
+	(Engine.get_main_loop() as SceneTree).create_timer(CALL_AGAIN_SEC).timeout.connect(
+			_call_guest.bind(peer_id, address))
 
 
 ## Only one of the two calls: when both do, GodotSteam can close the connection
 ## that Steam has just made out of the two calls.
 func _call_guest(peer_id: int, address: String) -> void:
-	if _guests.get(peer_id, "") == address and _peer.get_unique_id() < peer_id:
-		_dial(_peer, address)
+	if (_guests.get(peer_id, "") == address and _peer.get_unique_id() < peer_id
+			and _dial(_peer, address) != OK):
+		_call_again(peer_id, address)
 
 
-func _dial(peer: MultiplayerPeer, address: String) -> void:
-	(peer as SteamMultiplayerPeer).add_peer(address.to_int())
+func _dial(peer: MultiplayerPeer, address: String) -> Error:
+	return (peer as SteamMultiplayerPeer).add_peer(address.to_int())
 
 
 static func _comes_before(a: int, b: int) -> bool:

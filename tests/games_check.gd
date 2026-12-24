@@ -22,8 +22,9 @@ func _run() -> void:
 	Engine.max_fps = 60
 	_net = root.get_node(^"NetworkManager") as NetworkManagerNode
 	var arguments: PackedStringArray = OS.get_cmdline_user_args()
-	var is_guest: bool = arguments.size() == 2 and arguments[0] == "guest"
-	_net.transport = EnetTransport.new(arguments[1].to_int() if is_guest else _port)
+	var is_guest: bool = arguments.size() == 3 and arguments[0] == "guest"
+	_net.transport = (EnetTransport.new(arguments[1].to_int(), arguments[2]) if is_guest
+			else EnetTransport.new(_port))
 	_add_probe()
 	change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	await _until(func() -> bool: return root.gui_get_focus_owner() != null)
@@ -45,10 +46,13 @@ func _play_as_guest() -> void:
 	quit(0 if (current_scene.get_node(status) as Label).text == HOST_LEFT else 1)
 
 
-func _open_game() -> void:
+## One at a time, so that each gets the slot it asks for. Opened again, the game of a
+## slot is the same player's.
+func _open_game(slot: int) -> void:
 	_pids.append(OS.create_process(OS.get_executable_path(), ["--headless", "--path",
 			ProjectSettings.globalize_path("res://"), "--script",
-			(get_script() as Script).resource_path, "--", "guest", str(_port)]))
+			(get_script() as Script).resource_path, "--", "guest", str(_port), "player %d" % slot]))
+	await _until(func() -> bool: return _net.peer_at(slot) != 0)
 
 
 func _close_room() -> void:

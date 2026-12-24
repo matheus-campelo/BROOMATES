@@ -25,7 +25,9 @@ func _ready() -> void:
 	_volume.visible = adjustable
 	_percent.visible = adjustable
 	_volume.value = voice.volume
-	_volume.value_changed.connect(voice.set_volume)
+	_volume.value_changed.connect(func(volume: float) -> void:
+		voice.set_volume(volume)
+		VoiceSettings.keep_volume(voice.person, volume))
 	if adjustable:
 		add_theme_stylebox_override(&"panel", StyleBoxEmpty.new())
 		return

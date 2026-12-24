@@ -38,6 +38,7 @@ func _ready() -> void:
 	microphone.use_device(settings.input_device)
 	microphone.packet_ready.connect(_send)
 	(get_node(^"../WizardCrew") as WizardCrew).wizard_arrived.connect(_on_wizard_arrived)
+	_net.peer_disconnected_game.connect(_on_player_left)
 
 
 func _process(_delta: float) -> void:
@@ -112,13 +113,15 @@ func request_start() -> void:
 func _on_wizard_arrived(peer_id: int, wizard: RemoteWizard) -> void:
 	var voice: WizardVoice = VOICE_SCENE.instantiate() as WizardVoice
 	voice.wizard = wizard
+	voice.person = _net.person_of(peer_id)
+	voice.volume = VoiceSettings.volume_of(voice.person)
 	voice.start_missing.connect(func() -> void: request_start.rpc_id(peer_id))
 	add_child(voice)
 	_voices[peer_id] = voice
 	voice_added.emit(voice)
-	wizard.tree_exiting.connect(_on_wizard_leaving.bind(peer_id))
 
 
-func _on_wizard_leaving(peer_id: int) -> void:
-	_voices[peer_id].queue_free()
-	_voices.erase(peer_id)
+func _on_player_left(peer_id: int) -> void:
+	if _voices.has(peer_id):
+		_voices[peer_id].queue_free()
+		_voices.erase(peer_id)

@@ -136,8 +136,14 @@ func occupants() -> Array[Node]:
 	return result
 
 
+## Riders who can do something about where the broom goes: with nobody but wizards
+## whose players dropped out, it comes down like an empty one.
 func count() -> int:
-	return occupants().size()
+	return range(_seats.size()).filter(is_awake).size()
+
+
+func is_awake(index: int) -> bool:
+	return is_occupied(index) and not _seats[index].is_in_group(RemoteWizard.ASLEEP)
 
 
 ## Garante snapshot fresco dos ocupantes sem mago (dummy de teste com
@@ -205,7 +211,7 @@ func is_driven(axis_name: StringName) -> bool:
 
 
 func _is_manned(index: int) -> bool:
-	return is_occupied(index) and not _arriving.has(_seats[index])
+	return is_awake(index) and not _arriving.has(_seats[index])
 
 
 func _input_at(index: int) -> InputSnapshot:

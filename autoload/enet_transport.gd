@@ -3,14 +3,28 @@ extends NetworkTransport
 ## ENet over the local network. The room address is the host's own IP.
 
 const DEFAULT_PORT: int = 7777
+## Silence from the other end that ends a connection. ENet only looks when it sends
+## something again, so it notices in up to twice this; its own limit is 30 s.
+const GIVES_UP_MSEC: int = 5000
+## The goodbye may get lost and nobody sends it again, so it goes out this many times.
+const GOODBYES: int = 5
+const GOODBYE_GAP_MSEC: int = 10
 
 var _port: int
+var _credential: String
+var _identity: LocalIdentity
 
 
-func _init(port: int = DEFAULT_PORT) -> void:
+## Without a credential, this computer's own (LocalIdentity).
+func _init(port: int = DEFAULT_PORT, own_credential: String = "") -> void:
 	_port = port
+	_credential = own_credential
 	# ENet alone takes about 31 s to give up on an address where nobody answers.
 	join_timeout_sec = 6.0
+
+
+static func is_requested() -> bool:
+	return OS.get_cmdline_user_args().has("--lan")
 
 
 func open_room(max_guests: int) -> MultiplayerPeer:
@@ -30,12 +44,22 @@ func connect_to_room(address: String) -> MultiplayerPeer:
 ## Without this ENet drops unreliable packets by itself whenever the round trip
 ## varies (CONTRACTS 7.1). ENet passes the setting on to the other end.
 func tune_connection(peer: MultiplayerPeer, peer_id: int) -> void:
-	(peer as ENetMultiplayerPeer).get_peer(peer_id).throttle_configure(
-			1, ENetPacketPeer.PACKET_THROTTLE_SCALE, 0)
+	var connection: ENetPacketPeer = (peer as ENetMultiplayerPeer).get_peer(peer_id)
+	connection.throttle_configure(1, ENetPacketPeer.PACKET_THROTTLE_SCALE, 0)
+	connection.set_timeout(0, GIVES_UP_MSEC, GIVES_UP_MSEC)
 
 
-func guest_address(_peer: MultiplayerPeer, _peer_id: int) -> String:
-	return ""
+func credential() -> String:
+	if _credential.is_empty():
+		_identity = LocalIdentity.new()
+		_credential = _identity.credential
+	return _credential
+
+
+## A guest who saw another's credential could enter a room as them, so the others
+## only get to know its hash.
+func person_of(_peer: MultiplayerPeer, _peer_id: int, shown: String) -> String:
+	return shown.sha256_text()
 
 
 func meet_guests(_peer: MultiplayerPeer, _guests: Dictionary[int, String]) -> void:
@@ -50,6 +74,18 @@ func check_guest(_peer: MultiplayerPeer, _peer_id: int) -> void:
 ## would never read why it was refused.
 func drop_connection(peer: MultiplayerPeer, peer_id: int) -> void:
 	(peer as ENetMultiplayerPeer).get_peer(peer_id).peer_disconnect_later()
+
+
+## Closing tells the guests too, but once, and a guest that reads that first throws
+## away what came with it: each connection is dropped without a word instead.
+func say_goodbye(peer: MultiplayerPeer, guests: PackedInt32Array, send: Callable) -> void:
+	var enet: ENetMultiplayerPeer = peer as ENetMultiplayerPeer
+	for time: int in GOODBYES:
+		send.call()
+		enet.host.flush()
+		OS.delay_msec(GOODBYE_GAP_MSEC)
+	for guest: int in guests:
+		enet.get_peer(guest).reset()
 
 
 func room_addresses() -> PackedStringArray:

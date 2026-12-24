@@ -168,8 +168,8 @@ jobs:
       # tempo de frame e impresso p/ comparacao, nunca assertado --
       # runner compartilhado nao mede GPU/CPU de forma estavel, e
       # fps/VRAM/draw calls reais seguem N/D headless (CONTRACTS 11).
-      - name: Run broom feel, P2, objective, cargo, audio, VFX, perf, juice, rooms, menu, player sync, voice + invite checks
-        timeout-minutes: 10
+      - name: Run broom feel, P2, objective, cargo, audio, VFX, perf, juice, rooms, rejoin, menu, player sync, voice + invite checks
+        timeout-minutes: 15
         run: |
           failed=0
           for spec in \
@@ -183,6 +183,7 @@ jobs:
             "tests/onda3_cargo_check.gd|^ONDA3_CARGO: PASS" \
             "tests/onda3_p2_verbs_check.gd|^ONDA3_P2_VERBS: PASS" \
             "tests/network_manager_check.gd|^NETWORK SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/rejoin_check.gd|^REJOIN SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/menu_lobby_check.gd|^MENU SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/player_sync_check.gd|^PLAYER SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/broom_rules_check.gd|^BROOM RULES SUMMARY: [1-9][0-9]* passed, 0 failed" \

@@ -11,6 +11,8 @@ extends CharacterBody3D
 ##       |- HandsController (CarryHands) > HoldPoint
 ##       '- WizardCosmetics
 ## The signals are WizardPlayer's, so sounds and effects treat both the same.
+##
+## Group asleep: its player dropped out, and nobody answers for it until they return.
 
 signal tumble_started(duration: float, impact_dir: Vector3)
 signal tumble_ended
@@ -29,8 +31,12 @@ enum Flag { GROUNDED = 1, CROUCHING = 2, TUMBLED = 4, HAT_OFF = 8, BEARD_OFF = 1
 const PLAYER_LAYER_BIT: int = 2
 const PROP_SCENE: PackedScene = preload("res://scenes/player/detached_prop.tscn")
 const TUMBLE_SEC: float = 1.6
+const ASLEEP: StringName = &"asleep"
 ## Without news for this long, the player let go of everything.
 const FLY_SILENCE_SEC: float = 0.5
+
+## Peer id of its player, 0 while they are away.
+var player: int = 0
 
 var _buffer: SnapshotBuffer = SnapshotBuffer.new()
 var _shown: BodySnapshot = BodySnapshot.new()
@@ -76,11 +82,34 @@ static func snapshot_of(wizard: WizardPlayer) -> BodySnapshot:
 
 func wear_slot(slot: int) -> void:
 	_visual.set_color_variant(slot)
-	_name_label.text = "Aprendiz %d" % (slot + 1)
+	_name_label.text = title()
 
 
 func title() -> String:
-	return _name_label.text
+	return "Aprendiz %d" % (_visual.get_color_variant() + 1)
+
+
+## Whoever comes back does it in another run of the game, which counts time and
+## everything else from zero.
+func wake_up(peer_id: int, first: BodySnapshot) -> void:
+	player = peer_id
+	remove_from_group(ASLEEP)
+	_name_label.text = title()
+	_flown_tick = -1
+	put(first)
+
+
+## Only ever for long in a seat of the broom (WizardCrew).
+func fall_asleep() -> void:
+	player = 0
+	add_to_group(ASLEEP)
+	_name_label.text = "%s (ausente)" % title()
+	show_talking(false)
+	shake(0.0)
+	if _buffer.is_empty():  # this computer never saw it awake
+		var aboard: BodySnapshot = BodySnapshot.new()
+		aboard.flags = Flag.GROUNDED | Flag.SEATED
+		receive(aboard, 0.0)
 
 
 func color() -> Color:
@@ -104,7 +133,8 @@ func receive(snapshot: BodySnapshot, now: float) -> void:
 func put(snapshot: BodySnapshot) -> void:
 	_buffer = SnapshotBuffer.new()
 	_shown = snapshot
-	global_position = snapshot.position
+	if not is_seated():
+		global_position = snapshot.position
 
 
 func advance(now: float, delta: float) -> void:
@@ -140,20 +170,11 @@ func give_way_to(wizard: WizardPlayer) -> void:
 	collision_layer = 0 if touching else PLAYER_LAYER_BIT
 
 
-func is_grounded() -> bool:
-	return _shown.has_flag(Flag.GROUNDED)
-
-
-func is_crouching() -> bool:
-	return _shown.has_flag(Flag.CROUCHING)
-
-
-func is_tumbled() -> bool:
-	return _shown.has_flag(Flag.TUMBLED)
-
-
-func is_seated() -> bool:
-	return _seat.is_seated()
+func is_away() -> bool: return player == 0
+func is_seated() -> bool: return _seat.is_seated()
+func is_grounded() -> bool: return _shown.has_flag(Flag.GROUNDED)
+func is_crouching() -> bool: return _shown.has_flag(Flag.CROUCHING)
+func is_tumbled() -> bool: return _shown.has_flag(Flag.TUMBLED)
 
 
 ## On the host: what this player does with the broom right now.

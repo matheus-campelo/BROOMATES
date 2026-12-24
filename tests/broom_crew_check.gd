@@ -1,9 +1,9 @@
 extends BroomGamesCheck
 ## Three players, then four: the seats that the bigger groups have, a landing that
-## throws them all off, and somebody who goes home in the air.
+## throws them all off, and two who drop out in the air and come back.
 ## Intent: docs/PROGRESS.md M1.3 "grupos de 2, 3 e 4 embarcam com a divisao
-## eixo/verbo do GDD 3.2, Escudo frontal e Isca arremessavel", and docs/CONTRACTS.md
-## 7 (a guest who leaves does not end the session).
+## eixo/verbo do GDD 3.2, Escudo frontal e Isca arremessavel", and M1.7 "cliente que
+## cai volta para o assento dele na mesma noite [...] em <=60s".
 ## Run: godot --headless --path . --script res://tests/broom_crew_check.gd
 
 
@@ -13,7 +13,7 @@ func _play() -> void:
 	await _enter_with(4)
 	await _the_fourth_seat_has_the_bait()
 	await _a_hard_landing_throws_everybody_off()
-	await _who_leaves_frees_the_seat()
+	await _who_drops_out_keeps_the_seat()
 	await _close_room()
 	_finish("BROOM CREW")
 
@@ -76,7 +76,7 @@ func _a_hard_landing_throws_everybody_off() -> void:
 		_equal(_probe.count(slot, "tumbled", true), 4, "wizard %d falls over in every game" % (slot + 1))
 
 
-func _who_leaves_frees_the_seat() -> void:
+func _who_drops_out_keeps_the_seat() -> void:
 	await _until(func() -> bool: return range(4).all(func(slot: int) -> bool:
 		return _probe.count(slot, "tumbled", false) == 4))
 	var there: Vector3 = _probe.broom().global_position
@@ -93,6 +93,22 @@ func _who_leaves_frees_the_seat() -> void:
 	await _all_show("seats", [0, 1, 2, 3], "everybody gets back on, in the order they come")
 	_press(2, KEY_W, true)
 	await _until(func() -> bool: return _probe.all_show("height").min() > 2.0)
-	_probe.close_game.rpc_id(_net.peer_at(2))
-	await _until(func() -> bool: return _probe.players().size() == 3)
-	await _all_show("seats", [0, 1, -1, 3], "the seat of a game that closed is free, the others fly on")
+	_press(2, KEY_W, false)
+	_press(1, KEY_CTRL, true)  # or they would fly far away meanwhile
+	for slot: int in [2, 3]:
+		_probe.crash_game.rpc_id(_net.peer_at(slot))
+	await _until(func() -> bool: return _probe.players().size() == 2, NOTICED_SEC)
+	await _all_show("asleep", [2, 3], "the wizards of two games that crashed stay aboard, asleep")
+	_press(1, KEY_CTRL, false)
+	await _tap(1, KEY_R)
+	await _all_show("seats", [0, 2, 1, 3], "nobody has to agree to give up a sleeping wizard's seat")
+	await _open_game(2)
+	await _until(func() -> bool: return _probe.players().size() == 3 and _probe.shown_by(2, "seats") != null)
+	await _all_show("seats", [0, 2, 1, 3], "who comes back is in the seat where their wizard is")
+	await _all_show("asleep", [3], "and is shown who is still away, whom that game never met")
+	_press(2, KEY_SHIFT, true)
+	await _all_show("turbo", true, "their hands are on the controls again")
+	_press(2, KEY_SHIFT, false)
+	await _open_game(3)
+	await _all_show("asleep", [], "the last one is back too")
+	_equal(_probe.shown_by(3, "seats"), [0, 2, 1, 3], "in the seat they never left")

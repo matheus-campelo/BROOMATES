@@ -4,14 +4,13 @@ extends RoomCheck
 ## Intent: docs/PROGRESS.md M1.1 "Pronto quando" and docs/CONTRACTS.md 5 and 7.1.
 ## Run: godot --headless --path . --script res://tests/network_manager_check.gd
 
-var _logs: Dictionary[NetworkManagerNode, Array] = {}
-
 
 func _run() -> void:
 	await _client_enters_by_ip()
 	await _client_leaving_keeps_the_room()
 	await _fifth_player_is_told_the_room_is_full()
 	await _host_leaving_ends_the_room_for_all()
+	await _host_without_network_says_so()
 	await _failed_joins_say_why()
 	await _second_room_on_the_same_port_says_why()
 	_addresses_are_ranked_for_a_home_network()
@@ -92,6 +91,16 @@ func _host_leaving_ends_the_room_for_all() -> void:
 	_close_games(games)
 
 
+## M1.7: "host que cai encerra a sessao com mensagem clara". ENet closes its own end
+## when the system has no network to send through.
+func _host_without_network_says_so() -> void:
+	var games: Array[NetworkManagerNode] = await _room_with(1)
+	games[0].multiplayer.multiplayer_peer.close()
+	await _until(func() -> bool: return games[0].state == &"offline")
+	_equal(games[0].last_error, &"network_lost", "a host whose network goes down reads that it did")
+	_close_games(games)
+
+
 func _failed_joins_say_why() -> void:
 	var game: NetworkManagerNode = _logged_game()
 	game.join_room("192.168.0")
@@ -133,21 +142,3 @@ func _room_with(guests: int) -> Array[NetworkManagerNode]:
 		games.append(_logged_game())
 	await _gather(games)
 	return games
-
-
-## A game whose signals are written down, in order.
-func _logged_game() -> NetworkManagerNode:
-	var manager: NetworkManagerNode = _new_game(_port)
-	var lines: Array[String] = []
-	_logs[manager] = lines
-	manager.connection_state_changed.connect(func(state: StringName) -> void:
-		lines.append("state %s" % state))
-	manager.seed_synced.connect(func(world_seed: int) -> void: lines.append("seed %d" % world_seed))
-	manager.peer_connected_game.connect(func(id: int) -> void: lines.append("in %d" % id))
-	manager.peer_disconnected_game.connect(func(id: int) -> void: lines.append("out %d" % id))
-	return manager
-
-
-func _close_games(games: Array[NetworkManagerNode]) -> void:
-	super(games)
-	_logs.clear()

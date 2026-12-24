@@ -14,8 +14,7 @@ func _add_probe() -> void:
 
 func _enter_with(players: int) -> void:
 	for slot: int in range(_probe.players().size(), players):
-		_open_game()
-	await _until(func() -> bool: return _probe.players().size() == players)
+		await _open_game(slot)
 	if current_scene.scene_file_path != SyncProbe.ONLINE_PATH:
 		current_scene.call(&"_depart")
 	await _until(func() -> bool: return _probe.games_showing(players) == players)

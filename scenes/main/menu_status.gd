@@ -8,7 +8,10 @@ const REASONS: Dictionary[StringName, String] = {
 	NetworkManagerNode.ERROR_BAD_ADDRESS: "Endereço inválido. Exemplo: 192.168.0.10",
 	NetworkManagerNode.ERROR_UNREACHABLE: "Essa sala não respondeu.",
 	NetworkManagerNode.ERROR_ROOM_FULL: "Essa sala já está cheia.",
+	NetworkManagerNode.ERROR_WRONG_VERSION: "A sala usa a versão %s do jogo, e a sua é a %s.",
 	NetworkManagerNode.ERROR_HOST_LEFT: "O anfitrião fechou a sala.",
+	NetworkManagerNode.ERROR_CONNECTION_LOST: "A conexão com o anfitrião caiu.",
+	NetworkManagerNode.ERROR_NETWORK_LOST: "Este computador ficou sem rede.",
 }
 const STEAM_LOST: String = "A Steam está sem conexão."
 
@@ -30,11 +33,15 @@ func say(message: String, color: Color = HudTheme.CREAM) -> void:
 
 
 ## Says nothing when the player left because they wanted to.
-func explain(error: StringName, by_invite: bool, audio: AudioDirector) -> void:
-	if not REASONS.has(error):
+func explain(net: NetworkManagerNode, audio: AudioDirector) -> void:
+	if not REASONS.has(net.last_error):
 		return
-	var steam_lost: bool = by_invite and error == NetworkManagerNode.ERROR_CANNOT_HOST
-	say(STEAM_LOST if steam_lost else REASONS[error], HudTheme.CORAL)
+	var reason: String = REASONS[net.last_error]
+	if net.last_error == NetworkManagerNode.ERROR_WRONG_VERSION:
+		reason = reason % [net.door.host_version, net.door.version]
+	elif net.last_error == NetworkManagerNode.ERROR_CANNOT_HOST and net.transport.uses_invites():
+		reason = STEAM_LOST
+	say(reason, HudTheme.CORAL)
 	audio.play_ui(&"ui_denied")
 	if _shake != null:
 		_shake.kill()

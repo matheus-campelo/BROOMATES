@@ -85,7 +85,7 @@ func _show_way_in() -> void:
 	_invites.visible = net.transport.uses_invites()
 	_room.visible = not _invites.visible and net.state == NetworkManagerNode.HOSTING
 	if _invites.visible:
-		_invites.open(net.transport, audio)
+		_invites.open(net, audio)
 	elif _room.visible:
 		_show_addresses()
 

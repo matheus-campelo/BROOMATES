@@ -5,6 +5,8 @@ extends SceneTree
 ## in this process, waiting on an event, and the PASS/FAIL lines the CI reads.
 
 const WAIT_SEC: float = 8.0
+## CONTRACTS 7.1: a game that crashed is missed within this.
+const NOTICED_SEC: float = 12.0
 const LOCALHOST: String = "127.0.0.1"
 
 ## Free on this computer: with a fixed port, two checks running at the same time
@@ -13,6 +15,8 @@ var _port: int = _free_port()
 var _passed: int = 0
 var _failed: int = 0
 var _games: int = 0
+## What the signals of each _logged_game said, in order.
+var _logs: Dictionary[NetworkManagerNode, Array] = {}
 
 
 func _initialize() -> void:
@@ -22,8 +26,9 @@ func _initialize() -> void:
 @abstract func _run() -> void
 
 
-## Another game: its NetworkManager under a multiplayer branch of its own.
-func _new_game(port: int) -> NetworkManagerNode:
+## Another game: its NetworkManager under a multiplayer branch of its own. Two with
+## the same credential are the same player.
+func _new_game(port: int, credential: String = "") -> NetworkManagerNode:
 	_games += 1
 	var branch: Node = Node.new()
 	branch.name = "Game%d" % _games
@@ -31,8 +36,20 @@ func _new_game(port: int) -> NetworkManagerNode:
 	set_multiplayer(SceneMultiplayer.new(), branch.get_path())
 	var manager: NetworkManagerNode = NetworkManagerNode.new()
 	manager.name = &"NetworkManager"
-	manager.transport = EnetTransport.new(port)
+	manager.transport = EnetTransport.new(port, credential)
 	branch.add_child(manager)
+	return manager
+
+
+func _logged_game(credential: String = "") -> NetworkManagerNode:
+	var manager: NetworkManagerNode = _new_game(_port, credential)
+	var lines: Array[String] = []
+	_logs[manager] = lines
+	manager.connection_state_changed.connect(func(state: StringName) -> void:
+		lines.append("state %s" % state))
+	manager.seed_synced.connect(func(world_seed: int) -> void: lines.append("seed %d" % world_seed))
+	manager.peer_connected_game.connect(func(id: int) -> void: lines.append("in %d" % id))
+	manager.peer_disconnected_game.connect(func(id: int) -> void: lines.append("out %d" % id))
 	return manager
 
 
@@ -49,7 +66,13 @@ func _gather(games: Array[NetworkManagerNode]) -> void:
 func _close_games(games: Array[NetworkManagerNode]) -> void:
 	for game: NetworkManagerNode in games:
 		game.leave_room()
+		_logs.erase(game)
 		game.get_parent().free()
+
+
+## As a crash looks from the other end: this game never reads nor answers again.
+func _crash(game: NetworkManagerNode) -> void:
+	set_multiplayer(null, game.get_parent().get_path())
 
 
 static func _free_port() -> int:
