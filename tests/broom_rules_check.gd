@@ -22,6 +22,7 @@ func _run() -> void:
 	await _the_shield_takes_a_crash_in_front()
 	await _a_crash_throws_who_is_out_of_the_seat()
 	await _four_climb_like_two()
+	await _hovering_east_or_south_does_not_shake()
 	_finish("BROOM RULES")
 
 
@@ -129,6 +130,39 @@ func _four_climb_like_two() -> void:
 	var climbed: Array = brooms.map(func(broom: Broom) -> float: return broom.position.y - 20.0)
 	_equal([climbed[0] > 2.0, absf(climbed[1] - climbed[0]) < 0.05], [true, true],
 			"a broom with four climbs like one with two")
+
+
+## Regression (host flicker at the map edge, ring 2 -> 3): roll was measured
+## as atan2(basis.x.y, basis.x.x), only true pointing north (-Z). Heading
+## east/south the measure flips sign at roll 0 and the stabilizer went
+## bang-bang: sustained 15 Hz roll oscillation, 5-13 degrees, no contact.
+## Crewed, braked, no input: after settling the roll must stay put.
+func _hovering_east_or_south_does_not_shake() -> void:
+	var brooms: Array[Broom] = []
+	for heading: float in [-PI / 2.0, PI]:  # east, then south
+		var broom: Broom = _new_broom()
+		broom.freeze = true
+		broom.rotation = Vector3(0.0, heading, 0.0)
+		_fill(broom, 2)
+		broom.set_input_override(0.0, false, 0.0, true)
+		broom.freeze = false
+		brooms.append(broom)
+	for tick: int in 60:  # settle
+		await physics_frame
+	var low: Array[float] = [INF, INF]
+	var high: Array[float] = [-INF, -INF]
+	for tick: int in 180:  # 3 s of physics
+		await physics_frame
+		for index: int in brooms.size():
+			var basis_now: Basis = brooms[index].global_transform.basis
+			var roll: float = atan2(basis_now.x.y, basis_now.y.y)
+			low[index] = minf(low[index], roll)
+			high[index] = maxf(high[index], roll)
+	var ranges: Array[float] = [rad_to_deg(high[0] - low[0]),
+			rad_to_deg(high[1] - low[1])]
+	_equal([ranges[0] < 1.0, ranges[1] < 1.0], [true, true],
+			"hovering east/south, the roll stays put (east %.2f deg, south %.2f deg)"
+				% [ranges[0], ranges[1]])
 
 
 func _greedy_wizard() -> Node:
