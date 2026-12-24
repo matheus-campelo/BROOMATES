@@ -3,6 +3,10 @@ extends Resource
 ## Dados de um modelo de vassoura (schema em docs/CONTRACTS.md secao 4).
 ## Upgrade muda performance/cesto, nunca quem pode jogar (GDD 3.2).
 
+## How a pair flies: CLASSIC is the table of GDD 3.2, the other two are the prototype of
+## docs/PROGRESS.md M2.0a.
+enum Flight { CLASSIC, DIAGONAL, SPLIT }
+
 @export var id: StringName = &"apprentice_broom"
 @export var display_name: String = "Vassoura de Aprendiz"
 @export var cost: int = 0
@@ -69,14 +73,19 @@ extends Resource
 @export var seats_group_2: Array[BroomSeatData] = []
 @export var seats_group_3: Array[BroomSeatData] = []
 @export var seats_group_4: Array[BroomSeatData] = []
+## The pair's seats in the other two flights: opposed diagonals and split cardinals.
+@export var seats_diagonal: Array[BroomSeatData] = []
+@export var seats_split: Array[BroomSeatData] = []
 
 
 ## Assentos p/ o grupo (clamp 2-4). Layout do .tres se completo,
 ## senao a tabela do GDD construida aqui (fallback de dado ausente).
-func seat_layout(group_size: int) -> Array[BroomSeatData]:
+func seat_layout(group_size: int, flight: Flight = Flight.CLASSIC) -> Array[BroomSeatData]:
 	var size: int = clampi(group_size, 2, 4)
 	var authored: Array[BroomSeatData] = seats_group_2
-	if size == 3:
+	if flight != Flight.CLASSIC:
+		authored = seats_diagonal if flight == Flight.DIAGONAL else seats_split
+	elif size == 3:
 		authored = seats_group_3
 	elif size == 4:
 		authored = seats_group_4

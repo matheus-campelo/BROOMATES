@@ -40,6 +40,8 @@ func answer(wizard: CharacterBody3D, act: SeatController.Act, aim: Vector3) -> S
 			return _use_crane(seat)
 		SeatController.Act.HORN:
 			return _use_horn(wizard)
+		SeatController.Act.FLIGHT:
+			return _change_flight()
 	return &""
 
 
@@ -77,6 +79,8 @@ func _use_winch(wizard: CharacterBody3D, aim: Vector3) -> StringName:
 
 
 func _use_crane(seat: int) -> StringName:
+	if _broom.flight != BroomData.Flight.CLASSIC:
+		return &"flight_without_crane"
 	if not _broom.get_seat_definition(seat).drives_axis(&"yaw"):
 		return &"seat_without_crane"
 	return &"" if _broom.get_crane().toggle() else &"crane_on_ground"
@@ -84,8 +88,18 @@ func _use_crane(seat: int) -> StringName:
 
 func _use_horn(wizard: CharacterBody3D) -> StringName:
 	if not _broom.get_crew().can_use(wizard, &"horn"):
-		return &"seat_without_horn"
+		return &"seat_without_horn" if _broom.flight == BroomData.Flight.CLASSIC else &"flight_horn_in_front"
 	return &"" if _broom.get_horn().blow() else &"horn_out_of_breath"
+
+
+## The next of the three flights, for everybody aboard.
+func _change_flight() -> StringName:
+	if _broom.group_size != 2:
+		return &"flight_for_pairs"
+	var next: int = (_broom.flight + 1) % BroomData.Flight.size()
+	if not _broom.is_anchored() or not _broom.set_group_size(2, next as BroomData.Flight):
+		return &"flight_in_the_air"
+	return &""
 
 
 ## Later, because a collision is reported while the physics is still busy with it.

@@ -5,10 +5,6 @@ extends BroomGamesCheck
 ## and docs/CONTRACTS.md 7 (only the host decides).
 ## Run: godot --headless --path . --script res://tests/broom_sync_check.gd
 
-## The gate of M1 allows 0.5 m. At this speed a broom that only jumps from one packet
-## to the next moves 0.15 m too far in a tick, so a smooth one must stay below that.
-const SMOOTH_M: float = 0.1
-
 
 func _play() -> void:
 	await _enter_with(2)
@@ -61,16 +57,6 @@ func _the_first_steers() -> void:
 	_press(0, KEY_A, false)
 	_equal([_probe.all_show("heading").min() > heading + 0.5, absf(_probe.broom().global_position.y - height) < 1.0],
 			[true, true], "seat 1 steers and cannot climb")
-
-
-func _flies_smoothly(how: String, seconds: float) -> void:
-	_probe.forget_measures.rpc()
-	await _wait(seconds)
-	var correction_m: float = _probe.all_show("correction_m").max()
-	var off_seat_m: float = _probe.all_show("off_seat_m").max()
-	_equal([correction_m < SMOOTH_M, off_seat_m < 0.01], [true, true],
-			"%s nothing jumps and nobody is off the seat (%.3f and %.4f m, now at %.1f m/s)" % [
-			how, correction_m, off_seat_m, _probe.broom().linear_velocity.length()])
 
 
 ## GDD 3.2 "Troca de assento em voo": permitted, and only if both want it.

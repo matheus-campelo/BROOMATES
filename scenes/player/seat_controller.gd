@@ -25,7 +25,7 @@ signal board_denied(reason: StringName)
 signal disembark_denied(reason: StringName)
 signal asked(act: Act)
 
-enum Act { BOARD, LEAVE, SWAP, VERB, WINCH, CRANE, HORN }
+enum Act { BOARD, LEAVE, SWAP, VERB, WINCH, CRANE, HORN, FLIGHT }
 
 const BOARD_RANGE_M: float = 3.2
 const HULL_LAYER_BIT: int = 4

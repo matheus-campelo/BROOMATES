@@ -70,6 +70,8 @@ func _arbitrate_seated() -> void:
 		_seat.ask(SeatController.Act.WINCH)
 	if _input.seat_crane_just_pressed:
 		_seat.ask(SeatController.Act.CRANE)
+	if _input.seat_flight_just_pressed:
+		_seat.ask(SeatController.Act.FLIGHT)
 	# The gamepad's X is both E and the verb of the seat: it leaves an anchored
 	# broom, and in the air there is no leaving, so it is the verb.
 	if _input.seat_verb_just_pressed and not (_input.interact_just_pressed

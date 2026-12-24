@@ -13,6 +13,28 @@ const TURBO_HOT_COLOR: Color = Color(1.0, 0.3, 0.22, 1.0)
 const DENIED_COLOR: Color = Color(1.0, 0.55, 0.4, 1.0)
 const PROMPT_MAIN_COLOR: Color = Color(1.0, 0.98, 0.9, 1.0)
 const DENIED_TOAST_SEC: float = 1.8
+## Why a press did nothing; no text means that there is nothing to say.
+const DENIALS: Dictionary[StringName, String] = {
+	&"no_anchored_broom_in_range": "Sem vassoura ancorada por perto — chegue perto dela",
+	&"hands_full": "Mãos ocupadas — guarde a caixa no cesto ou solte antes de embarcar",
+	&"seat_occupied": "Seu assento está ocupado",
+	&"broom_not_anchored": "Pouse e ancore antes de desembarcar",
+	&"shield_charging": "O escudo ainda está recarregando",
+	&"bait_out": "A isca ainda está solta por aí",
+	&"seat_without_verb": "Este assento não usa o [F]",
+	&"seat_without_winch": "O guincho é de outro assento",
+	&"seat_without_crane": "Quem paira a vassoura é o assento da direção",
+	&"crane_on_ground": "Decole antes de pairar",
+	&"seat_without_horn": "A buzina é do piloto, com quatro a bordo",
+	&"flight_horn_in_front": "Neste voo a buzina é de quem vai na frente",
+	&"horn_out_of_breath": "A buzina ainda está tomando fôlego",
+	&"crate_taken": "Outro aprendiz pegou a caixa primeiro",
+	&"not_seated": "",
+	&"flight_in_the_air": "Pousem para trocar o voo",
+	&"flight_for_pairs": "Os outros voos são só para dupla",
+	&"flight_without_crane": "Neste voo ninguém paira a vassoura no lugar",
+}
+const DENIED_OTHERWISE: String = "Não deu — tente perto da vassoura ancorada"
 ## Espelha Broom.LandingState (ordem travada no broom.gd); int p/ nao
 ## acoplar o HUD a classe da vassoura.
 const LANDING_AIRBORNE: int = 0
@@ -151,38 +173,7 @@ func on_landing_state_changed(state: int) -> void:
 ## SeatController.board_denied/disembark_denied(reason): negacao
 ## legivel, nunca silencio (E sem efeito explica o porque por ~1,8s).
 func on_board_denied(reason: StringName) -> void:
-	var text: String = ""
-	match reason:
-		&"no_anchored_broom_in_range":
-			text = "Sem vassoura ancorada por perto — chegue perto dela"
-		&"hands_full":
-			text = "Mãos ocupadas — guarde a caixa no cesto ou solte antes de embarcar"
-		&"seat_occupied":
-			text = "Seu assento está ocupado"
-		&"broom_not_anchored":
-			text = "Pouse e ancore antes de desembarcar"
-		&"shield_charging":
-			text = "O escudo ainda está recarregando"
-		&"bait_out":
-			text = "A isca ainda está solta por aí"
-		&"seat_without_verb":
-			text = "Este assento não usa o [F]"
-		&"seat_without_winch":
-			text = "O guincho é de outro assento"
-		&"seat_without_crane":
-			text = "Quem paira a vassoura é o assento da direção"
-		&"crane_on_ground":
-			text = "Decole antes de pairar"
-		&"seat_without_horn":
-			text = "A buzina é do piloto, com quatro a bordo"
-		&"horn_out_of_breath":
-			text = "A buzina ainda está tomando fôlego"
-		&"crate_taken":
-			text = "Outro aprendiz pegou a caixa primeiro"
-		&"not_seated":
-			text = ""
-		_:
-			text = "Não deu — tente perto da vassoura ancorada"
+	var text: String = DENIALS.get(reason, DENIED_OTHERWISE)
 	if text.is_empty() or _denied_label == null:
 		return
 	_denied_label.text = text

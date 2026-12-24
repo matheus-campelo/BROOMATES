@@ -189,6 +189,8 @@ jobs:
             "tests/broom_rules_check.gd|^BROOM RULES SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/input_states_check.gd|^INPUT STATES SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/broom_sync_check.gd|^BROOM SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/broom_pulls_check.gd|^BROOM PULLS SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/flight_modes_check.gd|^FLIGHT MODES SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/broom_crew_check.gd|^BROOM CREW SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/winch_rules_check.gd|^WINCH RULES SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/winch_sync_check.gd|^WINCH SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \

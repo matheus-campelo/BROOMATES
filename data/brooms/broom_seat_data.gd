@@ -4,7 +4,8 @@ extends Resource
 ## voo, verbo ativo e onde o mago senta. Os layouts de grupo 2/3/4 vivem
 ## no BroomData (.tres), nao em ifs espalhados: lugares = tamanho do
 ## grupo (GDD 3.2), upgrade muda performance/cesto, nunca quem joga.
-## axis: &"yaw" | &"altitude" | &"none" (operador tatico sem eixo).
+## axis: &"yaw" | &"altitude" | &"none" (operador tatico sem eixo), or one of
+## BroomPulls.WAYS for a seat that pulls the broom.
 ## verb: turbo, brake, winch, horn, shield e bait; dois verbos no mesmo
 ## assento se escrevem juntos com "_" (&"winch_bait", tabela do GDD 3.2).
 
