@@ -1,0 +1,37 @@
+BROOMMATES, versão {VERSAO} ({COMMIT})
+Versão de teste entre amigos. Por favor, não passe adiante.
+
+
+PARA JOGAR
+
+1. Extraia a pasta inteira do zip. Aberto de dentro do zip, o jogo não funciona.
+2. Abra a Steam e entre na sua conta.
+3. Abra o jogo: BROOMMATES.exe no Windows, BROOMMATES.x86_64 no Linux.
+4. Para receber um convite, deixe o jogo aberto e aceite o convite na conversa da Steam.
+   Para chamar os amigos, escolha "Criar sala" e clique no nome de cada um.
+
+Use fone de ouvido: a voz dos amigos sai pelo jogo.
+
+
+É NORMAL
+
+- O Windows dizer que protegeu o computador. Clique em "Mais informações" e
+  depois em "Executar assim mesmo".
+- A Steam mostrar "Spacewar" no lugar do nome do jogo.
+- O convite não abrir o jogo fechado. Abra o jogo e aceite de novo.
+
+
+SE ALGO DER ERRADO
+
+- "Para chamar amigos, abra a Steam e reinicie o jogo": a Steam estava fechada
+  ou sem conexão quando o jogo abriu. Feche o jogo, abra a Steam e tente de novo.
+- "A sala usa a versão ... do jogo, e a sua é a ...": alguém está com um zip
+  antigo. Todos precisam do mais novo.
+- Para qualquer outra coisa, mande o registro do jogo a quem convidou você. Ele
+  traz o nome e o número da conta Steam de quem jogou junto. São os arquivos
+  desta pasta:
+  Windows: aperte Windows + R e cole %APPDATA%\Godot\app_userdata\BROOMMATES\logs
+  Linux: ~/.local/share/godot/app_userdata/BROOMMATES/logs
+
+
+As licenças do que o jogo usa estão na pasta "licencas".

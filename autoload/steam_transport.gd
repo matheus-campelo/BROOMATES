@@ -25,6 +25,7 @@ var _room: String = ""
 ## guest has them.
 var _guests: Dictionary[int, String] = {}
 var _peer: MultiplayerPeer
+var _route_log: SteamRouteLog
 
 
 func _init() -> void:
@@ -38,6 +39,7 @@ func _init() -> void:
 		Steam.setGlobalConfigValueInt32(Steam.NETWORKING_CONFIG_P2P_TRANSPORT_ICE_ENABLE,
 				Steam.NETWORKING_CONFIG_P2P_TRANSPORT_ICE_DISABLE)
 		Steam.initRelayNetworkAccess()
+		_route_log = SteamRouteLog.new()
 
 
 ## Steam is open on this computer, with someone signed in and connected.

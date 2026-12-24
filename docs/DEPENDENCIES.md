@@ -7,6 +7,7 @@ Registro vivo de tudo que o projeto usa e não escreveu. Regra: **nada entra no 
 | Item | Versão exata | Origem | Observação |
 | --- | --- | --- | --- |
 | Godot | **4.7.2-stable** (`4.7.2.stable.official`) | godotengine.org / GitHub releases | Renderer Forward+. Pin subido de 4.5.2-stable no S0.6: a linha 4.5 atingiu **EOL em 10/12/2026** e a 4.7.2 tem suporte integral com patch maduro (4.8 recém-lançado fica para reavaliação no M3). Ganhos: Jolt Physics como padrão 3D, Direct3D 12 padrão no Windows, IKModifier3D e Shader Baker. Histórico: S0.5 subiu de 4.3 para 4.5.2 porque o GDD exige tonemap **AgX** (só existe no 4.4+). Não abrir nem salvar o projeto com outra versão: cenas `.tscn` reescritas por versão mais nova quebram o CI. Upgrade de engine é PR `chore/` próprio, com CI e playtest do M0 repetidos. Arquivos `*.uid` (novos no 4.4+) são versionados, como os `*.import`. |
+| Templates de export do Godot | a mesma, só os de release de Windows e Linux x86_64 | [release `4.7.2-stable`](https://github.com/godotengine/godot/releases/tag/4.7.2-stable) no GitHub | São o executável que vai para os amigos. `tools/build/fetch_godot.sh` baixa o editor e eles e confere o SHA-512 de cada arquivo; o CI usa o mesmo script. Ao subir a versão da engine, trocar os endereços e as somas ali. O texto de licenças do Godot (`COPYRIGHT.txt`) vai em cada zip |
 
 ## Addons e bibliotecas
 
@@ -15,7 +16,18 @@ Registro vivo de tudo que o projeto usa e não escreveu. Regra: **nada entra no 
 | Addon | Versão exata | Licença | Pasta | Motivo e como remover |
 | --- | --- | --- | --- | --- |
 | [`goatchurchprime/two-voip-godot-4`](https://github.com/goatchurchprime/two-voip-godot-4) | `v7.0.2`, [`TwoVoIP.zip`](https://github.com/goatchurchprime/two-voip-godot-4/releases/download/v7.0.2/TwoVoIP.zip), sha256 `1c7f961802a57097f12ad41160dc830d62a3c181a7cef6cebad57eabb410551c`, 24/12/2026 (M1.5) | MIT; as bibliotecas embutidas (Opus, RNNoise, SpeexDSP e webrtc-audio-processing) são estilo BSD | `addons/twovoip/`, igual ao zip byte a byte. O zip não traz licença: `LICENSE` e `THIRD_PARTY_NOTICES.txt` vieram dos repositórios de origem e têm de ir junto na build do jogo | Voz por proximidade: microfone, limpeza de ruído, Opus e reprodução com atraso baixo. Só `scenes/voice/` usa o addon. Para trocar, apagar a pasta e reescrever `voice_microphone.gd` e `wizard_voice.gd`: sem ele as cenas de voz não abrem |
-| [GodotSteam](https://codeberg.org/godotsteam/godotsteam) (GDExtension) | `4.24`, sha256 do zip `d4358888959a03f4df0c71aafbcdca8f34b8cb9d4522aa5c8454f0e9e3debbf7`, 24/12/2026 (M1.6) | MIT (`license.md` na pasta). As bibliotecas da Valve que vão junto seguem o Steamworks SDK Access Agreement (notas abaixo) | `addons/godotsteam/`, cópia sem alteração do zip. Ficaram de fora as plataformas que não são alvo (Windows e Linux de 32 bits, Linux e Android ARM64) e o plugin de editor que procura atualizações; o macOS ficou para quem desenvolve nele | Salas entre casas: relay, convite e lista de amigos, atrás de `autoload/steam_transport.gd`. Para trocar, apagar a pasta, `autoload/steam_transport.gd`, `tests/steam_invite_check.gd`, `tests/steam_guests_check.gd` e a seção `[steam]` do `project.godot`; no `NetworkManager`, deixar só o ENet. Sem ele, só se joga na rede local |
+| [GodotSteam](https://codeberg.org/godotsteam/godotsteam) (GDExtension) | `4.24`, sha256 do zip `d4358888959a03f4df0c71aafbcdca8f34b8cb9d4522aa5c8454f0e9e3debbf7`, 24/12/2026 (M1.6) | MIT (`license.md` na pasta). As bibliotecas da Valve que vão junto seguem o Steamworks SDK Access Agreement (notas abaixo) | `addons/godotsteam/`, cópia sem alteração do zip. Ficaram de fora as plataformas que não são alvo (Windows e Linux de 32 bits, Linux e Android ARM64) e o plugin de editor que procura atualizações; o macOS ficou para quem desenvolve nele | Salas entre casas: relay, convite e lista de amigos, atrás de `autoload/steam_transport.gd`. Para trocar, apagar a pasta, `autoload/steam_transport.gd`, `autoload/steam_route_log.gd`, `tests/steam_invite_check.gd`, `tests/steam_guests_check.gd`, `tests/steam_route_log_check.gd` e a seção `[steam]` do `project.godot`; no `NetworkManager`, deixar só o ENet. Sem ele, só se joga na rede local |
+
+### O que vai junto na build dos amigos (M1.8)
+
+Cada zip leva o executável do Godot, as bibliotecas dos dois addons e, em `licencas/`, o texto de licença de cada um.
+
+Biblioteca da Valve (`steam_api64.dll` e `libsteam_api.so`): os termos do [Steamworks SDK Access Agreement](https://partner.steamgames.com/documentation/sdk_access_agreement) foram relidos em 24/12/2026, antes da primeira build com ela, sem parecer jurídico.
+
+- A cláusula 1.1(b) permite distribuir o que está em `redistributable_bin`, em binário, junto do jogo. São só esses dois arquivos.
+- Nada no texto exige que a distribuição seja pela Steam, então o zip serve.
+- A 2.2 deixa com quem distribui a responsabilidade por reclamações de terceiros; a 2.3 proíbe usar as marcas da Valve ou sugerir parceria; a 3.2 deixa a Valve encerrar a licença com um aviso.
+- O zip não leva `steam_appid.txt`, que a documentação da Valve manda deixar fora do que se distribui. O número do app vem do `project.godot`.
 
 ### Candidatos
 
