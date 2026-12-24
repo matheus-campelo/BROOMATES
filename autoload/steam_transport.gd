@@ -174,10 +174,12 @@ func _call_again(peer_id: int, address: String) -> void:
 
 
 ## Only one of the two calls: when both do, GodotSteam can close the connection
-## that Steam has just made out of the two calls.
+## that Steam has just made out of the two calls. An earlier call that took long may
+## have linked them by now, and Steam would then refuse every new one.
 func _call_guest(peer_id: int, address: String) -> void:
-	if (_guests.get(peer_id, "") == address and _peer.get_unique_id() < peer_id
-			and _dial(_peer, address) != OK):
+	var wanted: bool = (_guests.get(peer_id, "") == address
+			and person_of(_peer, peer_id, "") != address)
+	if wanted and _peer.get_unique_id() < peer_id and _dial(_peer, address) != OK:
 		_call_again(peer_id, address)
 
 

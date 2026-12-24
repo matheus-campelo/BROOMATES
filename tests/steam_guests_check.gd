@@ -47,7 +47,7 @@ class SteamOverLan extends SteamTransport:
 		if links.has(peer_id):
 			return links[peer_id].person
 		for someone: SteamOverLan in online:
-			if someone.api.get_unique_id() == peer_id:
+			if api.is_server() and someone.api.get_unique_id() == peer_id:
 				return someone.person
 		return ""
 
@@ -61,6 +61,7 @@ class SteamOverLan extends SteamTransport:
 			other.lose(self)
 			other._on_connection_changed(0, ended(self, Steam.CONNECTION_STATE_CLOSED_BY_PEER), 0)
 
+	## Steam allows one connection between two people and refuses to make another.
 	func _dial(_peer: MultiplayerPeer, address: String) -> Error:
 		called.append(address)
 		if refusals > 0:
@@ -68,6 +69,8 @@ class SteamOverLan extends SteamTransport:
 			return ERR_CANT_CREATE
 		for someone: SteamOverLan in online:
 			if someone.person == address:
+				if links.values().has(someone):
+					return ERR_CANT_CREATE
 				ring(someone, api.get_unique_id())
 		return OK
 
@@ -123,6 +126,14 @@ func _a_lost_link_comes_back() -> void:
 	await _until(_all_linked.bind(games))
 	_equal([_reached(games[1]), _reached(games[2])],
 			[_everyone_but(games[1], games), _everyone_but(games[2], games)], "and comes back by itself, even when Steam refuses the first call")
+	_steam(games[1]).refusals = 1
+	_lose_link(games)
+	var calls: int = _calls(games[1], games[2]) + 1
+	await _until(func() -> bool: return _calls(games[1], games[2]) == calls)
+	_steam(games[1]).ring(_steam(games[2]), _id(games[1]))
+	await create_timer(SETTLED_SEC).timeout
+	_equal([_calls(games[1], games[2]) - calls, _all_linked(games)], [0, true],
+			"an earlier call that connects late ends the new ones")
 	_close_games(games)
 
 
