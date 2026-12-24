@@ -1,10 +1,9 @@
 class_name SceneUiContractTests
 extends RefCounted
-## Contratos de UI da cena (tema/fonte/titulo do HUD + rotulos dos
-## aneis/objetivo), chamados por tests/run_tests.gd no grupo
-## contracts+camera. Extraido do runner na Onda 2 (limpeza de testes)
-## p/ manter todo script <= 250 linhas; asserts identicos aos que
-## viviam no runner.
+## Contratos de UI da cena (tema/fonte/titulo do HUD, rotulos dos
+## aneis/objetivo, texto das placas da arena) e da cena exportada
+## (camera do P2 desligada, nome do P2), chamados por
+## tests/run_tests.gd no grupo contracts+camera.
 
 var passed: int = 0
 var failed: int = 0
@@ -12,7 +11,9 @@ var failed: int = 0
 
 func run(world: Node3D) -> void:
 	_test_ring_sequence_labels(world)
+	_test_signs_fit_their_boards(world)
 	_test_hud_theme(world)
+	_test_second_player_survives_export(world.scene_file_path)
 
 
 func _test_hud_theme(world: Node3D) -> void:
@@ -44,6 +45,40 @@ func _test_ring_sequence_labels(world: Node3D) -> void:
 		^"GreyboxArena/RingCounter") as Label3D
 	_assert(counter != null and counter.text.begins_with("ENTREGA:"),
 		"RingCounter starts as objective counter (ENTREGA)")
+
+
+# New players learn the arena from its signs, so no text may leave its board.
+func _test_signs_fit_their_boards(world: Node3D) -> void:
+	const MARGIN_M: float = 0.05
+	for sign_name: String in ["SignTakeoff", "SignRings", "SignAbyss", "SignTumble"]:
+		var sign_path: String = "GreyboxArena/" + sign_name
+		var board: Rect2 = _front_face(world.get_node(sign_path + "/PanelMesh") as VisualInstance3D)
+		var text: Rect2 = _front_face(world.get_node(sign_path + "/Label3D") as VisualInstance3D)
+		_assert(text.has_area() and board.grow(-MARGIN_M).encloses(text),
+			"%s: text %s fits its board %s" % [sign_name, text.size, board.size])
+
+
+# Bug: the exported game showed P2's camera to P1. An export saves each scene
+# again, and changes to nodes inside an instance (P2's camera and name) are only
+# kept when the scene marks that instance as editable.
+func _test_second_player_survives_export(scene_path: String) -> void:
+	var opened: Node = (load(scene_path) as PackedScene).instantiate(
+		PackedScene.GEN_EDIT_STATE_INSTANCE)
+	var saved_again: PackedScene = PackedScene.new()
+	saved_again.pack(opened)
+	opened.free()
+	var exported: Node = saved_again.instantiate()
+	var camera: Camera3D = exported.get_node(
+		^"WizardPlayerP2/CameraRig/SpringArm3D/Camera3D") as Camera3D
+	var label: Label3D = exported.get_node(^"WizardPlayerP2/NameLabel") as Label3D
+	_assert(not camera.current, "exported scene leaves the view to P1's camera")
+	_assert(label.text == "Aprendiz 2", "exported scene keeps P2's name (%s)" % label.text)
+	exported.free()
+
+
+static func _front_face(node: VisualInstance3D) -> Rect2:
+	var box: AABB = node.transform * node.get_aabb()
+	return Rect2(box.position.x, box.position.y, box.size.x, box.size.y)
 
 
 func _assert(condition: bool, label: String) -> void:

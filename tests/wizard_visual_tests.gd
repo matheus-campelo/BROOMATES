@@ -3,14 +3,13 @@ extends RefCounted
 ## Suite do visual/animacao do mago (M0.5), chamada por tests/run_tests.gd
 ## num mundo fresco so dela (isolamento: nao herda estado dos contratos).
 ##
-## GLB AUSENTE E FALHA, nao caminho feliz: o checkout do CI usa LFS, entao
-## char_wizard.glb tem que existir, ser o modelo real (nao o ponteiro LFS
-## de ~130 bytes) e carregar no WizardVisual. Sem isso, ~15 asserts de
-## esqueleto/animacao seriam pulados com CI verde justamente quando o
-## upload LFS quebra. O fallback greybox continua existindo no jogo p/
-## dev local, mas nao mascara mais a suite.
+## GLB AUSENTE E FALHA, nao caminho feliz: char_wizard.glb e um arquivo
+## comum no Git (sem LFS), entao tem que existir, ter o tamanho do modelo
+## real e carregar no WizardVisual. Sem isso, ~15 asserts de
+## esqueleto/animacao seriam pulados com CI verde. O fallback greybox
+## continua existindo no jogo p/ dev local, mas nao mascara mais a suite.
 
-const MIN_GLB_BYTES: int = 100000  # modelo real ~1,6 MB; ponteiro LFS ~130 B
+const MIN_GLB_BYTES: int = 100000  # modelo real ~1,6 MB
 
 var passed: int = 0
 var failed: int = 0
@@ -39,14 +38,14 @@ func _assert_glb_loaded(visual: WizardVisual) -> bool:
 	var glb: FileAccess = FileAccess.open(WizardVisual.MODEL_PATH,
 		FileAccess.READ)
 	_assert_true(glb != null,
-		"GLB present at %s (LFS checkout; absence is FAIL, not greybox pass)"
+		"GLB present at %s (absence is FAIL, not greybox pass)"
 		% WizardVisual.MODEL_PATH)
 	if glb == null:
 		return false
 	var size: int = int(glb.get_length())
 	glb.close()
 	_assert_true(size > MIN_GLB_BYTES,
-		"GLB is the real model, not an LFS pointer (%d bytes)" % size)
+		"GLB has the size of the real model (%d bytes)" % size)
 	_assert_true(visual.has_model(),
 		"WizardVisual loaded the GLB (no greybox fallback in tests)")
 	return visual.has_model()

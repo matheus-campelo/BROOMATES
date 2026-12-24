@@ -1,4 +1,4 @@
-[gd_scene load_steps=93 format=3]
+[gd_scene load_steps=94 format=3]
 
 [ext_resource type="Script" path="res://scenes/main/graphics_preset.gd" id="1_5cwbi"]
 [ext_resource type="Environment" path="res://assets/environments/base_world_env.tres" id="2_4nb2m"]
@@ -251,10 +251,13 @@ size = Vector3(0.2, 7, 8)
 size = Vector3(0.18, 1.5, 0.18)
 
 [sub_resource type="BoxMesh" id="Mesh_SignTakeoffPost"]
-size = Vector3(0.18, 1.5, 0.18)
+size = Vector3(0.18, 1.5, 0.1)
 
 [sub_resource type="BoxMesh" id="Mesh_SignTakeoffPanel"]
 size = Vector3(3.2, 1.1, 0.12)
+
+[sub_resource type="BoxMesh" id="Mesh_SignTakeoffTallPanel"]
+size = Vector3(3.2, 1.96, 0.12)
 
 [sub_resource type="CylinderShape3D" id="Shape_TumblePad"]
 height = 0.6
@@ -859,21 +862,26 @@ material_override = SubResource("Mat_gate")
 mesh = SubResource("Mesh_SignTakeoffPost")
 
 [node name="PanelMesh" type="MeshInstance3D" parent="GreyboxArena/SignTakeoff"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
 material_override = SubResource("Mat_pad")
-mesh = SubResource("Mesh_SignTakeoffPanel")
+mesh = SubResource("Mesh_SignTakeoffTallPanel")
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignTakeoff"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.09)
-pixel_size = 0.0038
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0.09)
+pixel_size = 0.0034
 font_size = 36
 modulate = Color(1, 0.98, 0.9, 1)
 outline_size = 8
-text = "DECOLAGEM — cada um embarca com sua tecla perto da vassoura
-P1 WASD + [E] embarcar · sentado A/D direção, Shift turbo
-P2 setas + [Enter] embarcar · sentado ↑/↓ altitude, Enter freio, [,] campainha
-Caixa na mão perto da vassoura: guarda no cesto e entorta o voo!
-Pouso devagar + Enter freio = ancora · Enter ajuda parceiro tombado"
+text = "DECOLAGEM — cada um embarca
+com sua tecla perto da vassoura
+P1 WASD + [E] embarcar
+sentado A/D direção, Shift turbo
+P2 setas + [Enter] embarcar
+sentado ↑/↓ altitude, Enter freio, [,] campainha
+Caixa na mão perto da vassoura:
+guarda no cesto e entorta o voo!
+Pouso devagar + Enter freio = ancora
+Enter ajuda parceiro tombado"
 
 [node name="SignRings" type="StaticBody3D" parent="GreyboxArena"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, 0, 1, -3.4, 0.75, -7.6)
@@ -893,7 +901,7 @@ mesh = SubResource("Mesh_SignTakeoffPanel")
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignRings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.09)
-pixel_size = 0.0038
+pixel_size = 0.0034
 font_size = 36
 modulate = Color(1, 0.98, 0.9, 1)
 outline_size = 8
@@ -957,3 +965,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 13.5)
 [node name="AudioDirector" parent="." instance=ExtResource("9_audio")]
 
 [node name="VfxDirector" parent="." instance=ExtResource("10_vfx")]
+
+[editable path="WizardPlayerP2"]

@@ -36,13 +36,15 @@ var _denied_timer: float = 0.0
 ## Pilha de voo (inferior esquerdo): pouso / rotulo turbo / barra
 ## turbo + toast de negacao no centro.
 func build(root_control: Control) -> void:
+	# The stack ends above the two-line prompt box (top edge at -155): beside
+	# it, the longest text covers the prompt in windows under about 1760 px.
 	_landing_label = make_label("LandingIndicator", 24,
 			Color(0.45, 1.0, 0.55))
-	_place_bottom_left(_landing_label, -116.0, -84.0, 460.0)
+	_place_bottom_left(_landing_label, -244.0, -212.0, 460.0)
 	root_control.add_child(_landing_label)
 	_turbo_label = make_label("TurboLabel", 16, PROMPT_MAIN_COLOR)
 	_turbo_label.text = "TURBO"
-	_place_bottom_left(_turbo_label, -82.0, -60.0, 460.0)
+	_place_bottom_left(_turbo_label, -210.0, -188.0, 460.0)
 	root_control.add_child(_turbo_label)
 	_turbo_bar = ProgressBar.new()
 	_turbo_bar.name = "TurboBar"
@@ -54,7 +56,7 @@ func build(root_control: Control) -> void:
 	# Trilho vem do tema; so o fill e override (cor muda c/ estado).
 	_turbo_fill = HudTheme.bar_style(TURBO_IDLE_COLOR)
 	_turbo_bar.add_theme_stylebox_override(&"fill", _turbo_fill)
-	_place_bottom_left(_turbo_bar, -58.0, -40.0, 268.0)
+	_place_bottom_left(_turbo_bar, -186.0, -168.0, 268.0)
 	root_control.add_child(_turbo_bar)
 	_denied_label = make_label("DeniedToast", 26, DENIED_COLOR)
 	_denied_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
