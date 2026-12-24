@@ -16,7 +16,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (v3.2, §7) · Contratos técn
 
 ## 2. Paleta Travada (`assets/materials/palette_atlas.png`)
 
-Um único atlas compacto (`512×512` ou `1024×1024`, filtragem *nearest* ou margens generosas entre blocos para evitar *bleeding* de mipmap) organizado em 4 famílias:
+Um único atlas compacto (`512×512`, com margens generosas entre blocos para evitar *bleeding* de mipmap) organizado em 4 famílias:
 
 | Família | Tons-base | Onde usar |
 | --- | --- | --- |
@@ -24,6 +24,17 @@ Um único atlas compacto (`512×512` ou `1024×1024`, filtragem *nearest* ou mar
 | **Supermercado Pós-Apoc** | Menta retrô, amarelo mercadinho, vermelho promocional desbotado, concreto/azulejo frio | Gôndolas, caixas registradoras, pisos, paredes, doca |
 | **Arcano / Perigo** | Índigo/violeta (altares/Grimório), âmbar quente (faróis/lanternas), verde ácido (poças), coral vivo (armadilhas) | Contraste funcional e leitura imediata de ameaça/objetivo |
 | **4 Cores de Jogador** | Azul, vermelho, amarelo, verde (alto contraste) | Poncho curto + ping; reforçado por silhueta de chapéu (acessibilidade para daltonismo) |
+
+**Onde fica cada tom.** Cada família é uma linha do atlas e cada tom é uma coluna, com três faixas chapadas: clara, base e escura. Um tom é um ponto UV: `x` da coluna e `y` da faixa.
+
+| Família (`y` clara / base / escura) | `x` 0,125 | `x` 0,375 | `x` 0,625 | `x` 0,875 |
+| --- | --- | --- | --- | --- |
+| **Ilha-Base** (0,03125 / 0,125 / 0,21875) | Madeira mel | Terracota | Creme quente | Céu dourado |
+| **Supermercado** (0,28125 / 0,375 / 0,46875) | Menta retrô | Amarelo mercadinho | Vermelho promocional | Azulejo frio |
+| **Arcano / Perigo** (0,53125 / 0,625 / 0,71875) | Índigo/violeta | Âmbar quente | Verde ácido | Coral vivo |
+| **Jogador** (0,78125 / 0,875 / 0,96875) | Azul | Vermelho | Amarelo | Verde |
+
+O atlas é desenhado por `tools/palette/make_palette_atlas.gd`: para mudar uma cor, mude o valor lá e rode o script. A posição de um tom não muda, porque os materiais apontam para ela.
 
 - **Superfícies grandes** (pisos, paredes, teto, prateleiras amplas) usam `assets/materials/triplanar_noise.tres` (projeção triplanar + `FastNoiseLite` sutil), eliminando UVs complexos e repetição chapada.
 - **Materiais especiais reutilizáveis (`M2.7`):** `emissive_arcane.tres` (altares/runas com glow contido), `glass_stylized.tres` (vitrine/garrafas/CRT) e `acid_puddle.tres` (poças estilizadas com movimento sutil).

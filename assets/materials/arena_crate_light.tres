@@ -1,11 +1,15 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/materials/arena_crate.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://tig4to07cmgc" path="res://assets/materials/palette_atlas.png" id="2_atlas"]
 
 ;; Arena Onda 2: caixa leve amarela mercadinho.
 [resource]
 shader = ExtResource("1_shader")
-shader_parameter/base_color = Color(0.8727, 0.4854, 0.0358, 1)
-shader_parameter/frame_color = Color(0.4563, 0.1989, 0.0132, 1)
-shader_parameter/tape_color = Color(0.9141, 0.7931, 0.5468, 1)
-shader_parameter/tag_color = Color(0.8524, 0.7176, 0.4854, 1)
+shader_parameter/palette_atlas = ExtResource("2_atlas")
+shader_parameter/base_tone = Vector2(0.375, 0.375)
+shader_parameter/frame_tone = Vector2(0.375, 0.46875)
+shader_parameter/tape_tone = Vector2(0.625, 0.125)
+shader_parameter/stripe_tone = Vector2(0.625, 0.375)
+shader_parameter/tag_tone = Vector2(0.625, 0.03125)
+shader_parameter/roughness_value = 0.86

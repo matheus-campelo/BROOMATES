@@ -1,13 +1,16 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/materials/arena_wall.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://tig4to07cmgc" path="res://assets/materials/palette_atlas.png" id="2_atlas"]
 
 ;; Arena Onda 2: parede de mercadinho.
 [resource]
 shader = ExtResource("1_shader")
-shader_parameter/tile_mint = Color(0.0932, 0.325, 0.2176, 1)
-shader_parameter/cream = Color(0.8324, 0.6994, 0.4707, 1)
-shader_parameter/promo_red = Color(0.5156, 0.0657, 0.0394, 1)
-shader_parameter/market_yellow = Color(0.8727, 0.4563, 0.0154, 1)
-shader_parameter/cap_mint = Color(0.0203, 0.1332, 0.0993, 1)
-shader_parameter/grout_color = Color(0.0394, 0.119, 0.0815, 1)
+shader_parameter/palette_atlas = ExtResource("2_atlas")
+shader_parameter/tile_mint_tone = Vector2(0.125, 0.375)
+shader_parameter/cream_tone = Vector2(0.625, 0.125)
+shader_parameter/promo_red_tone = Vector2(0.625, 0.375)
+shader_parameter/market_yellow_tone = Vector2(0.375, 0.375)
+shader_parameter/cap_mint_tone = Vector2(0.125, 0.46875)
+shader_parameter/grout_tone = Vector2(0.125, 0.46875)
+shader_parameter/roughness_value = 0.88

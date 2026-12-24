@@ -1,5 +1,9 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" uid="uid://tig4to07cmgc" path="res://assets/materials/palette_atlas.png" id="1_atlas"]
+
 [resource]
-albedo_color = Color(0.91, 0.86, 0.78, 1)
+albedo_texture = ExtResource("1_atlas")
 roughness = 0.85
+uv1_scale = Vector3(0, 0, 0)
+uv1_offset = Vector3(0.625, 0.125, 0)
