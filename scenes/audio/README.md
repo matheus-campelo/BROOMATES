@@ -10,7 +10,7 @@ num `AudioStreamWAV` mono 16-bit/22050 Hz e tocada por pool 3D.
 AudioDirector (Node3D, audio_director.gd/.tscn)
 ├─ OneShotPool: 12x AudioStreamPlayer3D (criados no _ready, roubo do mais antigo)
 └─ TurboLoop:   AudioStreamPlayer3D em loop com fade de volume/pitch
-data/audio/sfx_bank.tres        # 25 receitas (tuning aqui, não no código)
+data/audio/sfx_bank.tres        # 29 receitas (tuning aqui, não no código)
 data/audio/sfx_recipe_data.gd   # schema da receita
 data/audio/sfx_bank_data.gd     # schema do banco
 scenes/audio/sfx_synth.gd       # receita -> WAV (sweep/wobble/ruído/envelope)
@@ -20,7 +20,7 @@ scenes/audio/audio_turbo_loop.gd # estado/fade do loop de turbo
 scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 ```
 
-## Sons (25) + camadas
+## Sons (29) + camadas
 
 | id | evento | caráter |
 | --- | --- | --- |
@@ -37,6 +37,9 @@ scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 | `seat_swap` | troca de assento em voo | deslize que sobe |
 | `shield_up` / `shield_hit` | escudo erguido / absorveu a batida | tampa de vidro que sobe / tinido de vidro |
 | `squawk` | cada pulo da isca | grito de galinha de borracha |
+| `winch_fire` / `winch_catch` | gancho disparado / engatou | catraca com assobio que sobe / dois tinidos de metal |
+| `crane_lock` | Modo Guindaste ligado | três notas que se acomodam |
+| `arcane_horn` | Buzina Arcana | corneta grave de duas vozes |
 
 Novos na Onda 3: `bell` (campainha do P2), `ui_click`/`ui_denied`/
 `ui_confirm` (bus `UI`, via `play_ui`; negação de embarque e
@@ -91,7 +94,7 @@ nunca RPC de som. `sfx_played` é o gancho natural para o `NoiseSystem`
 
 ```bash
 godot --headless --path . --script res://scenes/audio/audio_sfx_check.gd
-# 113 asserts: >=10 sons, waveform distinta, pico <=0.89, RMS audível,
+# 198 asserts: >=10 sons, waveform distinta, pico <=0.89, RMS audível,
 # disparo de cada som, loop de turbo com fade, binds no game_world real.
 ```
 
