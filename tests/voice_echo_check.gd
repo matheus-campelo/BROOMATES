@@ -1,4 +1,4 @@
-extends GamesCheck
+extends VoiceGamesCheck
 ## A friend talks to a wizard with open speakers, in two real games on this computer:
 ## this process hosts and has the speakers.
 ## Intent: docs/PROGRESS.md M2.20 (with open speakers a friend's voice does not go
@@ -7,26 +7,16 @@ extends GamesCheck
 
 const LISTEN_SEC: float = 5.0
 
-var _probe: VoiceProbe = VoiceProbe.new()
-
-
-func _add_probe() -> void:
-	# Or the choices of whoever runs it would change what is measured.
-	VoiceSettings.file_path = "user://voice_echo_check_%d.cfg" % OS.get_process_id()
-	_probe.name = &"Probe"
-	root.add_child(_probe)
-
 
 func _play() -> void:
 	await _open_game(1)
 	current_scene.call(&"_depart")
-	await _until(func() -> bool: return _probe.spoken != null and _probe._heard.size() == 2)
+	await _until(func() -> bool: return _probe.in_arena() == [0, 1], ARENA_SEC)
 	_probe.spoken.open_speakers()
 	await _a_friend_does_not_come_back()
 	await _who_has_open_speakers_is_heard()
 	await _the_cut_keeps_up_with_the_speakers()
-	await _close_room()
-	_finish("VOICE ECHO")
+	await _end("VOICE ECHO")
 
 
 func _a_friend_does_not_come_back() -> void:

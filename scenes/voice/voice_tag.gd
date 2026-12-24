@@ -19,8 +19,8 @@ var _tint: Color
 
 func _ready() -> void:
 	voice.tree_exiting.connect(queue_free)
-	_tint = voice.wizard.color().lightened(0.4)
-	_name.text = voice.wizard.title()
+	_tint = WizardPalette.variant_color(voice.slot).lightened(0.4)
+	_name.text = WizardPalette.player_name(voice.slot)
 	_name.add_theme_color_override(&"font_color", _tint)
 	_volume.visible = adjustable
 	_percent.visible = adjustable

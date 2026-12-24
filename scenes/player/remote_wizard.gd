@@ -86,7 +86,7 @@ func wear_slot(slot: int) -> void:
 
 
 func title() -> String:
-	return "Aprendiz %d" % (_visual.get_color_variant() + 1)
+	return WizardPalette.player_name(_visual.get_color_variant())
 
 
 ## Whoever comes back does it in another run of the game, which counts time and

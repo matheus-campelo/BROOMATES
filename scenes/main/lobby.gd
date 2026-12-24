@@ -1,14 +1,17 @@
 class_name Lobby
 extends Node3D
 ## Inside a room: one place on the dock per player, a way to call friends (an
-## invite, or the address on a local network), a way out and, for the host, the
-## start. Shown by MainMenu over the menu's island.
+## invite, or the address on a local network), a way out, the player's own microphone
+## and, for the host, the start. Shown by MainMenu over the menu's island.
 ##
 ## Tree: Lobby (Node3D)
 ##       |- Pads > Pad1..Pad4 (LobbyPad)
-##       '- Screen (CanvasLayer) > Hud (Control)
-##            Room (VBoxContainer: Caption, AddressButton, OtherAddress),
-##            Invites (InviteList), LeaveButton, StartButton
+##       '- Screen (CanvasLayer)
+##            |- Hud (Control)
+##            |    Room (VBoxContainer: Caption, AddressButton, OtherAddress),
+##            |    Invites (InviteList), VoiceButton (JuicyButton) > Chip (VoiceChip),
+##            |    LeaveButton, StartButton
+##            '- VoicePanel (takes the place of Hud while it is open)
 ## Hears NetworkManager.peer_connected_game and peer_disconnected_game.
 
 signal start_pressed
@@ -34,6 +37,10 @@ var _address: String = ""
 @onready var _invites: InviteList = $Screen/Hud/Invites
 @onready var _leave: JuicyButton = $Screen/Hud/LeaveButton
 @onready var _start: JuicyButton = $Screen/Hud/StartButton
+@onready var _voice: ProximityVoice = get_node(^"/root/Voice")
+@onready var _voice_button: JuicyButton = $Screen/Hud/VoiceButton
+@onready var _chip: VoiceChip = $Screen/Hud/VoiceButton/Chip
+@onready var _panel: VoicePanel = $Screen/VoicePanel
 
 
 func _ready() -> void:
@@ -44,7 +51,8 @@ func _ready() -> void:
 	_start.visible = net.state == NetworkManagerNode.HOSTING
 	_start.set_usable(false)
 	_address_button.pressed.connect(_copy_address)
-	for button: JuicyButton in [_address_button, _leave, _start]:
+	_set_up_voice()
+	for button: JuicyButton in [_address_button, _leave, _voice_button, _start]:
 		button.sound_through(audio)
 	for pad: LobbyPad in _pads.get_children():
 		pad.landed.connect(_on_landed)
@@ -61,10 +69,26 @@ func _ready() -> void:
 	create_tween().tween_property(_hud, ^"modulate:a", 1.0, 0.5).set_delay(0.8)
 
 
+func _process(_delta: float) -> void:
+	var microphone: VoiceMicrophone = _voice.microphone
+	microphone.held = not _panel.visible and Input.is_action_pressed(&"voice_ptt")
+	for peer_id: int in _pad_of:
+		var voice: WizardVoice = _voice.voices.get(peer_id)
+		if voice != null:
+			_pad_of[peer_id].show_voice(voice.level(), voice.is_talking())
+		elif peer_id == multiplayer.get_unique_id():
+			_pad_of[peer_id].show_voice(microphone.sent_level(), microphone.is_talking())
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		get_viewport().set_input_as_handled()
 		net.leave_room()
+	elif event.is_action_pressed(&"pause_menu"):  # Start: Esc is the way out of here
+		_panel.set_open(true)
+	elif event is InputEventKey and event.is_action_pressed(&"voice_mute_toggle"):
+		# Not from the gamepad, whose d-pad walks between the buttons here.
+		_voice.microphone.muted = not _voice.microphone.muted
 
 
 ## Into the arena: everyone is thrown off the island, one right after the other.
@@ -73,10 +97,24 @@ func depart() -> void:
 	net.peer_connected_game.disconnect(_on_peer_connected)
 	net.peer_disconnected_game.disconnect(_on_peer_disconnected)
 	_hud.hide()
+	_panel.hide()
 	var launch: Tween = create_tween()
 	for peer_id: int in _pad_of.keys():
 		launch.tween_callback(_throw.bind(peer_id))
 		launch.tween_interval(LAUNCH_GAP_SEC)
+
+
+func _set_up_voice() -> void:
+	if not _start.visible:
+		_voice_button.offset_top = _start.offset_top
+		_voice_button.offset_bottom = _start.offset_bottom
+	_voice_button.pressed.connect(_panel.set_open.bind(true))
+	_voice_button.focus_entered.connect(_chip.set.bind(&"on_amber", true))
+	_voice_button.focus_exited.connect(_chip.set.bind(&"on_amber", false))
+	_panel.toggled.connect(func(opened: bool) -> void:
+		_hud.visible = not opened
+		if not opened:
+			_voice_button.grab_focus())
 
 
 ## Anyone in the room can invite, but only the host knows an address to type.

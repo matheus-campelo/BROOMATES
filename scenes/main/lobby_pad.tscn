@@ -1,6 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/main/lobby_pad.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/voice/voice_glyph.gd" id="2"]
 
 [node name="LobbyPad" type="Node3D"]
 script = ExtResource("1")
@@ -12,3 +13,19 @@ visible = false
 theme_override_font_sizes/font_size = 32
 text = "Aprendiz 1"
 horizontal_alignment = 1
+
+[node name="Talking" type="Panel" parent="Tag"]
+visible = false
+offset_right = 48.0
+offset_bottom = 48.0
+pivot_offset = Vector2(24, 24)
+mouse_filter = 2
+
+[node name="Glyph" type="Control" parent="Tag/Talking"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 38.0
+offset_bottom = 40.0
+mouse_filter = 2
+script = ExtResource("2")
