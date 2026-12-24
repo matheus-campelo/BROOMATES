@@ -21,6 +21,7 @@ var _takeoff_grace: float = 0.0
 
 func take_off() -> void:
 	_settling = 0.0
+	_held_up = 0.0
 	_takeoff_grace = TAKEOFF_GRACE_TIME
 
 
