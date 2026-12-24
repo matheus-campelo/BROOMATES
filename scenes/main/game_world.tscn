@@ -965,3 +965,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 13.5)
 [node name="AudioDirector" parent="." instance=ExtResource("9_audio")]
 
 [node name="VfxDirector" parent="." instance=ExtResource("10_vfx")]
+
+[editable path="WizardPlayerP2"]

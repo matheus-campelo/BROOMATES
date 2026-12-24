@@ -12,6 +12,7 @@ func run(world: Node3D) -> void:
 	_test_ring_sequence_labels(world)
 	_test_signs_fit_their_boards(world)
 	_test_hud_theme(world)
+	_test_second_player_survives_export(world.scene_file_path)
 
 
 func _test_hud_theme(world: Node3D) -> void:
@@ -54,6 +55,24 @@ func _test_signs_fit_their_boards(world: Node3D) -> void:
 		var text: Rect2 = _front_face(world.get_node(sign_path + "/Label3D") as VisualInstance3D)
 		_assert(text.has_area() and board.grow(-MARGIN_M).encloses(text),
 			"%s: text %s fits its board %s" % [sign_name, text.size, board.size])
+
+
+# Bug: the exported game showed P2's camera to P1. An export saves each scene
+# again, and changes to nodes inside an instance (P2's camera and name) are only
+# kept when the scene marks that instance as editable.
+func _test_second_player_survives_export(scene_path: String) -> void:
+	var opened: Node = (load(scene_path) as PackedScene).instantiate(
+		PackedScene.GEN_EDIT_STATE_INSTANCE)
+	var saved_again: PackedScene = PackedScene.new()
+	saved_again.pack(opened)
+	opened.free()
+	var exported: Node = saved_again.instantiate()
+	var camera: Camera3D = exported.get_node(
+		^"WizardPlayerP2/CameraRig/SpringArm3D/Camera3D") as Camera3D
+	var label: Label3D = exported.get_node(^"WizardPlayerP2/NameLabel") as Label3D
+	_assert(not camera.current, "exported scene leaves the view to P1's camera")
+	_assert(label.text == "Aprendiz 2", "exported scene keeps P2's name (%s)" % label.text)
+	exported.free()
 
 
 static func _front_face(node: VisualInstance3D) -> Rect2:
