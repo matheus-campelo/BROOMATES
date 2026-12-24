@@ -179,7 +179,7 @@ func _on_peer_connected(peer_id: int) -> void:
 	var before: int = _slots.peers[slot]
 	_share_room(_slots.with(slot, peer_id, person), playing)
 	if before != 0:  # back before anyone noticed that the old connection was dead
-		transport.drop_connection(multiplayer.multiplayer_peer, before)
+		transport.cut_connection(multiplayer.multiplayer_peer, before)
 
 
 func _on_peer_disconnected(peer_id: int) -> void:

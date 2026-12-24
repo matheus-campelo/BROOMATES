@@ -114,6 +114,10 @@ func drop_connection(peer: MultiplayerPeer, peer_id: int) -> void:
 	peer.disconnect_peer(peer_id)
 
 
+func cut_connection(peer: MultiplayerPeer, peer_id: int) -> void:
+	peer.disconnect_peer(peer_id, true)
+
+
 ## Closing the peer would cut the connections at once. Nobody is told that the guests
 ## left: the room ends for everyone.
 func say_goodbye(peer: MultiplayerPeer, guests: PackedInt32Array, send: Callable) -> void:
