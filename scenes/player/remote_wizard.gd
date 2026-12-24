@@ -46,6 +46,7 @@ var _flown_left: float = 0.0
 @onready var _cosmetics: WizardCosmetics = $WizardCosmetics
 @onready var _input: InputSnapshot = $PlayerInput
 @onready var _seat: SeatController = $SeatController
+@onready var _shake: WizardVoiceModifier = WizardVoiceModifier.wear(_visual)
 
 
 func _ready() -> void:
@@ -74,6 +75,23 @@ static func snapshot_of(wizard: WizardPlayer) -> BodySnapshot:
 func wear_slot(slot: int) -> void:
 	_visual.set_color_variant(slot)
 	_name_label.text = "Aprendiz %d" % (slot + 1)
+
+
+func title() -> String:
+	return _name_label.text
+
+
+func color() -> Color:
+	return WizardPalette.variant_color(_visual.get_color_variant())
+
+
+func show_talking(talking: bool) -> void:
+	_name_label.modulate = HudTheme.AMBER if talking else HudTheme.CREAM
+
+
+## Hat and beard shake as loud (RMS) as the player is heard.
+func shake(loudness: float) -> void:
+	_shake.loudness = loudness
 
 
 func receive(snapshot: BodySnapshot, now: float) -> void:

@@ -13,6 +13,8 @@ extends Node
 
 ## On the host: this player's arena is up.
 signal guest_entered(peer_id: int)
+## Another player's wizard is standing in this computer's arena.
+signal wizard_arrived(peer_id: int, wizard: RemoteWizard)
 
 const MENU_PATH: String = "res://scenes/main/main_menu.tscn"
 const REMOTE_SCENE: PackedScene = preload("res://scenes/player/remote_wizard.tscn")
@@ -202,6 +204,7 @@ func _add_remote(peer_id: int, first: BodySnapshot) -> void:
 	_audio.bind_seat(SeatController.of(remote), remote)
 	_vfx.bind_wizard(remote)
 	_remotes[peer_id] = remote
+	wizard_arrived.emit(peer_id, remote)
 
 
 ## On the host, which has just put a wizard somewhere: its computer has to follow,

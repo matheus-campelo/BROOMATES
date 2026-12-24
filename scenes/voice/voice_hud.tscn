@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/voice/voice_hud.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/voice/voice_glyph.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/voice/voice_list.gd" id="3"]
+
+[node name="VoiceHud" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Column" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -28.0
+offset_top = -28.0
+offset_right = -28.0
+offset_bottom = -28.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Talkers" type="VBoxContainer" parent="Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("3")
+
+[node name="Own" type="PanelContainer" parent="Column"]
+layout_mode = 2
+size_flags_horizontal = 8
+mouse_filter = 2
+
+[node name="Row" type="HBoxContainer" parent="Column/Own"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Glyph" type="Control" parent="Column/Own/Row"]
+custom_minimum_size = Vector2(40, 48)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2")
+
+[node name="Text" type="VBoxContainer" parent="Column/Own/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -4
+
+[node name="State" type="Label" parent="Column/Own/Row/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+
+[node name="Hint" type="Label" parent="Column/Own/Row/Text"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
