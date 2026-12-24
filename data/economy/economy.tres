@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="EconomyData" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/economy/economy_data.gd" id="1_data"]
+
+[resource]
+script = ExtResource("1_data")
+quota_2_players = PackedInt32Array(900, 1500, 1900, 2350)
+quota_3_players = PackedInt32Array(1150, 1850, 2300, 2850)
+quota_4_players = PackedInt32Array(1300, 2100, 2600, 3200)
+inspection_fee = PackedInt32Array(0, 100, 200, 320)
+rescue_cost = PackedInt32Array(60, 75, 90, 110)
+copy_worth_percent = PackedInt32Array(100, 60, 40)
+pure_edition = 1.65
+anomalous_fusion = 1.35
+max_page_charges = 2
+max_equipped_pages = 2

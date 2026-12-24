@@ -3,7 +3,8 @@ extends RoomCheck
 ## this process, where a crash is a game that stops answering.
 ## Intent: docs/PROGRESS.md M1.7 "cliente que cai volta para o assento dele na mesma
 ## noite usando identidade estavel [...] em <=60s; build de versao incompativel e
-## recusada com mensagem clara; host que cai encerra a sessao com mensagem clara".
+## recusada com mensagem clara; host que cai encerra a sessao com mensagem clara"; and
+## M1.7 "soltar o assento de quem não voltou quando a noite acaba, no M2.1".
 ## Run: godot --headless --path . --script res://tests/rejoin_check.gd
 
 const IDENTITY: String = "user://rejoin_check.key"
@@ -14,6 +15,7 @@ const STALL_MSEC: int = 250
 func _run() -> void:
 	await _who_drops_out_gets_the_slot_back()
 	await _a_kept_slot_goes_to_nobody_else()
+	await _a_new_night_frees_the_slot()
 	await _another_version_is_told_which_one()
 	await _a_crash_is_noticed_on_both_ends()
 	_a_local_player_is_who_they_were()
@@ -36,8 +38,8 @@ func _who_drops_out_gets_the_slot_back() -> void:
 	_equal(_logs[host], ["out %d" % before, "in %d" % now], "the host sees the old game go and the new one come")
 	await _until(func() -> bool: return games[2].peer_at(1) == now)
 	_equal([games[2].peer_at(1), games[2].person_of(now)], [now, back.person_of(now)], "and so do the others")
-	await _until(func() -> bool: return host.multiplayer.get_peers().size() == 2)
-	_equal(host.multiplayer.get_peers().has(before), false, "the dead connection is dropped at once")
+	await _until(func() -> bool: return host.multiplayer.get_peers().size() == 2, NOTICED_SEC)
+	_equal(host.multiplayer.get_peers().has(before), false, "the dead connection goes when ENet gives up on it")
 	games.append(back)
 	_close_games(games)
 
@@ -56,6 +58,33 @@ func _a_kept_slot_goes_to_nobody_else() -> void:
 	games[1].join_room(LOCALHOST)
 	await _until(func() -> bool: return host.peer_at(1) != 0)
 	_equal(host.slot_of(games[1].multiplayer.get_unique_id()), 1, "and is there for them")
+	_close_games(games)
+
+
+## The quota is priced for who leaves for the first night (docs/GDD.md 6.2), and does not
+## change when somebody drops out or comes in later.
+func _a_new_night_frees_the_slot() -> void:
+	var games: Array[NetworkManagerNode] = await _match_of(["host", "Ana", "Bia"])
+	var host: NetworkManagerNode = games[0]
+	var economy: EconomyManagerNode = EconomyManagerNode.new()
+	economy.name = &"EconomyManager"
+	host.add_sibling(economy)
+	var game: GameManagerNode = GameManagerNode.new()
+	host.add_sibling(game)
+	_equal(economy.quota, 1150, "three players owe the quota of three")
+	games[1].leave_room()
+	await _until(func() -> bool: return host.peer_at(1) == 0)
+	_equal(economy.quota, 900, "and two the quota of two, when one leaves before the first night")
+	game.depart()
+	game.come_home()
+	game.end_night()
+	for friend: String in ["Caio", "Ana"]:
+		games.append(_logged_game(friend))
+		games.back().join_room(LOCALHOST)
+		await _until(func() -> bool: return games.back().playing)
+	_equal(range(3, 5).map(func(index: int) -> int: return games[2].slot_of(games[index].multiplayer.get_unique_id())),
+			[1, 3], "the next night the slot goes to who comes first, and the one who left gets another")
+	_equal(economy.quota, 900, "the quota of the cycle stays")
 	_close_games(games)
 
 

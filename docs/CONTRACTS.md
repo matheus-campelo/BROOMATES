@@ -149,7 +149,10 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | `ItemData` | `data/items/` | `id: StringName`, `display_name: String`, `base_value: int`, `weight_kg: float`, `requires_two_hands: bool`, `is_metal: bool`, `is_scrap: bool`, `impact_damage_speed: float`, `noise_on_carry: float`, `noise_on_break: float`, `mesh_scene: PackedScene` |
 | `BroomData` | `data/brooms/` | `id: StringName`, `display_name: String`, `cost: int`, `cargo_slots: int`, `max_speed: float`, `stability: float`, `wind_resistance: float`, `winch_strength: float`, `cruise_speed: float`, `vertical_speed: float`, `yaw_rate_deg: float`, `base_mass_kg: float`, `crew_member_mass_kg: float`, `lift_accel: float`, `forward_accel: float`, `turbo_drain_per_s: float`, `turbo_regen_per_s: float`, `turbo_recover_charge: float`, `turbo_yaw_factor: float`, `impact_wobble_speed: float`, `hat_detach_impact_speed: float`, `beard_detach_impact_speed: float`, `hat_wind_speed: float`, `hat_wind_time_s: float`, `hard_landing_speed: float`, `hard_landing_tumble_s: float`, `shield_time_s: float`, `shield_cooldown_s: float`, `bait_throw_speed: float`, `bait_life_s: float`, `horn_cooldown_s: float`, `cargo_spill_speed: float`, `seats_group_2/3/4: Array[BroomSeatData]` |
 | `CosmeticData` | `data/cosmetics/` | `id: StringName`, `display_name: String`, `slot: StringName` (`&"hat"` \| `&"beard"`), `cost: int`, `unlock_hint: String`, `mesh_scene: PackedScene` |
+| `EconomyData` | `data/economy/` | `quota_2_players`, `quota_3_players`, `quota_4_players`, `inspection_fee`, `rescue_cost`, `copy_worth_percent` (todos `PackedInt32Array`), `pure_edition: float`, `anomalous_fusion: float`, `max_page_charges: int`, `max_equipped_pages: int` (§4.4) |
 | `RouteModifierData` | `data/modifiers/` | `id: StringName`, `display_name: String`, `description: String`, `tier_min: int`, `loot_value_mult: float`, `loot_integrity_mult: float`, `gust_strength_mult: float`, `blackout_enabled: bool`, `pigeon_flock_bonus: int`, `extra_inspectors: int` |
+
+O `SpellData` de hoje tem só os quatro primeiros campos; os outros entram no M2.5, com os efeitos.
 
 ### 4.1 Vassoura (`broom.tscn`, M0.3) — sinais e API
 
@@ -194,6 +197,20 @@ Os números são hipótese até a telemetria do M3.11, que pode recalibrá-los.
 | Bigode postiço enorme | `&"beard"` | 50 | Compra |
 | Trançada curta | `&"beard"` | 80 | Compra |
 
+### 4.4 Regras da economia (M2.1)
+
+Os números vivem em `data/economy/economy.tres` e em `data/spells/`, e vêm do GDD §3.3 e §6.2 e da §4.3.
+Nas listas por ciclo e por cópia, o último valor vale também para tudo o que vier depois.
+O que o GDD não diz e o M2.1 decidiu:
+
+- **Tamanho do grupo:** a cota segue quem está conectado até a partida para a primeira noite do ciclo, e depois não muda até o ciclo fechar. Quem está sozinho tem a cota de dois.
+- **Fechamento do ciclo:** a Taxa de Vistoria sai antes da cota. O grupo passa quando o saldo cobre as duas, e o que sobra fica com ele.
+- **Resgate sem saldo:** nunca é recusado. O saldo fica negativo e a próxima venda paga a dívida.
+- **Cópias:** cada cópia guarda o valor da ordem em que foi transcrita. Arrancar a primeira não promove a segunda.
+- **Sinergia:** quando o livro forma os dois combos, vale o maior. A soma é arredondada para a moeda mais próxima.
+- **Página repetida com 2 cargas:** a carga não passa de 2, então arrancá-la de novo só custa. Quem mostra a escolha (M2.6 e M2.10) avisa.
+- **Cota não paga:** saldo, ciclo e noite voltam ao começo. As páginas arrancadas ficam, porque o GDD §3.3 as chama de desbloqueio permanente.
+
 ---
 
 ## 5. Autoloads e Sinais Canônicos
@@ -202,17 +219,17 @@ Os números são hipótese até a telemetria do M3.11, que pode recalibrá-los.
 
 | Singleton | Caminho | Responsabilidade | Sinais canônicos previstos |
 | --- | --- | --- | --- |
-| `GameManager` | `res://autoload/game_manager.gd` | Estado da partida, ciclo de 3 noites, cota e timer da Tempestade Arcana | `phase_changed(new_phase: StringName)`, `night_started(cycle: int, night: int)`, `storm_timer_updated(seconds_left: float)`, `storm_expired()` |
+| `GameManager` | `res://autoload/game_manager.gd` | Estado da partida, ciclo de 3 noites, cota e timer da Tempestade Arcana | `phase_changed(new_phase: StringName)`, `night_started(cycle: int, night: int)`, `storm_timer_updated(seconds_left: float)` e `storm_expired()` (ainda não existem: entram com a primeira raid) |
 | `NetworkManager` | `res://autoload/network_manager.gd` | ENet (LAN dev) / Steam P2P (externo), lobby host/join, RPCs e seed | `peer_connected_game(peer_id: int)`, `peer_disconnected_game(peer_id: int)`, `seed_synced(world_seed: int)`, `connection_state_changed(state: StringName)`, `match_started()` |
 | `EconomyManager` | `res://autoload/economy_manager.gd` | Sinergias do Grimório, página arrancada (teto 2 equipadas), saldo e upgrades | `balance_changed(new_balance: int)`, `quota_updated(paid: int, target: int)`, `torn_page_saved(spell_id: StringName)`, `cycle_quota_result(success: bool)` |
 | `NoiseSystem` | `res://autoload/noise_system.gd` | Pulsos de ruído com raio por fonte (buzina 25m, quebra 15m, registradora 12m, torradeira/transcrição 10m, corrida 6m) | `noise_emitted(origin: Vector3, radius: float, source_tag: StringName)` |
 | `AudioManager` | `res://autoload/audio_manager.gd` | Todo som do jogo: pool de SFX 3D, sons de tela, ambiência e música; troca de ambiência por módulo quando houver módulos | `sfx_played(sfx_id: StringName)`, `ambience_changed(zone_id: StringName)` (com os módulos, no M3) |
 | `SaveManager` | `res://autoload/save_manager.gd` | Persistência local versionada (schema §8): progressão do grupo e configurações; só o host escreve economia | `save_loaded(version: int)`, `save_written()`, `save_recovered(from_backup: bool)` |
 
-### 5.1 `NetworkManager` (M1.1)
+O CI confere cada script sozinho, sem os autoloads, então os nomes deles não existem ali.
+Pegue o nó com `get_node(^"/root/NetworkManager")`, tipado pela classe: `NetworkManagerNode`, `AudioManagerNode`, `GameManagerNode`, `EconomyManagerNode`.
 
-Registrado no `project.godot`.
-O CI confere cada script sozinho, sem os autoloads, então o nome `NetworkManager` não existe ali: pegue o nó com `get_node(^"/root/NetworkManager")`, tipado por `NetworkManagerNode`.
+### 5.1 `NetworkManager` (M1.1)
 
 | Membro | Contrato |
 | --- | --- |
@@ -226,6 +243,7 @@ O CI confere cada script sozinho, sem os autoloads, então o nome `NetworkManage
 | `person_of(peer_id: int)`, `has_person(person: String)` | A identidade estável de quem está na sala (§7) e se ela tem um lugar aqui, mesmo ausente |
 | `door: RoomDoor` | Confere versão e identidade antes de alguém entrar (§7). `version` é a deste jogo; `host_version`, a da sala que recusou |
 | `start_match()`, `playing: bool`, `match_started()` | O host chama `start_match()` quando a arena dele já carregou; os outros ouvem `match_started` e vão atrás. `playing` volta a `false` ao sair da sala (M1.2) |
+| `free_kept_slots()` | Só no host: quem caiu e não voltou perde o lugar. O `GameManager` chama no fim da noite (M2.1) |
 
 - **Ordem dos sinais ao entrar:** `connection_state_changed`, `seed_synced`, `peer_connected_game` e, se a partida já começou, `match_started`. `peer_connected_game` sai uma vez por jogador na sala, inclusive o próprio. Quem volta tão rápido que o host ainda não tinha visto a queda aparece como `peer_disconnected_game` do `peer_id` antigo e `peer_connected_game` do novo.
 - **Ordem ao sair ou cair:** `peer_disconnected_game` de cada um, depois `connection_state_changed(&"offline")`, com `last_error` já preenchido.
@@ -236,7 +254,7 @@ O CI confere cada script sozinho, sem os autoloads, então o nome `NetworkManage
 
 Registrado no `project.godot`.
 É o único caminho de som do jogo, com exceção da voz (§7.4): nenhuma cena cria player, bus ou música próprios.
-Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`, pelo mesmo motivo da §5.1.
+Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode` (§5).
 
 | Membro | Contrato |
 | --- | --- |
@@ -249,6 +267,31 @@ Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`
 - **Os sons são receitas:** `data/audio/sfx_bank.tres`, sintetizadas uma vez quando o jogo abre. Som novo é uma receita nova ali, sem código.
 - **Quem ouve a arena:** o `AudioDirector` de cada arena liga os sinais do jogo aos sons e não toca nada sozinho. Som nunca trafega na rede: cada computador toca o que vê acontecer.
 - **Sem corte e sem *clipping*:** são 32 vozes, e o `Master` tem um limitador em −1 dBFS. O `audio_sfx_check.gd` confere os dois com os 17 sons de quatro magos arremessados de uma vez, ouvidos a 1 m.
+
+### 5.3 `GameManager` e `EconomyManager` (M2.1)
+
+Só o host usa os dois; nos clientes eles existem e ficam parados.
+Quem chama já conferiu quem pediu e a distância (§7).
+Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os testes rodam vários jogos num processo só.
+
+| Membro do `GameManager` | Contrato |
+| --- | --- |
+| `cycle`, `night`, `phase` | Ciclo a partir de 1, noite de 1 a 3, e `&"preparation"` (na Ilha-Base, antes de sair), `&"expedition"` (da saída até pousar de volta) ou `&"settlement"` (apuração) |
+| `depart()`, `come_home()`, `end_night()` | Um passo da noite cada um, nessa ordem. Fora da vez devolvem `false` e nada muda |
+| `start_night(cycle, night)` | Põe o grupo em casa, antes daquela noite. É por aqui que o save (M2.2) retoma |
+
+- **`end_night()`** solta o lugar de quem não voltou e abre a próxima noite. Depois da terceira, fecha o ciclo: cota paga abre o ciclo seguinte, cota não paga volta ao ciclo 1, noite 1.
+- **`match_started`** recomeça a noite em que o grupo estava: uma partida pode ter acabado no meio dela.
+
+| Membro do `EconomyManager` | Contrato |
+| --- | --- |
+| `balance`, `quota`, `quota_covered()`, `inspection_fee()`, `rescue_cost()` | Saldo e preços do ciclo. `quota_covered()` é o `paid` de `quota_updated`: quanto da cota o saldo cobre, já separada a taxa |
+| `sale_value(book, torn = -1)`, `tear_cost(book, torn)` | Quanto o livro rende, e quanto a venda perde se o grupo guardar a página daquela posição |
+| `page_values(book)`, `synergy_of(book)` | As duas partes da conta, para a Balança mostrar |
+| `sell_book(book, torn = -1)`, `pay_rescue()` | Mexem no saldo; a venda também guarda a página arrancada |
+| `pages`, `equipped`, `equip_page(id)`, `unequip_page(id)` | Cargas por noite de cada página guardada, e as que vão na próxima noite |
+
+`book` é um `Array[SpellData]` na ordem em que o grupo transcreveu.
 
 ---
 
@@ -286,7 +329,7 @@ Regras de RPC:
 
   | RPC | Direção | Parâmetros | Quando |
   | --- | --- | --- | --- |
-  | `sync_room` | host→cliente | `new_seed: int`, `peers: PackedInt32Array` (`peer_id` em cada um dos 4 lugares, 0 = ninguém conectado ali), `people: PackedStringArray` (identidade estável do dono de cada lugar, vazia = livre), `starts: bool` (a partida começou) | A cada entrada, saída ou volta e quando a partida começa, para todos os clientes |
+  | `sync_room` | host→cliente | `new_seed: int`, `peers: PackedInt32Array` (`peer_id` em cada um dos 4 lugares, 0 = ninguém conectado ali), `people: PackedStringArray` (identidade estável do dono de cada lugar, vazia = livre), `starts: bool` (a partida começou) | A cada entrada, saída ou volta, quando a partida começa e quando uma noite acaba, para todos os clientes |
   | `refuse_join` | host→cliente | `reason: StringName` (um dos `last_error`) | Sala cheia, logo antes de o host desligar aquele cliente |
   | `close_room` | host→cliente, `unreliable_ordered` | nenhum | O host fecha a sala ou o jogo (§7.1) |
 
@@ -304,7 +347,7 @@ Regras de RPC:
 - **Antes de entrar, a porta (M1.7):** `RoomDoor` usa a autenticação do `SceneMultiplayer`, que acontece antes de qualquer RPC, porque versões diferentes podem não ter as mesmas. O cliente manda `{"version": String, "credential": String}` em JSON UTF-8, com a credencial vazia na Steam. Com a mesma `application/config/version`, o host o deixa entrar. Com outra, responde `{"version": String}` com a dele e desliga, e o menu mostra as duas. **Esse formato nunca muda:** é a única conversa que duas versões precisam entender. Quem já está na sala não vê quem foi recusado.
 - Convite Steam (overlay/amigos) é o fluxo de "jogar com amigos"; IP/código é só dev/pré-Steam.
 - **Orçamento de rede medido, não presumido:** valores do spike M1.0 na §7.1; o gate M1 registra ali os de rede real. Os limiares de aprovação vivem em `docs/PROGRESS.md` (fonte única).
-- **Desconexão de cliente (M1.7):** durante a partida o lugar continua dele até o fim da noite, e só a mesma identidade entra nele. Enquanto não houver noites (M2.1), vale até a sala fechar. Quem estava a bordo fica "ausente" no assento (§7.2). O jogo de quem caiu oferece "Voltar para a sala".
+- **Desconexão de cliente (M1.7):** durante a partida o lugar continua dele até o fim da noite, e só a mesma identidade entra nele. Quando a noite acaba (M2.1), o lugar e o assento de quem não voltou ficam livres, e ele ainda pode entrar como qualquer outro. Quem estava a bordo fica "ausente" no assento (§7.2). O jogo de quem caiu oferece "Voltar para a sala".
 - **Desconexão do host (M1.7):** encerra a sessão para todos, sem migração de host no MVP. Os clientes leem "O anfitrião fechou a sala." se ele saiu e "A conexão com o anfitrião caiu." se ele sumiu.
 
 ### 7.1 Contratos e números do spike M1.0
@@ -390,7 +433,7 @@ Cada computador tem um `WizardPlayer`, o do próprio jogador, e um `RemoteWizard
 - **O que isso não impede:** um jogo adulterado ainda anda a 12 m/s ou pula 12 m depois de 1 s parado. Só o mago dele muda de lugar.
 - **Voltar do abismo:** só o host devolve um mago, o de um cliente inclusive. `teleports` sobe a cada devolução, e o que o cliente mandou antes de saber dela não vale mais.
 - **O mago dos outros:** aparece 100 ms atrás, com as regras da §7.1 (`SnapshotBuffer`), e pula para onde o host o colocou, sem deslizar. É sólido para quem anda contra ele, mas deixa de ser enquanto está dentro do mago local, para nunca o empurrar.
-- **Quem cai a bordo (M1.7):** o mago dorme no assento, no grupo `asleep` e com "(ausente)" no nome, e não obedece a ninguém. Quando o jogador volta, com outro `peer_id`, o mesmo mago acorda e passa a ser o dele.
+- **Quem cai a bordo (M1.7):** o mago dorme no assento, no grupo `asleep` e com "(ausente)" no nome, e não obedece a ninguém. Quando o jogador volta, com outro `peer_id`, o mesmo mago acorda e passa a ser o dele. Se a noite acabar antes, o mago some (M2.1).
 - **Quem cai a pé:** o mago some e a caixa que ele segurava fica ali. Quem volta nasce no ponto do lugar dele na sala.
 - **Relógio do emissor:** o carimbo sobe um passo igual por tick de física e nunca passa do relógio real. Ao carregar a arena o Godot roda 8 ticks num quadro só; um carimbo 130 ms adiantado apagaria os 100 ms de folga de quem recebe.
 - **Ainda não é do host:** o chapéu e a barba que caem são só desenho na tela dos outros, e cada um pega de volta os seus. Passam ao host junto com os itens (tabela acima).
@@ -417,7 +460,7 @@ O `WizardCrew` ganhou duas, porque é o host que derruba quem está a bordo: `tu
 - **Fora do assento:** quem troca escorrega por no máximo 1,8 s, puxado por um ímã que fica mais forte e jogado pelas freadas e batidas da vassoura. Enquanto isso o assento dele não obedece a ninguém, e quem ele atropela também sai do lugar por um instante.
 - **Escudo:** fica erguido 2,5 s e absorve uma batida de frente (até 53° para cada lado do nariz); recarrega em 5 s. De lado, por trás e no pouso ele não ajuda.
 - **Isca:** uma galinha de corda que pula e grita por 8 s, uma por vez. Ainda não atrai ninguém: o pulso de ruído entra com o `NoiseSystem` (M3.6). A layer dela é nenhuma e a mask é só `world_static`.
-- **Quem cai da sala** continua no assento, sem comandar nada (§7.2), e os outros seguem voando. Se só sobrarem ausentes a bordo, a vassoura desce como se estivesse vazia e ancora onde parar, mesmo atravessada sobre um objeto.
+- **Quem cai da sala** continua no assento, sem comandar nada (§7.2), e os outros seguem voando. Se só sobrarem ausentes a bordo, a vassoura desce como se estivesse vazia e ancora onde parar, mesmo atravessada sobre um objeto. Quando a noite acaba, o `BroomSync` do host solta o assento deles (M2.1).
 - **Guincho:** é do assento 2 na dupla (que também freia no Ctrl), do 3 no trio e do 4 no quarteto. O host mira com a câmera de quem pediu e com os olhos do mago dele.
 - **Modo Guindaste:** é de quem dirige. O estado viaja no bit `Flag.CRANE` do `BodySnapshot` da vassoura.
 - **Buzina Arcana:** é do piloto, só com o layout de quatro assentos. Os outros recebem uma recusa que explica. Ainda não atrai ninguém: o pulso de 25 m entra com o `NoiseSystem` (M3.6).
@@ -517,7 +560,7 @@ O limite do gate é 0,5 m:
 - Schema mínimo versionado: `{ "version": 1, "balance": int, "cycle": int, "night": int, "quota_target": int, "torn_pages": { "<spell_id>": int }, "equipped_pages": [String], "broom_id": String, "cosmetics_unlocked": [String], "cosmetics_equipped": { "hat": String, "beard": String }, "settings": { } }`.
 - Escrita atômica: gravar em `save.json.tmp`, validar JSON, renomear por cima; manter `save.json.bak` da versão anterior. Save corrompido/ilegível → carrega o backup; sem backup → começa novo sem travar o boot e registra o ocorrido no log.
 - Mudança de schema incrementa `version` e traz migração testada em `tests/run_tests.gd` no mesmo PR.
-- Game over do save (cota não paga, GDD §2.1): zera ciclo/saldo/upgrades conforme o GDD, **mantém** cosméticos desbloqueados.
+- Game over do save (cota não paga, GDD §2.1): zera ciclo/saldo/upgrades conforme o GDD, **mantém** cosméticos desbloqueados e páginas arrancadas (§4.4). `balance` pode ser negativo: é a dívida de um resgate.
 - Configurações (volume, preset gráfico, sensibilidade) vivem em `user://settings.cfg`, separadas do save de progressão. Hoje ele tem a seção `[voice]` (M1.5): `push_to_talk` (bool), `input_device` e `output_device` (nome do aparelho; `Default` segue o do sistema). Aparelho salvo que não está ligado não é esquecido: o jogo usa o do sistema até ele voltar. A seção `[volumes]` (M1.7) guarda o volume de cada amigo, de 0 a 2, com a identidade estável (§7) como chave; quem está em 1 não aparece nela. Quem grava uma seção preserva as outras. Remapeamento de teclas pelo jogador é pós-MVP (§2.4) — não prometer no painel do M4.6.
 - `user://identity.key` (M1.7) é quem o jogador é na rede local (§7). Apagar o arquivo faz dele outra pessoa para os amigos; copiá-lo para outro PC deixa os dois com a mesma identidade.
 - **Save mora no host (decisão aprovada, 24/12/2026):** o progresso do grupo fica no computador de quem abre a sala, e o MVP não tem ferramenta para levá-lo a outro. Se o grupo trocar de host, ele joga com o save do novo host. Os grupos precisam saber disso antes do gate de diversão, não descobrir jogando.

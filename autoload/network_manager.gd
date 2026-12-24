@@ -7,10 +7,8 @@ extends Node
 ##       '- JoinTimer (Timer, one shot)
 ## Entering a room goes state, seed, players, match; leaving goes players, state. The
 ## local player is in the roster too, so its own peer_connected_game fires as well.
-## Whoever drops out of a match keeps the slot, and gets it back with a new peer id.
-##
-## CI checks each script alone, where autoload names do not exist: reach this node
-## with get_node(^"/root/NetworkManager"), typed by the class name.
+## Whoever drops out of a match keeps the slot until the night ends, and gets it back
+## with a new peer id.
 
 signal peer_connected_game(peer_id: int)
 signal peer_disconnected_game(peer_id: int)
@@ -79,7 +77,8 @@ func _ready() -> void:
 
 ## Quitting the game closes the window before anyone calls leave_room.
 func _exit_tree() -> void:
-	_say_goodbye()
+	if state == HOSTING:
+		door.say_goodbye(close_room.rpc)
 
 
 func create_room() -> void:
@@ -119,6 +118,12 @@ func leave_room() -> void:
 ## Called by the host once its own arena is up, so nobody gets there before it.
 func start_match() -> void:
 	_share_room(_slots, true)
+
+
+## Host only: the night is over, and whoever has not come back loses the slot.
+func free_kept_slots() -> void:
+	if state == HOSTING:
+		_share_room(_slots.without_absent(), playing)
 
 
 ## Peer id on a slot, 0 when it is free or its player dropped out.
@@ -222,7 +227,8 @@ func _apply_slots(new_slots: RoomSlots) -> void:
 func _end_room(reason: StringName) -> void:
 	last_error = reason
 	_join_timer.stop()
-	_say_goodbye()
+	if state == HOSTING:
+		door.say_goodbye(close_room.rpc)
 	if reason == ERROR_CONNECTION_LOST:
 		lost_room = _address
 	transport.meet_guests(multiplayer.multiplayer_peer, {})
@@ -233,13 +239,6 @@ func _end_room(reason: StringName) -> void:
 	playing = false
 	_apply_slots(RoomSlots.new())
 	_set_state(OFFLINE)
-
-
-func _say_goodbye() -> void:
-	var is_up: bool = (multiplayer.multiplayer_peer.get_connection_status()
-			== MultiplayerPeer.CONNECTION_CONNECTED)
-	if state == HOSTING and is_up and not multiplayer.get_peers().is_empty():
-		transport.say_goodbye(multiplayer.multiplayer_peer, multiplayer.get_peers(), close_room.rpc)
 
 
 func _set_state(new_state: StringName) -> void:

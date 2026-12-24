@@ -32,6 +32,8 @@ func _run_all() -> void:
 	await _run_group("greybox-arena", _group_greybox_arena)
 	await _run_group("palette", _group_palette)
 	await _run_broom_suite()
+	print("== group: night-rules")
+	NightRulesTests.new().run(self, _assert_equal)
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -125,9 +127,9 @@ func _test_scene_contracts(world: Node3D) -> void:
 		return
 	_assert_true(wizard.is_in_group(&"players"),
 		"WizardPlayer is in group players")
-	_assert_eq_int(wizard.collision_layer, 2,
+	_assert_equal(wizard.collision_layer, 2,
 		"WizardPlayer collision_layer == 2")
-	_assert_eq_int(wizard.collision_mask, 239,
+	_assert_equal(wizard.collision_mask, 239,
 		"WizardPlayer collision_mask == 239")
 	var cam_node: Camera3D = wizard.get_node_or_null(
 		^"CameraRig/SpringArm3D/Camera3D") as Camera3D
@@ -147,9 +149,9 @@ func _test_scene_contracts(world: Node3D) -> void:
 	_assert_true(world.get_node_or_null(^"TumbleTestPad") == null,
 		"TumbleTestPad absent from production scene")
 	var pad: TumbleTestPad = TumbleTestPad.new()
-	_assert_eq_int(pad.collision_layer, 64,
+	_assert_equal(pad.collision_layer, 64,
 		"TumbleTestPad fixture collision_layer == 64")
-	_assert_eq_int(pad.collision_mask, 2,
+	_assert_equal(pad.collision_mask, 2,
 		"TumbleTestPad fixture collision_mask == 2")
 	pad.free()
 	_test_graphics_preset(world)
@@ -197,9 +199,9 @@ func _test_grabbable_contract(world: Node3D, node_name: NodePath,
 		"%s in group grabbable" % node_name)
 	if body == null:
 		return
-	_assert_eq_int(body.collision_layer, 8,
+	_assert_equal(body.collision_layer, 8,
 		"%s collision_layer == 8" % node_name)
-	_assert_eq_int(body.collision_mask, 111,
+	_assert_equal(body.collision_mask, 111,
 		"%s collision_mask == 111" % node_name)
 	_assert_true(bool(body.get_meta(&"heavy", false)) == heavy,
 		"%s heavy meta == %s" % [node_name, heavy])
@@ -233,11 +235,11 @@ func _assert_true(condition: bool, label: String) -> void:
 		push_error("FAIL: %s" % label)
 
 
-func _assert_eq_int(actual: int, expected: int, label: String) -> void:
+func _assert_equal(actual: Variant, expected: Variant, label: String) -> void:
 	if actual == expected:
 		_passed += 1
-		print("PASS: %s (%d)" % [label, actual])
+		print("PASS: %s (%s)" % [label, actual])
 	else:
 		_failures += 1
-		push_error("FAIL: %s (expected %d, got %d)"
+		push_error("FAIL: %s (expected %s, got %s)"
 			% [label, expected, actual])
