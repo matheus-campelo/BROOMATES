@@ -54,6 +54,7 @@ func _run() -> void:
 
 
 func _play_as_guest() -> void:
+	create_timer(300.0).timeout.connect(quit.bind(1))  # the suite may die before it ends this game
 	_net.join_room(LOCALHOST)
 	await _net.match_started
 	while _net.state == NetworkManagerNode.CONNECTED:
