@@ -62,7 +62,7 @@ Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-g
 
 ## Build para os amigos
 
-`tools/build/build.sh`, num clone limpo em Linux (com `git-lfs`, `curl`, `unzip` e `zip`), deixa em `builds/` um zip para Windows e um para Linux.
+`tools/build/build.sh`, num clone limpo em Linux (com `git-lfs`, `curl`, `unzip`, `zip` e `fontconfig`), deixa em `builds/` um zip para Windows e um para Linux.
 Número de versão e envio: [`docs/CONTRACTS.md`](docs/CONTRACTS.md) §11.
 Roteiro do teste: [`docs/TESTE_COM_AMIGOS.md`](docs/TESTE_COM_AMIGOS.md).
 

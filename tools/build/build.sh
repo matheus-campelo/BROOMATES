@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Usage: tools/build/build.sh
 # Turns the current commit into the two zips that friends install, in builds/.
-# Runs on Linux from a clean clone; needs git, curl, unzip and zip.
+# Runs on Linux from a clean clone; needs git, curl, unzip, zip and, for Godot, fontconfig.
 # GODOT_DIR says where the pinned Godot is or goes; without it, builds/godot.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
