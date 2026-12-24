@@ -22,7 +22,7 @@ func _run() -> void:
 	Engine.max_fps = 60
 	var net: NetworkManagerNode = root.get_node(^"NetworkManager") as NetworkManagerNode
 	net.transport = EnetTransport.new(_port)
-	net.create_room()
+	await _gather([net, _new_game(_port, "friend")] as Array[NetworkManagerNode])  # alone, one seat does it all
 	change_scene_to_file(WORLD_PATH)
 	await scene_changed
 	_wizard = current_scene.get_node(^"WizardPlayer") as WizardPlayer

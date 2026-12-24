@@ -169,7 +169,7 @@ jobs:
       # runner compartilhado nao mede GPU/CPU de forma estavel, e
       # fps/VRAM/draw calls reais seguem N/D headless (CONTRACTS 11).
       - name: Run broom feel, P2, objective, cargo, audio, VFX, perf, juice, rooms, rejoin, save, menu, player sync, voice + invite checks
-        timeout-minutes: 15
+        timeout-minutes: 20
         run: |
           failed=0
           for spec in \
@@ -194,6 +194,8 @@ jobs:
             "tests/broom_pulls_check.gd|^BROOM PULLS SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/flight_modes_check.gd|^FLIGHT MODES SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/broom_crew_check.gd|^BROOM CREW SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/training_check.gd|^TRAINING SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/expedition_check.gd|^EXPEDITION SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/winch_rules_check.gd|^WINCH RULES SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/winch_sync_check.gd|^WINCH SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/crate_sync_check.gd|^CRATE SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \

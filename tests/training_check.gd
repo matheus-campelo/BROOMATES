@@ -2,6 +2,7 @@ extends BroomGamesCheck
 ## One player trains at home and tries to leave without a crew.
 ## Intent: docs/PROGRESS.md M2.3 "Ilha-Base tambem e o Treino Livre solo (vassoura
 ## simplificada de piloto unico + alvos de guincho; expedicoes seguem co-op 2-4)".
+## "atalho de convite": the phone of the village.
 ## Run: godot --headless --path . --script res://tests/training_check.gd
 
 const ALONE: int = 0
@@ -12,6 +13,7 @@ func _play() -> void:
 	await _one_seat_does_it_all()
 	await _the_winch_has_a_target()
 	await _alone_there_is_no_expedition()
+	await _the_phone_calls_a_friend()
 	await _close_room()
 	_finish("TRAINING")
 
@@ -37,12 +39,9 @@ func _the_winch_has_a_target() -> void:
 
 func _alone_there_is_no_expedition() -> void:
 	var game: GameManagerNode = root.get_node(^"GameManager") as GameManagerNode
+	await _fly([_pad() + Vector3(0.0, 9.0, -49.0)], ALONE, ALONE)
 	_press(ALONE, KEY_CTRL, false)
-	_press(ALONE, KEY_W, true)
-	await _until(func() -> bool: return _probe.all_show("height")[0] > 9.0)
-	_press(ALONE, KEY_W, false)
-	_fly([_pad() + Vector3(0.0, 9.0, -120.0)], ALONE, ALONE, 25.0)
-	await _until(func() -> bool: return "Expedição é de 2 a 4" in str(_probe.shown_by(ALONE, "denied")), 25.0)
+	await _until(func() -> bool: return "Expedição é de 2 a 4" in str(_probe.shown_by(ALONE, "denied")))
 	_equal(["Expedição é de 2 a 4" in str(_probe.shown_by(ALONE, "denied")), game.phase],
 			[true, GameManagerNode.PREPARATION], "leaving home alone is refused, and the night has not begun")
 	await _until(func() -> bool: return _probe.broom().global_position.distance_to(_pad()) < 3.0)
@@ -56,3 +55,18 @@ func _alone_there_is_no_expedition() -> void:
 	_equal(next, [1, 0], "the first ring, crossed before the refusal, shows the way again")
 	_press(ALONE, KEY_W, false)
 	await _land(ALONE)
+
+
+func _the_phone_calls_a_friend() -> void:
+	var village: Phone = current_scene.get_node(^"HubIsland/Phone") as Phone
+	await _tap(ALONE, KEY_E)
+	await _all_show("seats", [-1], "the player gets off")
+	_probe.stand_at(village.to_global(Vector3(0.0, 0.1, -1.6)))
+	await _shows(ALONE, "prompt", "[E] Chamar um amigo")
+	await _tap(ALONE, KEY_E)
+	var address: Button = village.get_node(^"Screen/Panel/Box/Rows/Room/AddressButton") as Button
+	await _until(func() -> bool: return root.gui_get_focus_owner() == address)
+	_equal([address.is_visible_in_tree(), address.text], [true, _net.transport.room_addresses()[0]],
+			"the phone gives the address that a friend types")
+	_push_key(KEY_ESCAPE)
+	_equal(address.is_visible_in_tree(), false, "and hangs up")

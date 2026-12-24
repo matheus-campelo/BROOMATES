@@ -102,7 +102,7 @@ func _call_friends_from_the_lobby() -> void:
 	_equal(_friends(), ["Ana", "Não foi enviado"], "an invite Steam refuses says so")
 	_steam.friends = {}
 	await _until(func() -> bool: return _friends().is_empty())
-	_equal([_caption(), _focused()], ["Nenhum amigo online na Steam", "LeaveButton"], "nobody online")
+	_equal([_caption(), _focused()], ["Nenhum amigo online na Steam", "StartButton"], "nobody online: train alone")
 	_push_pad(JOY_BUTTON_B)
 	await _until_menu()
 

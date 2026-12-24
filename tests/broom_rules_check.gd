@@ -3,12 +3,14 @@ extends BroomYardCheck
 ## trading seats, the slide, the front shield, riders whose players dropped out and
 ## where a broom without riders ends.
 ## Intent: docs/GDD.md 3.2 (seat table by group size, swaps in flight, seats never
-## decide who can play, nobody can forget the anchor) and docs/CONTRACTS.md 4.1 (the
+## decide who can play, nobody can forget the anchor), 3.6 (one pilot does it all in
+## the free training) and docs/CONTRACTS.md 4.1 (the
 ## anchor) and 7.3 (how a swap is agreed on, and what a sleeping crew does to the broom).
 ## Run: godot --headless --path . --script res://tests/broom_rules_check.gd
 
 ## GDD 3.2. The pair has nobody else for the brake, so seat 2 has that too.
 const SEATS: Dictionary[int, Array] = {
+	1: [["yaw", "turbo", "altitude", "brake", "winch"]],
 	2: [["yaw", "turbo"], ["altitude", "brake", "winch"]],
 	3: [["yaw", "turbo"], ["altitude", "brake"], ["winch", "shield"]],
 	4: [["yaw", "horn"], ["turbo", "brake"], ["altitude", "shield"], ["winch", "bait"]],
@@ -48,6 +50,12 @@ func _each_seat_has_its_part() -> void:
 
 func _asking_goes_round_the_seats() -> void:
 	var broom: Broom = _new_broom()
+	var pilot: Node = _fill(broom, 1)[0]
+	var alone: SeatSwaps = SeatSwaps.new(broom)
+	alone.ask(0)
+	_equal([broom.get_crew().seat_of(pilot), alone.wanted()], [0, PackedInt32Array([-1])],
+			"whoever trains alone has no seat to trade")
+	broom.release_seat(pilot)
 	var crew: Array[Node] = _fill(broom, 4)
 	var swaps: SeatSwaps = SeatSwaps.new(broom)
 	var asked: Array[int] = []

@@ -2,7 +2,7 @@ class_name NightRulesTests
 extends RefCounted
 ## The nights, the quota and the grimoire with the prices that ship, on the game's own
 ## GameManager and EconomyManager. Called by tests/run_tests.gd.
-## Intent: docs/GDD.md 2.1, 3.3 and 6.2, and the approved price of 70 for every spell
+## Intent: docs/GDD.md 2.1, 2.2, 3.3 and 6.2, and the approved price of 70 for every spell
 ## (docs/PROGRESS.md M2, "Magias"). Every number is typed from there.
 
 const PUSH: SpellData = preload("res://data/spells/telekinetic_push.tres")
@@ -22,7 +22,7 @@ func run(tree: SceneTree, equal: Callable) -> void:
 	for test: Callable in [
 			_test_prices_of_each_cycle, _test_sale_and_synergy, _test_cost_of_each_copy,
 			_test_pages_kept_and_equipped, _test_rescue_leaves_a_debt, _test_three_nights,
-			_test_quota_and_fee_are_both_due, _test_quota_missed_starts_over]:
+			_test_storm_of_a_raid, _test_quota_and_fee_are_both_due, _test_quota_missed_starts_over]:
 		_start_over()
 		test.call()
 	_start_over()
@@ -128,6 +128,32 @@ func _test_three_nights() -> void:
 			"which takes it and opens the next cycle, with its own quota")
 	_game.phase_changed.disconnect(on_phase)
 	_game.night_started.disconnect(on_night)
+
+
+## GDD 2.2 and CONTRACTS 5.3: the clock of a raid starts once, runs out once, and stops
+## when the group is home.
+func _test_storm_of_a_raid() -> void:
+	var said: Array = []
+	var on_clock: Callable = func(seconds: float) -> void: said.append(seconds)
+	var on_end: Callable = func() -> void: said.append("storm")
+	_game.storm_timer_updated.connect(on_clock)
+	_game.storm_expired.connect(on_end)
+	_equal.call([_game.call_storm(9.0), said], [false, []], "no storm before the group leaves")
+	_game.depart()
+	_equal.call([_game.call_storm(2.5), _game.call_storm(480.0)], [true, false],
+			"landing on the island again buys no time")
+	for half_second: int in 8:
+		_game._physics_process(0.5)
+	_equal.call(said, [3.0, 2.0, 1.0, 0.0, "storm"], "it tells each second and arrives once")
+	_game.start_night(1, 2)
+	_game.depart()
+	_game.call_storm(9.0)
+	_game.come_home()
+	said.clear()
+	_game._physics_process(2.0)
+	_equal.call(said, [], "at home nobody waits for it any more")
+	_game.storm_timer_updated.disconnect(on_clock)
+	_game.storm_expired.disconnect(on_end)
 
 
 func _play_night() -> void:

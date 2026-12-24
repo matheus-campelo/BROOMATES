@@ -139,7 +139,8 @@ func _training_opens_the_arena() -> void:
 	_equal(current_scene.scene_file_path, arena, "the M0 arena still opens from the menu")
 
 
-## CONTRACTS 7: 2 to 4 players, and the host decides.
+## CONTRACTS 7: the host decides, with 2 to 4 players for an expedition or alone for the
+## free training (docs/PROGRESS.md M2.3 "Ilha-Base tambem e o Treino Livre solo").
 func _the_host_starts_the_match() -> void:
 	change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	await _until_menu()
@@ -152,12 +153,13 @@ func _the_host_starts_the_match() -> void:
 	await _until(func() -> bool: return not current_scene.has_node(^"Lobby"))
 	_push_pad(JOY_BUTTON_A)
 	await _until(func() -> bool: return _names() == ["Você", "", "", ""])
-	_equal([_start_button().is_visible_in_tree(), _start_button().disabled], [true, true],
-			"a host alone sees it but cannot press it")
+	_equal([_start_button().is_visible_in_tree(), _start_button().text], [true, "Treino livre"],
+			"a host alone can start the free training")
 	_friend.join_room(LOCALHOST)
-	await _until(func() -> bool: return not _start_button().disabled)
+	await _until(func() -> bool: return _start_button().text == "Começar")
+	_equal(_start_button().text, "Começar", "and with a friend in, an expedition")
 	_push_pad(JOY_BUTTON_DPAD_RIGHT)
-	_equal(_focused(), "StartButton", "with a friend in, the gamepad reaches it")
+	_equal(_focused(), "StartButton", "the gamepad reaches it")
 	_push_pad(JOY_BUTTON_A)
 	# Looked at once per frame, before anything else in it: what the last picture showed.
 	var bare: Array[bool] = []
