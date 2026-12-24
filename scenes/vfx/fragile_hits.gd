@@ -6,8 +6,8 @@ extends RefCounted
 ## Where they touched, and the velocity that the crate won or lost there.
 signal hit(at: Vector3, change: Vector3)
 
-## A hit takes this long: a corner touches before the rest does, and a guest's copy moves
-## in straight lines from one snapshot to the next.
+## A hit takes this long: a corner touches before the rest does, and a guest hears of the
+## crate only every second tick.
 const HIT_TICKS: int = 3
 ## A crate that hits with a corner first falls flat right after: that is one hit.
 const QUIET_TICKS: int = 8
@@ -16,8 +16,6 @@ const QUIET_TICKS: int = 8
 const TOUCH_M: float = 0.3
 ## How much of the change has to point away from what was hit; the rest is friction.
 const PUSH_DOT: float = 0.6
-## Nothing moves this fast: it was put somewhere else.
-const JUMP_SPEED: float = 40.0
 
 var _min_speed: float
 ## By instance id of the body.
@@ -49,7 +47,7 @@ func poll(bodies: Array[Node]) -> void:
 func _follow(body: RigidBody3D, track: Track) -> void:
 	track.quiet -= 1
 	var now: Vector3 = body.linear_velocity
-	if track.quiet > 0 or now.length() > JUMP_SPEED:
+	if track.quiet > 0:
 		track.velocities.clear()
 		return
 	var change: Vector3 = Vector3.ZERO
@@ -61,19 +59,8 @@ func _follow(body: RigidBody3D, track: Track) -> void:
 		track.velocities.remove_at(0)
 	if change.length() <= _min_speed:
 		return
-	var touch: Dictionary = _touch(body)
+	var touch: KinematicCollision3D = body.move_and_collide(Vector3.ZERO, true, TOUCH_M, true)
 	# A throw or a rope pulls that hard too, but nothing is there to push the crate that way.
-	if not touch.is_empty() and change.normalized().dot(touch["normal"]) > PUSH_DOT:
+	if touch != null and change.normalized().dot(touch.get_normal()) > PUSH_DOT:
 		track.quiet = QUIET_TICKS
-		hit.emit(touch["point"], change)
-
-
-func _touch(body: RigidBody3D) -> Dictionary:
-	var around: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
-	around.shape_rid = PhysicsServer3D.body_get_shape(body.get_rid(), 0)
-	around.transform = body.global_transform \
-			* PhysicsServer3D.body_get_shape_transform(body.get_rid(), 0)
-	around.margin = TOUCH_M
-	around.collision_mask = body.collision_mask
-	around.exclude = [body.get_rid()]
-	return body.get_world_3d().direct_space_state.get_rest_info(around)
+		hit.emit(touch.get_position(), change)

@@ -100,10 +100,12 @@ func _somebody_else_takes_it_out() -> void:
 ## Away from the broom, which would otherwise be nearer than the crate.
 func _who_falls_drops_it() -> void:
 	await _walk_to(3, _probe.broom().global_position + Vector3(7.0, 0.0, 0.0), 0.5, 1.0)
+	var sparks: Array = _probe.all_show("sparks").duplicate(true)
 	_probe.tumble.rpc_id(_net.peer_at(3))
 	await _held_by(NOBODY, "whoever falls over drops it, in every game")
 	await _until(func() -> bool: return _probe.count(3, "tumbled", false) == 4)
 	await _is_in_one_place("on the floor")
+	_equal(_probe.all_show("sparks"), sparks, "and a fall from the hands, 3.3 m/s, sparks in no game")
 
 
 func _nothing_is_lost_over_the_edge() -> void:

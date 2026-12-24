@@ -32,6 +32,9 @@ func _ready() -> void:
 	_fragile_hits.hit.connect(_on_fragile_hit)
 	# Never played: it has the shaders ready, or the first hit of a match stops the frame.
 	add_child(FRAGILE_SCENE.instantiate())
+	# After CrateSync and BroomSync: the velocity that they give a guest's copy is the host's
+	# only until the physics step, which adds to it how far the copy moved.
+	process_physics_priority = 4
 	set_physics_process(poll_locomotion)
 
 func _exit_tree() -> void:
