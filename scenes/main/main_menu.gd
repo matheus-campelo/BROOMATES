@@ -8,7 +8,7 @@ extends Node3D
 ##
 ## Tree: MainMenu (Node3D)
 ##       |- Backdrop (MenuBackdrop), Audio (AudioDirector)
-##       |- Screen (CanvasLayer) > Menu (Control) > Column (VBoxContainer)
+##       |- Screen (CanvasLayer) > Version (VersionLabel), Menu (Control) > Column (VBoxContainer)
 ##       |    Title, Status (MenuStatus), ReturnButton, CreateButton, JoinButton,
 ##       |    JoinRow (AddressField, EnterButton), TrainingButton, QuitButton
 ##       |- Curtain (CanvasLayer) > Shade (ColorRect)

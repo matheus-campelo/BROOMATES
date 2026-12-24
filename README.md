@@ -37,11 +37,12 @@ res://
 │   │   └── variants/         # BaseEnemy, Pombo, Fiscal, Manequim e Sombra de Fenda
 │   ├── traps/                # Ventilador, Mina de Mola e Esteira
 │   └── voice/                # Voz por proximidade: microfone, quem fala e ajustes
-└── assets/
-    ├── environments/         # WorldEnvironment (AgX, SSAO, luz quente #FFF1D6)
-    ├── materials/            # Palette atlas, materiais foscos e triplanar
-    ├── models/               # Modelos GLB Stylized Toy PBR
-    └── audio/                # SFX e ambientes 3D
+├── assets/
+│   ├── environments/         # WorldEnvironment (AgX, SSAO, luz quente #FFF1D6)
+│   ├── materials/            # Palette atlas, materiais foscos e triplanar
+│   ├── models/               # Modelos GLB Stylized Toy PBR
+│   └── audio/                # SFX e ambientes 3D
+└── tools/                    # Scripts de desenvolvimento e a build para os amigos (build/)
 ```
 
 ## Roadmap e Gates Go/No-Go
@@ -58,6 +59,12 @@ Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-g
 | **M3 — Variedade e economia** *(~3–5 sem)* | Geração por seed com 10 módulos, modificadores de rota, Ímã Caótico, Pombo + Fiscal + Manequim, 3 armadilhas, customização chapéu/barba, medição e recalibração da economia | Mesma seed = mesma ilha em todos (100 seeds headless); sessão de 30 min; Ciclo 1 pago por 65–75% **só é declarado com n ≥ 20 grupos** (abaixo disso, reportar contagem, não percentual) |
 | **Gate de diversão** *(marco principal)* | Playtest do jogo completo com amigos, build distribuível do M1.8 reaproveitada | ≥3 grupos de amigos sem ajuda do dev; ≥2/3 pedem/jogam 2ª sessão em até 7 dias; "jogaria de novo amanhã?" ≥75% sim. Só então abre o M4 |
 | **M4 — Fase comercial** *(condicionada ao gate de diversão)* | Arte final toy nos módulos do MVP, página Steam, demo para festival, playtest fechado com 50 grupos e balanceamento | 50 grupos remotos, ≥95% das sessões sem crash crítico, ≥60 fps (p95 ≤16,6 ms) em 1080p preset médio na GPU alvo declarada; wishlist/clipe avaliados antes de Early Access. Calendário de festivais é referência condicional, não compromisso |
+
+## Build para os amigos
+
+`tools/build/build.sh`, num clone limpo em Linux (com `git-lfs`, `curl`, `unzip` e `zip`), deixa em `builds/` um zip para Windows e um para Linux.
+Número de versão e envio: [`docs/CONTRACTS.md`](docs/CONTRACTS.md) §11.
+Roteiro do teste: [`docs/TESTE_COM_AMIGOS.md`](docs/TESTE_COM_AMIGOS.md).
 
 ## Merge e Git LFS (receita resumida)
 

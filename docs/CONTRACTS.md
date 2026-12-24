@@ -286,6 +286,7 @@ Contratos que saem das medidas:
 - **De cliente para cliente, direto (M1.6):** na Steam o host não repassa nada entre clientes. O `sync_room` diz a cada um o SteamID64 dos outros, e o de menor `peer_id` liga para o outro, também só pelo relay. Só um liga: com os dois ligando ao mesmo tempo, o GodotSteam pode fechar a conexão que a Steam acabou de juntar. Ligação que cai, ou que a Steam recusa, é refeita depois de 1 s, enquanto os dois estiverem na sala sem ligação entre eles: a Steam só aceita uma por par e recusa a segunda (lido no código da Valve).
 - **Só quem está na sala (M1.6):** o jogo de cada cliente atende quem ligar, porque o GodotSteam aceita qualquer um e deixa quem liga escolher o `peer_id`. Por isso cada cliente confere, assim que a conexão abre, se o SteamID64, que vem da Steam, é o que o host deu para aquele `peer_id`, e desliga se não for. Quem sai da sala também é desligado.
 - **RPC de cliente para cliente (M1.6):** a conexão entre dois clientes abre um pouco depois de eles se verem na sala e pode cair sozinha. Antes de enviar, confira `multiplayer.get_peers()`. No ENet, o Godot continua repassando pelo host.
+- **Conexões no registro (M1.8):** `SteamRouteLog` (`autoload/steam_route_log.gd`) escreve no log do jogo uma linha quando cada conexão da Steam abre, outra a cada 10 s e outra quando ela acaba: se passa pelo relay, por qual, o ping, quanto do que foi enviado chega e o motivo do fim. A tela não mostra nada disso. É dali que o teste com amigos ([`TESTE_COM_AMIGOS.md`](TESTE_COM_AMIGOS.md)) tira os números do gate M1.
 - **A Steam começa com o jogo (M1.6):** o `project.godot` a inicia antes de a janela abrir, senão o overlay não aparece (documentação da Valve, não medido). Quem abre a Steam depois do jogo precisa reiniciar o jogo, e o menu diz isso.
 
 Medido em 24/12/2026 com 1 host e 3 clientes no mesmo PC Linux, atraso, variação e perda simulados (`tc netem`), vassoura de produção em 67 m de voo reto a até 8,8 m/s. As faixas cobrem todas as execuções com os ajustes acima:
@@ -485,7 +486,7 @@ O limite do gate é 0,5 m:
 Política completa e registro vivo em [`docs/DEPENDENCIES.md`](DEPENDENCIES.md). Resumo obrigatório:
 
 - **Nenhum addon entra sem registro** em `docs/DEPENDENCIES.md` no mesmo PR: nome, versão exata pinada, origem/URL, licença, motivo e plano de remoção.
-- Addons são **vendorizados** em `addons/<nome>/` com a licença original preservada; proibido baixar dependência em tempo de build ou depender de AssetLib sem pin.
+- Addons são **vendorizados** em `addons/<nome>/` com a licença original preservada; proibido baixar dependência em tempo de build ou depender de AssetLib sem pin. A única coisa que a build baixa é o próprio Godot, com o SHA-512 conferido (`tools/build/fetch_godot.sh`).
 - Vendorizados: two-voip (voz, M1.5) e GodotSteam (P2P/relay, M1.6). **VoIP espacial é inegociável (GDD v3.2 §0.2):** se a implementação falhar em rede real, troca-se a implementação dentro do orçamento reestimado do M1 (4–7 sem) — nunca se corta o recurso nem se assume Discord. Cortar inimigo dependente de microfone continua válido; cortar o VoIP, não. Não se empilham duas libs de voz ativas: a reprovada sai do repo no mesmo PR que registra a decisão em `docs/DEPENDENCIES.md`.
 - CI não checa tipagem de código de terceiros em `addons/`, mas o import do projeto com o addon presente precisa passar headless.
 - Assets de terceiros (modelos, áudio, fontes) seguem a mesma regra: origem e licença registradas; sem licença clara, não entra.
@@ -510,9 +511,20 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 
 - Alvos do MVP: **Windows (D3D12) e Linux (Vulkan, x86_64) via Steam**, renderer Forward+, 60 fps (`≤16,6 ms`) 1080p em GTX 1060 (preset médio).
 - **Shader Baker obrigatório (Godot 4.7.2-stable):** configurar no `M4.8`/`M4.9` para eliminar *shader stutter* na primeira partida em Windows e Linux.
-- **Build distribuível mínimo nasce no M1.8, não no M4.9:** o gate M1 (redes diferentes) e o gate de diversão (amigos) exigem build fora da LAN, e o M4 é condicionado — esperar o M4.9 deixaria os dois gates sem dono. O M1.8 entrega `export_presets.cfg` mínimo (`Windows Desktop` + `Linux/X11`, saída em `builds/` ignorado pelo Git, PCK embutido desligado), templates da **mesma versão pinada (4.7.2-stable)**, `application/config/version` no `project.godot` incrementada a cada build distribuída e um canal de distribuição registrado (zip versionado enquanto não houver app id próprio). O `M4.9` endurece isso (build reproduzível de clone limpo sem passo manual fora do script, QA pré-demo, Shader Baker) — não cria do zero.
+- **Build para amigos (M1.8):** `tools/build/build.sh`, num clone limpo com `git lfs pull` feito, baixa o Godot e os templates da versão pinada, exporta os dois presets do `export_presets.cfg` (PCK fora do executável, sem `tests/` nem `tools/`), abre a cópia exportada para Linux e deixa em `builds/` um zip para cada sistema. É o mesmo comando no CI, em todo PR.
+  - O script para se há mudança sem commit, se um export escreve `ERROR:`, se a cópia aberta escreve `ERROR:` ou `FALHA DE ASSET`, ou se ela não carrega o modelo do mago. Nenhuma suíte vê modelo que falta só no jogo exportado (`push_error` de `WizardVisual`).
+  - A cópia para Windows não é aberta pelo script nem pelo CI: abrir num PC com Windows antes de mandar.
+  - Cada zip traz `LEIA-ME.txt` para quem recebe e a pasta `licencas/`, exigida pelas licenças do Godot e dos addons (`docs/DEPENDENCIES.md`).
+- **Direct3D 12 no Windows (M1.8):** `rendering/rendering_device/driver.windows="d3d12"` no `project.godot`. Sem essa linha o jogo exportado abre em Vulkan, o padrão do motor nessa chave.
+- **Número de versão (M1.8):** vem só de `application/config/version`, aparece no canto do menu e do lobby (`VersionLabel`) e é o que a porta da sala compara (§7). Toda build que vai para alguém tem número próprio: o script recusa um número cuja tag `v<versão>` esteja em outro commit.
+- **Canal de distribuição (M1.8):** zip versionado, enquanto não houver app id próprio. Para mandar uma build:
+  1. Subir `config/version` num PR, se o número atual já saiu.
+  2. Rodar o script na `main` limpa.
+  3. Ter a aprovação do Matheus para aquele envio.
+  4. Criar o release `v<versão>` no GitHub com os dois zips, no commit da build. Ele guarda a cópia exata e cria a tag.
+  5. Mandar o zip direto para cada amigo, porque o repositório é privado.
 - **App id Steam depois do teste com amigos (decisão de 24/12/2026):** até lá o desenvolvimento usa o app de testes da Valve (480), e a build do M1.8 vai para os amigos em zip versionado, não pela Steam. Criar o app, taxa, nome provisório e busca de marca USPTO/INPI continuam decisão humana (Matheus). O que o 480 não prova está na §7.1. A **página pública** continua decisão do `M4.10`, pós-gate de diversão; demo e Early Access usam o mesmo app id. Dono do build/distribuição em cada marco: item M1.8 no `docs/PROGRESS.md` (agente executa, Matheus aprova app id/marca e cada distribuição externa).
-- Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build registrado no PR do `M1.8` (e revisado no `M4.9`). Incompatibilidade de versão entre builds é detectada na conexão com mensagem clara (M1.7, §7), nunca como dessincronia silenciosa: por isso toda build distribuída precisa de um número novo.
+- Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build do `M1.8` (revisado no `M4.9`, que acrescenta QA pré-demo e Shader Baker). Incompatibilidade de versão entre builds é detectada na conexão com mensagem clara (M1.7, §7), nunca como dessincronia silenciosa: por isso toda build distribuída precisa de um número novo.
 
 ---
 
