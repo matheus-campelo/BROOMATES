@@ -37,7 +37,7 @@ const STEAM_MISSING: String = "Para chamar amigos, abra a Steam e reinicie o jog
 var _lobby: Lobby = null
 var _slide: Tween = null
 var _shake: Tween = null
-var _curtain: Tween = null
+var _fade: Tween = null
 var _column_x: float = 0.0
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
@@ -193,7 +193,8 @@ func _show_search() -> void:
 	if _net.state != NetworkManagerNode.CONNECTING:
 		return
 	if _shade.visible:
-		_draw_curtain(0.0, _shade.hide)
+		_fade.kill()
+		_shade.hide()
 		_show_menu(true)
 	_say("Procurando a sala...", HudTheme.CREAM)
 	_join.hide()
@@ -224,16 +225,9 @@ func _leave_for(scene_path: String, delay_sec: float = 0.0) -> void:
 	_show_menu(false)
 	_shade.modulate.a = 0.0
 	_shade.show()
-	_draw_curtain(1.0, get_tree().change_scene_to_file.bind(scene_path), delay_sec)
-
-
-## An invite can arrive with the curtain half closed: the last call wins.
-func _draw_curtain(alpha: float, then: Callable, delay_sec: float = 0.0) -> void:
-	if _curtain != null:
-		_curtain.kill()
-	_curtain = create_tween()
-	_curtain.tween_property(_shade, ^"modulate:a", alpha, 0.35).set_delay(delay_sec)
-	_curtain.tween_callback(then)
+	_fade = create_tween()
+	_fade.tween_property(_shade, ^"modulate:a", 1.0, 0.35).set_delay(delay_sec)
+	_fade.tween_callback(get_tree().change_scene_to_file.bind(scene_path))
 
 
 func _show_menu(shown: bool) -> void:
