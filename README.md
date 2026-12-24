@@ -36,7 +36,7 @@ res://
 │   ├── enemies/
 │   │   └── variants/         # BaseEnemy, Pombo, Fiscal, Manequim e Sombra de Fenda
 │   ├── traps/                # Ventilador, Mina de Mola e Esteira
-│   └── voice/                # VoIP por proximidade (spike no M1)
+│   └── voice/                # Voz por proximidade: microfone, quem fala e ajustes
 └── assets/
     ├── environments/         # WorldEnvironment (AgX, SSAO, luz quente #FFF1D6)
     ├── materials/            # Palette atlas, materiais foscos e triplanar

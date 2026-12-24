@@ -52,6 +52,32 @@ static func press_key(key: Key, down: bool) -> void:
 	Input.parse_input_event(event)
 
 
+static func press_pad(button: JoyButton, down: bool) -> void:
+	var event: InputEventJoypadButton = InputEventJoypadButton.new()
+	event.button_index = button
+	event.pressed = down
+	Input.parse_input_event(event)
+
+
+## Down and up at once, for menus: the window has handled it when this returns.
+func _push_key(key: Key, unicode: int = 0) -> void:
+	for pressed: bool in [true, false]:
+		var event: InputEventKey = InputEventKey.new()
+		event.keycode = key
+		event.physical_keycode = key  # the game's actions are bound to the place of the key
+		event.unicode = unicode
+		event.pressed = pressed
+		root.push_input(event)
+
+
+func _push_pad(button: JoyButton) -> void:
+	for pressed: bool in [true, false]:
+		var event: InputEventJoypadButton = InputEventJoypadButton.new()
+		event.button_index = button
+		event.pressed = pressed
+		root.push_input(event)
+
+
 ## Waits on the event, never on a fixed time: the limit only ends a broken run.
 func _until(done: Callable, wait_sec: float = WAIT_SEC) -> void:
 	var limit: int = Time.get_ticks_msec() + int(wait_sec * 1000.0)

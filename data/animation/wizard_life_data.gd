@@ -57,3 +57,11 @@ extends Resource
 @export_range(0.0, 4.0, 0.1) var heavy_tremor_deg: float = 1.1
 @export_range(1.0, 15.0, 0.1) var heavy_tremor_hz: float = 7.0
 @export_range(0.0, 8.0, 0.1) var carry_bob_deg: float = 3.0
+
+@export_group("Voz")
+## RMS of a shout; a softer voice shakes less, in proportion.
+@export_range(0.01, 1.0, 0.01) var voice_shout_rms: float = 0.3
+@export_range(0.0, 30.0, 0.5) var voice_beard_deg: float = 14.0
+@export_range(0.0, 20.0, 0.5) var voice_hat_deg: float = 5.0
+@export_range(1.0, 20.0, 0.5) var voice_beard_hz: float = 8.0
+@export_range(1.0, 20.0, 0.5) var voice_hat_hz: float = 11.0

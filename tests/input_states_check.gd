@@ -208,10 +208,7 @@ func _tap(key: Key) -> void:
 
 func _tap_pad(button: JoyButton) -> void:
 	for down: bool in [true, false]:
-		var event: InputEventJoypadButton = InputEventJoypadButton.new()
-		event.button_index = button
-		event.pressed = down
-		Input.parse_input_event(event)
+		press_pad(button, down)
 		await _ticks(4)
 
 

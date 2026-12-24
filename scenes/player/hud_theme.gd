@@ -23,6 +23,8 @@ const DISPLAY_FONTS: Array[String] = [
 
 ## Theme variation for the buttons of the main menu and the lobby.
 const BIG_BUTTON: StringName = &"BigButton"
+## For the buttons of a panel: amber is chosen, a cream frame is focused.
+const CHOICE_BUTTON: StringName = &"ChoiceButton"
 
 static var _cached: Theme = null
 
@@ -101,6 +103,7 @@ static func build() -> Theme:
 	theme.set_color(&"font_hover_color", &"Button", AMBER)
 	theme.set_font_size(&"font_size", &"Button", 20)
 	_add_menu_styles(theme)
+	_add_panel_styles(theme)
 	_cached = theme
 	return theme
 
@@ -116,17 +119,63 @@ static func _add_menu_styles(theme: Theme) -> void:
 		theme.set_color(state, BIG_BUTTON, INK)
 	theme.set_stylebox(&"normal", &"LineEdit", _menu_box(false, 22.0))
 	theme.set_stylebox(&"read_only", &"LineEdit", _menu_box(false, 22.0))
-	var field_focus: StyleBoxFlat = _menu_box(false, 22.0)
-	field_focus.draw_center = false
-	field_focus.border_color = CREAM
-	field_focus.set_border_width_all(5)
-	theme.set_stylebox(&"focus", &"LineEdit", field_focus)
+	theme.set_stylebox(&"focus", &"LineEdit", _focus_frame(22.0))
 	theme.set_font_size(&"font_size", &"LineEdit", 34)
 	theme.set_color(&"font_color", &"LineEdit", CREAM)
 	theme.set_color(&"font_uneditable_color", &"LineEdit", CREAM)
 	theme.set_color(&"font_placeholder_color", &"LineEdit", Color(CREAM, 0.45))
 	theme.set_color(&"caret_color", &"LineEdit", AMBER)
 	theme.set_color(&"selection_color", &"LineEdit", Color(AMBER, 0.35))
+
+
+static func _add_panel_styles(theme: Theme) -> void:
+	theme.set_type_variation(CHOICE_BUTTON, &"Button")
+	for type: StringName in [CHOICE_BUTTON, &"OptionButton"]:
+		theme.set_font_size(&"font_size", type, 24)
+		for state: StringName in [&"normal", &"hover", &"pressed", &"hover_pressed"]:
+			var lit: bool = type == CHOICE_BUTTON and state.ends_with("pressed")
+			theme.set_stylebox(state, type, _menu_box(lit, 16.0))
+		theme.set_stylebox(&"focus", type, _focus_frame(16.0))
+		theme.set_color(&"font_hover_color", type, AMBER)
+		theme.set_color(&"font_focus_color", type, CREAM)
+	for state: StringName in [&"font_pressed_color", &"font_hover_pressed_color"]:
+		theme.set_color(state, CHOICE_BUTTON, INK)
+	var list: StyleBoxFlat = _menu_box(false, 12.0)
+	list.bg_color = Color(INK, 1.0)
+	theme.set_stylebox(&"panel", &"PopupMenu", list)
+	theme.set_stylebox(&"hover", &"PopupMenu", bar_style(AMBER))
+	theme.set_font_size(&"font_size", &"PopupMenu", 24)
+	theme.set_color(&"font_color", &"PopupMenu", CREAM)
+	theme.set_color(&"font_hover_color", &"PopupMenu", INK)
+	theme.set_constant(&"v_separation", &"PopupMenu", 12)
+	theme.set_constant(&"arrow_margin", &"OptionButton", 14)
+	for part: StringName in [&"slider", &"grabber_area", &"grabber_area_highlight"]:
+		var track: StyleBoxFlat = bar_style(BAR_BG if part == &"slider" else BAR_FILL)
+		track.set_content_margin_all(6.0)
+		theme.set_stylebox(part, &"HSlider", track)
+	theme.set_icon(&"grabber", &"HSlider", _knob(CREAM))
+	theme.set_icon(&"grabber_highlight", &"HSlider", _knob(AMBER))
+
+
+static func _knob(color: Color) -> GradientTexture2D:
+	var knob: GradientTexture2D = GradientTexture2D.new()
+	knob.gradient = Gradient.new()
+	knob.gradient.offsets = PackedFloat32Array([0.76, 0.82, 0.94, 1.0])
+	knob.gradient.colors = PackedColorArray([color, INK, INK, Color(INK, 0.0)])
+	knob.fill = GradientTexture2D.FILL_RADIAL
+	knob.fill_from = Vector2(0.5, 0.5)
+	knob.fill_to = Vector2(1.0, 0.5)
+	knob.width = 30
+	knob.height = 30
+	return knob
+
+
+static func _focus_frame(side_margin: float) -> StyleBoxFlat:
+	var frame: StyleBoxFlat = _menu_box(false, side_margin)
+	frame.draw_center = false
+	frame.border_color = CREAM
+	frame.set_border_width_all(5)
+	return frame
 
 
 static func _menu_box(lit: bool, side_margin: float) -> StyleBoxFlat:

@@ -24,6 +24,7 @@ gdscript/warnings/unsafe_method_access=1
 [audio]
 
 ; Buses SFX/Ambience/Music/UI/Voice -> Master (Onda 3 juice; CONTRACTS S10).
+driver/enable_input=true
 buses/default_bus_layout="res://assets/audio/default_bus_layout.tres"
 
 [display]

@@ -105,6 +105,12 @@ Toda ação canônica tem binding de gamepad no `project.godot` com `device=0` e
 `ui_accept` (Enter, Enter do teclado numérico, Espaço, A) e `ui_cancel` (Esc, B) estão regravadas no `project.godot` porque, de fábrica, as duas não têm botão de gamepad.
 Elas aceitam qualquer controle (`device=-1`): no menu ainda não existe jogador 1 e jogador 2.
 
+**Voz na partida em rede (M1.5):** `voice_ptt` (T, D-pad ↓) fala enquanto estiver apertado, só no modo de segurar para falar.
+`voice_mute_toggle` (N, D-pad ←) desliga e liga o microfone, e funciona em qualquer estado do mago, inclusive no tombo.
+`pause_menu` (Esc, Start) abre e fecha o painel de voz no canto da arena, e a partida continua atrás dele.
+Com o painel aberto, `ui_cancel` ou um clique fora dele também fecha, o mago não lê os controles e o D-pad só anda pelo painel.
+O M4.6 junta esse painel ao menu de pausa.
+
 ---
 
 ## 3. Node Groups
@@ -206,7 +212,7 @@ Regras de RPC:
 
 - Cliente **nunca** chama RPC que altere estado do mundo diretamente: envia intenção (`request_*`, ex.: `request_grab(item_id)`, `request_transcribe(altar_id)`, `request_cast(spell_id, target)`) e o host valida distância, posse, cooldown e fase da noite antes de executar e replicar o resultado (`*_applied` / sincronização de propriedade).
 - Todo RPC novo entra nesta seção no mesmo PR: nome, direção (cliente→host ou host→todos), parâmetros tipados e validação do host.
-- RPCs do `NetworkManager` (confiáveis, só o host pode chamar); as dos magos estão na §7.2 e as da vassoura na §7.3:
+- RPCs do `NetworkManager` (confiáveis, só o host pode chamar); as dos magos estão na §7.2, as da vassoura na §7.3 e as da voz na §7.4:
 
   | RPC | Direção | Parâmetros | Quando |
   | --- | --- | --- | --- |
@@ -271,10 +277,10 @@ O atraso e a perda daqui não servem de estimativa para o Brasil: as duas máqui
 
 O que continua **não provado**:
 
-- **Fora deste protótipo:** voz direta entre dois clientes e two-voip junto do transporte Steam (M1.5 e M1.6). A sonda do relay usa o GodotSteam Server 4.13 com sockets crus, não o GodotSteam 4.24 escolhido nem o `SteamMultiplayerPeer` dele (M1.6).
+- **Fora deste protótipo:** voz direta entre dois clientes e two-voip no transporte Steam do jogo (M1.6; a §7.4 mede o two-voip pelo relay, com o ENet por dentro). A sonda do relay usa o GodotSteam Server 4.13 com sockets crus, não o GodotSteam 4.24 escolhido nem o `SteamMultiplayerPeer` dele (M1.6).
 - **Sem app id próprio:** convite e overlay com o nome do jogo e que abram o jogo, espaço de lobbies só nosso e distribuição pela Steam. O app 480 é compartilhado por todos os desenvolvedores.
 - **Sem duas contas Steam conectadas (M1.6):** lobby, convite entre amigos e `SteamMultiplayerPeer` de ponta a ponta.
-- **Sem casas e pessoas reais (gate M1):** NAT de casa, NAT simétrico, atraso entre cidades do Brasil, voz julgada de ouvido, microfones e fones reais e atraso de áudio no Windows.
+- **Sem casas e pessoas reais (gate M1):** NAT de casa, NAT simétrico, atraso entre cidades do Brasil, voz julgada de ouvido, microfones, fones e placas de som reais.
 
 ### 7.2 Magos em rede (M1.2)
 
@@ -330,6 +336,55 @@ Correção da vassoura medida em 24/12/2026 com `tests/broom_sync_check.gd`, em 
 | Freada | 0,004 m | 0,006 m | 0,006 m |
 | Mago fora do assento | 0 | 0 | 0 |
 
+### 7.4 Voz por proximidade (M1.5)
+
+Cena `scenes/voice/proximity_voice.tscn`, nó `ProximityVoice` da partida (`scenes/main/online_world.tscn`).
+Cada computador tem um `VoiceMicrophone`, o do próprio jogador, e um `WizardVoice` para cada um dos outros magos.
+O áudio é o do two-voip v7.0.2 com os ajustes da §7.1: Opus mono a 48 kHz, quadros de 20 ms e 12 kbit/s.
+
+| RPC (`ProximityVoice`) | Direção e modo | Parâmetros | Quando | Validação |
+| --- | --- | --- | --- | --- |
+| `hear_sound` | jogador→jogador, `unreliable` | `packet: PackedByteArray` | Cada 20 ms de fala. Os três pacotes depois do primeiro som levam junto uma cópia do início da frase e do primeiro som | Só toca na voz de quem enviou, e só se o mago dele está na arena. Pacote acima de 1.000 bytes é ignorado |
+| `hear_control` | jogador→jogador, `reliable` | `packet: PackedByteArray` | A frase começa, pula um silêncio ou termina | A mesma do som, e o tipo de cada campo. O início só vale com o formato de áudio deste jogo. Repetido é ignorado |
+| `request_start` | jogador→jogador, `reliable` | nenhum | Dez sons seguidos chegaram sem o início da frase: quem ouve acabou de entrar | Quem está na sala |
+
+- **Exceção à host-autoridade:** a voz não muda o mundo, então vai de cada jogador para cada um dos outros, sem o host decidir nada. Quem escolhe o caminho é o transporte: no ENet, o Godot repassa pelo host o que vai de um cliente a outro.
+- **No Steam (M1.6) a voz entre dois clientes tem de ir direto**, ou estoura os 300 ms. Lido no código-fonte do GodotSteam, não medido: `server_relay` fica falso e o host apresenta os clientes, passando a cada um o SteamID dos outros para o `add_peer`. O código da voz não muda.
+- **Distância:** é a dos dois magos, não a da câmera, que fica metros atrás. A direção é a de quem fala na tela. `unit_size` 6 e `max_distance` 40, no bus `Voice`: a partir de 40 m, silêncio.
+- **Abismo:** o microfone fecha quando o mago passa de `abyss_y` (-1 m) para baixo e reabre quando o host o devolve. A bordo da vassoura ninguém está caindo, por mais baixo que ela voe.
+- **Microfone aberto por padrão:** a detecção de voz do two-voip abre a transmissão. No modo de segurar para falar, só `voice_ptt` abre.
+- **Microfone que não funciona:** se o aparelho não abre ou fica 2 s sem entregar som, o painel diz o que conferir. No Windows, um botão abre a tela de permissão do sistema. Quando a janela do jogo volta a ter foco, ele tenta abrir de novo.
+- **Atraso que se acumula:** uma frase que começou atrasada continuaria atrasada até o fim. Se no último segundo todos os sons chegaram com mais de 60 ms de folga, o resto toca um pouco mais rápido (até 1,08×) até recuperar.
+- **Chapéu e barba:** `WizardVoiceModifier` soma o tremor às molas da camada de vida, com o RMS do que está sendo ouvido naquele instante. No próprio mago, é o RMS do microfone enquanto transmite.
+- **Só nesta partida:** mudo e volume de cada jogador não são salvos. O volume por jogador precisa da identidade estável do M1.7.
+
+Medido em 24/12/2026, da entrada do microfone de um jogo à saída do alto-falante do outro (limite: 300 ms).
+As medidas são de antes de a vassoura do M1.3 entrar na partida.
+Os aparelhos de áudio são virtuais, a voz é sintética, e as palavras foram conferidas por transcrição automática.
+
+Três jogos no mesmo PC Linux, por ENet, com 75 ms ±10 de ida e perda de 2 % simulados, duas frases por caso:
+
+| Caso | Atraso: mediana de cada frase (maior) | Volume | Palavras |
+| --- | --- | --- | --- |
+| 2 m | 214 e 221 (229) ms | -17 e -21 dB | quase todas certas |
+| 10 m | 195 e 208 (213) ms | -29 e -30 dB | quase todas certas |
+| 25 m | 213 e 215 (220) ms | -44 e -45 dB | algumas trocadas |
+| Caindo no abismo | - | silêncio | nenhuma |
+| Entre dois clientes, repassada pelo host | 311 a 321 ms: **estoura o limite até o M1.6** | - | - |
+
+Pela internet, entre um host Linux e um cliente Windows Server 2025, duas máquinas do GitHub que só se falavam pelo relay da Valve (app 480, sessões anônimas, conexão direta desligada).
+O jogo é o de produção, por ENet, e um programa à parte leva os pacotes dele pelo relay.
+O cliente devolve ao próprio microfone o que ouve; assim o host mede a ida e a volta num relógio só, e cada trecho é a metade:
+
+| Ping da Steam | Ida e volta: mediana de cada frase (maior) | Cada trecho | Palavras depois da ida e da volta |
+| --- | --- | --- | --- |
+| 44 ms | 425 a 456 (480) ms | **212 a 228 (240) ms** | quase todas certas |
+| 6 ms | 392 a 411 (445) ms | **196 a 206 (223) ms** | todas certas |
+
+Num PC com Windows 11, trocando a permissão na tela de ajustes do sistema: com ela desligada, o painel mostra a ajuda e o botão abre a tela certa.
+Ligada de novo, o microfone volta quando o jogador volta ao jogo, sem reiniciar, tenha o jogo aberto antes ou depois do bloqueio.
+A lista de aparelhos, segurar para falar, o mudo e um aparelho salvo que não existe mais também foram conferidos ali.
+
 ## 8. Save e Persistência
 
 - Um save local por instalação em `user://save.json`, escrito só pelo host/dono da progressão do grupo; clientes não escrevem economia.
@@ -337,7 +392,7 @@ Correção da vassoura medida em 24/12/2026 com `tests/broom_sync_check.gd`, em 
 - Escrita atômica: gravar em `save.json.tmp`, validar JSON, renomear por cima; manter `save.json.bak` da versão anterior. Save corrompido/ilegível → carrega o backup; sem backup → começa novo sem travar o boot e registra o ocorrido no log.
 - Mudança de schema incrementa `version` e traz migração testada em `tests/run_tests.gd` no mesmo PR.
 - Game over do save (cota não paga, GDD §2.1): zera ciclo/saldo/upgrades conforme o GDD, **mantém** cosméticos desbloqueados.
-- Configurações (volume, preset gráfico, sensibilidade) vivem em `user://settings.cfg`, separadas do save de progressão. Remapeamento de teclas pelo jogador é pós-MVP (§2.4) — não prometer no painel do M4.6.
+- Configurações (volume, preset gráfico, sensibilidade) vivem em `user://settings.cfg`, separadas do save de progressão. Hoje ele tem a seção `[voice]` (M1.5): `push_to_talk` (bool), `input_device` e `output_device` (nome do aparelho; `Default` segue o do sistema). Aparelho salvo que não está ligado não é esquecido: o jogo usa o do sistema até ele voltar. Quem grava uma seção preserva as outras. Remapeamento de teclas pelo jogador é pós-MVP (§2.4) — não prometer no painel do M4.6.
 - **Save mora no host (limitação declarada):** se o grupo trocar de host, a progressão não migra sozinha no MVP. O M2.2 registra a decisão explícita: export/import manual do arquivo de save entre hosts **ou** limitação declarada no gate de diversão/M4.10 — o que não pode é a limitação ser descoberta pelos amigos no playtest.
 
 ## 9. Addons e Dependências Externas
@@ -346,7 +401,7 @@ Política completa e registro vivo em [`docs/DEPENDENCIES.md`](DEPENDENCIES.md).
 
 - **Nenhum addon entra sem registro** em `docs/DEPENDENCIES.md` no mesmo PR: nome, versão exata pinada, origem/URL, licença, motivo e plano de remoção.
 - Addons são **vendorizados** em `addons/<nome>/` com a licença original preservada; proibido baixar dependência em tempo de build ou depender de AssetLib sem pin.
-- Escolhidos no spike M1.0, ainda não vendorizados: two-voip (voz, adoção no M1.5) e GodotSteam (P2P/relay, adoção no M1.6). **VoIP espacial é inegociável (GDD v3.2 §0.2):** se a implementação falhar em rede real, troca-se a implementação dentro do orçamento reestimado do M1 (4–7 sem) — nunca se corta o recurso nem se assume Discord. Cortar inimigo dependente de microfone continua válido; cortar o VoIP, não. Não se empilham duas libs de voz ativas: a reprovada sai do repo no mesmo PR que registra a decisão em `docs/DEPENDENCIES.md`.
+- Vendorizado: two-voip (voz, M1.5). Escolhido no spike M1.0, ainda não vendorizado: GodotSteam (P2P/relay, adoção no M1.6). **VoIP espacial é inegociável (GDD v3.2 §0.2):** se a implementação falhar em rede real, troca-se a implementação dentro do orçamento reestimado do M1 (4–7 sem) — nunca se corta o recurso nem se assume Discord. Cortar inimigo dependente de microfone continua válido; cortar o VoIP, não. Não se empilham duas libs de voz ativas: a reprovada sai do repo no mesmo PR que registra a decisão em `docs/DEPENDENCIES.md`.
 - CI não checa tipagem de código de terceiros em `addons/`, mas o import do projeto com o addon presente precisa passar headless.
 - Assets de terceiros (modelos, áudio, fontes) seguem a mesma regra: origem e licença registradas; sem licença clara, não entra.
 
@@ -360,7 +415,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Orçamento:** props ≤5k triângulos, módulo de ilha ≤60k, personagem ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92, `metallic` ~0; **≤2 luzes dinâmicas com sombra por módulo**, **≤700 draw calls/vista**, **≤1,5 GB VRAM** (1080p Preset Médio).
 - **Áudio:** OGG em `assets/audio/` (`sfx_*`, `amb_*`), normalizado a −16 LUFS integrado para SFX de gameplay; sons importantes têm legenda (acessibilidade, GDD §7).
 - **Audio Bus Layout (`assets/audio/default_bus_layout.tres`, antecipado na Onda 3 juice; mixagem fina no `M2.8`):** `Master` ← `SFX`, `Ambience`, `Music`, `Voice`, `UI`. Registrado em `project.godot` (`[audio] buses/default_bus_layout`); `AudioMix.ensure_buses()` recria o que faltar em runtime.
-- **Import:** arquivos `*.import` e `*.uid` sempre versionados; binários (png/glb/gltf/wav/ogg) via Git LFS (`.gitattributes`). Exceção: `char_wizard.glb` e `char_wizard_atlas_1024_p1.png` são arquivos comuns (decisão do Matheus, PR #20), nomeados no `.gitattributes`.
+- **Import:** arquivos `*.import` e `*.uid` sempre versionados; binários (png/glb/gltf/wav/ogg) via Git LFS (`.gitattributes`). Exceção: `char_wizard.glb` e `char_wizard_atlas_1024_p1.png` (decisão do Matheus, PR #20) e `tests/voice_sample.wav` são arquivos comuns, nomeados no `.gitattributes`.
 - Greybox usa primitivas do Godot com o material base toy; arte final substitui mantendo colisão, layers e conectores idênticos.
 - **Mago (M0.5, antecipação do M4.1a/b):** modelo em `assets/models/char_wizard.glb` (2,02 m com chapéu, pivô na base, frente `-Z`, cápsula de colisão r=0,35 h=1,6 mantida — chapéu fora da colisão). Animações são procedurais em código (`WizardAnimations`/`WizardAnimationsExtra` → `AnimationLibrary` no `AnimationPlayer` do `VisualRoot`, blends por transição): nomes travados `idle`, `walk`, `run`, `crouch_idle`, `crouch_walk`, `jump`, `fall`, `carry_light_idle`, `carry_light_walk`, `carry_heavy_idle`, `carry_heavy_walk`, `tumble`, `pickup`, `land`, `land_hard`, `sit_idle`, `RESET`. Sobre a pose base roda a **camada de vida** (passe de 23/12/2026): três `SkeletonModifier3D` aditivos filhos do `Skeleton3D` — `WizardBreathModifier` (respiração/sway/troca de peso/cabeça), `WizardSecondaryModifier` (springs subamortecidos de `HatBone`/`BeardBone` + lag do manto) e `WizardArmModifier` (cotovelo vivo, lag/follow-through, tremor no pesado) — criados/alimentados por `WizardLifeRig` com velocidade/yaw reais do corpo e tuning em `data/animation/wizard_life.tres` (`WizardLifeData`). Estado é escolhido por `WizardAnimator.update_locomotion(..., seated = false)` (tombo > recolher > sentado > pouso > ar > agachar > carregar > locomoção); variantes de cor P1–P4 via `WizardPlayer.set_color_variant(0..3)` (palette shader, bullet abaixo). Se o GLB não carregar, `WizardVisual` monta o greybox do M0.2; o CI reprova a ausência do modelo.
 - **Palette shader das variantes (`WizardPalette` + `assets/materials/wizard_variant.gdshader`):** um atlas único (P1) e variantes na GPU, sem textura nova nem hue-swap em CPU. `WizardPalette.variant_material(base, variant)` devolve `ShaderMaterial` cacheado por `path|variant|roughness|metallic` (P1 retorna `null` = material original; base sem atlas é `push_error` ruidoso, nunca variante silenciosa idêntica ao P1). Uniforms do shader: `albedo_texture` (`source_color`), `hue_delta`, `saturation_scale`, `value_scale`, `roughness_value`, `metallic_value`; a máscara suave isola a faixa teal do manto/hat (`SOURCE_HUE=0.547` no shader e em `WizardPalette.SOURCE_HUE`, distância de matiz + saturação mínima) e o remapeio roda em sRGB aproximado. Variantes: P1 azul (atlas original, círculo), P2 vermelho (matiz `0.0`, saturação `×1.18`, valor `×1.28`, triângulo), P3 amarelo (matiz `0.105`, `×1.18`, `×1.88`, losango), P4 verde (matiz `0.34`, `×1.12`, `×1.48`, quadrado) — escada de luminância P1<P2<P4<P3 e emblema de costas `BackEmblem` com forma própria por jogador (`Emblem0..3`, só a ativa visível; `WizardPalette.build_back_emblem()`/`set_emblem_variant()`), para leitura de costas/longe/daltonismo: cor nunca é o único canal. `variant_name()`/`variant_color()` expõem nome/cor viva p/ greybox e HUD.
@@ -402,7 +457,7 @@ Receita normativa (resumo no `README.md`). Contexto que a motivou: em 23/12/2026
 
 1. **1 módulo = 1 branch = 1 PR.** Integração local de vários PRs para testar é permitida; ela não conclui item nenhum. `[x]` em `docs/PROGRESS.md` significa **mergeado na main com CI verde no remoto**; trabalho só local/integrado é anotado como "(local, PR #N aberto)" no próprio item.
 2. **Ordem de merge quando há PRs empilhados:** mergear na ordem de dependência declarada nos PRs (ex.: base → cena que a usa), rebase/atualização da branch seguinte contra a main nova e CI verde de novo antes de cada merge. Conflito em `.tscn`/`project.godot` resolve-se reabrindo a cena no Godot 4.7.2-stable e revalidando import + testes — nunca escolhendo um lado no escuro.
-3. **LFS antes do merge de asset:** binários `png/glb/gltf/wav/ogg` entram só via Git LFS (`.gitattributes`; única exceção: os dois arquivos do mago, §10). Antes de pedir merge: `git lfs ls-files` lista o asset na branch; o arquivo commitado é ponteiro LFS válido e o objeto existe no remoto (clone limpo + `git lfs pull` baixa o binário real, tamanho confere); `*.import` e `*.uid` acompanham no mesmo PR. **Não mergear PR de modelo/arte antes de o binário estar na branch via LFS** — fallback greybox em código é transição, não substituto do asset no merge.
+3. **LFS antes do merge de asset:** binários `png/glb/gltf/wav/ogg` entram só via Git LFS (`.gitattributes`; única exceção: os três arquivos da §10). Antes de pedir merge: `git lfs ls-files` lista o asset na branch; o arquivo commitado é ponteiro LFS válido e o objeto existe no remoto (clone limpo + `git lfs pull` baixa o binário real, tamanho confere); `*.import` e `*.uid` acompanham no mesmo PR. **Não mergear PR de modelo/arte antes de o binário estar na branch via LFS** — fallback greybox em código é transição, não substituto do asset no merge.
 4. **Clone limpo importa:** quem mergeia (ou o CI, que já faz checkout com `lfs: true`) prova que um clone novo importa headless sem `ERROR:`/`SCRIPT ERROR:` e a suíte `tests/run_tests.gd` passa. Asset que só existe na máquina de quem gerou não está entregue.
 5. **Proveniência no mesmo PR:** asset gerado por IA ou de terceiros só mergeia com linha em `docs/DEPENDENCIES.md` (origem, licença comercial CC0/CC-BY ou próprio, data, modificação por IA) e checagem visual anti-IP registrada (§10).
 6. **Pós-merge:** atualizar `docs/PROGRESS.md` na main (item `[x]` + PR) se o PR não o fez, apagar branch mergeada e registrar qualquer pendência que sobrou como item novo — pendência conhecida sem item é como a dívida volta.

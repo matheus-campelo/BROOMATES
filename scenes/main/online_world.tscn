@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scenes/player/wizard_crew.gd" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/broom.tscn" id="4"]
 [ext_resource type="Script" path="res://scenes/vehicles/broom_sync.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/voice/proximity_voice.tscn" id="6"]
 
 [node name="OnlineWorld" instance=ExtResource("1")]
 
@@ -25,3 +26,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 13.5)
 
 [node name="BroomSync" type="Node" parent="."]
 script = ExtResource("5")
+
+[node name="ProximityVoice" parent="." instance=ExtResource("6")]

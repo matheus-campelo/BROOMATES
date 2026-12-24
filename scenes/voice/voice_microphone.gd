@@ -1,0 +1,110 @@
+class_name VoiceMicrophone
+extends Node
+## This computer's microphone: opens the device, decides when it is heard and
+## hands out the packets of two-voip.
+##
+## Tree: VoiceMicrophone (Node)
+##       |- TwoVoipMic (two_voip_mic.tscn)
+##       '- Switches (CanvasLayer, hidden): the buttons two-voip is driven by, except
+##          Power, because only this script opens and closes the device
+
+signal packet_ready(packet: PackedByteArray)
+
+const TwoVoipMic = preload("res://addons/twovoip/voiphelper/two_voip_mic.gd")
+const SAMPLE_RATE: int = 48000
+const FRAME_MSEC: int = 20
+const CHANNELS: int = 1
+const BITRATE: int = 12000
+const COMPLEXITY: int = 5
+const EXPECTED_LOSS_PCT: int = 5
+## An open device delivers sound all the time, silence included.
+const DEAD_AFTER_SEC: float = 2.0
+
+var push_to_talk: bool = false
+## Push-to-talk is being held.
+var held: bool = false
+var muted: bool = false
+## Nobody hears a wizard that is falling into the abyss.
+var falling: bool = false
+
+var _device: String = VoiceSettings.ANY_DEVICE
+var _is_open: bool = false
+var _last_heard: float = 0.0
+var _quiet_sec: float = 0.0
+
+@onready var _mic: TwoVoipMic = $TwoVoipMic
+@onready var _talk: Button = $Switches/Talk
+@onready var _voice_activity: Button = $Switches/VoiceActivity
+
+
+func _ready() -> void:
+	# Speech kept from before the voice was detected would delay the whole sentence.
+	_mic.lead_time = 0.0
+	_mic.transmit_audio_packet.connect(packet_ready.emit)
+	_mic.init_voip_mic(false, $Switches/Power as Button, $Switches/Device as OptionButton,
+			_talk, _voice_activity, $Switches/EchoCancel as Button,
+			$Switches/Denoise as Button, $Switches/Gain as Button, null)
+	_configure()
+
+
+func _process(delta: float) -> void:
+	var open: bool = is_working() and not muted and not falling
+	_voice_activity.button_pressed = open and not push_to_talk
+	if not _voice_activity.button_pressed:
+		_talk.toggle_mode = true  # two-voip clears it, and then it cannot be pressed from code
+		_talk.button_pressed = open and held
+	if int(AudioServer.get_input_mix_rate()) != int(_mic.input_mix_rate):
+		_configure()
+	# Not its count of chunks: when the device stops in the middle of a sentence,
+	# two-voip fills the gap with silent ones for as long as it lasts.
+	_quiet_sec = _quiet_sec + delta if _mic.predicted_first_frame_time == _last_heard else 0.0
+	_last_heard = _mic.predicted_first_frame_time
+
+
+func _notification(what: int) -> void:
+	# The way back from the system's microphone settings.
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN and is_node_ready() and not is_working():
+		reopen()
+
+
+func _exit_tree() -> void:
+	AudioServer.set_input_device_active(false)
+
+
+## False when there is no microphone or the system does not let the game use it.
+func is_working() -> bool:
+	return _is_open and _quiet_sec < DEAD_AFTER_SEC
+
+
+func is_talking() -> bool:
+	return _mic.currentlytalking
+
+
+## Loudness (RMS) of the last 20 ms, heard by the others or not.
+func level() -> float:
+	return _mic.conditioner.get_rms() if is_working() and _last_heard > 0.0 else 0.0
+
+
+func use_device(device: String) -> void:
+	_device = device
+	reopen()
+
+
+func reopen() -> void:
+	# Godot counts a device that failed to open as open, and would not try again.
+	AudioServer.set_input_device_active(false)
+	_is_open = AudioServer.set_input_device_active(true) == OK
+	# Only now: on Linux the first opening forgets a device chosen before it.
+	AudioServer.input_device = VoiceSettings.plugged_in(_device, AudioServer.get_input_device_list())
+
+
+## What somebody needs to understand a sentence from here on.
+func sentence_so_far() -> Array[PackedByteArray]:
+	return _mic.request_audio_packet_midstream()
+
+
+## Every device has its own rate, and two-voip only reads it when it builds these.
+func _configure() -> void:
+	_mic.conditioner = null
+	_mic.set_opus_values(SAMPLE_RATE, FRAME_MSEC, CHANNELS, BITRATE, COMPLEXITY, true,
+			EXPECTED_LOSS_PCT, TwoVoipMic.ConditionerBackend.WEBRTC)

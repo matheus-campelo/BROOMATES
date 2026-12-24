@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/voice/wizard_voice.gd" id="1"]
+[ext_resource type="PackedScene" path="res://addons/twovoip/voiphelper/two_voip_speaker.tscn" id="2"]
+
+[node name="WizardVoice" type="AudioStreamPlayer3D"]
+unit_size = 6.0
+max_distance = 40.0
+bus = &"Voice"
+script = ExtResource("1")
+
+[node name="TwoVoipSpeaker" parent="." instance=ExtResource("2")]
+audio_buffer_lag_time_target = 0.06
