@@ -386,7 +386,7 @@ O áudio é o do two-voip v7.0.2 com os ajustes da §7.1: Opus mono a 48 kHz, qu
 | `request_start` | jogador→jogador, `reliable` | nenhum | Dez sons seguidos chegaram sem o início da frase: quem ouve acabou de entrar | Quem está na sala |
 
 - **Exceção à host-autoridade:** a voz não muda o mundo, então vai de cada jogador para cada um dos outros, sem o host decidir nada. Quem escolhe o caminho é o transporte: no ENet, o Godot repassa pelo host o que vai de um cliente a outro.
-- **No Steam (M1.6) a voz entre dois clientes tem de ir direto**, ou estoura os 300 ms. Lido no código-fonte do GodotSteam, não medido: `server_relay` fica falso e o host apresenta os clientes, passando a cada um o SteamID dos outros para o `add_peer`. O código da voz não muda.
+- **Na Steam a voz entre dois clientes vai direto (M1.6)**, como o resto do que um cliente manda a outro (§7.1), porque repassada pelo host ela estoura os 300 ms. O atraso desse caminho direto ainda não foi medido.
 - **Distância:** é a dos dois magos, não a da câmera, que fica metros atrás. A direção é a de quem fala na tela. `unit_size` 6 e `max_distance` 40, no bus `Voice`: a partir de 40 m, silêncio.
 - **Abismo:** o microfone fecha quando o mago passa de `abyss_y` (-1 m) para baixo e reabre quando o host o devolve. A bordo da vassoura ninguém está caindo, por mais baixo que ela voe.
 - **Microfone aberto por padrão:** a detecção de voz do two-voip abre a transmissão. No modo de segurar para falar, só `voice_ptt` abre.
@@ -407,7 +407,7 @@ Três jogos no mesmo PC Linux, por ENet, com 75 ms ±10 de ida e perda de 2 % si
 | 10 m | 195 e 208 (213) ms | -29 e -30 dB | quase todas certas |
 | 25 m | 213 e 215 (220) ms | -44 e -45 dB | algumas trocadas |
 | Caindo no abismo | - | silêncio | nenhuma |
-| Entre dois clientes, repassada pelo host | 311 a 321 ms: **estoura o limite até o M1.6** | - | - |
+| Entre dois clientes, repassada pelo host (só no ENet, desde o M1.6) | 311 a 321 ms: **estoura o limite** | - | - |
 
 Pela internet, entre um host Linux e um cliente Windows Server 2025, duas máquinas do GitHub que só se falavam pelo relay da Valve (app 480, sessões anônimas, conexão direta desligada).
 O jogo é o de produção, por ENet, e um programa à parte leva os pacotes dele pelo relay.
