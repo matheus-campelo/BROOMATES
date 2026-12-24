@@ -124,6 +124,7 @@ O M4.6 junta esse painel ao menu de pausa.
 | Grupo | Quem entra | Quem consulta |
 | --- | --- | --- |
 | `players` | `wizard_player.tscn`, `remote_wizard.tscn` (mago de outro computador, §7.2) | Inimigos, armadilhas, câmara fria, âncora |
+| `asleep` | `remote_wizard.tscn` a bordo cujo jogador caiu (§7.2) | Tripulação da vassoura |
 | `broom` | `broom.tscn` | Magos, guincho, extração, Sombra de Fenda |
 | `grimoire` | `grimoire.tscn` | Fiscal da Guilda, altares, balança arcana |
 | `grabbable` | `loot_item.tscn`, `grimoire.tscn`, `guild_contract.tscn`, `shared_crate.tscn` (§7.5) | Mãos físicas do mago |
@@ -197,12 +198,15 @@ O CI confere cada script sozinho, sem os autoloads, então o nome `NetworkManage
 | `create_room()`, `join_room(address: String)`, `leave_room()` | Entrar e sair de uma sala. O resultado chega pelos sinais. `address` é o IP no ENet e o SteamID64 do host na Steam |
 | `transport: NetworkTransport` | Steam quando ela está aberta e conectada, ENet quando não está. `-- --lan` na linha de comando força o ENet; quem define `transport` antes do `_ready` escolhe no lugar dele. As telas só perguntam `uses_invites()` |
 | `state: StringName` | `&"offline"`, `&"connecting"`, `&"hosting"`, `&"connected"` (constantes na classe) |
-| `last_error: StringName` | Por que a sala acabou ou não abriu: `&"cannot_host"`, `&"bad_address"`, `&"unreachable"`, `&"room_full"`, `&"host_left"`; vazio quando o jogador saiu por vontade própria |
+| `last_error: StringName` | Por que a sala acabou ou não abriu: `&"cannot_host"`, `&"bad_address"`, `&"unreachable"`, `&"room_full"`, `&"wrong_version"`, `&"host_left"` (o host fechou a sala), `&"connection_lost"` (o host sumiu sem se despedir), `&"network_lost"` (só no host: o computador dele ficou sem rede); vazio quando o jogador saiu por vontade própria |
+| `lost_room: String` | Endereço da sala de onde este jogador caiu, até entrar numa sala de novo. O menu mostra "Voltar para a sala" enquanto não está vazio |
 | `world_seed: int` | Sorteada pelo host ao abrir a sala, igual em todos; 0 fora de sala |
-| `peer_at(slot: int)`, `slot_of(peer_id: int)` | Lugar de 0 a 3, com o host sempre no 0. O lugar decide a cor do mago (`WizardPalette`); quem entra ocupa o primeiro livre |
+| `peer_at(slot: int)`, `slot_of(peer_id: int)` | Lugar de 0 a 3, com o host sempre no 0. O lugar decide a cor do mago (`WizardPalette`); quem entra ocupa o primeiro livre. Quem cai durante a partida continua dono do lugar, que fica com `peer_at` 0, e volta para ele com outro `peer_id` (M1.7). No lobby o lugar fica livre na hora |
+| `person_of(peer_id: int)`, `has_person(person: String)` | A identidade estável de quem está na sala (§7) e se ela tem um lugar aqui, mesmo ausente |
+| `door: RoomDoor` | Confere versão e identidade antes de alguém entrar (§7). `version` é a deste jogo; `host_version`, a da sala que recusou |
 | `start_match()`, `playing: bool`, `match_started()` | O host chama `start_match()` quando a arena dele já carregou; os outros ouvem `match_started` e vão atrás. `playing` volta a `false` ao sair da sala (M1.2) |
 
-- **Ordem dos sinais ao entrar:** `connection_state_changed`, `seed_synced`, `peer_connected_game` e, se a partida já começou, `match_started`. `peer_connected_game` sai uma vez por jogador na sala, inclusive o próprio.
+- **Ordem dos sinais ao entrar:** `connection_state_changed`, `seed_synced`, `peer_connected_game` e, se a partida já começou, `match_started`. `peer_connected_game` sai uma vez por jogador na sala, inclusive o próprio. Quem volta tão rápido que o host ainda não tinha visto a queda aparece como `peer_disconnected_game` do `peer_id` antigo e `peer_connected_game` do novo.
 - **Ordem ao sair ou cair:** `peer_disconnected_game` de cada um, depois `connection_state_changed(&"offline")`, com `last_error` já preenchido.
 - **Convite aceito (M1.6):** `transport.invite_accepted` chama `join_room` de qualquer lugar do jogo, sem passar por tela nenhuma. Quem estiver numa cena de jogo sai dela: o nó `InviteExit` da `arena_base.tscn` volta ao menu quando o estado vira `&"connecting"`, ou já está assim quando a cena abre, e o menu mostra a busca. Numa partida em rede a sala acaba antes, e quem volta ao menu é o `WizardCrew`; o `InviteExit` então não faz nada, para o menu não abrir duas vezes. Cena de partida que não herde da `arena_base.tscn` precisa do mesmo nó, e uma transição que leve a outra cena para quando o convite chega (`_show_search` no menu).
 
@@ -238,19 +242,30 @@ Regras de RPC:
 
 - Cliente **nunca** chama RPC que altere estado do mundo diretamente: envia intenção (`request_*`, ex.: `request_grab(item_id)`, `request_transcribe(altar_id)`, `request_cast(spell_id, target)`) e o host valida distância, posse, cooldown e fase da noite antes de executar e replicar o resultado (`*_applied` / sincronização de propriedade).
 - Todo RPC novo entra nesta seção no mesmo PR: nome, direção (cliente→host ou host→todos), parâmetros tipados e validação do host.
-- RPCs do `NetworkManager` (confiáveis, só o host pode chamar); as dos magos estão na §7.2, as da vassoura na §7.3, as da voz na §7.4 e as das caixas na §7.5:
+- RPCs do `NetworkManager` (só o host pode chamar; confiáveis, menos a `close_room`); as dos magos estão na §7.2, as da vassoura na §7.3, as da voz na §7.4 e as das caixas na §7.5:
 
   | RPC | Direção | Parâmetros | Quando |
   | --- | --- | --- | --- |
-  | `sync_room` | host→cliente | `new_seed: int`, `new_slots: PackedInt32Array` (4 `peer_id`, 0 = livre), `guests: Dictionary[int, String]` (`peer_id` de cada cliente e o SteamID64 dele; vazio no ENet), `new_playing: bool` | A cada entrada ou saída e quando a partida começa, para todos os clientes |
+  | `sync_room` | host→cliente | `new_seed: int`, `peers: PackedInt32Array` (`peer_id` em cada um dos 4 lugares, 0 = ninguém conectado ali), `people: PackedStringArray` (identidade estável do dono de cada lugar, vazia = livre), `starts: bool` (a partida começou) | A cada entrada, saída ou volta e quando a partida começa, para todos os clientes |
   | `refuse_join` | host→cliente | `reason: StringName` (um dos `last_error`) | Sala cheia, logo antes de o host desligar aquele cliente |
+  | `close_room` | host→cliente, `unreliable_ordered` | nenhum | O host fecha a sala ou o jogo (§7.1) |
 
 - Input de voo/assento trafega como estado contínuo amostrado (não como evento por tecla), com o turbo e o freio, que são segurados; os outros verbos (guincho, escudo, isca, buzina) e a troca de assento trafegam como intenção discreta.
 - Transporte atrás de interface única no `NetworkManager`: ENet (dev LAN) e Steam P2P/relay (externo, obrigatório antes de playtest externo). Código de gameplay nunca referencia o transporte diretamente. A interface é `autoload/network_transport.gd` (`NetworkTransport`); a do ENet é `autoload/enet_transport.gd`, porta UDP 7777. A da Steam é `autoload/steam_transport.gd` (M1.6).
 - **Decisões do spike M1.0 (24/12/2026):** transporte Steam pelo GodotSteam, voz pelo two-voip e interpolação manual da vassoura, sem netfox. Motivos, versões e licenças em `docs/DEPENDENCIES.md`; protótipo descartável em `tools/m1_0_spike/`; contratos e números na §7.1. O M1.3, o M1.5 e o M1.6 integram a decisão, não a descobrem.
-- **Identidade estável:** `peer_id` muda a cada conexão e não identifica ninguém. Rejoin usa identidade estável (SteamID no transporte Steam; token local persistente no ENet dev), registrada aqui no PR do M1.7 com o formato exato. Convite Steam (overlay/amigos) é o fluxo de "jogar com amigos"; IP/código é só dev/pré-Steam.
+- **Identidade estável (M1.7):** `peer_id` muda a cada conexão e não identifica ninguém. Quem é cada um vem de `NetworkManager.person_of(peer_id)`, igual em todas as sessões:
+
+  | Transporte | Identidade | De onde vem |
+  | --- | --- | --- |
+  | Steam | SteamID64 em decimal, 17 algarismos | Da própria conexão da Steam |
+  | ENet | SHA-256 da credencial, 64 caracteres hexadecimais | A credencial é o SHA-256, também em hexadecimal, de `"<chave> <número>"` (`LocalIdentity`). A chave são 32 bytes sorteados na primeira vez e guardados em hexadecimal em `user://identity.key`. O número separa cópias do jogo abertas no mesmo PC: é a primeira porta TCP livre a partir da 7790 em `127.0.0.1`, contada do zero e segurada enquanto o jogo está aberto |
+
+  A credencial vai só para o host, e os outros clientes recebem só a identidade: quem visse a credencial de alguém entraria no lugar dele. No ENet ela viaja sem cifra, o que basta para dev em LAN.
+- **Antes de entrar, a porta (M1.7):** `RoomDoor` usa a autenticação do `SceneMultiplayer`, que acontece antes de qualquer RPC, porque versões diferentes podem não ter as mesmas. O cliente manda `{"version": String, "credential": String}` em JSON UTF-8, com a credencial vazia na Steam. Com a mesma `application/config/version`, o host o deixa entrar. Com outra, responde `{"version": String}` com a dele e desliga, e o menu mostra as duas. **Esse formato nunca muda:** é a única conversa que duas versões precisam entender. Quem já está na sala não vê quem foi recusado.
+- Convite Steam (overlay/amigos) é o fluxo de "jogar com amigos"; IP/código é só dev/pré-Steam.
 - **Orçamento de rede medido, não presumido:** valores do spike M1.0 na §7.1; o gate M1 registra ali os de rede real. Os limiares de aprovação vivem em `docs/PROGRESS.md` (fonte única).
-- Desconexão de cliente: mago vira "ausente" no assento por até o fim da noite; rejoin com a mesma identidade estável retoma o assento (M1.7; até lá o assento de quem sai fica livre). Desconexão do host encerra a sessão para todos com mensagem clara (sem migração de host no MVP).
+- **Desconexão de cliente (M1.7):** durante a partida o lugar continua dele até o fim da noite, e só a mesma identidade entra nele. Enquanto não houver noites (M2.1), vale até a sala fechar. Quem estava a bordo fica "ausente" no assento (§7.2). O jogo de quem caiu oferece "Voltar para a sala".
+- **Desconexão do host (M1.7):** encerra a sessão para todos, sem migração de host no MVP. Os clientes leem "O anfitrião fechou a sala." se ele saiu e "A conexão com o anfitrião caiu." se ele sumiu.
 
 ### 7.1 Contratos e números do spike M1.0
 
@@ -259,14 +274,16 @@ Contratos que saem das medidas:
 - **Vassoura nos clientes (M1.3):** o host manda posição, rotação e velocidade a 30 Hz por RPC `unreliable`. O cliente descarta o que chega fora de ordem e desenha 100 ms atrás do pacote que chegou com menos atraso, não do relógio do host: na tela, a vassoura fica o atraso da rede mais 100 ms no passado. Sem pacote novo, extrapola pela velocidade por no máximo 250 ms.
 - **Passageiro (M1.3):** nos clientes o mago sentado fica preso pela transformação **local**, como filho do marcador do assento, e por construção não sai dele. Copiar a posição global em `_physics_process` deixa o mago até 0,31 m fora do assento (medido).
 - **Voz (M1.5):** deve ir direto de um jogador para o outro, nunca repassada pelo host fora da LAN de dev: um salto coube no limite, dois não. No two-voip: `audio_buffer_lag_time_target` 0,06 e `lead_time` 0. O som vai por `unreliable`; os pacotes de controle, início e fim da frase, vão por `reliable`. O início e o primeiro som vão também repetidos em `unreliable` junto dos três pacotes seguintes, e quem ouve ignora o início repetido; sem isso, perder um deles atrasa ou cala a frase inteira.
-- **Nunca `unreliable_ordered`:** o `SteamMultiplayerPeer` do GodotSteam envia esse modo como confiável (lido no código-fonte, não medido), e um pacote perdido segura os seguintes. Estado contínuo e som da voz usam `unreliable`.
-- **ENet (M1.1):** o host chama `throttle_configure(1, 32, 0)` em cada conexão; o ENet repassa o ajuste para a outra ponta. Sem isso ele descarta por conta própria pacotes `unreliable` quando o atraso varia.
-- **Quem some sem avisar (M1.1, medido no mesmo PC, matando o processo):** o host percebe a queda de um cliente em cerca de 5 s, e os clientes percebem a do host em 5 a 10 s. São os tempos de fábrica do ENet.
+- **Nunca `unreliable_ordered`:** o `SteamMultiplayerPeer` do GodotSteam envia esse modo como confiável (lido no código-fonte, não medido), e um pacote perdido segura os seguintes. Estado contínuo e som da voz usam `unreliable`. A única exceção é a despedida do host (`close_room`), que na Steam precisa mesmo chegar.
+- **ENet (M1.1, M1.7):** as duas pontas chamam `throttle_configure(1, 32, 0)` e `set_timeout(0, 5000, 5000)` em cada conexão. Sem o primeiro o ENet descarta por conta própria pacotes `unreliable` quando o atraso varia; sem o segundo ele espera até 30 s por quem sumiu.
+- **Quem some sem avisar (M1.7, medido matando o processo):** as duas pontas percebem em 5 a 11 s, mesmo com 250 ms de RTT e 5 % de perda e mesmo que o jogo tenha travado logo depois de entrar. O limite do ENet é 5 s, mas ele só confere quando reenvia algo. Com os tempos de fábrica passava de 28 s.
+- **O host se despede (M1.7):** ao fechar a sala ou o jogo, o host manda `close_room` cinco vezes em 50 ms e larga as conexões calado, porque o aviso do próprio ENet apaga no cliente o que chegou junto. Em 40 saídas com 150 ms e 2 % ou 250 ms e 5 %, nenhum cliente levou mais de 0,2 s para voltar ao menu; antes, alguns passavam de 30 s. Na Steam a mensagem vai uma vez só, e o host espera 100 ms antes de fechar (não provado com contas reais).
+- **Host sem rede (M1.7):** quando o computador do host fica sem rede nenhuma, o ENet fecha a sala na hora, sem volta. O host lê "Este computador ficou sem rede.".
 - **Endereço onde ninguém responde (M1.1):** o ENet sozinho leva cerca de 31 s para desistir; o `NetworkManager` desiste em 6 s. Na Steam ele espera 15 s, porque a primeira conexão também procura o relay mais próximo (`join_timeout_sec` de cada transporte).
 - **Steam (M1.6):** o endereço da sala é o SteamID64 do host, sem lobby da Steam. O convite (`inviteUserToGame`) e o "Entrar no jogo" da lista de amigos (chave `connect` do rich presence, só enquanto há sala) levam o mesmo endereço. Convite para a sala em que o jogador já está é ignorado, senão o host que o aceitasse fecharia a própria sala.
 - **Quem pode entrar (M1.6):** a sala não tem senha. Quem tem o jogo e sabe o SteamID64 do host, que é público, consegue pedir para entrar mesmo sem convite.
 - **Só pelo relay (M1.6):** a conexão direta (ICE) fica desligada. Ninguém abre porta e nenhum jogador descobre o IP do outro; o preço é o caminho passar sempre por um servidor da Valve (lido na documentação da Valve; medir com contas reais).
-- **De cliente para cliente, direto (M1.6):** na Steam o host não repassa nada entre clientes. O `sync_room` diz a cada um o SteamID64 dos outros, e o de menor `peer_id` liga para o outro, também só pelo relay. Só um liga: com os dois ligando ao mesmo tempo, o GodotSteam pode fechar a conexão que a Steam acabou de juntar. Ligação que cai é refeita depois de 1 s, enquanto os dois estiverem na sala.
+- **De cliente para cliente, direto (M1.6):** na Steam o host não repassa nada entre clientes. O `sync_room` diz a cada um o SteamID64 dos outros, e o de menor `peer_id` liga para o outro, também só pelo relay. Só um liga: com os dois ligando ao mesmo tempo, o GodotSteam pode fechar a conexão que a Steam acabou de juntar. Ligação que cai, ou que a Steam recusa, é refeita depois de 1 s, enquanto os dois estiverem na sala.
 - **Só quem está na sala (M1.6):** o jogo de cada cliente atende quem ligar, porque o GodotSteam aceita qualquer um e deixa quem liga escolher o `peer_id`. Por isso cada cliente confere, assim que a conexão abre, se o SteamID64, que vem da Steam, é o que o host deu para aquele `peer_id`, e desliga se não for. Quem sai da sala também é desligado.
 - **RPC de cliente para cliente (M1.6):** a conexão entre dois clientes abre um pouco depois de eles se verem na sala e pode cair sozinha. Antes de enviar, confira `multiplayer.get_peers()`. No ENet, o Godot continua repassando pelo host.
 - **A Steam começa com o jogo (M1.6):** o `project.godot` a inicia antes de a janela abrir, senão o overlay não aparece (documentação da Valve, não medido). Quem abre a Steam depois do jogo precisa reiniciar o jogo, e o menu diz isso.
@@ -332,7 +349,8 @@ Cada computador tem um `WizardPlayer`, o do próprio jogador, e um `RemoteWizard
 - **O que isso não impede:** um jogo adulterado ainda anda a 12 m/s ou pula 12 m depois de 1 s parado. Só o mago dele muda de lugar.
 - **Voltar do abismo:** só o host devolve um mago, o de um cliente inclusive. `teleports` sobe a cada devolução, e o que o cliente mandou antes de saber dela não vale mais.
 - **O mago dos outros:** aparece 100 ms atrás, com as regras da §7.1 (`SnapshotBuffer`), e pula para onde o host o colocou, sem deslizar. É sólido para quem anda contra ele, mas deixa de ser enquanto está dentro do mago local, para nunca o empurrar.
-- **Quem sai:** o mago some na hora. Se o jogo dele travou, some quando o ENet desiste da conexão: 5 a 8 s nos testes, e mais de 30 s se ele tinha acabado de entrar.
+- **Quem cai a bordo (M1.7):** o mago dorme no assento, no grupo `asleep` e com "(ausente)" no nome, e não obedece a ninguém. Quando o jogador volta, com outro `peer_id`, o mesmo mago acorda e passa a ser o dele.
+- **Quem cai a pé:** o mago some e a caixa que ele segurava fica ali. Quem volta nasce no ponto do lugar dele na sala.
 - **Relógio do emissor:** o carimbo sobe um passo igual por tick de física e nunca passa do relógio real. Ao carregar a arena o Godot roda 8 ticks num quadro só; um carimbo 130 ms adiantado apagaria os 100 ms de folga de quem recebe.
 - **Ainda não é do host:** o chapéu e a barba que caem são só desenho na tela dos outros, e cada um pega de volta os seus. Passam ao host junto com os itens (tabela acima).
 
@@ -346,19 +364,19 @@ Só o host simula a vassoura, o escudo, a isca, o guincho e o Modo Guindaste. No
 | `request_act` | qualquer jogador→host, o host inclusive, `reliable` | `act: SeatController.Act` (`BOARD`, `LEAVE`, `SWAP`, `VERB`, `WINCH`, `CRANE`, `HORN`), `aim: Vector3` (para onde a câmera olha) | O jogador embarca, desembarca, pede troca ou usa um verbo do assento | Vale só para o mago de quem enviou, que não pode estar tombado nem escorregando. O `BroomReferee` confere distância (4,7 m, com folga para o atraso), âncora, mãos vazias, assento livre, verbo do assento e recarga |
 | `request_fly` | cliente→host, `unreliable`, 30 Hz | `tick: int`, `axes: Vector2` (guinada, altitude), `turbo: bool`, `brake: bool` | Enquanto está sentado | Pacote atrasado e número inválido são ignorados; os eixos são limitados a ±1. O assento decide o que vale. Depois de 0,5 s sem notícia, os controles soltam |
 | `refuse` | host→quem pediu, `reliable` | `reason: StringName` | O pedido não pode ser atendido | Só o host pode chamar; o HUD mostra o motivo |
-| `share_crew` | host→cliente, `reliable` | `seats: PackedInt32Array` (`peer_id` por assento, 0 = livre), `wanted: PackedInt32Array` (assento que cada um pediu, -1 = nenhum) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
+| `share_crew` | host→cliente, `reliable` | `seats: PackedInt32Array` (de quem é o mago em cada assento, pelo lugar na sala, de 0 a 3; -1 = livre), `wanted: PackedInt32Array` (assento que cada um pediu, -1 = nenhum) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
 | `share_broom` | host→cliente, `unreliable`, 30 Hz | `broom: PackedByteArray` (`BodySnapshot`), `gauges: PackedByteArray` (carga do turbo, carga do escudo e quantas vezes a buzina tocou, de 0 a 255 em círculo), `bait: PackedByteArray` (`BodySnapshot`, vazio sem isca), `hook: PackedByteArray` (`BodySnapshot`, com o `Winch.State` em `flags`; vai também com o gancho recolhido) | Sempre | Só o host pode chamar |
 | `show_hit` | host→cliente, `reliable` | `speed: float`, `hit: Hit` (`WOBBLE`, `BLOCKED`, `HARD_LANDING`, `CARGO_LOST`, `CARGO_HELD`) | A vassoura bateu, e o que isso fez com a carga do cesto | Só o host pode chamar |
 
 O `WizardCrew` ganhou duas, porque é o host que derruba quem está a bordo: `tumble_wizard(impulse: Vector3, duration: float)` e `knock_cosmetic(slot: StringName, velocity: Vector3)`, do host para o dono do mago, `reliable`.
 
-- **Tamanho do grupo:** os assentos seguem o número de jogadores na sala, no mínimo dois. Com a vassoura no ar a mudança espera o pouso.
+- **Tamanho do grupo:** os assentos seguem o número de jogadores na sala, contando quem está ausente a bordo, no mínimo dois. Com a vassoura no ar a mudança espera o pouso.
 - **Assento:** cada um pega o primeiro livre, na ordem em que embarca. O mago sentado é preso ao assento em cada computador; o lugar que ele manda por `request_move` não conta enquanto está a bordo.
-- **Troca de assento:** pedir leva na hora para o próximo assento se ele estiver livre. Ocupado, quem está nele tem 5 s para aceitar apertando a mesma tecla: ninguém perde o controle sem querer. Pedir de novo passa para o assento seguinte, e qualquer mudança na tripulação cancela os pedidos.
+- **Troca de assento:** pedir leva na hora para o próximo assento se ele estiver livre ou com alguém ausente. Ocupado, quem está nele tem 5 s para aceitar apertando a mesma tecla: ninguém perde o controle sem querer. Pedir de novo passa para o assento seguinte, e qualquer mudança na tripulação cancela os pedidos.
 - **Fora do assento:** quem troca escorrega por no máximo 1,8 s, puxado por um ímã que fica mais forte e jogado pelas freadas e batidas da vassoura. Enquanto isso o assento dele não obedece a ninguém, e quem ele atropela também sai do lugar por um instante.
 - **Escudo:** fica erguido 2,5 s e absorve uma batida de frente (até 53° para cada lado do nariz); recarrega em 5 s. De lado, por trás e no pouso ele não ajuda.
 - **Isca:** uma galinha de corda que pula e grita por 8 s, uma por vez. Ainda não atrai ninguém: o pulso de ruído entra com o `NoiseSystem` (M3.6). A layer dela é nenhuma e a mask é só `world_static`.
-- **Quem sai da sala** libera o assento na hora, e os outros seguem voando.
+- **Quem cai da sala** continua no assento, sem comandar nada (§7.2), e os outros seguem voando. Se só sobrarem ausentes a bordo, a vassoura desce como se estivesse vazia.
 - **Guincho:** é do assento 2 na dupla (que também freia no Ctrl), do 3 no trio e do 4 no quarteto. O host mira com a câmera de quem pediu e com os olhos do mago dele.
 - **Modo Guindaste:** é de quem dirige. O estado viaja no bit `Flag.CRANE` do `BodySnapshot` da vassoura.
 - **Buzina Arcana:** é do piloto, só com o layout de quatro assentos. Os outros recebem uma recusa que explica. Ainda não atrai ninguém: o pulso de 25 m entra com o `NoiseSystem` (M3.6).
@@ -393,7 +411,7 @@ O áudio é o do two-voip v7.0.2 com os ajustes da §7.1: Opus mono a 48 kHz, qu
 - **Microfone que não funciona:** se o aparelho não abre ou fica 2 s sem entregar som, o painel diz o que conferir. No Windows, um botão abre a tela de permissão do sistema. Quando a janela do jogo volta a ter foco, ele tenta abrir de novo.
 - **Atraso que se acumula:** uma frase que começou atrasada continuaria atrasada até o fim. Se no último segundo todos os sons chegaram com mais de 60 ms de folga, o resto toca um pouco mais rápido (até 1,08×) até recuperar.
 - **Chapéu e barba:** `WizardVoiceModifier` soma o tremor às molas da camada de vida, com o RMS do que está sendo ouvido naquele instante. No próprio mago, é o RMS do microfone enquanto transmite.
-- **Só nesta partida:** mudo e volume de cada jogador não são salvos. O volume por jogador precisa da identidade estável do M1.7.
+- **Volume de cada amigo (M1.7):** fica salvo pela identidade estável (§7) e vale nas próximas sessões, seja qual for a ordem de entrada. O mudo do próprio microfone vale só na partida.
 
 Medido em 24/12/2026, da entrada do microfone de um jogo à saída do alto-falante do outro (limite: 300 ms).
 As medidas são de antes de a vassoura do M1.3 entrar na partida.
@@ -458,7 +476,8 @@ O limite do gate é 0,5 m:
 - Escrita atômica: gravar em `save.json.tmp`, validar JSON, renomear por cima; manter `save.json.bak` da versão anterior. Save corrompido/ilegível → carrega o backup; sem backup → começa novo sem travar o boot e registra o ocorrido no log.
 - Mudança de schema incrementa `version` e traz migração testada em `tests/run_tests.gd` no mesmo PR.
 - Game over do save (cota não paga, GDD §2.1): zera ciclo/saldo/upgrades conforme o GDD, **mantém** cosméticos desbloqueados.
-- Configurações (volume, preset gráfico, sensibilidade) vivem em `user://settings.cfg`, separadas do save de progressão. Hoje ele tem a seção `[voice]` (M1.5): `push_to_talk` (bool), `input_device` e `output_device` (nome do aparelho; `Default` segue o do sistema). Aparelho salvo que não está ligado não é esquecido: o jogo usa o do sistema até ele voltar. Quem grava uma seção preserva as outras. Remapeamento de teclas pelo jogador é pós-MVP (§2.4) — não prometer no painel do M4.6.
+- Configurações (volume, preset gráfico, sensibilidade) vivem em `user://settings.cfg`, separadas do save de progressão. Hoje ele tem a seção `[voice]` (M1.5): `push_to_talk` (bool), `input_device` e `output_device` (nome do aparelho; `Default` segue o do sistema). Aparelho salvo que não está ligado não é esquecido: o jogo usa o do sistema até ele voltar. A seção `[volumes]` (M1.7) guarda o volume de cada amigo, de 0 a 2, com a identidade estável (§7) como chave; quem está em 1 não aparece nela. Quem grava uma seção preserva as outras. Remapeamento de teclas pelo jogador é pós-MVP (§2.4) — não prometer no painel do M4.6.
+- `user://identity.key` (M1.7) é quem o jogador é na rede local (§7). Apagar o arquivo faz dele outra pessoa para os amigos; copiá-lo para outro PC deixa os dois com a mesma identidade.
 - **Save mora no host (limitação declarada):** se o grupo trocar de host, a progressão não migra sozinha no MVP. O M2.2 registra a decisão explícita: export/import manual do arquivo de save entre hosts **ou** limitação declarada no gate de diversão/M4.10 — o que não pode é a limitação ser descoberta pelos amigos no playtest.
 
 ## 9. Addons e Dependências Externas
@@ -493,7 +512,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Shader Baker obrigatório (Godot 4.7.2-stable):** configurar no `M4.8`/`M4.9` para eliminar *shader stutter* na primeira partida em Windows e Linux.
 - **Build distribuível mínimo nasce no M1.8, não no M4.9:** o gate M1 (redes diferentes) e o gate de diversão (amigos) exigem build fora da LAN, e o M4 é condicionado — esperar o M4.9 deixaria os dois gates sem dono. O M1.8 entrega `export_presets.cfg` mínimo (`Windows Desktop` + `Linux/X11`, saída em `builds/` ignorado pelo Git, PCK embutido desligado), templates da **mesma versão pinada (4.7.2-stable)**, `application/config/version` no `project.godot` incrementada a cada build distribuída e um canal de distribuição registrado (zip versionado enquanto não houver app id próprio). O `M4.9` endurece isso (build reproduzível de clone limpo sem passo manual fora do script, QA pré-demo, Shader Baker) — não cria do zero.
 - **App id Steam depois do teste com amigos (decisão de 24/12/2026):** até lá o desenvolvimento usa o app de testes da Valve (480), e a build do M1.8 vai para os amigos em zip versionado, não pela Steam. Criar o app, taxa, nome provisório e busca de marca USPTO/INPI continuam decisão humana (Matheus). O que o 480 não prova está na §7.1. A **página pública** continua decisão do `M4.10`, pós-gate de diversão; demo e Early Access usam o mesmo app id. Dono do build/distribuição em cada marco: item M1.8 no `docs/PROGRESS.md` (agente executa, Matheus aprova app id/marca e cada distribuição externa).
-- Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build registrado no PR do `M1.8` (e revisado no `M4.9`). Incompatibilidade de versão entre builds é detectada na conexão com mensagem clara (contrato no PR do M1.7/M1.8), nunca como dessincronia silenciosa.
+- Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build registrado no PR do `M1.8` (e revisado no `M4.9`). Incompatibilidade de versão entre builds é detectada na conexão com mensagem clara (M1.7, §7), nunca como dessincronia silenciosa: por isso toda build distribuída precisa de um número novo.
 
 ---
 
