@@ -9,7 +9,7 @@ extends Node3D
 ## Tree: MainMenu (Node3D)
 ##       |- Backdrop (MenuBackdrop), Audio (AudioDirector)
 ##       |- Screen (CanvasLayer) > Menu (Control) > Column (VBoxContainer)
-##       |    Title, Status, CreateButton, JoinButton,
+##       |    Title, Status (MenuStatus), CreateButton, JoinButton,
 ##       |    JoinRow (AddressField, EnterButton), TrainingButton, QuitButton
 ##       |- Curtain (CanvasLayer) > Shade (ColorRect)
 ##       '- Lobby (only while in a room)
@@ -24,28 +24,17 @@ const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
 const DEPARTURE_SEC: float = 0.75
 const DESIGN_SIZE: Vector2 = Vector2(1920.0, 1080.0)
 const HIDDEN_SHIFT: float = -160.0
-const MESSAGES: Dictionary[StringName, String] = {
-	NetworkManagerNode.ERROR_CANNOT_HOST: "Já existe uma sala aberta neste computador.",
-	NetworkManagerNode.ERROR_BAD_ADDRESS: "Endereço inválido. Exemplo: 192.168.0.10",
-	NetworkManagerNode.ERROR_UNREACHABLE: "Essa sala não respondeu.",
-	NetworkManagerNode.ERROR_ROOM_FULL: "Essa sala já está cheia.",
-	NetworkManagerNode.ERROR_HOST_LEFT: "O anfitrião fechou a sala.",
-}
-const STEAM_LOST: String = "A Steam está sem conexão."
 const STEAM_MISSING: String = "Para chamar amigos, abra a Steam e reinicie o jogo."
 
 var _lobby: Lobby = null
 var _slide: Tween = null
-var _shake: Tween = null
 var _fade: Tween = null
-var _column_x: float = 0.0
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _backdrop: MenuBackdrop = $Backdrop
 @onready var _audio: AudioDirector = $Audio
 @onready var _menu: Control = $Screen/Menu
-@onready var _column: VBoxContainer = $Screen/Menu/Column
-@onready var _status: Label = $Screen/Menu/Column/Status
+@onready var _status: MenuStatus = $Screen/Menu/Column/Status
 @onready var _create: JuicyButton = $Screen/Menu/Column/CreateButton
 @onready var _join: JuicyButton = $Screen/Menu/Column/JoinButton
 @onready var _join_row: HBoxContainer = $Screen/Menu/Column/JoinRow
@@ -59,8 +48,6 @@ var _column_x: float = 0.0
 func _ready() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_menu.theme = HudTheme.build()
-	_column_x = _column.position.x
-	_status.add_theme_stylebox_override(&"normal", HudTheme.label_panel_style())
 	_fold_join_row()
 	_address.visible = not _by_invite()
 	_create.pressed.connect(_net.create_room)
@@ -82,7 +69,7 @@ func _ready() -> void:
 	_create.grab_focus()
 	_on_state_changed(_net.state)
 	if _status.text.is_empty() and not _by_invite() and not NetworkManagerNode.lan_requested():
-		_say(STEAM_MISSING, HudTheme.CREAM)
+		_status.say(STEAM_MISSING)
 	# An invite accepted in the arena opens this scene with the search under way.
 	_show_search()
 
@@ -114,16 +101,14 @@ func _fit_window() -> void:
 func _on_state_changed(state: StringName) -> void:
 	if state == NetworkManagerNode.CONNECTING:
 		return
-	_say("")
+	_status.say("")
 	if _lobby != null:
 		_close_lobby()
 	_set_joining(false)
 	if state != NetworkManagerNode.OFFLINE:
 		_open_lobby()
-	elif _net.last_error == NetworkManagerNode.ERROR_CANNOT_HOST and _by_invite():
-		_complain(STEAM_LOST)
-	elif MESSAGES.has(_net.last_error):
-		_complain(MESSAGES[_net.last_error])
+	else:
+		_status.explain(_net.last_error, _by_invite(), _audio)
 
 
 func _by_invite() -> bool:
@@ -163,7 +148,7 @@ func _open_join_row() -> void:
 
 
 func _close_join_row() -> void:
-	_say("")
+	_status.say("")
 	_fold_join_row()
 	_join.grab_focus()
 
@@ -196,7 +181,7 @@ func _show_search() -> void:
 		_fade.kill()
 		_shade.hide()
 		_show_menu(true)
-	_say("Procurando a sala...", HudTheme.CREAM)
+	_status.say("Procurando a sala...")
 	_join.hide()
 	_join_row.show()
 	_set_joining(true)
@@ -243,20 +228,3 @@ func _show_menu(shown: bool) -> void:
 	_slide.tween_property(_menu, ^"modulate:a", 1.0 if shown else 0.0, 0.3)
 	if not shown:
 		_slide.chain().tween_callback(_menu.hide)
-
-
-func _say(message: String, color: Color = HudTheme.CORAL) -> void:
-	_status.text = message
-	# Transparent, not hidden: hiding it would move every button below.
-	_status.modulate.a = 0.0 if message.is_empty() else 1.0
-	_status.add_theme_color_override(&"font_color", color)
-
-
-func _complain(message: String) -> void:
-	_say(message)
-	_audio.play_ui(&"ui_denied")
-	if _shake != null:
-		_shake.kill()
-	_shake = create_tween()
-	for offset: float in [-16.0, 13.0, -9.0, 5.0, 0.0]:
-		_shake.tween_property(_column, ^"position:x", _column_x + offset, 0.05)
