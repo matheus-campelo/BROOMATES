@@ -1,0 +1,175 @@
+extends RoomCheck
+## The rules of the shared broom that one game can prove alone: who controls what,
+## trading seats, the slide and the front shield.
+## Intent: docs/GDD.md 3.2 (seat table by group size, swaps in flight, seats never
+## decide who can play) and docs/CONTRACTS.md 7.3 (how a swap is agreed on).
+## Run: godot --headless --path . --script res://tests/broom_rules_check.gd
+
+const BROOM: PackedScene = preload("res://scenes/vehicles/broom.tscn")
+## GDD 3.2. Until the winch and the horn exist, whoever will have them has the rest
+## of the seat, and the pair's seat 2 brakes with the winch's key.
+const SEATS: Dictionary[int, Array] = {
+	2: [["yaw", "turbo"], ["altitude", "brake"]],
+	3: [["yaw", "turbo"], ["altitude", "brake"], ["shield"]],
+	4: [["yaw"], ["turbo", "brake"], ["altitude", "shield"], ["bait"]],
+}
+const SPEED: float = 8.0
+
+var _next_place: Vector3 = Vector3(0.0, 20.0, 0.0)
+
+
+func _run() -> void:
+	_each_seat_has_its_part()
+	_asking_goes_round_the_seats()
+	await _the_shield_takes_a_crash_in_front()
+	await _a_crash_throws_who_is_out_of_the_seat()
+	await _four_climb_like_two()
+	_finish("BROOM RULES")
+
+
+## Everybody holds everything down; only the seat decides what the broom hears.
+func _each_seat_has_its_part() -> void:
+	var broom: Broom = _new_broom()
+	for group: int in SEATS:
+		broom.set_group_size(group)
+		var obeyed: Array = []
+		for seat: int in group:
+			var wizard: Node = _greedy_wizard()
+			broom.claim_seat(wizard, seat)
+			obeyed.append(_obeyed(broom, wizard))
+			broom.release_seat(wizard)
+		_equal(obeyed, SEATS[group], "group of %d: each seat has its own part" % group)
+	var late: Node = _greedy_wizard()
+	broom.claim_seat(late, 2)
+	broom.get_crew().set_arriving(late, true)
+	_equal(_obeyed(broom, late), [], "whoever is still on the way controls nothing")
+
+
+func _asking_goes_round_the_seats() -> void:
+	var broom: Broom = _new_broom()
+	var crew: Array[Node] = _fill(broom, 4)
+	var swaps: SeatSwaps = SeatSwaps.new(broom)
+	var asked: Array[int] = []
+	for time: int in 4:
+		swaps.ask(0)
+		asked.append(swaps.wanted()[0])
+	_equal(asked, [1, 2, 3, 1], "asking again asks the next seat, so every seat is within reach")
+	swaps.ask(1)
+	_equal(range(4).map(broom.get_crew().occupant_of), [crew[1], crew[0], crew[2], crew[3]],
+			"whoever is asked accepts by asking too")
+	swaps.ask(2)
+	swaps.tick(SeatSwaps.OFFER_S + 0.1)
+	swaps.ask(3)
+	_equal([broom.get_crew().occupant_of(2), swaps.wanted()[3]], [crew[2], 0],
+			"an offer that nobody took is over")
+	broom.release_seat(crew[1])
+	_equal([broom.get_crew().seat_of(crew[3]), swaps.wanted()], [3, PackedInt32Array([-1, -1, -1, -1])],
+			"and so is every offer when somebody leaves")
+	swaps.ask(3)
+	_equal(broom.get_crew().seat_of(crew[3]), 0, "a free seat needs nobody's yes")
+
+
+func _the_shield_takes_a_crash_in_front() -> void:
+	var crashes: Array[Array] = [[], [], []]
+	for index: int in 3:
+		var broom: Broom = _new_broom()
+		_fill(broom, 2)
+		var way: Vector3 = Vector3.RIGHT if index == 1 else Vector3.FORWARD
+		_add_wall(broom.position + way * 4.0)
+		broom.impact_wobble.connect(func(_speed: float) -> void: crashes[index].append("wobble"))
+		broom.get_shield().blocked.connect(func(_speed: float) -> void: crashes[index].append("blocked"))
+		if index < 2:
+			broom.get_shield().raise()
+		broom.linear_velocity = way * SPEED
+	await _until(func() -> bool: return crashes.all(func(seen: Array) -> bool: return not seen.is_empty()))
+	_equal(crashes.map(func(seen: Array) -> Variant: return seen.front()), ["blocked", "wobble", "wobble"],
+			"the shield takes a crash in front, not one from the side, and without it the broom wobbles")
+
+
+## GDD 3.2: a magnet pulls into the seat, and outside it there is only inertia.
+func _a_crash_throws_who_is_out_of_the_seat() -> void:
+	var brooms: Array[Broom] = [_new_broom(), _new_broom()]
+	var anchors: Array[SeatAnchor] = []
+	var thrown_m: float = 0.0
+	for broom: Broom in brooms:
+		broom.freeze = true
+		broom.linear_velocity = Vector3.FORWARD * SPEED
+		var wizard: Node3D = Node3D.new()
+		root.add_child(wizard)
+		anchors.append(SeatAnchor.hold(wizard, broom, 0))
+		anchors.back().slide_to(1)
+	for tick: int in 90:  # sooner than the slide gives up by itself
+		await physics_frame
+		if tick == 10:
+			brooms[1].linear_velocity = Vector3.ZERO
+		thrown_m = maxf(thrown_m, anchors[0].position.z - anchors[1].position.z)
+	_equal(thrown_m > 0.15, true, "a crash throws a sliding wizard forward (%.2f m)" % thrown_m)
+	_equal(anchors.map(func(anchor: SeatAnchor) -> bool:
+		return anchor.is_home() and anchor.position == Vector3.ZERO), [true, true], "and the magnet brings it home")
+
+
+func _four_climb_like_two() -> void:
+	var brooms: Array[Broom] = [_new_broom(), _new_broom()]
+	_fill(brooms[0], 2)
+	_fill(brooms[1], 4)
+	for broom: Broom in brooms:
+		broom.set_input_override(0.0, false, 1.0)
+	await create_timer(1.5).timeout
+	var climbed: Array = brooms.map(func(broom: Broom) -> float: return broom.position.y - 20.0)
+	_equal([climbed[0] > 2.0, absf(climbed[1] - climbed[0]) < 0.05], [true, true],
+			"a broom with four climbs like one with two")
+
+
+## Far from the others: they are all in the same world.
+func _new_broom() -> Broom:
+	var broom: Broom = BROOM.instantiate() as Broom
+	broom.position = _next_place
+	_next_place.x += 40.0
+	root.add_child(broom)
+	return broom
+
+
+func _fill(broom: Broom, group: int) -> Array[Node]:
+	broom.set_group_size(group)
+	var crew: Array[Node] = []
+	for seat: int in group:
+		crew.append(Node.new())
+		root.add_child(crew[seat])
+		broom.claim_seat(crew[seat])
+	return crew
+
+
+func _greedy_wizard() -> Node:
+	var input: InputSnapshot = InputSnapshot.new()
+	input.name = &"PlayerInput"
+	input.seat_yaw_axis = 1.0
+	input.seat_alt_axis = 1.0
+	input.seat_turbo_held = true
+	input.seat_brake_held = true
+	var wizard: Node = Node.new()
+	wizard.add_child(input)
+	root.add_child(wizard)
+	return wizard
+
+
+func _obeyed(broom: Broom, wizard: Node) -> Array:
+	var crew: BroomCrew = broom.get_crew()
+	var parts: Dictionary[String, bool] = {
+		"yaw": crew.read_yaw_axis() != 0.0,
+		"turbo": crew.read_turbo_requested(),
+		"altitude": crew.read_alt_axis() != 0.0,
+		"brake": crew.read_brake(),
+		"shield": crew.can_use(wizard, &"shield"),
+		"bait": crew.can_use(wizard, &"bait"),
+	}
+	return parts.keys().filter(func(part: String) -> bool: return parts[part])
+
+
+func _add_wall(place: Vector3) -> void:
+	var shape: CollisionShape3D = CollisionShape3D.new()
+	shape.shape = BoxShape3D.new()
+	(shape.shape as BoxShape3D).size = Vector3(1.0, 12.0, 12.0) if place.z == 0.0 else Vector3(12.0, 12.0, 1.0)
+	var wall: StaticBody3D = StaticBody3D.new()
+	wall.position = place
+	wall.add_child(shape)
+	root.add_child(wall)

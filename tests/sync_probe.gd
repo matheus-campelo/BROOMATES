@@ -30,10 +30,16 @@ func _physics_process(_delta: float) -> void:
 		return
 	if _arena == null:
 		_arena = world.get_node(^"GreyboxArena") as GreyboxArena
-		_arena.body_returned.connect(func(_body: Node3D, _at: Vector3) -> void: _returns += 1)
-	var wizards: Dictionary[int, Dictionary] = _wizards()
-	track.append(wizards)
-	tell.rpc_id(NetworkManagerNode.HOST_ID, {"wizards": wizards, "returns": _returns})
+		# Each game also returns the lost hats that fall into its own pit.
+		_arena.body_returned.connect(func(body: Node3D, _at: Vector3) -> void:
+			_returns += int(body is CharacterBody3D))
+	tell.rpc_id(NetworkManagerNode.HOST_ID, _observe())
+
+
+## What this game shows right now.
+func _observe() -> Dictionary:
+	track.append(_wizards())
+	return {"wizards": track[-1], "returns": _returns}
 
 
 func crew() -> WizardCrew:
@@ -63,11 +69,7 @@ func tell(report: Dictionary) -> void:
 
 @rpc("authority", "call_local", "reliable")
 func press(key: Key, down: bool) -> void:
-	var event: InputEventKey = InputEventKey.new()
-	event.physical_keycode = key
-	event.keycode = key
-	event.pressed = down
-	Input.parse_input_event(event)
+	RoomCheck.press_key(key, down)
 
 
 ## A slow computer: several physics ticks in each drawn frame.
@@ -171,9 +173,7 @@ func _moved(slot: int, from: int, to: int) -> float:
 func _wizards() -> Dictionary[int, Dictionary]:
 	var found: Dictionary[int, Dictionary] = {}
 	for body: Node in get_tree().get_nodes_in_group(&"players"):
-		var slot: int = _net.slot_of(_me())
-		if body is RemoteWizard:
-			slot = (body.get_node(^"NameLabel") as Label3D).text.to_int() - 1
+		var slot: int = _slot_shown(body)
 		var airborne: bool = not bool(body.call(&"is_grounded"))
 		if airborne and not _airborne.get(slot, false) and (body as CharacterBody3D).velocity.y > 2.0:
 			_jumps[slot] = _jumps.get(slot, 0) + 1
@@ -187,6 +187,13 @@ func _wizards() -> Dictionary[int, Dictionary]:
 			"hat": (body.get_node(^"VisualRoot") as WizardVisual).is_cosmetic_visible(&"hat"),
 		}
 	return found
+
+
+## A game knows the others by the name over their heads.
+func _slot_shown(wizard_body: Node) -> int:
+	if wizard_body is RemoteWizard:
+		return (wizard_body.get_node(^"NameLabel") as Label3D).text.to_int() - 1
+	return _net.slot_of(_me())
 
 
 func _report(viewer: int) -> Dictionary:

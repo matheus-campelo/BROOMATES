@@ -1,11 +1,13 @@
 class_name RemoteWizard
 extends CharacterBody3D
 ## Another player's wizard: it goes where the snapshots from the host say, and no
-## input, physics or trap of this computer moves it.
+## input, physics or trap of this computer moves it. Aboard the broom its seat
+## holds it instead, and on the host its PlayerInput is what its player sends.
 ##
 ## Tree: RemoteWizard (CharacterBody3D, layer player, no mask)
 ##       |- CollisionShape3D, NameLabel (wizard_name_label.tscn)
 ##       |- VisualRoot (wizard_puppet.tscn)
+##       |- PlayerInput (InputSnapshot), SeatController
 ##       '- WizardCosmetics
 ## The signals are WizardPlayer's, so sounds and effects treat both the same.
 
@@ -14,18 +16,27 @@ signal tumble_ended
 signal cosmetic_detached(slot: StringName, prop: DetachedProp)
 ## Put somewhere by the host instead of walking there.
 signal placed(at: Vector3)
+## The host's broom threw this wizard off, or its hat: only its own computer can
+## make that happen.
+signal tumble_ordered(impulse: Vector3, duration: float)
+signal cosmetic_ordered(slot: StringName, velocity: Vector3)
 
 ## What a wizard's BodySnapshot.flags say.
-enum Flag { GROUNDED = 1, CROUCHING = 2, TUMBLED = 4, HAT_OFF = 8, BEARD_OFF = 16 }
+enum Flag { GROUNDED = 1, CROUCHING = 2, TUMBLED = 4, HAT_OFF = 8, BEARD_OFF = 16,
+	SEATED = 32 }
 
 const PLAYER_LAYER_BIT: int = 2
 const PROP_SCENE: PackedScene = preload("res://scenes/player/detached_prop.tscn")
 const TUMBLE_SEC: float = 1.6
+## Without news for this long, the player let go of everything.
+const FLY_SILENCE_SEC: float = 0.5
 
 var _buffer: SnapshotBuffer = SnapshotBuffer.new()
 var _shown: BodySnapshot = BodySnapshot.new()
 var _posture: WizardPosture = WizardPosture.new()
 var _props: Dictionary[StringName, DetachedProp] = {}
+var _flown_tick: int = -1
+var _flown_left: float = 0.0
 
 @onready var _collider: CollisionShape3D = $CollisionShape3D
 @onready var _capsule: CapsuleShape3D = _collider.shape as CapsuleShape3D
@@ -33,12 +44,16 @@ var _props: Dictionary[StringName, DetachedProp] = {}
 @onready var _tilt: TumbleTilt = TumbleTilt.new(_visual)
 @onready var _name_label: Label3D = $NameLabel
 @onready var _cosmetics: WizardCosmetics = $WizardCosmetics
+@onready var _input: InputSnapshot = $PlayerInput
+@onready var _seat: SeatController = $SeatController
 
 
 func _ready() -> void:
 	_posture.setup(_collider, null, _visual)
 	_cosmetics.setup(_visual, PROP_SCENE, 1.0)
 	_cosmetics.cosmetic_detached.connect(_on_cosmetic_detached)
+	# On foot only the visual turns; aboard the body took the broom's heading.
+	_seat.disembarked.connect(func() -> void: global_rotation = Vector3.ZERO)
 
 
 ## What this computer's own wizard looks like to the others.
@@ -51,7 +66,8 @@ static func snapshot_of(wizard: WizardPlayer) -> BodySnapshot:
 			| Flag.CROUCHING * int(wizard.is_crouching())
 			| Flag.TUMBLED * int(wizard.is_tumbled())
 			| Flag.HAT_OFF * int(wizard.is_cosmetic_detached(WizardCosmetics.SLOT_HAT))
-			| Flag.BEARD_OFF * int(wizard.is_cosmetic_detached(WizardCosmetics.SLOT_BEARD)))
+			| Flag.BEARD_OFF * int(wizard.is_cosmetic_detached(WizardCosmetics.SLOT_BEARD))
+			| Flag.SEATED * int(wizard.is_seated()))
 	return snapshot
 
 
@@ -76,15 +92,19 @@ func advance(now: float, delta: float) -> void:
 		return
 	var before: BodySnapshot = _shown
 	_shown = _buffer.sample(now, delta)
-	global_position = _shown.position
+	_let_go_in_silence(delta)
+	# The seat holds whoever is aboard, and SEATED on foot is news from before.
+	if not is_seated() and not _shown.has_flag(Flag.SEATED):
+		global_position = _shown.position
 	velocity = _shown.velocity
-	_visual.rotation.y = _shown.rotation.get_euler().y
+	_visual.rotation.y = 0.0 if is_seated() else _shown.rotation.get_euler().y
 	_posture.update(delta, is_crouching())
 	_follow_tumble(before.has_flag(Flag.TUMBLED))
 	_follow_cosmetic(WizardCosmetics.SLOT_HAT, Flag.HAT_OFF)
 	_follow_cosmetic(WizardCosmetics.SLOT_BEARD, Flag.BEARD_OFF)
 	_visual.update_animation(delta, Vector2(velocity.x, velocity.z).length(),
-			is_grounded(), velocity.y, is_crouching(), 0, is_tumbled())
+			is_grounded(), velocity.y, is_crouching(), 0, is_tumbled(),
+			is_seated() and not _seat.is_sliding())
 	if _shown.teleports != before.teleports:
 		placed.emit(global_position)
 
@@ -92,6 +112,8 @@ func advance(now: float, delta: float) -> void:
 ## Solid to whoever walks into it, but never to somebody it walked into: a body
 ## moved by another player's input must not push this computer's wizard.
 func give_way_to(wizard: WizardPlayer) -> void:
+	if is_seated():
+		return
 	var apart: Vector3 = wizard.global_position - global_position
 	var touching: bool = (Vector2(apart.x, apart.z).length() < _capsule.radius * 2.0
 			and absf(apart.y) < _capsule.height - 0.05)
@@ -108,6 +130,44 @@ func is_crouching() -> bool:
 
 func is_tumbled() -> bool:
 	return _shown.has_flag(Flag.TUMBLED)
+
+
+func is_seated() -> bool:
+	return _seat.is_seated()
+
+
+## On the host: what this player does with the broom right now.
+func fly(tick: int, axes: Vector2, turbo: bool, brake: bool) -> void:
+	if tick <= _flown_tick or not axes.is_finite():
+		return
+	_flown_tick = tick
+	_flown_left = FLY_SILENCE_SEC
+	_input.seat_yaw_axis = clampf(axes.x, -1.0, 1.0)
+	_input.seat_alt_axis = clampf(axes.y, -1.0, 1.0)
+	_input.seat_turbo_held = turbo
+	_input.seat_brake_held = brake
+
+
+## WizardPlayer's, for the broom that throws its crew off.
+func trigger_tumble(impulse: Vector3, duration: float, _detach: bool = false) -> void:
+	tumble_ordered.emit(impulse, duration)
+
+
+## WizardPlayer's: true when this wizard has something to lose.
+func detach_cosmetic(slot: StringName, base_velocity: Vector3 = Vector3.ZERO) -> bool:
+	if _cosmetics.is_detached(slot):
+		return false
+	cosmetic_ordered.emit(slot, base_velocity)
+	return true
+
+
+func _let_go_in_silence(delta: float) -> void:
+	_flown_left -= delta
+	if _flown_left <= 0.0:
+		_input.seat_yaw_axis = 0.0
+		_input.seat_alt_axis = 0.0
+		_input.seat_turbo_held = false
+		_input.seat_brake_held = false
 
 
 func _follow_tumble(was_tumbled: bool) -> void:

@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://assets/materials/broom_wood_dark.tres" id="1_wood_dark"]
+[ext_resource type="Resource" path="res://assets/materials/broom_terracotta.tres" id="2_terracotta"]
+[ext_resource type="Resource" path="res://assets/materials/broom_teal.tres" id="3_teal"]
+[ext_resource type="Resource" path="res://assets/materials/broom_cream.tres" id="4_cream"]
+[ext_resource type="Resource" path="res://assets/materials/broom_wood.tres" id="5_wood"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_post"]
+top_radius = 0.045
+bottom_radius = 0.055
+height = 0.16
+radial_segments = 20
+
+[sub_resource type="SphereMesh" id="SphereMesh_cushion"]
+radius = 0.5
+height = 1
+radial_segments = 24
+rings = 16
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pegs"]
+top_radius = 0.034
+bottom_radius = 0.034
+height = 0.84
+radial_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_knob"]
+radius = 0.055
+height = 0.11
+radial_segments = 24
+rings = 16
+
+[node name="BroomSeat" type="Marker3D"]
+
+[node name="PostMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, -0.01, 0)
+material_override = ExtResource("1_wood_dark")
+mesh = SubResource("CylinderMesh_post")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6, 0, 0, 0, 0.23, 0, 0, 0, 0.53, 0, 0.1, 0)
+material_override = ExtResource("2_terracotta")
+mesh = SubResource("SphereMesh_cushion")
+
+[node name="BackMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.64, 0, 0, 0, 0.39, 0, 0, 0, 0.21, 0, 0.26, 0.23)
+material_override = ExtResource("3_teal")
+mesh = SubResource("SphereMesh_cushion")
+
+[node name="BackTrimMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, 0.13, 0, 0, 0, 0.15, 0, 0.41, 0.26)
+material_override = ExtResource("4_cream")
+mesh = SubResource("SphereMesh_cushion")
+
+[node name="PegsMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 1, 0, 0, 0, 1, 0, 0, -0.21, -0.08)
+material_override = ExtResource("1_wood_dark")
+mesh = SubResource("CylinderMesh_pegs")
+
+[node name="PegKnobLMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.44, -0.21, -0.08)
+material_override = ExtResource("5_wood")
+mesh = SubResource("SphereMesh_knob")
+
+[node name="PegKnobRMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.44, -0.21, -0.08)
+material_override = ExtResource("5_wood")
+mesh = SubResource("SphereMesh_knob")

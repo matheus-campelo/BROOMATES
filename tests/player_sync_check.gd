@@ -1,4 +1,4 @@
-extends RoomCheck
+extends GamesCheck
 ## Four real games on this computer: this process hosts and starts three more, and
 ## all of them go from the menu into the arena.
 ## Intent: docs/PROGRESS.md M1.2 "4 instancias veem os 4 magos se movendo; predicao
@@ -6,34 +6,26 @@ extends RoomCheck
 ## else's wizard; a guest who leaves does not end the session; the host does).
 ## Run: godot --headless --path . --script res://tests/player_sync_check.gd
 
-const HOST_LEFT: String = "O anfitrião fechou a sala."
 ## CONTRACTS 12: P1 to P4 side by side, the first two on the edge of the broom's pad.
 const STARTS: Array[Vector3] = [Vector3(-1.1, 0.06, 16.2), Vector3(1.1, 0.06, 16.2),
 		Vector3(-3.3, 0.0, 16.2), Vector3(3.3, 0.0, 16.2)]
 ## A wizard walks 0.52 m in those 100 ms; the reports read here may be 2 ticks old.
 const BUFFERED_M: float = 0.3
+## Straight ahead to the east is the pit. From a wizard's own start the post of the
+## pit's sign can stand in the way.
+const BY_THE_PIT: Vector3 = Vector3(9.0, 0.0, 16.2)
 ## A game that crashes says no goodbye; ENet gives up on it after 5 to 30 s.
 const ENET_GIVES_UP_SEC: float = 31.0
 
-var _net: NetworkManagerNode
 var _probe: SyncProbe = SyncProbe.new()
-var _pids: Array[int] = []
 
 
-func _run() -> void:
-	Engine.max_fps = 60
-	_net = root.get_node(^"NetworkManager") as NetworkManagerNode
-	var arguments: PackedStringArray = OS.get_cmdline_user_args()
-	var is_guest: bool = arguments.size() == 2 and arguments[0] == "guest"
-	_net.transport = EnetTransport.new(arguments[1].to_int() if is_guest else _port)
+func _add_probe() -> void:
 	_probe.name = &"Probe"
 	root.add_child(_probe)
-	change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
-	await _until(func() -> bool: return root.gui_get_focus_owner() != null)
-	if is_guest:
-		await _play_as_guest()
-		return
-	_net.create_room()
+
+
+func _play() -> void:
 	for guest: int in 3:
 		_open_game()
 	await _until(func() -> bool: return _net.peer_at(3) != 0)
@@ -49,25 +41,8 @@ func _run() -> void:
 	await _a_wizard_inside_another_does_not_push_it()
 	await _a_refusal_buys_no_distance()
 	await _guests_leave_and_arrive()
-	await _the_host_ends_it_for_all()
+	await _close_room()
 	_finish("PLAYER SYNC")
-
-
-func _play_as_guest() -> void:
-	create_timer(300.0).timeout.connect(quit.bind(1))  # the suite may die before it ends this game
-	_net.join_room(LOCALHOST)
-	await _net.match_started
-	while _net.state == NetworkManagerNode.CONNECTED:
-		await process_frame
-	var status: NodePath = ^"Screen/Menu/Column/Status"
-	await _until(func() -> bool: return current_scene != null and current_scene.has_node(status))
-	quit(0 if (current_scene.get_node(status) as Label).text == HOST_LEFT else 1)
-
-
-func _open_game() -> void:
-	_pids.append(OS.create_process(OS.get_executable_path(), ["--headless", "--path",
-			ProjectSettings.globalize_path("res://"), "--script",
-			"res://tests/player_sync_check.gd", "--", "guest", str(_port)]))
 
 
 ## CONTRACTS 7.1: late packets are dropped, the display runs 100 ms behind, goes
@@ -189,6 +164,8 @@ func _nobody_moves_another_wizard() -> void:
 
 
 func _a_fall_comes_back_everywhere() -> void:
+	_probe.stand_at.rpc_id(_net.peer_at(3), BY_THE_PIT)
+	await _until(func() -> bool: return _probe.seen_at(3, BY_THE_PIT) == 4)
 	var returns: int = _probe.returns()
 	_press(3, KEY_D, true)
 	await _until(func() -> bool: return _probe.place(3).y < -1.0)
@@ -228,17 +205,6 @@ func _guests_leave_and_arrive() -> void:
 	_probe.crash_game.rpc_id(_net.peer_at(2))
 	await _until(func() -> bool: return _probe.games_showing(3) == 3, ENET_GIVES_UP_SEC)
 	_equal(_probe.games_showing(3), 3, "the wizard of a game that crashed goes away too")
-
-
-func _the_host_ends_it_for_all() -> void:
-	var guests: Array[int] = _pids.filter(OS.is_process_running)
-	_net.leave_room()
-	await _until(func() -> bool: return not guests.any(OS.is_process_running))
-	_equal(guests.map(OS.get_process_exit_code), [0, 0], "the guests are back in the menu reading why")
-
-
-func _wait(seconds: float) -> void:
-	await create_timer(seconds).timeout
 
 
 func _press(slot: int, key: Key, down: bool) -> void:

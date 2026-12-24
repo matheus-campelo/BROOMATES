@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="SfxBankData" load_steps=24 format=3]
+[gd_resource type="Resource" script_class="SfxBankData" load_steps=28 format=3]
 
 [ext_resource type="Script" path="res://data/audio/sfx_bank_data.gd" id="1_bank"]
 [ext_resource type="Script" path="res://data/audio/sfx_recipe_data.gd" id="2_recipe"]
@@ -549,6 +549,110 @@ decay_power = 1.8
 hit_count = 1
 hit_interval_sec = 0.16
 
+[sub_resource type="Resource" id="Recipe_seat_swap"]
+script = ExtResource("2_recipe")
+id = &"seat_swap"
+display_name = "Troca de assento"
+duration_sec = 0.34
+peak_target = 0.8
+volume_db = -9.0
+pitch_jitter = 0.05
+loop = false
+tone_amount = 0.45
+freq_start_hz = 260.0
+freq_end_hz = 720.0
+harmonic_amount = 0.2
+wobble_depth = 0.0
+wobble_hz = 0.0
+note_count = 1
+note_step_sec = 0.09
+note_ratio = 1.26
+noise_amount = 0.6
+noise_lowpass_start = 0.12
+noise_lowpass_end = 0.5
+attack_sec = 0.05
+decay_power = 1.2
+hit_count = 1
+hit_interval_sec = 0.16
+
+[sub_resource type="Resource" id="Recipe_shield_up"]
+script = ExtResource("2_recipe")
+id = &"shield_up"
+display_name = "Escudo sobe"
+duration_sec = 0.42
+peak_target = 0.8
+volume_db = -9.0
+pitch_jitter = 0.03
+loop = false
+tone_amount = 0.85
+freq_start_hz = 620.0
+freq_end_hz = 880.0
+harmonic_amount = 0.55
+wobble_depth = 0.0
+wobble_hz = 0.0
+note_count = 3
+note_step_sec = 0.06
+note_ratio = 1.335
+noise_amount = 0.12
+noise_lowpass_start = 0.6
+noise_lowpass_end = 0.3
+attack_sec = 0.004
+decay_power = 1.6
+hit_count = 1
+hit_interval_sec = 0.16
+
+[sub_resource type="Resource" id="Recipe_shield_hit"]
+script = ExtResource("2_recipe")
+id = &"shield_hit"
+display_name = "Escudo apara"
+duration_sec = 0.6
+peak_target = 0.86
+volume_db = -7.0
+pitch_jitter = 0.03
+loop = false
+tone_amount = 0.75
+freq_start_hz = 1180.0
+freq_end_hz = 1120.0
+harmonic_amount = 0.95
+wobble_depth = 0.02
+wobble_hz = 17.0
+note_count = 1
+note_step_sec = 0.09
+note_ratio = 1.26
+noise_amount = 0.4
+noise_lowpass_start = 0.9
+noise_lowpass_end = 0.15
+attack_sec = 0.001
+decay_power = 2.6
+hit_count = 1
+hit_interval_sec = 0.16
+
+[sub_resource type="Resource" id="Recipe_squawk"]
+script = ExtResource("2_recipe")
+id = &"squawk"
+display_name = "Isca grasna"
+duration_sec = 0.46
+peak_target = 0.8
+volume_db = -8.0
+pitch_jitter = 0.09
+loop = false
+tone_amount = 0.9
+freq_start_hz = 560.0
+freq_end_hz = 980.0
+harmonic_amount = 0.9
+wobble_depth = 0.16
+wobble_hz = 26.0
+note_count = 2
+note_step_sec = 0.13
+note_ratio = 0.78
+noise_amount = 0.18
+noise_lowpass_start = 0.5
+noise_lowpass_end = 0.25
+attack_sec = 0.012
+decay_power = 1.1
+hit_count = 1
+hit_interval_sec = 0.16
+
 [resource]
 script = ExtResource("1_bank")
-recipes = Array[ExtResource("2_recipe")]([SubResource("Recipe_footstep"), SubResource("Recipe_jump"), SubResource("Recipe_land"), SubResource("Recipe_tumble"), SubResource("Recipe_hat_detach"), SubResource("Recipe_beard_detach"), SubResource("Recipe_grab"), SubResource("Recipe_throw"), SubResource("Recipe_board"), SubResource("Recipe_disembark"), SubResource("Recipe_turbo_loop"), SubResource("Recipe_ring_success"), SubResource("Recipe_anchor"), SubResource("Recipe_anchor_release"), SubResource("Recipe_abyss_return"), SubResource("Recipe_bell"), SubResource("Recipe_ui_click"), SubResource("Recipe_ui_denied"), SubResource("Recipe_ui_confirm"), SubResource("Recipe_effort_grunt"), SubResource("Recipe_effort_light")])
+recipes = Array[ExtResource("2_recipe")]([SubResource("Recipe_footstep"), SubResource("Recipe_jump"), SubResource("Recipe_land"), SubResource("Recipe_tumble"), SubResource("Recipe_hat_detach"), SubResource("Recipe_beard_detach"), SubResource("Recipe_grab"), SubResource("Recipe_throw"), SubResource("Recipe_board"), SubResource("Recipe_disembark"), SubResource("Recipe_turbo_loop"), SubResource("Recipe_ring_success"), SubResource("Recipe_anchor"), SubResource("Recipe_anchor_release"), SubResource("Recipe_abyss_return"), SubResource("Recipe_bell"), SubResource("Recipe_ui_click"), SubResource("Recipe_ui_denied"), SubResource("Recipe_ui_confirm"), SubResource("Recipe_effort_grunt"), SubResource("Recipe_effort_light"), SubResource("Recipe_seat_swap"), SubResource("Recipe_shield_up"), SubResource("Recipe_shield_hit"), SubResource("Recipe_squawk")])

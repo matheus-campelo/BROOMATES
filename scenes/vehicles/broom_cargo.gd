@@ -16,7 +16,7 @@ extends Node3D
 ## fixa por slot — guardar dos dois lados equilibra o tilt.
 ##
 ## Arvore: Broom (RigidBody3D) > BroomCargo (Node3D, este script);
-## marcadores Seat1/Seat2/CargoAnchor sao irmaos no broom.tscn.
+## marcadores Seat1..Seat4/CargoAnchor sao irmaos no broom.tscn.
 
 signal cargo_deposited(body: RigidBody3D, total_kg: float)
 signal cargo_retrieved(body: RigidBody3D, total_kg: float)

@@ -20,6 +20,8 @@ const LANDING_APPROACH: int = 1
 const LANDING_READY: int = 2
 const LANDING_ANCHORED: int = 3
 
+var landing_hint: String = " — [Enter] freio"
+
 var _turbo_bar: ProgressBar = null
 var _turbo_fill: StyleBoxFlat = null
 var _turbo_label: Label = null
@@ -136,7 +138,7 @@ func on_landing_state_changed(state: int) -> void:
 				_landing_label.text = "POUSO: aproximando — desça devagar"
 				_set_landing_color(Color(1.0, 0.8, 0.35))
 			LANDING_READY:
-				_landing_label.text = "POUSO: pronto p/ ancorar — [Enter] freio"
+				_landing_label.text = "POUSO: pronto p/ ancorar" + landing_hint
 				_set_landing_color(Color(0.45, 1.0, 0.55))
 			LANDING_ANCHORED:
 				_landing_label.text = "ANCORADO — [E] desembarcar"
@@ -159,6 +161,12 @@ func on_board_denied(reason: StringName) -> void:
 			text = "Seu assento está ocupado"
 		&"broom_not_anchored":
 			text = "Pouse e ancore antes de desembarcar"
+		&"shield_charging":
+			text = "O escudo ainda está recarregando"
+		&"bait_out":
+			text = "A isca ainda está solta por aí"
+		&"seat_without_verb":
+			text = "Este assento não usa o [F]"
 		&"not_seated":
 			text = ""
 		_:

@@ -184,7 +184,11 @@ jobs:
             "tests/onda3_p2_verbs_check.gd|^ONDA3_P2_VERBS: PASS" \
             "tests/network_manager_check.gd|^NETWORK SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/menu_lobby_check.gd|^MENU SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/player_sync_check.gd|^PLAYER SYNC SUMMARY: [1-9][0-9]* passed, 0 failed"; do
+            "tests/player_sync_check.gd|^PLAYER SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/broom_rules_check.gd|^BROOM RULES SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/input_states_check.gd|^INPUT STATES SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/broom_sync_check.gd|^BROOM SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/broom_crew_check.gd|^BROOM CREW SUMMARY: [1-9][0-9]* passed, 0 failed"; do
             script="${spec%%|*}"
             marker="${spec#*|}"
             log="/tmp/$(basename "${script}" .gd).log"

@@ -8,7 +8,7 @@ role = &"direction"
 axis = &"yaw"
 verb = &"turbo"
 marker_name = &"Seat1"
-local_offset = Vector3(0, 0.45, -0.55)
+local_offset = Vector3(0, 0.07, -0.55)
 
 [sub_resource type="Resource" id="Seat_g2_2"]
 script = ExtResource("2_seat")
@@ -16,7 +16,7 @@ role = &"altitude"
 axis = &"altitude"
 verb = &"winch_brake"
 marker_name = &"Seat2"
-local_offset = Vector3(0, 0.45, 0.5)
+local_offset = Vector3(0, 0.07, 0.5)
 
 [sub_resource type="Resource" id="Seat_g3_1"]
 script = ExtResource("2_seat")
@@ -24,7 +24,7 @@ role = &"direction"
 axis = &"yaw"
 verb = &"turbo"
 marker_name = &"Seat1"
-local_offset = Vector3(0, 0.45, -0.9)
+local_offset = Vector3(0, 0.07, -0.9)
 
 [sub_resource type="Resource" id="Seat_g3_2"]
 script = ExtResource("2_seat")
@@ -32,15 +32,15 @@ role = &"altitude"
 axis = &"altitude"
 verb = &"brake"
 marker_name = &"Seat2"
-local_offset = Vector3(0, 0.45, 0)
+local_offset = Vector3(0, 0.07, 0)
 
 [sub_resource type="Resource" id="Seat_g3_3"]
 script = ExtResource("2_seat")
 role = &"tactical"
 axis = &"none"
-verb = &"winch"
+verb = &"winch_shield"
 marker_name = &"Seat3"
-local_offset = Vector3(0, 0.45, 0.9)
+local_offset = Vector3(0, 0.07, 0.9)
 
 [sub_resource type="Resource" id="Seat_g4_1"]
 script = ExtResource("2_seat")
@@ -48,7 +48,7 @@ role = &"direction"
 axis = &"yaw"
 verb = &"horn"
 marker_name = &"Seat1"
-local_offset = Vector3(0, 0.45, -1.2)
+local_offset = Vector3(0, 0.07, -1.2)
 
 [sub_resource type="Resource" id="Seat_g4_2"]
 script = ExtResource("2_seat")
@@ -56,7 +56,7 @@ role = &"propulsion"
 axis = &"none"
 verb = &"turbo_brake"
 marker_name = &"Seat2"
-local_offset = Vector3(0, 0.45, -0.4)
+local_offset = Vector3(0, 0.07, -0.4)
 
 [sub_resource type="Resource" id="Seat_g4_3"]
 script = ExtResource("2_seat")
@@ -64,15 +64,15 @@ role = &"altitude"
 axis = &"altitude"
 verb = &"shield"
 marker_name = &"Seat3"
-local_offset = Vector3(0, 0.45, 0.4)
+local_offset = Vector3(0, 0.07, 0.4)
 
 [sub_resource type="Resource" id="Seat_g4_4"]
 script = ExtResource("2_seat")
 role = &"tactical"
 axis = &"none"
-verb = &"winch"
+verb = &"winch_bait"
 marker_name = &"Seat4"
-local_offset = Vector3(0, 0.45, 1.2)
+local_offset = Vector3(0, 0.07, 1.2)
 
 
 [resource]
@@ -103,6 +103,10 @@ hat_wind_speed = 7.5
 hat_wind_time_s = 0.55
 hard_landing_speed = 2.5
 hard_landing_tumble_s = 1.8
+shield_time_s = 2.5
+shield_cooldown_s = 5.0
+bait_throw_speed = 9.0
+bait_life_s = 8.0
 seats_group_2 = [SubResource("Seat_g2_1"), SubResource("Seat_g2_2")]
 seats_group_3 = [SubResource("Seat_g3_1"), SubResource("Seat_g3_2"), SubResource("Seat_g3_3")]
 seats_group_4 = [SubResource("Seat_g4_1"), SubResource("Seat_g4_2"), SubResource("Seat_g4_3"), SubResource("Seat_g4_4")]

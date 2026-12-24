@@ -214,7 +214,7 @@ func _boardable_broom_distance() -> float:
 		var broom: Broom = node as Broom
 		if broom == null or not broom.is_anchored():
 			continue
-		if _seat != null and broom.is_seat_occupied(_seat.preferred_seat_index):
+		if _seat != null and _seat.is_my_seat_taken(broom):
 			continue
 		var dist: float = global_position.distance_to(broom.global_position)
 		if dist <= BOARD_RANGE_M: best = minf(best, dist)

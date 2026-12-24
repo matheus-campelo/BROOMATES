@@ -52,6 +52,7 @@ func apply_angular(state: PhysicsDirectBodyState3D, basis_now: Basis,
 			-yaw_axis * yaw_rate, (target_roll - roll) * gain)
 	# Auto-estabilizacao assistida: converge sem espiral, mas balanca (aprendiz).
 	state.angular_velocity = state.angular_velocity.lerp(basis_now * local_w, 0.35)
+## Only cargo weighs the broom down: a full crew flies like a pair (GDD 3.2, the
+## seats grow with the group and never decide who can play).
 func load_factor() -> float:
-	var reference: float = _broom.data.base_mass_kg + 2.0 * _broom.data.crew_member_mass_kg
-	return clampf(reference / _broom.get_total_mass_kg(), 0.25, 1.25)
+	return 1.0 - _broom.get_cargo_kg() / _broom.get_total_mass_kg()

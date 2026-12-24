@@ -5,6 +5,7 @@ extends RefCounted
 ## com as mesmas distancias dos verbos (embarque 3,2 m, grab 1,9 m,
 ## ajuda 2,4 m). P2 e o mesmo WizardPlayer com perfil p2_*; os prompts
 ## nomeiam as teclas dele (Enter/[,]/[.]/setas), nunca o E do P1.
+## CrewPrompts says what is different online.
 
 const BOARD_RANGE_M: float = 3.2
 
@@ -30,57 +31,67 @@ func update_prompts() -> void:
 	var hud: Node = _p1.get_node_or_null(^"PlayerHud")
 	if hud == null or not hud.has_method(&"set_prompt"): return
 	var anchored: bool = _flag(_broom, &"is_anchored")
-	var p1_seated: bool = _flag(_p1, &"is_seated")
-	var p2_seated: bool = _flag(_p2, &"is_seated")
+	var aboard: bool = _flag(_p1, &"is_seated") or _flag(_p2, &"is_seated")
 	if hud.has_method(&"set_flight_context"):
-		hud.call(&"set_flight_context", p1_seated or p2_seated)
-	if p1_seated or p2_seated: _has_boarded_once = true
-	var cargo: BroomCargo = _broom.get_node_or_null(^"BroomCargo") as BroomCargo
-	var cargo_count: int = cargo.get_count() if cargo != null else 0
-	var cargo_full: bool = cargo != null and cargo.is_full()
-	var main_text: String = ""
+		hud.call(&"set_flight_context", aboard)
+	if aboard: _has_boarded_once = true
+	hud.call(&"set_prompt", _main_text(anchored), _sub_text(anchored))
+func _main_text(anchored: bool) -> String:
 	if _flag(_p1, &"is_tumbled"):
-		main_text = "P1 tombado — P2 ajuda com [Enter] perto"
-	elif p1_seated and anchored and not p2_seated:
-		main_text = "[E] Desembarcar · aguardando P2 — P2 [Enter] embarca"
-	elif p1_seated:
-		main_text = "[E] Desembarcar" if anchored else "P1: [A/D] direção · [Shift] turbo"
-	elif _holding(_p1) and anchored and _near_broom(_p1) and not cargo_full:
-		main_text = "[E] Guardar no cesto (+%d pts)" % _held_value(_p1)
-	elif _holding(_p1):
-		main_text = "[F] Arremessar (segure p/ força) · [E] Soltar" \
-			+ (" (cesto cheio)" if anchored and _near_broom(_p1) else "")
-	elif anchored and _near_broom(_p1) and cargo_count > 0:
-		main_text = "[E] Embarcar · [F] Tirar caixa do cesto"
-	elif anchored and _near_broom(_p1):
-		main_text = "[E] Embarcar na vassoura"
-	elif _grabbable_near(_p1):
-		main_text = "[E] Pegar"
-	elif not _has_boarded_once:
-		main_text = "Chegue perto da vassoura e aperte [E] p/ embarcar"
-	var sub_text: String = ""
+		return "P1 tombado — P2 ajuda com [Enter] perto"
+	if not _flag(_p1, &"is_seated"):
+		return _on_foot_text(anchored)
+	if anchored and not _flag(_p2, &"is_seated"):
+		return "[E] Desembarcar · aguardando P2 — P2 [Enter] embarca"
+	return "[E] Desembarcar" if anchored else "P1: [A/D] direção · [Shift] turbo"
+func _on_foot_text(anchored: bool) -> String:
+	var at_broom: bool = anchored and _near_broom(_p1)
+	if _holding(_p1) and at_broom and not _cargo_full():
+		return "[E] Guardar no cesto (+%d pts)" % _held_value(_p1)
+	if _holding(_p1):
+		return "[F] Arremessar (segure p/ força) · [E] Soltar" \
+			+ (" (cesto cheio)" if at_broom else "")
+	if at_broom and _cargo_count() > 0:
+		return "[E] Embarcar · [F] Tirar caixa do cesto"
+	if at_broom:
+		return "[E] Embarcar na vassoura"
+	if _grabbable_near(_p1):
+		return "[E] Pegar"
+	if not _has_boarded_once:
+		return "Chegue perto da vassoura e aperte [E] p/ embarcar"
+	return ""
+func _sub_text(anchored: bool) -> String:
+	if _p2 == null:
+		return ""
+	var at_broom: bool = anchored and _near_broom(_p2)
 	if _flag(_p2, &"is_tumbled"):
-		sub_text = "P2 tombado — já levanta"
-	elif p2_seated:
-		sub_text = "P2: [↑] decolar · [Enter] desembarcar · [,] campainha" if anchored \
+		return "P2 tombado — já levanta"
+	if _flag(_p2, &"is_seated"):
+		return "P2: [↑] decolar · [Enter] desembarcar · [,] campainha" if anchored \
 			else "P2: [↑/↓] altitude · [Enter] freio · [,] campainha"
-	elif _flag(_p1, &"is_tumbled"):
-		sub_text = "P2: [Enter] ajudar P1 a levantar" \
-			if _p2 != null and _p2.global_position.distance_to(_p1.global_position) <= 2.4 \
+	if _flag(_p1, &"is_tumbled"):
+		return "P2: [Enter] ajudar P1 a levantar" \
+			if _p2.global_position.distance_to(_p1.global_position) <= 2.4 \
 			else "P2: corra até o P1 · [Enter] ajuda a levantar"
-	elif _holding(_p2) and anchored and _near_broom(_p2) and not cargo_full:
-		sub_text = "P2: [,] guardar no cesto (+%d pts) · [M] arremessar" % _held_value(_p2)
-	elif _holding(_p2):
-		sub_text = "P2: [M] arremessar (segure p/ força) · [,] soltar · [.] agachar"
-	elif _p2 != null and anchored and _near_broom(_p2) and cargo_count > 0:
-		sub_text = "P2: [Enter] embarcar · [,] tirar caixa do cesto"
-	elif _p2 != null and anchored and _near_broom(_p2):
-		sub_text = "P2: [Enter] embarcar · [,] pegar · [.] agachar"
-	elif _grabbable_near(_p2):
-		sub_text = "P2: [,] pegar · [.] agachar · setas andar"
-	elif _p2 != null and anchored and (p1_seated or not _has_boarded_once):
-		sub_text = "P2: setas andar até a vassoura · [Enter] embarcar"
-	hud.call(&"set_prompt", main_text, sub_text)
+	if _holding(_p2) and at_broom and not _cargo_full():
+		return "P2: [,] guardar no cesto (+%d pts) · [M] arremessar" % _held_value(_p2)
+	if _holding(_p2):
+		return "P2: [M] arremessar (segure p/ força) · [,] soltar · [.] agachar"
+	if at_broom and _cargo_count() > 0:
+		return "P2: [Enter] embarcar · [,] tirar caixa do cesto"
+	if at_broom:
+		return "P2: [Enter] embarcar · [,] pegar · [.] agachar"
+	if _grabbable_near(_p2):
+		return "P2: [,] pegar · [.] agachar · setas andar"
+	if anchored and (_flag(_p1, &"is_seated") or not _has_boarded_once):
+		return "P2: setas andar até a vassoura · [Enter] embarcar"
+	return ""
+func _cargo_count() -> int:
+	var cargo: BroomCargo = _broom.get_node_or_null(^"BroomCargo") as BroomCargo
+	return cargo.get_count() if cargo != null else 0
+func _cargo_full() -> bool:
+	var cargo: BroomCargo = _broom.get_node_or_null(^"BroomCargo") as BroomCargo
+	return cargo != null and cargo.is_full()
 func _near_broom(wizard: CharacterBody3D) -> bool:
 	return wizard != null and _broom != null \
 		and wizard.global_position.distance_to(_broom.global_position) < BOARD_RANGE_M

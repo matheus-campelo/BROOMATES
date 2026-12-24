@@ -96,6 +96,11 @@ func on_landing_state_changed(state: int) -> void:
 	_flight.on_landing_state_changed(state)
 
 
+## What the "ready to anchor" line says after it; the split screen names a key.
+func set_landing_hint(hint: String) -> void:
+	_flight.landing_hint = hint
+
+
 func on_board_denied(reason: StringName) -> void:
 	_flight.on_board_denied(reason)
 
