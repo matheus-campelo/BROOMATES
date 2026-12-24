@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tools/m1_0_spike/broom_spike.gd" id="1"]
+[ext_resource type="Script" path="res://tools/m1_0_spike/crew_load.gd" id="2"]
+
+[node name="BroomSpike" type="Node"]
+script = ExtResource("1")
+
+[node name="BroomProxy" type="Node3D" parent="."]
+
+[node name="CrewLoad" type="Node" parent="."]
+script = ExtResource("2")

@@ -9,7 +9,7 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 
 > **Objetivo e ordem (decisão do Matheus, 22/12/2026):** a ideia é ter um **jogo pronto para testar com os amigos**; se for divertido, ajustamos para tornar comercial. Marco principal = fim do **M3** (jogo jogável completo) + **gate de diversão** no playtest com amigos. O **M4 inteiro é fase comercial condicionada** a esse gate — só entra se o playtest aprovar a diversão. Página Steam, cápsula e calendário Witch Fest → Next Fest **não são compromisso de data**: são decisão posterior ao gate (datas mantidas como referência condicional).
 >
-> **Cronograma reestimado (Onda 1 Nota 10, 23/12/2026):** **M1 = 4–7 semanas** (spike Steam/VoIP cedo no M1.0, app id com dono antes do spike, build distribuível com dono no M1.8). Total honesto até o gate de diversão: M0 (~1) + M1 (4–7) + M2 (3–4) + M3 (3–5) = **11–17 semanas**, M4 à parte. A estimativa "9–14 semanas até demo pública" do GDD §9 está superada operacionalmente (ela nem incluía o M4 na soma) até o GDD ser atualizado por decisão registrada; nenhum agente promete data a partir do número antigo.
+> **Cronograma reestimado (Onda 1 Nota 10, 23/12/2026):** **M1 = 4–7 semanas** (spike Steam/VoIP cedo no M1.0, app id depois do teste com amigos, build distribuível com dono no M1.8). Total honesto até o gate de diversão: M0 (~1) + M1 (4–7) + M2 (3–4) + M3 (3–5) = **11–17 semanas**, M4 à parte. A estimativa "9–14 semanas até demo pública" do GDD §9 está superada operacionalmente (ela nem incluía o M4 na soma) até o GDD ser atualizado por decisão registrada; nenhum agente promete data a partir do número antigo.
 >
 > **Verdade deste arquivo:** `[x]` = **mergeado na main com CI verde no remoto** (receita em `docs/CONTRACTS.md` §13). Item pronto só numa cópia local/integrada fica `[ ]` com anotação "(local, PR #N aberto)". Em 24/12/2026: M0.3/M0.4/M0.5 estão mergeados e o GLB do mago está na main (PR #20); a main tem CI verde desde o PR #21.
 
@@ -58,7 +58,7 @@ Mapeamento, **não escopo novo**: cada linha é sistema já descrito no GDD que 
 | Sistema (GDD) | Dono |
 | --- | --- |
 | Spike Steam/VoIP cedo; decisão netfox × manual; licença GodotSteam | **M1.0** (novo) |
-| App id Steam (dono Matheus) + build distribuível mínimo + canal p/ amigos | **M1.0** (decisão) + **M1.8** (novo) |
+| App id Steam (dono Matheus, depois do teste com amigos) + build distribuível mínimo + canal p/ amigos | **M1.0** (decisão) + **M1.8** (novo) |
 | Convite Steam overlay/amigos; identidade estável p/ rejoin; versão incompatível | M1.6 / M1.7 (explicitado) |
 | Troca de assento em voo; verbos Escudo (3–4) e Isca (4); Buzina por grupo | M1.3 / M1.4 (explicitado) |
 | VoIP produção: atenuação, corte no abismo, PTT, mute, volume por jogador, dispositivo, RMS barba/chapéu | M1.5 (explicitado) |
@@ -134,18 +134,19 @@ Mapeamento, **não escopo novo**: cada linha é sistema já descrito no GDD que 
 
 ---
 
-## M1 — Rede + voz *(reestimado: 4–7 semanas; spike cedo, app id/build com dono)*
+## M1 — Rede + voz *(reestimado: 4–7 semanas; spike cedo, build com dono)*
 
-- [ ] **M1.0 — Spike Steam + VoIP + interpolação da vassoura (cedo, timebox registrado)** · branch: `m1/steam-voip-spike`
-  - Pré-requisito humano (dono: **Matheus**): decisão de app id Steam (criar app/taxa/nome provisório; busca de marca USPTO/INPI) — relay/lobby de verdade não se valida só no app de teste, e a página pública continua no M4.10. Sem app id, o spike registra exatamente o que ficou não provado.
+- [x] **M1.0 — Spike Steam + VoIP + interpolação da vassoura (cedo, timebox registrado)** · branch: `m1/steam-voip-spike`
+  - App id Steam: decidido em 24/12/2026 criar só depois do teste com amigos; até lá, app de testes da Valve (480). O que isso deixa sem prova está em `docs/CONTRACTS.md` §7.1.
   - Arquivos: protótipo descartável fora das cenas de produção + decisão registrada em `docs/DEPENDENCIES.md` (transporte Steam escolhido, licença auditada, lib de VoIP, netfox × interpolação manual) e números medidos em `docs/CONTRACTS.md` §7.
-  - Pronto quando: 2+ instâncias em redes/NAT reais conectam via Steam relay com convite; VoIP por proximidade inteligível a 2/10 m e atenuado a 25 m com latência ≤300 ms (incl. signaling e NAT simétrico); vassoura interpolada com passageiro sem salto >0,5 m em voo reto sob latência/perda simuladas; RTT/perda/banda do host registrados. **VoIP inegociável:** reprovar a 1ª implementação aciona a contingência (TwoVoip) dentro do orçamento do M1 — nunca Discord. M1.1/M1.2 só fecham arquitetura depois deste spike.
+  - Pronto quando: 2+ instâncias em redes/NAT reais conectam via Steam relay com convite; VoIP por proximidade inteligível a 2/10 m e atenuado a 25 m com latência ≤300 ms (incl. signaling e NAT simétrico); vassoura interpolada com passageiro sem salto >0,5 m em voo reto sob latência/perda simuladas; RTT/perda/banda do host registrados. **VoIP inegociável:** reprovar a 1ª implementação aciona a contingência dentro do orçamento do M1 — nunca Discord. M1.1/M1.2 só fecham arquitetura depois deste spike.
+  - Resultado: GodotSteam 4.24, two-voip v7.0.2 com voz direta entre jogadores, interpolação manual em vez de netfox (`docs/DEPENDENCIES.md`, números em `docs/CONTRACTS.md` §7.1). Protótipo em `tools/m1_0_spike/`. **Ficou para depois:** convite e lobby com contas reais no M1.6; NAT de casa, atraso no Brasil e voz ouvida por pessoas no M1.5/M1.6 e no gate M1.
 - [ ] **M1.1 — `NetworkManager` (ENet LAN + lobby host/join)** · branch: `m1/network-manager`
   - Arquivos: `autoload/network_manager.gd`, `scenes/main/main_menu.tscn`, `scenes/main/lobby.tscn`
   - Pronto quando: menu principal leva ao lobby; host cria sala, cliente entra por IP na LAN, sinais canônicos de `docs/CONTRACTS.md` §5 disparam, e desconexão do cliente não derruba o host. Transporte atrás de interface (ENet hoje, Steam no M1.6) conforme §7. **Lembrete (`docs/DEPENDENCIES.md`):** avaliar `tile-run-instances` (dev-only) e `godot-tube/tube` (opcional para playtest pré-Steam atrás de NAT).
 - [ ] **M1.2 — Sincronização de 4 magos + `player_input.gd`** · branch: `m1/player-sync`
   - Arquivos: `scenes/player/player_input.gd`, replicação em `scenes/player/wizard_player.tscn` (`MultiplayerSpawner`/`MultiplayerSynchronizer`)
-  - Pronto quando: 4 instâncias veem os 4 magos se movendo com predição local só do próprio personagem; input de cliente nunca move corpo alheio (autoridade §7). **Lembrete (`docs/DEPENDENCIES.md`):** avaliar `foxssake/netfox` e adaptar padrão `HandshakeSpawner` (cliente só recebe spawns após carregar a cena).
+  - Pronto quando: 4 instâncias veem os 4 magos se movendo com predição local só do próprio personagem; input de cliente nunca move corpo alheio (autoridade §7). **Lembrete (`docs/DEPENDENCIES.md`):** o spike M1.0 não adotou `foxssake/netfox`; só reabrir se a predição do próprio mago precisar de rollback. Adaptar padrão `HandshakeSpawner` (cliente só recebe spawns após carregar a cena).
 - [ ] **M1.3 — Vassoura host-autoridade + assentos dinâmicos (2–4)** · branch: `m1/broom-network`
   - Arquivos: replicação em `scenes/vehicles/broom.tscn`, tabela de assentos do GDD §3.2 como dados
   - Pronto quando: grupo de 2, 3 e 4 embarca com a divisão de eixos/verbos da tabela do GDD §3.2 — incluindo **troca de assento em voo** (`broom_seat_swap`, encaixe magnético, inércia fora do assento), **Escudo** frontal (assento 3 no trio, assento 3 no quarteto) e **Isca** arremessável (assento 4); passageiros travados no assento; clientes interpolam a vassoura dentro dos limiares do gate M1; estados de input de `docs/CONTRACTS.md` §2.3 testados por transição. **Lembrete (`docs/DEPENDENCIES.md`):** decisão netfox × manual já tomada no spike M1.0 — aqui só integra.
@@ -162,7 +163,7 @@ Mapeamento, **não escopo novo**: cada linha é sistema já descrito no GDD que 
   - Arquivos: tratamento em `autoload/network_manager.gd`, UI mínima de erro/reconexão
   - Pronto quando: cliente que cai volta para o assento dele na mesma noite usando **identidade estável** (SteamID/token local, formato registrado em `docs/CONTRACTS.md` §7 — `peer_id` não identifica ninguém) em ≤60s; build de versão incompatível é recusada com mensagem clara; host que cai encerra a sessão com mensagem clara (sem host migration no MVP, §7).
 - [ ] **M1.8 — Build distribuível mínimo + distribuição para amigos (dono antes do gate de diversão)** · branch: `chore/build-distribuivel`
-  - Dono: agente executa build/canal; **Matheus** aprova app id/marca e cada distribuição externa. Arquivos: `export_presets.cfg` mínimo (Windows D3D12 + Linux Vulkan, templates 4.7.2-stable), `application/config/version` no `project.godot`, script de build de clone limpo, canal registrado (Steam Playtest ou zip versionado).
+  - Dono: agente executa build/canal; **Matheus** aprova app id/marca e cada distribuição externa. Arquivos: `export_presets.cfg` mínimo (Windows D3D12 + Linux Vulkan, templates 4.7.2-stable), `application/config/version` no `project.godot`, script de build de clone limpo, canal registrado (zip versionado enquanto não houver app id próprio).
   - Pronto quando: amigo fora da LAN instala e entra na sessão só com o convite/link, sem passo manual do dev; versão visível na tela e conferida na conexão. O M4.9 endurece (QA pré-demo/Shader Baker) — não cria do zero. Sem este item, gate M1 e gate de diversão não têm como rodar.
 - [ ] **GATE M1 (Playtest humano — Go/No-Go):** limiares da tabela "Gates mensuráveis" (4 instâncias, ≥2 NAT reais, 20 min, RTT/perda/VoIP medidos). VoIP espacial funcionando é critério do gate, não opcional; reprovar VoIP troca a implementação, nunca assume Discord.
 
@@ -301,7 +302,7 @@ Mapeamento, **não escopo novo**: cada linha é sistema já descrito no GDD que 
 - [ ] **M4.9 — Build Reproduzível Endurecido e QA Pré-Demo** · branch: `m4/export-demo`
   - Arquivos: endurecimento do `export_presets.cfg`/script nascidos no M1.8 (Windows D3D12 + Linux Vulkan, `docs/CONTRACTS.md` §11), dono da localização PT-BR+EN (textos-fonte em PT-BR desde o M1; EN revisado aqui, sem string hardcoded nova fora do catálogo) e checklist de QA
   - Pronto quando: build reproduzível de clone novo nas duas plataformas sem passo manual, 0 crashes críticos, reconexão/save corrompido/gamepad validados, versão e tamanho registrados no PR.
-- [ ] **M4.10 — Página Steam, Kit de Clipes e Playtest Fechado (50 grupos)** · branch: `chore/steam-page` *(app id já criado no M1.0/M1.8; aqui decide-se página pública e marca final — busca USPTO/INPI refeita antes da página; preço US$ 7,99 / R$ 24,99, sem 4-pack, bundles cruzados)*
+- [ ] **M4.10 — Página Steam, Kit de Clipes e Playtest Fechado (50 grupos)** · branch: `chore/steam-page` *(app id criado depois do teste com amigos; aqui decide-se página pública e marca final — busca USPTO/INPI refeita antes da página; preço US$ 7,99 / R$ 24,99, sem 4-pack, bundles cruzados)*
   - Arquivos/entregas: cápsula gerada por IA (com divulgação de IA no formulário/página do Steam), 5+ screenshots in-game reais, trailer/clipes 15–30s, aviso co-op 2–4, PT-BR+EN
   - Pronto quando: página no ar (momento decidido após o gate de diversão, sem compromisso de data), demo distribuível para 50 grupos externos via Steam P2P sem crash crítico; calendário de referência **condicional** ao gate de diversão: **Witch Fest 22–26/04/2027 → Next Fest 14–21/06/2027 (inscrição até 25/04/2027)** — só vira compromisso se o gate aprovar a tempo; métricas de wishlist/clipe avaliadas antes de Early Access. Placar Steam da Expedição Diária só se sobrar tempo aqui/pós-demo.
 - [ ] **GATE M4 (Playtest externo — Go/No-Go):** limiares da tabela "Gates mensuráveis" (50 grupos, ≥95% das sessões sem crash crítico, p95 de frame ≤16,6 ms em 1080p preset médio na GPU alvo declarada).

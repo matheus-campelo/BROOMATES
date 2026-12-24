@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://tools/m1_0_spike/voice_spike.gd" id="1"]
+
+[node name="VoiceSpike" type="Node"]
+script = ExtResource("1")

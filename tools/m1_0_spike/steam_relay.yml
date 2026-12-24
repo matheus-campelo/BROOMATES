@@ -1,0 +1,61 @@
+# Runs steam_relay_spike.gd between two GitHub machines. It is not part of the
+# game's CI: copy it into .github/workflows on a throwaway branch named tmp/...
+name: Steam relay spike
+
+on:
+  push:
+    branches: ["tmp/**"]
+
+permissions:
+  contents: read
+  actions: read
+
+env:
+  DIR: ${{ github.workspace }}/../spike
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/m1_0_spike/prepare.sh "$DIR" steam-server
+      - name: Start listening
+        run: |
+          nohup bash tools/m1_0_spike/run_relay.sh "$DIR" host role=host >"$DIR/host.out" 2>&1 &
+          timeout 90 bash -c 'until [ -s "$DIR/host_id" ]; do sleep 1; done' || { cat "$DIR/host.log"; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: host-id
+          path: ${{ env.DIR }}/host_id
+          retention-days: 1
+      - name: Result
+        run: |
+          until [ -s "$DIR/host.json" ]; do sleep 1; done
+          cat "$DIR/host.log" "$DIR/host.json"
+          grep -q '"relayed": true' "$DIR/host.json"
+
+  client:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash tools/m1_0_spike/prepare.sh "$DIR" steam-server
+      - name: Get the host's anonymous Steam id
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: until gh run download "$GITHUB_RUN_ID" -n host-id -D "$DIR"; do sleep 3; done
+      - name: Control - without the relay the ends must not meet
+        run: |
+          sudo iptables -I OUTPUT -p udp ! --dport 53 -j DROP
+          code=0
+          bash tools/m1_0_spike/run_relay.sh "$DIR" denied role=client seconds=5 || code=$?
+          cat "$DIR/denied.log"
+          sudo iptables -D OUTPUT -p udp ! --dport 53 -j DROP
+          [ "$code" = 3 ]
+      - name: Measure through the relay
+        if: always()
+        run: |
+          bash tools/m1_0_spike/run_relay.sh "$DIR" client role=client || true
+          cat "$DIR/client.log"
+          grep -q '"relayed": true' "$DIR/client.json"
