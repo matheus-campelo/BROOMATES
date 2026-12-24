@@ -1,0 +1,105 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/main/main_menu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/main/menu_backdrop.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/audio/audio_director.tscn" id="3"]
+[ext_resource type="Script" path="res://scenes/main/juicy_button.gd" id="4"]
+[ext_resource type="Script" path="res://scenes/main/menu_title.gd" id="5"]
+
+[node name="MainMenu" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Backdrop" parent="." instance=ExtResource("2")]
+
+[node name="Audio" parent="." instance=ExtResource("3")]
+
+[node name="Screen" type="CanvasLayer" parent="."]
+
+[node name="Menu" type="Control" parent="Screen"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Column" type="VBoxContainer" parent="Screen/Menu"]
+layout_mode = 1
+anchors_preset = 4
+anchor_top = 0.5
+anchor_bottom = 0.5
+offset_left = 112.0
+offset_top = -380.0
+offset_right = 1012.0
+offset_bottom = 320.0
+theme_override_constants/separation = 18
+
+[node name="Title" type="Control" parent="Screen/Menu/Column"]
+layout_mode = 2
+script = ExtResource("5")
+
+[node name="Status" type="Label" parent="Screen/Menu/Column"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_font_sizes/font_size = 30
+vertical_alignment = 1
+
+[node name="CreateButton" type="Button" parent="Screen/Menu/Column"]
+custom_minimum_size = Vector2(460, 78)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Criar sala"
+alignment = 0
+script = ExtResource("4")
+
+[node name="JoinButton" type="Button" parent="Screen/Menu/Column"]
+custom_minimum_size = Vector2(460, 78)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Entrar na sala"
+alignment = 0
+script = ExtResource("4")
+
+[node name="JoinRow" type="HBoxContainer" parent="Screen/Menu/Column"]
+layout_mode = 2
+size_flags_horizontal = 0
+theme_override_constants/separation = 14
+
+[node name="AddressField" type="LineEdit" parent="Screen/Menu/Column/JoinRow"]
+custom_minimum_size = Vector2(460, 78)
+layout_mode = 2
+placeholder_text = "192.168.0.10"
+max_length = 45
+keep_editing_on_text_submit = true
+
+[node name="EnterButton" type="Button" parent="Screen/Menu/Column/JoinRow"]
+custom_minimum_size = Vector2(220, 78)
+layout_mode = 2
+text = "Entrar"
+script = ExtResource("4")
+
+[node name="TrainingButton" type="Button" parent="Screen/Menu/Column"]
+custom_minimum_size = Vector2(460, 78)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Treino no mesmo PC"
+alignment = 0
+script = ExtResource("4")
+
+[node name="QuitButton" type="Button" parent="Screen/Menu/Column"]
+custom_minimum_size = Vector2(460, 78)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Sair"
+alignment = 0
+script = ExtResource("4")
+
+[node name="Curtain" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="Shade" type="ColorRect" parent="Curtain"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.05, 0.08, 0.1, 1)

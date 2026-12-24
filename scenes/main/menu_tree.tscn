@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/island_leaf.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/island_leaf_light.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/broom_wood_dark.tres" id="3"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_1"]
+radius = 1.0
+height = 2.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.16
+bottom_radius = 0.26
+height = 1.6
+radial_segments = 12
+rings = 1
+
+[node name="MenuTree" type="Node3D"]
+
+[node name="Trunk" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+material_override = ExtResource("3")
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.05, 0, 0, 0, 1, 0, 0, 0, 1.05, 0, 2.1, 0)
+material_override = ExtResource("1")
+mesh = SubResource("SphereMesh_1")
+
+[node name="Puff1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.62, 0, 0, 0, 0.58, 0, 0, 0, 0.62, 0.62, 1.75, 0.35)
+material_override = ExtResource("2")
+mesh = SubResource("SphereMesh_1")
+
+[node name="Puff2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.66, 0, 0, 0, 0.6, 0, 0, 0, 0.66, -0.6, 1.9, 0.3)
+material_override = ExtResource("1")
+mesh = SubResource("SphereMesh_1")
+
+[node name="Puff3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6, 0, 0, 0, 0.5, 0, 0, 0, 0.6, 0.1, 2.85, 0.1)
+material_override = ExtResource("2")
+mesh = SubResource("SphereMesh_1")

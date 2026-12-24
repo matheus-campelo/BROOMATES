@@ -1,7 +1,7 @@
 class_name HudTheme
 extends RefCounted
-## Tema proprio do HUD (Onda 3): um Theme so, aplicado ao RootControl,
-## em vez de overrides soltos por widget. Fonte display do SISTEMA com
+## Tema proprio do jogo (Onda 3): um Theme so, aplicado a raiz do HUD, do
+## menu e do lobby, em vez de overrides soltos por widget. Fonte display do SISTEMA com
 ## pilha de fallback (sem asset de fonte no repo, sem licenca nova):
 ## tenta display arredondadas comuns e cai p/ sans do sistema; o peso
 ## 700 e o contorno escuro dao a leitura "toy" em qualquer plataforma.
@@ -9,6 +9,7 @@ extends RefCounted
 
 const CREAM: Color = Color(1.0, 0.98, 0.90)
 const AMBER: Color = Color(1.0, 0.72, 0.25)
+const CORAL: Color = Color(1.0, 0.66, 0.54)
 const INK: Color = Color(0.05, 0.08, 0.10, 0.95)
 const PANEL_BG: Color = Color(0.07, 0.14, 0.16, 0.72)
 const BAR_BG: Color = Color(0.05, 0.08, 0.10, 0.55)
@@ -19,6 +20,9 @@ const DISPLAY_FONTS: Array[String] = [
 	"Fredoka", "Baloo 2", "Comic Sans MS", "Chalkboard SE",
 	"Segoe UI", "Verdana", "Noto Sans", "DejaVu Sans", "Liberation Sans",
 ]
+
+## Theme variation for the buttons of the main menu and the lobby.
+const BIG_BUTTON: StringName = &"BigButton"
 
 static var _cached: Theme = null
 
@@ -59,7 +63,7 @@ static func label_panel_style() -> StyleBoxFlat:
 	return style
 
 
-## Theme compartilhado (cache: os 2 HUDs locais usam o mesmo).
+## Theme compartilhado (cache: todas as telas usam o mesmo).
 static func build() -> Theme:
 	if _cached != null:
 		return _cached
@@ -96,5 +100,45 @@ static func build() -> Theme:
 	theme.set_color(&"font_color", &"Button", CREAM)
 	theme.set_color(&"font_hover_color", &"Button", AMBER)
 	theme.set_font_size(&"font_size", &"Button", 20)
+	_add_menu_styles(theme)
 	_cached = theme
 	return theme
+
+
+static func _add_menu_styles(theme: Theme) -> void:
+	theme.set_type_variation(BIG_BUTTON, &"Button")
+	theme.set_font_size(&"font_size", BIG_BUTTON, 34)
+	for state: StringName in [&"normal", &"hover", &"pressed", &"disabled", &"focus"]:
+		var lit: bool = state != &"normal" and state != &"disabled"
+		theme.set_stylebox(state, BIG_BUTTON, _menu_box(lit, 26.0))
+	for state: StringName in [&"font_hover_color", &"font_focus_color",
+			&"font_pressed_color", &"font_hover_pressed_color"]:
+		theme.set_color(state, BIG_BUTTON, INK)
+	theme.set_stylebox(&"normal", &"LineEdit", _menu_box(false, 22.0))
+	theme.set_stylebox(&"read_only", &"LineEdit", _menu_box(false, 22.0))
+	var field_focus: StyleBoxFlat = _menu_box(false, 22.0)
+	field_focus.draw_center = false
+	field_focus.border_color = CREAM
+	field_focus.set_border_width_all(5)
+	theme.set_stylebox(&"focus", &"LineEdit", field_focus)
+	theme.set_font_size(&"font_size", &"LineEdit", 34)
+	theme.set_color(&"font_color", &"LineEdit", CREAM)
+	theme.set_color(&"font_uneditable_color", &"LineEdit", CREAM)
+	theme.set_color(&"font_placeholder_color", &"LineEdit", Color(CREAM, 0.45))
+	theme.set_color(&"caret_color", &"LineEdit", AMBER)
+	theme.set_color(&"selection_color", &"LineEdit", Color(AMBER, 0.35))
+
+
+static func _menu_box(lit: bool, side_margin: float) -> StyleBoxFlat:
+	var box: StyleBoxFlat = StyleBoxFlat.new()
+	box.bg_color = AMBER if lit else Color(PANEL_BG, 0.86)
+	box.border_color = CREAM if lit else Color(AMBER, 0.75)
+	box.set_border_width_all(3)
+	box.set_corner_radius_all(18)
+	box.set_content_margin_all(12.0)
+	box.content_margin_left = side_margin
+	box.content_margin_right = side_margin
+	box.shadow_color = Color(INK, 0.35)
+	box.shadow_size = 6
+	box.shadow_offset = Vector2(0.0, 5.0)
+	return box
