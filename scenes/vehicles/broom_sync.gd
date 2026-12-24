@@ -28,8 +28,9 @@ var _teleports: int = 0
 ## Guests only.
 var _mirror: BodyMirror = null
 var _shown_teleports: int = 0
-## Turbo and shield from empty to full, and how many times the horn has blown.
+## Turbo and shield from empty to full, how many times the horn has blown, and the pulls.
 var _gauges: PackedByteArray = [255, 255, 0]
+var _flight: BroomData.Flight = BroomData.Flight.CLASSIC
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
@@ -130,11 +131,12 @@ func refuse(reason: StringName) -> void:
 	_seat.notify_board_denied(reason)
 
 
-## Host to guest: who sits where, and which seat each of them asked for.
+## Host to guest: who sits where, which seat each of them asked for and how they fly.
 @rpc("authority", "call_remote", "reliable")
-func share_crew(seats: PackedInt32Array, wanted: PackedInt32Array) -> void:
+func share_crew(seats: PackedInt32Array, wanted: PackedInt32Array, flight: BroomData.Flight) -> void:
 	_seats = seats
 	_wanted = wanted
+	_flight = flight
 	_match_crew()
 
 
@@ -174,6 +176,7 @@ func _send_broom() -> void:
 			_broom, _crew.get_clock(), flags, _teleports)
 	var gauges: PackedByteArray = [roundi(_broom.get_turbo_charge() * 255.0),
 			roundi(_broom.get_shield().get_charge() * 255.0), _broom.get_horn().get_blows()]
+	gauges.append_array(_broom.get_crew().get_pulls().to_bytes())
 	var bait: PackedByteArray = _launcher.to_bytes(_crew.get_clock())
 	var hook: PackedByteArray = _broom.get_winch().to_bytes(_crew.get_clock())
 	for guest: int in _crew.get_guests():
@@ -190,7 +193,7 @@ func _share_crew() -> void:
 
 
 func _tell_crew(guest: int) -> void:
-	share_crew.rpc_id(guest, _seats, _wanted)
+	share_crew.rpc_id(guest, _seats, _wanted, _broom.flight)
 
 
 func _tell_hit(speed: float, hit: Hit) -> void:
@@ -206,8 +209,8 @@ func _on_body_returned(body: Node3D, _at: Vector3) -> void:
 ## Seats whoever the host says. A wizard that this computer has not heard of yet
 ## is missing until it shows up, and seats change only once the broom has landed.
 func _match_crew() -> void:
-	if _seats.is_empty() or (_seats.size() != _broom.get_seat_count()
-			and not _broom.set_group_size(_seats.size())):
+	var is_other: bool = _seats.size() != _broom.get_seat_count() or _flight != _broom.flight
+	if _seats.is_empty() or (is_other and not _broom.set_group_size(_seats.size(), _flight)):
 		return
 	var crew: Array[Node] = []
 	var is_new: bool = false
@@ -228,6 +231,7 @@ func _show_broom(delta: float) -> void:
 	_broom.get_shield().show_state(shown.has_flag(Flag.SHIELD), _gauges[1] / 255.0)
 	_broom.get_crane().show_state(shown.has_flag(Flag.CRANE))
 	_broom.get_horn().show_blows(_gauges[2])
+	_broom.get_crew().get_pulls().receive(_gauges.slice(3))
 	_broom.get_winch().advance(now, delta)
 	if shown.teleports != _shown_teleports:
 		_shown_teleports = shown.teleports

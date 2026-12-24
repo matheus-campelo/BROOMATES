@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="BroomData" load_steps=12 format=3]
+[gd_resource type="Resource" script_class="BroomData" load_steps=16 format=3]
 
 [ext_resource type="Script" path="res://data/brooms/broom_data.gd" id="1_data"]
 [ext_resource type="Script" path="res://data/brooms/broom_seat_data.gd" id="2_seat"]
@@ -74,6 +74,37 @@ verb = &"winch_bait"
 marker_name = &"Seat4"
 local_offset = Vector3(0, 0.07, 1.2)
 
+[sub_resource type="Resource" id="Seat_diagonal_1"]
+script = ExtResource("2_seat")
+role = &"bow"
+axis = &"nw_se"
+verb = &"turbo_horn"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.07, -0.55)
+
+[sub_resource type="Resource" id="Seat_diagonal_2"]
+script = ExtResource("2_seat")
+role = &"stern"
+axis = &"ne_sw"
+verb = &"turbo_winch"
+marker_name = &"Seat2"
+local_offset = Vector3(0, 0.07, 0.5)
+
+[sub_resource type="Resource" id="Seat_split_1"]
+script = ExtResource("2_seat")
+role = &"bow"
+axis = &"up_left"
+verb = &"turbo_horn"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.07, -0.55)
+
+[sub_resource type="Resource" id="Seat_split_2"]
+script = ExtResource("2_seat")
+role = &"stern"
+axis = &"down_right"
+verb = &"turbo_winch"
+marker_name = &"Seat2"
+local_offset = Vector3(0, 0.07, 0.5)
 
 [resource]
 script = ExtResource("1_data")
@@ -112,3 +143,5 @@ cargo_spill_speed = 6.0
 seats_group_2 = [SubResource("Seat_g2_1"), SubResource("Seat_g2_2")]
 seats_group_3 = [SubResource("Seat_g3_1"), SubResource("Seat_g3_2"), SubResource("Seat_g3_3")]
 seats_group_4 = [SubResource("Seat_g4_1"), SubResource("Seat_g4_2"), SubResource("Seat_g4_3"), SubResource("Seat_g4_4")]
+seats_diagonal = [SubResource("Seat_diagonal_1"), SubResource("Seat_diagonal_2")]
+seats_split = [SubResource("Seat_split_1"), SubResource("Seat_split_2")]

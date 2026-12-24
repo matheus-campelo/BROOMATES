@@ -3,7 +3,7 @@
 ; ripas, feixe de palha que abre p/ tras, estrela-eco e flamula.
 ; Materiais compartilhados em assets/materials/broom_*.tres.
 ; Contrato: CargoMesh/AnchorMesh sao os toggles do broom.gd; frente -Z.
-[gd_scene load_steps=71 format=3]
+[gd_scene load_steps=72 format=3]
 
 [ext_resource type="Script" path="res://scenes/vehicles/broom.gd" id="1_broom"]
 [ext_resource type="Script" path="res://scenes/vehicles/broom_cargo.gd" id="16_cargo"]
@@ -25,6 +25,7 @@
 [ext_resource type="PackedScene" path="res://scenes/vehicles/winch.tscn" id="20_winch"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/arcane_horn.tscn" id="21_horn"]
 [ext_resource type="Script" path="res://scenes/vehicles/broom_crane.gd" id="22_crane"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/pull_arrows.tscn" id="23_arrows"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hull"]
 size = Vector3(0.55, 0.5, 3.4)
@@ -585,6 +586,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, -1.56)
 cast_shadow = 0
 material_override = ExtResource("13_gold")
 mesh = SubResource("CylinderMesh_halo_arrow")
+
+[node name="PullArrows" parent="." instance=ExtResource("23_arrows")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 1.5)
 
 [node name="BroomCargo" type="Node3D" parent="."]
 script = ExtResource("16_cargo")

@@ -52,7 +52,8 @@ func apply_angular(state: PhysicsDirectBodyState3D, basis_now: Basis,
 	var roll: float = atan2(basis_now.x.y, basis_now.x.x)
 	var pitch: float = asin(clampf(-basis_now.z.y, -1.0, 1.0))
 	var cargo_tilt: float = _broom.get_cargo_tilt_rad()
-	var target_roll: float = -yaw_axis * Broom.MAX_BANK_RAD + cargo_tilt + _feel.wobble_roll()
+	var target_roll: float = (-yaw_axis * Broom.MAX_BANK_RAD + cargo_tilt + _feel.wobble_roll()
+			+ _crew.get_pulls().sway())
 	var target_pitch: float = (-0.10 if _feel.turbo_active else -0.04) + _feel.wobble_pitch()
 	var gain: float = lerpf(1.6, 4.2, clampf(_broom.data.stability, 0.0, 1.0))
 	if _feel.turbo_active: gain *= 0.8

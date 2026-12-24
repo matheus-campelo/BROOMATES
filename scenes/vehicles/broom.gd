@@ -1,10 +1,9 @@
 class_name Broom
 extends RigidBody3D
 ## Vassoura compartilhada (GDD 3.2): input travado por assento amarrado
-## (BroomCrew sobre layout de dados 2-4; snapshot seat_* do ocupante),
-## ancora automatica, cesto real (BroomCargo), turbo com custo
-## (BroomFeel), voo em BroomFlight, falha comica em BroomImpact.
-## Vazia nao decola; vazia no ar desce e ancora.
+## (BroomCrew sobre layout de dados 2-4), ancora automatica, cesto real
+## (BroomCargo), turbo com custo (BroomFeel), voo em BroomFlight, falha
+## comica em BroomImpact. Vazia nao decola; vazia no ar desce e ancora.
 signal anchor_engaged
 signal anchor_released
 signal cargo_changed(total_cargo_kg: float)
@@ -24,6 +23,7 @@ const MAX_CARGO_TILT_RAD: float = 0.32
 @export var data: BroomData
 ## Tamanho do grupo = lugares (2-4, GDD 3.2); layout vem do BroomData.
 @export_range(2, 4) var group_size: int = 2
+var flight: BroomData.Flight = BroomData.Flight.CLASSIC
 var _crew_count: int = 0
 var _cargo_kg: float = 0.0
 var _cargo_lateral_m: float = 0.0
@@ -94,12 +94,13 @@ func get_winch() -> Winch: return _winch
 func get_crane() -> BroomCrane: return _crane
 func get_horn() -> ArcaneHorn: return _horn
 ## Muda o tamanho do grupo (lobby): layout novo do BroomData. Never in flight with
-## people aboard: a new layout gives their seats other jobs.
-func set_group_size(size: int) -> bool:
+## people aboard: a new layout gives their seats other jobs. Only a pair flies otherwise.
+func set_group_size(size: int, how: BroomData.Flight = flight) -> bool:
 	if _crew.occupants().size() > (size if _anchored else 0):
 		return false
 	group_size = clampi(size, 2, 4)
-	_crew.configure(data.seat_layout(group_size))
+	flight = how if group_size == 2 else BroomData.Flight.CLASSIC
+	_crew.configure(data.seat_layout(group_size, flight))
 	BroomCrew.place_seats(self)
 	_seat_crew()
 	return true

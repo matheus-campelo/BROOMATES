@@ -44,6 +44,7 @@ const FIELDS: Dictionary[State, Dictionary] = {
 		&"seat_swap_just_pressed": false,
 		&"seat_winch_just_pressed": false,
 		&"seat_crane_just_pressed": false,
+		&"seat_flight_just_pressed": false,
 	},
 	State.TUMBLED: {},
 }

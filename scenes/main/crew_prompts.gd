@@ -9,6 +9,14 @@ extends ArenaPrompts
 const AXIS_TEXT: Dictionary[StringName, String] = {
 	&"yaw": "[A/D] direção",
 	&"altitude": "[W/S] altitude",
+	&"nw_se": "[W/A] sobe à esquerda · [S/D] desce à direita",
+	&"ne_sw": "[W/D] sobe à direita · [S/A] desce à esquerda",
+	&"up_left": "[W] sobe · [A] esquerda",
+	&"down_right": "[S] desce · [D] direita",
+}
+const HOLD_TEXT: Dictionary[StringName, String] = {
+	&"nw_se": "[W+D] segura",
+	&"ne_sw": "[W+A] segura",
 }
 const VERB_TEXT: Dictionary[StringName, String] = {
 	&"turbo": "[Shift] turbo",
@@ -44,9 +52,8 @@ func _main_text(anchored: bool) -> String:
 	var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
 	if AXIS_TEXT.has(seat.axis):
 		words.append(AXIS_TEXT[seat.axis])
-	for verb: StringName in VERB_TEXT:
-		if seat.has_verb(verb):
-			words.append(_verb_text(verb))
+	if not _is_pulling():
+		words.append_array(_verb_words(seat))
 	if seat.drives_axis(&"yaw") and not anchored:
 		words.append("[Espaço] soltar" if (_broom as Broom).get_crane().is_on()
 				else "[Espaço] pairar")
@@ -58,10 +65,34 @@ func _sub_text(_anchored: bool) -> String:
 		return "Aprendiz %d quer o seu lugar · [R] aceitar" % (asker_slot + 1)
 	if asked_slot >= 0:
 		return "Esperando o Aprendiz %d trocar de lugar" % (asked_slot + 1)
-	return "[R] trocar de lugar" if _seat.is_seated() else ""
+	if not _seat.is_seated():
+		return ""
+	var words: PackedStringArray = []
+	if _is_pulling():
+		var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
+		if HOLD_TEXT.has(seat.axis):
+			words.append(HOLD_TEXT[seat.axis])
+		words.append_array(_verb_words(seat))
+	words.append("[R] trocar de lugar")
+	return " · ".join(words)
+
+
+## The pulls take the whole first line, so the verbs move to the second.
+func _is_pulling() -> bool:
+	return (_broom as Broom).get_crew().get_pulls().is_on()
+
+
+func _verb_words(seat: BroomSeatData) -> PackedStringArray:
+	var words: PackedStringArray = []
+	for verb: StringName in VERB_TEXT:
+		if seat.has_verb(verb):
+			words.append(_verb_text(verb))
+	return words
 
 
 func _verb_text(verb: StringName) -> String:
+	if verb == &"turbo" and _is_pulling():
+		return "[Shift] turbo juntos"
 	if verb == &"bait" and bait_out:
 		return "isca solta"
 	if verb == &"winch" and (_broom as Broom).get_winch().get_state() == Winch.State.CAUGHT:
