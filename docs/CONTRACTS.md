@@ -223,15 +223,15 @@ Voz da entrada do microfone à saída do alto-falante, em dispositivos virtuais,
 | Volume a 2 / 10 / 25 m (`unit_size` 6, `max_distance` 40) | -19 / -28 / -42 dB |
 | Palavras reconhecidas por transcrição automática a 2 / 10 / 25 m | 91 a 94 / 88 / 88 %; com a voz desligada, 0 |
 
-Relay da Steam com o app de testes 480, medido em 24/12/2026 entre duas máquinas do GitHub, com sessões anônimas, conexão direta desligada e 60 s de tráfego (210 mensagens de 64 bytes por segundo em cada sentido):
+Relay da Steam com o app de testes 480, medido em 24/12/2026 entre duas máquinas do GitHub, com sessões anônimas, conexão direta desligada e 60 s de tráfego (em cada sentido, 240 mensagens de 64 bytes por segundo: 210 numeradas e 30 ecos que medem o RTT):
 
 | Medida | Resultado |
 | --- | --- |
 | Caminho informado pela Steam | relay nas duas pontas, o mesmo `iad` (Estados Unidos) |
 | Controle: só os relays da Valve bloqueados | entra na Steam, mas as pontas não se conectam |
 | RTT medido no jogo, p50 / p95 | 14 / 14 ms; o ping informado pela Steam é 2 ms |
-| Perda | 0 em 12.600 mensagens por sentido |
-| Upload de cada ponta | 163 kbit/s para 108 kbit/s de dados: cerca de 33 bytes a mais por mensagem |
+| Perda | 0 em 12.600 mensagens numeradas por sentido |
+| Upload de cada ponta, informado pela Steam | 163 kbit/s para 123 kbit/s de dados: cerca de 21 bytes a mais por mensagem |
 
 O atraso e a perda daqui não servem de estimativa para o Brasil: as duas máquinas estavam ao lado do mesmo relay.
 
