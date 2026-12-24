@@ -53,6 +53,31 @@ func _logged_game(credential: String = "") -> NetworkManagerNode:
 	return manager
 
 
+## The managers of the night beside a NetworkManager, as the autoloads of a game are.
+static func _add_night(net: NetworkManagerNode) -> GameManagerNode:
+	var economy: EconomyManagerNode = EconomyManagerNode.new()
+	economy.name = &"EconomyManager"
+	net.get_parent().add_child(economy)
+	var game: GameManagerNode = GameManagerNode.new()
+	game.name = &"GameManager"
+	net.get_parent().add_child(game)
+	return game
+
+
+static func _net_of(game: GameManagerNode) -> NetworkManagerNode:
+	return game.get_node(^"../NetworkManager")
+
+
+static func _economy_of(game: GameManagerNode) -> EconomyManagerNode:
+	return game.get_node(^"../EconomyManager")
+
+
+static func _end_night(game: GameManagerNode) -> void:
+	game.depart()
+	game.come_home()
+	game.end_night()
+
+
 ## Everyone into one room, one at a time, so that slots follow the order given.
 ## The first one hosts.
 func _gather(games: Array[NetworkManagerNode]) -> void:

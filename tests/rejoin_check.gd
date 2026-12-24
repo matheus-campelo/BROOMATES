@@ -66,18 +66,13 @@ func _a_kept_slot_goes_to_nobody_else() -> void:
 func _a_new_night_frees_the_slot() -> void:
 	var games: Array[NetworkManagerNode] = await _match_of(["host", "Ana", "Bia"])
 	var host: NetworkManagerNode = games[0]
-	var economy: EconomyManagerNode = EconomyManagerNode.new()
-	economy.name = &"EconomyManager"
-	host.add_sibling(economy)
-	var game: GameManagerNode = GameManagerNode.new()
-	host.add_sibling(game)
+	var game: GameManagerNode = _add_night(host)
+	var economy: EconomyManagerNode = _economy_of(game)
 	_equal(economy.quota, 1150, "three players owe the quota of three")
 	games[1].leave_room()
 	await _until(func() -> bool: return host.peer_at(1) == 0)
 	_equal(economy.quota, 900, "and two the quota of two, when one leaves before the first night")
-	game.depart()
-	game.come_home()
-	game.end_night()
+	_end_night(game)
 	for friend: String in ["Caio", "Ana"]:
 		games.append(_logged_game(friend))
 		games.back().join_room(LOCALHOST)

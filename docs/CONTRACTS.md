@@ -215,7 +215,7 @@ O que o GDD não diz e o M2.1 decidiu:
 - **Cópias:** cada cópia guarda o valor da ordem em que foi transcrita. Arrancar a primeira não promove a segunda.
 - **Sinergia:** quando o livro forma os dois combos, vale o maior. A soma é arredondada para a moeda mais próxima.
 - **Página repetida com 2 cargas:** a carga não passa de 2, então arrancá-la de novo só custa. Quem mostra a escolha (M2.6 e M2.10) avisa.
-- **Cota não paga:** saldo, ciclo e noite voltam ao começo. As páginas arrancadas ficam, porque o GDD §3.3 as chama de desbloqueio permanente.
+- **Cota não paga:** saldo, ciclo e noite voltam ao começo, e a vassoura volta a ser a de aprendiz (M2.2). As páginas arrancadas ficam, porque o GDD §3.3 as chama de desbloqueio permanente, e os cosméticos também (GDD §2.1).
 
 ---
 
@@ -247,14 +247,14 @@ Uma dupla escolhe entre três voos na mesma build, por `BroomData.Flight`.
 | --- | --- | --- | --- |
 | `GameManager` | `res://autoload/game_manager.gd` | Estado da partida, ciclo de 3 noites, cota e timer da Tempestade Arcana | `phase_changed(new_phase: StringName)`, `night_started(cycle: int, night: int)`, `storm_timer_updated(seconds_left: float)` e `storm_expired()` (ainda não existem: entram com a primeira raid) |
 | `NetworkManager` | `res://autoload/network_manager.gd` | ENet (LAN dev) / Steam P2P (externo), lobby host/join, RPCs e seed | `peer_connected_game(peer_id: int)`, `peer_disconnected_game(peer_id: int)`, `seed_synced(world_seed: int)`, `connection_state_changed(state: StringName)`, `match_started()` |
-| `EconomyManager` | `res://autoload/economy_manager.gd` | Sinergias do Grimório, página arrancada (teto 2 equipadas), saldo e upgrades | `balance_changed(new_balance: int)`, `quota_updated(paid: int, target: int)`, `torn_page_saved(spell_id: StringName)`, `cycle_quota_result(success: bool)` |
+| `EconomyManager` | `res://autoload/economy_manager.gd` | Sinergias do Grimório, página arrancada (teto 2 equipadas), saldo e upgrades | `balance_changed(new_balance: int)`, `quota_updated(paid: int, target: int)`, `torn_page_saved(spell_id: StringName)`, `cycle_quota_result(success: bool)`, `progress_changed()` |
 | `NoiseSystem` | `res://autoload/noise_system.gd` | Pulsos de ruído com raio por fonte (buzina 25m, quebra 15m, registradora 12m, torradeira/transcrição 10m, corrida 6m) | `noise_emitted(origin: Vector3, radius: float, source_tag: StringName)` |
 | `AudioManager` | `res://autoload/audio_manager.gd` | Todo som do jogo: pool de SFX 3D, sons de tela, ambiência e música; troca de ambiência por módulo quando houver módulos | `sfx_played(sfx_id: StringName)`, `ambience_changed(zone_id: StringName)` (com os módulos, no M3) |
 | `Voice` | `res://scenes/voice/proximity_voice.tscn` | Voz dos jogadores da sala, do lobby ao fim da partida (§7.4); registrado no M2.21 | `voice_added(voice: WizardVoice)` |
-| `SaveManager` | `res://autoload/save_manager.gd` | Persistência local versionada (schema §8): progressão do grupo e configurações; só o host escreve economia | `save_loaded(version: int)`, `save_written()`, `save_recovered(from_backup: bool)` |
+| `SaveManager` | `res://autoload/save_manager.gd` | Progresso do grupo entre uma abertura do jogo e a outra (§5.4 e §8); só o host escreve | `save_loaded(version: int)`, `save_written()`, `save_recovered(from_backup: bool)` |
 
 O CI confere cada script sozinho, sem os autoloads, então os nomes deles não existem ali.
-Pegue o nó com `get_node(^"/root/NetworkManager")`, tipado pela classe: `NetworkManagerNode`, `AudioManagerNode`, `GameManagerNode`, `EconomyManagerNode`.
+Pegue o nó com `get_node(^"/root/NetworkManager")`, tipado pela classe: `NetworkManagerNode`, `AudioManagerNode`, `GameManagerNode`, `EconomyManagerNode`, `SaveManagerNode`.
 
 ### 5.1 `NetworkManager` (M1.1)
 
@@ -317,8 +317,31 @@ Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os
 | `page_values(book)`, `synergy_of(book)` | As duas partes da conta, para a Balança mostrar |
 | `sell_book(book, torn = -1)`, `pay_rescue()` | Mexem no saldo; a venda também guarda a página arrancada |
 | `pages`, `equipped`, `equip_page(id)`, `unequip_page(id)` | Cargas por noite de cada página guardada, e as que vão na próxima noite |
+| `broom_id` | A vassoura do grupo, pelo `id` do `BroomData`. Começa em `&"apprentice_broom"`. Quem vende (M2.10) desconta do saldo e troca o valor |
+| `cosmetics_unlocked`, `unlock_cosmetic(id)` | Chapéus e barbas comprados ou conquistados. Os que já vêm com o mago (§4.3) não aparecem na lista |
+| `cosmetics_equipped`, `equip_cosmetic(slot, id)` | O que está em uso em `&"hat"` e `&"beard"`. `slot` que não está ali usa o que vem com o mago |
+| `progress_changed()` | Algo que o save guarda mudou. Quem criar um campo novo do save emite este sinal ao mudá-lo |
 
 `book` é um `Array[SpellData]` na ordem em que o grupo transcreveu.
+
+### 5.4 `SaveManager` (M2.2)
+
+Ninguém precisa chamar nada: ele carrega quando o jogo abre e salva quando algo muda.
+É irmão dos outros managers e os acha pelo caminho `../`, como na §5.3.
+O formato e a troca dos arquivos ficam em `SaveFile` (`autoload/save_file.gd`), e as regras do arquivo na §8.
+
+| Membro | Contrato |
+| --- | --- |
+| `path: String` | O arquivo. Quem o define antes do `_ready` escolhe outro, como fazem os testes |
+| `save_loaded(version)` | Um save foi lido, do arquivo ou do backup |
+| `save_written()` | O arquivo no disco tem o progresso de agora |
+| `save_recovered(from_backup)` | O arquivo não pôde ser lido: `true` se o backup foi aberto, `false` se o grupo começou do zero |
+
+- **Quando salva:** no fim do quadro em que `progress_changed` ou `night_started` saiu, e ao fechar o jogo. No fim do quadro porque o ciclo fecha em dois passos, e um arquivo do meio deles perderia as moedas e o ciclo que elas pagaram. Abrir o jogo não grava nada.
+- **Quando lê:** ao abrir o jogo, ao sair da sala de outra pessoa e ao abrir uma sala, porque outra cópia do jogo no mesmo PC pode ter jogado. Se o arquivo estragou com o jogo aberto, vale o que o jogo já tinha.
+- **Convidado:** entre `&"connected"` e a saída nada é gravado, mesmo que os managers dele passem a ter os valores do host (M2.4). Ao sair, o progresso dele volta do arquivo.
+- **Disco recusou:** o jogo segue, o log registra o erro e uma nova tentativa sai a cada 2 s.
+- **Testes e demos:** com um script de `SceneTree` no lugar do jogo, o autoload fica parado, para não mexer no save de quem roda os testes. Quem testa o save põe um `SaveManagerNode` com `path` próprio (`tests/save_check.gd`).
 
 ---
 
@@ -622,8 +645,11 @@ O limite do gate é 0,5 m:
 ## 8. Save e Persistência
 
 - Um save local por instalação em `user://save.json`, escrito só pelo host/dono da progressão do grupo; clientes não escrevem economia.
-- Schema mínimo versionado: `{ "version": 1, "balance": int, "cycle": int, "night": int, "quota_target": int, "torn_pages": { "<spell_id>": int }, "equipped_pages": [String], "broom_id": String, "cosmetics_unlocked": [String], "cosmetics_equipped": { "hat": String, "beard": String }, "settings": { } }`.
-- Escrita atômica: gravar em `save.json.tmp`, validar JSON, renomear por cima; manter `save.json.bak` da versão anterior. Save corrompido/ilegível → carrega o backup; sem backup → começa novo sem travar o boot e registra o ocorrido no log.
+- Schema mínimo versionado: `{ "version": 1, "balance": int, "cycle": int, "night": int, "quota_target": int, "torn_pages": { "<spell_id>": int }, "equipped_pages": [String], "broom_id": String, "cosmetics_unlocked": [String], "cosmetics_equipped": { "hat": String, "beard": String } }`. As configurações ficam fora dele, em `user://settings.cfg` (abaixo).
+- Escrita atômica: gravar em `save.json.tmp`, ler de volta e conferir, mover o save atual para `save.json.bak` e só então renomear o novo. Se o jogo morrer em qualquer ponto, o save ou o backup está inteiro. Save corrompido/ilegível → carrega o backup; sem backup → começa novo sem travar o boot e registra o ocorrido no log.
+- **O que é ilegível (M2.2):** JSON quebrado, campo que falta ou tem outro tipo, noite fora de 1 a 3, ou `version` diferente da deste jogo, mais velha ou mais nova. O arquivo ilegível não é apagado: o próximo save o move para `save.json.unread`, e o backup bom continua sendo o backup.
+- **Limite (M2.2):** o Godot não tem como mandar o disco gravar na hora. Uma queda de energia logo depois de salvar pode estragar o arquivo mais novo, e aí vale o backup.
+- **Fechar no meio da noite:** o save guarda a noite, não a fase. Ao voltar, o grupo está em casa antes daquela noite, com as moedas que tinha ao fechar, como já acontece ao sair da sala (§5.3).
 - Mudança de schema incrementa `version` e traz migração testada em `tests/run_tests.gd` no mesmo PR.
 - Game over do save (cota não paga, GDD §2.1): zera ciclo/saldo/upgrades conforme o GDD, **mantém** cosméticos desbloqueados e páginas arrancadas (§4.4). `balance` pode ser negativo: é a dívida de um resgate.
 - Configurações (volume, preset gráfico, sensibilidade) vivem em `user://settings.cfg`, separadas do save de progressão. Hoje ele tem a seção `[voice]` (M1.5): `push_to_talk` (bool), `input_device` e `output_device` (nome do aparelho; `Default` segue o do sistema). Aparelho salvo que não está ligado não é esquecido: o jogo usa o do sistema até ele voltar. A seção `[volumes]` (M1.7) guarda o volume de cada amigo, de 0 a 2, com a identidade estável (§7) como chave; quem está em 1 não aparece nela. Quem grava uma seção preserva as outras. Remapeamento de teclas pelo jogador é pós-MVP (§2.4) — não prometer no painel do M4.6.
