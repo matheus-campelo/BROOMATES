@@ -6,7 +6,7 @@
 [ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="4"]
 [ext_resource type="Material" path="res://assets/materials/broom_teal.tres" id="5"]
 [ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="6"]
-[ext_resource type="Material" path="res://assets/materials/broom_cream.tres" id="7"]
+[ext_resource type="Material" path="res://assets/materials/broom_straw.tres" id="7"]
 [ext_resource type="Material" path="res://assets/materials/winch_sight.tres" id="8"]
 
 [sub_resource type="CylinderMesh" id="Mesh_drum"]
@@ -52,8 +52,8 @@ rings = 20
 ring_segments = 10
 
 [sub_resource type="CylinderMesh" id="Mesh_rope"]
-top_radius = 0.02
-bottom_radius = 0.02
+top_radius = 0.032
+bottom_radius = 0.032
 height = 1.0
 radial_segments = 8
 rings = 1

@@ -30,18 +30,20 @@ var _target: PhysicsBody3D = null
 var _aim: Vector3 = Vector3.FORWARD
 var _spring: WinchSpring = null
 ## Guests only.
-var _buffer: SnapshotBuffer = null
+var _buffer: SnapshotBuffer = SnapshotBuffer.new()
 
 @onready var _broom: Broom = get_parent() as Broom
 @onready var _muzzle: Marker3D = $Muzzle
 @onready var _rope: MeshInstance3D = $Rope
 @onready var _hook: Node3D = $Hook
 @onready var _drum: Node3D = $Drum
+@onready var _sight: WinchSight = $WinchSight
 
 
 func get_state() -> State: return _state
 func get_hook_position() -> Vector3: return _hook.global_position
 func get_muzzle_position() -> Vector3: return _muzzle.global_position
+func get_sight() -> WinchSight: return _sight
 
 
 ## What the hook holds; null on a guest's computer, which only sees the hook.
@@ -59,16 +61,20 @@ static func eye_of(wizard: Node3D) -> Vector3:
 	return wizard.global_position + Vector3.UP * EYE_HEIGHT_M
 
 
-## The target a wizard with this eye and aim means, or null.
+## The target a wizard with this eye and aim means, or null. Hovering as a crane there
+## is nothing to aim: the hook drops from the nose.
 func find_target(eye: Vector3, aim: Vector3) -> PhysicsBody3D:
-	if _broom.get_crane().is_on():
-		return find_below()
-	return WinchAim.pick(get_world_3d(), eye, aim, _muzzle.global_position)
-
-
-func find_below() -> PhysicsBody3D:
 	var muzzle: Vector3 = _muzzle.global_position
-	return WinchAim.pick(get_world_3d(), muzzle, Vector3.DOWN, muzzle)
+	if _broom.get_crane().is_on():
+		return WinchAim.pick(get_world_3d(), muzzle, Vector3.DOWN, muzzle)
+	return WinchAim.pick(get_world_3d(), eye, aim, muzzle)
+
+
+## What the crane should bring the nose over, or null.
+func find_below(radius_m: float) -> PhysicsBody3D:
+	if _state != State.STOWED:
+		return null
+	return WinchAim.pick_below(get_world_3d(), _muzzle.global_position, radius_m)
 
 
 ## Shoots, or lets go of what it holds. False while the hook is on its way.
@@ -79,7 +85,6 @@ func use(eye: Vector3, aim: Vector3) -> bool:
 	if _state != State.STOWED:
 		return false
 	_target = find_target(eye, aim)
-	# Hovering as a crane there is nothing to aim: the hook drops from the nose.
 	_aim = Vector3.DOWN if _broom.get_crane().is_on() else aim
 	_hook.global_position = _muzzle.global_position
 	_enter(State.OUT)
@@ -147,15 +152,14 @@ func _enter(state: State) -> void:
 		return
 	var before: State = _state
 	_state = state
-	if state != State.CAUGHT:
+	if before == State.CAUGHT:
 		_spring = null
+		let_go.emit()
 	match state:
 		State.OUT:
 			fired.emit()
 		State.CAUGHT:
 			caught.emit()
-		State.BACK when before == State.CAUGHT:
-			let_go.emit()
 		State.STOWED:
 			_target = null
 			stowed.emit()
@@ -170,10 +174,8 @@ func _rope_length() -> float:
 	return _hook.global_position.distance_to(_muzzle.global_position)
 
 
-## Host to guest: where the hook is, empty while it is stowed.
+## Host to guest: where the hook is, and what it does there.
 func to_bytes(time: float) -> PackedByteArray:
-	if _state == State.STOWED:
-		return []
 	var place: BodySnapshot = BodySnapshot.new()
 	place.time = time
 	place.position = _hook.global_position
@@ -183,17 +185,12 @@ func to_bytes(time: float) -> PackedByteArray:
 
 func receive(bytes: PackedByteArray, now: float) -> void:
 	var place: BodySnapshot = BodySnapshot.from_bytes(bytes)
-	if place == null:
-		_buffer = null
-		_enter(State.STOWED)
-		return
-	if _buffer == null:
-		_buffer = SnapshotBuffer.new()
-	_buffer.push(place, now)
+	if place != null:
+		_buffer.push(place, now)
 
 
 func advance(now: float, delta: float) -> void:
-	if _buffer == null:
+	if _buffer.is_empty():
 		return
 	var shown: BodySnapshot = _buffer.sample(now, delta)
 	_hook.global_position = shown.position

@@ -15,6 +15,8 @@ const VERB_TEXT: Dictionary[StringName, String] = {
 	&"brake": "[Ctrl] freio",
 	&"shield": "[F] escudo",
 	&"bait": "[F] isca",
+	&"winch": "[Clique] guincho",
+	&"horn": "[H] buzina",
 }
 
 ## The slot of whoever wants this player's seat, or -1.
@@ -45,6 +47,9 @@ func _main_text(anchored: bool) -> String:
 	for verb: StringName in VERB_TEXT:
 		if seat.has_verb(verb):
 			words.append(_verb_text(verb))
+	if seat.drives_axis(&"yaw") and not anchored:
+		words.append("[Espaço] soltar" if (_broom as Broom).get_crane().is_on()
+				else "[Espaço] pairar")
 	return " · ".join(words)
 
 
@@ -59,6 +64,8 @@ func _sub_text(_anchored: bool) -> String:
 func _verb_text(verb: StringName) -> String:
 	if verb == &"bait" and bait_out:
 		return "isca solta"
+	if verb == &"winch" and (_broom as Broom).get_winch().get_state() == Winch.State.CAUGHT:
+		return "[Clique] soltar o gancho"
 	return _shield_text() if verb == &"shield" else VERB_TEXT[verb]
 
 

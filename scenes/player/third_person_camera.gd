@@ -5,8 +5,8 @@ extends Node3D
 ## camera persegue com amortecimento exponencial; apply_look_delta() e
 ## snap p/ demo/teste. Modos: EXPLORE, SPRINT (FOV+), FLIGHT (afasta, FOV
 ## por velocidade, olhar pesado, segue o heading da vassoura quando o
-## olhar esta ocioso e recentraliza ao embarcar), TUMBLE (afasta/amortece)
-## e inspect (Grimorio, prioridade maxima).
+## olhar esta ocioso e recentraliza ao embarcar), CRANE (FLIGHT looking down at
+## the hook), TUMBLE (afasta/amortece) e inspect (Grimorio, prioridade maxima).
 ## DONO UNICO da Camera3D: so este rig escreve position (CameraBoom), fov,
 ## h_offset, v_offset e rotation.z, uma vez por frame em _compose_camera(). O CameraJuice e
 ## contribuinte (register_juice): o rig amostra sample_juice() e SOMA
@@ -14,7 +14,14 @@ extends Node3D
 ## sistemas brigando pelo mesmo campo. Sem juice ligado, add_shake()
 ## usa o trauma interno de fallback (mesmo compose, um escritor so).
 
-enum Mode { EXPLORE, SPRINT, FLIGHT, TUMBLE }
+enum Mode { EXPLORE, SPRINT, FLIGHT, TUMBLE, CRANE }
+
+## How heavily the camera turns aboard, as a part of look_smoothing.
+const LOOK_WEIGHT: Dictionary[Mode, float] = {Mode.FLIGHT: 0.55, Mode.CRANE: 0.25}
+## Yaw and pitch the camera rests at. The crane's comes from the side and above:
+## from behind, the riders hide what it lifts.
+const FLIGHT_VIEW: Vector2 = Vector2(0.0, -0.18)
+const CRANE_VIEW: Vector2 = Vector2(0.8, -0.75)
 
 @export var mouse_sensitivity: float = 0.0028
 @export var gamepad_sensitivity: float = 2.6
@@ -54,8 +61,7 @@ func _ready() -> void:
 		_spring_arm.spring_length = default_length
 		_spring_arm.position.x = shoulder_offset
 	_framing_fov = base_fov
-	if _camera != null:
-		_camera.fov = base_fov
+	if _camera != null: _camera.fov = base_fov
 	if capture_mouse_on_ready and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -68,10 +74,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Captura/pause sao apresentacao da camera; gameplay le do PlayerInput.
 	if event.is_action_pressed(&"pause_menu"):
 		if DisplayServer.get_name() != "headless":
-			if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
-				Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-			else:
-				Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+			var is_captured: bool = Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if is_captured else Input.MOUSE_MODE_CAPTURED
 			get_viewport().set_input_as_handled()
 		return
 	if event is InputEventMouseButton:
@@ -115,17 +119,19 @@ func queue_look_delta(delta_yaw: float, delta_pitch: float) -> void:
 ## vassoura; chamado ao embarcar, senao o olhar residual vira voo de
 ## costas). Suave: so move o alvo, _smooth_look persegue.
 func recenter_to_heading() -> void:
-	_target_yaw = 0.0
-	_target_pitch = -0.18
+	_target_yaw = _rest_view().x
+	_target_pitch = _rest_view().y
 	_look_idle_sec = 99.0
+
+func _is_flying() -> bool: return _mode == Mode.FLIGHT or _mode == Mode.CRANE
+func _rest_view() -> Vector2: return CRANE_VIEW if _mode == Mode.CRANE else FLIGHT_VIEW
 
 ## Em voo sem olhar manual por >1s, o alvo desliza p/ tras do heading.
 func _follow_flight_heading(delta: float) -> void:
 	_look_idle_sec += delta
-	if _mode != Mode.FLIGHT or _inspect_zoom or _look_idle_sec < 1.0:
+	if not _is_flying() or _inspect_zoom or _look_idle_sec < 1.0:
 		return
-	var weight: float = 1.0 - exp(-0.9 * delta)
-	_target_yaw = lerp_angle(_target_yaw, 0.0, weight)
+	_target_yaw = lerp_angle(_target_yaw, _rest_view().x, 1.0 - exp(-0.9 * delta))
 
 ## Snap imediato (demo/teste/teleporte): alvo e camera juntos, com clamp.
 func apply_look_delta(delta_yaw: float, delta_pitch: float) -> void:
@@ -135,28 +141,26 @@ func apply_look_delta(delta_yaw: float, delta_pitch: float) -> void:
 	_apply_rotation()
 
 func _smooth_look(delta: float) -> void:
-	var stiffness: float = look_smoothing
-	if _mode == Mode.FLIGHT:
-		stiffness *= 0.55  # voo: camera mais pesada, menos enjoo no yaw
-	var weight: float = 1.0 - exp(-stiffness * delta)
+	var weight: float = 1.0 - exp(-look_smoothing * LOOK_WEIGHT.get(_mode, 1.0) * delta)
 	_yaw = lerp_angle(_yaw, _target_yaw, weight)
 	_pitch = lerpf(_pitch, _target_pitch, weight)
 	_apply_rotation()
 
 func _apply_rotation() -> void:
 	rotation.y = _yaw
-	if _spring_arm != null:
-		_spring_arm.rotation.x = _pitch
+	if _spring_arm != null: _spring_arm.rotation.x = _pitch
 
-func set_mode(mode: Mode) -> void: _mode = mode
+func set_mode(mode: Mode) -> void:
+	var is_new_view: bool = mode != _mode and (mode == Mode.CRANE or _mode == Mode.CRANE)
+	_mode = mode
+	if is_new_view and _is_flying(): recenter_to_heading()
 func get_mode() -> Mode: return _mode
 
 ## 0 = cruzeiro/parado, 1 = turbo: escala FOV/comprimento do modo FLIGHT.
 func set_flight_speed_factor(factor: float) -> void:
 	_flight_speed_factor = clampf(factor, 0.0, 1.0)
 
-func set_inspect_zoom(enabled: bool) -> void:
-	_inspect_zoom = enabled
+func set_inspect_zoom(enabled: bool) -> void: _inspect_zoom = enabled
 
 ## Alvos de enquadramento por modo: [comprimento, fov, ombro].
 func framing_targets() -> Vector3:
@@ -168,6 +172,8 @@ func framing_targets() -> Vector3:
 		Mode.FLIGHT:
 			return Vector3(default_length + 1.5 + 0.7 * _flight_speed_factor,
 				base_fov + 4.0 + 8.0 * _flight_speed_factor, shoulder_offset * 0.5)
+		Mode.CRANE:
+			return Vector3(default_length + 2.6, base_fov + 4.0, 0.0)
 		Mode.TUMBLE:
 			return Vector3(default_length + 1.1, base_fov - 5.0, shoulder_offset * 0.4)
 		_:
@@ -221,7 +227,7 @@ func _compose_camera(delta: float) -> void:
 		extra = Vector4(amp * 0.14 * sin(_shake_time * 1.13),
 				amp * 0.11 * sin(_shake_time * 1.71 + 1.3),
 				amp * 0.035 * sin(_shake_time * 0.87 + 2.1), 0.0)
-	_camera.position = CameraBoom.camera_spot(_spring_arm, _mode == Mode.FLIGHT)
+	_camera.position = CameraBoom.camera_spot(_spring_arm, _is_flying())
 	_camera.h_offset = extra.x
 	_camera.v_offset = extra.y
 	_camera.rotation.z = extra.z

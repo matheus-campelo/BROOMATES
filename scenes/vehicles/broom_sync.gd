@@ -9,9 +9,9 @@ extends Node
 ##       '- BroomSync (Node, after all of them)
 ##            '- BaitLauncher (Node)
 
-enum Hit { WOBBLE, BLOCKED, HARD_LANDING }
+enum Hit { WOBBLE, BLOCKED, HARD_LANDING, CARGO_LOST, CARGO_HELD }
 ## What the broom's BodySnapshot.flags say above the two bits of the landing state.
-enum Flag { TURBO = 4, OVERHEATED = 8, SHIELD = 16 }
+enum Flag { TURBO = 4, OVERHEATED = 8, SHIELD = 16, CRANE = 32 }
 
 const LANDING_BITS: int = 3
 
@@ -27,7 +27,8 @@ var _teleports: int = 0
 ## Guests only.
 var _mirror: BodyMirror = null
 var _shown_teleports: int = 0
-var _gauges: PackedByteArray = [255, 255]
+## Turbo and shield from empty to full, and how many times the horn has blown.
+var _gauges: PackedByteArray = [255, 255, 0]
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
@@ -47,11 +48,13 @@ func _ready() -> void:
 	_seat.host_decides = true
 	_seat.preferred_seat_index = -1
 	_seat.asked.connect(_on_asked)
+	_broom.get_winch().get_sight().watch(_seat, _camera)
 	_arena.prompts = _prompts
 	if not multiplayer.is_server():
 		_mirror = BodyMirror.new(_broom)
 		_broom.set_physics_process(false)
-		_broom.get_shield().set_physics_process(false)
+		for part: Node in [_broom.get_shield(), _broom.get_winch(), _broom.get_crane()]:
+			part.set_physics_process(false)
 		return
 	_swaps = SeatSwaps.new(_broom)
 	_swaps.changed.connect(_share_crew)
@@ -61,6 +64,8 @@ func _ready() -> void:
 	_broom.impact_wobble.connect(_tell_hit.bind(Hit.WOBBLE))
 	_broom.get_shield().blocked.connect(_tell_hit.bind(Hit.BLOCKED))
 	_broom.hard_landing.connect(_tell_hit.bind(Hit.HARD_LANDING))
+	_broom.get_cargo().cargo_slid.connect(func(held: bool) -> void:
+		_tell_hit(0.0, Hit.CARGO_HELD if held else Hit.CARGO_LOST))
 
 
 func _tell_prompts() -> void:
@@ -131,17 +136,19 @@ func share_crew(seats: PackedInt32Array, wanted: PackedInt32Array) -> void:
 	_match_crew()
 
 
-## Host to guest: where the broom and the bait are, and how full the gauges are.
+## Host to guest: where the broom, the bait and the hook are, and the gauges.
 @rpc("authority", "call_remote", "unreliable")
-func share_broom(broom: PackedByteArray, gauges: PackedByteArray, bait: PackedByteArray) -> void:
+func share_broom(broom: PackedByteArray, gauges: PackedByteArray, bait: PackedByteArray,
+		hook: PackedByteArray) -> void:
 	var now: float = WizardCrew.real_clock()
 	if not _mirror.receive(BodySnapshot.from_bytes(broom), now):
 		return
 	_gauges = gauges
 	_launcher.receive(bait, now)
+	_broom.get_winch().receive(hook, now)
 
 
-## Host to guest: the broom hit something.
+## Host to guest: the broom hit something, and what that did.
 @rpc("authority", "call_remote", "reliable")
 func show_hit(speed: float, hit: Hit) -> void:
 	match hit:
@@ -151,20 +158,24 @@ func show_hit(speed: float, hit: Hit) -> void:
 			_broom.get_shield().blocked.emit(speed)
 		Hit.HARD_LANDING:
 			_broom.hard_landing.emit(speed)
+		Hit.CARGO_LOST, Hit.CARGO_HELD:
+			_broom.get_cargo().cargo_slid.emit(hit == Hit.CARGO_HELD)
 
 
 func _send_broom() -> void:
 	var flags: int = (_broom.get_landing_state()
 			| Flag.TURBO * int(_broom.is_turbo_active())
 			| Flag.OVERHEATED * int(_broom.is_turbo_overheated())
-			| Flag.SHIELD * int(_broom.get_shield().is_up()))
+			| Flag.SHIELD * int(_broom.get_shield().is_up())
+			| Flag.CRANE * int(_broom.get_crane().is_on()))
 	var broom: BodySnapshot = BodyMirror.snapshot_of(
 			_broom, _crew.get_clock(), flags, _teleports)
 	var gauges: PackedByteArray = [roundi(_broom.get_turbo_charge() * 255.0),
-			roundi(_broom.get_shield().get_charge() * 255.0)]
+			roundi(_broom.get_shield().get_charge() * 255.0), _broom.get_horn().get_blows()]
 	var bait: PackedByteArray = _launcher.to_bytes(_crew.get_clock())
+	var hook: PackedByteArray = _broom.get_winch().to_bytes(_crew.get_clock())
 	for guest: int in _crew.get_guests():
-		share_broom.rpc_id(guest, broom.to_bytes(), gauges, bait)
+		share_broom.rpc_id(guest, broom.to_bytes(), gauges, bait, hook)
 
 
 func _share_crew() -> void:
@@ -213,6 +224,9 @@ func _show_broom(delta: float) -> void:
 	_broom.show_state(shown.flags & LANDING_BITS as Broom.LandingState, _gauges[0] / 255.0,
 			shown.has_flag(Flag.TURBO), shown.has_flag(Flag.OVERHEATED))
 	_broom.get_shield().show_state(shown.has_flag(Flag.SHIELD), _gauges[1] / 255.0)
+	_broom.get_crane().show_state(shown.has_flag(Flag.CRANE))
+	_broom.get_horn().show_blows(_gauges[2])
+	_broom.get_winch().advance(now, delta)
 	if shown.teleports != _shown_teleports:
 		_shown_teleports = shown.teleports
 		_arena.body_returned.emit(_broom, shown.position)

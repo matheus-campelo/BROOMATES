@@ -8,6 +8,7 @@ extends CharacterBody3D
 ##       |- CollisionShape3D, NameLabel (wizard_name_label.tscn)
 ##       |- VisualRoot (wizard_puppet.tscn)
 ##       |- PlayerInput (InputSnapshot), SeatController
+##       |- HandsController (CarryHands) > HoldPoint
 ##       '- WizardCosmetics
 ## The signals are WizardPlayer's, so sounds and effects treat both the same.
 
@@ -46,6 +47,7 @@ var _flown_left: float = 0.0
 @onready var _cosmetics: WizardCosmetics = $WizardCosmetics
 @onready var _input: InputSnapshot = $PlayerInput
 @onready var _seat: SeatController = $SeatController
+@onready var _hands: CarryHands = $HandsController
 @onready var _shake: WizardVoiceModifier = WizardVoiceModifier.wear(_visual)
 
 
@@ -121,7 +123,7 @@ func advance(now: float, delta: float) -> void:
 	_follow_cosmetic(WizardCosmetics.SLOT_HAT, Flag.HAT_OFF)
 	_follow_cosmetic(WizardCosmetics.SLOT_BEARD, Flag.BEARD_OFF)
 	_visual.update_animation(delta, Vector2(velocity.x, velocity.z).length(),
-			is_grounded(), velocity.y, is_crouching(), 0, is_tumbled(),
+			is_grounded(), velocity.y, is_crouching(), _hands.get_hold_weight(), is_tumbled(),
 			is_seated() and not _seat.is_sliding())
 	if _shown.teleports != before.teleports:
 		placed.emit(global_position)
@@ -190,6 +192,7 @@ func _let_go_in_silence(delta: float) -> void:
 
 func _follow_tumble(was_tumbled: bool) -> void:
 	if is_tumbled() and not was_tumbled:
+		_hands.force_drop()
 		_tilt.lie_down(TUMBLE_SEC)
 		_visual.play_tumble(TUMBLE_SEC)
 		tumble_started.emit(TUMBLE_SEC, velocity.normalized())

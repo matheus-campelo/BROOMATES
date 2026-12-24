@@ -89,6 +89,7 @@ func get_seat_definition(index: int) -> BroomSeatData:
 	return _crew.definition(index)
 func get_crew() -> BroomCrew: return _crew
 func get_shield() -> BroomShield: return _shield
+func get_cargo() -> BroomCargo: return _cargo
 func get_winch() -> Winch: return _winch
 func get_crane() -> BroomCrane: return _crane
 func get_horn() -> ArcaneHorn: return _horn

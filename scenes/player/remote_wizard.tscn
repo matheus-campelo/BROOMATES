@@ -6,6 +6,7 @@
 [ext_resource type="Script" path="res://scenes/player/wizard_cosmetics.gd" id="4"]
 [ext_resource type="Script" path="res://scenes/player/input_snapshot.gd" id="5"]
 [ext_resource type="Script" path="res://scenes/player/seat_controller.gd" id="6"]
+[ext_resource type="Script" path="res://scenes/player/carry_hands.gd" id="7"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 resource_local_to_scene = true
@@ -31,6 +32,12 @@ script = ExtResource("5")
 
 [node name="SeatController" type="Node" parent="."]
 script = ExtResource("6")
+
+[node name="HandsController" type="Node3D" parent="."]
+script = ExtResource("7")
+
+[node name="HoldPoint" type="Marker3D" parent="HandsController"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.05)
 
 [node name="WizardCosmetics" type="Node" parent="."]
 script = ExtResource("4")

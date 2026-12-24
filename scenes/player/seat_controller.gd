@@ -45,7 +45,7 @@ var _saved_collision_mask: int = 0
 var _saved_collision_layer: int = 0
 
 @onready var _wizard: CharacterBody3D = get_parent() as CharacterBody3D
-@onready var _hands: PlayerHands = get_node_or_null(^"../HandsController") as PlayerHands
+@onready var _hands: CarryHands = get_node_or_null(^"../HandsController") as CarryHands
 
 
 ## Null for a wizard without one, such as a stand-in of a test.

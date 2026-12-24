@@ -34,9 +34,13 @@ func receive(snapshot: BodySnapshot, now: float) -> bool:
 
 ## Moves the body and returns what it shows, or null before the first snapshot.
 func advance(now: float, delta: float) -> BodySnapshot:
-	if _buffer.is_empty():
-		return null
-	var shown: BodySnapshot = _buffer.sample(now, delta)
-	_body.global_transform = Transform3D(Basis(shown.rotation), shown.position)
-	_body.linear_velocity = shown.velocity
+	var shown: BodySnapshot = listen(now, delta)
+	if shown != null:
+		_body.global_transform = Transform3D(Basis(shown.rotation), shown.position)
+		_body.linear_velocity = shown.velocity
 	return shown
+
+
+## Only keeps up with the host, while something of this computer holds the body.
+func listen(now: float, delta: float) -> BodySnapshot:
+	return null if _buffer.is_empty() else _buffer.sample(now, delta)

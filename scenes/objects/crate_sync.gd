@@ -1,0 +1,184 @@
+class_name CrateSync
+extends Node
+## Keeps the shared crates of a room in step (CONTRACTS 7.5). Only the host moves
+## them: every player, the host's own too, asks for what its hands want, and the host
+## answers with who holds each crate, what is in the broom's basket and where the
+## loose ones are. A held or stowed crate follows its wizard or the broom with the
+## same code on every computer, so it never trails behind them.
+##
+## Tree: OnlineWorld (online_world.tscn)
+##       |- GreyboxArena, WizardPlayer, WizardCrew, Broom, BroomSync
+##       |- Crates (Node3D) > SharedCrate, one or more
+##       '- CrateSync (Node, after all of them)
+
+var _crates: Array[SharedCrate] = []
+## Indexes of the crates in the basket, from the bottom up, and to which side of the
+## broom each one weighs.
+var _basket: PackedInt32Array = []
+var _laterals: PackedFloat32Array = []
+
+@onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
+@onready var _arena: GreyboxArena = $"../GreyboxArena"
+@onready var _crew: WizardCrew = $"../WizardCrew"
+@onready var _broom_sync: BroomSync = $"../BroomSync"
+@onready var _cargo: BroomCargo = $"../Broom/BroomCargo"
+@onready var _hands: PlayerHands = $"../WizardPlayer/HandsController"
+@onready var _camera: Camera3D = $"../WizardPlayer/CameraRig/SpringArm3D/Camera3D"
+
+
+func _ready() -> void:
+	process_physics_priority = 3  # after hands and basket have placed what they hold
+	_crates.assign($"../Crates".get_children())
+	_hands.host_decides = true
+	_hands.asked.connect(_on_asked)
+	if multiplayer.is_server():
+		_crew.guest_entered.connect(_tell_everything)
+		_arena.body_returned.connect(_on_body_returned)
+		return
+	for crate: SharedCrate in _crates:
+		crate.follow_host()
+		crate.placed.connect(func(at: Vector3) -> void: _arena.body_returned.emit(crate, at))
+
+
+func _physics_process(delta: float) -> void:
+	if _net.state == NetworkManagerNode.OFFLINE:
+		return
+	if multiplayer.is_server():
+		_notice_hands()
+		_notice_basket()
+		if Engine.get_physics_frames() % WizardCrew.TICKS_PER_SEND == 0:
+			_send_places()
+		return
+	_match_hands()
+	for crate: SharedCrate in _crates:
+		crate.advance(_crew.get_clock(), delta, not _is_loose(crate))
+
+
+func _on_asked(act: PlayerHands.Act, body: RigidBody3D, charge: float) -> void:
+	request_hands.rpc_id(NetworkManagerNode.HOST_ID, act, _crates.find(body),
+			-_camera.global_basis.z, charge)
+
+
+## Any player to the host: my hands want this. crate is -1 unless they grab one.
+@rpc("any_peer", "call_local", "reliable")
+func request_hands(act: PlayerHands.Act, crate: int, aim: Vector3, charge: float) -> void:
+	if not multiplayer.is_server():
+		return
+	var wizard: CharacterBody3D = _crew.wizard_of(multiplayer.get_remote_sender_id())
+	if wizard == null or SeatController.of(wizard).is_seated() \
+			or bool(wizard.call(&"is_tumbled")):
+		return
+	var hands: CarryHands = CarryHands.of(wizard)
+	if not hands.is_holding():
+		if act == PlayerHands.Act.GRAB and crate >= 0 and crate < _crates.size():
+			_give(_crates[crate], hands)
+		elif act == PlayerHands.Act.TAKE_OUT:
+			hands.take_out()
+	elif act == PlayerHands.Act.PUT_DOWN:
+		hands.put_down()
+	elif act == PlayerHands.Act.THROW and aim.is_finite() and is_finite(charge):
+		hands.release_held(hands.throw_velocity(aim.normalized(), charge))
+
+
+func _give(crate: SharedCrate, hands: CarryHands) -> void:
+	if not _is_loose(crate):
+		_broom_sync.refuse.rpc_id(_crew.peer_of(hands.get_parent()), &"crate_taken")
+	elif hands.can_reach(crate):
+		hands.grab_body(crate)
+
+
+## Host to guest: who has this crate in hands now, 0 for nobody, and how fast it left
+## the last ones.
+@rpc("authority", "call_remote", "reliable")
+func share_holder(crate: int, holder: int, launch: Vector3) -> void:
+	_crates[crate].holder = holder
+	_crates[crate].launch = launch
+
+
+## Host to guest: what is in the basket.
+@rpc("authority", "call_remote", "reliable")
+func share_basket(crates: PackedInt32Array, laterals: PackedFloat32Array) -> void:
+	_basket = crates
+	_laterals = laterals
+
+
+## Host to guest: where the crates are.
+@rpc("authority", "call_remote", "unreliable")
+func share_places(places: Array[PackedByteArray]) -> void:
+	for index: int in places.size():
+		_crates[index].receive(places[index], WizardCrew.real_clock())
+
+
+func _notice_hands() -> void:
+	for index: int in _crates.size():
+		var crate: SharedCrate = _crates[index]
+		var hands: CarryHands = _hands_on(crate)
+		var holder: int = _crew.peer_of(hands.get_parent()) if hands != null else 0
+		if holder != crate.holder:
+			crate.holder = holder
+			crate.launch = crate.linear_velocity
+			for guest: int in _crew.get_guests():
+				share_holder.rpc_id(guest, index, holder, crate.launch)
+
+
+func _notice_basket() -> void:
+	var crates: PackedInt32Array = []
+	var laterals: PackedFloat32Array = []
+	for item: CargoItem in _cargo.get_items():
+		crates.append(_crates.find(item.body))
+		laterals.append(item.lateral_m)
+	if crates != _basket:
+		_basket = crates
+		_laterals = laterals
+		for guest: int in _crew.get_guests():
+			share_basket.rpc_id(guest, _basket, _laterals)
+
+
+func _send_places() -> void:
+	var places: Array[PackedByteArray] = []
+	for crate: SharedCrate in _crates:
+		places.append(crate.to_bytes(_crew.get_clock()))
+	for guest: int in _crew.get_guests():
+		share_places.rpc_id(guest, places)
+
+
+func _tell_everything(guest: int) -> void:
+	for index: int in _crates.size():
+		share_holder.rpc_id(guest, index, _crates[index].holder, Vector3.ZERO)
+	share_basket.rpc_id(guest, _basket, _laterals)
+
+
+## Out of old hands, then in and out of the basket, then into new hands: a crate is
+## never in two of them. A wizard this computer has not heard of yet gets it later.
+func _match_hands() -> void:
+	for crate: SharedCrate in _crates:
+		var hands: CarryHands = _hands_on(crate)
+		if hands != null and _crew.peer_of(hands.get_parent()) != crate.holder:
+			hands.release_held(crate.launch)
+	var stowed: Array[RigidBody3D] = []
+	for index: int in _basket:
+		stowed.append(_crates[index])
+	_cargo.show_load(stowed, _laterals)
+	for crate: SharedCrate in _crates:
+		var wizard: CharacterBody3D = _crew.wizard_of(crate.holder)
+		# One that just fell dropped it here before the host could say so.
+		if wizard != null and _is_loose(crate) and not bool(wizard.call(&"is_tumbled")):
+			CarryHands.of(wizard).grab_body(crate)
+
+
+func _is_loose(crate: SharedCrate) -> bool:
+	return _hands_on(crate) == null and not _cargo.holds(crate)
+
+
+## The hands that have it on this computer, or null.
+func _hands_on(crate: SharedCrate) -> CarryHands:
+	for wizard: Node in get_tree().get_nodes_in_group(&"players"):
+		var hands: CarryHands = CarryHands.of(wizard)
+		if hands.get_held_body() == crate:
+			return hands
+	return null
+
+
+func _on_body_returned(body: Node3D, _at: Vector3) -> void:
+	if body is SharedCrate:
+		(body as SharedCrate).teleports = ((body as SharedCrate).teleports + 1) % 256

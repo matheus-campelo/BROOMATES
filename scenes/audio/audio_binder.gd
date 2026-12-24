@@ -137,6 +137,26 @@ func bind_broom(broom: RigidBody3D) -> void:
 			func(speed: float) -> void:
 				_director.play_at(&"shield_hit", broom.global_position,
 						clampf(speed / 6.0, 0.7, 1.3)))
+	_bind_tools(broom as Broom)
+
+
+func _bind_tools(broom: Broom) -> void:
+	var winch: Winch = broom.get_winch()
+	winch.fired.connect(func() -> void:
+		_director.play_at(&"winch_fire", winch.get_muzzle_position(), 1.0))
+	winch.caught.connect(func() -> void:
+		_director.play_at(&"winch_catch", winch.get_hook_position(), 1.0))
+	winch.let_go.connect(func() -> void:
+		_director.play_at(&"anchor_release", winch.get_hook_position(), 0.9, 1.35))
+	broom.get_crane().locked.connect(func() -> void:
+		_director.play_at(&"crane_lock", broom.global_position, 1.0))
+	broom.get_crane().freed.connect(func() -> void:
+		_director.play_at(&"crane_lock", broom.global_position, 0.7, 0.75))
+	broom.get_horn().blown.connect(func() -> void:
+		_director.play_at(&"arcane_horn", broom.global_position, 1.3))
+	broom.get_cargo().cargo_slid.connect(func(held: bool) -> void:
+		_director.play_at(&"effort_grunt" if held else &"tumble",
+				broom.global_position, 1.0))
 
 
 func bind_arena(arena: Node) -> void:

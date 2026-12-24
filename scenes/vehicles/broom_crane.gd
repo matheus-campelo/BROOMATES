@@ -13,8 +13,11 @@ signal freed
 const STIFFNESS: float = 2.6
 const HOLD_ACCEL: float = 9.0
 const NUDGE_SPEED: float = 1.1
+## Pilots stop the broom over the hole, not its nose, which is 2.3 m ahead: anything to
+## lift this near the nose is what they came for.
+const GRASP_M: float = 3.5
 ## The point follows a broom that something carried further away than this.
-const LEASH_M: float = 2.5
+const LEASH_M: float = 4.0
 const HALO_TURNS_PER_S: float = 0.18
 const POP_S: float = 0.3
 
@@ -27,8 +30,7 @@ var _tween: Tween = null
 
 
 func _ready() -> void:
-	_broom.impact_wobble.connect(func(_speed: float) -> void: _set_on(false))
-	_broom.anchor_engaged.connect(_set_on.bind(false))
+	_broom.impact_wobble.connect(_on_impact_wobble)
 
 
 func is_on() -> bool: return _on
@@ -41,7 +43,7 @@ func toggle() -> bool:
 	# Where it would stop anyway, so that locking it in flight does not yank it back,
 	# with the hook right over whatever is there to lift.
 	_point = _broom.global_position + _broom.linear_velocity / STIFFNESS
-	var below: PhysicsBody3D = _broom.get_winch().find_below()
+	var below: PhysicsBody3D = _broom.get_winch().find_below(GRASP_M)
 	if below != null:
 		var off: Vector3 = (WinchAim.hook_point(below) - _broom.get_winch().get_muzzle_position()
 				+ _broom.global_position - _point)
@@ -67,7 +69,13 @@ func accel(state: PhysicsDirectBodyState3D, alt_axis: float) -> Vector3:
 
 
 func _physics_process(_delta: float) -> void:
-	if _on and not _broom.freeze and not _broom.get_crew().is_driven(&"yaw"):
+	if _broom.is_anchored() or not _broom.get_crew().is_driven(&"yaw"):
+		_set_on(false)
+
+
+func _on_impact_wobble(_speed: float) -> void:
+	# A guest hears of the knock before its delayed picture of the broom gets there.
+	if is_physics_processing():
 		_set_on(false)
 
 

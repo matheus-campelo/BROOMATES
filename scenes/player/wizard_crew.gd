@@ -202,7 +202,9 @@ func _add_remote(peer_id: int, first: BodySnapshot) -> void:
 	remote.placed.connect(func(at: Vector3) -> void: _arena.body_returned.emit(remote, at))
 	_audio.bind_wizard(remote)
 	_audio.bind_seat(SeatController.of(remote), remote)
+	_audio.bind_hands(CarryHands.of(remote), remote)
 	_vfx.bind_wizard(remote)
+	_vfx.bind_hands(CarryHands.of(remote))
 	_remotes[peer_id] = remote
 	wizard_arrived.emit(peer_id, remote)
 
@@ -226,6 +228,7 @@ func _on_peer_left(peer_id: int) -> void:
 		return
 	var remote: RemoteWizard = _remotes[peer_id]
 	_remotes.erase(peer_id)
+	CarryHands.of(remote).force_drop()
 	_vfx.play_dust_at(remote.global_position, 1.4)
 	remote.queue_free()
 
