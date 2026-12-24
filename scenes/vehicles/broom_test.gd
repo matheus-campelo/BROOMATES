@@ -1,13 +1,16 @@
-extends Node3D
+extends "res://scenes/main/graphics_preset.gd"
 ## Cena de teste minima do M0.3 (nao e a arena do M0.4): piso greybox, vassoura
 ## ancorada no chao e camera que segue. Serve para exercitar os 2 controles
 ## locais e para os screenshots do PR.
 ##
 ## Arvore: BroomTest (Node3D)
-## |- WorldEnvironment, Sun (DirectionalLight3D)
+## |- WorldEnvironment, Sun (DirectionalLight3D): names graphics_preset.gd looks
+## |    for, so `-- --mood=cold --preset=low` works here
 ## |- Floor (StaticBody3D layer 1) + CollisionShape3D + MeshInstance3D
 ## |- PillarA/B/C (StaticBody3D) referencias de altura/distancia
 ## |- Broom (instancia de broom.tscn)
+## |- LookDev (Node3D): Altar, Showcase, Crate (Bottle, Crt), Puddle, SmallPuddle
+## |    and Lantern, the test props of the special materials (M2.7b)
 ## |- FollowCamera (Camera3D)
 ## '- HUD (CanvasLayer) > ControlsLabel (Label)
 
@@ -17,6 +20,7 @@ var _label: Label
 
 
 func _ready() -> void:
+	super._ready()
 	_broom = $Broom as Broom
 	_camera = $FollowCamera as Camera3D
 	_label = $HUD/ControlsLabel as Label

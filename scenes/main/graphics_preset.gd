@@ -7,18 +7,25 @@ extends Node3D
 ## sobre o SMAA na silhueta toy) - nada de AA duplicado.
 ## MEDIUM (padrao): AgX + SSAO + fog (normal e volumetrica) + glow,
 ## sombra direcional PSSM4 ate 60 m, SMAA, escala 1.0.
-## LOW: mesmo ceu/tonemap, mas SSAO, fog, fog volumetrica e glow
+## LOW: mesmo ceu/tonemap, mas SSAO, fog (menos no frio), fog volumetrica e glow
 ## desligados no Environment, sombra do sol desligada, SMAA desligado
 ## e escala 0.75 (meta 60 fps em PC medio, GDD §7). Nada de custo alto
 ## fica ligado "por fora" do preset.
 ##
 ## Uso: rodar com `-- --preset=low` ou trocar [member preset] no inspetor.
 ## O menu de configuracoes (M4.4) vai chamar [method apply_preset].
+##
+## The mood (docs/ART_DIRECTION.md section 3) is chosen the same way, with
+## `-- --mood=cold` or [member mood], and works in both presets. In the cold
+## storage the sun is off: only lamps light it.
 
 enum Preset { MEDIUM, LOW }
+enum Mood { WARM, COLD }
 
-const ENV_MEDIUM: Environment = preload("res://assets/environments/base_world_env.tres")
-const ENV_LOW: Environment = preload("res://assets/environments/base_world_env_low.tres")
+const ENVIRONMENTS: Dictionary[Mood, Environment] = {
+	Mood.WARM: preload("res://assets/environments/base_world_env.tres"),
+	Mood.COLD: preload("res://assets/environments/cold_storage_env.tres"),
+}
 
 const MEDIUM_AA: Viewport.ScreenSpaceAA = Viewport.SCREEN_SPACE_AA_SMAA
 const LOW_AA: Viewport.ScreenSpaceAA = Viewport.SCREEN_SPACE_AA_DISABLED
@@ -32,6 +39,12 @@ const MEDIUM_SHADOW_MAX_DISTANCE: float = 60.0
 		if is_node_ready():
 			apply_preset(preset)
 
+@export var mood: Mood = Mood.WARM:
+	set(value):
+		mood = value
+		if is_node_ready():
+			apply_preset(preset)
+
 var _applying: bool = false
 
 
@@ -41,6 +54,8 @@ func _ready() -> void:
 			preset = Preset.LOW
 		elif arg == "--preset=medium":
 			preset = Preset.MEDIUM
+		elif arg == "--mood=cold":
+			mood = Mood.COLD
 	apply_preset(preset)
 
 
@@ -58,13 +73,15 @@ func apply_preset(value: Preset) -> void:
 	var world_environment: WorldEnvironment = get_node_or_null(
 		^"WorldEnvironment") as WorldEnvironment
 	if world_environment != null:
-		world_environment.environment = ENV_LOW if low else ENV_MEDIUM
+		var environment: Environment = ENVIRONMENTS[mood]
+		world_environment.environment = _low(environment) if low else environment
 
 	var sun: DirectionalLight3D = get_node_or_null(^"Sun") as DirectionalLight3D
 	if sun != null:
 		# Sombra direcional e o custo fixo mais caro da arena greybox;
 		# no LOW ela desliga inteira (sem PSSM "baratinho" escondido).
 		sun.shadow_enabled = not low
+		sun.visible = mood == Mood.WARM
 		if not low:
 			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 			sun.directional_shadow_max_distance = MEDIUM_SHADOW_MAX_DISTANCE
@@ -76,3 +93,13 @@ func apply_preset(value: Preset) -> void:
 		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		viewport.scaling_3d_scale = LOW_SCALE if low else MEDIUM_SCALE
 	_applying = false
+
+
+func _low(environment: Environment) -> Environment:
+	var low: Environment = environment.duplicate() as Environment
+	low.ssao_enabled = false
+	low.volumetric_fog_enabled = false
+	low.glow_enabled = false
+	# The cold keeps its plain fog: without it, the low preset sees further.
+	low.fog_enabled = mood == Mood.COLD
+	return low

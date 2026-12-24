@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/acid_puddle.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://tig4to07cmgc" path="res://assets/materials/palette_atlas.png" id="2_atlas"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/palette_atlas = ExtResource("2_atlas")
+shader_parameter/body_tone = Vector2(0.625, 0.625)
+shader_parameter/deep_tone = Vector2(0.625, 0.71875)
+shader_parameter/border_tone = Vector2(0.625, 0.53125)
+shader_parameter/glow = 0.6
+shader_parameter/roughness_value = 0.25

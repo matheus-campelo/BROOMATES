@@ -37,7 +37,7 @@ Um único atlas compacto (`512×512`, com margens generosas entre blocos para ev
 O atlas é desenhado por `tools/palette/make_palette_atlas.gd`: para mudar uma cor, mude o valor lá e rode o script. A posição de um tom não muda, porque os materiais apontam para ela.
 
 - **Superfícies grandes** (pisos, paredes, teto, prateleiras amplas) usam `assets/materials/triplanar_noise.tres` (projeção triplanar + `FastNoiseLite` sutil), eliminando UVs complexos e repetição chapada.
-- **Materiais especiais reutilizáveis (`M2.7`):** `emissive_arcane.tres` (altares/runas com glow contido), `glass_stylized.tres` (vitrine/garrafas/CRT) e `acid_puddle.tres` (poças estilizadas com movimento sutil).
+- **Materiais especiais reutilizáveis (`M2.7b`):** `emissive_arcane.tres` (altares/runas com glow contido), `glass_stylized.tres` (vitrine/garrafas/CRT, com bordas fechadas e dois riscos de reflexo) e `acid_puddle.tres` (poças estilizadas com movimento sutil: bolhas que incham e estouram). Como usar cada um: [`docs/CONTRACTS.md`](CONTRACTS.md) §10.
 
 ---
 
@@ -50,7 +50,8 @@ O atlas é desenhado por `tools/palette/make_palette_atlas.gd`: para mudar uma c
 | **Mood C — Câmara Fria (terror)** | `cold_storage_env.tres` (escuridão azul-fria, fog densa curta) | Quase sem luz ambiente; lanternas, Torradeira Amaldiçoada e farol da vassoura guiam a visão | Estranhamento imediato pro Manequim; trilha zerada e foco em áudio espacial |
 
 - **Regra dura de luzes:** teto de luzes dinâmicas com sombra por módulo em [`docs/CONTRACTS.md`](CONTRACTS.md) §10 (meta de performance idem). Use *emission* + *glow* contido para placas, botões, neons e indicadores.
-- **Preset gráfico baixo:** desliga **SSAO** e **fog volumétrica**, preservando AgX, cor quente e leitura das silhuetas.
+- **Preset gráfico baixo:** desliga **SSAO** e **fog volumétrica**, preservando AgX, a cor do clima (quente ou fria) e a leitura das silhuetas.
+- **Ver os climas:** `scenes/vehicles/broom_test.tscn` tem os materiais especiais em props de teste e abre em qualquer clima e preset (`-- --mood=cold --preset=low`).
 
 ---
 
