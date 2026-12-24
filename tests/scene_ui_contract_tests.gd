@@ -63,9 +63,9 @@ func _test_signs_fit_their_boards(world: Node3D) -> void:
 			"%s: text %s fits its board %s" % [sign_name, text.size, board.size])
 
 
-# Bug: the ramp ran through the abyss sign and hid its text from the front.
+# Bug: the ramp hid the abyss sign and an arch pillar hid the rings sign.
 func _test_signs_have_a_clear_front(world: Node3D) -> void:
-	const READER: Vector3 = Vector3(0.0, 0.6, 2.0)
+	const READER: Vector3 = Vector3(0.0, 0.6, 3.5)
 	var space: PhysicsDirectSpaceState3D = world.get_world_3d().direct_space_state
 	for sign_name: String in SIGNS:
 		var board: Node3D = world.get_node("GreyboxArena/" + sign_name) as Node3D

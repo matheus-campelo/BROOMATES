@@ -130,6 +130,9 @@ Mapeamento, **não escopo novo**: cada linha é sistema já descrito no GDD que 
 - [x] **M0.7 — Placa do abismo, faixa final e câmera fora do chapéu** · branch: `inf/corrigir-placa-do-abismo-faixa-final-e-camera-na-61cf`
   - Arquivos: `scenes/main/game_world.tscn` (a placa do abismo sai de dentro da rampa e fica ao lado da borda, virada para o pad), `scenes/player/player_hud.gd` (a faixa do objetivo desce para baixo do título quando a janela é estreita demais para os dois), `scenes/player/camera_boom.gd` + `third_person_camera.gd` (com parede atrás, a câmera sobe por cima do chapéu em vez de parar no ombro; em voo, a viga do arco não a puxa mais para dentro do mago), `tests/camera_boom_tests.gd` e `tests/scene_ui_contract_tests.gd`.
   - Pronto quando: o texto da placa do abismo é lido inteiro de frente, a pontuação final não cobre BROOMMATES a 1280 px de largura, e a câmera fica fora do chapéu com o mago encostado na parede e com a vassoura passando sob o arco.
+- [x] **M0.8 — Placa dos anéis fora de trás do arco** · branch: `inf/move-the-rings-sign-out-from-behind-the-arch-41b8`
+  - Arquivos: `scenes/main/game_world.tscn` (a placa ENTREGA DA GUILDA sai de trás do pilar oeste do arco e fica à esquerda do caminho, entre o pad e os obstáculos, virada para o pad) e `tests/scene_ui_contract_tests.gd` (a frente de cada placa é conferida a 3,5 m, não mais a 2 m).
+  - Pronto quando: quem sai andando do pad lê a placa inteira, sem pilar nem caixa na frente.
 - [ ] **GATE M0 (Playtest humano — Go/No-Go):** limiares da tabela "Gates mensuráveis" (2 duplas novas, explicação ≤60s, circuito ≤5 min, 0 intervenções). Ressalva registrada: o desenho atual testa a vassoura em tela única (P2 sem input a pé/câmera próprios, ver M0.4) — o gate aprova pilotar junto, não andar/embarcar em dupla; isso só é provado no M1/M2. Reprovar = pivotar controle antes do M1.
 
 ---
