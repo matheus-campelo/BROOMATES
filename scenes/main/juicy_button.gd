@@ -32,7 +32,7 @@ func set_usable(usable: bool) -> void:
 	focus_mode = Control.FOCUS_ALL if usable else Control.FOCUS_NONE
 
 
-func sound_through(audio: AudioDirector) -> void:
+func sound_through(audio: AudioManagerNode) -> void:
 	focus_entered.connect(audio.play_ui.bind(&"ui_click", 0.35, 1.25))
 	pressed.connect(audio.play_ui.bind(&"ui_confirm"))
 

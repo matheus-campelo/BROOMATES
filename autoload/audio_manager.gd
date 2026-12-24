@@ -1,0 +1,125 @@
+class_name AudioManagerNode
+extends Node
+## Every sound of the game is played here, from the menu to the arena. The recipes in
+## data/audio/sfx_bank.tres become sounds once, when the game opens.
+##
+## Tree: AudioManager (Node, autoload)
+##       |- Voice1..Voice32 (AudioStreamPlayer3D, bus SFX)
+##       '- AudioMix (sounds of the screens, ambience and music)
+## Each computer plays what it sees happen: sounds never travel through the network.
+##
+## CI checks each script alone, where autoload names do not exist: reach this node
+## with get_node(^"/root/AudioManager"), typed by the class name.
+
+signal sfx_played(sfx_id: StringName)
+
+const BANK: SfxBankData = preload("res://data/audio/sfx_bank.tres")
+## Four wizards thrown off the broom ask for 17 sounds in one frame, and their hats and
+## beards bounce while those still ring.
+const VOICES: int = 32
+const HEADROOM_DB: float = -3.0
+const LOUDEST_DB: float = -2.0
+const QUIETEST: float = 0.2
+const STRONGEST: float = 1.6
+## Seeds this far apart give takes of one sound that do not resemble each other.
+const TAKE_SEED_GAP: int = 7919
+
+var _recipes: Dictionary[StringName, SfxRecipeData] = {}
+var _streams: Dictionary[StringName, AudioStream] = {}
+var _voices: Array[AudioStreamPlayer3D] = []
+var _next_voice: int = 0
+var _mix: AudioMix = AudioMix.new()
+
+
+func _ready() -> void:
+	for recipe: SfxRecipeData in BANK.recipes:
+		_recipes[recipe.id] = recipe
+		_streams[recipe.id] = _takes_of(recipe)
+	for number: int in VOICES:
+		var voice: AudioStreamPlayer3D = _new_voice()
+		voice.name = "Voice%d" % (number + 1)
+		add_child(voice)
+		_voices.append(voice)
+	_mix.name = "AudioMix"
+	add_child(_mix)
+
+
+## Plays it at that place in the world. False when the bank has no such sound.
+func play_at(sfx_id: StringName, at: Vector3, intensity: float = 1.0,
+		pitch: float = 1.0) -> bool:
+	if not _has(sfx_id):
+		return false
+	var voice: AudioStreamPlayer3D = _claim_voice()
+	voice.stream = _streams[sfx_id]
+	voice.global_position = at
+	voice.volume_db = _volume_of(sfx_id, intensity)
+	voice.pitch_scale = pitch
+	voice.play()
+	sfx_played.emit(sfx_id)
+	return true
+
+
+## Plays it for whoever is at this computer, coming from nowhere in the world.
+func play_ui(sfx_id: StringName, intensity: float = 1.0, pitch: float = 1.0) -> bool:
+	if not _has(sfx_id):
+		return false
+	_mix.play_ui(_streams[sfx_id], _volume_of(sfx_id, intensity), pitch)
+	sfx_played.emit(sfx_id)
+	return true
+
+
+## A player of its own for a sound that goes along with something or can be cut short.
+## It is a silent child of `owner`, who plays it, stops it and takes it along when freed.
+func player_on(sfx_id: StringName, owner: Node3D) -> AudioStreamPlayer3D:
+	var voice: AudioStreamPlayer3D = _new_voice()
+	voice.stream = _streams[sfx_id]
+	voice.volume_db = _volume_of(sfx_id, 1.0)
+	owner.add_child(voice)
+	return voice
+
+
+## From 0, calm, to 1, flying at full speed: the music rises with it.
+func set_excitement(value: float) -> void:
+	_mix.excitement = value
+
+
+func _has(sfx_id: StringName) -> bool:
+	if not _streams.has(sfx_id):
+		push_warning("AudioManager: no sound called %s" % sfx_id)
+		return false
+	return true
+
+
+func _takes_of(recipe: SfxRecipeData) -> AudioStreamRandomizer:
+	var takes: AudioStreamRandomizer = AudioStreamRandomizer.new()
+	takes.random_pitch = 1.0 + recipe.pitch_jitter
+	for take: int in recipe.takes:
+		takes.add_stream(-1, SfxSynth.render(recipe,
+				(hash(recipe.id) & 0xFFFF) + take * TAKE_SEED_GAP))
+	return takes
+
+
+func _new_voice() -> AudioStreamPlayer3D:
+	var voice: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
+	voice.bus = &"SFX"
+	voice.unit_size = 4.0
+	voice.max_distance = 45.0
+	voice.max_db = 0.0
+	return voice
+
+
+func _volume_of(sfx_id: StringName, intensity: float) -> float:
+	var asked_db: float = linear_to_db(clampf(intensity, QUIETEST, STRONGEST))
+	return minf(_recipes[sfx_id].volume_db + HEADROOM_DB + asked_db, LOUDEST_DB)
+
+
+## The next free one, or the one that started longest ago when all of them are busy.
+func _claim_voice() -> AudioStreamPlayer3D:
+	var chosen: int = _next_voice
+	for offset: int in VOICES:
+		var index: int = (_next_voice + offset) % VOICES
+		if not _voices[index].playing:
+			chosen = index
+			break
+	_next_voice = (chosen + 1) % VOICES
+	return _voices[chosen]

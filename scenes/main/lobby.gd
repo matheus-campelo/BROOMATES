@@ -19,7 +19,7 @@ const ARRIVAL_GAP_SEC: float = 0.22
 const FIRST_ARRIVAL_SEC: float = 0.75
 
 var net: NetworkManagerNode
-var audio: AudioDirector
+var audio: AudioManagerNode
 
 ## Who was already in the room drops in one by one, once the camera is close.
 var _opening: bool = true

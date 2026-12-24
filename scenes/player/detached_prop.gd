@@ -6,12 +6,18 @@ extends RigidBody3D
 ## quicando no cenario sem travar magos nem vassoura (docs/CONTRACTS.md §1).
 
 signal collected(prop_slot: StringName)
+## Hit the ground: `speed` is how much its velocity changed at once (m/s).
+signal bounced(speed: float)
+
+## Above what gravity (0.16 m/s) or rolling to a stop changes in one physics tick.
+const BOUNCE_MIN_SPEED: float = 1.5
 
 @export var slot: StringName = &"hat"
 @export var pickup_delay: float = 0.35
 
 var _age: float = 0.0
 var _collected: bool = false
+var _last_velocity: Vector3 = Vector3.ZERO
 
 @onready var _visual_pivot: Node3D = $VisualPivot
 
@@ -23,6 +29,11 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_age += delta
+	var jolt: float = linear_velocity.distance_to(_last_velocity)
+	_last_velocity = linear_velocity
+	# The arena stops it in mid-air too, to put it back when it falls off the island.
+	if jolt > BOUNCE_MIN_SPEED and get_contact_count() > 0:
+		bounced.emit(jolt)
 
 
 func setup(
@@ -56,6 +67,7 @@ func setup(
 			pivot.add_child(copy)
 
 	linear_velocity = launch_velocity
+	_last_velocity = launch_velocity
 	angular_velocity = spin_velocity
 
 

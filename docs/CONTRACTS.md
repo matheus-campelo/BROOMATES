@@ -206,7 +206,7 @@ Os números são hipótese até a telemetria do M3.11, que pode recalibrá-los.
 | `NetworkManager` | `res://autoload/network_manager.gd` | ENet (LAN dev) / Steam P2P (externo), lobby host/join, RPCs e seed | `peer_connected_game(peer_id: int)`, `peer_disconnected_game(peer_id: int)`, `seed_synced(world_seed: int)`, `connection_state_changed(state: StringName)`, `match_started()` |
 | `EconomyManager` | `res://autoload/economy_manager.gd` | Sinergias do Grimório, página arrancada (teto 2 equipadas), saldo e upgrades | `balance_changed(new_balance: int)`, `quota_updated(paid: int, target: int)`, `torn_page_saved(spell_id: StringName)`, `cycle_quota_result(success: bool)` |
 | `NoiseSystem` | `res://autoload/noise_system.gd` | Pulsos de ruído com raio por fonte (buzina 25m, quebra 15m, registradora 12m, torradeira/transcrição 10m, corrida 6m) | `noise_emitted(origin: Vector3, radius: float, source_tag: StringName)` |
-| `AudioManager` | `res://autoload/audio_manager.gd` | Pool de SFX 3D espaciais e troca de ambiência por módulo | `ambience_changed(zone_id: StringName)` |
+| `AudioManager` | `res://autoload/audio_manager.gd` | Todo som do jogo: pool de SFX 3D, sons de tela, ambiência e música; troca de ambiência por módulo quando houver módulos | `sfx_played(sfx_id: StringName)`, `ambience_changed(zone_id: StringName)` (com os módulos, no M3) |
 | `SaveManager` | `res://autoload/save_manager.gd` | Persistência local versionada (schema §8): progressão do grupo e configurações; só o host escreve economia | `save_loaded(version: int)`, `save_written()`, `save_recovered(from_backup: bool)` |
 
 ### 5.1 `NetworkManager` (M1.1)
@@ -231,6 +231,24 @@ O CI confere cada script sozinho, sem os autoloads, então o nome `NetworkManage
 - **Ordem ao sair ou cair:** `peer_disconnected_game` de cada um, depois `connection_state_changed(&"offline")`, com `last_error` já preenchido.
 - **Convite aceito (M1.6):** `transport.invite_accepted` chama `join_room` de qualquer lugar do jogo, sem passar por tela nenhuma. Quem estiver numa cena de jogo sai dela: o nó `InviteExit` da `arena_base.tscn` volta ao menu quando o estado vira `&"connecting"`, ou já está assim quando a cena abre, e o menu mostra a busca. Numa partida em rede a sala acaba antes, e quem volta ao menu é o `WizardCrew`; o `InviteExit` então não faz nada, para o menu não abrir duas vezes. Cena de partida que não herde da `arena_base.tscn` precisa do mesmo nó, e uma transição que leve a outra cena para quando o convite chega (`_show_search` no menu).
 - **Troca de cena:** nunca chame `change_scene_to_*` de um tween ou de um `create_timer`, nem com `call_deferred`. O Godot põe a cena nova na árvore antes de rodar os tweens e timers do quadro, então a troca só acontece no quadro seguinte, e o que fica na tela enquanto a arena carrega é um quadro sem cena, todo cinza. O `Curtain` do menu espera o próximo `process_frame`.
+
+### 5.2 `AudioManager` (M2.8)
+
+Registrado no `project.godot`.
+É o único caminho de som do jogo, com exceção da voz (§7.4): nenhuma cena cria player, bus ou música próprios.
+Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`, pelo mesmo motivo da §5.1.
+
+| Membro | Contrato |
+| --- | --- |
+| `play_at(sfx_id, at, intensity = 1.0, pitch = 1.0) -> bool` | Toca no mundo, no bus `SFX`. `intensity` vai de 0,2 a 1,6. `false` se o banco não tem o som |
+| `play_ui(sfx_id, intensity = 1.0, pitch = 1.0) -> bool` | Toca só para quem está neste computador, no bus `UI` |
+| `player_on(sfx_id, owner) -> AudioStreamPlayer3D` | Um player próprio, filho de `owner`, para som que acompanha algo ou pode ser cortado no meio (o turbo hoje; a transcrição de 3 s no M2.4). Quem pediu toca e para |
+| `set_excitement(value)` | De 0 a 1: a música sobe com o voo |
+| `sfx_played(sfx_id)` | Sai a cada som tocado por `play_at` e `play_ui`. É o gancho das legendas (M2.13) |
+
+- **Os sons são receitas:** `data/audio/sfx_bank.tres`, sintetizadas uma vez quando o jogo abre. Som novo é uma receita nova ali, sem código.
+- **Quem ouve a arena:** o `AudioDirector` de cada arena liga os sinais do jogo aos sons e não toca nada sozinho. Som nunca trafega na rede: cada computador toca o que vê acontecer.
+- **Sem corte e sem *clipping*:** são 32 vozes, e o `Master` tem um limitador em −1 dBFS. O `audio_sfx_check.gd` confere os dois com os 17 sons de quatro magos arremessados de uma vez, ouvidos a 1 m.
 
 ---
 
@@ -522,8 +540,8 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Modelos:** GLB em `assets/models/`, nome `snake_case` por categoria (`prop_crate.glb`, `module_shelf_a.glb`); silhuetas gordinhas, bordas chanfradas, smooth shading; sem texturas fotográficas nem UV complexo (palette atlas / triplanar, GDD §7).
 - **Esqueleto unificado dos magos (15–18 ossos, `BoneAttachment3D`):** sockets fixos `HatBone`, `BeardBone`, `HandR`, `HandL`, `HeadBone` (alinhado ao `HeadAnchor` de LOS do Manequim).
 - **Orçamento:** props ≤5k triângulos, módulo de ilha ≤60k, personagem ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92, `metallic` ~0; **≤2 luzes dinâmicas com sombra por módulo**, **≤700 draw calls/vista**, **≤1,5 GB VRAM** (1080p Preset Médio).
-- **Áudio:** OGG em `assets/audio/` (`sfx_*`, `amb_*`), normalizado a −16 LUFS integrado para SFX de gameplay; sons importantes têm legenda (acessibilidade, GDD §7).
-- **Audio Bus Layout (`assets/audio/default_bus_layout.tres`, antecipado na Onda 3 juice; mixagem fina no `M2.8`):** `Master` ← `SFX`, `Ambience`, `Music`, `Voice`, `UI`. Registrado em `project.godot` (`[audio] buses/default_bus_layout`); `AudioMix.ensure_buses()` recria o que faltar em runtime.
+- **Áudio:** até o passe final (M4.7), todo SFX é receita sintetizada em `data/audio/sfx_bank.tres` (§5.2), sem arquivo de áudio. Arquivo que entrar vai em OGG para `assets/audio/` (`sfx_*`, `amb_*`), normalizado a −16 LUFS integrado para SFX de gameplay. Sons importantes têm legenda (acessibilidade, GDD §7).
+- **Audio Bus Layout (`assets/audio/default_bus_layout.tres`):** `Master` ← `SFX`, `Ambience`, `Music`, `Voice`, `UI`, com um limitador no `Master` (teto de −1 dBFS). Registrado em `project.godot` (`[audio] buses/default_bus_layout`) e definido só ali.
 - **Import:** arquivos `*.import` e `*.uid` sempre versionados; binários (png/glb/gltf/wav/ogg) via Git LFS (`.gitattributes`). Exceção: `char_wizard.glb` e `char_wizard_atlas_1024_p1.png` (decisão do Matheus, PR #20) e `tests/voice_sample.wav` são arquivos comuns, nomeados no `.gitattributes`.
 - Greybox usa primitivas do Godot com o material base toy; arte final substitui mantendo colisão, layers e conectores idênticos.
 - **Mago (M0.5, antecipação do M4.1a/b):** modelo em `assets/models/char_wizard.glb` (2,02 m com chapéu, pivô na base, frente `-Z`, cápsula de colisão r=0,35 h=1,6 mantida — chapéu fora da colisão). Animações são procedurais em código (`WizardAnimations`/`WizardAnimationsExtra` → `AnimationLibrary` no `AnimationPlayer` do `VisualRoot`, blends por transição): nomes travados `idle`, `walk`, `run`, `crouch_idle`, `crouch_walk`, `jump`, `fall`, `carry_light_idle`, `carry_light_walk`, `carry_heavy_idle`, `carry_heavy_walk`, `tumble`, `pickup`, `land`, `land_hard`, `sit_idle`, `RESET`. Sobre a pose base roda a **camada de vida** (passe de 23/12/2026): três `SkeletonModifier3D` aditivos filhos do `Skeleton3D` — `WizardBreathModifier` (respiração/sway/troca de peso/cabeça), `WizardSecondaryModifier` (springs subamortecidos de `HatBone`/`BeardBone` + lag do manto) e `WizardArmModifier` (cotovelo vivo, lag/follow-through, tremor no pesado) — criados/alimentados por `WizardLifeRig` com velocidade/yaw reais do corpo e tuning em `data/animation/wizard_life.tres` (`WizardLifeData`). Estado é escolhido por `WizardAnimator.update_locomotion(..., seated = false)` (tombo > recolher > sentado > pouso > ar > agachar > carregar > locomoção); variantes de cor P1–P4 via `WizardPlayer.set_color_variant(0..3)` (palette shader, bullet abaixo). Se o GLB não carregar, `WizardVisual` monta o greybox do M0.2; o CI reprova a ausência do modelo.

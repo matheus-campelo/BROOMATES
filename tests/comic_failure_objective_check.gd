@@ -56,7 +56,7 @@ func _test_objective_complete(world: Node3D) -> void:
 		_check(sig.get_connections().size() >= 1,
 				"fun: sinal do objetivo com ouvinte (%s)" % sig.get_name())
 	var heard: Array[StringName] = []
-	var audio: Node = world.get_node(^"AudioDirector")
+	var audio: Node = root.get_node(^"AudioManager")
 	audio.connect(&"sfx_played",
 			func(sfx_id: StringName) -> void: heard.append(sfx_id))
 	_check(cargo.deposit(crate, (ctx["p1"] as Node3D).global_position),

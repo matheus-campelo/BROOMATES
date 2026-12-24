@@ -1,59 +1,39 @@
 class_name AudioMix
 extends Node
-## Mixagem nao-3D do juice sonoro: buses (SFX/Ambience/Music/UI/Voice
-## -> Master), pool de UI e camadas procedurais leves de ambiencia +
-## musica (sem asset externo, geradas uma vez por jogo aberto).
-## Arvore: AudioDirector > AudioMix > AmbienceLoop + MusicLoop +
-## UiPool (4x AudioStreamPlayer). O layout persistido vive em
-## assets/audio/default_bus_layout.tres; ensure_buses() e a rede de
-## seguranca p/ cena/teste sem o layout carregado.
+## The sounds that come from nowhere in the world: the ones of the screens, the
+## ambience and the music. Both layers are made here once, when the game opens, and
+## play without a cut from the menu to the arena.
+##
+## Tree: AudioManager > AudioMix (Node)
+##       |- UiPlayer0..UiPlayer3 (AudioStreamPlayer, bus UI)
+##       '- AmbienceLoop (bus Ambience), MusicLoop (bus Music)
 
 const MIX_RATE: int = 22050
-const BUS_VOLUMES: Dictionary = {&"SFX": -2.0, &"Ambience": -6.0,
-		&"Music": -8.0, &"UI": -4.0, &"Voice": -2.0}
 const UI_POOL_SIZE: int = 4
+
+## From 0, calm, to 1, flying at full speed: the music rises with it, never on top.
+var excitement: float = 0.0
 
 var _ui_pool: Array[AudioStreamPlayer] = []
 var _next_ui: int = 0
 var _ambience: AudioStreamPlayer = null
 var _music: AudioStreamPlayer = null
-var _intensity: float = 0.0  # 0 calmo .. 1 voo/turbo (sobe a musica)
+## Follows excitement a little behind, so that leaving an arena in flight is no jump.
+var _shown_excitement: float = 0.0
 var _fade: float = 0.0
-var _built: bool = false
 
 
-## Cria os buses que faltarem (idempotente; nao mexe nos existentes).
-static func ensure_buses() -> void:
-	for bus_name: StringName in BUS_VOLUMES.keys():
-		if AudioServer.get_bus_index(bus_name) >= 0:
-			continue
-		var index: int = AudioServer.bus_count
-		AudioServer.add_bus(index)
-		AudioServer.set_bus_name(index, bus_name)
-		AudioServer.set_bus_send(index, &"Master")
-		AudioServer.set_bus_volume_db(index, float(BUS_VOLUMES[bus_name]))
-
-
-## Monta UI pool + beds e comeca a tocar (fade-in no _process).
-func setup(beds_enabled: bool = true) -> void:
-	if _built:
-		return
-	_built = true
-	ensure_buses()
+func _ready() -> void:
 	for i: int in UI_POOL_SIZE:
 		var player: AudioStreamPlayer = AudioStreamPlayer.new()
 		player.name = "UiPlayer%d" % i
 		player.bus = &"UI"
 		add_child(player)
 		_ui_pool.append(player)
-	_ambience = _make_bed_player("AmbienceLoop", &"Ambience",
-			SfxSynth.once(&"ambience", _render_ambience))
-	_music = _make_bed_player("MusicLoop", &"Music",
-			SfxSynth.once(&"music", _render_music))
-	if beds_enabled:
-		_ambience.play()
-		_music.play()
-	set_process(true)
+	_ambience = _make_bed_player("AmbienceLoop", &"Ambience", _render_ambience())
+	_music = _make_bed_player("MusicLoop", &"Music", _render_music())
+	_ambience.play()
+	_music.play()
 
 
 func _make_bed_player(player_name: String, bus: StringName,
@@ -67,37 +47,22 @@ func _make_bed_player(player_name: String, bus: StringName,
 	return player
 
 
-## UI nao-espacial (clique/negacao/confirmacao): pool proprio no bus UI.
-func play_ui(stream: AudioStreamWAV, volume_db: float, pitch: float) -> bool:
-	if not _built or stream == null or _ui_pool.is_empty():
-		return false
+func play_ui(stream: AudioStream, volume_db: float, pitch: float) -> void:
 	var player: AudioStreamPlayer = _ui_pool[_next_ui]
 	_next_ui = (_next_ui + 1) % _ui_pool.size()
 	player.stream = stream
 	player.volume_db = volume_db
-	player.pitch_scale = clampf(pitch, 0.5, 1.8)
+	player.pitch_scale = pitch
 	player.play()
-	return true
-
-
-## Intensidade da cena (voo/turbo): musica sobe um pouco, sem dominar.
-func set_intensity(value: float) -> void:
-	_intensity = clampf(value, 0.0, 1.0)
-
-
-func beds_playing() -> bool:
-	return _ambience != null and _music != null \
-			and _ambience.playing and _music.playing
 
 
 func _process(delta: float) -> void:
-	if _ambience == null or _music == null:
-		return
 	_fade = minf(_fade + delta * 0.35, 1.0)
+	_shown_excitement = move_toward(_shown_excitement, excitement, delta * 2.0)
 	var fade_db: float = linear_to_db(maxf(_fade, 0.001))
-	_ambience.volume_db = -27.0 + 3.0 * _intensity + fade_db
-	_music.volume_db = -24.0 + 6.0 * _intensity + fade_db
-	_music.pitch_scale = 1.0 + 0.03 * _intensity
+	_ambience.volume_db = -27.0 + 3.0 * _shown_excitement + fade_db
+	_music.volume_db = -24.0 + 6.0 * _shown_excitement + fade_db
+	_music.pitch_scale = 1.0 + 0.03 * _shown_excitement
 
 
 # --- Sintese das camadas (loops com crossfade na emenda) --------------------
