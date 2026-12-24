@@ -7,8 +7,8 @@ extends Node3D
 ## por velocidade, olhar pesado, segue o heading da vassoura quando o
 ## olhar esta ocioso e recentraliza ao embarcar), TUMBLE (afasta/amortece)
 ## e inspect (Grimorio, prioridade maxima).
-## DONO UNICO da Camera3D: so este rig escreve fov/h_offset/v_offset/
-## rotation.z, uma vez por frame em _compose_camera(). O CameraJuice e
+## DONO UNICO da Camera3D: so este rig escreve position (CameraBoom), fov,
+## h_offset, v_offset e rotation.z, uma vez por frame em _compose_camera(). O CameraJuice e
 ## contribuinte (register_juice): o rig amostra sample_juice() e SOMA
 ## shake/FOV-extra sobre o alvo de enquadramento do modo — sem os dois
 ## sistemas brigando pelo mesmo campo. Sem juice ligado, add_shake()
@@ -205,7 +205,7 @@ func get_shake_trauma() -> float:
 		return float(_juice.call(&"get_trauma"))
 	return _trauma
 
-## UNICO escritor de fov/h_offset/v_offset/rotation.z da Camera3D:
+## UNICO escritor de position/fov/h_offset/v_offset/rotation.z da Camera3D:
 ## alvo de enquadramento do modo + contribuicao do juice por cima.
 func _compose_camera(delta: float) -> void:
 	if _camera == null:
@@ -221,6 +221,7 @@ func _compose_camera(delta: float) -> void:
 		extra = Vector4(amp * 0.14 * sin(_shake_time * 1.13),
 				amp * 0.11 * sin(_shake_time * 1.71 + 1.3),
 				amp * 0.035 * sin(_shake_time * 0.87 + 2.1), 0.0)
+	_camera.position = CameraBoom.camera_spot(_spring_arm, _mode == Mode.FLIGHT)
 	_camera.h_offset = extra.x
 	_camera.v_offset = extra.y
 	_camera.rotation.z = extra.z

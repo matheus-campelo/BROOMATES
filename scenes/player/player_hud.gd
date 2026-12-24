@@ -77,9 +77,8 @@ func _ready() -> void:
 	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_objective_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_objective_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_objective_label.offset_top = 16.0
-	_objective_label.offset_bottom = 56.0
 	root_control.add_child(_objective_label)
+	root_control.resized.connect(_place_objective)
 
 
 func _process(delta: float) -> void:
@@ -156,6 +155,18 @@ func set_objective(text: String, urgent: bool = false) -> void:
 	_objective_label.visible = not text.is_empty()
 	_objective_label.add_theme_color_override(&"font_color",
 			DENIED_COLOR if urgent else PROMPT_MAIN_COLOR)
+	_place_objective()
+
+
+# The final score is wide enough to cover the game name in windows under about
+# 1500 px, so a banner that would reach the name goes on the row below it.
+func _place_objective() -> void:
+	var width: float = _objective_label.get_combined_minimum_size().x
+	var left: float = ((_objective_label.get_parent() as Control).size.x - width) * 0.5
+	var title: Rect2 = _title_label.get_rect()
+	var top: float = 16.0 if left >= title.end.x + 8.0 else title.end.y + 8.0
+	_objective_label.offset_top = top
+	_objective_label.offset_bottom = top
 
 
 # --- Leitura p/ testes/diagnostico ---------------------------------------
