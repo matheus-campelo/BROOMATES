@@ -6,7 +6,8 @@ extends GamesCheck
 ## M1 gate (at most 300 ms from mouth to ear).
 ## Run: godot --headless --path . --script res://tests/voice_check.gd
 
-const HEARD_SEC: float = 2.0
+## How long the recorded sentence takes, pauses included.
+const SENTENCE_SEC: float = 1.66
 ## Quieter than anything somebody could hear.
 const SILENT_DB: float = -70.0
 
@@ -46,7 +47,7 @@ func _a_voice_fades_with_distance() -> void:
 	var loud: Array[float] = []
 	for metres: float in [2.0, 10.0, 25.0, 41.0]:
 		_stand_away(metres)
-		loud.append(await _loudest_db())
+		loud.append(await _heard_db())
 	print("dB at 2, 10, 25 and 41 m: ", loud)
 	_equal([loud[0] - loud[1] > 6.0, loud[1] - loud[2] > 6.0, loud[2] > SILENT_DB, loud[3] < SILENT_DB],
 			[true, true, true, true], "a voice is quieter at 10 m, faint at 25 m and gone at 41 m")
@@ -54,18 +55,18 @@ func _a_voice_fades_with_distance() -> void:
 
 
 func _each_player_has_a_volume() -> void:
-	var before: float = await _loudest_db()
-	_tap_key(KEY_ESCAPE)
+	var before: float = await _heard_db()
+	_push_key(KEY_ESCAPE)
 	_volume_slider().grab_focus()
 	for step: int in 10:
-		_tap_key(KEY_LEFT)
-	_equal([_volume_slider().value, await _loudest_db() < SILENT_DB], [0.0, true],
+		_push_key(KEY_LEFT)
+	_equal([_volume_slider().value, await _heard_db() < SILENT_DB], [0.0, true],
 			"the slider of a player down to zero silences that player")
 	for step: int in 20:
-		_tap_key(KEY_RIGHT)
-	_equal(roundi((await _loudest_db() - before) / 6.0), 1, "and up to 200% makes them twice as loud")
+		_push_key(KEY_RIGHT)
+	_equal(roundi((await _heard_db() - before) / 6.0), 1, "and up to 200% makes them twice as loud")
 	_probe.voice_of(1).volume = 1.0
-	_tap_key(KEY_ESCAPE)
+	_push_key(KEY_ESCAPE)
 
 
 func _hat_and_beard_shake_with_the_voice() -> void:
@@ -104,16 +105,17 @@ func _push_to_talk_from_the_gamepad() -> void:
 	_probe.speak(true)
 	await _until(func() -> bool: return _probe.listeners(0) == [1, 2])
 	_equal(_probe.listeners(0), [1, 2], "with the microphone open it is enough to speak")
-	_tap_pad(JOY_BUTTON_START)
-	_tap_pad(JOY_BUTTON_DPAD_RIGHT)
-	_tap_pad(JOY_BUTTON_A)
-	_tap_pad(JOY_BUTTON_DPAD_LEFT)  # on the way back it is also the mute button
-	_tap_pad(JOY_BUTTON_B)
+	_push_pad(JOY_BUTTON_START)
+	_push_pad(JOY_BUTTON_DPAD_RIGHT)
+	_push_pad(JOY_BUTTON_A)
+	_push_pad(JOY_BUTTON_DPAD_LEFT)  # on the way back it is also the mute button
+	_push_pad(JOY_BUTTON_B)
 	await _until(func() -> bool: return _probe.listeners(0).is_empty())
 	_equal([_chip(), VoiceSettings.new().push_to_talk], ["Segure [T] para falar", true],
 			"the gamepad chooses to hold a button to talk, and the next match remembers it")
 	_equal(_probe.listeners(0), [], "then speaking alone reaches nobody")
-	for hold: Callable in [_hold_key, _hold_pad]:
+	for hold: Callable in [func(down: bool) -> void: press_key(KEY_T, down),
+			func(down: bool) -> void: press_pad(JOY_BUTTON_DPAD_DOWN, down)]:
 		hold.call(true)
 		await _until(func() -> bool: return _probe.listeners(0) == [1, 2])
 		_equal(_probe.listeners(0), [1, 2], "holding the button does")
@@ -125,10 +127,10 @@ func _push_to_talk_from_the_gamepad() -> void:
 func _mute_and_abyss_silence_everyone() -> void:
 	_probe.room().microphone.push_to_talk = false
 	await _until(func() -> bool: return _probe.listeners(0) == [1, 2])
-	_tap_key(KEY_N)
+	_push_key(KEY_N)
 	await _until(func() -> bool: return _probe.listeners(0).is_empty())
 	_equal([_probe.listeners(0), _chip()], [[], "Mudo"], "mute reaches every listener and the player sees it")
-	_tap_pad(JOY_BUTTON_DPAD_LEFT)
+	_push_pad(JOY_BUTTON_DPAD_LEFT)
 	await _until(func() -> bool: return _probe.listeners(0) == [1, 2])
 	_equal(_probe.listeners(0), [1, 2], "and the gamepad undoes it")
 	_probe.wizard().global_position.y = -2.0
@@ -155,7 +157,7 @@ func _fly_below_the_ground() -> void:
 func _a_dead_microphone_says_so() -> void:
 	_probe.spoken.plugged = false
 	await _until(func() -> bool: return _chip() == "Sem microfone")
-	_tap_key(KEY_ESCAPE)
+	_push_key(KEY_ESCAPE)
 	var help: Control = _panel().get_node(^"%Help")
 	await process_frame
 	await process_frame
@@ -164,7 +166,7 @@ func _a_dead_microphone_says_so() -> void:
 	_probe.spoken.plugged = true
 	await _until(func() -> bool: return _probe.listeners(0) == [1, 2])
 	_equal([_probe.listeners(0), help.visible], [[1, 2], false], "and is heard as soon as it is back")
-	_tap_key(KEY_ESCAPE)
+	_push_key(KEY_ESCAPE)
 	_probe.speak(false)
 
 
@@ -185,33 +187,26 @@ func _an_unplugged_device_is_not_forgotten() -> void:
 			"the chosen microphone comes back when it is plugged in, and until then the system's is used")
 
 
-func _hold_key(down: bool) -> void:
-	press_key(KEY_T, down)
-
-
-func _hold_pad(down: bool) -> void:
-	var event: InputEventJoypadButton = InputEventJoypadButton.new()
-	event.button_index = JOY_BUTTON_DPAD_DOWN
-	event.pressed = down
-	Input.parse_input_event(event)
-
-
 func _stand_away(metres: float) -> void:
 	_probe.wizard().global_position = (_probe.voice_of(1).wizard.global_position
 			+ Vector3(0.0, 1.0, -metres))
 
 
-## The loudest the voices got at the speakers in the time of one whole sentence.
-func _loudest_db() -> float:
+## How loud (RMS) the voices are at the speakers over one whole sentence. It takes
+## every sample: the meter of a bus only knows the last mix, and slow frames skip many.
+func _heard_db() -> float:
 	var bus: int = AudioServer.get_bus_index(&"Voice")
-	var loudest: float = -200.0
+	var frames: int = int(SENTENCE_SEC * AudioServer.get_mix_rate())
+	var ear: AudioEffectCapture = AudioEffectCapture.new()
+	ear.buffer_length = SENTENCE_SEC * 2.0
 	await _wait(0.3)  # what was on its way before the change
-	var end: int = Time.get_ticks_msec() + int(HEARD_SEC * 1000.0)
-	while Time.get_ticks_msec() < end:
-		await process_frame
-		loudest = maxf(loudest, maxf(AudioServer.get_bus_peak_volume_left_db(bus, 0),
-				AudioServer.get_bus_peak_volume_right_db(bus, 0)))
-	return loudest
+	AudioServer.add_bus_effect(bus, ear)
+	await _until(func() -> bool: return ear.get_frames_available() >= frames)
+	AudioServer.remove_bus_effect(bus, AudioServer.get_bus_effect_count(bus) - 1)
+	var energy: float = 0.0
+	for frame: Vector2 in ear.get_buffer(frames):
+		energy += frame.length_squared() / 2.0
+	return linear_to_db(sqrt(energy / frames))
 
 
 ## How much each bone of the guest's wizard turned in a second, back and forth, as
