@@ -1,12 +1,12 @@
 class_name WinchProbe
 extends BroomProbe
 ## BroomProbe for the checks of the winch and the crates: also tells what each game
-## shows of the hook, the crane, the horn, every crate and the sparks where one hits
-## hard, and measures on the host whether they all show a crate in the same place. A
-## guest sees everything a tenth of a second late (CONTRACTS 7.1), so what counts for a
-## loose crate is how far it is from the way the host's crate just came, and for a held
-## one whose hands it is in. In a guest's game it also reads the speed of the broom and
-## the loose crates again after the physics step, which must leave the host's.
+## shows of the hook, the crane, the horn, whoever falls, every crate and the sparks where
+## one hits hard, and measures on the host whether they all show a crate in the same
+## place. A guest sees everything a tenth of a second late (CONTRACTS 7.1), so what
+## counts for a loose crate is how far it is from the way the host's crate just came, and
+## for a held one whose hands it is in. In a guest's game it also reads the speed of the
+## broom and the loose crates again after the physics step, which must leave the host's.
 
 const PAD: int = 0
 const SHOP: int = 1
@@ -39,6 +39,10 @@ func crate(index: int) -> SharedCrate:
 	return get_tree().current_scene.get_node(^"Crates").get_child(index) as SharedCrate
 
 
+func rescue() -> RescueSync:
+	return get_tree().current_scene.get_node(^"RescueSync") as RescueSync
+
+
 func _observe() -> Dictionary:
 	var report: Dictionary = super()
 	var shown: Broom = broom()
@@ -59,6 +63,9 @@ func _observe() -> Dictionary:
 	report.merge({
 		"crates": crates.map(func(one: SharedCrate) -> Vector3: return one.global_position),
 		"holders": crates.map(_holder_shown),
+		"helpers": crates.map(_helper_shown),
+		"integrity": crates.map(func(one: SharedCrate) -> int:
+			return roundi(ItemWorth.integrity_of(one) * 100.0)),
 		"basket": shown.get_cargo().get_items().map(func(item: CargoItem) -> int:
 			return crates.find(item.body)),
 		"hook": shown.get_winch().get_state(),
@@ -67,6 +74,9 @@ func _observe() -> Dictionary:
 		"tools": _tools,
 		"sparks": _sparks,
 		"misread": _worst_misread,
+		"falls": range(4).map(rescue().fall_of),
+		"open_hats": get_tree().get_nodes_in_group(&"players").filter(func(body: Node) -> bool:
+			return HatParachute.of(body).is_open()).map(_slot_shown),
 	})
 	if not multiplayer.is_server():
 		_given[shown.get_instance_id()] = shown.linear_velocity
@@ -87,10 +97,14 @@ func _read_again() -> void:
 
 ## The slot of the wizard whose hands have it in this game, or -1.
 func _holder_shown(one: SharedCrate) -> int:
-	for body: Node in get_tree().get_nodes_in_group(&"players"):
-		if CarryHands.of(body).get_held_body() == one:
-			return _slot_shown(body)
-	return -1
+	var hands: CarryHands = CarryHands.on(one)
+	return _slot_shown(hands.get_parent()) if hands != null else -1
+
+
+## The same for its other end.
+func _helper_shown(one: SharedCrate) -> int:
+	var hands: CarryHands = CarryHands.on(one)
+	return _slot_shown(hands.get_helper().get_parent()) if hands != null and hands.is_shared() else -1
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -175,7 +189,7 @@ func cheat_at_crates(victim: int) -> void:
 	var elsewhere: PackedByteArray = _far_from_now().to_bytes()
 	var places: Array[PackedByteArray] = [elsewhere, elsewhere]
 	crates.share_places.rpc_id(victim, places)
-	crates.share_holder.rpc_id(victim, PAD, _me(), Vector3.UP)
+	crates.share_holder.rpc_id(victim, PAD, _me(), 0, Vector3.UP)
 	crates.share_basket.rpc_id(victim, PackedInt32Array([SHOP]), PackedFloat32Array([0.0]))
 
 
@@ -187,3 +201,17 @@ func throw_nowhere() -> void:
 		crates.request_hands.rpc_id(NetworkManagerNode.HOST_ID, PlayerHands.Act.THROW, -1, aim, 1.0)
 	crates.request_hands.rpc_id(NetworkManagerNode.HOST_ID, PlayerHands.Act.THROW, -1, Vector3.FORWARD, NAN)
 	crates.request_hands.rpc_id(NetworkManagerNode.HOST_ID, 77 as PlayerHands.Act, -1, Vector3.FORWARD, 1.0)
+
+
+## Everything a changed game could send to be rescued, heard or helped, or to have
+## that of somebody else. What only the host may tell goes to the host and a guest.
+@rpc("authority", "call_remote", "reliable")
+func cheat_at_rescue(victim: int) -> void:
+	var host: int = NetworkManagerNode.HOST_ID
+	rescue().request_call.rpc_id(host)
+	for slot: int in [-1, 0, 2, 99]:
+		rescue().request_help.rpc_id(host, slot)
+	for target: int in [host, victim]:
+		rescue().share_fall.rpc_id(target, 2, RescueSync.Fall.LOST, 0)
+		rescue().share_call.rpc_id(target, 2)
+		rescue().share_help.rpc_id(target, 2)

@@ -2,12 +2,15 @@ extends BroomGamesCheck
 ## Two players fly the trip of the night: out to the island and back.
 ## Intent: docs/PROGRESS.md M2.3 "grupo spawna na Ilha-Base, voa ate a ilha, pousa com
 ## ancora automatica e volta; travessia de 45-60s com aneis de corrente", and
-## docs/GDD.md 2.2 for the Arcane Storm that comes with the raid.
+## docs/GDD.md 2.2 for the Arcane Storm that comes with the raid. M2.9 for whoever falls
+## on the way: "ou reaparece na vassoura".
 ## Run: godot --headless --path . --script res://tests/expedition_check.gd
 
-const PILOT: int = 0
-const CLIMBER: int = 1
+const CLIMBER: int = OPERATOR
 const LATE: int = 2
+## From the middle of the pad of the island, towards home.
+const BY_THE_EDGE: Vector3 = Vector3(-3.3, 0.1, 6.0)
+const OFF_THE_EDGE: Vector3 = Vector3(-3.3, 0.1, 16.0)
 
 var _game: GameManagerNode
 var _route: Route
@@ -55,18 +58,23 @@ func _the_storm_is_on_its_way() -> void:
 		await _shows(slot, "objective", "A tempestade chegou")
 
 
-## Who enters now lands where the group is, and whoever falls on the way goes back there.
+## Who enters now lands where the group is, and whoever falls off the island comes back
+## to the broom there.
 func _a_third_finds_them_at_the_island() -> void:
 	await _enter_with(3)
 	await _until(func() -> bool: return _route.island.holds(_probe.own_place(LATE)))
 	_equal(_route.island.holds(_probe.own_place(LATE)), true, "who enters later enters on the island")
 	await _shows(LATE, "objective", "A tempestade chegou")
-	var seen: int = _probe.returns()
-	_probe.stand_at.rpc_id(_net.peer_at(LATE), _route.global_position + Vector3(0.0, -60.0, -120.0))
-	await _until(func() -> bool:
-		return _probe.returns() > seen and _route.island.holds(_probe.own_place(LATE)))
-	_equal([_probe.returns() > seen, _route.island.holds(_probe.own_place(LATE))], [true, true],
-			"and comes back to it after a fall")
+	await _stand(LATE, _route.island.to_global(BY_THE_EDGE))
+	await _wait(1.0)
+	_probe.stand_at.rpc_id(_net.peer_at(LATE), _route.island.to_global(OFF_THE_EDGE))
+	await _all_show("open_hats", [LATE], "who falls off it opens the hat")
+	var fell_m: float = _route.island.global_position.y - _probe.own_place(LATE).y
+	_equal(fell_m < 3.0, true, "right under its edge, high above home (%.1f m)" % fell_m)
+	await _all_show("seats", [PILOT, CLIMBER, LATE], "and comes back to the broom")
+	_equal(_all_in(_route.island), true, "which is still on the island")
+	_tap(LATE, KEY_E)
+	await _all_show("seats", [PILOT, CLIMBER, -1], "and gets off")
 
 
 ## The third stays behind, and is brought along.

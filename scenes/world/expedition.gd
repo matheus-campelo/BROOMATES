@@ -55,10 +55,16 @@ func _haven_here() -> Haven:
 	return null
 
 
+## Nobody to leave with, and nothing to pay for.
+func is_free_training() -> bool:
+	return (_game.phase == GameManagerNode.PREPARATION
+			and _crew.get_guests().size() + 1 < MIN_CREW)
+
+
 ## A crossing that turns back halfway spends no night: only mooring at the island and
 ## then at home does. Whoever is left alone in the middle of a night may go on.
 func _leave() -> void:
-	if _game.phase == GameManagerNode.PREPARATION and _crew.get_guests().size() + 1 < MIN_CREW:
+	if is_free_training():
 		_arena.queue_return(_broom)
 		_sync.refuse(&"expedition_needs_crew")
 	else:

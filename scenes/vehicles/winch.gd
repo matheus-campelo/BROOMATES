@@ -20,6 +20,7 @@ signal stowed
 enum State { STOWED, OUT, CAUGHT, BACK }
 
 const HOOK_SPEED: float = 26.0
+const HOIST_SPEED: float = 4.0
 ## Past the reach: how far a load may run before the hook slips off.
 const SLACK_M: float = 4.0
 const EYE_HEIGHT_M: float = 1.4
@@ -28,7 +29,9 @@ const DRUM_RADIUS_M: float = 0.1
 var _state: State = State.STOWED
 var _target: PhysicsBody3D = null
 var _aim: Vector3 = Vector3.FORWARD
+## Null while it holds a wizard, who comes up on a rope that gets shorter.
 var _spring: WinchSpring = null
+var _hoist_m: float = 0.0
 ## Guests only.
 var _buffer: SnapshotBuffer = SnapshotBuffer.new()
 
@@ -44,6 +47,8 @@ func get_state() -> State: return _state
 func get_hook_position() -> Vector3: return _hook.global_position
 func get_muzzle_position() -> Vector3: return _muzzle.global_position
 func get_sight() -> WinchSight: return _sight
+func get_rope_length() -> float:
+	return _hook.global_position.distance_to(_muzzle.global_position)
 
 
 ## What the hook holds; null on a guest's computer, which only sees the hook.
@@ -121,29 +126,47 @@ func _fly(delta: float) -> void:
 	_hook.global_position = hit.get("position", to)
 	if not hit.is_empty() and WinchAim.is_target(hit["collider"]):
 		_catch(hit["collider"])
-	elif not hit.is_empty() or _rope_length() > WinchAim.REACH_M:
+	elif not hit.is_empty() or get_rope_length() > WinchAim.REACH_M:
 		_enter(State.BACK)
 
 
 func _catch(body: PhysicsBody3D) -> void:
 	_target = body
 	_hook.global_position = WinchAim.hook_point(body)
-	_spring = WinchSpring.new(_broom, body, _rope_length())
+	_hoist_m = get_rope_length()
+	if not body is CharacterBody3D:
+		_spring = WinchSpring.new(_broom, body, _hoist_m)
 	_enter(State.CAUGHT)
 
 
 func _pull(delta: float) -> void:
-	if not _has_target() or _rope_length() > WinchAim.REACH_M + SLACK_M:
+	if not _has_target() or get_rope_length() > WinchAim.REACH_M + SLACK_M:
 		_enter(State.BACK)
+		return
+	if _spring == null:
+		_hoist(delta)
 		return
 	_hook.global_position = WinchAim.hook_point(_target)
 	_spring.pull(_muzzle.global_position, _hook.global_position, delta)
 
 
+## RescueSync hangs the wizard from the hook, on every computer. With an edge between
+## the broom and their feet they go straight up first, or the rope would drag them
+## through it.
+func _hoist(delta: float) -> void:
+	var muzzle: Vector3 = _muzzle.global_position
+	if not WinchAim.is_free(get_world_3d(), muzzle, _target.global_position, _target):
+		_hook.global_position += Vector3.UP * HOIST_SPEED * delta
+		_hoist_m = get_rope_length()
+		return
+	_hoist_m = maxf(_hoist_m - HOIST_SPEED * delta, 0.0)
+	_hook.global_position = muzzle + (_hook.global_position - muzzle).limit_length(_hoist_m)
+
+
 func _come_back(delta: float) -> void:
 	_hook.global_position = _hook.global_position.move_toward(
 			_muzzle.global_position, HOOK_SPEED * delta)
-	if _rope_length() < 0.05:
+	if get_rope_length() < 0.05:
 		_enter(State.STOWED)
 
 
@@ -168,10 +191,6 @@ func _enter(state: State) -> void:
 ## Not once somebody has it in hands, or in the basket.
 func _has_target() -> bool:
 	return is_instance_valid(_target) and WinchAim.is_target(_target)
-
-
-func _rope_length() -> float:
-	return _hook.global_position.distance_to(_muzzle.global_position)
 
 
 ## Host to guest: where the hook is, and what it does there.

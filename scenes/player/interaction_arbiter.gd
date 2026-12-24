@@ -21,6 +21,8 @@ extends Node
 
 signal bell_rung(pitch_mult: float)
 signal assist_given(partner: CharacterBody3D)
+## Only the friend's own computer can shorten that tumble: RescueSync asks the host.
+signal assist_asked(partner: RemoteWizard)
 
 const ASSIST_RANGE_M: float = 2.4
 const BELL_COOLDOWN_SEC: float = 0.35
@@ -98,13 +100,13 @@ func _arbitrate_on_foot(delta: float) -> void:
 	# Arremesso/cesto: F livre tira do cesto e nao comeca carga; [,] do
 	# P2 tira do cesto antes de agarrar (verbo de maos, abaixo).
 	var retrieved: bool = false
-	if not split_verbs and _input.throw_just_pressed and not _hands.is_holding():
+	if not split_verbs and _input.throw_just_pressed and not _hands.is_busy():
 		retrieved = _hands.try_retrieve_cargo()
 	_hands.process_throw_input(delta, _input.throw_held,
 		_input.throw_just_pressed and not retrieved)
 	if split_verbs:
 		if _input.grab_just_pressed:
-			if _hands.is_holding() or not _hands.try_retrieve_cargo():
+			if _hands.is_busy() or not _hands.try_retrieve_cargo():
 				_hands.try_grab_or_release()
 		if _input.interact_just_pressed:
 			_arbitrate_contextual_interact()
@@ -115,11 +117,10 @@ func _arbitrate_on_foot(delta: float) -> void:
 
 ## Enter do P2: ajuda > embarque; longe de tudo nao faz nada (e pulo).
 func _arbitrate_contextual_interact() -> void:
-	var partner: WizardPlayer = _assist_target()
+	var partner: CharacterBody3D = assist_target()
 	if partner != null:
 		_input.discard_jump_buffer()
-		if partner.assist_recovery():
-			assist_given.emit(partner)
+		_help_up(partner)
 		return
 	if _seat.has_boardable_broom_in_range():
 		_input.discard_jump_buffer()
@@ -129,10 +130,9 @@ func _arbitrate_contextual_interact() -> void:
 
 ## E do P1: um toque, um verbo, contexto pelo estado/distancia.
 func _arbitrate_unified_interact() -> void:
-	var partner: WizardPlayer = _assist_target()
-	if partner != null and not _hands.is_holding():
-		if partner.assist_recovery():
-			assist_given.emit(partner)
+	var partner: CharacterBody3D = assist_target()
+	if partner != null and not _hands.is_busy():
+		_help_up(partner)
 		return
 	if _hands.try_grab_or_release():
 		return
@@ -144,14 +144,22 @@ func _arbitrate_unified_interact() -> void:
 		_seat.notify_board_denied(_seat.get_board_block_reason())
 
 
-func _assist_target() -> WizardPlayer:
+## The tumbled friend within reach, or null.
+func assist_target() -> CharacterBody3D:
 	for node: Node in get_tree().get_nodes_in_group(&"players"):
-		var other: WizardPlayer = node as WizardPlayer
-		if other == null or other == _wizard or not other.is_tumbled():
+		var other: CharacterBody3D = node as CharacterBody3D
+		if other == _wizard or not bool(other.call(&"is_tumbled")):
 			continue
 		if _wizard.global_position.distance_to(other.global_position) <= ASSIST_RANGE_M:
 			return other
 	return null
+
+
+func _help_up(partner: CharacterBody3D) -> void:
+	if partner is RemoteWizard:
+		assist_asked.emit(partner)
+	elif (partner as WizardPlayer).assist_recovery():
+		assist_given.emit(partner)
 
 
 func _ring_bell() -> void:

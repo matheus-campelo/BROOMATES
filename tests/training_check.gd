@@ -2,10 +2,12 @@ extends BroomGamesCheck
 ## One player trains at home and tries to leave without a crew.
 ## Intent: docs/PROGRESS.md M2.3 "Ilha-Base tambem e o Treino Livre solo (vassoura
 ## simplificada de piloto unico + alvos de guincho; expedicoes seguem co-op 2-4)".
-## "atalho de convite": the phone of the village.
+## "atalho de convite": the phone of the village. Free: a fall there does not touch the
+## coins that the save keeps for the group (docs/CONTRACTS.md 7.6).
 ## Run: godot --headless --path . --script res://tests/training_check.gd
 
 const ALONE: int = 0
+const IN_THE_PIT: Vector3 = Vector3(14.0, -1.2, 16.2)
 
 
 func _play() -> void:
@@ -14,6 +16,7 @@ func _play() -> void:
 	await _the_winch_has_a_target()
 	await _alone_there_is_no_expedition()
 	await _the_phone_calls_a_friend()
+	await _a_fall_costs_nothing()
 	await _close_room()
 	_finish("TRAINING")
 
@@ -70,3 +73,12 @@ func _the_phone_calls_a_friend() -> void:
 			"the phone gives the address that a friend types")
 	_push_key(KEY_ESCAPE)
 	_equal(address.is_visible_in_tree(), false, "and hangs up")
+
+
+func _a_fall_costs_nothing() -> void:
+	var economy: EconomyManagerNode = root.get_node(^"EconomyManager") as EconomyManagerNode
+	var before: int = economy.balance
+	_probe.stand_at(IN_THE_PIT)
+	await _shows(ALONE, "prompt", "grátis no treino")
+	await _all_show("seats", [ALONE], "who falls alone comes back on the broom")
+	_equal(economy.balance, before, "and the group's coins stay as they were")
