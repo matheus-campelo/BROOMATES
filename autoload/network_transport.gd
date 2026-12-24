@@ -30,7 +30,21 @@ var join_timeout_sec: float
 @abstract func tune_connection(peer: MultiplayerPeer, peer_id: int) -> void
 
 
-## Host only. Whatever was already sent to this guest still arrives.
+## Host only. How the other guests reach this one without going through the
+## host, empty where the host passes everything on.
+@abstract func guest_address(peer: MultiplayerPeer, peer_id: int) -> String
+
+
+## Whenever the host tells a guest who is in the room: peer id to guest_address(),
+## the player's own included. Nobody once the room ends.
+@abstract func meet_guests(peer: MultiplayerPeer, guests: Dictionary[int, String]) -> void
+
+
+## Guest only, for each connection that opens.
+@abstract func check_guest(peer: MultiplayerPeer, peer_id: int) -> void
+
+
+## Whatever was already sent to this player still arrives.
 @abstract func drop_connection(peer: MultiplayerPeer, peer_id: int) -> void
 
 

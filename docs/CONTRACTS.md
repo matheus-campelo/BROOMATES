@@ -242,7 +242,7 @@ Regras de RPC:
 
   | RPC | Direção | Parâmetros | Quando |
   | --- | --- | --- | --- |
-  | `sync_room` | host→cliente | `new_seed: int`, `new_slots: PackedInt32Array` (4 `peer_id`, 0 = livre), `new_playing: bool` | A cada entrada ou saída e quando a partida começa, para todos os clientes |
+  | `sync_room` | host→cliente | `new_seed: int`, `new_slots: PackedInt32Array` (4 `peer_id`, 0 = livre), `guests: Dictionary[int, String]` (`peer_id` de cada cliente e o SteamID64 dele; vazio no ENet), `new_playing: bool` | A cada entrada ou saída e quando a partida começa, para todos os clientes |
   | `refuse_join` | host→cliente | `reason: StringName` (um dos `last_error`) | Sala cheia, logo antes de o host desligar aquele cliente |
 
 - Input de voo/assento trafega como estado contínuo amostrado (não como evento por tecla), com o turbo e o freio, que são segurados; os outros verbos (guincho, escudo, isca, buzina) e a troca de assento trafegam como intenção discreta.
@@ -266,6 +266,9 @@ Contratos que saem das medidas:
 - **Steam (M1.6):** o endereço da sala é o SteamID64 do host, sem lobby da Steam. O convite (`inviteUserToGame`) e o "Entrar no jogo" da lista de amigos (chave `connect` do rich presence, só enquanto há sala) levam o mesmo endereço. Convite para a sala em que o jogador já está é ignorado, senão o host que o aceitasse fecharia a própria sala.
 - **Quem pode entrar (M1.6):** a sala não tem senha. Quem tem o jogo e sabe o SteamID64 do host, que é público, consegue pedir para entrar mesmo sem convite.
 - **Só pelo relay (M1.6):** a conexão direta (ICE) fica desligada. Ninguém abre porta e nenhum jogador descobre o IP do outro; o preço é o caminho passar sempre por um servidor da Valve (lido na documentação da Valve; medir com contas reais).
+- **De cliente para cliente, direto (M1.6):** na Steam o host não repassa nada entre clientes. O `sync_room` diz a cada um o SteamID64 dos outros, e o de menor `peer_id` liga para o outro, também só pelo relay. Só um liga: com os dois ligando ao mesmo tempo, o GodotSteam pode fechar a conexão que a Steam acabou de juntar. Ligação que cai é refeita depois de 1 s, enquanto os dois estiverem na sala.
+- **Só quem está na sala (M1.6):** o jogo de cada cliente atende quem ligar, porque o GodotSteam aceita qualquer um e deixa quem liga escolher o `peer_id`. Por isso cada cliente confere, assim que a conexão abre, se o SteamID64, que vem da Steam, é o que o host deu para aquele `peer_id`, e desliga se não for. Quem sai da sala também é desligado.
+- **RPC de cliente para cliente (M1.6):** a conexão entre dois clientes abre um pouco depois de eles se verem na sala e pode cair sozinha. Antes de enviar, confira `multiplayer.get_peers()`. No ENet, o Godot continua repassando pelo host.
 - **A Steam começa com o jogo (M1.6):** o `project.godot` a inicia antes de a janela abrir, senão o overlay não aparece (documentação da Valve, não medido). Quem abre a Steam depois do jogo precisa reiniciar o jogo, e o menu diz isso.
 
 Medido em 24/12/2026 com 1 host e 3 clientes no mesmo PC Linux, atraso, variação e perda simulados (`tc netem`), vassoura de produção em 67 m de voo reto a até 8,8 m/s. As faixas cobrem todas as execuções com os ajustes acima:

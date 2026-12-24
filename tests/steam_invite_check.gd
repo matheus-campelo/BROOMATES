@@ -186,14 +186,14 @@ func _start_training() -> void:
 	_mine.leave_room()
 	await _until_menu()
 	(current_scene.get_node(^"Screen/Menu/Column/TrainingButton") as Button).grab_focus()
-	_press_pad(JOY_BUTTON_A)
+	_push_pad(JOY_BUTTON_A)
 
 
 ## Straight to the start: that it needs a second player is menu_lobby_check's.
 func _start_match() -> void:
 	_mine.leave_room()
 	await _until_menu()
-	_press_pad(JOY_BUTTON_A)
+	_push_pad(JOY_BUTTON_A)
 	await _until(func() -> bool: return current_scene.has_node(^"Lobby"))
 	(current_scene.get_node(^"Lobby") as Lobby).start_pressed.emit()
 

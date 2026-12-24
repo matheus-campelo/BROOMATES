@@ -193,7 +193,8 @@ jobs:
             "tests/winch_sync_check.gd|^WINCH SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/crate_sync_check.gd|^CRATE SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/voice_check.gd|^VOICE SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/steam_invite_check.gd|^INVITE SUMMARY: [1-9][0-9]* passed, 0 failed"; do
+            "tests/steam_invite_check.gd|^INVITE SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/steam_guests_check.gd|^GUESTS SUMMARY: [1-9][0-9]* passed, 0 failed"; do
             script="${spec%%|*}"
             marker="${spec#*|}"
             log="/tmp/$(basename "${script}" .gd).log"

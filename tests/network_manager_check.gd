@@ -128,14 +128,10 @@ func _addresses_are_ranked_for_a_home_network() -> void:
 
 ## A host and `guests` clients, all in the room.
 func _room_with(guests: int) -> Array[NetworkManagerNode]:
-	var games: Array[NetworkManagerNode] = [_logged_game()]
-	games[0].create_room()
-	for slot: int in range(1, guests + 1):
-		var guest: NetworkManagerNode = _logged_game()
-		games.append(guest)
-		guest.join_room(LOCALHOST)
-		await _until(func() -> bool: return guest.state == &"connected")
-	await _until(func() -> bool: return games[1].peer_at(guests) != 0)
+	var games: Array[NetworkManagerNode] = []
+	for index: int in guests + 1:
+		games.append(_logged_game())
+	await _gather(games)
 	return games
 
 
@@ -153,7 +149,5 @@ func _logged_game() -> NetworkManagerNode:
 
 
 func _close_games(games: Array[NetworkManagerNode]) -> void:
-	for game: NetworkManagerNode in games:
-		game.leave_room()
-		_logs.erase(game)
-		game.get_parent().free()
+	super(games)
+	_logs.clear()

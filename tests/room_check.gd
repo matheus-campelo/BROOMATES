@@ -36,6 +36,22 @@ func _new_game(port: int) -> NetworkManagerNode:
 	return manager
 
 
+## Everyone into one room, one at a time, so that slots follow the order given.
+## The first one hosts.
+func _gather(games: Array[NetworkManagerNode]) -> void:
+	games[0].create_room()
+	for guest: NetworkManagerNode in games.slice(1):
+		guest.join_room(LOCALHOST)
+		await _until(func() -> bool: return guest.state == &"connected")
+	await _until(func() -> bool: return games[1].peer_at(games.size() - 1) != 0)
+
+
+func _close_games(games: Array[NetworkManagerNode]) -> void:
+	for game: NetworkManagerNode in games:
+		game.leave_room()
+		game.get_parent().free()
+
+
 static func _free_port() -> int:
 	var probe: PacketPeerUDP = PacketPeerUDP.new()
 	probe.bind(0)

@@ -34,6 +34,18 @@ func tune_connection(peer: MultiplayerPeer, peer_id: int) -> void:
 			1, ENetPacketPeer.PACKET_THROTTLE_SCALE, 0)
 
 
+func guest_address(_peer: MultiplayerPeer, _peer_id: int) -> String:
+	return ""
+
+
+func meet_guests(_peer: MultiplayerPeer, _guests: Dictionary[int, String]) -> void:
+	pass
+
+
+func check_guest(_peer: MultiplayerPeer, _peer_id: int) -> void:
+	pass
+
+
 ## MultiplayerPeer.disconnect_peer throws away what is still queued, so a guest
 ## would never read why it was refused.
 func drop_connection(peer: MultiplayerPeer, peer_id: int) -> void:

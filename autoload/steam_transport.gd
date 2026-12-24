@@ -13,9 +13,16 @@ extends NetworkTransport
 const JOIN_KEY: String = "connect"
 ## Upper half of a personal SteamID64: public universe, individual, desktop.
 const PERSON: int = 0x01100001
+## A guest who leaves ends the connections to the others before they hear it from
+## the host, so whoever loses one waits before calling again.
+const CALL_AGAIN_SEC: float = 1.0
 
 ## The room this player is in or looking for, empty when there is none.
 var _room: String = ""
+## Guests of that room by peer id, and the connection that reaches them. Only a
+## guest has them.
+var _guests: Dictionary[int, String] = {}
+var _peer: MultiplayerPeer
 
 
 func _init() -> void:
@@ -23,6 +30,7 @@ func _init() -> void:
 	# connection may also have to find the nearest relay.
 	join_timeout_sec = 15.0
 	Steam.join_game_requested.connect(_on_join_game_requested)
+	Steam.network_connection_status_changed.connect(_on_connection_changed)
 	if is_available():
 		(Engine.get_main_loop() as SceneTree).process_frame.connect(Steam.run_callbacks)
 		Steam.setGlobalConfigValueInt32(Steam.NETWORKING_CONFIG_P2P_TRANSPORT_ICE_ENABLE,
@@ -41,7 +49,7 @@ func open_room(_max_guests: int) -> MultiplayerPeer:
 	if not is_available():
 		return null
 	_room = str(Steam.getSteamID())
-	var peer: SteamMultiplayerPeer = _new_peer()
+	var peer: SteamMultiplayerPeer = SteamMultiplayerPeer.new()
 	return peer if peer.create_host() == OK else null
 
 
@@ -56,12 +64,40 @@ func connect_to_room(address: String) -> MultiplayerPeer:
 	_room = address
 	if not is_available():
 		return null
-	var peer: SteamMultiplayerPeer = _new_peer()
+	var peer: SteamMultiplayerPeer = SteamMultiplayerPeer.new()
 	return peer if peer.create_client(address.to_int()) == OK else null
 
 
 func tune_connection(_peer: MultiplayerPeer, _peer_id: int) -> void:
 	pass
+
+
+func guest_address(peer: MultiplayerPeer, peer_id: int) -> String:
+	return str((peer as SteamMultiplayerPeer).get_steam_id_for_peer_id(peer_id))
+
+
+## Guests talk straight to each other, still through the relay: a voice that goes
+## through the host arrives too late (CONTRACTS 7.1).
+func meet_guests(peer: MultiplayerPeer, guests: Dictionary[int, String]) -> void:
+	var known: Dictionary[int, String] = _guests
+	_guests = guests
+	_peer = peer
+	for peer_id: int in known:
+		if not guests.has(peer_id):
+			drop_connection(peer, peer_id)
+	for peer_id: int in guests:
+		if not known.has(peer_id):
+			_call_guest(peer_id, guests[peer_id])
+
+
+## GodotSteam accepts whoever calls and lets the caller pick any free peer id. The
+## SteamID64 comes from Steam itself, so it has to be the one the host gave for that
+## id. A guest who calls before the host announces them is turned away too, and
+## calls again.
+func check_guest(peer: MultiplayerPeer, peer_id: int) -> void:
+	if (peer_id != MultiplayerPeer.TARGET_PEER_SERVER
+			and _guests.get(peer_id, "") != guest_address(peer, peer_id)):
+		drop_connection(peer, peer_id)
 
 
 ## Without force, GodotSteam closes the connection only after sending the rest.
@@ -108,6 +144,25 @@ func _on_join_game_requested(_friend_id: int, address: String) -> void:
 		invite_accepted.emit(address)
 
 
+func _on_connection_changed(_handle: int, connection: Dictionary, _old_state: int) -> void:
+	var address: String = str(connection["identity"])
+	if (_guests.values().has(address) and connection["connection_state"] in
+			[Steam.CONNECTION_STATE_CLOSED_BY_PEER, Steam.CONNECTION_STATE_PROBLEM_DETECTED_LOCALLY]):
+		(Engine.get_main_loop() as SceneTree).create_timer(CALL_AGAIN_SEC).timeout.connect(
+				_call_guest.bind(_guests.find_key(address), address))
+
+
+## Only one of the two calls: when both do, GodotSteam can close the connection
+## that Steam has just made out of the two calls.
+func _call_guest(peer_id: int, address: String) -> void:
+	if _guests.get(peer_id, "") == address and _peer.get_unique_id() < peer_id:
+		_dial(_peer, address)
+
+
+func _dial(peer: MultiplayerPeer, address: String) -> void:
+	(peer as SteamMultiplayerPeer).add_peer(address.to_int())
+
+
 static func _comes_before(a: int, b: int) -> bool:
 	if _has_game_open(a) != _has_game_open(b):
 		return _has_game_open(a)
@@ -116,11 +171,3 @@ static func _comes_before(a: int, b: int) -> bool:
 
 static func _has_game_open(friend_id: int) -> bool:
 	return Steam.getFriendGamePlayed(friend_id).get("id") == Steam.current_app_id
-
-
-## The peer relays between guests through the host only when told to; ENet
-## always does.
-static func _new_peer() -> SteamMultiplayerPeer:
-	var peer: SteamMultiplayerPeer = SteamMultiplayerPeer.new()
-	peer.server_relay = true
-	return peer
