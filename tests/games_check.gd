@@ -6,6 +6,8 @@ extends RoomCheck
 ## probe in each of them is told. A guest ends well only back in the menu, reading
 ## that the host closed the room.
 
+## Four games loading the arena at once took up to 8.6 s on the CI runner.
+const ARENA_SEC: float = 20.0
 const HOST_LEFT: String = "O anfitrião fechou a sala."
 
 var _net: NetworkManagerNode

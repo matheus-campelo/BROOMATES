@@ -111,4 +111,4 @@ func _who_drops_out_keeps_the_seat() -> void:
 	_press(2, KEY_SHIFT, false)
 	await _open_game(3)
 	await _all_show("asleep", [], "the last one is back too")
-	_equal(_probe.shown_by(3, "seats"), [0, 2, 1, 3], "in the seat they never left")
+	await _all_show("seats", [0, 2, 1, 3], "in the seat they never left")
