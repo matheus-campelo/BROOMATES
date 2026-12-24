@@ -34,7 +34,7 @@ const HELP_LINUX: String = ("Nenhum som chega do microfone. Confira se ele está
 func _ready() -> void:
 	theme = HudTheme.build()
 	var frame: StyleBoxFlat = HudTheme.label_panel_style()
-	frame.bg_color.a = 0.93
+	frame.bg_color.a = 1.0  # a name in the arena would show behind the text
 	frame.set_content_margin_all(24.0)
 	($Box as PanelContainer).add_theme_stylebox_override(&"panel", frame)
 	hide()
