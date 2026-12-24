@@ -19,6 +19,10 @@ const COMPLEXITY: int = 5
 const EXPECTED_LOSS_PCT: int = 5
 ## An open device delivers sound all the time, silence included.
 const DEAD_AFTER_SEC: float = 2.0
+## Speaker sound still waiting for the echo cut after a whole second is late, and not
+## just the uneven pace of the two devices.
+const SPARE_WINDOW_SEC: float = 1.0
+const MAX_SPARE_SEC: float = 0.01
 
 var push_to_talk: bool = false
 ## Push-to-talk is being held.
@@ -31,6 +35,8 @@ var _device: String = VoiceSettings.ANY_DEVICE
 var _is_open: bool = false
 var _last_heard: float = 0.0
 var _quiet_sec: float = 0.0
+var _spare_window_sec: float = 0.0
+var _spare_frames: Array[int] = []
 
 @onready var _mic: TwoVoipMic = $TwoVoipMic
 @onready var _talk: Button = $Switches/Talk
@@ -59,6 +65,8 @@ func _process(delta: float) -> void:
 	# two-voip fills the gap with silent ones for as long as it lasts.
 	_quiet_sec = _quiet_sec + delta if _mic.predicted_first_frame_time == _last_heard else 0.0
 	_last_heard = _mic.predicted_first_frame_time
+	if _mic.echo_cancel_enabled:
+		_keep_up_with_the_speaker(delta)
 
 
 func _notification(what: int) -> void:
@@ -101,6 +109,22 @@ func reopen() -> void:
 ## What somebody needs to understand a sentence from here on.
 func sentence_so_far() -> Array[PackedByteArray]:
 	return _mic.request_audio_packet_midstream()
+
+
+## The echo cut only finds an echo whose sound it was given first. When the speaker
+## skips, or its clock runs faster than the microphone's, two-voip gives it that sound
+## later and later, and never catches up by itself.
+func _keep_up_with_the_speaker(delta: float) -> void:
+	_spare_frames.append(_mic.mastercapture.get_frames_available()
+			- AudioServer.get_input_frames_available())
+	_spare_window_sec += delta
+	if _spare_window_sec < SPARE_WINDOW_SEC:
+		return
+	var late: int = _spare_frames.min()
+	if late > MAX_SPARE_SEC * AudioServer.get_mix_rate():
+		_mic.mastercapture.get_buffer(late)
+	_spare_frames.clear()
+	_spare_window_sec = 0.0
 
 
 ## Every device has its own rate, and two-voip only reads it when it builds these.

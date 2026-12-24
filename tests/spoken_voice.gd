@@ -6,20 +6,39 @@ extends Node
 
 const SAMPLE: String = "res://tests/voice_sample.wav"
 const CHUNK_USEC: int = VoiceMicrophone.FRAME_MSEC * 1000
+## With open speakers the microphone hears them this much later and quieter.
+const ECHO_SEC: float = 0.1
+const ECHO_GAIN: float = 0.5
 
-var speaking: bool = false
+## Always from the first word, so that every run hears the same sentence.
+var speaking: bool = false:
+	set(on):
+		speaking = on
+		_first_chunk = _chunks
 var plugged: bool = true
 
 var _microphone: VoiceMicrophone
 var _speech: PackedByteArray = []
 var _begun_usec: int = Time.get_ticks_usec()
 var _chunks: int = 0
+var _first_chunk: int = 0
+## What the open speakers play, or null with headphones.
+var _speakers: AudioEffectCapture = null
+## The last of what the speakers played, as long as the echo takes and one chunk more.
+var _played: PackedVector2Array = []
 
 
 func _init(microphone: VoiceMicrophone) -> void:
 	_microphone = microphone
 	_speech = AudioStreamWAV.load_from_file(SAMPLE).data
 	process_priority = -1  # before two-voip looks for a gap in the sound
+
+
+## From here on the microphone also hears what this game plays.
+func open_speakers() -> void:
+	_played.resize(_microphone._mic.audio_chunk_size + int(ECHO_SEC * AudioServer.get_mix_rate()))
+	_speakers = AudioEffectCapture.new()
+	AudioServer.add_bus_effect(0, _speakers)
 
 
 func _process(_delta: float) -> void:
@@ -38,12 +57,24 @@ func _hand_over(first_frame_usec: int) -> void:
 	if speaking:
 		for frame: int in raw.size():
 			# The recording has half the samples per second of the device.
-			var sample: int = (_chunks * raw.size() + frame) / 2 * 2 % _speech.size()
+			var sample: int = ((_chunks - _first_chunk) * raw.size() + frame) / 2 * 2 % _speech.size()
 			raw[frame] = Vector2.ONE * _speech.decode_s16(sample) / 32768.0
-	var chunk: PackedVector2Array = mic.conditioner.condition(raw, PackedVector2Array())
+	if _speakers != null:
+		_played.append_array(_next(_speakers, raw.size()))
+		_played = _played.slice(-raw.size() - int(ECHO_SEC * AudioServer.get_mix_rate()))
+		for frame: int in raw.size():
+			raw[frame] += _played[frame] * ECHO_GAIN
+	var reference: PackedVector2Array = []
+	if mic.echo_cancel_enabled:
+		reference = _next(mic.mastercapture, raw.size())
+	var chunk: PackedVector2Array = mic.conditioner.condition(raw, reference)
 	mic.predicted_first_frame_time = first_frame_usec
 	mic.store_conditioned_chunk(chunk, first_frame_usec)
 	mic.processvox(mic.conditioner.get_rms() if mic.rootmeansquaremaxmeasurement
 			else mic.conditioner.get_peak(), 0.0, chunk)
 	if mic.currentlytalking:
 		mic.processopuschunk(0)
+
+
+func _next(capture: AudioEffectCapture, frames: int) -> PackedVector2Array:
+	return capture.get_buffer(mini(capture.get_frames_available(), frames))

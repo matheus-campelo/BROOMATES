@@ -1,10 +1,12 @@
 class_name VoiceProbe
 extends SyncProbe
-## Sits in each game process of voice_check: speaks into the microphone of that game
-## and tells the host, every physics tick, whom that game hears.
+## Sits in each game process of the voice checks: speaks into the microphone of that
+## game and tells the host, every physics tick, whom that game hears.
 
 ## Longer than any pause between two words of the recording.
 const PAUSE_MSEC: int = 500
+## The quietest voice (RMS) that counts as heard.
+const AUDIBLE: float = 0.01
 
 var spoken: SpokenVoice = null
 
@@ -22,7 +24,7 @@ func _physics_process(_delta: float) -> void:
 		spoken = SpokenVoice.new(room().microphone)
 		room().microphone.add_child(spoken)
 	for peer_id: int in room()._voices:
-		if room()._voices[peer_id].level() > 0.01:
+		if room()._voices[peer_id].level() > AUDIBLE:
 			_heard_msec[_net.slot_of(peer_id)] = Time.get_ticks_msec()
 	tell_heard.rpc_id(NetworkManagerNode.HOST_ID, _heard_msec.keys().filter(func(slot: int) -> bool:
 		return Time.get_ticks_msec() - _heard_msec[slot] < PAUSE_MSEC))

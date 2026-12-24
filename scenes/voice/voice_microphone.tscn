@@ -24,6 +24,7 @@ toggle_mode = true
 
 [node name="EchoCancel" type="Button" parent="Switches"]
 toggle_mode = true
+button_pressed = true
 
 [node name="Denoise" type="Button" parent="Switches"]
 toggle_mode = true

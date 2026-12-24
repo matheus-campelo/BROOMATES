@@ -194,6 +194,7 @@ jobs:
             "tests/winch_sync_check.gd|^WINCH SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/crate_sync_check.gd|^CRATE SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/voice_check.gd|^VOICE SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/voice_echo_check.gd|^VOICE ECHO SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/steam_invite_check.gd|^INVITE SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/steam_guests_check.gd|^GUESTS SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/steam_route_log_check.gd|^STEAM LOG SUMMARY: [1-9][0-9]* passed, 0 failed"; do
