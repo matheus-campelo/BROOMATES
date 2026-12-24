@@ -100,7 +100,7 @@ func _a_slower_route_rebuffers() -> void:
 
 func _everyone_meets_in_the_arena() -> void:
 	current_scene.call(&"_depart")
-	await _until(func() -> bool: return _probe.games_showing(4) == 4)
+	await _until(func() -> bool: return _probe.games_showing(4) == 4, ARENA_SEC)
 	_equal(_probe.games_showing(4), 4, "every game shows the four wizards")
 	for slot: int in 4:
 		await _until(func() -> bool: return _probe.seen_at(slot, STARTS[slot]) == 4)
@@ -231,7 +231,7 @@ func _guests_leave_and_arrive() -> void:
 	await _until(func() -> bool: return _probe.games_showing(3) == 3)
 	_equal(_probe.games_showing(3), 3, "the wizard of a closed game goes away, the others play on")
 	await _open_game(1)
-	await _until(func() -> bool: return _probe.games_showing(4) == 4)
+	await _until(func() -> bool: return _probe.games_showing(4) == 4, ARENA_SEC)
 	_equal(_probe.games_showing(4), 4, "somebody who enters later goes straight to the arena")
 	_probe.crash_game.rpc_id(_net.peer_at(2))
 	await _until(func() -> bool: return _probe.games_showing(3) == 3, NOTICED_SEC)

@@ -17,7 +17,7 @@ func _enter_with(players: int) -> void:
 		await _open_game(slot)
 	if current_scene.scene_file_path != SyncProbe.ONLINE_PATH:
 		current_scene.call(&"_depart")
-	await _until(func() -> bool: return _probe.games_showing(players) == players)
+	await _until(func() -> bool: return _probe.games_showing(players) == players, ARENA_SEC)
 
 
 ## Down until the ground is near, then in short taps: faster is a hard landing.
