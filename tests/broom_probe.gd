@@ -138,5 +138,5 @@ func cheat_at_broom(victim: int) -> void:
 	sync().request_fly.rpc_id(host, 1 << 40, Vector2(9.0, 9.0), true, true)
 	for target: int in [host, victim]:
 		sync().share_crew.rpc_id(target, PackedInt32Array([_me(), _me()]), PackedInt32Array([-1, -1]))
-		sync().share_broom.rpc_id(target, PackedByteArray([1]), PackedByteArray(), PackedByteArray())
+		sync().share_broom.rpc_id(target, PackedByteArray([1]), PackedByteArray(), PackedByteArray(), PackedByteArray())
 		sync().show_hit.rpc_id(target, 9.0, BroomSync.Hit.HARD_LANDING)

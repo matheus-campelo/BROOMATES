@@ -52,6 +52,13 @@ static func press_key(key: Key, down: bool) -> void:
 	Input.parse_input_event(event)
 
 
+static func press_mouse(button: MouseButton, down: bool) -> void:
+	var event: InputEventMouseButton = InputEventMouseButton.new()
+	event.button_index = button
+	event.pressed = down
+	Input.parse_input_event(event)
+
+
 static func press_pad(button: JoyButton, down: bool) -> void:
 	var event: InputEventJoypadButton = InputEventJoypadButton.new()
 	event.button_index = button
