@@ -6,7 +6,6 @@
 [ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="4"]
 [ext_resource type="Material" path="res://assets/materials/island_wood_dark.tres" id="5"]
 [ext_resource type="Material" path="res://assets/materials/arena_promo_red.tres" id="6"]
-[ext_resource type="Script" path="res://scenes/world/rounded_box_mesh.gd" id="7"]
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_rod"]
 material = ExtResource("5")
@@ -27,11 +26,9 @@ size = Vector3(0.53, 0.06, 0.012)
 material = ExtResource("4")
 size = Vector3(0.5, 0.036, 0.016)
 
-[sub_resource type="PrimitiveMesh" id="PrimitiveMesh_plate"]
+[sub_resource type="BoxMesh" id="BoxMesh_plate"]
 material = ExtResource("6")
-script = ExtResource("7")
 size = Vector3(0.56, 0.08, 0.014)
-radius = 0.006
 
 [node name="GuildContract" type="Node3D"]
 transform = Transform3D(0.81201982, -0.039032003, 0.10723955, 0, 0.77054795, 0.28045652, -0.11412194, -0.27772713, 0.76304903, 0.42, 1.85, -0.84)
@@ -139,7 +136,7 @@ transform = Transform3D(0.99863, -0.05234, 0, 0.05234, 0.99863, 0, 0, 0, 1, 0, -
 
 [node name="Plate" type="MeshInstance3D" parent="Sheet/Back/Stamp1"]
 cast_shadow = 0
-mesh = SubResource("PrimitiveMesh_plate")
+mesh = SubResource("BoxMesh_plate")
 
 [node name="Name" type="Label3D" parent="Sheet/Back/Stamp1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.009)
@@ -164,7 +161,7 @@ transform = Transform3D(0.99863, 0.05234, 0, -0.05234, 0.99863, 0, 0, 0, 1, 0, -
 
 [node name="Plate" type="MeshInstance3D" parent="Sheet/Back/Stamp2"]
 cast_shadow = 0
-mesh = SubResource("PrimitiveMesh_plate")
+mesh = SubResource("BoxMesh_plate")
 
 [node name="Name" type="Label3D" parent="Sheet/Back/Stamp2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.009)
@@ -189,7 +186,7 @@ transform = Transform3D(0.99863, -0.05234, 0, 0.05234, 0.99863, 0, 0, 0, 1, 0, -
 
 [node name="Plate" type="MeshInstance3D" parent="Sheet/Back/Stamp3"]
 cast_shadow = 0
-mesh = SubResource("PrimitiveMesh_plate")
+mesh = SubResource("BoxMesh_plate")
 
 [node name="Name" type="Label3D" parent="Sheet/Back/Stamp3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.009)
