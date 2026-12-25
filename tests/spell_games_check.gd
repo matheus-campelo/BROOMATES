@@ -11,6 +11,7 @@ const NOTHING: String = SpellProbe.NOTHING
 const PUSH: String = "Empurrão Telecinético"
 const SWAP: String = "Troca de Lugar"
 const FLOAT: String = "Levitação Instável"
+const MAGNET: String = "Ímã Caótico"
 ## In the open south of the yard, with nothing in between.
 const HERE: Vector3 = Vector3(6.0, 0.05, 17.0)
 const THERE: Vector3 = Vector3(6.0, 0.05, 12.0)
@@ -58,7 +59,7 @@ func _cast(spell: String) -> void:
 
 
 func _click(slot: int) -> void:
-	(_probe as SpellProbe).right_click.rpc_id(_net.peer_at(slot))
+	_probe.right_click.rpc_id(_net.peer_at(slot))
 	await _wait(0.2)
 
 

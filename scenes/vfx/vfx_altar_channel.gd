@@ -48,7 +48,7 @@ func _build() -> void:
 	hoop.inner_radius = 0.95
 	hoop.outer_radius = 1.0
 	hoop.rings = 32
-	hoop.ring_segments = 6
+	hoop.ring_segments = 4  # it glows: nobody sees that the tube is square
 	hoop.material = ARCANE
 	for index: int in tuning.altar_wave_count:
 		var wave: MeshInstance3D = MeshInstance3D.new()

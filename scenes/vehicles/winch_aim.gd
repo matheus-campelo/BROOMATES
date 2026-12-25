@@ -8,7 +8,7 @@ const TARGET_LAYER_BIT: int = 1 << TARGET_LAYER - 1
 const WALL_LAYER_BIT: int = 1
 ## The rope's length.
 const REACH_M: float = 14.0
-const MAX_CANDIDATES: int = 16
+const MAX_CANDIDATES: int = 32
 
 
 ## Whoever takes a target in hands or puts it in the basket takes it off the layer.
@@ -26,10 +26,11 @@ static func way_to(world: World3D, from: Vector3, target: PhysicsBody3D) -> Vect
 	return Vector3.INF
 
 
-## Nothing between the two but the target itself.
-static func is_free(world: World3D, from: Vector3, to: Vector3, target: PhysicsBody3D) -> bool:
+## Nothing of those layers between the two but the target itself.
+static func is_free(world: World3D, from: Vector3, to: Vector3, target: PhysicsBody3D,
+		blockers: int = WALL_LAYER_BIT | TARGET_LAYER_BIT) -> bool:
 	return world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
-			from, to, WALL_LAYER_BIT | TARGET_LAYER_BIT, [target.get_rid()])).is_empty()
+			from, to, blockers, [target.get_rid()])).is_empty()
 
 
 ## Where the hook holds it.
@@ -44,7 +45,7 @@ static func pick(world: World3D, eye: Vector3, aim: Vector3, muzzle: Vector3,
 		cone_cos: float) -> PhysicsBody3D:
 	var best: PhysicsBody3D = null
 	var best_cos: float = cone_cos
-	for body: PhysicsBody3D in _within_reach(world, muzzle):
+	for body: PhysicsBody3D in bodies_within(world, muzzle, REACH_M, TARGET_LAYER_BIT):
 		var at: Vector3 = hook_point(body)
 		var cos_off: float = (at - eye).normalized().dot(aim)
 		if cos_off > best_cos and way_to(world, muzzle, body).is_finite():
@@ -58,7 +59,7 @@ static func pick(world: World3D, eye: Vector3, aim: Vector3, muzzle: Vector3,
 static func pick_below(world: World3D, muzzle: Vector3, radius_m: float) -> PhysicsBody3D:
 	var best: PhysicsBody3D = null
 	var best_m: float = radius_m
-	for body: PhysicsBody3D in _within_reach(world, muzzle):
+	for body: PhysicsBody3D in bodies_within(world, muzzle, REACH_M, TARGET_LAYER_BIT):
 		var at: Vector3 = body.global_position
 		var over: Vector3 = Vector3(at.x, muzzle.y, at.z)
 		if at.y < muzzle.y and over.distance_to(muzzle) < best_m \
@@ -68,16 +69,18 @@ static func pick_below(world: World3D, muzzle: Vector3, radius_m: float) -> Phys
 	return best
 
 
-static func _within_reach(world: World3D, muzzle: Vector3) -> Array[PhysicsBody3D]:
+## Those on that layer whose ring or, without one, middle is no farther than that.
+static func bodies_within(world: World3D, from: Vector3, reach_m: float,
+		layer_bit: int) -> Array[PhysicsBody3D]:
 	var around: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	var reach: SphereShape3D = SphereShape3D.new()
-	reach.radius = REACH_M
+	reach.radius = reach_m
 	around.shape = reach
-	around.transform.origin = muzzle
-	around.collision_mask = TARGET_LAYER_BIT
+	around.transform.origin = from
+	around.collision_mask = layer_bit
 	var bodies: Array[PhysicsBody3D] = []
 	for found: Dictionary in world.direct_space_state.intersect_shape(around, MAX_CANDIDATES):
 		var body: PhysicsBody3D = found["collider"] as PhysicsBody3D
-		if muzzle.distance_to(hook_point(body)) <= REACH_M:
+		if from.distance_to(hook_point(body)) <= reach_m:
 			bodies.append(body)
 	return bodies

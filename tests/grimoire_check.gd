@@ -80,12 +80,12 @@ func _reading_stops_nobody() -> void:
 
 func _a_copy_takes_three_seconds_beside_the_altar() -> void:
 	_put_beside_altar(READER, 0)
-	await _all_show("altars", [COPYING, LIT, LIT, LIT, LIT], "held beside an altar, the book copies")
-	await _all_show("channels", ["light energy sound", "", "", "", ""],
+	await _all_show("altars", _by_altar({0: COPYING}, LIT), "held beside an altar, the book copies")
+	await _all_show("channels", _by_altar({0: "light energy sound"}, ""),
 			"with light, energy that climbs and sound in every game")
 	await _wait(1.5)
 	_put(READER, _altar(0) + Vector3(0.0, 0.1, 7.0))
-	await _all_show("altars", [LIT, LIT, LIT, LIT, LIT], "whoever walks away stops it")
+	await _all_show("altars", _by_altar({}, LIT), "whoever walks away stops it")
 	await _all_show("page", "Em branco", "and nothing was written")
 	_put_beside_altar(READER, 0)
 	await _until(func() -> bool: return _state_of(0) == COPYING)
@@ -93,26 +93,26 @@ func _a_copy_takes_three_seconds_beside_the_altar() -> void:
 	await _until(func() -> bool: return _state_of(0) == DARK)
 	var seconds: float = float(Engine.get_physics_frames() - start) / Engine.physics_ticks_per_second
 	_equal(absf(seconds - 3.0) < 0.1, true, "back there it takes the whole 3 s (%.2f)" % seconds)
-	await _all_show("altars", [DARK, LIT, LIT, LIT, LIT], "and that altar goes dark in every game")
-	await _all_show("channels", ["", "", "", "", ""], "still and silent")
+	await _all_show("altars", _by_altar({0: DARK}, LIT), "and that altar goes dark in every game")
+	await _all_show("channels", _by_altar({}, ""), "still and silent")
 	await _all_show("page", "Troca de Lugar\n1 carga · 70 moedas", "the spell is in the book")
 
 
 func _an_altar_gives_one_copy_a_night() -> void:
 	await _wait(3.5)
 	_equal([_probe.all_show("altars"), _probe.all_show("page")],
-			[_in_each_game([DARK, LIT, LIT, LIT, LIT]), _in_each_game("Troca de Lugar\n1 carga · 70 moedas")],
+			[_in_each_game(_by_altar({0: DARK}, LIT)), _in_each_game("Troca de Lugar\n1 carga · 70 moedas")],
 			"beside a dark altar nothing more is copied")
 	_put_beside_altar(READER, 3)
 	await _all_show("page", "Troca de Lugar\n2 cargas · 112 moedas",
 			"another altar of the same spell gives a second charge, worth 60 %")
-	await _all_show("altars", [DARK, LIT, LIT, DARK, LIT], "and goes dark too")
+	await _all_show("altars", _by_altar({0: DARK, 3: DARK}, LIT), "and goes dark too")
 
 
 ## Before the first night's trip the quota follows the group: 1850 for three (GDD 6.2).
 func _who_enters_later_finds_all_of_it() -> void:
 	await _enter_with(3)
-	await _all_show("altars", [DARK, LIT, LIT, DARK, LIT], "who enters later finds the same altars dark")
+	await _all_show("altars", _by_altar({0: DARK, 3: DARK}, LIT), "who enters later finds the same altars dark")
 	await _all_show("page", "Troca de Lugar\n2 cargas · 112 moedas", "and the same book")
 	_press(LATE, KEY_G, true)
 	await _all_show("contracts", {LATE: ["Noite 1 de 3 · Ciclo 2", "1850\n1700\n-100", "Faltam 250"]},
@@ -162,11 +162,11 @@ func _after_a_minute_it_is_lost_until_the_next_night() -> void:
 	_let_55_seconds_go_by()
 	_equal(_probe.all_show("book_there"), _in_each_game(true), "55 s later it is still there")
 	await _all_show("book_there", false, "after the minute no game has it any more")
-	await _all_show("altars", [DARK, LIT, LIT, DARK, LIT], "and its altars stay dark")
+	await _all_show("altars", _by_altar({0: DARK, 3: DARK}, LIT), "and its altars stay dark")
 	_game.start_night(2, 2)
 	await _all_show("book_there", true, "the next night there is a book again")
 	await _all_show("page", "Em branco", "a blank one")
-	await _all_show("altars", [LIT, LIT, LIT, LIT, LIT], "and every altar is lit")
+	await _all_show("altars", _by_altar({}, LIT), "and every altar is lit")
 	_equal(_book().distance_to(_pedestal() + Vector3.UP) < 0.3, true, "it waits on its stand by the broom")
 
 
@@ -183,7 +183,7 @@ func _the_basket_says_that_it_holds_the_book() -> void:
 func _losing_it_on_the_first_night_earns_the_bucket() -> void:
 	_equal(_probe.all_show("unlocked"), _in_each_game([]), "on any other night a lost book earns nothing")
 	_game.start_night(1, 1)
-	await _all_show("altars", [LIT, LIT, LIT, LIT, LIT], "on the very first night")
+	await _all_show("altars", _by_altar({}, LIT), "on the very first night")
 	_drop(UNDER_THE_PIT)
 	await _floats("it falls")
 	_let_55_seconds_go_by()
@@ -193,6 +193,11 @@ func _losing_it_on_the_first_night_earns_the_bucket() -> void:
 
 func _let_55_seconds_go_by() -> void:
 	(current_scene.get_node(^"GrimoireSync") as GrimoireSync)._physics_process(55.0)
+
+
+## What every altar shows, however many the island has: these and, on the others, rest.
+func _by_altar(shown: Dictionary[int, Variant], rest: Variant) -> Array:
+	return range(_altars.size()).map(func(altar: int) -> Variant: return shown.get(altar, rest))
 
 
 func _places_of(slot: int) -> Array:

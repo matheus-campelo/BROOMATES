@@ -1075,6 +1075,32 @@ decay_power = 1.1
 hit_count = 1
 hit_interval_sec = 0.1
 
+[sub_resource type="Resource" id="Recipe_spell_magnet"]
+script = ExtResource("2_recipe")
+id = &"spell_magnet"
+display_name = "Ima Caotico"
+duration_sec = 1.1
+peak_target = 0.85
+volume_db = -4.0
+pitch_jitter = 0.04
+loop = false
+tone_amount = 0.85
+freq_start_hz = 58.0
+freq_end_hz = 174.0
+harmonic_amount = 0.55
+wobble_depth = 0.16
+wobble_hz = 13.0
+note_count = 1
+note_step_sec = 0.1
+note_ratio = 1.26
+noise_amount = 0.3
+noise_lowpass_start = 0.08
+noise_lowpass_end = 0.5
+attack_sec = 0.12
+decay_power = 0.8
+hit_count = 1
+hit_interval_sec = 0.1
+
 [sub_resource type="Resource" id="Recipe_stamp"]
 script = ExtResource("2_recipe")
 id = &"stamp"
@@ -1322,4 +1348,4 @@ hit_interval_sec = 0.2
 
 [resource]
 script = ExtResource("1_bank")
-recipes = Array[ExtResource("2_recipe")]([SubResource("Recipe_footstep"), SubResource("Recipe_jump"), SubResource("Recipe_land"), SubResource("Recipe_tumble"), SubResource("Recipe_hat_detach"), SubResource("Recipe_beard_detach"), SubResource("Recipe_grab"), SubResource("Recipe_throw"), SubResource("Recipe_board"), SubResource("Recipe_disembark"), SubResource("Recipe_turbo_loop"), SubResource("Recipe_ring_success"), SubResource("Recipe_anchor"), SubResource("Recipe_anchor_release"), SubResource("Recipe_abyss_return"), SubResource("Recipe_bell"), SubResource("Recipe_ui_click"), SubResource("Recipe_ui_denied"), SubResource("Recipe_ui_confirm"), SubResource("Recipe_effort_grunt"), SubResource("Recipe_effort_light"), SubResource("Recipe_seat_swap"), SubResource("Recipe_shield_up"), SubResource("Recipe_shield_hit"), SubResource("Recipe_squawk"), SubResource("Recipe_winch_fire"), SubResource("Recipe_winch_catch"), SubResource("Recipe_crane_lock"), SubResource("Recipe_arcane_horn"), SubResource("Recipe_hat_bounce"), SubResource("Recipe_fragile_impact"), SubResource("Recipe_spring"), SubResource("Recipe_spell_copy"), SubResource("Recipe_chute_open"), SubResource("Recipe_ping_call"), SubResource("Recipe_pant"), SubResource("Recipe_cargo_lost"), SubResource("Recipe_pocket_horn"), SubResource("Recipe_spell_push"), SubResource("Recipe_spell_swap"), SubResource("Recipe_spell_float"), SubResource("Recipe_stamp"), SubResource("Recipe_truck_horn"), SubResource("Recipe_toaster_pop"), SubResource("Recipe_toaster_buzz"), SubResource("Recipe_generator_start"), SubResource("Recipe_generator_hum"), SubResource("Recipe_extinguisher_jet"), SubResource("Recipe_register_rattle"), SubResource("Recipe_shutter")])
+recipes = Array[ExtResource("2_recipe")]([SubResource("Recipe_footstep"), SubResource("Recipe_jump"), SubResource("Recipe_land"), SubResource("Recipe_tumble"), SubResource("Recipe_hat_detach"), SubResource("Recipe_beard_detach"), SubResource("Recipe_grab"), SubResource("Recipe_throw"), SubResource("Recipe_board"), SubResource("Recipe_disembark"), SubResource("Recipe_turbo_loop"), SubResource("Recipe_ring_success"), SubResource("Recipe_anchor"), SubResource("Recipe_anchor_release"), SubResource("Recipe_abyss_return"), SubResource("Recipe_bell"), SubResource("Recipe_ui_click"), SubResource("Recipe_ui_denied"), SubResource("Recipe_ui_confirm"), SubResource("Recipe_effort_grunt"), SubResource("Recipe_effort_light"), SubResource("Recipe_seat_swap"), SubResource("Recipe_shield_up"), SubResource("Recipe_shield_hit"), SubResource("Recipe_squawk"), SubResource("Recipe_winch_fire"), SubResource("Recipe_winch_catch"), SubResource("Recipe_crane_lock"), SubResource("Recipe_arcane_horn"), SubResource("Recipe_hat_bounce"), SubResource("Recipe_fragile_impact"), SubResource("Recipe_spring"), SubResource("Recipe_spell_copy"), SubResource("Recipe_chute_open"), SubResource("Recipe_ping_call"), SubResource("Recipe_pant"), SubResource("Recipe_cargo_lost"), SubResource("Recipe_pocket_horn"), SubResource("Recipe_spell_push"), SubResource("Recipe_spell_swap"), SubResource("Recipe_spell_float"), SubResource("Recipe_spell_magnet"), SubResource("Recipe_stamp"), SubResource("Recipe_truck_horn"), SubResource("Recipe_toaster_pop"), SubResource("Recipe_toaster_buzz"), SubResource("Recipe_generator_start"), SubResource("Recipe_generator_hum"), SubResource("Recipe_extinguisher_jet"), SubResource("Recipe_register_rattle"), SubResource("Recipe_shutter")])

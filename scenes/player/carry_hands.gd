@@ -145,7 +145,7 @@ func can_reach(body: RigidBody3D) -> bool:
 			and _collision.has_line_of_sight(_chest_position(), body.global_position)
 
 
-## While it is held nobody else's hands find it (group) and no winch hooks it (layer).
+## While it is held nobody else's hands find it (group), and no winch and no magnet (layers).
 func grab_body(rb: RigidBody3D) -> void:
 	if rb == null or not is_instance_valid(rb): return
 	stop_helping()
@@ -163,7 +163,7 @@ func grab_body(rb: RigidBody3D) -> void:
 	rb.angular_velocity = Vector3.ZERO
 	rb.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	rb.freeze = true
-	rb.collision_layer = _held_layer & ~WinchAim.TARGET_LAYER_BIT
+	rb.collision_layer = _held_layer & ~(WinchAim.TARGET_LAYER_BIT | SharedCrate.METAL_LAYER_BIT)
 	rb.collision_mask = _held_mask & ~PLAYER_LAYER_BIT
 	# Item nas maos nao empurra o mago (clamp traz a caixa p/ a capsula).
 	(get_parent() as PhysicsBody3D).add_collision_exception_with(rb)

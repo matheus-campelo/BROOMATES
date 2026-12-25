@@ -97,6 +97,10 @@ extends Resource
 @export var spell_energy: float = 1.0
 @export var push_sec: float = 0.5
 @export var swap_sec: float = 0.55
+## About what the farthest thing takes to arrive.
+@export var magnet_sec: float = 1.2
+@export var magnet_color: Color = Color(0.93, 0.16, 0.14, 1.0)
+@export var magnet_tip_color: Color = Color(0.96, 0.94, 0.88, 1.0)
 
 @export_group("Camera juice (shake/FOV)")
 ## Deslocamento maximo do shake em trauma 1.0 (metros no h/v_offset).

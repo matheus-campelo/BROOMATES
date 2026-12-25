@@ -1,6 +1,7 @@
 extends SpellGamesCheck
-## Two players and then a third with the first three spells: they copy them, spend the
-## charges on each other, on crates and on the book, and are left with none.
+## Two players and then a third with the spells: they copy the four, spend the charges of
+## the first three on each other, on crates and on the book, and are left with none. What
+## the fourth does has a check of its own (magnet_check).
 ## Intent: docs/GDD.md 3.4 for what each spell does to friends, crates and the book ("fogo
 ## amigo físico sempre ativo", "rouba o assento seguro", "gravidade reduzida por 6s") and
 ## for short rests or charges per raid, 3.3 for a charge per copy, for the torn pages and
@@ -50,7 +51,10 @@ func _each_copy_and_each_page_is_a_charge() -> void:
 	await _tap(CASTER, KEY_R)
 	await _has_left(CASTER, FLOAT, 1, "R brings the next one, which one altar had")
 	await _tap(CASTER, KEY_R)
+	await _has_left(CASTER, MAGNET, 1, "then the fourth, which one had too")
+	await _tap(CASTER, KEY_R)
 	await _has_left(CASTER, PUSH, 2, "and the last, which two had")
+	await _tap(CASTER, KEY_Q)
 	await _tap(CASTER, KEY_Q)
 	_economy.pages = {&"swap": 2, &"unstable_levitation": 2, &"telekinetic_push": 2}
 	_economy.equip_page(&"swap")
@@ -58,8 +62,8 @@ func _each_copy_and_each_page_is_a_charge() -> void:
 	await _has_left(CASTER, FLOAT, 3, "a page equipped for the night brings its two charges")
 	await _tap(CASTER, KEY_Q)
 	await _has_left(CASTER, SWAP, 4, "to every spell on one")
-	await _all_show("page", "%s\n4 cargas · 112 moedas\n\u2060\n%s\n2 cargas · 112 moedas\n\u2060\n%s\n3 cargas · 70 moedas" % [
-			SWAP, PUSH, FLOAT], "the book says so in every game")
+	await _all_show("page", "%s\n4 cargas · 112 moedas\n\u2060\n%s\n2 cargas · 112 moedas\n\u2060\n%s\n3 cargas · 70 moedas\n\u2060\n%s\n1 carga · 70 moedas" % [
+			SWAP, PUSH, FLOAT, MAGNET], "the book says so in every game")
 	await _tap(CASTER, KEY_E)
 	await _held_by(NOBODY, "nobody has to hold it to cast")
 

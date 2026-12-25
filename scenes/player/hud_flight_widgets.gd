@@ -35,6 +35,7 @@ const DENIALS: Dictionary[StringName, String] = {
 	&"spell_spent": "Sem carga de magia: copiem uma em um altar com o Grimório",
 	&"spell_resting": "Sua magia ainda está recarregando",
 	&"spell_no_target": "Mire em um amigo ou em uma caixa por perto",
+	&"spell_no_metal": "Nenhum metal solto por perto para o Ímã",
 	&"contract_hands_full": "Mãos ocupadas: solte a caixa para ler o Contrato",
 	&"not_seated": "",
 	&"flight_in_the_air": "Pousem para trocar o voo",
@@ -71,8 +72,7 @@ var _denied_timer: float = 0.0
 func build(root_control: Control) -> void:
 	# The stack ends above the two-line prompt box (top edge at -155): beside
 	# it, the longest text covers the prompt in windows under about 1760 px.
-	_landing_label = make_label("LandingIndicator", 24,
-			Color(0.45, 1.0, 0.55))
+	_landing_label = make_label("LandingIndicator", 24, Color(0.45, 1.0, 0.55))
 	_place_bottom_left(_landing_label, -244.0, -212.0, 460.0)
 	root_control.add_child(_landing_label)
 	_turbo_label = make_label("TurboLabel", 16, PROMPT_MAIN_COLOR)

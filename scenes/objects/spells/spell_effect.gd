@@ -7,6 +7,8 @@ extends Node3D
 ## Tree: OnlineWorld > SpellSync (Node) > one of these for each spell, with an effect of
 ##       its own that is never played: it has the shaders ready for the first cast.
 
+const TUMBLE_S: float = 1.4
+
 @onready var _arena: GreyboxArena = $"../../GreyboxArena"
 @onready var _vfx: VfxDirector = $"../../VfxDirector"
 @onready var _crew: WizardCrew = $"../../WizardCrew"
@@ -16,6 +18,11 @@ extends Node3D
 
 ## What it would hit, what the aim means most first. Empty when there is nothing to cast at.
 @abstract func find(caster: CharacterBody3D, aim: Vector3) -> Array[PhysicsBody3D]
+
+
+## What the HUD says when find returned nothing.
+func why_nothing() -> StringName:
+	return &"spell_no_target"
 
 
 ## Host only. Returns where it went to, for show.
@@ -35,9 +42,8 @@ func _in_aim(caster: CharacterBody3D, aim: Vector3, reach_m: float,
 			+ get_tree().get_nodes_in_group(&"grabbable")):
 		var body: PhysicsBody3D = node as PhysicsBody3D
 		var middle: Vector3 = AimRing.middle_of(body)
-		var way: Vector3 = middle - eye
-		var cos_off: float = way.normalized().dot(aim)
-		if (body != caster and way.length() <= reach_m and cos_off >= cone_cos
+		var cos_off: float = _cos_off(eye, aim, body)
+		if (body != caster and eye.distance_to(middle) <= reach_m and cos_off >= cone_cos
 				and (body is CharacterBody3D or WinchAim.is_target(body))
 				and WinchAim.is_free(caster.get_world_3d(), eye, middle, body)):
 			off_aim[body] = -cos_off
@@ -45,6 +51,18 @@ func _in_aim(caster: CharacterBody3D, aim: Vector3, reach_m: float,
 	found.sort_custom(func(one: PhysicsBody3D, other: PhysicsBody3D) -> bool:
 		return off_aim[one] < off_aim[other])
 	return found
+
+
+## 1 for what is right in the middle of the aim.
+func _cos_off(eye: Vector3, aim: Vector3, body: PhysicsBody3D) -> float:
+	return (AimRing.middle_of(body) - eye).normalized().dot(aim)
+
+
+## Host only. That wizard flies off at this speed and falls over, and what it had in hands
+## flies off too.
+func _knock_over(wizard: CharacterBody3D, launch: Vector3) -> void:
+	CarryHands.of(wizard).release_held(launch)
+	wizard.call(&"trigger_tumble", launch, TUMBLE_S, true)
 
 
 ## On its own feet or falling, and not on the winch's hook.
