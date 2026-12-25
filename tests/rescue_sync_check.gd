@@ -23,6 +23,10 @@ const TUMBLE_SEC: float = 1.2
 var _fell_at: int = 0
 
 
+func _new_probe() -> WinchProbe:
+	return SignalProbe.new()
+
+
 func _play() -> void:
 	await _enter_with(3)
 	await _a_changed_game_changes_nothing()
@@ -71,6 +75,9 @@ func _the_call_is_heard() -> void:
 	_tap(FALLER, KEY_V)
 	for friend: int in [PILOT, OPERATOR]:
 		await _shows(friend, "denied", "Aprendiz 3 está chamando")
+	await _until((_probe as SignalProbe).all_read.bind(FALLER, "Ajuda!"))
+	_equal([(_probe as SignalProbe).all_read(FALLER, "Ajuda!"), _probe.shown_by(FALLER, "wheel")], [true, false],
+			"every game marks who asks for help, whose key opens no wheel on the way down")
 
 
 func _the_rescue_is_paid() -> void:

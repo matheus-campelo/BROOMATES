@@ -1,7 +1,7 @@
 class_name BookProbe
 extends WinchProbe
 ## WinchProbe for grimoire_check: also tells what each game shows of the book, of the
-## altars and of the contract in anybody's hands, and presses a gamepad there.
+## altars and of the contract in anybody's hands.
 
 
 func _observe() -> Dictionary:
@@ -38,11 +38,6 @@ func _is_channelling(altar: Node) -> bool:
 	return (altar.get_node(^"Beam") as Node3D).visible \
 			and altar.find_children("*", "AudioStreamPlayer3D", true, false).any(
 			func(sound: AudioStreamPlayer3D) -> bool: return sound.playing)
-
-
-@rpc("authority", "call_local", "reliable")
-func press_pad(button: JoyButton, down: bool) -> void:
-	RoomCheck.press_pad(button, down)
 
 
 ## What a changed game could send to fill the book or the group's purse.

@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/voice/voice_tag.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/voice/voice_glyph.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/voice/way_mark.gd" id="3"]
 
 [node name="VoiceTag" type="PanelContainer"]
 mouse_filter = 2
@@ -22,6 +23,13 @@ script = ExtResource("2")
 [node name="Name" type="Label" parent="Row"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 24
+
+[node name="Way" type="Control" parent="Row"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("3")
 
 [node name="Volume" type="HSlider" parent="Row"]
 layout_mode = 2

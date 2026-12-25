@@ -144,8 +144,8 @@ func _walk_to(slot: int, there: Vector3, row_m: float, near_m: float) -> void:
 	await _probe.arrived
 
 
-func _all_show(what: String, value: Variant, text: String) -> void:
-	await _until(func() -> bool: return _probe.each_shows(what, value))
+func _all_show(what: String, value: Variant, text: String, wait_sec: float = WAIT_SEC) -> void:
+	await _until(func() -> bool: return _probe.each_shows(what, value), wait_sec)
 	_equal(_probe.all_show(what), _in_each_game(value), text)
 
 
@@ -167,3 +167,7 @@ func _tap(slot: int, key: Key) -> void:
 
 func _press(slot: int, key: Key, down: bool) -> void:
 	_probe.press.rpc_id(_net.peer_at(slot), key, down)
+
+
+func _press_pad(slot: int, button: JoyButton, down: bool) -> void:
+	_probe.press_pad.rpc_id(_net.peer_at(slot), button, down)

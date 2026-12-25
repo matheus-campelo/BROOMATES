@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/voice/caption_tag.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/voice/way_mark.gd" id="2"]
+
+[node name="CaptionTag" type="PanelContainer"]
+size_flags_horizontal = 8
+mouse_filter = 2
+script = ExtResource("1")
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Caption" type="Label" parent="Row"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+
+[node name="Way" type="Control" parent="Row"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+script = ExtResource("2")

@@ -71,7 +71,8 @@ func _a_third_finds_them_at_the_island() -> void:
 	await _all_show("open_hats", [LATE], "who falls off it opens the hat")
 	var fell_m: float = _route.island.global_position.y - _probe.own_place(LATE).y
 	_equal(fell_m < 3.0, true, "right under its edge, high above home (%.1f m)" % fell_m)
-	await _all_show("seats", [PILOT, CLIMBER, LATE], "and comes back to the broom")
+	await _all_show("seats", [PILOT, CLIMBER, LATE], "and comes back to the broom",
+			RescueSync.RESCUE_SEC + WAIT_SEC)
 	_equal(_all_in(_route.island), true, "which is still on the island")
 	_tap(LATE, KEY_E)
 	await _all_show("seats", [PILOT, CLIMBER, -1], "and gets off")

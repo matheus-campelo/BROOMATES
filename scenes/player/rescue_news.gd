@@ -5,9 +5,11 @@ extends RefCounted
 
 ## What a rescue says in place of its price when the player trains alone.
 const FREE: String = "grátis no treino"
+const HELP: SignalData = preload("res://data/signals/help.tres")
 
 var _audio: AudioManagerNode = null
 var _vfx: VfxDirector = null
+var _signals: ArenaSignals = null
 var _arena: GreyboxArena = null
 var _wizard: WizardPlayer = null
 var _hud: PlayerHud = null
@@ -16,6 +18,7 @@ var _hud: PlayerHud = null
 func _init(world: Node) -> void:
 	_audio = world.get_node(^"/root/AudioManager") as AudioManagerNode
 	_vfx = world.get_node(^"VfxDirector") as VfxDirector
+	_signals = world.get_node(^"ArenaSignals") as ArenaSignals
 	_arena = world.get_node(^"GreyboxArena") as GreyboxArena
 	_wizard = world.get_node(^"WizardPlayer") as WizardPlayer
 	_hud = _wizard.get_node(^"PlayerHud") as PlayerHud
@@ -49,8 +52,7 @@ func announce(wizard: CharacterBody3D, before: RescueSync.Fall, fall: RescueSync
 func call_out(wizard: CharacterBody3D) -> void:
 	if wizard == null:
 		return
-	var chute: HatParachute = HatParachute.of(wizard)
-	chute.call_out(_color_of(wizard))
+	_signals.show_signal(wizard, HELP)
 	_audio.play_at(&"ping_call", wizard.global_position)
 	_vfx.play_ring_glow_at(WinchAim.hook_point(wizard), 1.2)
 	if wizard != _wizard:
@@ -79,8 +81,3 @@ func tell_faller(fall: RescueSync.Fall, seconds: float, price: int) -> void:
 
 func _name_of(wizard: CharacterBody3D) -> String:
 	return (wizard as RemoteWizard).title() if wizard is RemoteWizard else "Você"
-
-
-func _color_of(wizard: CharacterBody3D) -> Color:
-	return WizardPalette.variant_color(_wizard.color_variant) if wizard == _wizard \
-			else (wizard as RemoteWizard).color()

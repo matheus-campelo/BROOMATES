@@ -12,6 +12,7 @@ func _play() -> void:
 	current_scene.call(&"_depart")
 	await _until(func() -> bool: return _probe.in_arena() == [0, 1], ARENA_SEC)
 	await _a_voice_fades_with_distance()
+	await _who_talks_has_a_name_and_an_arrow()
 	await _each_player_has_a_volume()
 	await _hat_and_beard_shake_with_the_voice()
 	await _a_late_sentence_catches_up()
@@ -34,6 +35,23 @@ func _a_voice_fades_with_distance() -> void:
 	print("dB at 2, 10, 25 and 41 m: ", loud)
 	_equal([loud[0] - loud[1] > 6.0, loud[1] - loud[2] > 6.0, loud[2] > SILENT_DB, loud[3] < SILENT_DB],
 			[true, true, true, true], "a voice is quieter at 10 m, faint at 25 m and gone at 41 m")
+	_stand_away(3.0)
+
+
+## M2.13: whoever plays without sound reads who talks and where from.
+func _who_talks_has_a_name_and_an_arrow() -> void:
+	_stand_away(20.0)
+	var rig: ThirdPersonCamera = _probe.wizard().get_node(^"CameraRig") as ThirdPersonCamera
+	var tag: VoiceTag = current_scene.find_children("*", "VoiceTag", true, false).filter(
+			func(one: VoiceTag) -> bool: return not one.adjustable)[0]
+	var quarters: Array[int] = []
+	for look: int in 2:  # north, away from who talks, and then to the west
+		await _wait(0.5)
+		quarters.append(posmod(roundi((tag.get_node(^"Row/Way") as WayMark).get_turn() / (PI / 2.0)), 4))
+		rig.apply_look_delta(PI / 2.0, 0.0)
+	await _until(tag.is_visible_in_tree)
+	_equal([tag.is_visible_in_tree(), (tag.get_node(^"Row/Name") as Label).text, quarters], [true, "Aprendiz 2", [2, 3]],
+			"the corner names who talks, with an arrow back and then to the left")
 	_stand_away(3.0)
 
 

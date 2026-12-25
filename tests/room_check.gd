@@ -132,12 +132,16 @@ static func press_pad(button: JoyButton, down: bool) -> void:
 	Input.parse_input_event(event)
 
 
-## The right one, which casts on foot and is the turbo in seat 1.
-static func press_trigger(value: float) -> void:
+static func tilt_pad(axis: JoyAxis, value: float) -> void:
 	var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
-	event.axis = JOY_AXIS_TRIGGER_RIGHT
+	event.axis = axis
 	event.axis_value = value
 	Input.parse_input_event(event)
+
+
+## The right one, which casts on foot and is the turbo in seat 1.
+static func press_trigger(value: float) -> void:
+	tilt_pad(JOY_AXIS_TRIGGER_RIGHT, value)
 
 
 ## Down and up at once, for menus: the window has handled it when this returns.
