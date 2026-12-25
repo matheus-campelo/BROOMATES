@@ -1,37 +1,83 @@
 class_name LootItem
 extends SharedCrate
 ## A piece of loot, carried and stowed like any crate and sold at the end of the night
-## (NightSale). What it is comes from its data, shape included. A hit above what the data
-## bears takes integrity from it (GDD 3.3): only the host judges that, and the others
-## hear of it with the item's place (CONTRACTS 7.5).
+## (NightSale). Which one it is tonight, or none, comes from its data, shape and all. A hit
+## above what the data bears takes integrity from it (GDD 3.3), and some do more than being
+## sold (ItemUse): only the host judges both, and the others hear of them with the item's
+## place (CONTRACTS 7.5).
 ##
 ## Tree: LootItem (RigidBody3D, layers grabbable_loot and winch_target, group grabbable)
 ##       |- HookPoint (Marker3D)
-##       '- the shape of its data (CollisionShape3D > MeshInstance3D joined by MeshMerge)
+##       '- the shape of its data (CollisionShape3D > MeshInstance3D joined by MeshMerge,
+##          and Use (ItemUse) in the ones that do something)
 
 ## It broke a little, and is worth this much less. On every computer.
 signal chipped(coins: int)
+## Host only: see ItemUse, and whatever breaks is heard too.
+signal noise_made(radius_m: float)
+signal stunned(radius_m: float, seconds: float)
 
+const GRABBABLE: StringName = &"grabbable"
+## Set on the ones whose use takes the key of the throw. Hands read it.
+const TOOL: StringName = &"tool"
 ## Integrity that each m/s above what it bears takes.
 const LOSS_PER_MPS: float = 0.1
-## From farther it is a few pixels, and seven of them cost a draw call for each color.
+## What is put down on purpose has this long to reach the floor unharmed: from the height
+## of the hands a small one lands at just over the 4 m/s that would break it.
+const SOFT_S: float = 0.6
+## From farther it is a few pixels, and ten of them cost a draw call for each color.
 const SHOW_M: float = 60.0
-## The integrity travels in percent, and the host has to sell what the others see.
-const PERCENT: float = 0.01
+## The flags: the integrity in the lowest 7 bits, then whether it is on, and in the high
+## byte its place in NightPool.KINDS plus 1, or 0 for no item.
+const PERCENT_BITS: int = 0x7F
+const ON_BIT: int = 0x80
+const KIND_SHIFT: int = 8
 
-@export var data: ItemData
-
+var data: ItemData = null
 ## Host only: the peer id of whoever had it in hands last, 0 for nobody tonight.
 var last_holder: int = 0
 
+var _shape: Node3D = null
+var _use: ItemUse = null
 var _worth: int = 0
+var _was_on: bool = false
 var _hits: FragileHits = null
+var _soft_left_s: float = 0.0
+
+@onready var _layer: int = collision_layer
 
 
 func _ready() -> void:
-	var shape: Node3D = data.mesh_scene.instantiate() as Node3D
-	MeshMerge.merge(shape, [], SHOW_M)
-	add_child(shape)
+	dress(null)
+
+
+## Turns it into that item, or into none, which nobody sees, takes or hits.
+func dress(new_data: ItemData) -> void:
+	if _shape != null:
+		_shape.free()
+	_shape = null
+	_use = null
+	data = new_data
+	visible = data != null
+	collision_layer = _layer if data != null else 0
+	freeze = data == null or _mirror != null
+	set_meta(TOOL, false)
+	if data == null:
+		remove_from_group(GRABBABLE)
+		return
+	add_to_group(GRABBABLE)
+	_shape = data.mesh_scene.instantiate() as Node3D
+	MeshMerge.merge(_shape, [], SHOW_M)
+	_use = _shape.get_node_or_null(^"Use") as ItemUse
+	if _use != null:
+		for part: Node in _use.get_children():
+			if part is Node3D:
+				MeshMerge.merge(part as Node3D, [], SHOW_M)
+		_use.body = self
+		_use.data = data
+		_use.noise_made.connect(noise_made.emit)
+		_use.stunned.connect(stunned.emit)
+	add_child(_shape)
 	mass = data.weight_kg / BroomCargo.CARGO_KG_PER_MASS
 	set_meta(&"heavy", data.requires_two_hands)
 	set_meta(&"score_value", data.base_value)
@@ -41,21 +87,27 @@ func _ready() -> void:
 		_hits.hit.connect(_on_hit)
 
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	if data == null:
+		return
 	if _hits != null:
+		_soft_left_s -= delta
 		last_holder = holder if holder != 0 else last_holder
 		var loose: Array[Node] = []
-		if is_in_group(&"grabbable"):
+		if is_in_group(GRABBABLE):
 			loose.append(self)
 		_hits.poll(loose)
-	var worth_now: int = worth()
-	if worth_now < _worth:
-		chipped.emit(_worth - worth_now)
-	_worth = worth_now
+	var is_whole: bool = ItemWorth.integrity_of(self) > 0.0
+	if _use != null:
+		if multiplayer.is_server():
+			_use.run(delta)
+			_use.is_on = _use.is_on and is_whole
+		set_meta(TOOL, is_whole and not _use.words.is_empty())
+	_notice_loss()
 
 
 func worth() -> int:
-	return ItemWorth.points_of(self)
+	return 0 if data == null else ItemWorth.points_of(self)
 
 
 ## Host only: as good as new, for a new night.
@@ -64,6 +116,56 @@ func mend() -> void:
 	ItemWorth.set_integrity(self, 1.0)
 
 
+## Host only: whoever has it in hands is about to put it down.
+func soften() -> void:
+	_soft_left_s = SOFT_S
+
+
+## Host only: the key of whoever has it in hands.
+func press(is_down: bool) -> void:
+	if _use != null:
+		_use.press(is_down)
+
+
+## What the key of the throw does with it instead, or nothing.
+func use_words() -> String:
+	if not bool(get_meta(TOOL, false)):
+		return ""
+	return (_use.words_on if _use.is_on else _use.words).format({"coins": worth()})
+
+
+## What is spent on purpose was not broken.
+func _notice_loss() -> void:
+	var is_on: bool = _use != null and _use.is_on
+	var is_spent: bool = (is_on or _was_on) and _use.mode == ItemUse.Mode.HOLD
+	var worth_now: int = worth()
+	if worth_now < _worth and not is_spent:
+		chipped.emit(_worth - worth_now)
+	_worth = worth_now
+	_was_on = is_on
+
+
 func _on_hit(_at: Vector3, change: Vector3) -> void:
+	if _soft_left_s > 0.0:
+		return
 	var loss: float = (change.length() - data.impact_damage_speed) * LOSS_PER_MPS
-	ItemWorth.set_integrity(self, snappedf(ItemWorth.integrity_of(self) - loss, PERCENT))
+	ItemWorth.set_integrity(self, snappedf(ItemWorth.integrity_of(self) - loss, ItemWorth.PERCENT))
+	noise_made.emit(data.noise_on_break)
+
+
+func _flags() -> int:
+	return (super() | (ON_BIT if _use != null and _use.is_on else 0)
+			| NightPool.KINDS.find(data) + 1 << KIND_SHIFT)
+
+
+func _hear_flags(flags: int) -> void:
+	super(flags & PERCENT_BITS)
+	if _use != null and flags >> KIND_SHIFT == NightPool.KINDS.find(data) + 1:
+		_use.is_on = flags & ON_BIT != 0
+
+
+func _show_flags(flags_there: int) -> void:
+	var kind: int = (flags_there >> KIND_SHIFT) - 1
+	var told: ItemData = NightPool.KINDS[kind] if kind >= 0 else null
+	if told != data:
+		dress(told)

@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/vfx/vfx_foam_jet.gd" id="1"]
+
+[node name="FoamJet" type="Node3D"]
+script = ExtResource("1")

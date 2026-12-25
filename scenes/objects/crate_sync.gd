@@ -70,15 +70,20 @@ func request_hands(act: PlayerHands.Act, crate: int, aim: Vector3, charge: float
 			or bool(wizard.call(&"is_tumbled")):
 		return
 	var hands: CarryHands = CarryHands.of(wizard)
+	var item: LootItem = hands.get_held_body() as LootItem
 	if not hands.is_busy():
 		if act == PlayerHands.Act.GRAB and crate >= 0 and crate < _crates.size():
 			_give(_crates[crate], hands)
 		elif act == PlayerHands.Act.TAKE_OUT:
 			hands.take_out()
 	elif act == PlayerHands.Act.PUT_DOWN:
+		if item != null:
+			item.soften()
 		hands.put_down()
 	elif act == PlayerHands.Act.THROW and aim.is_finite() and is_finite(charge):
 		hands.release_held(hands.throw_velocity(aim.normalized(), charge))
+	elif act in [PlayerHands.Act.USE, PlayerHands.Act.STOP_USE] and item != null:
+		item.press(act == PlayerHands.Act.USE)
 
 
 func _give(crate: SharedCrate, hands: CarryHands) -> void:
@@ -168,19 +173,24 @@ func _tell_everything(guest: int) -> void:
 
 
 ## Out of old hands, then in and out of the basket, then into new hands: a crate is
-## never in two of them. A wizard this computer has not heard of yet gets it later.
+## never in two of them. A wizard this computer has not heard of yet gets it later, and
+## so does everybody a piece of loot whose kind it has not heard, or it would be light and
+## without a layer in there.
 func _match_hands() -> void:
 	for crate: SharedCrate in _crates:
 		var hands: CarryHands = CarryHands.on(crate)
 		if hands != null and _crew.peer_of(hands.get_parent()) != crate.holder:
 			hands.release_held(crate.launch)
 	var stowed: Array[RigidBody3D] = []
-	for index: int in _basket:
-		stowed.append(_crates[index])
-	_cargo.show_load(stowed, _laterals)
+	var laterals: PackedFloat32Array = []
+	for place: int in _basket.size():
+		if _crates[_basket[place]].visible:
+			stowed.append(_crates[_basket[place]])
+			laterals.append(_laterals[place])
+	_cargo.show_load(stowed, laterals)
 	for crate: SharedCrate in _crates:
 		var hands: CarryHands = _ready_hands(crate.holder)
-		if hands != null and _is_loose(crate):
+		if hands != null and crate.visible and _is_loose(crate):
 			hands.grab_body(crate)
 		if hands != null and hands.get_held_body() == crate:
 			hands.share_with(_ready_hands(crate.helper))

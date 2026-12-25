@@ -17,10 +17,11 @@ extends CarryHands
 signal cosmetic_reattached(slot: StringName)
 signal throw_charge_changed(ratio: float, charging: bool)
 signal interact_target_changed(has_target: bool)
-## body is null for everything but GRAB, and charge is 0 for everything but THROW.
+## body is null for everything but GRAB, and charge is 0 for everything but THROW. USE and
+## STOP_USE are the key of a tool going down and up.
 signal asked(act: Act, body: RigidBody3D, charge: float)
 
-enum Act { GRAB, PUT_DOWN, THROW, TAKE_OUT }
+enum Act { GRAB, PUT_DOWN, THROW, TAKE_OUT, USE, STOP_USE }
 
 const BOARD_RANGE_M: float = 3.2
 
@@ -35,6 +36,7 @@ var _targeting: GrabTargeting = GrabTargeting.new()
 var _throw: PlayerThrow = PlayerThrow.new()
 var _had_interact_target: bool = false
 var _input_enabled: bool = true
+var _is_using: bool = false
 
 @onready var _grab_area: Area3D = $GrabArea
 
@@ -93,14 +95,21 @@ func release_held(launch_velocity: Vector3) -> void:
 	super(launch_velocity)
 
 
+## Where this player looks.
+func aim() -> Vector3:
+	return -_camera_rig.get_aim_basis().z
+
+
 ## Velocidade de arremesso p/ carga 0..1, na mira da camera.
 func get_throw_velocity(charge: float) -> Vector3:
-	return throw_velocity(-_camera_rig.get_aim_basis().z, charge)
+	return throw_velocity(aim(), charge)
 
 
 ## Carga do arremesso alimentada pelo snapshot (arbitro chama todo
 ## tick a pe; sentado/tombado as maos estao desligadas e cancela).
 func process_throw_input(delta: float, held: bool, edge: bool) -> void:
+	if _use_tool(held, edge):
+		return
 	if not _input_enabled:
 		_cancel_throw_charge()
 		return
@@ -117,6 +126,20 @@ func process_throw_input(delta: float, held: bool, edge: bool) -> void:
 				asked.emit(Act.THROW, null, _throw.charge)
 			else:
 				release_held(get_throw_velocity(_throw.charge))
+
+
+## The key of the throw uses a tool instead (GDD 3.5), and it lets go of the key too when
+## the tool or this player's say in it is gone. True while a tool is in these hands.
+func _use_tool(held: bool, edge: bool) -> bool:
+	var has_tool: bool = is_holding() and bool(get_held_body().get_meta(&"tool", false))
+	var may_use: bool = has_tool and _input_enabled
+	if _is_using and not (may_use and held):
+		_is_using = false
+		asked.emit(Act.STOP_USE, null, 0.0)
+	elif may_use and edge:
+		_is_using = true
+		asked.emit(Act.USE, null, 0.0)
+	return has_tool
 
 
 ## Looking up lifts it. Online nobody else sees where this camera looks, and a crate

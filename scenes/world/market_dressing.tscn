@@ -1381,16 +1381,10 @@ transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14, 6.86, -23.98)
 transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 13, 6.86, -23.98)
 
 [node name="Rift" type="MeshInstance3D" parent="."]
-transform = Transform3D(3.9, 0, 0, 0, 0.16, 0, 0, 0, 1, 0, 0.1, -24.63)
+transform = Transform3D(3.9, 0, 0, 0, 0.04, 0, 0, 0, 1, 0, 0.04, -24.63)
 material_override = ExtResource("13")
 cast_shadow = 0
 mesh = SubResource("Mesh_5")
-
-[node name="RiftSpill" type="MeshInstance3D" parent="."]
-transform = Transform3D(3.6, 0, 0, 0, 1, 0, 0, 0, 0.05, 0, 0.625, -23.95)
-material_override = ExtResource("13")
-cast_shadow = 0
-mesh = SubResource("Mesh_7")
 
 [node name="Crack" type="MeshInstance3D" parent="."]
 transform = Transform3D(-0.0612, 0, 0.5089, 0, 0.012, 0, -0.0191, 0, -1.6286, -6.25, 0.001, 12.2)

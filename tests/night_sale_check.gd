@@ -1,4 +1,4 @@
-extends BookGamesCheck
+extends LootGamesCheck
 ## Two players and then a third sell what they brought home, for three nights and one
 ## more: they lose coins to a bad fall, choose the page to keep, get their stamps, buy a
 ## broom, pay the quota and at last miss one.
@@ -12,8 +12,10 @@ extends BookGamesCheck
 const HOST: int = 0
 const SELLER: int = 1
 const LATE: int = 2
-## In the order of the loot: a can, two parts, two batteries and two crates of bottles.
-const WHOLE: Array = [15, 25, 25, 35, 35, 45, 45]
+## The same every night, so that the coins below are known.
+const SCRAP: Array[StringName] = [&"expired_can", &"broken_part", &"broken_part", &"car_battery",
+		&"car_battery", &"bottle_crate", &"bottle_crate"]
+const WHOLE: Array = [15, 25, 25, 35, 35, 45, 45, 0, 0, 0]
 const CAN: int = 0
 const BOTTLES: int = 5
 const APPRENTICE: Array = [&"apprentice_broom", ""]
@@ -23,8 +25,6 @@ const YARD: Vector3 = Vector3(6.0, 0.05, 14.0)
 const LYING: Vector3 = YARD + Vector3(0.0, 0.25, 0.0)
 
 var _sale: SaleProbe
-var _arena: GreyboxArena
-var _loot: Array[LootItem] = []
 ## What the crate of bottles is worth once it fell.
 var _chipped: int = 0
 
@@ -36,8 +36,7 @@ func _new_probe() -> WinchProbe:
 
 func _play() -> void:
 	await _enter_with(2)
-	_arena = current_scene.get_node(^"GreyboxArena") as GreyboxArena
-	_loot = _sale.loot()
+	_lay_out(SCRAP)
 	await _the_loot_waits_on_the_island()
 	await _a_fall_costs_coins()
 	await _the_counter_is_shut_until_they_come_back()
@@ -58,20 +57,16 @@ func _the_loot_waits_on_the_island() -> void:
 	_equal(_is_laid_out(), true, "each piece at a place of its own on the island")
 
 
-func _is_laid_out() -> bool:
-	var spots: Array[Node] = get_nodes_in_group(LootSync.SPOTS)
-	return _probe.all_show("loot_at").all(func(places: Array) -> bool:
-		return range(spots.size()).all(func(index: int) -> bool:
-			return places[index].distance_to((spots[index] as Node3D).global_position) < 0.4))
-
-
-## GDD 3.3: more than 4 m/s, which is a fall of 0.82 m.
+## GDD 3.3: more than 4 m/s, which is a fall of 0.82 m. Hands hold a can higher than that.
 func _a_fall_costs_coins() -> void:
-	_lay(BOTTLES, YARD)
-	_put(SELLER, YARD + Vector3(0.0, 0.0, 1.3))
-	await _shows(SELLER, "prompt", "[E] Pegar Engradado de garrafas (45 moedas)")
+	await _take(SELLER, CAN, YARD, "Arremessar")
+	_probe.walk_to.rpc_id(_net.peer_at(SELLER), YARD + Vector3(0.0, 0.0, -5.0), 1.0, 1.0)
+	await _until(func() -> bool: return _probe.place(SELLER).z < YARD.z - 1.0)
 	await _tap(SELLER, KEY_E)
-	await _shows(SELLER, "prompt", "Arremessar")
+	await _probe.arrived
+	_equal([_loot[CAN].holder, _probe.all_show("loot")], [0, _in_each_game(WHOLE)],
+			"a can put down on the way loses nothing")
+	await _take(SELLER, BOTTLES, YARD + Vector3(0.0, 0.0, 1.3), "Arremessar")
 	await _tap(SELLER, KEY_E)
 	await _shows(SELLER, "prompt", "[E] Pegar Engradado")
 	_lay(BOTTLES, LYING + Vector3.UP * 0.7)
@@ -143,7 +138,8 @@ func _the_second_press_closes_the_night() -> void:
 	_equal([_economy.pages, _economy.equipped], [{&"telekinetic_push": 1}, [&"telekinetic_push"]],
 			"with the page, ready for it")
 	await _all_show("page", "Em branco", "the next book is blank")
-	await _all_show("loot", WHOLE, "and there is new loot")
+	await _every_game_has_them_whole("and there is new loot, whole")
+	_lay_out(SCRAP)
 	await _until(_is_laid_out)
 	_equal(_is_laid_out(), true, "back on the island, the sold pieces too")
 
@@ -237,10 +233,6 @@ func _without_the_quota_the_broom_goes() -> void:
 func _come_back() -> void:
 	_game.depart()
 	_game.come_home()
-
-
-func _lay(index: int, there: Vector3) -> void:
-	_arena.place_body(_loot[index], there)
 
 
 func _screen_says(screen: String, words: String, text: String) -> void:

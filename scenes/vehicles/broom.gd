@@ -20,6 +20,7 @@ const GROUND_RAY_LENGTH_M: float = 2.4
 const EMPTY_SINK_SPEED: float = 0.8
 const MAX_BANK_RAD: float = 0.38
 const MAX_CARGO_TILT_RAD: float = 0.32
+const MESH_TRIANGLES: int = 5000  # the budget of a prop (docs/CONTRACTS.md section 10)
 @export var data: BroomData
 ## Tamanho do grupo = lugares (2-4, GDD 3.2; 1 no Treino Livre, 3.6); layout vem do BroomData.
 @export_range(1, 4) var group_size: int = 2
@@ -55,7 +56,7 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 4
 	body_entered.connect(_on_body_entered)
-	MeshMerge.merge($Visual, [_anchor_mesh])
+	MeshMerge.merge($Visual, [_anchor_mesh], 0.0, MESH_TRIANGLES)
 	_apply_mass()
 	_refresh_visuals()
 func is_anchored() -> bool: return _anchored

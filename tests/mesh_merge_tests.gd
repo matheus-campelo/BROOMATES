@@ -6,6 +6,7 @@ extends RefCounted
 
 const HOME: PackedScene = preload("res://scenes/world/hub_island.tscn")
 const WOOD: BaseMaterial3D = preload("res://assets/materials/island_wood.tres")
+const GOLD: BaseMaterial3D = preload("res://assets/materials/broom_gold.tres")
 const LEAF: BaseMaterial3D = preload("res://assets/materials/island_leaf.tres")
 const PORTAL: ShaderMaterial = preload("res://assets/materials/arena_barrel.tres")
 const OFF: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -14,6 +15,8 @@ const ONLY_SHADOW: GeometryInstance3D.ShadowCastingSetting = \
 const NEAR_M: float = 0.001
 ## The corner of a turned box, without its bevel.
 const ROUND_M: float = 0.1
+## A mesh keeps each part of a color in 8 bits.
+const COLOR_STEP: float = 1.01 / 255.0
 
 var _equal: Callable
 
@@ -23,6 +26,7 @@ func run(tree: SceneTree, equal: Callable) -> void:
 	_equal = equal
 	_test_home(tree)
 	_test_what_stays()
+	_test_paint()
 	_test_box()
 
 
@@ -71,10 +75,31 @@ func _test_what_stays() -> void:
 	# An empty material slot holds a typed null, which does not equal a plain one.
 	_equal.call(merged.map(func(mesh: MeshInstance3D) -> Array:
 		return [mesh.material_override if mesh.material_override != null else null, mesh.cast_shadow]),
-			[[WOOD, OFF], [LEAF, OFF], [null, ONLY_SHADOW]],
-			"One mesh for each material and one for the shadows of all")
+			[[MeshMerge.PAINT, OFF], [LEAF, OFF], [null, ONLY_SHADOW]],
+			"One mesh for the plain colors, one for each other material and one for the shadows of all")
 	_equal.call(merged[1].get_aabb().end.x, 9.5, "A piece without a shadow is still drawn")
 	_equal.call(merged[2].get_aabb().end.x, 2.5, "And still has no shadow")
+	root.free()
+
+
+## Each piece still has the color, the roughness and the metal of its material.
+func _test_paint() -> void:
+	var root: Node3D = Node3D.new()
+	_piece(root, WOOD, Vector3.ZERO)
+	_piece(root, GOLD, Vector3(3.0, 0.0, 0.0))
+	MeshMerge.merge(root)
+	var arrays: Array = (root.get_child(0) as MeshInstance3D).mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
+	var finishes: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var wrong: int = 0
+	for point: int in points.size():
+		var material: BaseMaterial3D = GOLD if points[point].x > 1.5 else WOOD
+		var off: Color = colors[point] - material.albedo_color
+		var is_off: bool = [off.r, off.g, off.b].any(func(part: float) -> bool: return absf(part) > COLOR_STEP)
+		if is_off or finishes[point] != Vector2(material.roughness, material.metallic):
+			wrong += 1
+	_equal.call([points.size(), wrong], [48, 0], "Two plain colors in one mesh stay as they were")
 	root.free()
 
 

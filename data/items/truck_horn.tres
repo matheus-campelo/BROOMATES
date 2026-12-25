@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ItemData" format=3]
+
+[ext_resource type="Script" path="res://data/items/item_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/objects/loot/truck_horn.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"truck_horn"
+display_name = "Buzina de caminhão"
+base_value = 40
+weight_kg = 7.0
+requires_two_hands = false
+is_metal = true
+is_scrap = false
+impact_damage_speed = 4.0
+noise_on_carry = 0.0
+noise_on_break = 15.0
+noise_on_use = 25.0
+spawn_weight = 5.0
+mesh_scene = ExtResource("2")

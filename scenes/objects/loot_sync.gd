@@ -1,19 +1,30 @@
 class_name LootSync
 extends Node
-## The loot of the night (GDD 3.3): each night it is whole and back at its place on the
-## island, and every computer shows what a hit cost. Who holds an item and where it is
-## belong to CrateSync, and its integrity travels there too (CONTRACTS 7.5).
+## The loot of the night (GDD 3.3, 3.5): each night the host draws what there is, whole and
+## somewhere else on the island, and every computer shows what a hit cost. Who holds an
+## item and where it is belong to CrateSync, and what it is travels there too (CONTRACTS
+## 7.5).
 ##
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- GreyboxArena, VfxDirector
-##       |- Crates > LootItem, any number; CrateSync
-##       |- Route > Island > Marker3D in the group loot_spots, one for each LootItem
+##       |- Crates > LootItem, as many as NightPool.MOST; CrateSync
+##       |- Route > Island > Marker3D in the group loot_spots, one for each LootItem, and one
+##       |  in the group locked_spots behind each PowerDoor
 ##       '- LootSync (Node, after all of them)
 
+## Host only, for the Guild's inspector (M3.6): somebody could hear this item from there.
+signal noise_emitted(origin: Vector3, radius: float, source_tag: StringName)
+## Host only, for M3: small enemies in there stop for that long.
+signal stun_emitted(origin: Vector3, radius: float, seconds: float)
+
 const SPOTS: StringName = &"loot_spots"
+const LOCKED_SPOTS: StringName = &"locked_spots"
+const GENERATOR: ItemData = preload("res://data/items/portable_generator.tres")
 const LOST_VALUE: PackedScene = preload("res://scenes/vfx/lost_value.tscn")
 
 var loot: Array[LootItem] = []
+
+var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
 
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
@@ -27,18 +38,47 @@ func _ready() -> void:
 	for item: LootItem in loot:
 		item.chipped.connect(_show_loss.bind(item))
 	if multiplayer.is_server():
+		for item: LootItem in loot:
+			item.noise_made.connect(func(radius_m: float) -> void:
+				noise_emitted.emit(item.global_position, radius_m, item.data.id))
+			item.stunned.connect(func(radius_m: float, seconds: float) -> void:
+				stun_emitted.emit(item.global_position, radius_m, seconds))
 		(get_node(^"/root/GameManager") as GameManagerNode).night_started.connect(
 				_lay_out.unbind(2))
 		_lay_out()
 
 
-## Host only: all of it, sold or not, from wherever it is.
 func _lay_out() -> void:
+	lay_out(NightPool.draw(_dice))
+
+
+## Host only: the last night's pieces, sold or not, become these from wherever they are.
+func lay_out(pieces: Array[ItemData]) -> void:
 	var spots: Array[Node] = get_tree().get_nodes_in_group(SPOTS)
+	spots.shuffle()
+	var locked: int = _find_locked(pieces)
 	for index: int in loot.size():
-		_crates.take_back(loot[index])
-		loot[index].mend()
-		_arena.place_body(loot[index], (spots[index] as Node3D).global_position)
+		var item: LootItem = loot[index]
+		_crates.take_back(item)
+		item.mend()
+		item.dress(pieces[index] if index < pieces.size() else null)
+		if item.data != null:
+			var spot: Node = (get_tree().get_first_node_in_group(LOCKED_SPOTS)
+					if index == locked else spots[index])
+			_arena.place_body(item, (spot as Node3D).global_position)
+
+
+## The most valuable piece waits behind the door that only a generator opens, on the nights
+## that have one. -1 for none.
+func _find_locked(pieces: Array[ItemData]) -> int:
+	if not GENERATOR in pieces or get_tree().get_first_node_in_group(LOCKED_SPOTS) == null:
+		return -1
+	var best: int = -1
+	for index: int in pieces.size():
+		if pieces[index] != GENERATOR and (best < 0
+				or pieces[index].base_value > pieces[best].base_value):
+			best = index
+	return best
 
 
 func _show_loss(coins: int, item: LootItem) -> void:

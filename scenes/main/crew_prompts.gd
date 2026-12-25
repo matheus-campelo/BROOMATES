@@ -103,6 +103,11 @@ func _on_foot_text(anchored: bool) -> String:
 	return text
 
 
+func _use_words() -> String:
+	var held: LootItem = CarryHands.of(_p1).get_held_body() as LootItem
+	return "" if held == null else held.use_words()
+
+
 func _sub_text(_anchored: bool) -> String:
 	if asker_slot >= 0:
 		return "Aprendiz %d quer o seu lugar · [R] aceitar" % (asker_slot + 1)

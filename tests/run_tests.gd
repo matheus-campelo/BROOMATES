@@ -34,6 +34,7 @@ func _run_all() -> void:
 	await _run_broom_suite()
 	print("== group: night-rules")
 	NightRulesTests.new().run(self, _assert_equal)
+	NightPoolTests.new().run(_assert_equal)
 	IslandModuleTests.new().run(self, _assert_equal)
 	MeshMergeTests.new().run(self, _assert_equal)
 	RouteChoiceTests.run(_assert_equal)
