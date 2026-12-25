@@ -179,7 +179,7 @@ No `SpellData`, `cooldown` é o descanso de quem lançou, em segundos; `max_char
 
 No `ItemData`, `base_value` são as moedas de um inteiro; `impact_damage_speed`, os m/s que ele aguenta; `noise_on_carry` e `noise_on_break`, os raios em metros que o Fiscal vai ouvir (M3.6); `is_metal`, o que o Ímã Caótico puxa (M3.5); e `mesh_scene`, uma `CollisionShape3D` com as malhas dentro, para a forma e o desenho andarem juntos.
 No `CosmeticData`, `unlock_hint` é a conquista de um que não se compra, e `mesh_scene` fica vazia até o M3.11.
-No `BroomData`, `wind_resistance` ainda não muda nada: as rajadas chegam com os modificadores de rota do M3.
+No `BroomData`, `wind_resistance` ainda não muda nada: as rajadas chegam com a travessia do M2.11.
 
 ### 4.1 Vassoura (`broom.tscn`, M0.3) — sinais e API
 
