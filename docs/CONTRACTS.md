@@ -584,6 +584,18 @@ São três frases do amigo por PC, e depois frases de quem está com a caixa:
 | Palavras de quem está com a caixa, falando sozinho | 83 a 94 % | 83 a 89 % |
 | Palavras de quem está com a caixa, com os dois falando juntos | 72 a 89 % | **17 a 89 %** |
 
+Desde o aquecimento do corte, nos mesmos quatro PCs, com oito jogos de cada versão medidos no mesmo dia:
+
+| | Sem o aquecimento | Com o aquecimento |
+| --- | --- | --- |
+| Tempo em que o amigo se ouve de volta enquanto fala | 0 a 26 %, média de 7 % | 0 a 18 %, média de 3 % |
+| Palavras dele reconhecidas nesse retorno | nenhuma em 23 das 24 frases | nenhuma nas 24 frases |
+| Maior atraso, até a caixa ou até o amigo | 275 ms | 259 ms |
+| Palavras de quem está com a caixa, com os dois falando juntos | 61 a 94 %, média de 80 % | **33 a 100 %, média de 71 %** |
+
+O aquecimento tem dois custos, só com caixa aberta: a última linha da tabela, e mais eco nos primeiros 5 s de um amigo que fala logo ao entrar.
+Nas gravações de 24 PCs, o tempo com som voltando nesses 5 s subiu de 24 para 31 % (média), e depois deles caiu de 15 para 11 %.
+
 Com fone, o corte não mudou nem as palavras nem o atraso.
 Nas gravações de 24 PCs reais, passadas pelo mesmo microfone do jogo, o tempo com som voltando caiu de 90 % para 8 % (mediana); no pior PC, de 100 % para 49 %.
 Com o relógio da caixa correndo mais que o do microfone, acelerado para caber em 90 s, o amigo voltava a se ouvir em até 57 % do tempo sem o descarte, e em até 9 % com ele.
