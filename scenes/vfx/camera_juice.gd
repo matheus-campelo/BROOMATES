@@ -20,6 +20,8 @@ const DEFAULT_TUNING: VfxTuningData = preload("res://data/vfx/vfx_tuning.tres")
 @export var tuning: VfxTuningData
 @export var shake_scale: float = 1.0
 
+var _shake_enabled: bool = true
+
 var _camera: Camera3D = null
 var _rig: Node = null  # dono unico quando presente (duck-typed)
 var _base_fov: float = 75.0  # so p/ camera avulsa, sem rig
@@ -34,6 +36,7 @@ var _noise: FastNoiseLite = FastNoiseLite.new()
 func _ready() -> void:
 	if tuning == null:
 		tuning = DEFAULT_TUNING
+	_shake_enabled = AccessibilitySettings.is_camera_shake_enabled()
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_noise.frequency = 1.0
 	_noise.seed = 20261223
@@ -105,7 +108,24 @@ func _find_rig(camera: Camera3D) -> Node:
 ## Soma trauma (0..1, saturado). Shake ~ trauma^2: leve no toque,
 ## forte na pancada. Chamadas repetidas acumulam ate o teto.
 func add_shake(trauma: float) -> void:
+	if not _shake_enabled:
+		return
 	_trauma = clampf(_trauma + maxf(trauma, 0.0), 0.0, 1.0)
+	_update_processing()
+
+
+func is_shake_enabled() -> bool:
+	return _shake_enabled
+
+
+func set_shake_enabled(enabled: bool) -> void:
+	_shake_enabled = enabled
+	if not enabled:
+		_trauma = 0.0
+		if _rig == null and _camera != null and is_instance_valid(_camera):
+			_camera.h_offset = 0.0
+			_camera.v_offset = 0.0
+			_camera.rotation.z = 0.0
 	_update_processing()
 
 
@@ -140,7 +160,7 @@ func get_fov_extra() -> float:
 func sample_juice(delta: float) -> Vector4:
 	_time += delta
 	var offsets: Vector3 = Vector3.ZERO
-	if _trauma > 0.0:
+	if _shake_enabled and _trauma > 0.0:
 		var strength: float = _trauma * _trauma * shake_scale
 		var t: float = _time * tuning.shake_frequency_hz
 		offsets.x = _noise.get_noise_2d(t, 0.0) \
