@@ -46,12 +46,20 @@ O atlas é desenhado por `tools/palette/make_palette_atlas.gd`: para mudar uma c
 | Mood | Ambiente | Direção de Luz | Meta de Atmosfera |
 | --- | --- | --- | --- |
 | **Mood A — Ilha-Base & Travessia** | `base_world_env.tres` (AgX, SSAO curto, céu procedural quente, fog dourada separando ilhas) | `DirectionalLight3D` quente `#FFF1D6` + sombras nítidas | Fim de tarde acolhedor; brilho no farol da vassoura e baús de balão |
-| **Mood B — Supermercado Interior** | Mesmo tonemap AgX com contraste mais alto entre sol e sombra | Luz solar filtrada pelo teto rasgado + neons *emissive* (sem abusar de `OmniLight3D`) | Corredores legíveis, sujeira estilizada, leitura clara de armadilhas e loot |
+| **Mood B — Supermercado** | `market_env.tres` (mesmo tonemap AgX, contraste mais alto entre sol e sombra) | Luz solar filtrada pelo teto rasgado + neons *emissive* (sem abusar de `OmniLight3D`) | Corredores legíveis, sujeira estilizada, leitura clara de armadilhas e loot |
 | **Mood C — Câmara Fria (terror)** | `cold_storage_env.tres` (escuridão azul-fria, fog densa curta) | Quase sem luz ambiente; lanternas, Torradeira Amaldiçoada e farol da vassoura guiam a visão | Estranhamento imediato pro Manequim; trilha zerada e foco em áudio espacial |
 
 - **Regra dura de luzes:** teto de luzes dinâmicas com sombra por módulo em [`docs/CONTRACTS.md`](CONTRACTS.md) §10 (meta de performance idem). Use *emission* + *glow* contido para placas, botões, neons e indicadores.
 - **Preset gráfico baixo:** desliga **SSAO** e **fog volumétrica**, preservando AgX, a cor do clima (quente ou fria) e a leitura das silhuetas.
-- **Ver os climas:** `scenes/vehicles/broom_test.tscn` tem os materiais especiais em props de teste e abre em qualquer clima e preset (`-- --mood=cold --preset=low`).
+- **Ver os climas:** `scenes/vehicles/broom_test.tscn` tem os materiais especiais em props de teste e abre em qualquer clima e preset (`-- --mood=cold --preset=low`). Na partida em rede, o Mood A vira B no fim da travessia.
+
+### Golden Corner: as 3 imagens de referência (M2.7e)
+
+Todo lote de arte novo é comparado com estas imagens, tiradas do jogo no preset médio.
+
+| Mood A: o cais | Mood A para B: a travessia | Mood B: o Mercadinho |
+| --- | --- | --- |
+| ![Mago e vassoura no deque do cais, com cordas, varal de luzes e a vila ao fundo](golden_corner/dock.png) | ![Mago em turbo sobre o mar de nuvens, com a ilha do Mercadinho à frente](golden_corner/crossing.png) | ![Mago copia uma magia no altar em frente ao Mercadinho aceso](golden_corner/market.png) |
 
 ---
 

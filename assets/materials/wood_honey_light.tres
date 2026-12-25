@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" uid="uid://tig4to07cmgc" path="res://assets/materials/palette_atlas.png" id="1_atlas"]
+[ext_resource type="Texture2D" path="res://assets/materials/toy_noise.tres" id="2_noise"]
+
+[resource]
+albedo_texture = ExtResource("1_atlas")
+roughness = 0.88
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("2_noise")
+uv1_scale = Vector3(0, 0, 0)
+uv1_offset = Vector3(0.125, 0.03125, 0)
+uv2_scale = Vector3(0.6, 0.6, 0.6)
+uv2_triplanar = true
+uv2_triplanar_sharpness = 4.0
+uv2_world_triplanar = true

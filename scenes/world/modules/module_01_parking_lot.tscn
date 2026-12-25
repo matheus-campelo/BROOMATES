@@ -30,6 +30,7 @@
 [ext_resource type="Resource" path="res://data/spells/swap.tres" id="28"]
 [ext_resource type="Resource" path="res://data/spells/telekinetic_push.tres" id="29"]
 [ext_resource type="Resource" path="res://data/spells/unstable_levitation.tres" id="30"]
+[ext_resource type="PackedScene" path="res://scenes/world/market_dressing.tscn" id="dressing"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 
@@ -70,9 +71,9 @@ top_radius = 5.2
 
 [sub_resource type="SphereMesh" id="SphereMesh_1"]
 height = 2.0
-radial_segments = 20
+radial_segments = 16
 radius = 1.0
-rings = 10
+rings = 8
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4"]
 size = Vector3(13, 7, 6)
@@ -1499,3 +1500,5 @@ spell = ExtResource("28")
 [node name="Altar5" parent="Altars" instance=ExtResource("27")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 7.5)
 spell = ExtResource("29")
+
+[node name="Dressing" parent="." instance=ExtResource("dressing")]

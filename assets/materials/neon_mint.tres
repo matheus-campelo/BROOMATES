@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" uid="uid://tig4to07cmgc" path="res://assets/materials/palette_atlas.png" id="1_atlas"]
+
+;; The light is the atlas tone times a violet tint: AgX fades the plain tone to white.
+[resource]
+albedo_texture = ExtResource("1_atlas")
+roughness = 0.8
+emission_enabled = true
+emission = Color(0.5, 1, 0.8, 1)
+emission_energy_multiplier = 4.0
+emission_operator = 1
+emission_texture = ExtResource("1_atlas")
+uv1_scale = Vector3(0, 0, 0)
+uv1_offset = Vector3(0.125, 0.28125, 0)

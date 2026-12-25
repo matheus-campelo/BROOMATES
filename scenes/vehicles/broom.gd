@@ -56,6 +56,7 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 4
 	body_entered.connect(_on_body_entered)
+	MeshMerge.merge($Visual, [_cargo_mesh, _anchor_mesh])
 	_apply_mass()
 	_refresh_visuals()
 func is_anchored() -> bool: return _anchored

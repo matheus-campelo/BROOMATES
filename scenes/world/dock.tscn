@@ -1,0 +1,3300 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/wood_honey_light.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/island_wood_dark.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/wood_honey.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/wood_honey_dark.tres" id="4"]
+[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="5"]
+[ext_resource type="Material" path="res://assets/materials/toy_matte_base.tres" id="6"]
+[ext_resource type="Material" path="res://assets/materials/arena_pit_indigo.tres" id="7"]
+[ext_resource type="Material" path="res://assets/materials/broom_lamp.tres" id="8"]
+
+[sub_resource type="BoxMesh" id="Mesh_1"]
+
+[sub_resource type="CylinderMesh" id="Mesh_2"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 5
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_3"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_4"]
+top_radius = 0.82
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 12
+rings = 0
+
+[sub_resource type="TorusMesh" id="Mesh_5"]
+inner_radius = 0.8
+outer_radius = 1.2
+rings = 14
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="Mesh_6"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_7"]
+top_radius = 0.75
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+rings = 0
+
+[sub_resource type="SphereMesh" id="Mesh_8"]
+radius = 1.0
+height = 2.0
+radial_segments = 10
+rings = 6
+
+[sub_resource type="CylinderMesh" id="Mesh_9"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 4
+rings = 0
+
+[sub_resource type="SphereMesh" id="Mesh_10"]
+radius = 1.0
+height = 2.0
+radial_segments = 6
+rings = 2
+
+[node name="Dock" type="Node3D"]
+
+[node name="Plank" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.8522, 0, -0.0001, 0, 0.1, 0, 0.0006, 0, 0.4, -3.9589, -0.0252, 7.6)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 7.6)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.6378, 0.028, 7.6)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank2" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.867, 0, 0.0017, 0, 0.1, 0, -0.0166, 0, 0.4, -0.5692, -0.0232, 7.6)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.3978, 0.028, 7.6)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.2593, 0.028, 7.6)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank3" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.9907, 0, -0.0007, 0, 0.1, 0, 0.0066, 0, 0.4, 3.3896, -0.0262, 7.6)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.4993, 0.028, 7.6)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 7.6)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank4" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.9944, 0, -0.0012, 0, 0.1, 0, 0.0118, 0, 0.4, -3.3878, -0.0234, 8.03)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 8.03)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.4956, 0.028, 8.03)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank5" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.6523, 0, 0.0016, 0, 0.1, 0, -0.0144, 0, 0.4, 0.4655, -0.0284, 8.03)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.2556, 0.028, 8.03)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.1867, 0.028, 8.03)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank6" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.0633, 0, 0.0002, 0, 0.1, 0, -0.0012, 0, 0.4, 3.8533, -0.0288, 8.03)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.4267, 0.028, 8.03)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 8.03)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank7" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.5734, 0, -0.0008, 0, 0.1, 0, 0.0074, 0, 0.4, -3.5983, -0.0244, 8.46)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 8.46)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.9166, 0.028, 8.46)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank8" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.5257, 0, -0.0005, 0, 0.1, 0, 0.0057, 0, 0.4, 0.4813, -0.0227, 8.46)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.6766, 0.028, 8.46)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail16" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.6392, 0.028, 8.46)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank9" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.6108, 0, 0.001, 0, 0.1, 0, -0.0064, 0, 0.4, 4.0796, -0.0257, 8.46)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail17" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.8792, 0.028, 8.46)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 8.46)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank10" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.9938, 0, 0.0011, 0, 0.1, 0, -0.0083, 0, 0.4, -3.8881, -0.0236, 8.89)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 8.89)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail20" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.4962, 0.028, 8.89)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank11" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.7881, 0, 0, 0, 0.1, 0, 0.0003, 0, 0.4, 0.0328, -0.0284, 8.89)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.2562, 0.028, 8.89)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail22" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.3219, 0.028, 8.89)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank12" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.9281, 0, 0.001, 0, 0.1, 0, -0.0074, 0, 0.4, 3.9209, -0.0221, 8.89)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.5619, 0.028, 8.89)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail24" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 8.89)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank13" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.9379, 0, 0.0015, 0, 0.1, 0, -0.0112, 0, 0.4, -3.916, -0.0264, 9.32)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail25" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 9.32)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail26" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.5521, 0.028, 9.32)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank14" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.4518, 0, -0.0005, 0, 0.1, 0, 0.0053, 0, 0.4, -0.1912, -0.0224, 9.32)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail27" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.3121, 0.028, 9.32)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail28" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.9298, 0.028, 9.32)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank15" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.3202, 0, -0.0001, 0, 0.1, 0, 0.0009, 0, 0.4, 3.7249, -0.0292, 9.32)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail29" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.1698, 0.028, 9.32)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail30" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 9.32)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank16" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.487, 0, 0.0005, 0, 0.1, 0, -0.0047, 0, 0.4, -3.6415, -0.0262, 9.75)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail31" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 9.75)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail32" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.003, 0.028, 9.75)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank17" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.6249, 0, -0.0013, 0, 0.1, 0, 0.0153, 0, 0.4, 0.4445, -0.0233, 9.75)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail33" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.763, 0.028, 9.75)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail34" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.652, 0.028, 9.75)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank18" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.598, 0, 0.0009, 0, 0.1, 0, -0.0057, 0, 0.4, 4.086, -0.0237, 9.75)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail35" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.892, 0.028, 9.75)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail36" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 9.75)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank19" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.9092, 0, 0.0016, 0, 0.1, 0, -0.0113, 0, 0.4, -3.9304, -0.0293, 10.18)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail37" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 10.18)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail38" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.5808, 0.028, 10.18)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank20" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.8302, 0, 0.0008, 0, 0.1, 0, -0.0103, 0, 0.4, -0.0307, -0.0263, 10.18)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail39" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.3408, 0.028, 10.18)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail40" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.2794, 0.028, 10.18)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank21" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.9706, 0, -0.0012, 0, 0.1, 0, 0.0086, 0, 0.4, 3.8997, -0.0242, 10.18)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail41" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.5194, 0.028, 10.18)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail42" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 10.18)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank22" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.8572, 0, 0.0003, 0, 0.1, 0, -0.0024, 0, 0.4, -3.9564, -0.0251, 10.61)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail43" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 10.61)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail44" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.6328, 0.028, 10.61)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank23" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.102, 0, -0.0005, 0, 0.1, 0, 0.0067, 0, 0.4, 0.0532, -0.0247, 10.61)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail45" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.3928, 0.028, 10.61)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail46" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.4992, 0.028, 10.61)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank24" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.7508, 0, 0.001, 0, 0.1, 0, -0.0072, 0, 0.4, 4.0096, -0.0298, 10.61)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail47" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.7392, 0.028, 10.61)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail48" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 10.61)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank25" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.7653, 0, 0.0013, 0, 0.1, 0, -0.009, 0, 0.4, -4.0024, -0.0265, 11.04)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail49" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 11.04)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail50" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.7247, 0.028, 11.04)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank26" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.8988, 0, -0.001, 0, 0.1, 0, 0.0123, 0, 0.4, -0.1403, -0.0298, 11.04)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail51" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.4847, 0.028, 11.04)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail52" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.204, 0.028, 11.04)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank27" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.046, 0, -0.0006, 0, 0.1, 0, 0.0046, 0, 0.4, 3.862, -0.0239, 11.04)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail53" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.444, 0.028, 11.04)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail54" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 11.04)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank28" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.155, 0, 0.0006, 0, 0.1, 0, -0.0059, 0, 0.4, -3.3075, -0.0228, 11.47)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail55" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 11.47)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail56" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.335, 0.028, 11.47)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank29" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.2007, 0, 0.0013, 0, 0.1, 0, -0.0073, 0, 0.4, -0.0997, -0.0234, 11.47)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail57" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.095, 0.028, 11.47)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail58" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 0.8957, 0.028, 11.47)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank30" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.3543, 0, 0.0001, 0, 0.1, 0, -0.0009, 0, 0.4, 3.2079, -0.0257, 11.47)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail59" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.1357, 0.028, 11.47)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail60" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 11.47)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank31" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.4062, 0, -0.0012, 0, 0.1, 0, 0.0104, 0, 0.4, -3.6819, -0.0238, 11.9)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail61" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 11.9)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail62" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.0838, 0.028, 11.9)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank32" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.1817, 0, 0.0008, 0, 0.1, 0, -0.0063, 0, 0.4, -0.3579, -0.0262, 11.9)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail63" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.8438, 0.028, 11.9)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail64" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.1279, 0.028, 11.9)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank33" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.1221, 0, 0.0001, 0, 0.1, 0, -0.0007, 0, 0.4, 3.324, -0.0274, 11.9)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail65" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.3679, 0.028, 11.9)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail66" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 11.9)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank34" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.0601, 0, -0.0008, 0, 0.1, 0, 0.0079, 0, 0.4, -3.3549, -0.028, 12.33)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail67" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 12.33)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail68" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.4299, 0.028, 12.33)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank35" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.3815, 0, 0.0002, 0, 0.1, 0, -0.0013, 0, 0.4, -0.1041, -0.0259, 12.33)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail69" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.1899, 0.028, 12.33)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail70" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 0.9816, 0.028, 12.33)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank36" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.2684, 0, 0.0004, 0, 0.1, 0, -0.0042, 0, 0.4, 3.2508, -0.0265, 12.33)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail71" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.2216, 0.028, 12.33)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail72" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 12.33)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank37" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.5431, 0, 0.0011, 0, 0.1, 0, -0.0095, 0, 0.4, -3.6134, -0.0259, 12.76)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail73" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 12.76)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail74" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.9469, 0.028, 12.76)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank38" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.0131, 0, 0.0013, 0, 0.1, 0, -0.0132, 0, 0.4, 0.1946, -0.0244, 12.76)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail75" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.7069, 0.028, 12.76)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail76" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.0962, 0.028, 12.76)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank39" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.1538, 0, 0.0014, 0, 0.1, 0, -0.0108, 0, 0.4, 3.8081, -0.0226, 12.76)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail77" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.3362, 0.028, 12.76)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail78" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 12.76)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank40" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.4203, 0, -0.0015, 0, 0.1, 0, 0.0128, 0, 0.4, -3.6748, -0.0265, 13.19)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail79" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 13.19)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail80" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.0697, 0.028, 13.19)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank41" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.6113, 0, -0.001, 0, 0.1, 0, 0.0091, 0, 0.4, -0.129, -0.0266, 13.19)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail81" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.8297, 0.028, 13.19)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail82" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.5716, 0.028, 13.19)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank42" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.6784, 0, 0.0014, 0, 0.1, 0, -0.0127, 0, 0.4, 3.5458, -0.0237, 13.19)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail83" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.8116, 0.028, 13.19)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail84" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 13.19)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank43" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.9306, 0, -0.0013, 0, 0.1, 0, 0.0124, 0, 0.4, -3.4197, -0.028, 13.62)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail85" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 13.62)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail86" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.5594, 0.028, 13.62)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank44" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.5638, 0, 0.0016, 0, 0.1, 0, -0.0141, 0, 0.4, 0.3576, -0.0282, 13.62)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail87" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.3194, 0.028, 13.62)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail88" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.0345, 0.028, 13.62)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank45" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.2155, 0, -0.0012, 0, 0.1, 0, 0.0095, 0, 0.4, 3.7772, -0.0229, 13.62)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail89" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.2745, 0.028, 13.62)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail90" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 13.62)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank46" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.995, 0, -0.0011, 0, 0.1, 0, 0.008, 0, 0.4, -3.8875, -0.0273, 14.05)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail91" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 14.05)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail92" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.4949, 0.028, 14.05)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank47" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.587, 0, -0.0005, 0, 0.1, 0, 0.0054, 0, 0.4, -0.0665, -0.0293, 14.05)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail93" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.2549, 0.028, 14.05)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail94" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.122, 0.028, 14.05)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank48" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.128, 0, -0.0002, 0, 0.1, 0, 0.0016, 0, 0.4, 3.821, -0.0256, 14.05)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail95" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.362, 0.028, 14.05)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail96" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 14.05)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank49" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.1998, 0, 0.0015, 0, 0.1, 0, -0.0117, 0, 0.4, -3.7851, -0.0291, 14.48)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail97" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 14.48)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail98" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.2902, 0.028, 14.48)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank50" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.2256, 0, -0.0014, 0, 0.1, 0, 0.0146, 0, 0.4, -0.0423, -0.0222, 14.48)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail99" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.0502, 0.028, 14.48)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail100" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.9655, 0.028, 14.48)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank51" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.2845, 0, 0.0014, 0, 0.1, 0, -0.0116, 0, 0.4, 3.7427, -0.0278, 14.48)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail101" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.2055, 0.028, 14.48)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail102" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 14.48)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank52" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.006, 0, 0.0001, 0, 0.1, 0, -0.0013, 0, 0.4, -3.382, -0.0268, 14.91)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail103" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 14.91)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail104" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.484, 0.028, 14.91)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank53" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.7916, 0, -0.0014, 0, 0.1, 0, 0.0136, 0, 0.4, 0.5468, -0.0244, 14.91)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail105" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.244, 0.028, 14.91)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail106" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.3376, 0.028, 14.91)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank54" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.9124, 0, -0.0011, 0, 0.1, 0, 0.008, 0, 0.4, 3.9288, -0.0236, 14.91)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail107" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.5776, 0.028, 14.91)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail108" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 14.91)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank55" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.0809, 0, -0.0015, 0, 0.1, 0, 0.0112, 0, 0.4, -3.8445, -0.0236, 15.34)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail109" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 15.34)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail110" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.409, 0.028, 15.34)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank56" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.191, 0, 0.0013, 0, 0.1, 0, -0.0101, 0, 0.4, -0.6785, -0.0295, 15.34)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail111" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.169, 0.028, 15.34)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail112" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 0.812, 0.028, 15.34)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank57" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.438, 0, 0.0017, 0, 0.1, 0, -0.0191, 0, 0.4, 3.166, -0.0299, 15.34)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail113" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.052, 0.028, 15.34)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail114" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 15.34)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank58" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.3093, 0, -0.0009, 0, 0.1, 0, 0.0098, 0, 0.4, -3.2303, -0.0258, 15.77)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail115" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 15.77)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail116" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.1807, 0.028, 15.77)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank59" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.1119, 0, -0.0008, 0, 0.1, 0, 0.0065, 0, 0.4, 0.5103, -0.0222, 15.77)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail117" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -0.9407, 0.028, 15.77)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail118" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.9612, 0.028, 15.77)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank60" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.2888, 0, -0.0007, 0, 0.1, 0, 0.0054, 0, 0.4, 3.7406, -0.0284, 15.77)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail119" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.2012, 0.028, 15.77)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail120" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 15.77)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank61" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.013, 0, 0.0011, 0, 0.1, 0, -0.0106, 0, 0.4, -3.3785, -0.0278, 16.2)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail121" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 16.2)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail122" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.477, 0.028, 16.2)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank62" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.7779, 0, -0.0017, 0, 0.1, 0, 0.0117, 0, 0.4, 0.047, -0.0297, 16.2)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail123" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.237, 0.028, 16.2)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail124" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.3309, 0.028, 16.2)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank63" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.9191, 0, -0.0009, 0, 0.1, 0, 0.0087, 0, 0.4, 3.4255, -0.0259, 16.2)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail125" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.5709, 0.028, 16.2)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail126" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 16.2)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank64" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.8208, 0, 0.0014, 0, 0.1, 0, -0.013, 0, 0.4, -3.4746, -0.0256, 16.63)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail127" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 16.63)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail128" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.6692, 0.028, 16.63)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank65" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.6544, 0, 0.0017, 0, 0.1, 0, -0.0154, 0, 0.4, 0.293, -0.0245, 16.63)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail129" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.4292, 0.028, 16.63)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail130" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.0152, 0.028, 16.63)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank66" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.2348, 0, 0.0013, 0, 0.1, 0, -0.0108, 0, 0.4, 3.7676, -0.0284, 16.63)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail131" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.2552, 0.028, 16.63)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail132" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 16.63)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank67" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.8354, 0, -0.0017, 0, 0.1, 0, 0.012, 0, 0.4, -3.9673, -0.0233, 17.06)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail133" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 17.06)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail134" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.6545, 0.028, 17.06)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank68" type="MeshInstance3D" parent="."]
+transform = Transform3D(5.2844, 0, -0.0016, 0, 0.1, 0, 0.0205, 0, 0.4, 0.1227, -0.0266, 17.06)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail135" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.4145, 0.028, 17.06)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail136" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.6599, 0.028, 17.06)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank69" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.5901, 0, 0.0006, 0, 0.1, 0, -0.0039, 0, 0.4, 4.09, -0.023, 17.06)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail137" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.8999, 0.028, 17.06)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail138" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 17.06)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank70" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.0302, 0, -0.0008, 0, 0.1, 0, 0.0061, 0, 0.4, -3.8699, -0.0285, 17.49)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail139" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 17.49)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail140" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.4598, 0.028, 17.49)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank71" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.7666, 0, 0.0016, 0, 0.1, 0, -0.0152, 0, 0.4, -0.4415, -0.0279, 17.49)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail141" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.2198, 0.028, 17.49)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail142" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.3368, 0.028, 17.49)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank72" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.9132, 0, 0.0016, 0, 0.1, 0, -0.0159, 0, 0.4, 3.4284, -0.028, 17.49)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail143" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.5768, 0.028, 17.49)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail144" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 17.49)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank73" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.2475, 0, -0.0008, 0, 0.1, 0, 0.0063, 0, 0.4, -3.7612, -0.0293, 17.92)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail145" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 17.92)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail146" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.2425, 0.028, 17.92)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank74" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.9945, 0, 0.001, 0, 0.1, 0, -0.0072, 0, 0.4, -0.6102, -0.028, 17.92)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail147" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.0025, 0.028, 17.92)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail148" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 0.782, 0.028, 17.92)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank75" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.4679, 0, -0.0014, 0, 0.1, 0, 0.016, 0, 0.4, 3.151, -0.0279, 17.92)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail149" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.022, 0.028, 17.92)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail150" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 17.92)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank76" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.6491, 0, -0.0015, 0, 0.1, 0, 0.0096, 0, 0.4, -4.0604, -0.025, 18.35)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail151" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 18.35)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail152" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.8408, 0.028, 18.35)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank77" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.6336, 0, 0.0008, 0, 0.1, 0, -0.0068, 0, 0.4, -0.889, -0.0247, 18.35)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail153" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.6008, 0.028, 18.35)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail154" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 0.8227, 0.028, 18.35)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank78" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.4273, 0, 0.0008, 0, 0.1, 0, -0.0085, 0, 0.4, 3.1714, -0.0239, 18.35)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail155" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.0627, 0.028, 18.35)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail156" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 18.35)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank79" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.1099, 0, 0.0012, 0, 0.1, 0, -0.0091, 0, 0.4, -3.83, -0.0296, 18.78)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail157" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 18.78)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail158" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.3801, 0.028, 18.78)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank80" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.3056, 0, 0.0011, 0, 0.1, 0, -0.0117, 0, 0.4, -0.0923, -0.0241, 18.78)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail159" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -2.1401, 0.028, 18.78)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail160" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.9555, 0.028, 18.78)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank81" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.2944, 0, 0.0009, 0, 0.1, 0, -0.0073, 0, 0.4, 3.7378, -0.0227, 18.78)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail161" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 2.1955, 0.028, 18.78)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail162" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 18.78)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank82" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.1145, 0, -0.0016, 0, 0.1, 0, 0.0164, 0, 0.4, -3.3277, -0.0293, 19.21)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail163" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 19.21)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail164" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.3755, 0.028, 19.21)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank83" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.156, 0, -0.0004, 0, 0.1, 0, 0.0023, 0, 0.4, -0.1625, -0.0223, 19.21)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail165" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.1355, 0.028, 19.21)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail166" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 0.8106, 0.028, 19.21)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank84" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.4394, 0, 0.0004, 0, 0.1, 0, -0.0049, 0, 0.4, 3.1653, -0.0255, 19.21)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail167" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.0506, 0.028, 19.21)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail168" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 19.21)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank85" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.8632, 0, -0.0015, 0, 0.1, 0, 0.0145, 0, 0.4, -3.4534, -0.0263, 19.64)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail169" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 19.64)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail170" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.6267, 0.028, 19.64)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank86" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.3064, 0, -0.0015, 0, 0.1, 0, 0.0125, 0, 0.4, 0.1615, -0.0247, 19.64)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail171" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.3867, 0.028, 19.64)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail172" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.7097, 0.028, 19.64)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank87" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.5403, 0, -0.0015, 0, 0.1, 0, 0.0131, 0, 0.4, 3.6148, -0.028, 19.64)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail173" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.9497, 0.028, 19.64)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail174" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 19.64)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank88" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.9557, 0, -0.0004, 0, 0.1, 0, 0.0041, 0, 0.4, -3.4071, -0.026, 20.07)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail175" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -5.28, 0.028, 20.07)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail176" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.5343, 0.028, 20.07)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank89" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.6742, 0, -0.0007, 0, 0.1, 0, 0.005, 0, 0.4, -0.0622, -0.0227, 20.07)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail177" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, -1.2943, 0.028, 20.07)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail178" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.1699, 0.028, 20.07)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Plank90" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.0801, 0, 0.0005, 0, 0.1, 0, -0.0051, 0, 0.4, 3.345, -0.0251, 20.07)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Nail179" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 1.4099, 0.028, 20.07)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Nail180" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.02, 0, 0, 0, 0.012, 0, 0, 0, 0.02, 5.28, 0.028, 20.07)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, -6.3, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, -6.3, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1345, 0.0135, 0, -0.0119, 0.1524, -6.3, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, -8.55, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, -8.55, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1346, 0.0113, 0, -0.01, 0.1526, -8.55, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, -10.8, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, -10.8, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1348, 0.0079, 0, -0.007, 0.1528, -10.8, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, -13.05, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, -13.05, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1348, -0.0078, 0, 0.0069, 0.1528, -13.05, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, -15.3, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, -15.3, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1349, 0.0063, 0, -0.0055, 0.1529, -15.3, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, -17.55, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, -17.55, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.135, -0.0022, 0, 0.0019, 0.153, -17.55, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, -19.8, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, -19.8, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1343, 0.0156, 0, -0.0138, 0.1522, -19.8, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Rope" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, -0.375, 0, -0.0388, -0.1556, 0, 0, 0, -0.042, -6.4875, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, -0.375, 0, -0.0408, -0.0933, 0, 0, 0, -0.042, -6.8625, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, -0.375, 0, -0.0419, -0.0311, 0, 0, 0, -0.042, -7.2375, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, -0.375, 0, -0.0419, 0.0311, 0, 0, 0, -0.042, -7.6125, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, -0.375, 0, -0.0408, 0.0933, 0, 0, 0, -0.042, -7.9875, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, -0.375, 0, -0.0388, 0.1556, 0, 0, 0, -0.042, -8.3625, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, -0.375, 0, -0.0388, -0.1556, 0, 0, 0, -0.042, -8.7375, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, -0.375, 0, -0.0408, -0.0933, 0, 0, 0, -0.042, -9.1125, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, -0.375, 0, -0.0419, -0.0311, 0, 0, 0, -0.042, -9.4875, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope10" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, -0.375, 0, -0.0419, 0.0311, 0, 0, 0, -0.042, -9.8625, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope11" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, -0.375, 0, -0.0408, 0.0933, 0, 0, 0, -0.042, -10.2375, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope12" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, -0.375, 0, -0.0388, 0.1556, 0, 0, 0, -0.042, -10.6125, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, -0.375, 0, -0.0388, -0.1556, 0, 0, 0, -0.042, -10.9875, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, -0.375, 0, -0.0408, -0.0933, 0, 0, 0, -0.042, -11.3625, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, -0.375, 0, -0.0419, -0.0311, 0, 0, 0, -0.042, -11.7375, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope16" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, -0.375, 0, -0.0419, 0.0311, 0, 0, 0, -0.042, -12.1125, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope17" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, -0.375, 0, -0.0408, 0.0933, 0, 0, 0, -0.042, -12.4875, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope18" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, -0.375, 0, -0.0388, 0.1556, 0, 0, 0, -0.042, -12.8625, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, -0.375, 0, -0.0388, -0.1556, 0, 0, 0, -0.042, -13.2375, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope20" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, -0.375, 0, -0.0408, -0.0933, 0, 0, 0, -0.042, -13.6125, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, -0.375, 0, -0.0419, -0.0311, 0, 0, 0, -0.042, -13.9875, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope22" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, -0.375, 0, -0.0419, 0.0311, 0, 0, 0, -0.042, -14.3625, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope23" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, -0.375, 0, -0.0408, 0.0933, 0, 0, 0, -0.042, -14.7375, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope24" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, -0.375, 0, -0.0388, 0.1556, 0, 0, 0, -0.042, -15.1125, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope25" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, -0.375, 0, -0.0388, -0.1556, 0, 0, 0, -0.042, -15.4875, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope26" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, -0.375, 0, -0.0408, -0.0933, 0, 0, 0, -0.042, -15.8625, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope27" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, -0.375, 0, -0.0419, -0.0311, 0, 0, 0, -0.042, -16.2375, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope28" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, -0.375, 0, -0.0419, 0.0311, 0, 0, 0, -0.042, -16.6125, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope29" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, -0.375, 0, -0.0408, 0.0933, 0, 0, 0, -0.042, -16.9875, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope30" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, -0.375, 0, -0.0388, 0.1556, 0, 0, 0, -0.042, -17.3625, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope31" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, -0.375, 0, -0.0388, -0.1556, 0, 0, 0, -0.042, -17.7375, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope32" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, -0.375, 0, -0.0408, -0.0933, 0, 0, 0, -0.042, -18.1125, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope33" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, -0.375, 0, -0.0419, -0.0311, 0, 0, 0, -0.042, -18.4875, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope34" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, -0.375, 0, -0.0419, 0.0311, 0, 0, 0, -0.042, -18.8625, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope35" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, -0.375, 0, -0.0408, 0.0933, 0, 0, 0, -0.042, -19.2375, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope36" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, -0.375, 0, -0.0388, 0.1556, 0, 0, 0, -0.042, -19.6125, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Mast" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 3.9, 0, 0, 0, 0.13, -5.8, 3.55, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_7")
+
+[node name="MastCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, -5.8, 5.56, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_8")
+
+[node name="Post8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, 6.3, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, 6.3, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1344, 0.0141, 0, -0.0124, 0.1524, 6.3, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, 8.55, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, 8.55, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1348, 0.0074, 0, -0.0065, 0.1528, 8.55, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, 10.8, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, 10.8, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1349, -0.0055, 0, 0.0049, 0.1529, 10.8, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, 13.05, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, 13.05, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1349, -0.0062, 0, 0.0054, 0.1529, 13.05, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, 15.3, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, 15.3, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1349, -0.0056, 0, 0.005, 0.1529, 15.3, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, 17.55, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, 17.55, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.1349, 0.0067, 0, -0.0059, 0.1529, 17.55, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Post14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.85, 0, 0, 0, 0.15, 19.8, 2.025, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_3")
+
+[node name="PostCap14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.192, 0, 0, 0, 0.09, 0, 0, 0, 0.192, 19.8, 2.48, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_4")
+
+[node name="Knot14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.153, 0, 0, 0, 0.135, -0.0005, 0, 0.0005, 0.153, 19.8, 2.25, 20)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Rope37" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, 0.375, 0, 0.0388, -0.1556, 0, 0, 0, -0.042, 6.4875, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope38" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, 0.375, 0, 0.0408, -0.0933, 0, 0, 0, -0.042, 6.8625, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope39" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, 0.375, 0, 0.0419, -0.0311, 0, 0, 0, -0.042, 7.2375, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope40" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, 0.375, 0, 0.0419, 0.0311, 0, 0, 0, -0.042, 7.6125, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope41" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, 0.375, 0, 0.0408, 0.0933, 0, 0, 0, -0.042, 7.9875, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope42" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, 0.375, 0, 0.0388, 0.1556, 0, 0, 0, -0.042, 8.3625, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope43" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, 0.375, 0, 0.0388, -0.1556, 0, 0, 0, -0.042, 8.7375, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope44" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, 0.375, 0, 0.0408, -0.0933, 0, 0, 0, -0.042, 9.1125, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope45" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, 0.375, 0, 0.0419, -0.0311, 0, 0, 0, -0.042, 9.4875, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope46" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, 0.375, 0, 0.0419, 0.0311, 0, 0, 0, -0.042, 9.8625, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope47" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, 0.375, 0, 0.0408, 0.0933, 0, 0, 0, -0.042, 10.2375, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope48" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, 0.375, 0, 0.0388, 0.1556, 0, 0, 0, -0.042, 10.6125, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope49" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, 0.375, 0, 0.0388, -0.1556, 0, 0, 0, -0.042, 10.9875, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope50" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, 0.375, 0, 0.0408, -0.0933, 0, 0, 0, -0.042, 11.3625, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope51" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, 0.375, 0, 0.0419, -0.0311, 0, 0, 0, -0.042, 11.7375, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope52" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, 0.375, 0, 0.0419, 0.0311, 0, 0, 0, -0.042, 12.1125, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope53" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, 0.375, 0, 0.0408, 0.0933, 0, 0, 0, -0.042, 12.4875, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope54" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, 0.375, 0, 0.0388, 0.1556, 0, 0, 0, -0.042, 12.8625, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope55" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, 0.375, 0, 0.0388, -0.1556, 0, 0, 0, -0.042, 13.2375, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope56" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, 0.375, 0, 0.0408, -0.0933, 0, 0, 0, -0.042, 13.6125, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope57" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, 0.375, 0, 0.0419, -0.0311, 0, 0, 0, -0.042, 13.9875, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope58" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, 0.375, 0, 0.0419, 0.0311, 0, 0, 0, -0.042, 14.3625, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope59" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, 0.375, 0, 0.0408, 0.0933, 0, 0, 0, -0.042, 14.7375, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope60" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, 0.375, 0, 0.0388, 0.1556, 0, 0, 0, -0.042, 15.1125, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope61" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, 0.375, 0, 0.0388, -0.1556, 0, 0, 0, -0.042, 15.4875, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope62" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, 0.375, 0, 0.0408, -0.0933, 0, 0, 0, -0.042, 15.8625, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope63" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, 0.375, 0, 0.0419, -0.0311, 0, 0, 0, -0.042, 16.2375, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope64" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, 0.375, 0, 0.0419, 0.0311, 0, 0, 0, -0.042, 16.6125, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope65" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, 0.375, 0, 0.0408, 0.0933, 0, 0, 0, -0.042, 16.9875, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope66" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, 0.375, 0, 0.0388, 0.1556, 0, 0, 0, -0.042, 17.3625, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope67" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0161, 0.375, 0, 0.0388, -0.1556, 0, 0, 0, -0.042, 17.7375, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope68" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0101, 0.375, 0, 0.0408, -0.0933, 0, 0, 0, -0.042, 18.1125, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope69" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, 0.375, 0, 0.0419, -0.0311, 0, 0, 0, -0.042, 18.4875, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope70" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0035, 0.375, 0, 0.0419, 0.0311, 0, 0, 0, -0.042, 18.8625, 1.9856, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope71" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0101, 0.375, 0, 0.0408, 0.0933, 0, 0, 0, -0.042, 19.2375, 2.0478, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Rope72" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0161, 0.375, 0, 0.0388, 0.1556, 0, 0, 0, -0.042, 19.6125, 2.1722, 20)
+material_override = ExtResource("6")
+mesh = SubResource("Mesh_6")
+
+[node name="Mast2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 3.9, 0, 0, 0, 0.13, 5.8, 3.55, 20)
+material_override = ExtResource("2")
+mesh = SubResource("Mesh_7")
+
+[node name="MastCap2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.15, 0, 0, 0, 0.15, 0, 0, 0, 0.15, 5.8, 5.56, 20)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_8")
+
+[node name="Cord" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0039, 0.8923, 0, 0.0135, -0.2556, 0, 0, 0, -0.014, -5.3538, 5.2722, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0033, 0.8923, 0, 0.0136, -0.213, 0, 0, 0, -0.014, -4.4615, 5.0379, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0026, 0.8923, 0, 0.0138, -0.1704, 0, 0, 0, -0.014, -3.5692, 4.8462, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.002, 0.8923, 0, 0.0139, -0.1278, 0, 0, 0, -0.014, -2.6769, 4.697, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0013, 0.8923, 0, 0.0139, -0.0852, 0, 0, 0, -0.014, -1.7846, 4.5905, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0007, 0.8923, 0, 0.014, -0.0426, 0, 0, 0, -0.014, -0.8923, 4.5266, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0.8923, 0, 0.014, 0, 0, 0, 0, -0.014, 0, 4.5053, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord8" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0007, 0.8923, 0, 0.014, 0.0426, 0, 0, 0, -0.014, 0.8923, 4.5266, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord9" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0013, 0.8923, 0, 0.0139, 0.0852, 0, 0, 0, -0.014, 1.7846, 4.5905, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord10" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.002, 0.8923, 0, 0.0139, 0.1278, 0, 0, 0, -0.014, 2.6769, 4.697, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord11" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0026, 0.8923, 0, 0.0138, 0.1704, 0, 0, 0, -0.014, 3.5692, 4.8462, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord12" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0033, 0.8923, 0, 0.0136, 0.213, 0, 0, 0, -0.014, 4.4615, 5.0379, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord13" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0039, 0.8923, 0, 0.0135, 0.2556, 0, 0, 0, -0.014, 5.3538, 5.2722, 20)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Bulb" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -4.9077, 5.0544, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -4.9077, 5.1324, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -4.0154, 4.8414, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -4.0154, 4.9194, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -3.1231, 4.6709, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -3.1231, 4.7489, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -2.2308, 4.5431, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -2.2308, 4.6211, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -1.3385, 4.4579, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -1.3385, 4.5359, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -0.4462, 4.4153, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -0.4462, 4.4933, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 0.4462, 4.4153, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 0.4462, 4.4933, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 1.3385, 4.4579, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 1.3385, 4.5359, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 2.2308, 4.5431, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 2.2308, 4.6211, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 3.1231, 4.6709, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 3.1231, 4.7489, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 4.0154, 4.8414, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 4.0154, 4.9194, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 4.9077, 5.0544, 20)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 4.9077, 5.1324, 20)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Cord14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0057, -0.8545, -0.0031, -0.0128, -0.3826, -0.0014, 0, 0.2364, -0.0136, 5.3727, 5.2087, 20.1182)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.005, -0.8545, -0.0033, -0.0131, -0.3298, -0.0013, 0, 0.2364, -0.0136, 4.5182, 4.8525, 20.3545)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord16" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0043, -0.8545, -0.0034, -0.0133, -0.2769, -0.0011, 0, 0.2364, -0.0135, 3.6636, 4.5492, 20.5909)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord17" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0035, -0.8545, -0.0035, -0.0135, -0.224, -0.0009, 0, 0.2364, -0.0135, 2.8091, 4.2988, 20.8273)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0027, -0.8545, -0.0036, -0.0137, -0.1711, -0.0007, 0, 0.2364, -0.0135, 1.9545, 4.1012, 21.0636)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0019, -0.8545, -0.0037, -0.0139, -0.1182, -0.0005, 0, 0.2364, -0.0135, 1.1, 3.9566, 21.3)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord20" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0011, -0.8545, -0.0037, -0.014, -0.0653, -0.0003, 0, 0.2364, -0.0135, 0.2455, 3.8649, 21.5364)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0002, -0.8545, -0.0037, -0.014, -0.0124, -0.0001, 0, 0.2364, -0.0135, -0.6091, 3.826, 21.7727)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord22" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0007, -0.8545, -0.0037, -0.014, 0.0405, 0.0002, 0, 0.2364, -0.0135, -1.4636, 3.8401, 22.0091)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord23" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0015, -0.8545, -0.0037, -0.0139, 0.0934, 0.0004, 0, 0.2364, -0.0135, -2.3182, 3.907, 22.2455)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord24" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0024, -0.8545, -0.0036, -0.0138, 0.1463, 0.0006, 0, 0.2364, -0.0135, -3.1727, 4.0269, 22.4818)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Bulb13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 4.9455, 4.9274, 20.2364)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 4.9455, 5.0054, 20.2364)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 4.0909, 4.5976, 20.4727)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 4.0909, 4.6756, 20.4727)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 3.2364, 4.3207, 20.7091)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 3.2364, 4.3987, 20.7091)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb16" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 2.3818, 4.0968, 20.9455)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket16" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 2.3818, 4.1748, 20.9455)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb17" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 1.5273, 3.9257, 21.1818)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket17" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 1.5273, 4.0037, 21.1818)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 0.6727, 3.8075, 21.4182)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 0.6727, 3.8855, 21.4182)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -0.1818, 3.7422, 21.6545)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -0.1818, 3.8202, 21.6545)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb20" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -1.0364, 3.7298, 21.8909)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket20" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -1.0364, 3.8078, 21.8909)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -1.8909, 3.7703, 22.1273)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -1.8909, 3.8483, 22.1273)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb22" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -2.7455, 3.8637, 22.3636)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket22" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -2.7455, 3.9417, 22.3636)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Cord25" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0024, 0.72, 0.0087, 0.0138, -0.126, -0.0015, 0, 0.6, -0.0108, -3.24, 4.037, 22.9)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord26" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0019, 0.72, 0.0088, 0.0139, -0.098, -0.0012, 0, 0.6, -0.0108, -2.52, 3.925, 23.5)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord27" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0014, 0.72, 0.0089, 0.0139, -0.07, -0.0009, 0, 0.6, -0.0108, -1.8, 3.841, 24.1)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord28" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0008, 0.72, 0.0089, 0.014, -0.042, -0.0005, 0, 0.6, -0.0108, -1.08, 3.785, 24.7)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord29" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0003, 0.72, 0.009, 0.014, -0.014, -0.0002, 0, 0.6, -0.0108, -0.36, 3.757, 25.3)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord30" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0003, 0.72, 0.009, 0.014, 0.014, 0.0002, 0, 0.6, -0.0108, 0.36, 3.757, 25.9)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord31" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0008, 0.72, 0.0089, 0.014, 0.042, 0.0005, 0, 0.6, -0.0108, 1.08, 3.785, 26.5)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord32" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0014, 0.72, 0.0089, 0.0139, 0.07, 0.0009, 0, 0.6, -0.0108, 1.8, 3.841, 27.1)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord33" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0019, 0.72, 0.0088, 0.0139, 0.098, 0.0012, 0, 0.6, -0.0108, 2.52, 3.925, 27.7)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord34" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0024, 0.72, 0.0087, 0.0138, 0.126, 0.0015, 0, 0.6, -0.0108, 3.24, 4.037, 28.3)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Bulb23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -2.88, 3.884, 23.2)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -2.88, 3.962, 23.2)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb24" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -2.16, 3.786, 23.8)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket24" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -2.16, 3.864, 23.8)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb25" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -1.44, 3.716, 24.4)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket25" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -1.44, 3.794, 24.4)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb26" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -0.72, 3.674, 25)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket26" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -0.72, 3.752, 25)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb27" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 0, 3.66, 25.6)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket27" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 0, 3.738, 25.6)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb28" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 0.72, 3.674, 26.2)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket28" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 0.72, 3.752, 26.2)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb29" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 1.44, 3.716, 26.8)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket29" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 1.44, 3.794, 26.8)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb30" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 2.16, 3.786, 27.4)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket30" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 2.16, 3.864, 27.4)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb31" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, 2.88, 3.884, 28)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket31" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, 2.88, 3.962, 28)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Cord35" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -0.014, -0.0138, -0.18, 0, -0.0021, 1.2, 0, -3.6, 4.01, 23.2)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord36" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -0.014, -0.0139, -0.14, 0, -0.0016, 1.2, 0, -3.6, 3.85, 24.4)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord37" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -0.014, -0.014, -0.1, 0, -0.0012, 1.2, 0, -3.6, 3.73, 25.6)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord38" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -0.014, -0.014, -0.06, 0, -0.0007, 1.2, 0, -3.6, 3.65, 26.8)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord39" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -0.014, -0.014, -0.02, 0, -0.0002, 1.2, 0, -3.6, 3.61, 28)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord40" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -0.014, -0.014, 0.02, 0, 0.0002, 1.2, 0, -3.6, 3.61, 29.2)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord41" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -0.014, -0.014, 0.06, 0, 0.0007, 1.2, 0, -3.6, 3.65, 30.4)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord42" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -0.014, -0.014, 0.1, 0, 0.0012, 1.2, 0, -3.6, 3.73, 31.6)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord43" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -0.014, -0.0139, 0.14, 0, 0.0016, 1.2, 0, -3.6, 3.85, 32.8)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord44" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -0.014, -0.0138, 0.18, 0, 0.0021, 1.2, 0, -3.6, 4.01, 34)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Bulb32" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -3.6, 3.83, 23.8)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket32" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -3.6, 3.908, 23.8)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb33" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -3.6, 3.69, 25)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket33" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -3.6, 3.768, 25)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb34" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -3.6, 3.59, 26.2)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket34" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -3.6, 3.668, 26.2)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb35" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -3.6, 3.53, 27.4)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket35" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -3.6, 3.608, 27.4)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb36" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -3.6, 3.51, 28.6)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket36" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -3.6, 3.588, 28.6)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb37" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -3.6, 3.53, 29.8)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket37" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -3.6, 3.608, 29.8)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb38" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -3.6, 3.59, 31)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket38" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -3.6, 3.668, 31)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb39" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -3.6, 3.69, 32.2)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket39" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -3.6, 3.768, 32.2)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb40" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -3.6, 3.83, 33.4)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket40" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -3.6, 3.908, 33.4)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Cord45" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0075, -0.52, -0.0096, -0.0118, -0.332, -0.0061, 0, 0.8667, -0.0081, -6.06, 5.234, 20.4333)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord46" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0068, -0.52, -0.0101, -0.0122, -0.2893, -0.0056, 0, 0.8667, -0.0079, -6.58, 4.9233, 21.3)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord47" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.006, -0.52, -0.0105, -0.0126, -0.2467, -0.005, 0, 0.8667, -0.0077, -7.1, 4.6553, 22.1667)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord48" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0051, -0.52, -0.011, -0.013, -0.204, -0.0043, 0, 0.8667, -0.0076, -7.62, 4.43, 23.0333)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord49" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0041, -0.52, -0.0113, -0.0134, -0.1613, -0.0035, 0, 0.8667, -0.0074, -8.14, 4.2473, 23.9)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord50" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0031, -0.52, -0.0116, -0.0136, -0.1187, -0.0027, 0, 0.8667, -0.0073, -8.66, 4.1073, 24.7667)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord51" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.002, -0.52, -0.0118, -0.0139, -0.076, -0.0017, 0, 0.8667, -0.0073, -9.18, 4.01, 25.6333)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord52" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0009, -0.52, -0.012, -0.014, -0.0333, -0.0008, 0, 0.8667, -0.0072, -9.7, 3.9553, 26.5)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord53" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0003, -0.52, -0.012, -0.014, 0.0093, 0.0002, 0, 0.8667, -0.0072, -10.22, 3.9433, 27.3667)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord54" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0014, -0.52, -0.0119, -0.0139, 0.052, 0.0012, 0, 0.8667, -0.0072, -10.74, 3.974, 28.2333)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord55" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0025, -0.52, -0.0118, -0.0138, 0.0947, 0.0021, 0, 0.8667, -0.0073, -11.26, 4.0473, 29.1)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord56" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0036, -0.52, -0.0115, -0.0135, 0.1373, 0.003, 0, 0.8667, -0.0074, -11.78, 4.1633, 29.9667)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord57" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0046, -0.52, -0.0112, -0.0132, 0.18, 0.0039, 0, 0.8667, -0.0075, -12.3, 4.322, 30.8333)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord58" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0055, -0.52, -0.0108, -0.0129, 0.2227, 0.0046, 0, 0.8667, -0.0077, -12.82, 4.5233, 31.7)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Cord59" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0064, -0.52, -0.0103, -0.0125, 0.2653, 0.0053, 0, 0.8667, -0.0078, -13.34, 4.7673, 32.5667)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Bulb41" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -6.32, 4.978, 20.8667)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket41" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -6.32, 5.056, 20.8667)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb42" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -6.84, 4.6887, 21.7333)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket42" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -6.84, 4.7667, 21.7333)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb43" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -7.36, 4.442, 22.6)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket43" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -7.36, 4.52, 22.6)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb44" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -7.88, 4.238, 23.4667)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket44" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -7.88, 4.316, 23.4667)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb45" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -8.4, 4.0767, 24.3333)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket45" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -8.4, 4.1547, 24.3333)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb46" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -8.92, 3.958, 25.2)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket46" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -8.92, 4.036, 25.2)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb47" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -9.44, 3.882, 26.0667)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket47" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -9.44, 3.96, 26.0667)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb48" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -9.96, 3.8487, 26.9333)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket48" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -9.96, 3.9267, 26.9333)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb49" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -10.48, 3.858, 27.8)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket49" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -10.48, 3.936, 27.8)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb50" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -11, 3.91, 28.6667)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket50" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -11, 3.988, 28.6667)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb51" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -11.52, 4.0047, 29.5333)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket51" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -11.52, 4.0827, 29.5333)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb52" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -12.04, 4.142, 30.4)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket52" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -12.04, 4.22, 30.4)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb53" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -12.56, 4.322, 31.2667)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket53" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -12.56, 4.4, 31.2667)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
+
+[node name="Bulb54" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.075, 0, 0, 0, 0.0862, 0, 0, 0, 0.075, -13.08, 4.5447, 32.1333)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Socket54" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.032, 0, 0, 0, 0.06, 0, 0, 0, 0.032, -13.08, 4.6227, 32.1333)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_6")
