@@ -18,6 +18,10 @@
 [ext_resource type="PackedScene" path="res://scenes/world/modules/module_01_parking_lot.tscn" id="16"]
 [ext_resource type="Script" path="res://scenes/world/expedition.gd" id="17"]
 [ext_resource type="Script" path="res://scenes/player/rescue_sync.gd" id="18"]
+[ext_resource type="Script" path="res://scenes/comms/ping_sync.gd" id="19"]
+[ext_resource type="Script" path="res://scenes/main/fitted_layer.gd" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/comms/ping_wheel.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/comms/subtitle_hud.tscn" id="22"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -98,6 +102,21 @@ script = ExtResource("10")
 
 [node name="RescueSync" type="Node" parent="."]
 script = ExtResource("18")
+
+[node name="PingSync" type="Node" parent="."]
+script = ExtResource("19")
+
+[node name="PingWheelLayer" type="CanvasLayer" parent="."]
+layer = 18
+script = ExtResource("20")
+
+[node name="PingWheel" parent="PingWheelLayer" instance=ExtResource("21")]
+
+[node name="SubtitleLayer" type="CanvasLayer" parent="."]
+layer = 17
+script = ExtResource("20")
+
+[node name="SubtitleHud" parent="SubtitleLayer" instance=ExtResource("22")]
 
 [node name="ArenaVoice" parent="." instance=ExtResource("6")]
 
