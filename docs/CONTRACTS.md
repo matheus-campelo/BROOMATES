@@ -403,9 +403,11 @@ O formato e a troca dos arquivos ficam em `SaveFile` (`autoload/save_file.gd`), 
 
 ## 6. Protocolo de Testes Automatizados (CI)
 
-Quando a primeira suíte de lógica pura for criada (ex.: BFS do gerador, economia/sinergia, ruído), adicione o runner em `res://tests/run_tests.gd` estendendo `SceneTree`. O workflow `.github/workflows/ci.yml` executará automaticamente:
+Toda suíte é um script que estende `SceneTree` e entra na lista de `tests/run_suites.sh`, o único lugar que as lista, com a linha que ela só imprime quando termina verde. Lógica pura entra em `res://tests/run_tests.gd`. O workflow `.github/workflows/ci.yml` divide a lista entre máquinas que rodam ao mesmo tempo. Com o projeto já importado, para rodar todas, uma parte (a primeira de quatro) ou uma só:
 
 ```bash
+GODOT=<godot> tests/run_suites.sh
+GODOT=<godot> tests/run_suites.sh 0 4
 godot --headless --path . --script res://tests/run_tests.gd
 ```
 
@@ -981,6 +983,6 @@ Receita normativa (resumo no `README.md`). Contexto que a motivou: em 23/12/2026
 1. **1 módulo = 1 branch = 1 PR.** Integração local de vários PRs para testar é permitida; ela não conclui item nenhum. `[x]` em `docs/PROGRESS.md` significa **mergeado na main com CI verde no remoto**; trabalho só local/integrado é anotado como "(local, PR #N aberto)" no próprio item.
 2. **Ordem de merge quando há PRs empilhados:** mergear na ordem de dependência declarada nos PRs (ex.: base → cena que a usa), rebase/atualização da branch seguinte contra a main nova e CI verde de novo antes de cada merge. Conflito em `.tscn`/`project.godot` resolve-se reabrindo a cena no Godot 4.7.2-stable e revalidando import + testes — nunca escolhendo um lado no escuro.
 3. **LFS antes do merge de asset:** binários `png/glb/gltf/wav/ogg` entram só via Git LFS (`.gitattributes`; única exceção: os três arquivos da §10). Antes de pedir merge: `git lfs ls-files` lista o asset na branch; o arquivo commitado é ponteiro LFS válido e o objeto existe no remoto (clone limpo + `git lfs pull` baixa o binário real, tamanho confere); `*.import` e `*.uid` acompanham no mesmo PR. **Não mergear PR de modelo/arte antes de o binário estar na branch via LFS** — fallback greybox em código é transição, não substituto do asset no merge.
-4. **Clone limpo importa:** quem mergeia (ou o CI, que já faz checkout com `lfs: true`) prova que um clone novo importa headless sem `ERROR:`/`SCRIPT ERROR:` e a suíte `tests/run_tests.gd` passa. Asset que só existe na máquina de quem gerou não está entregue.
+4. **Clone limpo importa:** quem mergeia (ou o CI, que baixa do LFS tudo o que o jogo usa, menos as imagens de `docs/`) prova que um clone novo importa headless sem `ERROR:`/`SCRIPT ERROR:` e a suíte `tests/run_tests.gd` passa. Asset que só existe na máquina de quem gerou não está entregue.
 5. **Proveniência no mesmo PR:** asset gerado por IA ou de terceiros só mergeia com linha em `docs/DEPENDENCIES.md` (origem, licença comercial CC0/CC-BY ou próprio, data, modificação por IA) e checagem visual anti-IP registrada (§10).
 6. **Pós-merge:** atualizar `docs/PROGRESS.md` na main (item `[x]` + PR) se o PR não o fez, apagar branch mergeada e registrar qualquer pendência que sobrou como item novo — pendência conhecida sem item é como a dívida volta.
