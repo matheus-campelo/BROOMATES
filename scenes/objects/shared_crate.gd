@@ -49,12 +49,13 @@ func advance(now: float, delta: float, is_kept: bool) -> void:
 	# Whoever let go of it left it to physics, which on this computer is the host's.
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	freeze = true
-	var shown: BodySnapshot = _mirror.advance(now, delta)
+	var shown: BodySnapshot = _mirror.listen(now, delta)
 	if shown == null:
 		return
-	_apart *= exp(-SETTLE_RATE * delta)
-	if shown.teleports != _shown_teleports:
-		_shown_teleports = shown.teleports
-		_apart = Vector3.ZERO
+	var is_placed: bool = shown.teleports != _shown_teleports
+	_shown_teleports = shown.teleports
+	_apart = Vector3.ZERO if is_placed else _apart * exp(-SETTLE_RATE * delta)
+	shown.position += _apart
+	_mirror.show(shown, delta)
+	if is_placed:
 		placed.emit(shown.position)
-	global_position += _apart

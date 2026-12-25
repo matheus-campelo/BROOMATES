@@ -493,6 +493,8 @@ Cada computador tem um `WizardPlayer`, o do próprio jogador, e um `RemoteWizard
 
 Nó `BroomSync` (`scenes/vehicles/broom_sync.gd`) em `online_world.tscn`, depois do `WizardCrew` e da vassoura.
 Só o host simula a vassoura, o escudo, a isca, o guincho e o Modo Guindaste. Nos clientes os corpos ficam congelados e o `BodyMirror` (`autoload/body_mirror.gd`) os move pelas regras da §7.1.
+A `linear_velocity` deles é a do host em qualquer ponto do tick, então câmera, assentos e efeitos a leem sem depender da ordem.
+Mova esses corpos só pelo `BodyMirror`: mudar a posição por fora soma esse movimento à velocidade lida.
 
 | RPC (`BroomSync`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |

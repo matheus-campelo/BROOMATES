@@ -5,7 +5,8 @@ extends BroomProbe
 ## hard, and measures on the host whether they all show a crate in the same place. A
 ## guest sees everything a tenth of a second late (CONTRACTS 7.1), so what counts for a
 ## loose crate is how far it is from the way the host's crate just came, and for a held
-## one whose hands it is in.
+## one whose hands it is in. In a guest's game it also reads the speed of the broom and
+## the loose crates again after the physics step, which must leave the host's.
 
 const PAD: int = 0
 const SHOP: int = 1
@@ -24,6 +25,14 @@ var _trail: Array[Array] = []
 var _hears_tools: bool = false
 var _tools: Array[String] = []
 var _sparks: Array[Vector3] = []
+## Guests only: the velocity each body got from the host in the last tick, by instance id.
+var _given: Dictionary[int, Vector3] = {}
+var _worst_misread: float = 0.0
+
+
+func _ready() -> void:
+	super()
+	get_tree().physics_frame.connect(_read_again)
 
 
 func crate(index: int) -> SharedCrate:
@@ -57,8 +66,23 @@ func _observe() -> Dictionary:
 		"crane": shown.get_crane().is_on(),
 		"tools": _tools,
 		"sparks": _sparks,
+		"misread": _worst_misread,
 	})
+	if not multiplayer.is_server():
+		_given[shown.get_instance_id()] = shown.linear_velocity
+		for index: int in crates.size():
+			if report["holders"][index] < 0 and not index in report["basket"]:
+				_given[crates[index].get_instance_id()] = crates[index].linear_velocity
 	return report
+
+
+## At the start of a tick, before anything of the game runs in it.
+func _read_again() -> void:
+	for id: int in _given:
+		if is_instance_id_valid(id):
+			var body: RigidBody3D = instance_from_id(id) as RigidBody3D
+			_worst_misread = maxf(_worst_misread, body.linear_velocity.distance_to(_given[id]))
+	_given.clear()
 
 
 ## The slot of the wizard whose hands have it in this game, or -1.
