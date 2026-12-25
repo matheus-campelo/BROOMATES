@@ -14,7 +14,7 @@ AudioManager (autoload/audio_manager.gd)
 AudioDirector (Node em arena_base.tscn): sinais da arena -> play_at/play_ui
 Broom > TurboLoop: player próprio, pedido com player_on
 
-data/audio/sfx_bank.tres        # 38 receitas (tuning aqui, não no código)
+data/audio/sfx_bank.tres        # 41 receitas (tuning aqui, não no código)
 data/audio/sfx_recipe_data.gd   # schema da receita
 data/audio/sfx_bank_data.gd     # schema do banco
 scenes/audio/sfx_synth.gd       # receita -> WAV (sweep/wobble/ruído/envelope)
@@ -25,7 +25,7 @@ scenes/audio/audio_turbo_loop.gd # volume/pitch do loop de turbo
 scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 ```
 
-## Sons (38) + camadas
+## Sons (41) + camadas
 
 | id | evento | caráter |
 | --- | --- | --- |
@@ -54,6 +54,9 @@ scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 | `fragile_impact` | sem evento ainda (M2.6) | vidro que trinca, quatro tinidos |
 | `spring` | sem evento ainda (M3.9) | "boing" exagerado que balança |
 | `spell_copy` | altar copiando a magia; para se a cópia for interrompida | seis notas que sobem com riscos de pena, nos 3 s da canalização |
+| `spell_push` | Empurrão Telecinético | onda grave que desce, com sopro |
+| `spell_swap` | Troca de Lugar, nos dois lugares | duas notas que sobem tremendo |
+| `spell_float` | Levitação Instável, em quem flutua | quatro notas que sobem devagar |
 
 Também existem `bell` (campainha do P2), `ui_click`/`ui_denied`/`ui_confirm`
 (bus `UI`, via `play_ui`; negação de embarque e superaquecimento do turbo

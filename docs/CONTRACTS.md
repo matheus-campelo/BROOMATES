@@ -172,7 +172,7 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | `RouteModifierData` | `data/modifiers/` | `id: StringName`, `display_name: String`, `description: String`, `tier_min: int`, `loot_value_mult: float`, `loot_integrity_mult: float`, `gust_strength_mult: float`, `blackout_enabled: bool`, `pigeon_flock_bonus: int`, `extra_inspectors: int` |
 | `SignalData` | `data/signals/` | `title: String`, `icon: Texture2D`, `marks_place: bool` (vale para o lugar que o jogador olha, e não para o mago), `pitch: float` (o som de aviso, mais grave ou mais agudo), `greets: bool` (faz a saudação) (§7.8) |
 
-O `SpellData` de hoje tem só os quatro primeiros campos; os outros entram no M2.5, com os efeitos.
+No `SpellData`, `cooldown` é o descanso de quem lançou, em segundos; `max_charges`, o teto de cargas do grupo por noite; `noise_radius`, o raio em metros do pulso que o Fiscal vai ouvir (M3.6); e `scene_effect`, a cena do efeito (§7.9).
 
 ### 4.1 Vassoura (`broom.tscn`, M0.3) — sinais e API
 
@@ -417,9 +417,9 @@ Modelo: **host-autoridade** (GDD §8), 2–4 jogadores, sem servidor dedicado, s
 
 Regras de RPC:
 
-- Cliente **nunca** chama RPC que altere estado do mundo diretamente: envia intenção (`request_*`, ex.: `request_hands`, `request_act`, `request_cast(spell_id, target)`) e o host valida distância, posse, cooldown e fase da noite antes de executar e replicar o resultado (`*_applied` / sincronização de propriedade).
+- Cliente **nunca** chama RPC que altere estado do mundo diretamente: envia intenção (`request_*`, ex.: `request_hands`, `request_act`, `request_cast(spell, aim)`) e o host valida distância, posse, cooldown e fase da noite antes de executar e replicar o resultado (`*_applied` / sincronização de propriedade).
 - Todo RPC novo entra nesta seção no mesmo PR: nome, direção (cliente→host ou host→todos), parâmetros tipados e validação do host.
-- RPCs do `NetworkManager` (só o host pode chamar; confiáveis, menos a `close_room`); as dos magos estão na §7.2, as da vassoura na §7.3, as da voz na §7.4, as das caixas na §7.5, as da queda na §7.6, a do Grimório na §7.7 e as da noite e da tempestade na §5.3:
+- RPCs do `NetworkManager` (só o host pode chamar; confiáveis, menos a `close_room`); as dos magos estão na §7.2, as da vassoura na §7.3, as da voz na §7.4, as das caixas na §7.5, as da queda na §7.6, a do Grimório na §7.7, as das magias na §7.9 e as da noite e da tempestade na §5.3:
 
   | RPC | Direção | Parâmetros | Quando |
   | --- | --- | --- | --- |
@@ -733,7 +733,7 @@ O host decide em que ponto da queda cada mago está (`RescueSync.Fall`), e cada 
 ### 7.7 Grimório, altares e Contrato (M2.4)
 
 O Grimório é a terceira caixa de `Crates` (`scenes/objects/grimoire.tscn`): pegar, soltar, guardar, arremessar e içar passam pela §7.5, sem RPC próprio.
-O nó `GrimoireSync` (`scenes/objects/grimoire_sync.gd`), o último de `online_world.tscn`, cuida do que está escrito nele e do resgate.
+O nó `GrimoireSync` (`scenes/objects/grimoire_sync.gd`), de `online_world.tscn`, cuida do que está escrito nele e do resgate.
 Só o host mede as cópias e o relógio.
 
 | RPC (`GrimoireSync`) | Direção e modo | Parâmetros | Quando | Validação |
@@ -743,8 +743,8 @@ Só o host mede as cópias e o relógio.
 - **Altar pelo número:** a ordem do grupo `spell_altars` na árvore, igual em todos os computadores. O gerador do M3 precisa manter essa ordem.
 - **Copiar não tem pedido:** ficar 3 s com o livro nas mãos a até 2,6 m de um altar aceso. O host já sabe quem tem o livro e onde está, então não há intenção para forjar. Sair de perto, soltar o livro ou cair recomeça a conta.
 - **Um por altar por noite:** copiado, o altar apaga em todos os computadores até a próxima noite, mesmo que o livro se perca.
-- **Livro (`Grimoire`):** `write(book)` põe nas páginas as magias, as cargas e quanto a Guilda paga, com as contas do `EconomyManager` (§5.3). Ele abre para quem o lê e enquanto copia.
-- **Queda:** fora da arena, o livro não volta ao `PropReturnPoint`: o `GreyboxArena` emite `grimoire_fell`, e ele fica preso a um balão, com um farol e um relógio de 60 s, na altura de quem está na borda. A mão de alguém ou o gancho do guincho é o resgate. Quem cai com ele na mão continua com ele no paraquedas, e só o resgate pago o deixa para trás (§7.6). Depois disso ele some até a próxima noite.
+- **Livro (`Grimoire`):** `write(book)` põe nas páginas as magias, as cargas que ainda restam (§7.9) e quanto a Guilda paga, com as contas do `EconomyManager` (§5.3). Ele abre para quem o lê e enquanto copia.
+- **Queda:** fora da arena, o livro não volta ao `PropReturnPoint`: o `GreyboxArena` emite `grimoire_fell`, e ele fica preso a um balão, com um farol e um relógio de 60 s, na altura de quem está na borda. A mão de alguém, o gancho do guincho ou a Troca de Lugar (§7.9) é o resgate. Quem cai com ele na mão continua com ele no paraquedas, e só o resgate pago o deixa para trás (§7.6). Depois disso ele some até a próxima noite.
 - **Noite nova:** o livro volta em branco ao `BookStand`, ao lado do pouso da base, saindo de onde estiver, e todos os altares acendem. Hoje isso acontece assim que o grupo atraca em casa, porque a venda só entra no M2.6, entre `come_home()` e `end_night()`.
 - **Contrato (`guild_contract.tscn`):** cada mago tem o seu, filho do `HandsController`. Não é item de pegar: é uma folha que desenrola nas mãos enquanto a tecla está apertada, com a noite, o ciclo, a cota, as moedas e a taxa que este computador ouviu do host (§5.3).
 - **Recusas e avisos no HUD:** `&"book_taken"`, `&"book_adrift"`, `&"book_lost"`, `&"contract_hands_full"`.
@@ -767,6 +767,36 @@ Pela rede vai só o número do sinal, a posição dele em `ArenaSignals.choices`
 - **Saudação:** o `WizardGreeting` levanta o chapéu e leva a corneta de bolso à barba por 1,7 s, por cima do que o corpo estiver fazendo. Quem carrega uma caixa ou lê não tem mão livre: só o chapéu pula. O som sai do lugar do mago. O dos outros sinais toca igual para todos, porque quem está longe também precisa notar.
 - **Legendas:** a `CaptionList` fica no canto da voz, em cima de quem está falando, e escreve os sons do mundo que têm `caption` (§5.2). Cada linha tem uma seta para o lado de onde veio o som, como a câmera vê: para cima é à frente, para baixo é atrás. Entram os sons a até 45 m, o alcance dos sons do mundo, por 3 s, e no máximo quatro linhas. O mesmo som de novo renova a linha dele. O nome de quem fala tem a mesma seta.
 - **Ainda não:** ligar e desligar as legendas e escolher o tamanho delas é do M4.6, com o resto dos ajustes.
+
+### 7.9 Magias (M2.5)
+
+O nó `SpellSync` (`scenes/objects/spells/spell_sync.gd`), o último de `online_world.tscn`, conta as cargas e decide quem lança o quê.
+Cada magia é um `SpellData` da lista `SpellSync.SPELLS` e uma cena que estende `SpellEffect`, na mesma pasta: `find` diz em quem ela pega, `act` a aplica no host e `show_cast` a mostra em todos.
+Uma magia nova entra com um `.tres`, uma cena e uma linha na lista.
+
+| RPC (`SpellSync`) | Direção e modo | Parâmetros | Quando | Validação |
+| --- | --- | --- | --- | --- |
+| `request_cast` | cliente→host, `reliable` | `spell: int` (a posição em `SPELLS`), `aim: Vector3` (para onde a câmera olha) | Clique direito ou RT, a pé | A magia existe, `aim` é finito, o mago está fora da vassoura e do gancho e não está tombado; há carga, o descanso acabou e há alvo. O host procura o alvo de novo, da posição que ele conhece |
+| `share_charges` | host→cliente, `reliable` | `left: PackedInt32Array` (cargas que restam, na ordem de `SPELLS`) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
+| `show_cast` | host→cliente, `reliable` | `spell: int`, `slot: int` (quem lançou), `from: Vector3`, `to: Vector3`, `friend: int` (o lugar do primeiro mago atingido, -1 = nenhum) | A cada magia lançada | Só o host pode chamar |
+
+- **Cargas do grupo:** cada cópia no Grimório dá uma, e cada página arrancada equipada dá as dela (§4.4), até `max_charges`. Qualquer um lança, com o livro na mão de quem for. Livro perdido leva as cargas dele, e noite nova zera o que foi gasto.
+- **Descanso de cada um:** depois de lançar, o mago espera o `cooldown` daquela magia para lançar qualquer outra. Os amigos não esperam.
+- **Alvo:** quem está mais perto do centro da mira, dentro do alcance e sem parede no meio. Um anel violeta (`SpellSight`, a mesma `aim_ring.tscn` do guincho) marca o alvo só na tela de quem mira.
+- **Fogo amigo:** sempre ligado, sem confirmação.
+
+| Magia | Alcance | `cooldown` | `max_charges` | `noise_radius` | O que faz |
+| --- | --- | --- | --- | --- | --- |
+| Empurrão Telecinético | 7 m, em leque | 2 s | 4 | 8 m | Lança a 10 m/s todo mago a pé e toda caixa solta à frente; a caixa pesada sai a 60% disso. O mago tomba por 1,4 s, perde o chapéu e solta o que carregava |
+| Troca de Lugar | 14 m | 3 s | 4 | 6 m | Troca quem lançou com um mago ou uma caixa. Amigo a bordo perde o assento para quem lançou. Livro no balão fica a salvo, e quem lançou cai no lugar dele. Não pega onde o mago não cabe |
+| Levitação Instável | 14 m, ou em si mesmo sem ninguém na mira | 3 s | 4 | 4 m | Por 6 s a gravidade cai a 35%, com um salto na hora, o ar balança o mago e ele quase não manda na direção |
+
+Os números são hipótese até a telemetria do M3.11, como os da §4.3.
+
+- **Quem flutua:** a locomoção é de cada computador (§7.2), então a Levitação muda o `WizardAir` (`scenes/player/wizard_air.gd`) no jogo do próprio mago quando o `show_cast` chega. O mesmo `WizardAir` cuida da descida de paraquedas (§7.6).
+- **Recusas no HUD:** `&"spell_spent"`, `&"spell_resting"`, `&"spell_no_target"`.
+
+`tests/spells_check.gd` joga tudo isso com três jogos no mesmo PC.
 
 ## 8. Save e Persistência
 

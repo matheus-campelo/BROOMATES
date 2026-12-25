@@ -70,7 +70,7 @@ func process_active(delta: float) -> void:
 	if _hands.is_helping():
 		speed *= HELPER_SPEED
 	var accel_t: float = clampf(
-		(14.0 if _wizard.is_on_floor() else 6.0) * delta, 0.0, 1.0)
+		(14.0 if _wizard.is_on_floor() else _wizard.air.grip()) * delta, 0.0, 1.0)
 	_wizard.velocity.x = lerpf(_wizard.velocity.x, move_dir.x * speed, accel_t)
 	_wizard.velocity.z = lerpf(_wizard.velocity.z, move_dir.z * speed, accel_t)
 	# Coyote+buffer no PlayerInput: pulo vale no chao ou logo apos a borda.
@@ -79,7 +79,7 @@ func process_active(delta: float) -> void:
 	elif _input.try_consume_jump():
 		_wizard.velocity.y = _wizard.jump_velocity * jump_mult
 	elif not _wizard.is_on_floor():
-		_wizard.fall(delta)
+		_wizard.velocity = _wizard.air.fall(_wizard.velocity, _wizard.gravity, delta)
 		_last_air_vy = _wizard.velocity.y
 	_wizard.move_and_slide()
 	if not was_on_floor and _wizard.is_on_floor():

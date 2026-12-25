@@ -126,13 +126,13 @@ func _end_hitstop() -> void:
 	_hitstop_until_msec = 0
 
 func play_dust_at(world_position: Vector3, intensity: float = 1.0) -> DustPuff:
-	var dust: DustPuff = _spawn(DUST_SCENE, world_position) as DustPuff
+	var dust: DustPuff = spawn(DUST_SCENE, world_position) as DustPuff
 	dust.play(intensity)
 	return dust
 
 func play_fragile_impact_at(world_position: Vector3, intensity: float = 1.0,
 		away: Vector3 = Vector3.UP) -> FragileImpact:
-	var impact: FragileImpact = _spawn(FRAGILE_SCENE, world_position) as FragileImpact
+	var impact: FragileImpact = spawn(FRAGILE_SCENE, world_position) as FragileImpact
 	impact.burst_along(away, intensity)
 	return impact
 
@@ -145,17 +145,17 @@ func feel_hit(speed: float, at: Vector3) -> void:
 
 func play_ring_glow_at(world_position: Vector3,
 		intensity: float = 1.0) -> RingGlow:
-	var glow: RingGlow = _spawn(RING_SCENE, world_position) as RingGlow
+	var glow: RingGlow = spawn(RING_SCENE, world_position) as RingGlow
 	glow.play(intensity)
 	return glow
 
 func play_splash_at(world_position: Vector3,
 		intensity: float = 1.0) -> AbyssReturnSplash:
-	var splash: AbyssReturnSplash = _spawn(SPLASH_SCENE, world_position) as AbyssReturnSplash
+	var splash: AbyssReturnSplash = spawn(SPLASH_SCENE, world_position) as AbyssReturnSplash
 	splash.play(intensity)
 	return splash
 
-func _spawn(scene: PackedScene, world_position: Vector3) -> VfxEffect:
+func spawn(scene: PackedScene, world_position: Vector3) -> VfxEffect:
 	var effect: VfxEffect = scene.instantiate() as VfxEffect
 	effect.tuning = _tuning()
 	effect.auto_free = true

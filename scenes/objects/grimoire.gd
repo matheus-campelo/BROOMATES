@@ -36,6 +36,14 @@ var is_copying: bool = false:
 		is_copying = value
 		_turn_cover()
 
+## What the group can still cast, which SpellSync knows. A spell that it has not counted
+## yet has as many charges as copies.
+var charges_left: Dictionary[SpellData, int] = {}:
+	set(value):
+		charges_left = value
+		write(_book)
+
+var _book: Array[SpellData] = []
 var _is_open: bool = false
 var _turning: Tween = null
 
@@ -50,23 +58,30 @@ var _turning: Tween = null
 
 
 func write(book: Array[SpellData]) -> void:
+	_book = book
 	if book.is_empty():
 		_left_page.text = BLANK_LEFT
 		_right_page.text = BLANK_RIGHT
 		return
 	var values: Array[int] = _economy.page_values(book)
-	var charges: Dictionary[SpellData, int] = {}
+	var copies: Dictionary[SpellData, int] = {}
 	var worth: Dictionary[SpellData, int] = {}
 	for index: int in book.size():
-		charges[book[index]] = charges.get(book[index], 0) + 1
+		copies[book[index]] = copies.get(book[index], 0) + 1
 		worth[book[index]] = worth.get(book[index], 0) + values[index]
 	var lines: PackedStringArray = []
-	for spell: SpellData in charges:
-		lines.append("%s\n%d %s · %d moedas" % [spell.display_name, charges[spell],
-				"carga" if charges[spell] == 1 else "cargas", worth[spell]])
+	for spell: SpellData in copies:
+		var charges: int = charges_left.get(spell, copies[spell])
+		lines.append("%s\n%d %s · %d moedas" % [spell.display_name, charges,
+				"carga" if charges == 1 else "cargas", worth[spell]])
 	_left_page.text = GAP.join(lines)
 	_right_page.text = "%s%sVale %d moedas\nna Guilda" % [_synergy_words(book), GAP,
 			_economy.sale_value(book)]
+
+
+## A lost book has none.
+func copies_of(spell: SpellData) -> int:
+	return _book.count(spell) if visible else 0
 
 
 ## SAFE, LOST or the seconds left to rescue it.
@@ -83,6 +98,10 @@ func show_drift(seconds_left: float) -> void:
 		add_to_group(&"grabbable")
 	else:
 		remove_from_group(&"grabbable")
+
+
+func is_adrift() -> bool:
+	return _rescue.visible
 
 
 func get_balloon_position() -> Vector3:

@@ -150,7 +150,7 @@ func _dress(slot: int) -> void:
 	HatParachute.of(wizard).set_open(is_open)
 	wizard.set_collision_layer_value(WinchAim.TARGET_LAYER, is_open)
 	if wizard == _wizard:
-		_wizard.is_gliding = is_open
+		_wizard.air.is_gliding = is_open
 	else:
 		(wizard as RemoteWizard).is_hanging = _falls[slot] == Fall.HOOKED
 	# A guest hears of the catch before its copy of the hook gets there.

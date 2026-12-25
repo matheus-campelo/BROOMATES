@@ -1,4 +1,4 @@
-extends BroomGamesCheck
+extends BookGamesCheck
 ## Two players and then a third with the night's grimoire: they read the contract and the
 ## book, copy spells from the altars, and let the book fall three times.
 ## Intent: docs/PROGRESS.md M2.4 "transcrição canaliza 3s com luz/som, 1 por altar por
@@ -11,31 +11,14 @@ extends BroomGamesCheck
 
 const READER: int = 1
 const LATE: int = 2
-const LIT: SpellAltar.State = SpellAltar.State.LIT
-const COPYING: SpellAltar.State = SpellAltar.State.COPYING
-const DARK: SpellAltar.State = SpellAltar.State.DARK
-## Under the training pit, a metre from its northern edge.
-const UNDER_THE_PIT: Vector3 = Vector3(12.5, -11.0, 11.0)
 ## Under the yard's floor: over the pit, a broom that stays on its pad would only swing the
 ## book into the wall.
 const UNDER_THE_YARD: Vector3 = Vector3(6.0, -11.0, 15.0)
-const OVER_THE_PIT: Vector3 = Vector3(12.5, 0.1, 11.0)
 const NORTH_OF_THE_PIT: Vector3 = Vector3(12.5, 0.1, 7.0)
-
-var _game: GameManagerNode
-var _economy: EconomyManagerNode
-var _altars: Array[Node] = []
-
-
-func _new_probe() -> WinchProbe:
-	return BookProbe.new()
 
 
 func _play() -> void:
-	_game = root.get_node(^"GameManager") as GameManagerNode
-	_economy = root.get_node(^"EconomyManager") as EconomyManagerNode
 	await _enter_with(2)
-	_altars = get_nodes_in_group(SpellAltar.GROUP)
 	await _the_contract_says_what_the_host_knows()
 	await _reading_stops_nobody()
 	await _a_copy_takes_three_seconds_beside_the_altar()
@@ -149,8 +132,8 @@ func _a_fallen_book_floats_until_somebody_has_it() -> void:
 	await _all_show("clock", "", "in hands it needs no rescue")
 	_put(READER, OVER_THE_PIT)
 	for fall: RescueSync.Fall in [RescueSync.Fall.GLIDING, RescueSync.Fall.LOST]:
-		await _until(func() -> bool: return _probe.each_shows("falls", _falls(fall)))
-	_equal(_probe.all_show("falls"), _in_each_game(_falls(RescueSync.Fall.LOST)), "who carries it falls")
+		await _until(func() -> bool: return _probe.each_shows("falls", _falls(READER, fall)))
+	_equal(_probe.all_show("falls"), _in_each_game(_falls(READER, RescueSync.Fall.LOST)), "who carries it falls")
 	await _floats("and leaves it on its balloon in every game, with a minute on the clock")
 	await _held_by(NOBODY, "in nobody's hands")
 	await _take_from(LATE, NORTH_OF_THE_PIT)
@@ -186,61 +169,5 @@ func _after_a_minute_it_is_lost_until_the_next_night() -> void:
 	_equal(_book().distance_to(_pedestal() + Vector3.UP) < 0.3, true, "it waits on its stand by the broom")
 
 
-## The clock of a game that hears of the fall late may already have run a little.
-func _floats(text: String) -> void:
-	await _until(func() -> bool: return not "" in _probe.all_show("clock"))
-	_equal(_probe.all_show("clock").all(func(clock: String) -> bool:
-		return clock in ["1:00", "0:59", "0:58"]), true, "%s (%s)" % [text, _probe.all_show("clock")])
-	await _until(func() -> bool: return _book().y > 0.7)
-	_equal(_book().y > 0.7, true, "and comes up to where they are")
-
-
-func _falls(fall: RescueSync.Fall) -> Array:
-	return range(4).map(func(slot: int) -> RescueSync.Fall:
-		return fall if slot == READER else RescueSync.Fall.NONE)
-
-
-func _held_by(slot: int, text: String) -> void:
-	await _all_show("holders", [NOBODY, NOBODY, slot], text)
-
-
-func _drop(there: Vector3) -> void:
-	_probe.crate(WinchProbe.BOOK).global_position = there
-
-
-## As the host puts back whoever fell.
-func _put(slot: int, there: Vector3) -> void:
-	var crew: WizardCrew = _probe.crew()
-	(current_scene.get_node(^"GreyboxArena") as GreyboxArena).place_wizard(crew.wizard_at(slot), there)
-
-
-func _put_beside_altar(slot: int, altar: int) -> void:
-	_put(slot, _altar(altar) + Vector3(0.0, 0.1, 1.9))
-
-
-## Walks to the book from there, due north or south of it, and takes it.
-func _take_from(slot: int, there: Vector3) -> void:
-	_put(slot, there)
-	await _until(func() -> bool: return _probe.own_place(slot).distance_to(there) < 0.5)
-	await _walk_to(slot, _book(), 1.5, 9.0)
-	await _tap(slot, KEY_E)
-
-
 func _places_of(slot: int) -> Array:
 	return _probe.players().map(func(viewer: int) -> Vector3: return _probe.shown(viewer, slot)["at"])
-
-
-func _state_of(altar: int) -> SpellAltar.State:
-	return (_altars[altar] as SpellAltar).state
-
-
-func _altar(index: int) -> Vector3:
-	return (_altars[index] as Node3D).global_position
-
-
-func _book() -> Vector3:
-	return _probe.crate(WinchProbe.BOOK).global_position
-
-
-func _pedestal() -> Vector3:
-	return (current_scene.get_node(^"BookStand") as Node3D).global_position

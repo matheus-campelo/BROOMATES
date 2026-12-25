@@ -35,6 +35,8 @@ var asked_slot: int = -1
 var bait_out: bool = false
 ## What a falling player reads instead of everything else. RescueSync writes it.
 var fall_lines: PackedStringArray = ["", ""]
+## The spell that a player on foot has ready, if any. SpellSync writes it.
+var spell_line: String = ""
 
 var _has_read_contract: bool = false
 var _seat: SeatController = null
@@ -98,6 +100,8 @@ func _sub_text(_anchored: bool) -> String:
 	if not _seat.is_seated():
 		if not fall_lines[0].is_empty():
 			return fall_lines[1]
+		if not spell_line.is_empty():
+			return spell_line
 		var page: RaisedPage.Page = CarryHands.of(_p1).raised.page
 		_has_read_contract = _has_read_contract or page == RaisedPage.Page.CONTRACT
 		return ("[G] Contrato da Guilda" if not _has_read_contract

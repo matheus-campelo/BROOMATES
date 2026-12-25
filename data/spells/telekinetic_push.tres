@@ -1,6 +1,7 @@
-[gd_resource type="Resource" script_class="SpellData" load_steps=2 format=3]
+[gd_resource type="Resource" script_class="SpellData" format=3]
 
 [ext_resource type="Script" path="res://data/spells/spell_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spells/telekinetic_push.tscn" id="2_effect"]
 
 [resource]
 script = ExtResource("1_data")
@@ -8,3 +9,7 @@ id = &"telekinetic_push"
 display_name = "Empurrão Telecinético"
 theme = &"everyday"
 base_value = 70
+cooldown = 2.0
+max_charges = 4
+noise_radius = 8.0
+scene_effect = ExtResource("2_effect")

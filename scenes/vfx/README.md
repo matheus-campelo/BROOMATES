@@ -18,6 +18,10 @@ scenes/vfx/
   fragile_hits.gd          diz quando e onde uma caixa solta bate acima de 4 m/s
   abyss_return_splash.tscn coluna roxa + anel no chão do retorno do abismo
   squash_stretch.gd        estica o modelo do mago no salto e achata no pouso
+  vfx_swarm.gd             muitas cópias de uma malha, cada uma no seu lugar e cor
+  spell_push_wave.tscn     onda do Empurrão, na direção da mira
+  spell_swap_beads.tscn    contas que cruzam entre os dois lugares da Troca de Lugar
+  spell_float_aura.tscn    aro e pontos de luz em volta de quem levita
   camera_juice.tscn        shake (trauma) + FOV kick/boost, filho da Camera3D
   vfx_director.tscn        cola por sinais (não edita gameplay alheio)
   vfx_headless_check.gd    teste headless de todos os efeitos
@@ -29,12 +33,14 @@ data/vfx/
 Cada cena é um `Node3D` (CameraJuice é `Node`) cujo script monta os
 emissores em `_ready`; os filhos têm nomes estáveis (`Burst`, `RunTrail`,
 `Star0..N`, `Smoke`, `Stars`, `Speedlines`, `Shards`, `Wave0..N`, `Halo`,
-`Sparks`, `Chips`, `Dust`, `Column`, `GroundRing`).
+`Sparks`, `Chips`, `Dust`, `Column`, `GroundRing`, `Rings`, `Streaks`, `Beads`,
+`Ring`, `Motes`).
 
 ## API comum (VfxEffect)
 
 - `play(intensity = 1.0)` dispara/reinicia (intensidade ~0.3 toque,
-  1.0 normal, 2.0 pancada; em `TumbleStars` é a duração em segundos).
+  1.0 normal, 2.0 pancada; em `TumbleStars` e `SpellFloatAura` é a duração
+  em segundos).
 - `stop()`, `is_playing()`, `particle_budget()`, `signal finished(effect)`.
 - `auto_free = true` libera o nó ao terminar (one-shots via diretor).
 
@@ -44,6 +50,7 @@ Específicos: `DustPuff.set_running(active, velocity)`,
 a cada frame, `RingGlow.set_idle_glow(active)`,
 `FragileImpact.burst_along(normal, intensity)`,
 `TumbleStars.wearer` (o `WizardVisual` cuja cabeça as estrelas seguem),
+`SpellPushWave.sweep(aim, reach_m)`, `SpellSwapBeads.cross_to(other)`,
 `CameraJuice.add_shake(trauma)` / `kick_fov(graus)` /
 `set_fov_boost(graus)` / `set_shake_scale(0..1.5)` / `bind(camera)` /
 `unbind()`. `camera_shake=false` na seção `[accessibility]` de
@@ -66,7 +73,7 @@ O `CameraJuice` só mexe em `h_offset`/`v_offset`/`rotation.z`/`fov` da
 Teto de 48 por emissor (`max_particles_per_effect`, aplicado em
 `scaled_amount`, que também aplica `quality_scale` do preset gráfico):
 poeira 38, turbo 50 (16+16+18), anel 28, impacto frágil 48, splash 40, altar 16,
-estrelas 0 — **220 no total se todos dispararem juntos**. Emissores contínuos usam
+estrelas e magias 0 — **220 no total se todos dispararem juntos**. Emissores contínuos usam
 `amount_ratio` proporcional à intensidade/velocidade.
 
 ## Integração por sinais (sem editar gameplay)
@@ -101,7 +108,8 @@ Pouso/corrida usam polling porque o M0 não tem sinal de pouso; se um
 sinal `landed(fall_speed)` nascer no gameplay, trocar o polling por ele
 (`poll_locomotion = false` desliga). Spawns avulsos também estão
 expostos: `play_dust_at`, `play_fragile_impact_at`, `play_ring_glow_at`,
-`play_splash_at` (todos one-shot com `auto_free`).
+`play_splash_at` e, para qualquer outra cena, `spawn(cena, posição)` (todos
+one-shot com `auto_free`).
 
 O impacto frágil também é polling: a caixa de um convidado é uma cópia que
 nunca colide, então `body_entered` só existiria no host. O `FragileHits` lê a

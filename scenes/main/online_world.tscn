@@ -22,6 +22,9 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/book_stand.tscn" id="20"]
 [ext_resource type="Script" path="res://scenes/objects/grimoire_sync.gd" id="21"]
 [ext_resource type="PackedScene" path="res://scenes/signals/arena_signals.tscn" id="22"]
+[ext_resource type="Script" path="res://scenes/objects/spells/spell_sync.gd" id="23"]
+[ext_resource type="PackedScene" path="res://scenes/player/aim_ring.tscn" id="24"]
+[ext_resource type="Material" path="res://assets/materials/spell_sight.tres" id="25"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -128,3 +131,9 @@ script = ExtResource("17")
 
 [node name="GrimoireSync" type="Node" parent="."]
 script = ExtResource("21")
+
+[node name="SpellSync" type="Node" parent="."]
+script = ExtResource("23")
+
+[node name="SpellSight" parent="SpellSync" instance=ExtResource("24")]
+material = ExtResource("25")
