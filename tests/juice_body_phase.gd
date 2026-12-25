@@ -2,7 +2,8 @@ class_name JuiceBodyPhase
 extends RefCounted
 ## The part of juice_integration_check about a jump and a fall, in the real arena.
 ## Intent: docs/PROGRESS.md M2.7d "squash sutil sem quebrar colisão, trauma proporcional
-## ao impacto" and docs/ART_DIRECTION.md 4 "Squash & stretch: sutil no salto/pouso".
+## ao impacto" and docs/ART_DIRECTION.md 4 "Squash & stretch: sutil no salto/pouso" and
+## "camera shake/trauma proporcional a impactos": a loose thing coming back is no impact.
 
 signal asserted(condition: bool, label: String)
 
@@ -46,13 +47,26 @@ func _a_jump_stretches_and_its_landing_squashes() -> void:
 func _a_longer_fall_squashes_and_shakes_more() -> void:
 	var heights: Array[float] = []
 	for metres: float in [1.5, 2.5]:
-		await _watch(_flight.teleport.bind(_wizard, CLEAR_FLOOR + Vector3.UP * metres))
+		await _watch(_fall_as_loose_things_come_back.bind(metres))
 		heights.append(_shortest)
 		var expected: float = (sqrt(2.0 * GRAVITY * metres) - LEGS_TAKE_MPS) / 10.0
 		_assert(absf(_trauma - expected) < 0.04,
 				"a fall of %.1f m shakes the camera by %.2f (%.2f)" % [metres, expected, _trauma])
 	_assert(heights[1] < heights[0] - 0.02 and heights[1] > 0.8,
 			"the longer one squashes the model more, and still not much (%s)" % [heights])
+
+
+## Bug: a beard back from the abyss 62 ms after the landing shook the camera by 0.52, not 0.35.
+func _fall_as_loose_things_come_back(metres: float) -> void:
+	var loose: Array[Node] = _wizard.get_tree().get_nodes_in_group(&"detached_cosmetic")
+	_assert(loose.size() == 2, "the hat and the beard of the tumble still lie around")
+	loose.append(_wizard.get_node(^"../TestLightBox"))
+	_flight.teleport(_wizard, CLEAR_FLOOR + Vector3.UP * metres)
+	await _flight.frames(2)
+	while not _wizard.is_on_floor():
+		await _flight.frames(1)
+	for thing: Node3D in loose:
+		(_wizard.get_node(^"../GreyboxArena") as GreyboxArena).queue_return(thing)
 
 
 func _watch(act: Callable) -> void:
