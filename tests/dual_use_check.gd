@@ -1,4 +1,4 @@
-extends BookGamesCheck
+extends LootGamesCheck
 ## Two players and then a third use the six items of a night in several real games: the
 ## horn, the toaster, the extinguisher, the generator with the shop it opens, the cash
 ## register and the monitor.
@@ -13,14 +13,12 @@ enum { HORN, TOASTER, JET, GENERATOR, REGISTER, MONITOR }
 const NAMES: Array[StringName] = [&"truck_horn", &"cursed_toaster", &"arcane_extinguisher",
 		&"portable_generator", &"golden_register", &"golden_monitor"]
 const WHOLE: Array = [40, 70, 90, 220, 260, 320, 0, 0, 0, 0]
-## In the open south of the yard, with room to the north.
+## In the open south of the yard, with room to the north. The host has a place of its own
+## there: two wizards put on one spot push each other up.
 const YARD: Vector3 = Vector3(6.0, 0.05, 17.0)
-## In the north of the yard, for the ones that wait their turn.
-const AWAY: Vector3 = Vector3(-6.0, 0.6, -6.0)
+const HOSTS_SPOT: Vector3 = YARD + Vector3(2.5, 0.0, 0.0)
 
 var _items: ItemProbe
-var _arena: GreyboxArena
-var _loot: Array[LootItem] = []
 ## What the host said for the enemies of M3: who made a noise and from how far it is
 ## heard, and how far and for how long a stun goes.
 var _noises: Array[Array] = []
@@ -34,17 +32,12 @@ func _new_probe() -> WinchProbe:
 
 func _play() -> void:
 	await _enter_with(2)
-	_arena = current_scene.get_node(^"GreyboxArena") as GreyboxArena
-	_loot = _items.loot()
-	var sync: LootSync = current_scene.get_node(^"LootSync") as LootSync
-	sync.noise_emitted.connect(func(_from: Vector3, radius: float, tag: StringName) -> void:
+	_sync().noise_emitted.connect(func(_from: Vector3, radius: float, tag: StringName) -> void:
 		_noises.append([tag, radius]))
-	sync.stun_emitted.connect(func(_from: Vector3, radius: float, seconds: float) -> void:
+	_sync().stun_emitted.connect(func(_from: Vector3, radius: float, seconds: float) -> void:
 		_stuns.append([radius, seconds]))
-	var night: Array[ItemData] = []
-	for item_name: StringName in NAMES:
-		night.append(load("res://data/items/%s.tres" % item_name) as ItemData)
-	sync.lay_out(night)
+	await _every_game_has_them_whole("every game has what the host drew for the night")
+	_lay_out(NAMES)
 	await _the_best_piece_is_behind_the_shutter()
 	await _the_horn_is_heard_and_makes_friends_jump()
 	await _the_toaster_lights_up_and_stuns()
@@ -60,8 +53,7 @@ func _play() -> void:
 
 
 func _the_best_piece_is_behind_the_shutter() -> void:
-	await _all_show("kinds", NAMES + [&"", &"", &"", &""], "every game has the same six items")
-	await _all_show("loot", WHOLE, "at what they are worth")
+	await _every_game_has_them_whole("every game has the same six items")
 	var spot: Vector3 = (_items.door().get_node(^"LockedSpot") as Node3D).global_position
 	await _until(func() -> bool: return _monitor_off_m(spot).max() < 0.4)
 	_equal([_monitor_off_m(spot).max() < 0.4, _probe.all_show("door")], [true, _in_each_game("shut")],
@@ -74,14 +66,13 @@ func _monitor_off_m(spot: Vector3) -> Array:
 
 ## Blown by the guest with F, and then by the host with LT of a gamepad.
 func _the_horn_is_heard_and_makes_friends_jump() -> void:
-	_put(HOST, YARD + Vector3(2.5, 0.0, 0.0))
+	_put(HOST, HOSTS_SPOT)
 	await _take(USER, HORN, YARD, "[F] Buzinar")
 	await _tap(USER, KEY_F)
 	_equal(await _jumpers(), [HOST], "the horn makes the friend beside it jump, not who blows it")
 	_equal(_noises, [[&"truck_horn", 25.0]], "and is heard from 25 m, once")
 	await _tap(USER, KEY_E)
-	_put(USER, YARD + Vector3(-2.5, 0.0, 0.0))
-	await _take(HOST, HORN, YARD, "[F] Buzinar")
+	await _take(HOST, HORN, HOSTS_SPOT, "[F] Buzinar")
 	tilt_pad(JOY_AXIS_TRIGGER_LEFT, 1.0)
 	_equal(await _jumpers(), [USER], "with a gamepad too, in the game of a guest")
 	tilt_pad(JOY_AXIS_TRIGGER_LEFT, 0.0)
@@ -139,10 +130,10 @@ func _the_extinguisher_pushes_and_wears_out() -> void:
 	_equal(absf(seconds - 2.0) < 0.15, true, "27 coins, 30 %% of it, take 2 s (%.2f)" % seconds)
 	_equal(_probe.all_show("losses"), _in_each_game([]), "and what is spent was not broken")
 	_probe.tumble.rpc_id(_net.peer_at(USER))
+	await _until_tumbled(true)
 	await _all_show("signs", [], "a fall takes it out of the hands and stops it")
 	_press(USER, KEY_F, false)
-	await _until(func() -> bool: return _probe.players().all(
-			func(slot: int) -> bool: return not _probe.shown(slot, USER)["tumbled"]))
+	await _until_tumbled(false)
 	ItemWorth.set_integrity(_loot[JET], 0.05)
 	# Away from the hat and the beard of that fall: E takes whatever is closest.
 	await _take(USER, JET, YARD + Vector3(-6.0, 0.0, 0.0), "[F] Jato (segure) · vale 5")
@@ -152,6 +143,12 @@ func _the_extinguisher_pushes_and_wears_out() -> void:
 	await _all_show("loot", _with(JET, 0), "and is worth nothing")
 	_press(USER, KEY_F, false)
 	await _tap(USER, KEY_E)
+
+
+## In every game, or the host would refuse the next key.
+func _until_tumbled(is_down: bool) -> void:
+	await _until(func() -> bool: return _probe.players().all(
+			func(slot: int) -> bool: return _probe.shown(slot, USER)["tumbled"] == is_down))
 
 
 func _the_generator_opens_the_shop() -> void:
@@ -181,7 +178,7 @@ func _the_shutter_waits_for_who_is_inside() -> void:
 	await _all_show("signs", [], "the generator stops")
 	await _wait(2.0)
 	_equal(_probe.all_show("door"), _in_each_game("open"), "the shutter does not come down with somebody inside")
-	_put(LATE, YARD + Vector3(3.0, 0.0, 0.0))
+	_put(LATE, YARD + Vector3(-3.0, 0.0, 0.0))
 	await _all_show("door", "shut", "only once they are out")
 	await _tap(USER, KEY_E)
 
@@ -191,7 +188,6 @@ func _the_register_rattles_on_the_way() -> void:
 	_noises.clear()
 	await _wait(1.0)
 	_equal([_noises, _probe.all_show("rattled")], [[], _in_each_game(false)], "whoever stands still with the register is quiet")
-	_put(LATE, YARD + Vector3(-3.0, 0.0, 0.0))
 	await _walk_to(USER, YARD + Vector3(0.0, 0.0, -6.0), 1.0, 2.0)
 	await _all_show("rattled", true, "walking, its drawer rattles in every game")
 	_equal(_noises.size() > 1 and _noises.all(func(noise: Array) -> bool: return noise == [&"golden_register", 12.0]),
@@ -225,21 +221,6 @@ func _only_the_hands_that_have_it_use_it() -> void:
 	_items.cheat_at_items.rpc_id(_net.peer_at(LATE))
 	await _wait(0.6)
 	_equal([_noises, _probe.all_show("signs")], [[], _in_each_game([])], "nobody uses what is not in their hands")
-
-
-## It lies alone before that player, wherever they face, who picks it up with E.
-func _take(slot: int, index: int, there: Vector3, prompt: String) -> void:
-	for other: int in [HORN, TOASTER, JET, GENERATOR, REGISTER]:
-		if other != index:
-			_arena.place_body(_loot[other], AWAY + Vector3(other * 1.5, 0.0, 0.0))
-	_put(slot, there)
-	await _until(func() -> bool: return _probe.place(slot).distance_to(there) < 0.3)
-	var hands: CarryHands = CarryHands.of(_probe.crew().wizard_at(slot))
-	_arena.place_body(_loot[index], hands.global_transform * Vector3(0.0, 0.5, -1.1))
-	await _until(func() -> bool: return hands.can_reach(_loot[index]))
-	await _shows(slot, "prompt", "[E] Pegar " + _loot[index].data.display_name)
-	await _tap(slot, KEY_E)
-	await _shows(slot, "prompt", prompt)
 
 
 func _with(index: int, coins: int) -> Array:
