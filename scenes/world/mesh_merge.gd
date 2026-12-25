@@ -1,15 +1,19 @@
 class_name MeshMerge
 extends RefCounted
-## Draws the still pieces under a node as one mesh per material and one for all their
-## shadows, because every piece of its own costs a draw call, and up to four more in the
-## sun's shadow (docs/CONTRACTS.md section 10). The scenes stay made of separate pieces,
-## which is how anybody edits them.
+## Draws the still pieces under a node as one mesh for all the plain colors, one for each
+## other material and one for all their shadows, because every piece of its own costs a draw
+## call, and up to four more in the sun's shadow (docs/CONTRACTS.md section 10). The scenes
+## stay made of separate pieces, which is how anybody edits them.
 ## Boxes come out with rounded edges on the way (docs/ART_DIRECTION.md section 1).
 ##
 ## It leaves alone whatever may move or change: a node with a script, an Area3D or a
 ## physics body that is not static, with everything under them, and the pieces in keep.
 ## Also the ones with a shader: many read the piece's own position, which this would move.
 
+## What draws the plain colors, which come with the points of the mesh.
+const PAINT: ShaderMaterial = preload("res://assets/materials/plain_paint.tres")
+## All that PAINT shows of a material. One that sets anything else is not plain.
+const PAINTED: Array[StringName] = [&"albedo_color", &"roughness", &"metallic"]
 const BEVEL_M: float = 0.05
 ## Of the smallest side, so a thin slat keeps its shape.
 const BEVEL_SHARE: float = 0.16
@@ -21,15 +25,17 @@ const FLUSH_M: float = 12.0
 ## One corner of a box is three points, one per face, each with that face's normal. The
 ## light then turns smoothly across the bevel, as if the edge were round.
 static var _box_triangles: PackedInt32Array = _join_corners()
+## By instance id: holding the materials themselves would leave them in use at exit.
+static var _is_plain: Dictionary[int, bool] = {}
 
 
 ## Nothing under root is drawn from farther than show_m; 0 draws it from anywhere.
 static func merge(root: Node3D, keep: Array[Node3D] = [], show_m: float = 0.0) -> void:
-	var looks: Dictionary[BaseMaterial3D, Array] = {}
+	var looks: Dictionary[Material, Array] = {}
 	_collect(root, keep, looks)
 	var shapes: Dictionary[PrimitiveMesh, Array] = {}
 	var casters: Array = []
-	for material: BaseMaterial3D in looks:
+	for material: Material in looks:
 		_add(root, looks[material], shapes, material,
 				GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, show_m)
 		casters += looks[material].filter(func(piece: MeshInstance3D) -> bool:
@@ -38,12 +44,12 @@ static func merge(root: Node3D, keep: Array[Node3D] = [], show_m: float = 0.0) -
 	if not casters.is_empty():
 		_add(root, casters, shapes, null,
 				GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, show_m)
-	for material: BaseMaterial3D in looks:
+	for material: Material in looks:
 		for piece: MeshInstance3D in looks[material]:
 			piece.free()
 
 
-static func _collect(node: Node, keep: Array[Node3D], looks: Dictionary[BaseMaterial3D, Array]) -> void:
+static func _collect(node: Node, keep: Array[Node3D], looks: Dictionary[Material, Array]) -> void:
 	for child: Node in node.get_children():
 		if child.get_script() != null or child is Area3D or child in keep \
 				or (child is PhysicsBody3D and not child is StaticBody3D) \
@@ -55,14 +61,25 @@ static func _collect(node: Node, keep: Array[Node3D], looks: Dictionary[BaseMate
 			continue
 		var material: BaseMaterial3D = piece.get_active_material(0) as BaseMaterial3D
 		if material != null:
-			(looks.get_or_add(material, []) as Array).append(piece)
+			(looks.get_or_add(PAINT if _plain(material) else material, []) as Array).append(piece)
+
+
+static func _plain(material: BaseMaterial3D) -> bool:
+	var id: int = material.get_instance_id()
+	if not _is_plain.has(id):
+		var bare: StandardMaterial3D = StandardMaterial3D.new()
+		_is_plain[id] = material.get_property_list().all(func(property: Dictionary) -> bool:
+			var name: StringName = property["name"]
+			return (not property["usage"] & PROPERTY_USAGE_STORAGE or name in PAINTED
+					or name.begins_with("resource_") or material.get(name) == bare.get(name)))
+	return _is_plain[id]
 
 
 static func _add(root: Node3D, pieces: Array, shapes: Dictionary[PrimitiveMesh, Array],
 		material: Material, casting: GeometryInstance3D.ShadowCastingSetting,
 		show_m: float) -> void:
 	var merged: MeshInstance3D = MeshInstance3D.new()
-	merged.mesh = _one_mesh(root, pieces, shapes)
+	merged.mesh = _one_mesh(root, pieces, shapes, material == PAINT)
 	merged.material_override = material
 	merged.cast_shadow = casting
 	merged.visibility_range_end = show_m
@@ -71,10 +88,12 @@ static func _add(root: Node3D, pieces: Array, shapes: Dictionary[PrimitiveMesh, 
 
 ## Many pieces share a shape, and each one read comes back from the graphics card, which
 ## stops to answer: shapes keeps the ones already read.
-static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[PrimitiveMesh, Array]) -> ArrayMesh:
+static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[PrimitiveMesh, Array],
+		is_painted: bool) -> ArrayMesh:
 	var points: PackedVector3Array = []
 	var normals: PackedVector3Array = []
 	var uvs: PackedVector2Array = []
+	var colors: PackedColorArray = []
 	var triangles: PackedInt32Array = []
 	for piece: MeshInstance3D in pieces:
 		var place: Transform3D = _placed_under(root, piece)
@@ -97,6 +116,12 @@ static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[PrimitiveM
 		for normal: Vector3 in arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array:
 			normals.append((turn * normal).normalized())
 		uvs.append_array(arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
+		if is_painted:
+			var paint: BaseMaterial3D = piece.get_active_material(0) as BaseMaterial3D
+			colors.resize(points.size())
+			for point: int in range(first, points.size()):
+				colors[point] = paint.albedo_color
+				uvs[point] = Vector2(paint.roughness, paint.metallic)
 		for point: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
 			triangles.append(first + point)
 	var all: Array = []
@@ -104,6 +129,8 @@ static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[PrimitiveM
 	all[Mesh.ARRAY_VERTEX] = points
 	all[Mesh.ARRAY_NORMAL] = normals
 	all[Mesh.ARRAY_TEX_UV] = uvs
+	if is_painted:
+		all[Mesh.ARRAY_COLOR] = colors
 	all[Mesh.ARRAY_INDEX] = triangles
 	var mesh: ArrayMesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all)

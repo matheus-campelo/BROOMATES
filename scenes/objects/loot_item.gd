@@ -70,6 +70,9 @@ func dress(new_data: ItemData) -> void:
 	MeshMerge.merge(_shape, [], SHOW_M)
 	_use = _shape.get_node_or_null(^"Use") as ItemUse
 	if _use != null:
+		for part: Node in _use.get_children():
+			if part is Node3D:
+				MeshMerge.merge(part as Node3D, [], SHOW_M)
 		_use.body = self
 		_use.data = data
 		_use.noise_made.connect(noise_made.emit)
