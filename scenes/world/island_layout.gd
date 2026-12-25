@@ -1,0 +1,203 @@
+class_name IslandLayout
+extends RefCounted
+## Pure seed-deterministic layout generator, BFS validator, and safe reach expander
+## for supermarket modules 02-10 north of module_01_parking_lot.
+
+const MODULE_SIZE_M: float = 16.0
+const ANCHOR_OFFSET: Vector3 = Vector3(0.0, 0.0, -48.0)
+const REACH_PAD_M: float = 8.0
+const MAX_SEED_ATTEMPTS: int = 32
+const TOTAL_MODULES: int = 10
+const ROOT_ID: StringName = &"module_01_parking_lot"
+const ENTRY_ID: StringName = &"module_02_entrance"
+
+const MODULE_SCENES: Dictionary[StringName, String] = {
+	&"module_02_entrance": "res://scenes/world/modules/module_02_entrance.tscn",
+	&"module_03_aisle_a": "res://scenes/world/modules/module_03_aisle_a.tscn",
+	&"module_04_aisle_b": "res://scenes/world/modules/module_04_aisle_b.tscn",
+	&"module_05_aisle_c": "res://scenes/world/modules/module_05_aisle_c.tscn",
+	&"module_06_cold_storage": "res://scenes/world/modules/module_06_cold_storage.tscn",
+	&"module_07_stockroom": "res://scenes/world/modules/module_07_stockroom.tscn",
+	&"module_08_checkouts": "res://scenes/world/modules/module_08_checkouts.tscn",
+	&"module_09_manager_office": "res://scenes/world/modules/module_09_manager_office.tscn",
+	&"module_10_loading_dock": "res://scenes/world/modules/module_10_loading_dock.tscn",
+}
+
+const MODULE_CONNECTORS: Dictionary[StringName, Array] = {
+	&"module_02_entrance": [&"N", &"S", &"E", &"W"],
+	&"module_03_aisle_a": [&"N", &"S"],
+	&"module_04_aisle_b": [&"N", &"S", &"E"],
+	&"module_05_aisle_c": [&"N", &"S", &"W"],
+	&"module_06_cold_storage": [&"S", &"E"],
+	&"module_07_stockroom": [&"N", &"S", &"W"],
+	&"module_08_checkouts": [&"N", &"S", &"E", &"W"],
+	&"module_09_manager_office": [&"S"],
+	&"module_10_loading_dock": [&"S", &"W"],
+}
+
+## Grid +Y goes north (-Z); gy >= 0 keeps every room clear of module_01 and PowerDoor.
+const DIR_OFFSET: Dictionary[StringName, Vector2i] = {
+	&"N": Vector2i(0, 1),
+	&"S": Vector2i(0, -1),
+	&"E": Vector2i(1, 0),
+	&"W": Vector2i(-1, 0),
+}
+
+const DIR_OPPOSITE: Dictionary[StringName, StringName] = {
+	&"N": &"S",
+	&"S": &"N",
+	&"E": &"W",
+	&"W": &"E",
+}
+
+## Verified 10/10 connected layout (used only if all randomized seed attempts fail BFS).
+const CANONICAL_LAYOUT: Dictionary[StringName, Vector2i] = {
+	&"module_02_entrance": Vector2i(0, 0),
+	&"module_03_aisle_a": Vector2i(0, 1),
+	&"module_08_checkouts": Vector2i(0, 2),
+	&"module_09_manager_office": Vector2i(0, 3),
+	&"module_04_aisle_b": Vector2i(-1, 2),
+	&"module_06_cold_storage": Vector2i(-1, 3),
+	&"module_05_aisle_c": Vector2i(1, 2),
+	&"module_10_loading_dock": Vector2i(1, 3),
+	&"module_07_stockroom": Vector2i(1, 1),
+}
+
+
+## Safe read of NetworkManager.local_training (works before or after training-dev merge).
+static func is_local_training(net: Node) -> bool:
+	if net == null:
+		return false
+	var value: Variant = net.get(&"local_training")
+	return value is bool and (value as bool)
+
+
+## Generates a deterministic, overlap-free 10/10 BFS-validated layout for a seed.
+static func compute_layout(seed_value: int) -> Dictionary:
+	for attempt: int in MAX_SEED_ATTEMPTS:
+		var candidate_seed: int = seed_value + attempt
+		var attempt_layout: Dictionary[StringName, Vector2i] = _try_generate(candidate_seed)
+		if attempt_layout.size() == MODULE_SCENES.size():
+			var count: int = bfs_reachable_count(attempt_layout)
+			if count == TOTAL_MODULES and not has_overlap(attempt_layout):
+				return {
+					"layout": attempt_layout,
+					"used_seed": candidate_seed,
+					"fallback": false,
+					"reachable": count,
+				}
+	var canonical: Dictionary[StringName, Vector2i] = CANONICAL_LAYOUT.duplicate()
+	return {
+		"layout": canonical,
+		"used_seed": seed_value + MAX_SEED_ATTEMPTS,
+		"fallback": true,
+		"reachable": bfs_reachable_count(canonical),
+	}
+
+
+## Counts reachable modules starting from module_01_parking_lot via walkway -> module_02.
+static func bfs_reachable_count(candidate: Dictionary[StringName, Vector2i]) -> int:
+	if not candidate.has(ENTRY_ID):
+		return 1
+	var cell_to_id: Dictionary[Vector2i, StringName] = {}
+	for mod_id: StringName in candidate:
+		cell_to_id[candidate[mod_id]] = mod_id
+	var visited: Dictionary[StringName, bool] = {ROOT_ID: true, ENTRY_ID: true}
+	var queue: Array[StringName] = [ENTRY_ID]
+	while not queue.is_empty():
+		var current_id: StringName = queue.pop_front() as StringName
+		var cell: Vector2i = candidate[current_id]
+		for raw_dir: Variant in MODULE_CONNECTORS.get(current_id, []):
+			var dir: StringName = raw_dir as StringName
+			var neighbor_cell: Vector2i = cell + DIR_OFFSET[dir]
+			if not cell_to_id.has(neighbor_cell):
+				continue
+			var neighbor_id: StringName = cell_to_id[neighbor_cell]
+			if visited.has(neighbor_id):
+				continue
+			if (MODULE_CONNECTORS.get(neighbor_id, []) as Array).has(DIR_OPPOSITE[dir]):
+				visited[neighbor_id] = true
+				queue.append(neighbor_id)
+	return visited.size()
+
+
+static func has_overlap(candidate: Dictionary[StringName, Vector2i]) -> bool:
+	var seen: Dictionary[Vector2i, bool] = {}
+	for mod_id: StringName in candidate:
+		var cell: Vector2i = candidate[mod_id]
+		if seen.has(cell):
+			return true
+		seen[cell] = true
+	return false
+
+
+static func grid_to_local(cell: Vector2i) -> Vector3:
+	return ANCHOR_OFFSET + Vector3(float(cell.x) * MODULE_SIZE_M, 0.0, -float(cell.y) * MODULE_SIZE_M)
+
+
+## Expands reach ONLY in -Z and +-X (never +Z south or lower min_y).
+static func expand_reach_safely(base_reach: AABB, placed: Dictionary[StringName, Vector2i]) -> AABB:
+	var min_x: float = base_reach.position.x
+	var max_x: float = maxf(base_reach.end.x, 30.0 + REACH_PAD_M)
+	var min_z: float = minf(base_reach.position.z, -40.0 - REACH_PAD_M)
+	var max_z: float = base_reach.end.z
+	var min_y: float = base_reach.position.y
+	var max_y: float = base_reach.end.y
+	var half: float = MODULE_SIZE_M * 0.5
+	for mod_id: StringName in placed:
+		var center: Vector3 = grid_to_local(placed[mod_id])
+		min_x = minf(min_x, center.x - half - REACH_PAD_M)
+		max_x = maxf(max_x, center.x + half + REACH_PAD_M)
+		min_z = minf(min_z, center.z - half - REACH_PAD_M)
+	return AABB(Vector3(min_x, min_y, min_z), Vector3(max_x - min_x, max_y - min_y, max_z - min_z))
+
+
+static func _try_generate(candidate_seed: int) -> Dictionary[StringName, Vector2i]:
+	var rng: RandomNumberGenerator = RandomNumberGenerator.new()
+	rng.seed = candidate_seed
+	var placed: Dictionary[StringName, Vector2i] = {ENTRY_ID: Vector2i(0, 0)}
+	var occupied: Dictionary[Vector2i, StringName] = {Vector2i(0, 0): ENTRY_ID}
+	for mod_id: StringName in _ordered_ids(rng):
+		var candidates: Array[Vector2i] = []
+		var seen: Dictionary[Vector2i, bool] = {}
+		var my_dirs: Array = MODULE_CONNECTORS[mod_id]
+		for existing_id: StringName in placed:
+			var base_cell: Vector2i = placed[existing_id]
+			for raw_dir: Variant in MODULE_CONNECTORS[existing_id]:
+				var dir: StringName = raw_dir as StringName
+				if not my_dirs.has(DIR_OPPOSITE[dir]):
+					continue
+				var target: Vector2i = base_cell + DIR_OFFSET[dir]
+				if target.y < 0 or occupied.has(target) or seen.has(target):
+					continue
+				seen[target] = true
+				candidates.append(target)
+		if candidates.is_empty():
+			return placed
+		var chosen: Vector2i = candidates[rng.randi_range(0, candidates.size() - 1)]
+		placed[mod_id] = chosen
+		occupied[chosen] = mod_id
+	return placed
+
+
+static func _ordered_ids(rng: RandomNumberGenerator) -> Array[StringName]:
+	var high: Array[StringName] = [&"module_08_checkouts"]
+	var mid: Array[StringName] = [&"module_04_aisle_b", &"module_05_aisle_c", &"module_07_stockroom"]
+	var low: Array[StringName] = [&"module_03_aisle_a", &"module_06_cold_storage", &"module_10_loading_dock"]
+	var leaf: Array[StringName] = [&"module_09_manager_office"]
+	_shuffle(mid, rng)
+	_shuffle(low, rng)
+	var result: Array[StringName] = []
+	result.append_array(high)
+	result.append_array(mid)
+	result.append_array(low)
+	result.append_array(leaf)
+	return result
+
+
+static func _shuffle(items: Array[StringName], rng: RandomNumberGenerator) -> void:
+	for i: int in range(items.size() - 1, 0, -1):
+		var j: int = rng.randi_range(0, i)
+		var tmp: StringName = items[i]
+		items[i] = items[j]
+		items[j] = tmp

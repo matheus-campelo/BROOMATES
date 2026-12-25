@@ -31,15 +31,15 @@ func _run() -> void:
 
 
 func _test_connector_table_matches_scenes() -> void:
-	for mod_id: StringName in IslandBuilder.MODULE_SCENES:
-		var path: String = IslandBuilder.MODULE_SCENES[mod_id]
+	for mod_id: StringName in IslandLayout.MODULE_SCENES:
+		var path: String = IslandLayout.MODULE_SCENES[mod_id]
 		var inst: Node3D = (load(path) as PackedScene).instantiate() as Node3D
 		var found: Array[StringName] = []
 		for child: Node in inst.find_children("*", "Marker3D", true, false):
 			if child.is_in_group(&"module_connectors"):
 				var short: String = String(child.name).trim_prefix("Connector_")
 				found.append(StringName(short.substr(0, 1)))
-		var expected: Array = IslandBuilder.MODULE_CONNECTORS[mod_id]
+		var expected: Array = IslandLayout.MODULE_CONNECTORS[mod_id]
 		var match_ok: bool = found.size() == expected.size()
 		for dir: Variant in expected:
 			if not found.has(dir):
@@ -51,15 +51,15 @@ func _test_connector_table_matches_scenes() -> void:
 func _test_bfs_layouts_and_determinism() -> void:
 	var seen_layouts: Dictionary[String, bool] = {}
 	for seed_val: int in [0, 1, 7, 42, 1337, 99999]:
-		var res_a: Dictionary = IslandBuilder.compute_layout(seed_val)
-		var res_b: Dictionary = IslandBuilder.compute_layout(seed_val)
+		var res_a: Dictionary = IslandLayout.compute_layout(seed_val)
+		var res_b: Dictionary = IslandLayout.compute_layout(seed_val)
 		var lay_a: Dictionary[StringName, Vector2i] = res_a["layout"] as Dictionary[StringName, Vector2i]
 		var lay_b: Dictionary[StringName, Vector2i] = res_b["layout"] as Dictionary[StringName, Vector2i]
 		_check(lay_a == lay_b and res_a["used_seed"] == res_b["used_seed"],
 				"seed %d is deterministic" % seed_val)
-		_check(int(res_a["reachable"]) == IslandBuilder.TOTAL_MODULES,
+		_check(int(res_a["reachable"]) == IslandLayout.TOTAL_MODULES,
 				"seed %d reaches 10/10 modules via BFS (%s)" % [seed_val, res_a["reachable"]])
-		_check(not IslandBuilder.has_overlap(lay_a),
+		_check(not IslandLayout.has_overlap(lay_a),
 				"seed %d has zero cell overlap" % seed_val)
 		var all_north: bool = true
 		for mod_id: StringName in lay_a:
@@ -71,18 +71,18 @@ func _test_bfs_layouts_and_determinism() -> void:
 
 
 func _test_canonical_fallback() -> void:
-	var canonical: Dictionary[StringName, Vector2i] = IslandBuilder.CANONICAL_LAYOUT.duplicate()
+	var canonical: Dictionary[StringName, Vector2i] = IslandLayout.CANONICAL_LAYOUT.duplicate()
 	_check(canonical.size() == 9, "canonical fallback places 9 interior modules")
-	_check(IslandBuilder.bfs_reachable_count(canonical) == 10,
+	_check(IslandLayout.bfs_reachable_count(canonical) == 10,
 			"canonical fallback reaches 10/10 modules via BFS")
-	_check(not IslandBuilder.has_overlap(canonical), "canonical fallback has zero overlap")
+	_check(not IslandLayout.has_overlap(canonical), "canonical fallback has zero overlap")
 
 
 func _test_reach_expansion_preserves_south_and_min_y() -> void:
 	var base: AABB = AABB(Vector3(-30.0, -16.0, -36.0), Vector3(60.0, 500.0, 66.0))
-	var res: Dictionary = IslandBuilder.compute_layout(42)
+	var res: Dictionary = IslandLayout.compute_layout(42)
 	var placed: Dictionary[StringName, Vector2i] = res["layout"] as Dictionary[StringName, Vector2i]
-	var expanded: AABB = IslandBuilder.expand_reach_safely(base, placed)
+	var expanded: AABB = IslandLayout.expand_reach_safely(base, placed)
 	_check(is_equal_approx(expanded.end.z, base.end.z),
 			"expanded reach preserves +Z south edge (%.1f == %.1f)" % [expanded.end.z, base.end.z])
 	_check(is_equal_approx(expanded.position.y, base.position.y),
@@ -90,7 +90,7 @@ func _test_reach_expansion_preserves_south_and_min_y() -> void:
 	_check(expanded.position.z < base.position.z,
 			"expanded reach extends north (-Z) to %.1f" % expanded.position.z)
 	for mod_id: StringName in placed:
-		var pt: Vector3 = IslandBuilder.grid_to_local(placed[mod_id]) + Vector3(0.0, 1.0, 0.0)
+		var pt: Vector3 = IslandLayout.grid_to_local(placed[mod_id]) + Vector3(0.0, 1.0, 0.0)
 		_check(expanded.has_point(pt), "expanded reach contains %s center" % mod_id)
 
 
@@ -119,6 +119,12 @@ func _test_route_builds_modules_without_moving_power_door() -> void:
 			shadow_lights += 1
 	_check(bad_layers.is_empty(), "all generated StaticBody3D use layer 513 (%s)" % [bad_layers])
 	_check(shadow_lights == 0, "IslandBuilder creates zero shadow lights")
+	var rail_north: MeshInstance3D = route.island_builder.get_node(^"Walkway/RailNorth") as MeshInstance3D
+	var rail_min_x: float = rail_north.position.x - ((rail_north.mesh as BoxMesh).size.x * 0.5)
+	var apron: MeshInstance3D = route.island_builder.get_node(^"Walkway/EntryApron") as MeshInstance3D
+	var apron_min_x: float = apron.position.x - ((apron.mesh as BoxMesh).size.x * 0.5)
+	_check(rail_min_x >= 2.0, "RailNorth clears module_02 south doorway (min_x=%.2f)" % rail_min_x)
+	_check(apron_min_x <= -2.5, "EntryApron covers west jamb clearance (min_x=%.2f)" % apron_min_x)
 	_check(route.get_node_or_null(^"GalleryPortal") == null,
 			"GalleryPortal absent outside local_training")
 	route.free()
@@ -145,18 +151,20 @@ func _test_gallery_portal_scene() -> void:
 
 
 func _test_local_training_flag_helper() -> void:
-	_check(not IslandBuilder.is_local_training(null), "is_local_training(null) is false")
+	_check(not IslandLayout.is_local_training(null), "is_local_training(null) is false")
 	var plain: Node = Node.new()
-	_check(not IslandBuilder.is_local_training(plain), "is_local_training(without prop) is false")
+	_check(not IslandLayout.is_local_training(plain), "is_local_training(without prop) is false")
 	plain.free()
 	var script: GDScript = GDScript.new()
 	script.source_code = "extends Node\nvar local_training: bool = true\n"
 	script.reload()
 	var fake: Node = script.new() as Node
-	_check(IslandBuilder.is_local_training(fake), "is_local_training(true) is true")
+	_check(IslandLayout.is_local_training(fake), "is_local_training(true) is true")
 	fake.set(&"local_training", false)
-	_check(not IslandBuilder.is_local_training(fake), "is_local_training(false) is false")
+	_check(not IslandLayout.is_local_training(fake), "is_local_training(false) is false")
 	fake.free()
+	fake = null
+	script = null
 
 
 func _test_asset_gallery() -> void:
@@ -181,6 +189,7 @@ func _test_asset_gallery() -> void:
 				"AssetGallery returns to online_world in local_training")
 		net.set(&"local_training", false)
 	gallery.queue_free()
+	await process_frame
 	await process_frame
 
 

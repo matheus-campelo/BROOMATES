@@ -69,7 +69,8 @@ func _process(delta: float) -> void:
 		lift += 1.0
 	if Input.is_action_pressed(&"spell_cycle_prev"):
 		lift -= 1.0
-	var speed: float = MOVE_SPEED * (FAST_MULT if Input.is_action_pressed(&"sprint") else 1.0)
+	var fast: bool = Input.is_action_pressed(&"sprint") or Input.is_action_pressed(&"broom_thrust")
+	var speed: float = MOVE_SPEED * (FAST_MULT if fast else 1.0)
 	var forward: Vector3 = -_camera.global_basis.z
 	var right: Vector3 = _camera.global_basis.x
 	var step: Vector3 = (forward * -move.y + right * move.x + Vector3.UP * lift) * speed * delta
@@ -109,7 +110,7 @@ func get_m3_models_found() -> Array[StringName]:
 
 
 func get_return_scene_path() -> String:
-	return ONLINE_PATH if IslandBuilder.is_local_training(_net) else MENU_PATH
+	return ONLINE_PATH if IslandLayout.is_local_training(_net) else MENU_PATH
 
 
 func go_back() -> void:

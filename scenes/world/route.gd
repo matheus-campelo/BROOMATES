@@ -41,7 +41,7 @@ func _ready() -> void:
 	add_child(island_builder)
 	var world_seed: int = int(_net.get(&"world_seed")) if _net != null else 0
 	island_builder.build(island, world_seed)
-	if IslandBuilder.is_local_training(_net):
+	if IslandLayout.is_local_training(_net):
 		var portal: Node3D = GALLERY_PORTAL_SCENE.instantiate() as Node3D
 		portal.name = &"GalleryPortal"
 		portal.position = GALLERY_PORTAL_OFFSET
