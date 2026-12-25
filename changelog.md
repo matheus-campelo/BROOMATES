@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-25 — Merge oficial da `origin/main` (`c0afebc`) + 77 GLBs (`3383e80`) na `main`
+
+### Objetivo
+Atualizar a `main` local e remota (`origin/main`) seguindo a opção 1: manter `origin/main` (`c0afebc`) como implementação oficial do M2 (sem duplicar os módulos da branch local `m2/integrated`) preservando os 77 assets 3D do Blender (`3383e80`, commit de merge `94be925`).
+
+### Problemas encontrados e correções
+- **Divergência entre `origin/main` e branch local do swarm (`m2/integrated`):** `origin/main` já continha todo o M2 com arquitetura própria (`star_map.tscn`, `sale_counter.tscn`, `standing_mirror.tscn`, `data/signals/*`); arquivos duplicados locais foram removidos no merge `94be925`, mantendo `docs/DEPENDENCIES.md`, `hub_island.tscn` e `module_01_parking_lot.tscn` com os assets 3D integrados.
+- **Checagem inicial de `module_01_parking_lot.tscn`:** na 1ª rodada de `tests/run_tests.gd` o módulo falhou antes da gravação final em `12:42:04`; na revalidação isolada (`54.774 / 60.000` tris) e nova execução de `tests/run_tests.gd`, fechou `482 passed, 0 failed`.
+- **Validação final no Godot 4.7.2-stable:** `--import --quit` exit 0, `318/318` scripts `.gd` ≤250 linhas efetivas e 11/11 suítes verdes (`run_tests` 482/0, `perf_check` `static_budget_failures=0`, `expedition` 35/0, `hub_terminals` 49/0, `dual_use` 62/0, `grimoire` 60/0, `night_sale` 59/0, `signals` 25/0, `spells` 60/0, `rescue_sync` 30/0, `close` 2/0).
+
 ## 2026-12-25 — Pipeline 3D MVP Completo: 77 GLBs Stylized Toy PBR, QA Técnico, Crítica Visual e Integração Godot 4.7.2
 
 ### Objetivo
