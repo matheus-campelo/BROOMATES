@@ -4,10 +4,11 @@ extends MenuCheck
 
 const ARENA_PATH: String = "res://scenes/main/game_world.tscn"
 const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
-## The highest account number there is: an invite to it has to be heard too.
+## The highest account number there is: an invite to it has to be heard too. The three
+## are made up, and sit at that end so that none is taken for a person's.
 const ANA: int = 76561202255233023
-const BIA: int = 76561197960265731
-const CAIO: int = 76561197960265738
+const BIA: int = ANA - 1
+const CAIO: int = ANA - 2
 
 var _mine: NetworkManagerNode
 var _friend: NetworkManagerNode

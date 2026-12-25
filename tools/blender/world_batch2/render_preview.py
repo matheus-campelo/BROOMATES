@@ -9,11 +9,11 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 
-from toy_helpers import MODELS_DIR, PALETTE, reset_scene
+from toy_helpers import MODELS_DIR, PALETTE, WORKSPACE, reset_scene
 
-BRAIN_DIR = r"C:\Users\mathe\.gemini\antigravity\brain\f39c9fd9-1972-491f-ac14-af93f9e299ec"
-EXTERIOR_PREVIEW_PATH = os.path.join(BRAIN_DIR, "world_batch2_preview.png")
-INTERIOR_PREVIEW_PATH = os.path.join(BRAIN_DIR, "world_batch2_interior_preview.png")
+PREVIEW_DIR = os.path.join(WORKSPACE, "builds", "previews")
+EXTERIOR_PREVIEW_PATH = os.path.join(PREVIEW_DIR, "world_batch2_preview.png")
+INTERIOR_PREVIEW_PATH = os.path.join(PREVIEW_DIR, "world_batch2_interior_preview.png")
 
 MODULES = [
     ("module_06_cold_storage.glb", {"Connector_South", "Connector_East"}),

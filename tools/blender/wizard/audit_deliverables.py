@@ -1,7 +1,7 @@
 import bpy
 import os
 
-ROOT = r"c:\Users\mathe\Desktop\BROOMATES"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 MODELS = os.path.join(ROOT, "assets", "models")
 
 EXPECTED_BONES = [

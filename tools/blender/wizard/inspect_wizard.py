@@ -1,9 +1,12 @@
 import bpy
 import sys
 import mathutils
+import os
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=r"c:\Users\mathe\Desktop\BROOMATES\assets\models\char_wizard.glb")
+bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, "assets", "models", "char_wizard.glb"))
 
 print("=== OBJECTS ===")
 for obj in bpy.data.objects:

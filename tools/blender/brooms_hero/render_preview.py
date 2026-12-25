@@ -10,10 +10,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(__file__))
 import toy_lib as tl
 
-OUT_PATH = (
-    "C:/Users/mathe/.gemini/antigravity/brain/"
-    "ccc4a035-c8ab-4d45-9b71-39f7b8b7bbc8/brooms_hero_preview.png"
-)
+OUT_PATH = os.path.join(tl.REPO_ROOT, "builds", "previews", "brooms_hero_preview.png")
 
 BROOMS = [
     "veh_broom_apprentice.glb",

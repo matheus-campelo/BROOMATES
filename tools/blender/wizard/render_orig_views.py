@@ -1,6 +1,9 @@
 import bpy
 import math
 import mathutils
+import os
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=r"tools\blender\wizard\char_wizard_backup.glb")
@@ -45,12 +48,12 @@ scene.camera = cam_obj
 cam_obj.location = (-1.8, -3.5, 1.15)
 direction = mathutils.Vector((0.0, 0.0, 1.0)) - cam_obj.location
 cam_obj.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
-scene.render.filepath = r"C:\Users\mathe\.gemini\antigravity\brain\d21b69e3-f022-459d-8c1e-afcf40ad816d\orig_wizard_back.png"
+scene.render.filepath = os.path.join(ROOT, "builds", "previews", "orig_wizard_back.png")
 bpy.ops.render.render(write_still=True)
 
 # Full body framing from front-3/4 (further back to see boots + hat tip)
 cam_obj.location = (2.2, 4.5, 1.15)
 direction = mathutils.Vector((0.0, 0.0, 1.0)) - cam_obj.location
 cam_obj.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
-scene.render.filepath = r"C:\Users\mathe\.gemini\antigravity\brain\d21b69e3-f022-459d-8c1e-afcf40ad816d\orig_wizard_front_full.png"
+scene.render.filepath = os.path.join(ROOT, "builds", "previews", "orig_wizard_front_full.png")
 bpy.ops.render.render(write_still=True)

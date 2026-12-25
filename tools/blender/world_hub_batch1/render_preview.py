@@ -9,9 +9,9 @@ from mathutils import Euler, Vector
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 MODELS_DIR = os.path.join(REPO_ROOT, "assets", "models")
-BRAIN_DIR = r"C:\Users\mathe\.gemini\antigravity\brain\ca4ea535-f31e-4112-b292-f8e37ac8d129"
-OUT_MAIN = os.path.join(BRAIN_DIR, "hub_batch1_preview.png")
-OUT_DETAIL = os.path.join(BRAIN_DIR, "hub_batch1_modules_detail.png")
+PREVIEW_DIR = os.path.join(REPO_ROOT, "builds", "previews")
+OUT_MAIN = os.path.join(PREVIEW_DIR, "hub_batch1_preview.png")
+OUT_DETAIL = os.path.join(PREVIEW_DIR, "hub_batch1_modules_detail.png")
 
 # Sheet 1 (4x4 = 16 slots): All 15 assets in hero 3/4 view + 1 Hub close-up
 SHEET_MAIN = [

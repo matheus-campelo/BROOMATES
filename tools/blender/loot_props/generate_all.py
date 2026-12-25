@@ -11,7 +11,7 @@ if SCRIPT_DIR not in sys.path:
 import bpy
 from mathutils import Vector
 
-from common import MODELS_DIR, create_material_library, reset_scene
+from common import MODELS_DIR, REPO_ROOT, create_material_library, reset_scene
 from build_dual_loot import (
     build_arcane_extinguisher,
     build_cash_register,
@@ -44,9 +44,9 @@ from build_active_props import (
     build_wood_signpost,
 )
 
-BRAIN_DIR = r"C:\Users\mathe\.gemini\antigravity\brain\235ead77-049f-4dcd-8ed0-bdad5e77ee81"
-PREVIEW_ALL_PATH = os.path.join(BRAIN_DIR, "loot_props_preview.png")
-PREVIEW_CLOSEUP_PATH = os.path.join(BRAIN_DIR, "active_props_closeup.png")
+PREVIEW_DIR = os.path.join(REPO_ROOT, "builds", "previews")
+PREVIEW_ALL_PATH = os.path.join(PREVIEW_DIR, "loot_props_preview.png")
+PREVIEW_CLOSEUP_PATH = os.path.join(PREVIEW_DIR, "active_props_closeup.png")
 
 BUILDERS = [
     ("CRT Monitor", build_crt_monitor),

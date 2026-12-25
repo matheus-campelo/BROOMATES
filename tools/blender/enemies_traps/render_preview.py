@@ -7,7 +7,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(__file__))
 import common
 
-OUT_IMG = r"C:\Users\mathe\.gemini\antigravity\brain\88cb03d7-a14b-43a1-b58d-d26d7aef822b\enemies_traps_preview.png"
+OUT_IMG = os.path.join(common.REPO_ROOT, "builds", "previews", "enemies_traps_preview.png")
 
 ASSETS = [
     ("enemy_pigeon.glb", True, 12000),

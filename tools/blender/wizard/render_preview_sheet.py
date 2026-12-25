@@ -3,9 +3,9 @@ import math
 import mathutils
 import os
 
-ROOT = r"c:\Users\mathe\Desktop\BROOMATES"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 MODELS = os.path.join(ROOT, "assets", "models")
-OUT_PNG = r"C:\Users\mathe\.gemini\antigravity\brain\d21b69e3-f022-459d-8c1e-afcf40ad816d\wizard_cosmetics_preview.png"
+OUT_PNG = os.path.join(ROOT, "builds", "previews", "wizard_cosmetics_preview.png")
 
 HAT_FILES = [
     ("cosmetic_hat_pointy.glb", "Pointy"),
