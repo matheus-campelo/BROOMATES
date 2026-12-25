@@ -73,6 +73,8 @@ func _the_horn_is_heard_and_makes_friends_jump() -> void:
 	_equal(_noises, [[&"truck_horn", 25.0]], "and is heard from 25 m, once")
 	await _tap(USER, KEY_E)
 	await _take(HOST, HORN, HOSTS_SPOT, "[F] Buzinar")
+	# Its breath after the first blow.
+	await _wait((_loot[HORN].find_child("Use", true, false) as ItemUse).rest_s)
 	tilt_pad(JOY_AXIS_TRIGGER_LEFT, 1.0)
 	_equal(await _jumpers(), [USER], "with a gamepad too, in the game of a guest")
 	tilt_pad(JOY_AXIS_TRIGGER_LEFT, 0.0)
