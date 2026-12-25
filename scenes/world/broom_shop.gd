@@ -56,7 +56,9 @@ func share_purchase(id: StringName) -> void:
 	_audio.play_at(&"stamp", stand.global_position)
 	_audio.play_ui(&"ring_success")
 	_vfx.play_ring_glow_at(_broom.global_position)
-	_hud.show_news("%s: é de vocês, esperando no cais" % stand.broom.display_name)
+	# In front of the stand the news would lie over the stamp, and its prompt says the same.
+	if not stand.point.is_used_by(_crew.wizard_of(multiplayer.get_unique_id()), 0.0):
+		_hud.show_news("%s: é de vocês, esperando no cais" % stand.broom.display_name)
 
 
 func _stand_of(id: StringName) -> BroomStand:

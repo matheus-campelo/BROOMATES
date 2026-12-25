@@ -24,7 +24,8 @@ func run(tree: SceneTree, equal: Callable) -> void:
 			_test_prices_of_each_cycle, _test_sale_and_synergy, _test_cost_of_each_copy,
 			_test_pages_kept_and_equipped, _test_rescue_leaves_a_debt, _test_three_nights,
 			_test_storm_of_a_raid, _test_quota_and_fee_are_both_due, _test_quota_missed_starts_over,
-			_test_brooms_and_their_prices, _test_no_broom_is_a_step_back, _test_prices_of_hats_and_beards]:
+			_test_brooms_and_their_prices, _test_no_broom_is_a_step_back, _test_prices_of_hats_and_beards,
+			_test_words_after_a_purchase]:
 		_start_over()
 		test.call()
 	_start_over()
@@ -233,3 +234,17 @@ func _test_prices_of_hats_and_beards() -> void:
 		&"top_hat": [&"hat", 150, false],
 		&"traffic_cone": [&"hat", 60, false],
 	}, "hats and beards cost what was approved")
+
+
+## A bug of M2.6: the host sells inside the second press, and what the stand said next was
+## blank for five seconds.
+func _test_words_after_a_purchase() -> void:
+	var point: ConfirmPoint = ConfirmPoint.new()
+	_game.add_child(point)
+	point.offer("comprar", "de novo compra")
+	point.confirmed.connect(point.offer.bind("é de vocês", ""))
+	for expected: String in ["de novo compra", "é de vocês"]:
+		point.used.emit(null)
+		point._process(0.0)
+		_equal.call(point.words, expected, "the stand says '%s'" % expected)
+	point.free()

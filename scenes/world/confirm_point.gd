@@ -33,6 +33,8 @@ func offer(first_words: String, sure_words: String) -> void:
 func _on_used() -> void:
 	if _sure_words.is_empty():
 		return
-	if _sure_s > 0.0:
-		confirmed.emit()
-	_sure_s = SURE_S if _sure_s == 0.0 else 0.0
+	if _sure_s == 0.0:
+		_sure_s = SURE_S
+		return
+	_sure_s = 0.0
+	confirmed.emit()
