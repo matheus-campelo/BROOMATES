@@ -14,6 +14,9 @@ extends RefCounted
 const PAINT: ShaderMaterial = preload("res://assets/materials/plain_paint.tres")
 ## All that PAINT shows of a material. One that sets anything else is not plain.
 const PAINTED: Array[StringName] = [&"albedo_color", &"roughness", &"metallic"]
+## The budget of one mesh (docs/CONTRACTS.md section 10). The shadows are not under it: they
+## repeat pieces already counted.
+const MOST_TRIANGLES: int = 5000
 const BEVEL_M: float = 0.05
 ## Of the smallest side, so a thin slat keeps its shape.
 const BEVEL_SHARE: float = 0.16
@@ -36,8 +39,9 @@ static func merge(root: Node3D, keep: Array[Node3D] = [], show_m: float = 0.0) -
 	var shapes: Dictionary[PrimitiveMesh, Array] = {}
 	var casters: Array = []
 	for material: Material in looks:
-		_add(root, looks[material], shapes, material,
-				GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, show_m)
+		for share: Array in _shares(looks[material], shapes):
+			_add(root, share, shapes, material,
+					GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, show_m)
 		casters += looks[material].filter(func(piece: MeshInstance3D) -> bool:
 			return piece.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	# A shadow has no color, so all of them fit in one more mesh that only casts.
@@ -75,6 +79,29 @@ static func _plain(material: BaseMaterial3D) -> bool:
 	return _is_plain[id]
 
 
+## The pieces in as many lists as MOST_TRIANGLES asks for.
+static func _shares(pieces: Array, shapes: Dictionary[PrimitiveMesh, Array]) -> Array[Array]:
+	var shares: Array[Array] = [[]]
+	var count: int = 0
+	for piece: MeshInstance3D in pieces:
+		var triangles: PackedInt32Array = _box_triangles if piece.mesh is BoxMesh \
+				else _read(piece.mesh as PrimitiveMesh, shapes)[Mesh.ARRAY_INDEX]
+		count += triangles.size() / 3
+		if count > MOST_TRIANGLES and not shares[-1].is_empty():
+			shares.append([])
+			count = triangles.size() / 3
+		shares[-1].append(piece)
+	return shares
+
+
+## Many pieces share a shape, and each one read comes back from the graphics card, which
+## stops to answer: shapes keeps the ones already read.
+static func _read(shape: PrimitiveMesh, shapes: Dictionary[PrimitiveMesh, Array]) -> Array:
+	if not shapes.has(shape):
+		shapes[shape] = shape.get_mesh_arrays()
+	return shapes[shape]
+
+
 static func _add(root: Node3D, pieces: Array, shapes: Dictionary[PrimitiveMesh, Array],
 		material: Material, casting: GeometryInstance3D.ShadowCastingSetting,
 		show_m: float) -> void:
@@ -86,8 +113,6 @@ static func _add(root: Node3D, pieces: Array, shapes: Dictionary[PrimitiveMesh, 
 	root.add_child(merged)
 
 
-## Many pieces share a shape, and each one read comes back from the graphics card, which
-## stops to answer: shapes keeps the ones already read.
 static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[PrimitiveMesh, Array],
 		is_painted: bool) -> ArrayMesh:
 	var points: PackedVector3Array = []
@@ -107,9 +132,7 @@ static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[PrimitiveM
 				place.basis = place.basis.orthonormalized()
 				arrays = _rounded_box(size, bevel)
 		if arrays.is_empty():
-			if not shapes.has(shape):
-				shapes[shape] = shape.get_mesh_arrays()
-			arrays = shapes[shape]
+			arrays = _read(shape, shapes)
 		var first: int = points.size()
 		points.append_array(place * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array))
 		var turn: Basis = place.basis.inverse().transposed()

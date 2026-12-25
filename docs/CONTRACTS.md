@@ -930,7 +930,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - Vidro e ácido brilham (`roughness` 0,25). São as exceções à faixa fosca de 0,70–0,92.
 - **Luz sem malha de luz (M2.4):** `glow_arcane.tres` (o feixe do altar, somado ao fundo) e `glow_beacon.tres` (o farol do Grimório, misturado, senão o céu claro o apaga). Só em `CylinderMesh` sem tampas: some no topo. Nenhum dos dois é iluminado, projeta sombra ou depende do glow.
 - **Peças juntas na carga (`MeshMerge`, M2.7e):** cada peça solta custa uma draw call, e até mais quatro na sombra do sol.
-  `MeshMerge.merge(raiz, exceto, alcance)` troca as peças paradas por uma malha para todas as cores lisas, uma para cada outro material e mais uma, só de sombra, para todas. Com `alcance`, em metros, elas somem de mais longe que isso.
+  `MeshMerge.merge(raiz, exceto, alcance)` troca as peças paradas por uma malha para todas as cores lisas, uma para cada outro material e mais uma, só de sombra, para todas. Com `alcance`, em metros, elas somem de mais longe que isso. Uma malha desenhada para nos 5 mil triângulos do orçamento acima, e o resto vai para outra.
   - **Cor lisa (M2.12)** é um material que só muda `albedo_color`, `roughness` e `metallic`. As três vão nos pontos da malha, e quem as desenha é o `plain_paint.tres`, com o mesmo resultado na tela. Textura, emissão ou transparência deixam o material com uma malha só dele, então prefira cor lisa em peça nova.
   - A cena continua editada peça por peça. Colisores, `Marker3D` e `module_connectors` não mudam.
   - Ficam de fora, com tudo o que têm dentro: nó com script, `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com `ShaderMaterial` também, porque vários shaders leem a posição dela.
