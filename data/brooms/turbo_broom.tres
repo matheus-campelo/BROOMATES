@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="BroomData" format=3]
+
+[ext_resource type="Script" path="res://data/brooms/broom_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/kits/turbo_kit.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"turbo_broom"
+display_name = "Vassoura Turbinada"
+cost = 3500
+cargo_slots = 5
+max_speed = 14.0
+stability = 0.9
+wind_resistance = 0.9
+winch_strength = 1.6
+winch_aim_cos = 0.85
+lift_accel = 9.45
+forward_accel = 6.75
+cargo_spill_speed = 9.0
+pitch = "5 na gaiola, torque +35%
+e guincho magnético"
+kit = ExtResource("2")

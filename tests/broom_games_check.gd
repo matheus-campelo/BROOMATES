@@ -7,11 +7,19 @@ extends GamesCheck
 ## The gate of M1 allows 0.5 m. At full speed a broom that only jumps from one packet
 ## to the next moves 0.15 m too far in a tick, so a smooth one must stay below that.
 const SMOOTH_M: float = 0.1
+## m/s, for what is lost in rounding positions.
+const SAME_SPEED: float = 0.01
 ## The slots, and so the seats, of whoever flies: the operator has altitude and winch.
 const PILOT: int = 0
 const OPERATOR: int = 1
+## In the "holders" of a report, for a crate that is in no hands.
+const NOBODY: int = -1
 
-var _probe: WinchProbe = WinchProbe.new()
+var _probe: WinchProbe = _new_probe()
+
+
+func _new_probe() -> WinchProbe:
+	return WinchProbe.new()
 
 
 func _add_probe() -> void:
@@ -36,34 +44,24 @@ func _take_off() -> void:
 	await _hover()
 
 
-## Steers and climbs there with the keys of the two seats, and brakes over it. The
-## guest's keys arrive late, so it lets go of them before the broom is there.
-func _fly_to(there: Vector3) -> void:
-	var keys: Dictionary[Key, int] = {KEY_A: PILOT, KEY_D: PILOT, KEY_SHIFT: PILOT,
-			KEY_W: OPERATOR, KEY_S: OPERATOR, KEY_CTRL: OPERATOR}
-	var held: Dictionary[Key, bool] = {}
-	var limit: int = Time.get_ticks_msec() + 30000
-	while Time.get_ticks_msec() < limit:
-		await physics_frame
-		var broom: Broom = _probe.broom()
-		var way: Vector3 = there - broom.global_position
-		way.y -= broom.linear_velocity.y * 0.6
-		var flat_m: float = Vector2(way.x, way.z).length()
-		if flat_m < 0.8 and absf(way.y) < 0.4 and broom.linear_velocity.length() < 0.4:
-			break
-		var off: float = angle_difference(broom.global_rotation.y, atan2(-way.x, -way.z))
-		var stop_m: float = broom.linear_velocity.length() * 0.9
-		var wanted: Dictionary[Key, bool] = {
-			KEY_A: flat_m > 1.0 and off > 0.08, KEY_D: flat_m > 1.0 and off < -0.08,
-			KEY_SHIFT: flat_m > 6.0 and absf(off) < 0.3,
-			KEY_W: way.y > 0.3, KEY_S: way.y < -0.3,
-			KEY_CTRL: flat_m < stop_m or flat_m < 0.6 or absf(off) > 0.5}
-		for key: Key in keys:
-			if wanted[key] != held.get(key, false):
-				held[key] = wanted[key]
-				_press(keys[key], key, wanted[key])
-	for key: Key in keys:
-		_press(keys[key], key, key == KEY_CTRL)
+## A second without moving first: the host lets nobody go more than 12 m at once.
+func _stand(slot: int, there: Vector3) -> void:
+	await _wait(1.0)
+	_probe.stand_at.rpc_id(_net.peer_at(slot), there)
+	await _until(func() -> bool: return _probe.place(slot).distance_to(there) < 0.5)
+
+
+## As the host puts back whoever fell.
+func _put(slot: int, there: Vector3) -> void:
+	var crew: WizardCrew = _probe.crew()
+	(current_scene.get_node(^"GreyboxArena") as GreyboxArena).place_wizard(crew.wizard_at(slot), there)
+
+
+## In front of a counter or a stand, where its key works.
+func _put_at(slot: int, point: Interactable) -> void:
+	var there: Vector3 = point.global_position + Vector3(0.0, -0.8, -0.9)
+	_put(slot, there)
+	await _until(func() -> bool: return _probe.own_place(slot).distance_to(there) < 0.5)
 
 
 func _aim(slot: int, there: Vector3) -> void:
@@ -137,6 +135,13 @@ func _flies_smoothly(how: String, seconds: float) -> void:
 			how, correction_m, off_seat_m, _probe.broom().linear_velocity.length()])
 
 
+## Over the whole check so far: the camera and the seats read it before BroomSync runs.
+func _reads_the_hosts_speed() -> void:
+	var misread: float = _probe.all_show("misread").max()
+	_equal(misread < SAME_SPEED, true,
+			"at any point of a tick a guest reads the host's speed (%.3f m/s off at worst)" % misread)
+
+
 func _hover() -> void:
 	await _until(func() -> bool: return absf(_probe.broom().linear_velocity.y) < 0.2)
 
@@ -152,15 +157,20 @@ func _walk_to(slot: int, there: Vector3, row_m: float, near_m: float) -> void:
 	await _probe.arrived
 
 
-func _all_show(what: String, value: Variant, text: String) -> void:
-	await _until(func() -> bool: return _probe.each_shows(what, value))
-	_equal(_probe.all_show(what), _probe.players().map(func(_slot: int) -> Variant: return value), text)
+func _all_show(what: String, value: Variant, text: String, wait_sec: float = WAIT_SEC) -> void:
+	await _until(func() -> bool: return _probe.each_shows(what, value), wait_sec)
+	_equal(_probe.all_show(what), _in_each_game(value), text)
+
+
+func _in_each_game(value: Variant) -> Array:
+	return _probe.players().map(func(_slot: int) -> Variant: return value)
 
 
 ## The game of that player says it on the screen.
 func _shows(slot: int, where: String, text: String) -> void:
 	await _until(func() -> bool: return text in str(_probe.shown_by(slot, where)))
-	_equal(text in str(_probe.shown_by(slot, where)), true, "game %d says: %s" % [slot + 1, text])
+	var said: String = str(_probe.shown_by(slot, where))
+	_equal(text if text in said else said, text, "game %d says: %s" % [slot + 1, text])
 
 
 func _tap(slot: int, key: Key) -> void:
@@ -169,5 +179,16 @@ func _tap(slot: int, key: Key) -> void:
 	_press(slot, key, false)
 
 
+## What cannot be undone asks for the key again.
+func _press_twice(slot: int) -> void:
+	for time: int in 2:
+		await _tap(slot, KEY_E)
+		await _wait(0.2)
+
+
 func _press(slot: int, key: Key, down: bool) -> void:
 	_probe.press.rpc_id(_net.peer_at(slot), key, down)
+
+
+func _press_pad(slot: int, button: JoyButton, down: bool) -> void:
+	_probe.press_pad.rpc_id(_net.peer_at(slot), button, down)

@@ -16,6 +16,7 @@ var _visual: WizardVisual = null
 var _prop_scene: PackedScene = null
 var _detach_chance: float = 0.85
 var _detached: Dictionary = {SLOT_HAT: false, SLOT_BEARD: false}
+var _loose: Dictionary[StringName, DetachedProp] = {}
 
 
 func setup(visual: WizardVisual, prop_scene: PackedScene,
@@ -53,6 +54,7 @@ func maybe_detach(slot: StringName, guaranteed: bool,
 	if prop == null:
 		return
 	_detached[slot] = true
+	_loose[slot] = prop
 	_visual.set_cosmetic_visible(slot, false)
 	parent_node.add_child(prop)
 	prop.global_position = _visual.get_cosmetic_spawn_position(slot)
@@ -75,3 +77,12 @@ func reattach(slot: StringName) -> void:
 	if _visual != null:
 		_visual.set_cosmetic_visible(slot, true)
 		_visual.play_pickup()
+
+
+## Back on the head from wherever it lies.
+func recover(slot: StringName) -> void:
+	if not is_detached(slot):
+		return
+	if is_instance_valid(_loose[slot]):
+		_loose[slot].collect()
+	reattach(slot)

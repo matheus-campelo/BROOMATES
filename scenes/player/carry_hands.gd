@@ -1,8 +1,8 @@
 class_name CarryHands
 extends Node3D
 ## What the hands of every wizard do on every computer: hold one body in front of the
-## torso, let go of it, and reach into the broom's basket. PlayerHands adds the player
-## who decides when.
+## torso, let go of it, reach into the broom's basket, and raise the grimoire or the
+## contract to read. PlayerHands adds the player who decides when.
 ##
 ## A second wizard can take the other end of a heavy one (GDD 3.3): it stays in front of
 ## whoever picked it up, and both walk as with a light one while the helper keeps close.
@@ -11,7 +11,8 @@ extends Node3D
 ## do hold frame + amortecimento: <=0,15 m do alvo andando/girando. Alvo clampado
 ## contra parede.
 ##
-## Tree: WizardPlayer or RemoteWizard > HandsController (Node3D) > HoldPoint (Marker3D)
+## Tree: WizardPlayer or RemoteWizard > HandsController (Node3D) > HoldPoint (Marker3D),
+##       GuildContract (guild_contract.tscn)
 
 signal item_grabbed(body: RigidBody3D, weight_mode: int)
 signal item_released(body: RigidBody3D)
@@ -36,6 +37,7 @@ const SHARE_M: float = 3.2
 @export var throw_carrier_inherit: float = 0.5
 @export var drop_velocity_inherit: float = 0.85  # fracao da vel. do mago ao soltar
 
+var raised: RaisedPage = RaisedPage.new()
 var _collision: CarryCollision = CarryCollision.new()
 var _held_body: RigidBody3D = null
 var _held_weight: HoldWeight = HoldWeight.NONE
@@ -59,20 +61,22 @@ func _ready() -> void:
 	process_physics_priority = 2  # held transform apos arbitro (grab)
 	_collision.setup(get_parent() as CollisionObject3D)
 	_follow.setup(_collision)
+	raised.setup(_hold_point, $GuildContract)
 
 
-## What the arms look like they hold.
+## What the arms look like they hold: one hand on what is read (GDD 3.1).
 func get_hold_weight() -> HoldWeight:
-	return HoldWeight.HEAVY if is_helping() else _held_weight
+	return HoldWeight.HEAVY if is_helping() else HoldWeight.LIGHT if raised.is_up() else _held_weight
 ## What the legs feel: a heavy one weighs little between two.
 func get_burden() -> HoldWeight:
-	return HoldWeight.LIGHT if is_helping() or is_shared() else _held_weight
+	return HoldWeight.LIGHT if is_helping() or is_shared() else get_hold_weight()
 func is_shared() -> bool: return get_helper() != null
 func is_helping() -> bool: return is_instance_valid(_helping)
 func get_helper() -> CarryHands: return _helper if is_instance_valid(_helper) else null
 ## The heavy one in somebody else's hands that these help with, or null.
 func get_helped_body() -> RigidBody3D: return _helping.get_held_body() if is_helping() else null
 func is_busy() -> bool: return is_holding() or is_helping()
+func has_room_for_contract() -> bool: return _held_weight != HoldWeight.HEAVY and not is_helping()
 func is_holding() -> bool: return _held_body != null and is_instance_valid(_held_body)
 func get_held_body() -> RigidBody3D: return _held_body if is_holding() else null
 
@@ -86,11 +90,13 @@ func _physics_process(delta: float) -> void:
 	rotation.y = _facing.global_rotation.y
 	if _held_body != null and not is_instance_valid(_held_body):
 		_forget_held()
+	raised.lift(delta, get_held_body())
 	if is_holding():
+		var heavy: bool = _held_weight == HoldWeight.HEAVY
 		_follow.update(delta, _held_body, _hold_point, _chest_position(),
-				hold_distance_heavy if _held_weight == HoldWeight.HEAVY else hold_distance_light,
-				_hold_pitch(), CHEST_HEIGHT, follow_rate_heavy
-				if get_burden() == HoldWeight.HEAVY else follow_rate_light)
+				raised.distance_m(hold_distance_heavy if heavy else hold_distance_light),
+				_hold_pitch() + raised.rise_m(), CHEST_HEIGHT,
+				follow_rate_heavy if heavy and not is_shared() else follow_rate_light)
 
 
 ## The hands of whoever carries that body, or null.
@@ -110,8 +116,7 @@ func take(body: RigidBody3D) -> void:
 
 ## Those hands get the other end of what these hold; null leaves these alone with it.
 func share_with(helper: CarryHands) -> void:
-	if helper == get_helper():
-		return
+	if helper == get_helper(): return
 	if is_shared():
 		_helper._helping = null
 		(_helper.get_parent() as PhysicsBody3D).remove_collision_exception_with(_held_body)
@@ -220,21 +225,14 @@ func throw_velocity(aim: Vector3, charge: float) -> Vector3:
 			min_throw_speed_heavy if heavy else min_throw_speed_light,
 			max_throw_speed_heavy if heavy else max_throw_speed_light,
 			clampf(charge, 0.0, 1.0))
-	var carrier_flat: Vector3 = _carrier_velocity()
-	carrier_flat.y = 0.0
+	var carrier_flat: Vector3 = _carrier_velocity() * Vector3(1.0, 0.0, 1.0)
 	return (aim + Vector3(0.0, 0.25, 0.0)).normalized() * speed \
 			+ carrier_flat * throw_carrier_inherit
 
 
 ## How far up the hands lift what they hold.
-func _hold_pitch() -> float:
-	return 0.0
-
-
-func _carrier_velocity() -> Vector3:
-	return (get_parent() as CharacterBody3D).velocity
-
-
+func _hold_pitch() -> float: return 0.0
+func _carrier_velocity() -> Vector3: return (get_parent() as CharacterBody3D).velocity
 func _drop_velocity() -> Vector3:
 	return (_carrier_velocity() * drop_velocity_inherit).limit_length(10.0)
 

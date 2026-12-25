@@ -1,0 +1,125 @@
+[gd_resource type="Resource" script_class="CrewSeats" format=3]
+
+[ext_resource type="Script" path="res://data/brooms/crew_seats.gd" id="1_crew"]
+[ext_resource type="Script" path="res://data/brooms/broom_seat_data.gd" id="2_seat"]
+
+[sub_resource type="Resource" id="Seat_solo"]
+script = ExtResource("2_seat")
+role = &"pilot"
+axis = &"yaw_altitude"
+verb = &"turbo_brake_winch"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.07, -0.55)
+
+[sub_resource type="Resource" id="Seat_g2_1"]
+script = ExtResource("2_seat")
+role = &"direction"
+axis = &"yaw"
+verb = &"turbo"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.07, -0.55)
+
+[sub_resource type="Resource" id="Seat_g2_2"]
+script = ExtResource("2_seat")
+role = &"altitude"
+axis = &"altitude"
+verb = &"winch_brake"
+marker_name = &"Seat2"
+local_offset = Vector3(0, 0.07, 0.5)
+
+[sub_resource type="Resource" id="Seat_g3_1"]
+script = ExtResource("2_seat")
+role = &"direction"
+axis = &"yaw"
+verb = &"turbo"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.07, -0.9)
+
+[sub_resource type="Resource" id="Seat_g3_2"]
+script = ExtResource("2_seat")
+role = &"altitude"
+axis = &"altitude"
+verb = &"brake"
+marker_name = &"Seat2"
+local_offset = Vector3(0, 0.07, 0)
+
+[sub_resource type="Resource" id="Seat_g3_3"]
+script = ExtResource("2_seat")
+role = &"tactical"
+axis = &"none"
+verb = &"winch_shield"
+marker_name = &"Seat3"
+local_offset = Vector3(0, 0.07, 0.9)
+
+[sub_resource type="Resource" id="Seat_g4_1"]
+script = ExtResource("2_seat")
+role = &"direction"
+axis = &"yaw"
+verb = &"horn"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.07, -1.2)
+
+[sub_resource type="Resource" id="Seat_g4_2"]
+script = ExtResource("2_seat")
+role = &"propulsion"
+axis = &"none"
+verb = &"turbo_brake"
+marker_name = &"Seat2"
+local_offset = Vector3(0, 0.07, -0.4)
+
+[sub_resource type="Resource" id="Seat_g4_3"]
+script = ExtResource("2_seat")
+role = &"altitude"
+axis = &"altitude"
+verb = &"shield"
+marker_name = &"Seat3"
+local_offset = Vector3(0, 0.07, 0.4)
+
+[sub_resource type="Resource" id="Seat_g4_4"]
+script = ExtResource("2_seat")
+role = &"tactical"
+axis = &"none"
+verb = &"winch_bait"
+marker_name = &"Seat4"
+local_offset = Vector3(0, 0.07, 1.2)
+
+[sub_resource type="Resource" id="Seat_diagonal_1"]
+script = ExtResource("2_seat")
+role = &"bow"
+axis = &"nw_se"
+verb = &"turbo_horn"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.07, -0.55)
+
+[sub_resource type="Resource" id="Seat_diagonal_2"]
+script = ExtResource("2_seat")
+role = &"stern"
+axis = &"ne_sw"
+verb = &"turbo_winch"
+marker_name = &"Seat2"
+local_offset = Vector3(0, 0.07, 0.5)
+
+[sub_resource type="Resource" id="Seat_split_1"]
+script = ExtResource("2_seat")
+role = &"bow"
+axis = &"up_left"
+verb = &"turbo_horn"
+marker_name = &"Seat1"
+local_offset = Vector3(0, 0.07, -0.55)
+
+[sub_resource type="Resource" id="Seat_split_2"]
+script = ExtResource("2_seat")
+role = &"stern"
+axis = &"down_right"
+verb = &"turbo_winch"
+marker_name = &"Seat2"
+local_offset = Vector3(0, 0.07, 0.5)
+
+[resource]
+script = ExtResource("1_crew")
+solo = [SubResource("Seat_solo")]
+group_2 = [SubResource("Seat_g2_1"), SubResource("Seat_g2_2")]
+group_3 = [SubResource("Seat_g3_1"), SubResource("Seat_g3_2"), SubResource("Seat_g3_3")]
+group_4 = [SubResource("Seat_g4_1"), SubResource("Seat_g4_2"), SubResource("Seat_g4_3"), SubResource("Seat_g4_4")]
+diagonal = [SubResource("Seat_diagonal_1"), SubResource("Seat_diagonal_2")]
+split = [SubResource("Seat_split_1"), SubResource("Seat_split_2")]

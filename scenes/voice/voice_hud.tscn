@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://scenes/voice/voice_hud.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/voice/voice_chip.tscn" id="2"]
 [ext_resource type="Script" path="res://scenes/voice/voice_list.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/voice/caption_list.gd" id="4"]
 
 [node name="VoiceHud" type="Control"]
 layout_mode = 3
@@ -28,6 +29,12 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
+[node name="Captions" type="VBoxContainer" parent="Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("4")
+
 [node name="Talkers" type="VBoxContainer" parent="Column"]
 layout_mode = 2
 mouse_filter = 2
@@ -41,3 +48,5 @@ mouse_filter = 2
 
 [node name="Row" parent="Column/Own" instance=ExtResource("2")]
 layout_mode = 2
+way_to_panel = "[V] sinais · [Esc] voz"
+way_to_help = "[V] sinais · [Esc] o que fazer"

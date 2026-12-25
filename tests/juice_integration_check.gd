@@ -2,7 +2,7 @@ extends SceneTree
 ## Prova de integracao do juice (Onda 2): instancia o game_world REAL e
 ## dirige o loop curto embarcar -> decolar -> turbo -> pousar ->
 ## desembarcar -> tombo, conferindo que som (AudioManager.sfx_played),
-## VFX (TurboTrail/TumbleStars/CameraJuice shake+FOV) e HUD de voo
+## VFX (BroomTurbo/TumbleStars/CameraJuice shake+FOV) e HUD de voo
 ## (barra de turbo, indicador de pouso, toast de negacao) disparam dos
 ## sinais reais, sem mock. Fases de voo/tombo em JuiceFlightPhase;
 ## aqui orquestracao, locomocao, abismo/anel e o log de sinais
@@ -24,6 +24,7 @@ var _camera: Camera3D
 var _juice: CameraJuice
 var _flight: JuiceFlightPhase = JuiceFlightPhase.new()
 var _ground: JuiceGroundPhase = JuiceGroundPhase.new()
+var _body: JuiceBodyPhase = JuiceBodyPhase.new()
 
 
 func _initialize() -> void:
@@ -45,6 +46,7 @@ func _run() -> void:
 	_flight.setup(self, _p1, _p2, _broom, _hud, _camera, _sfx, _events)
 	_flight.asserted.connect(_assert)
 	_ground.asserted.connect(_assert)
+	_body.asserted.connect(_assert)
 	_connect_log(world)  # antes da arvore: captura ate a ancora inicial
 	root.add_child(world)
 	await _flight.frames(90)
@@ -56,8 +58,8 @@ func _run() -> void:
 			and _p2.get_node_or_null(^"DustPuff") != null,
 			"TumbleStars+DustPuff filhos do P2 (paridade VFX)")
 	_assert(_vfx.bound_wizard_count() == 2, "VFX ligados nos 2 magos")
-	_assert(_broom.get_node_or_null(^"TurboTrail") != null,
-			"TurboTrail filho da vassoura")
+	_assert(_broom.get_node_or_null(^"BroomTurbo") != null,
+			"BroomTurbo filho da vassoura")
 	_assert(_p1.get_node_or_null(^"TumbleStars") != null
 			and _p1.get_node_or_null(^"DustPuff") != null,
 			"TumbleStars+DustPuff filhos do P1")
@@ -71,6 +73,7 @@ func _run() -> void:
 	await _flight.land_and_disembark()
 	await _flight.tumble(world)
 	await _abyss_and_ring()
+	await _body.play(_p1, _flight)
 	# Last, so that its own falls and landings answer for none of the sounds above.
 	await _ground.play(world, _p1, _flight)
 	_flight.release_all()

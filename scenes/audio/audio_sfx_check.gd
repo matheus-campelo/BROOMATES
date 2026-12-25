@@ -1,6 +1,7 @@
 extends SceneTree
 ## The sound base of M2.8 (docs/PROGRESS.md): every sound goes through AudioManager, the
-## essential ones are there, and nothing clips.
+## essential ones are there, and nothing clips. And its captions of M2.13: what falls,
+## toots or breaks is written too.
 ## Run: godot --headless --path . --script res://scenes/audio/audio_sfx_check.gd
 
 const BANK: SfxBankData = preload("res://data/audio/sfx_bank.tres")
@@ -29,6 +30,7 @@ func _run() -> void:
 	_audio.sfx_played.connect(_heard.append)
 	_test_recipes()
 	_test_essentials()
+	_test_captions()
 	await _test_crash()
 	await _test_arena()
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failed])
@@ -62,6 +64,17 @@ func _test_essentials() -> void:
 				and _voices_playing() == before + 1, "%s plays in the world" % sfx_id)
 	_check(not _audio.play_at(&"no_such_sound", Vector3.ZERO),
 			"a sound that is not in the bank answers false")
+
+
+func _test_captions() -> void:
+	var read: Array = []
+	var note: Callable = func(caption: String, at: Vector3) -> void: read.append([caption, at])
+	_audio.caption_heard.connect(note)
+	for sfx_id: StringName in [&"tumble", &"jump", &"arcane_horn", &"land", &"fragile_impact", &"cargo_lost"]:
+		_audio.play_at(sfx_id, Vector3.LEFT)
+	_audio.caption_heard.disconnect(note)
+	_check(read == [["Tombo", Vector3.LEFT], ["Buzina", Vector3.LEFT], ["Algo quebrou", Vector3.LEFT],
+			["Carga caiu", Vector3.LEFT]], "a tumble, the horn, a breakage and lost cargo have words and a place, a jump and a landing have none (%s)" % [read])
 
 
 ## The loudest moment of the game, heard from one metre away.
@@ -124,6 +137,8 @@ func _test_events(world: Node3D) -> void:
 	_expect(broom.anchor_engaged, [], [&"anchor"])
 	_expect(broom.anchor_released, [], [&"anchor_release"])
 	_expect(broom.get_horn().blown, [], [&"arcane_horn"])
+	_expect(broom.get_cargo().cargo_slid, [false], [&"cargo_lost"])
+	_expect(broom.get_cargo().cargo_slid, [true], [&"effort_grunt"])
 	_expect(broom.turbo_state_changed, [0.0, false, true], [&"ui_denied"])
 	_expect(broom.turbo_state_changed, [0.1, false, true], [])
 	_expect(arena.ring_passed, [0, broom], [&"ring_success"])

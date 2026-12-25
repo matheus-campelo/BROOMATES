@@ -43,6 +43,12 @@ var _buffer: SnapshotBuffer = SnapshotBuffer.new()
 @onready var _sight: WinchSight = $WinchSight
 
 
+func _ready() -> void:
+	MeshMerge.merge(self, [_rope, _hook, _drum])
+	MeshMerge.merge(_hook)
+	MeshMerge.merge(_drum)
+
+
 func get_state() -> State: return _state
 func get_hook_position() -> Vector3: return _hook.global_position
 func get_muzzle_position() -> Vector3: return _muzzle.global_position
@@ -71,8 +77,9 @@ static func eye_of(wizard: Node3D) -> Vector3:
 func find_target(eye: Vector3, aim: Vector3) -> PhysicsBody3D:
 	var muzzle: Vector3 = _muzzle.global_position
 	if _broom.get_crane().is_on():
-		return WinchAim.pick(get_world_3d(), muzzle, Vector3.DOWN, muzzle)
-	return WinchAim.pick(get_world_3d(), eye, aim, muzzle)
+		return WinchAim.pick(get_world_3d(), muzzle, Vector3.DOWN, muzzle,
+				_broom.data.winch_aim_cos)
+	return WinchAim.pick(get_world_3d(), eye, aim, muzzle, _broom.data.winch_aim_cos)
 
 
 ## What the crane should bring the nose over, or null.

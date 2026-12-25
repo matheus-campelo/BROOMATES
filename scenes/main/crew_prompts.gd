@@ -35,7 +35,13 @@ var asked_slot: int = -1
 var bait_out: bool = false
 ## What a falling player reads instead of everything else. RescueSync writes it.
 var fall_lines: PackedStringArray = ["", ""]
+## The spell that a player on foot has ready, if any. SpellSync writes it.
+var spell_line: String = ""
+## What came in the contract, until this player reads it or gets aboard. NightSale
+## writes it.
+var stamps_line: String = ""
 
+var _has_read_contract: bool = false
 var _seat: SeatController = null
 var _arbiter: InteractionArbiter = null
 
@@ -70,13 +76,58 @@ func _main_text(anchored: bool) -> String:
 	return " · ".join(words)
 
 
+func _on_foot_text(anchored: bool) -> String:
+	var hands: CarryHands = CarryHands.of(_p1)
+	if hands.raised.is_up():
+		return ""
+	var thing: Interactable = Interactable.near(_p1)
+	if thing != null and thing.comes_first:
+		return thing.words
+	var altar: SpellAltar = SpellAltar.near(_p1)
+	if hands.get_held_body() is Grimoire:
+		if altar != null and altar.state == SpellAltar.State.COPYING:
+			return "Copiando %s: fique perto do altar" % altar.spell.display_name
+		if anchored and _near_broom(_p1) and not _cargo_full():
+			return "[E] Guardar o Grimório no cesto · [Tab] Ler"
+		return "[Tab] Ler · [F] Arremessar · [E] Soltar o Grimório"
+	var item: RigidBody3D = null
+	if not hands.is_busy() and _piece_in_reach(_p1) == null:
+		item = _item_in_reach(_p1)
+	if item is Grimoire:
+		return "[E] Pegar o Grimório"
+	if item is LootItem and not _is_carried(item):
+		return "[E] Pegar %s (%d moedas)" % [_name_of(item), ItemWorth.points_of(item)]
+	var text: String = super(anchored)
+	if text == "" and altar != null and altar.state == SpellAltar.State.LIT:
+		return "Traga o Grimório para copiar %s" % altar.spell.display_name
+	return text
+
+
+func _use_words() -> String:
+	var held: LootItem = CarryHands.of(_p1).get_held_body() as LootItem
+	return "" if held == null else held.use_words()
+
+
 func _sub_text(_anchored: bool) -> String:
 	if asker_slot >= 0:
 		return "Aprendiz %d quer o seu lugar · [R] aceitar" % (asker_slot + 1)
 	if asked_slot >= 0:
 		return "Esperando o Aprendiz %d trocar de lugar" % (asked_slot + 1)
 	if not _seat.is_seated():
-		return fall_lines[1]
+		if not fall_lines[0].is_empty():
+			return fall_lines[1]
+		var page: RaisedPage.Page = CarryHands.of(_p1).raised.page
+		if page == RaisedPage.Page.CONTRACT:
+			_has_read_contract = true
+			stamps_line = ""
+			return ""
+		if not stamps_line.is_empty():
+			return stamps_line
+		if not spell_line.is_empty():
+			return spell_line
+		return ("[G] Contrato da Guilda" if not _has_read_contract
+				and page == RaisedPage.Page.NONE else "")
+	stamps_line = ""
 	var words: PackedStringArray = []
 	if _is_line_full():
 		var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())

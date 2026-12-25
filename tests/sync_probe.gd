@@ -201,40 +201,50 @@ func _slot_shown(wizard_body: Node) -> int:
 
 
 func _report(viewer: int) -> Dictionary:
-	return SyncProbeReports.report(_net, reports, viewer)
+	return reports.get(_net.peer_at(viewer), {"wizards": {}, "returns": 0})
 
 
+## What the game of `viewer` shows of the wizard on `slot`.
 func shown(viewer: int, slot: int) -> Dictionary:
-	return SyncProbeReports.shown(_net, reports, viewer, slot)
+	return (_report(viewer)["wizards"] as Dictionary).get(slot, {})
 
 
 func own_place(slot: int) -> Vector3:
-	return SyncProbeReports.own_place(_net, reports, slot)
+	return shown(slot, slot).get("at", Vector3.INF)
 
 
+## Where the host has it.
 func place(slot: int) -> Vector3:
-	return SyncProbeReports.place(_net, reports, slot)
+	return shown(0, slot).get("at", Vector3.INF)
 
 
 func places() -> Array[Vector3]:
-	return SyncProbeReports.places(_net, reports)
+	return Array(range(4).map(place), TYPE_VECTOR3, &"", null)
 
 
+## How many games show that wizard right there.
 func seen_at(slot: int, there: Vector3) -> int:
-	return SyncProbeReports.seen_at(_net, reports, slot, there, SAME_PLACE_M)
+	return range(4).filter(func(viewer: int) -> bool:
+		return there.distance_to(shown(viewer, slot).get("at", Vector3.INF)) < SAME_PLACE_M).size()
 
 
+## Everyone stands still and every game agrees on where.
 func at_rest() -> bool:
-	return SyncProbeReports.at_rest(_net, reports, SAME_PLACE_M)
+	return range(4).all(func(slot: int) -> bool:
+		return count(slot, "still", true) == 4 and seen_at(slot, place(slot)) == 4)
 
 
 func count(slot: int, what: String, value: Variant) -> int:
-	return SyncProbeReports.count(_net, reports, slot, what, value)
+	return range(4).filter(func(viewer: int) -> bool:
+		return shown(viewer, slot).get(what) == value).size()
 
 
 func games_showing(wizards: int) -> int:
-	return SyncProbeReports.games_showing(_net, reports, wizards)
+	return range(4).filter(func(viewer: int) -> bool:
+		return (_report(viewer)["wizards"] as Dictionary).size() == wizards).size()
 
 
+## How often a game showed a wizard being put back, all games together.
 func returns() -> int:
-	return SyncProbeReports.returns(_net, reports)
+	return range(4).reduce(func(total: int, viewer: int) -> int:
+		return total + int(_report(viewer)["returns"]), 0)

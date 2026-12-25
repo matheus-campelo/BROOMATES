@@ -12,6 +12,10 @@ extends AnimationPlayer
 ## `gait_phase()` expoe a fase REAL do clip p/ a camada de vida pulsar
 ## em fase com o passo (cotovelo/bob), sem relogio paralelo.
 
+signal jumped
+## Feet first, at that many m/s: never seated, nor thrown to the floor.
+signal landed(impact: float)
+
 const BLEND_DEFAULT: float = 0.18
 const WALK_ENTER_SPEED: float = 0.55
 const WALK_EXIT_SPEED: float = 0.28
@@ -115,6 +119,9 @@ func update_locomotion(delta: float, horizontal_speed: float, grounded: bool,
 	# durante lock/sentado o impacto e descartado, nao dispara depois.
 	var just_landed: bool = grounded and not _prev_grounded
 	var impact: float = -_air_vy_min if just_landed else 0.0
+	if not (tumbled or seated):
+		if just_landed and impact >= LAND_MIN_IMPACT: landed.emit(impact)
+		elif _prev_grounded and not grounded and vertical_velocity > JUMP_MIN_VY: jumped.emit()
 	_prev_grounded = grounded
 	if grounded:
 		_air_vy_min = 0.0

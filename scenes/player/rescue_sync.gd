@@ -9,7 +9,8 @@ extends Node
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- GreyboxArena, VfxDirector, WizardPlayer, WizardCrew, Broom, BroomSync
 ##       |- Crates, CrateSync
-##       '- RescueSync (Node, after all of them)
+##       |- RescueSync (Node, after all of them)
+##       '- Expedition
 
 ## HOISTED and RESCUED last for one tick: how the wizard got back aboard.
 enum Fall { NONE, GLIDING, HOOKED, LOST, HOISTED, RESCUED }
@@ -38,6 +39,7 @@ var _call_again_at: PackedFloat32Array = []
 @onready var _input: PlayerInput = $"../WizardPlayer/PlayerInput"
 @onready var _broom: Broom = $"../Broom"
 @onready var _winch: Winch = _broom.get_winch()
+@onready var _expedition: Expedition = $"../Expedition"
 @onready var _news: RescueNews = RescueNews.new(get_parent())
 
 
@@ -81,7 +83,7 @@ func _judge(slot: int) -> void:
 	var fall: Fall = _fall_now(wizard, _seconds[slot])
 	if fall == _falls[slot]:
 		return
-	_price = _economy.rescue_cost()
+	_price = 0 if _expedition.is_free_training() else _economy.rescue_cost()
 	share_fall(slot, fall, _price)
 	for guest: int in _crew.get_guests():
 		share_fall.rpc_id(guest, slot, fall, _price)
@@ -94,7 +96,7 @@ func _fall_now(wizard: CharacterBody3D, seconds: float) -> Fall:
 		return Fall.NONE
 	if _winch.get_load() == wizard:
 		return Fall.HOISTED if _winch.get_rope_length() < ABOARD_M else Fall.HOOKED
-	if wizard.global_position.y > GreyboxArena.ABYSS_Y:
+	if not _arena.is_in_abyss(wizard.global_position):
 		return Fall.NONE
 	if seconds >= RESCUE_SEC:
 		return Fall.RESCUED
@@ -107,8 +109,9 @@ func _bring_aboard(wizard: CharacterBody3D, how: Fall) -> void:
 	var item: RigidBody3D = hands.get_held_body()
 	hands.force_drop()
 	if how == Fall.RESCUED:
-		_economy.pay_rescue()
-		if item != null:
+		if _price > 0:
+			_economy.pay_rescue()
+		if item != null and not item is Grimoire:  # which is worth what is written in it
 			ItemWorth.set_integrity(item, ItemWorth.integrity_of(item) - ITEM_LOSS)
 	elif item != null:
 		_broom.get_cargo().deposit(item, item.global_position)
@@ -147,7 +150,7 @@ func _dress(slot: int) -> void:
 	HatParachute.of(wizard).set_open(is_open)
 	wizard.set_collision_layer_value(WinchAim.TARGET_LAYER, is_open)
 	if wizard == _wizard:
-		_wizard.is_gliding = is_open
+		_wizard.air.is_gliding = is_open
 	else:
 		(wizard as RemoteWizard).is_hanging = _falls[slot] == Fall.HOOKED
 	# A guest hears of the catch before its copy of the hook gets there.

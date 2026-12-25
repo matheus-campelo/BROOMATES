@@ -1,64 +1,44 @@
 class_name SquashStretch
 extends Node
-## Elastic squash & stretch attached dynamically to VisualRoot (M2.7d).
-## Never modifies CollisionShape3D or wizard_player.gd.
+## Cartoon squash and stretch of the wizard's jump and landing: a damped spring on the
+## height of the model, with the width that keeps its volume. The feet stay put, for the
+## origin of the model is on the floor. The model has no collision shape and no ray under
+## it, which would change size too: VisualRoot, its parent, has the rays of the ledge climb.
+##
+## Tree: VisualRoot (WizardVisual)
+##       |- WizardModel (Node3D, the one that changes size)
+##       '- SquashStretch (Node)
 
-const JUMP_SCALE: Vector3 = Vector3(0.88, 1.14, 0.88)
-const MAX_LAND_SCALE: Vector3 = Vector3(1.18, 0.82, 1.18)
-const FULL_LAND_SPEED: float = 10.0
-const RETURN_SPEED: float = 14.0  # settles to Vector3.ONE in ~0.22s
+## Back to its own height in 0.15 s, past it by a quarter as much, and at rest in 0.35 s.
+const STIFFNESS: float = 530.0
+const DAMPING: float = 18.4
+## The speed that makes this spring move by 1 at the most.
+const KICK: float = 38.0
+## A frame longer than this would make the spring gain strength instead of losing it.
+const MAX_STEP_S: float = 0.033
 
-var _target: Node3D = null
-var _current: Vector3 = Vector3.ONE
-
-
-static func attach_to(wizard: Node3D) -> SquashStretch:
-	if wizard == null:
-		return null
-	var visual: Node3D = wizard.get_node_or_null(^"VisualRoot") as Node3D
-	if visual == null:
-		return null
-	var existing: SquashStretch = visual.get_node_or_null(^"SquashStretch") as SquashStretch
-	if existing != null:
-		return existing
-	var squash: SquashStretch = SquashStretch.new()
-	squash.name = "SquashStretch"
-	squash._target = visual
-	visual.add_child(squash)
-	return squash
+var _model: Node3D
+var _height: float = 0.0
+var _speed: float = 0.0
 
 
-func trigger_jump() -> void:
-	_apply(JUMP_SCALE)
+func _init(model: Node3D, animator: WizardAnimator) -> void:
+	name = "SquashStretch"
+	_model = model
+	var life: WizardLifeData = load(WizardLifeRig.LIFE_DATA_PATH) as WizardLifeData
+	animator.jumped.connect(func() -> void: kick(life.jump_stretch))
+	animator.landed.connect(func(impact: float) -> void:
+		kick(-minf(impact * life.land_squash_per_mps, life.land_squash_max)))
 
 
-func trigger_land(fall_speed: float) -> void:
-	var weight: float = clampf(fall_speed / FULL_LAND_SPEED, 0.25, 1.0)
-	_apply(Vector3.ONE.lerp(MAX_LAND_SCALE, weight))
-
-
-func reset() -> void:
-	_apply(Vector3.ONE)
-
-
-func get_current_scale() -> Vector3:
-	return _current
+## 0.1 stretches it by up to 10 %, and -0.1 squashes it as much.
+func kick(amount: float) -> void:
+	_speed += amount * KICK
 
 
 func _process(delta: float) -> void:
-	if _target == null or not is_instance_valid(_target):
-		set_process(false)
-		return
-	var blend: float = clampf(RETURN_SPEED * delta, 0.0, 1.0)
-	_current = _current.lerp(Vector3.ONE, blend)
-	if _current.distance_to(Vector3.ONE) < 0.002:
-		_current = Vector3.ONE
-		set_process(false)
-	_target.scale = _current
-
-
-func _apply(scale_value: Vector3) -> void:
-	_current = scale_value
-	if _target != null and is_instance_valid(_target):
-		_target.scale = _current
-	set_process(_current != Vector3.ONE)
+	var step: float = minf(delta, MAX_STEP_S)
+	_speed -= (STIFFNESS * _height + DAMPING * _speed) * step
+	_height += _speed * step
+	var width: float = 1.0 / sqrt(1.0 + _height)
+	_model.scale = Vector3(width, 1.0 + _height, width)

@@ -35,7 +35,9 @@ func _ready() -> void:
 	_broom.anchor_released.connect(func() -> void: _route.light_rings(_moored != _hub))
 	_game.storm_timer_updated.connect(_show_storm)
 	_game.storm_expired.connect(_sound_the_storm)
+	_game.phase_changed.connect(_show_errand.unbind(1))
 	_crew.guest_entered.connect(_game.tell_storm)
+	_show_errand()  # a guest may hear of the night before this world is there
 
 
 func _physics_process(_delta: float) -> void:
@@ -55,22 +57,39 @@ func _haven_here() -> Haven:
 	return null
 
 
+## Nobody to leave with, and nothing to pay for.
+func is_free_training() -> bool:
+	return (_game.phase == GameManagerNode.PREPARATION
+			and _crew.get_guests().size() + 1 < MIN_CREW)
+
+
 ## A crossing that turns back halfway spends no night: only mooring at the island and
 ## then at home does. Whoever is left alone in the middle of a night may go on.
 func _leave() -> void:
-	if _game.phase == GameManagerNode.PREPARATION and _crew.get_guests().size() + 1 < MIN_CREW:
+	if is_free_training():
 		_arena.queue_return(_broom)
 		_sync.refuse(&"expedition_needs_crew")
+	elif _game.phase == GameManagerNode.SETTLEMENT:
+		_arena.queue_return(_broom)
+		_sync.refuse(&"sale_open")
+		for guest: int in _crew.get_guests():
+			_sync.refuse.rpc_id(guest, &"sale_open")
 	else:
 		_game.depart()
+
+
+## What is left to do at home before the next night.
+func _show_errand() -> void:
+	if _moored == _hub:
+		_hud.set_objective("Fechem a venda no balcão da Guilda"
+				if _game.phase == GameManagerNode.SETTLEMENT else "")
 
 
 func _moor(here: Haven) -> void:
 	_moored = here
 	_arena.return_to(here.points)
 	_route.light_rings(here != _hub)
-	if here == _hub:
-		_hud.set_objective("")
+	_show_errand()
 	if not multiplayer.is_server():
 		return
 	for slot: int in NetworkManagerNode.MAX_PLAYERS:
@@ -79,8 +98,8 @@ func _moor(here: Haven) -> void:
 			_arena.place_wizard(wizard, _arena.get_spawn_point(slot))
 	if here != _hub:
 		_game.call_storm(_route.data.raid_s)
-	elif _game.come_home():
-		_game.end_night()  # until there is something to sell on the way (M2.6)
+	else:
+		_game.come_home()
 
 
 func _sound_the_storm() -> void:

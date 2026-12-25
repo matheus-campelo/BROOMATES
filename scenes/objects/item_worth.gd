@@ -6,6 +6,8 @@ extends RefCounted
 const INTEGRITY: StringName = &"integrity"
 const HEAVY_POINTS: int = 150
 const LIGHT_POINTS: int = 50
+## The integrity travels in percent, and the host has to sell what the others see.
+const PERCENT: float = 0.01
 
 
 ## From 0, scrap, to 1, as good as new.

@@ -1,9 +1,9 @@
 class_name NightRulesTests
 extends RefCounted
-## The nights, the quota and the grimoire with the prices that ship, on the game's own
-## GameManager and EconomyManager. Called by tests/run_tests.gd.
-## Intent: docs/GDD.md 2.1, 2.2, 3.3 and 6.2, and the approved price of 70 for every spell
-## (docs/PROGRESS.md M2, "Magias"). Every number is typed from there.
+## The nights, the quota, the grimoire and the brooms with the prices that ship, on the
+## game's own GameManager and EconomyManager. Called by tests/run_tests.gd.
+## Intent: docs/GDD.md 2.1, 2.2, 3.2, 3.3 and 6.2, and the approved price of the spells, 70
+## each (docs/CONTRACTS.md 4.3). Every number is typed from there.
 
 const PUSH: SpellData = preload("res://data/spells/telekinetic_push.tres")
 const LEVITATION: SpellData = preload("res://data/spells/unstable_levitation.tres")
@@ -22,7 +22,9 @@ func run(tree: SceneTree, equal: Callable) -> void:
 	for test: Callable in [
 			_test_prices_of_each_cycle, _test_sale_and_synergy, _test_cost_of_each_copy,
 			_test_pages_kept_and_equipped, _test_rescue_leaves_a_debt, _test_three_nights,
-			_test_storm_of_a_raid, _test_quota_and_fee_are_both_due, _test_quota_missed_starts_over]:
+			_test_storm_of_a_raid, _test_quota_and_fee_are_both_due, _test_quota_missed_starts_over,
+			_test_brooms_and_their_prices, _test_no_broom_is_a_step_back,
+			_test_words_after_a_purchase]:
 		_start_over()
 		test.call()
 	_start_over()
@@ -32,6 +34,7 @@ func _start_over() -> void:
 	_economy.balance = 0
 	_economy.pages.clear()
 	_economy.equipped.clear()
+	_economy.broom_id = &"apprentice_broom"
 	_game.start_night(1, 1)
 
 
@@ -95,9 +98,8 @@ func _test_pages_kept_and_equipped() -> void:
 	_economy.sell_book([SWAP], 0)
 	_equal.call([PUSH.id, PUSH.id, LEVITATION.id, SWAP.id].map(_economy.equip_page),
 			[true, false, true, false], "two different pages go along, not three")
-	_economy.unequip_page(PUSH.id)
-	_equal.call([_economy.equip_page(SWAP.id), _economy.equipped],
-			[true, [&"unstable_levitation", &"swap"]], "one left home makes room for another")
+	_economy.equip_next_pages()
+	_equal.call(_economy.equipped, [&"telekinetic_push", &"swap"], "one left home makes room for another")
 
 
 ## GDD 2.1: a rescue without the coins comes out of the next sale.
@@ -182,3 +184,45 @@ func _test_quota_missed_starts_over() -> void:
 	_play_night()
 	_equal.call([_game.cycle, _game.night, _economy.balance, _economy.quota, _economy.pages],
 			[1, 1, 0, 900, {&"telekinetic_push": 1}], "without the quota the run starts over with its pages")
+
+
+## GDD 3.2, the table of the models: the price, the places in the basket, more speed and
+## stability than the first one, and a stronger or a magnetic winch.
+func _test_brooms_and_their_prices() -> void:
+	var first: BroomData = EconomyManagerNode.BROOMS[0]
+	var found: Array[Array] = []
+	for broom: BroomData in EconomyManagerNode.BROOMS:
+		found.append([broom.id, broom.cost, broom.cargo_slots, broom.max_speed > first.max_speed
+				and broom.stability > first.stability and broom.winch_strength > first.winch_strength,
+				broom.winch_aim_cos < first.winch_aim_cos])
+	_equal.call(found, [
+		[&"apprentice_broom", 0, 2, false, false],
+		[&"reinforced_broom", 500, 3, true, false],
+		[&"caravel_broom", 1600, 5, true, false],
+		[&"turbo_broom", 3500, 5, true, true],
+	], "the four brooms are the ones of the GDD")
+	var last: BroomData = EconomyManagerNode.BROOMS[3]
+	_equal.call([snappedf(last.lift_accel / first.lift_accel, 0.001),
+			snappedf(last.forward_accel / first.forward_accel, 0.001)], [1.35, 1.35],
+			"and the last has 35 % more torque")
+
+
+func _test_no_broom_is_a_step_back() -> void:
+	_economy.balance = 2100
+	_equal.call([_economy.buy_broom(EconomyManagerNode.BROOMS[2]),
+			_economy.buy_broom(EconomyManagerNode.BROOMS[1]), _economy.balance, _economy.broom_id],
+			[true, false, 500, &"caravel_broom"], "nobody buys a broom that is worse than theirs")
+
+
+## A bug of M2.6: the host sells inside the second press, and what the stand said next was
+## blank for five seconds.
+func _test_words_after_a_purchase() -> void:
+	var point: ConfirmPoint = ConfirmPoint.new()
+	_game.add_child(point)
+	point.offer("comprar", "de novo compra")
+	point.confirmed.connect(point.offer.bind("é de vocês", ""))
+	for expected: String in ["de novo compra", "é de vocês"]:
+		point.used.emit(null)
+		point._process(0.0)
+		_equal.call(point.words, expected, "the stand says '%s'" % expected)
+	point.free()

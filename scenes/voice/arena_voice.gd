@@ -9,6 +9,7 @@ extends Node
 ## After WizardPlayer: pause_menu has to reach the panel before the wizard's camera.
 
 @onready var _voice: ProximityVoice = get_node(^"/root/Voice")
+@onready var _arena: GreyboxArena = $"../GreyboxArena"
 @onready var _crew: WizardCrew = $"../WizardCrew"
 @onready var _wizard: WizardPlayer = $"../WizardPlayer"
 @onready var _input: PlayerInput = $"../WizardPlayer/PlayerInput"
@@ -19,7 +20,7 @@ extends Node
 
 func _ready() -> void:
 	_panel.player = _input
-	_panel.toggled.connect(func(opened: bool) -> void: _hud.show_talkers(not opened))
+	_panel.toggled.connect(func(opened: bool) -> void: _hud.show_heard(not opened))
 
 
 func _exit_tree() -> void:
@@ -28,7 +29,7 @@ func _exit_tree() -> void:
 
 func _process(_delta: float) -> void:
 	_voice.microphone.held = _input.voice_ptt_held
-	_voice.microphone.falling = (_wizard.global_position.y < GreyboxArena.ABYSS_Y
+	_voice.microphone.falling = (_arena.is_in_abyss(_wizard.global_position)
 			and not _wizard.is_seated())
 	_shake.loudness = _voice.microphone.sent_level()
 	for peer_id: int in _voice.voices:

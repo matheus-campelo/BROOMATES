@@ -14,7 +14,7 @@ AudioManager (autoload/audio_manager.gd)
 AudioDirector (Node em arena_base.tscn): sinais da arena -> play_at/play_ui
 Broom > TurboLoop: player próprio, pedido com player_on
 
-data/audio/sfx_bank.tres        # 33 receitas (tuning aqui, não no código)
+data/audio/sfx_bank.tres        # 41 receitas (tuning aqui, não no código)
 data/audio/sfx_recipe_data.gd   # schema da receita
 data/audio/sfx_bank_data.gd     # schema do banco
 scenes/audio/sfx_synth.gd       # receita -> WAV (sweep/wobble/ruído/envelope)
@@ -25,7 +25,7 @@ scenes/audio/audio_turbo_loop.gd # volume/pitch do loop de turbo
 scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 ```
 
-## Sons (33) + camadas
+## Sons (41) + camadas
 
 | id | evento | caráter |
 | --- | --- | --- |
@@ -46,9 +46,17 @@ scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 | `crane_lock` | Modo Guindaste ligado | três notas que se acomodam |
 | `arcane_horn` | Buzina Arcana | corneta grave de duas vozes |
 | `hat_bounce` | chapéu ou barba (mais grave) bate no chão | feltro abafado com um leve elástico |
+| `cargo_lost` | caixa escorrega do cesto | três batidas de madeira, mais agudas e secas que o tombo |
+| `chute_open` | chapéu-paraquedas abre | pano que enche, com um tom que sobe |
+| `ping_call` | um amigo sinaliza ou chama | três notas de sino que sobem; cada sinal muda o tom |
+| `pocket_horn` | saudação arcana | dois toques curtos de corneta aguda |
+| `pant` | mago sem fôlego | sopro curto e abafado |
 | `fragile_impact` | sem evento ainda (M2.6) | vidro que trinca, quatro tinidos |
 | `spring` | sem evento ainda (M3.9) | "boing" exagerado que balança |
-| `spell_copy` | sem evento ainda (M2.4) | seis notas que sobem com riscos de pena, nos 3 s da canalização |
+| `spell_copy` | altar copiando a magia; para se a cópia for interrompida | seis notas que sobem com riscos de pena, nos 3 s da canalização |
+| `spell_push` | Empurrão Telecinético | onda grave que desce, com sopro |
+| `spell_swap` | Troca de Lugar, nos dois lugares | duas notas que sobem tremendo |
+| `spell_float` | Levitação Instável, em quem flutua | quatro notas que sobem devagar |
 
 Também existem `bell` (campainha do P2), `ui_click`/`ui_denied`/`ui_confirm`
 (bus `UI`, via `play_ui`; negação de embarque e superaquecimento do turbo
@@ -66,12 +74,16 @@ receita, -3 dB de folga em tudo (`HEADROOM_DB`) e um limitador em -1 dBFS no
 O amount do turbo é a **velocidade** normalizada (cruzeiro -> máxima), nunca a
 carga: turbo preso contra a parede quase não soa.
 
+Legendas: a receita com `caption` também é escrita na tela, com uma seta para o
+lado de onde veio o som (`docs/CONTRACTS.md` §5.2 e §7.8).
+
 ## Teste
 
 ```bash
 godot --headless --path . --script res://scenes/audio/audio_sfx_check.gd
 # sons distintos, sem clipping e audíveis; os 8 essenciais; 17 sons de uma
-# vez sem corte nem clipping; cada evento da arena com o som certo.
+# vez sem corte nem clipping; cada evento da arena com o som certo;
+# as legendas de tombo, buzina, quebra e carga perdida.
 ```
 
 Falta ouvir com pessoas e ajustar as receitas no `sfx_bank.tres`

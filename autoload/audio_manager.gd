@@ -12,11 +12,15 @@ extends Node
 ## with get_node(^"/root/AudioManager"), typed by the class name.
 
 signal sfx_played(sfx_id: StringName)
+## A sound of the world that has words for whoever does not hear it.
+signal caption_heard(caption: String, at: Vector3)
 
 const BANK: SfxBankData = preload("res://data/audio/sfx_bank.tres")
 ## Four wizards thrown off the broom ask for 17 sounds in one frame, and their hats and
 ## beards bounce while those still ring.
 const VOICES: int = 32
+## Nothing in the world is heard from further away.
+const REACH_M: float = 45.0
 const HEADROOM_DB: float = -3.0
 const LOUDEST_DB: float = -2.0
 const QUIETEST: float = 0.2
@@ -81,6 +85,8 @@ func play_at(sfx_id: StringName, at: Vector3, intensity: float = 1.0,
 	voice.pitch_scale = pitch
 	voice.play()
 	sfx_played.emit(sfx_id)
+	if not _recipes[sfx_id].caption.is_empty():
+		caption_heard.emit(_recipes[sfx_id].caption, at)
 	return true
 
 
@@ -128,7 +134,7 @@ func _new_voice() -> AudioStreamPlayer3D:
 	var voice: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
 	voice.bus = &"SFX"
 	voice.unit_size = 4.0
-	voice.max_distance = 45.0
+	voice.max_distance = REACH_M
 	voice.max_db = 0.0
 	return voice
 

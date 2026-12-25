@@ -9,6 +9,8 @@ extends RefCounted
 const SHARED_TURN: float = 0.3
 ## Whoever helps carry catches up with the one who leads, who walks as fast otherwise.
 const HELPER_SPEED: float = 1.2
+## A jump on level ground lands just above it, so only a longer fall shakes the camera.
+const KNEES_TAKE_MPS: float = 6.0
 
 var _wizard: WizardPlayer = null
 var _input: PlayerInput = null
@@ -65,28 +67,27 @@ func process_active(delta: float) -> void:
 			* (0.88 if hold_weight == PlayerHands.HoldWeight.LIGHT else 1.0)
 	elif _posture.is_crouching():
 		speed = _wizard.crouch_speed
-	if bool(_wizard.get_meta(&"inspecting", false)):
-		speed *= 0.5
 	if _hands.is_helping():
 		speed *= HELPER_SPEED
-	var accel_t: float = clampf(
-		(14.0 if _wizard.is_on_floor() else 6.0) * delta, 0.0, 1.0)
+	var is_pushed: bool = _wizard.air.is_pushed()
+	var accel_t: float = clampf(_wizard.air.grip(was_on_floor) * delta, 0.0, 1.0)
 	_wizard.velocity.x = lerpf(_wizard.velocity.x, move_dir.x * speed, accel_t)
 	_wizard.velocity.z = lerpf(_wizard.velocity.z, move_dir.z * speed, accel_t)
+	_wizard.velocity = _wizard.air.pushed(_wizard.velocity, was_on_floor, delta)
 	# Coyote+buffer no PlayerInput: pulo vale no chao ou logo apos a borda.
 	if _try_ledge_climb(move_dir):
 		_input.try_consume_jump()  # descarta o buffer: escalada ja e o pulo
 	elif _input.try_consume_jump():
 		_wizard.velocity.y = _wizard.jump_velocity * jump_mult
 	elif not _wizard.is_on_floor():
-		_wizard.fall(delta)
+		_wizard.velocity = _wizard.air.fall(_wizard.velocity, _wizard.gravity, delta)
 		_last_air_vy = _wizard.velocity.y
 	_wizard.move_and_slide()
 	if not was_on_floor and _wizard.is_on_floor():
 		var impact_speed: float = -_last_air_vy
 		_last_air_vy = 0.0
-		if impact_speed > 6.0 and _wizard.owns_presentation:
-			_camera_rig.add_shake(clampf((impact_speed - 6.0) / 10.0, 0.0, 0.6))
+		if _wizard.owns_presentation:
+			_camera_rig.add_shake(CameraJuice.DEFAULT_TUNING.trauma_of(impact_speed - KNEES_TAKE_MPS))
 		if impact_speed >= _wizard.fall_tumble_speed:
 			_wizard.trigger_tumble(
 				Vector3(_wizard.velocity.x, 0.0, _wizard.velocity.z) * 0.5,
@@ -94,14 +95,18 @@ func process_active(delta: float) -> void:
 			return
 	elif _wizard.is_on_floor():
 		_last_air_vy = 0.0
-	_turn(delta, move_dir)
+	_turn(delta, move_dir, is_pushed)
 
 
 ## Towards where the wizard goes, or towards the end of the load that they help with.
+## Reading, the back stays to the camera, which looks at the page over the shoulder, and
+## pushed about, to where they come from.
 ## A load on two pairs of hands swings slowly, or the helper would lose hold of it.
-func _turn(delta: float, move_dir: Vector3) -> void:
+func _turn(delta: float, move_dir: Vector3, is_pushed: bool) -> void:
 	var facing: Vector3 = move_dir
-	if _hands.is_helping():
+	if _hands.raised.is_up() or is_pushed:
+		facing = _camera_rig.get_forward_flat()
+	elif _hands.is_helping():
 		facing = _hands.get_helped_body().global_position - _wizard.global_position
 		facing.y = 0.0
 	if facing.length_squared() <= 0.01:

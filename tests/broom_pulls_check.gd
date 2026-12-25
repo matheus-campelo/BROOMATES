@@ -143,8 +143,3 @@ func _way(speed: float) -> int:
 
 func _pace(broom: Broom) -> float:
 	return Vector2(broom.linear_velocity.x, broom.linear_velocity.z).length()
-
-
-func _ticks(count: int) -> void:
-	for tick: int in count:
-		await physics_frame

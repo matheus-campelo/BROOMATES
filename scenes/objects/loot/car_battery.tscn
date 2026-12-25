@@ -1,0 +1,52 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/arena_market_yellow.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/arena_promo_red.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_battery"]
+size = Vector3(0.54, 0.44, 0.36)
+
+[sub_resource type="BoxMesh" id="BoxMesh_case"]
+material = ExtResource("1")
+size = Vector3(0.5, 0.34, 0.32)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lid"]
+material = ExtResource("2")
+size = Vector3(0.54, 0.07, 0.36)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_plus"]
+material = ExtResource("3")
+top_radius = 0.045
+bottom_radius = 0.055
+height = 0.1
+radial_segments = 14
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_minus"]
+material = ExtResource("4")
+top_radius = 0.045
+bottom_radius = 0.055
+height = 0.1
+radial_segments = 14
+rings = 1
+
+[node name="CarBattery" type="CollisionShape3D"]
+shape = SubResource("BoxShape3D_battery")
+
+[node name="Case" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("BoxMesh_case")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.11, 0)
+mesh = SubResource("BoxMesh_lid")
+
+[node name="Plus" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.16, 0.18, 0)
+mesh = SubResource("CylinderMesh_plus")
+
+[node name="Minus" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0.18, 0)
+mesh = SubResource("CylinderMesh_minus")

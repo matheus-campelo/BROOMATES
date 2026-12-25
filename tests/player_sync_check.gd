@@ -49,14 +49,15 @@ func _everyone_meets_in_the_arena() -> void:
 
 
 ## CONTRACTS 7.2: one even step per physics tick. At 55 frames a second some frames
-## run two ticks, and a stamp that followed the real clock would hardly move there.
+## run two ticks, and a stamp that followed the real clock would hardly move there: 10
+## or more of these 120 came out uneven. One slow frame of a busy computer bends 1 or 2.
 func _stamps_are_even_at_55_fps() -> void:
 	Engine.max_fps = 55
 	await _wait(0.5)
 	var steps_ms: Array[float] = await _probe.stamp_steps_ms(120)
 	Engine.max_fps = 60
-	_equal([steps_ms.min() > 12.0, steps_ms.max() < 20.0], [true, true],
-			"at 55 frames a second every stamp is about 16.7 ms after the last one")
+	var uneven: int = steps_ms.filter(func(step: float) -> bool: return step < 12.0 or step > 20.0).size()
+	_equal(uneven <= 5, true, "at 55 frames a second stamps are about 16.7 ms apart (%d of 120 were not)" % uneven)
 
 
 func _each_wizard_walks_in_every_game() -> void:

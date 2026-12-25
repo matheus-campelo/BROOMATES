@@ -3,8 +3,6 @@
 [ext_resource type="Script" path="res://scenes/vehicles/broom.gd" id="1_broom"]
 [ext_resource type="Script" path="res://scenes/vehicles/broom_cargo.gd" id="16_cargo"]
 [ext_resource type="Resource" path="res://data/brooms/apprentice_broom.tres" id="2_data"]
-[ext_resource type="Resource" path="res://assets/materials/broom_wood_dark.tres" id="4_wood_dark"]
-[ext_resource type="Resource" path="res://assets/materials/broom_crate.tres" id="12_crate"]
 [ext_resource type="Resource" path="res://assets/materials/broom_gold.tres" id="13_gold"]
 [ext_resource type="Resource" path="res://assets/materials/broom_metal.tres" id="14_metal"]
 [ext_resource type="Resource" path="res://assets/materials/broom_lamp.tres" id="15_lamp"]
@@ -20,15 +18,6 @@
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hull"]
 size = Vector3(0.55, 0.5, 3.4)
-
-[sub_resource type="BoxMesh" id="BoxMesh_42"]
-size = Vector3(0.54, 0.54, 0.54)
-
-[sub_resource type="BoxMesh" id="BoxMesh_43"]
-size = Vector3(0.58, 0.1, 0.58)
-
-[sub_resource type="BoxMesh" id="BoxMesh_44"]
-size = Vector3(0.58, 0.12, 0.03)
 
 [sub_resource type="TorusMesh" id="TorusMesh_57"]
 inner_radius = 0.2
@@ -89,22 +78,6 @@ shape = SubResource("BoxShape3D_hull")
 [node name="Visual" type="Node3D" parent="."]
 
 [node name="Model" parent="Visual" instance=ExtResource("24_model")]
-
-[node name="CargoMesh" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 1.08)
-visible = false
-material_override = ExtResource("12_crate")
-mesh = SubResource("BoxMesh_42")
-
-[node name="CargoPlankMesh" type="MeshInstance3D" parent="Visual/CargoMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
-material_override = ExtResource("4_wood_dark")
-mesh = SubResource("BoxMesh_43")
-
-[node name="CargoCrossMesh" type="MeshInstance3D" parent="Visual/CargoMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.285)
-material_override = ExtResource("4_wood_dark")
-mesh = SubResource("BoxMesh_44")
 
 [node name="AnchorMesh" type="MeshInstance3D" parent="Visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, -1.2)

@@ -7,8 +7,8 @@ extends VoiceGamesCheck
 ## gamepad".
 ## Run: godot --headless --path . --script res://tests/lobby_voice_check.gd
 
-## The gain of two microphones differed by up to 1.7 dB on the same sentence, and twice
-## the distance takes 6 dB.
+## Two microphones differed by up to 0.6 dB on the same sentence, and twice the distance
+## takes 6 dB.
 const SAME_LOUDNESS_DB: float = 3.0
 
 
@@ -31,8 +31,8 @@ func _everyone_is_as_loud() -> void:
 		# One at a time: the echo cancelling of a game that just opened takes the same
 		# recording from the other friend for an echo, and cuts its own player's words.
 		await _friends_speak([slot])
-		# The gain of a microphone that just opened brings its first sentences down by 6 dB.
-		await _wait(SENTENCE_SEC * 3.0)
+		# It also takes up to 3 dB of a friend's first sentence after the other one's.
+		await _what_plays(&"Voice", SENTENCE_SEC)
 		loud.append(await _heard_db())
 		metres.append(_probe.voice_of(slot).global_position.distance_to(
 				root.get_camera_3d().global_position))

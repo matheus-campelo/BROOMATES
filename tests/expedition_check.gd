@@ -1,18 +1,27 @@
 extends BroomGamesCheck
-## Two players fly the trip of the night: out to the island and back.
+## Two players fly the trip of the night, out to the island and back, and close it.
 ## Intent: docs/PROGRESS.md M2.3 "grupo spawna na Ilha-Base, voa ate a ilha, pousa com
 ## ancora automatica e volta; travessia de 45-60s com aneis de corrente", and
-## docs/GDD.md 2.2 for the Arcane Storm that comes with the raid.
+## docs/GDD.md 2.2 for the Arcane Storm that comes with the raid and for the sale that
+## closes the night at home. M2.9 for whoever falls on the way: "ou reaparece na
+## vassoura".
 ## Run: godot --headless --path . --script res://tests/expedition_check.gd
 
-const CLIMBER: int = 1
+const CLIMBER: int = OPERATOR
 const LATE: int = 2
+## From the middle of the pad of the island, towards home.
+const BY_THE_EDGE: Vector3 = Vector3(-3.3, 0.1, 6.0)
+const OFF_THE_EDGE: Vector3 = Vector3(-3.3, 0.1, 16.0)
 
 var _game: GameManagerNode
 var _route: Route
 var _phases: Array[StringName] = []
 ## The ring that is lit when a crossing starts, and after each one the broom goes through.
 var _lit: Array[int] = []
+
+
+func _new_probe() -> WinchProbe:
+	return SaleProbe.new()
 
 
 func _play() -> void:
@@ -26,6 +35,7 @@ func _play() -> void:
 	await _the_storm_is_on_its_way()
 	await _a_third_finds_them_at_the_island()
 	await _they_come_home()
+	await _the_night_ends_at_the_counter()
 	await _close_room()
 	_finish("EXPEDITION")
 
@@ -54,18 +64,24 @@ func _the_storm_is_on_its_way() -> void:
 		await _shows(slot, "objective", "A tempestade chegou")
 
 
-## Who enters now lands where the group is, and whoever falls on the way goes back there.
+## Who enters now lands where the group is, and whoever falls off the island comes back
+## to the broom there.
 func _a_third_finds_them_at_the_island() -> void:
 	await _enter_with(3)
 	await _until(func() -> bool: return _route.island.holds(_probe.own_place(LATE)))
 	_equal(_route.island.holds(_probe.own_place(LATE)), true, "who enters later enters on the island")
 	await _shows(LATE, "objective", "A tempestade chegou")
-	var seen: int = _probe.returns()
-	_probe.stand_at.rpc_id(_net.peer_at(LATE), _route.global_position + Vector3(0.0, -60.0, -120.0))
-	await _until(func() -> bool:
-		return _probe.returns() > seen and _route.island.holds(_probe.own_place(LATE)))
-	_equal([_probe.returns() > seen, _route.island.holds(_probe.own_place(LATE))], [true, true],
-			"and comes back to it after a fall")
+	await _stand(LATE, _route.island.to_global(BY_THE_EDGE))
+	await _wait(1.0)
+	_probe.stand_at.rpc_id(_net.peer_at(LATE), _route.island.to_global(OFF_THE_EDGE))
+	await _all_show("open_hats", [LATE], "who falls off it opens the hat")
+	var fell_m: float = _route.island.global_position.y - _probe.own_place(LATE).y
+	_equal(fell_m < 3.0, true, "right under its edge, high above home (%.1f m)" % fell_m)
+	await _all_show("seats", [PILOT, CLIMBER, LATE], "and comes back to the broom",
+			RescueSync.RESCUE_SEC + WAIT_SEC)
+	_equal(_all_in(_route.island), true, "which is still on the island")
+	_tap(LATE, KEY_E)
+	await _all_show("seats", [PILOT, CLIMBER, -1], "and gets off")
 
 
 ## The third stays behind, and is brought along.
@@ -77,9 +93,31 @@ func _they_come_home() -> void:
 	_equal(_lit, [4, 3, 2, 1, 0, -1], "the same rings lead them back")
 	await _until(func() -> bool: return _all_in(home))
 	_equal(_all_in(home), true, "everybody is at home, the one who stayed behind too")
-	_equal([_phases.slice(1), _game.night], [[GameManagerNode.SETTLEMENT, GameManagerNode.PREPARATION], 2],
-			"and the next night waits for them")
-	await _all_show("objective", "", "with no storm in it")
+	_equal([_phases.slice(1), _game.night], [[GameManagerNode.SETTLEMENT], 1],
+			"and the night waits for them to close its sale")
+	await _all_show("objective", "Fechem a venda no balcão da Guilda", "which every game asks for")
+
+
+## GDD 3.6: in a flight this level the pilot turns and speeds up, while the climber seldom
+## has anything to do.
+func _the_night_ends_at_the_counter() -> void:
+	await _fly([_pad() + Vector3(0.0, 9.0, -49.0)], PILOT, CLIMBER)
+	_press(CLIMBER, KEY_CTRL, false)
+	for slot: int in [PILOT, CLIMBER, LATE]:
+		await _shows(slot, "denied", "Fechem a venda no balcão da Guilda antes de sair")
+	_equal([_game.phase, _game.night], [GameManagerNode.SETTLEMENT, 1], "nobody leaves before that")
+	var counter: SaleCounter = (_probe as SaleProbe).desk()
+	await _tap(LATE, KEY_E)
+	await _all_show("seats", [PILOT, CLIMBER, NOBODY], "the passenger gets off")
+	await _put_at(LATE, counter.sale_point)
+	await _shows(LATE, "prompt", "[E] Fechar a venda e a noite · 0 moedas")
+	await _press_twice(LATE)
+	await _all_show("objective", "", "and closes it")
+	_equal([_game.phase, _game.night], [GameManagerNode.PREPARATION, 2], "the next night waits for them")
+	_press(LATE, KEY_G, true)
+	for slot: int in [PILOT, CLIMBER, LATE]:
+		await _shows(slot, "stamps", "PASSAGEIRO CLANDESTINO · Aprendiz 2")
+	_press(LATE, KEY_G, false)
 
 
 ## Over the rings, and down on the pad there. Returns how long the broom was in the air.

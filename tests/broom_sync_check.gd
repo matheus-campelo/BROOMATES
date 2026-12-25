@@ -15,6 +15,7 @@ func _play() -> void:
 	await _enter_with(3)
 	await _the_third_finds_the_broom_flying()
 	await _a_stranger_cannot_touch_it()
+	_reads_the_hosts_speed()
 	await _close_room()
 	_finish("BROOM SYNC")
 

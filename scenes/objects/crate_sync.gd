@@ -22,6 +22,7 @@ var _laterals: PackedFloat32Array = []
 @onready var _crew: WizardCrew = $"../WizardCrew"
 @onready var _broom_sync: BroomSync = $"../BroomSync"
 @onready var _cargo: BroomCargo = $"../Broom/BroomCargo"
+@onready var _winch: Winch = $"../Broom/Winch"
 @onready var _hands: PlayerHands = $"../WizardPlayer/HandsController"
 @onready var _camera: Camera3D = $"../WizardPlayer/CameraRig/SpringArm3D/Camera3D"
 
@@ -69,22 +70,38 @@ func request_hands(act: PlayerHands.Act, crate: int, aim: Vector3, charge: float
 			or bool(wizard.call(&"is_tumbled")):
 		return
 	var hands: CarryHands = CarryHands.of(wizard)
+	var item: LootItem = hands.get_held_body() as LootItem
 	if not hands.is_busy():
 		if act == PlayerHands.Act.GRAB and crate >= 0 and crate < _crates.size():
 			_give(_crates[crate], hands)
 		elif act == PlayerHands.Act.TAKE_OUT:
 			hands.take_out()
 	elif act == PlayerHands.Act.PUT_DOWN:
+		if item != null:
+			item.soften()
 		hands.put_down()
 	elif act == PlayerHands.Act.THROW and aim.is_finite() and is_finite(charge):
 		hands.release_held(hands.throw_velocity(aim.normalized(), charge))
+	elif act in [PlayerHands.Act.USE, PlayerHands.Act.STOP_USE] and item != null:
+		item.press(act == PlayerHands.Act.USE)
 
 
 func _give(crate: SharedCrate, hands: CarryHands) -> void:
 	if not GrabTargeting.can_be_taken(crate):
-		_broom_sync.refuse.rpc_id(_crew.peer_of(hands.get_parent()), &"crate_taken")
+		_broom_sync.refuse.rpc_id(_crew.peer_of(hands.get_parent()),
+				&"book_taken" if crate is Grimoire else &"crate_taken")
 	elif hands.can_reach(crate):
 		hands.take(crate)
+
+
+## Host only: out of the hands, the basket or the hook that has it.
+func take_back(crate: SharedCrate) -> void:
+	var hands: CarryHands = CarryHands.on(crate)
+	if hands != null:
+		hands.release_held(Vector3.ZERO)
+	_cargo.take(crate)
+	if _winch.get_load() == crate:
+		_winch.use(Vector3.ZERO, Vector3.DOWN)
 
 
 ## Host to guest: who has this crate in hands now and who has its other end, 0 for
@@ -106,8 +123,7 @@ func share_basket(crates: PackedInt32Array, laterals: PackedFloat32Array) -> voi
 ## Host to guest: where the crates are.
 @rpc("authority", "call_remote", "unreliable")
 func share_places(places: Array[PackedByteArray]) -> void:
-	var count: int = mini(places.size(), _crates.size())
-	for index: int in count:
+	for index: int in places.size():
 		_crates[index].receive(places[index], RoomClock.real())
 
 
@@ -157,19 +173,24 @@ func _tell_everything(guest: int) -> void:
 
 
 ## Out of old hands, then in and out of the basket, then into new hands: a crate is
-## never in two of them. A wizard this computer has not heard of yet gets it later.
+## never in two of them. A wizard this computer has not heard of yet gets it later, and
+## so does everybody a piece of loot whose kind it has not heard, or it would be light and
+## without a layer in there.
 func _match_hands() -> void:
 	for crate: SharedCrate in _crates:
 		var hands: CarryHands = CarryHands.on(crate)
 		if hands != null and _crew.peer_of(hands.get_parent()) != crate.holder:
 			hands.release_held(crate.launch)
 	var stowed: Array[RigidBody3D] = []
-	for index: int in _basket:
-		stowed.append(_crates[index])
-	_cargo.show_load(stowed, _laterals)
+	var laterals: PackedFloat32Array = []
+	for place: int in _basket.size():
+		if _crates[_basket[place]].visible:
+			stowed.append(_crates[_basket[place]])
+			laterals.append(_laterals[place])
+	_cargo.show_load(stowed, laterals)
 	for crate: SharedCrate in _crates:
 		var hands: CarryHands = _ready_hands(crate.holder)
-		if hands != null and _is_loose(crate):
+		if hands != null and crate.visible and _is_loose(crate):
 			hands.grab_body(crate)
 		if hands != null and hands.get_held_body() == crate:
 			hands.share_with(_ready_hands(crate.helper))

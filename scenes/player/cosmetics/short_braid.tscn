@@ -1,0 +1,107 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/broom_straw.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/broom_straw_dark.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="3"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_1"]
+radius = 0.25
+height = 0.5
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_2"]
+radius = 0.075
+height = 0.3
+radial_segments = 16
+rings = 6
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_3"]
+radius = 0.055
+height = 0.24
+radial_segments = 16
+rings = 6
+
+[sub_resource type="SphereMesh" id="SphereMesh_4"]
+radius = 0.1
+height = 0.2
+radial_segments = 18
+rings = 12
+
+[sub_resource type="TorusMesh" id="TorusMesh_5"]
+inner_radius = 0.035
+outer_radius = 0.075
+rings = 18
+ring_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_6"]
+top_radius = 0.05
+bottom_radius = 0.015
+height = 0.13
+radial_segments = 14
+rings = 1
+
+[node name="ShortBraid" type="Node3D"]
+
+[node name="Chin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.12, 0, 0, 0, 0.7, 0, 0, 0, 0.85, 0, -0.07, -0.13)
+material_override = ExtResource("1")
+mesh = SubResource("SphereMesh_1")
+
+[node name="SideRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95106, 0.30902, 0, -0.30902, 0.95106, 0, 0, 0, 1, 0.24, 0.02, -0.13)
+material_override = ExtResource("1")
+mesh = SubResource("CapsuleMesh_2")
+
+[node name="LipRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.29984, -0.92281, -0.24192, 0.95106, 0.30902, 0, 0.07476, -0.23008, 0.9703, 0.09, 0.03, -0.34)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("CapsuleMesh_3")
+
+[node name="SideLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.95106, -0.30902, 0, 0.30902, 0.95106, 0, 0, 0, 1, -0.24, 0.02, -0.13)
+material_override = ExtResource("1")
+mesh = SubResource("CapsuleMesh_2")
+
+[node name="LipLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.29984, 0.92281, 0.24192, -0.95106, 0.30902, 0, -0.07476, -0.23008, 0.9703, -0.09, 0.03, -0.34)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("CapsuleMesh_3")
+
+[node name="Knot1" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.01539, 0.33802, 0, -0.53989, 0.63572, 0, 0, 0, 0.9, -0.045, -0.22, -0.3)
+material_override = ExtResource("1")
+mesh = SubResource("SphereMesh_4")
+
+[node name="Knot2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.924, -0.3076, 0, 0.4913, 0.57851, 0, 0, 0, 0.819, 0.045, -0.305, -0.312)
+material_override = ExtResource("2")
+mesh = SubResource("SphereMesh_4")
+
+[node name="Knot3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.83262, 0.27718, 0, -0.44271, 0.52129, 0, 0, 0, 0.738, -0.045, -0.39, -0.324)
+material_override = ExtResource("1")
+mesh = SubResource("SphereMesh_4")
+
+[node name="Knot4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.74123, -0.24675, 0, 0.39412, 0.46408, 0, 0, 0, 0.657, 0.045, -0.475, -0.336)
+material_override = ExtResource("2")
+mesh = SubResource("SphereMesh_4")
+
+[node name="Knot5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.64985, 0.21633, 0, -0.34553, 0.40686, 0, 0, 0, 0.576, -0.045, -0.56, -0.348)
+material_override = ExtResource("1")
+mesh = SubResource("SphereMesh_4")
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.615, -0.355)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_5")
+
+[node name="Tail" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.69, -0.36)
+material_override = ExtResource("1")
+mesh = SubResource("CylinderMesh_6")

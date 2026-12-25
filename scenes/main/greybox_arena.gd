@@ -7,14 +7,13 @@ extends Node3D
 ## nao ha driver do P2 na arena. Retornos adiados (call_deferred).
 signal ring_passed(ring_index: int, body: Node3D)
 signal body_returned(body: Node3D, return_point: Vector3)
+## The one thing that does not come back by itself: GrimoireSync floats it for a rescue.
+signal grimoire_fell
 const PLAYER_LAYER_BIT: int = 2
 const BROOM_LAYER_BIT: int = 4
 const KILL_Y: float = -10.0
-## Nothing to stand on is below this: a wizard on foot there is falling.
-const ABYSS_Y: float = -1.0
 const RING_PULSE_SCALE: float = 1.18
 const RING_PULSE_SEC: float = 0.35
-const BOARD_RANGE_M: float = 3.2
 ## Frozen, they are in somebody's hands or in the basket, and fall with those.
 const LOOSE_GROUPS: Array[StringName] = [&"broom", &"grabbable", &"detached_cosmetic"]
 var _passed_rings: Dictionary = {}
@@ -26,9 +25,9 @@ var _broom: Node3D = null
 var prompts: ArenaPrompts = ArenaPrompts.new()
 ## Set by RescueSync, which brings back whoever falls instead of the arena.
 var rescues_wizards: bool = false
-## Set by GrimoireSync, which floats a dropped Grimoire for 60 s instead of returning it.
-var manages_grimoire: bool = false
-var _juice: ArenaJuiceBinder = null
+var _juice_bound: bool = false
+var _last_score: int = 0
+var _objective_just_finished: bool = false
 ## Whatever leaves this comes back: the yard and 8 m around it, or a whole trip (Expedition).
 var reach: AABB = AABB(Vector3(-28.0, KILL_Y, -28.0), Vector3(56.0, 500.0, 56.0))
 ## One per player of the scene: two in training, four online.
@@ -53,17 +52,9 @@ func _ready() -> void:
 	_face_spawns.call_deferred()
 	_bind_juice.call_deferred()
 
-
-func _exit_tree() -> void:
-	if _juice != null:
-		_juice.release()
-		_juice = null
-
 func _face_spawns() -> void:
-	if _p1 != null:
-		_face_toward(_p1, _broom_spawn.global_position)
-	if _p2 != null:
-		_face_toward(_p2, _broom_spawn.global_position)
+	if _p1 != null: _face_toward(_p1, _broom_spawn.global_position)
+	if _p2 != null: _face_toward(_p2, _broom_spawn.global_position)
 	prompts.setup(_p1, _p2, _broom)
 
 func _physics_process(_delta: float) -> void:
@@ -84,8 +75,7 @@ func return_to(points: Node3D) -> void:
 	_spawns = points.find_children("SpawnPointP*", "Marker3D", false)
 	_broom_spawn = points.get_node(^"BroomSpawnPoint")
 	_prop_return = points.get_node(^"PropReturnPoint")
-func get_spawn_point(player_index: int) -> Vector3:
-	return (_spawns[player_index] as Marker3D).global_position
+func get_spawn_point(player_index: int) -> Vector3: return (_spawns[player_index] as Marker3D).global_position
 func get_broom_spawn_point() -> Vector3: return _broom_spawn.global_position
 func get_prop_return_point() -> Vector3: return _prop_return.global_position
 func get_ring_count() -> int: return _rings_root.get_child_count()
@@ -98,13 +88,14 @@ func get_spawn_facing_dot(player_index: int) -> float:
 	var to_broom: Vector3 = _broom_spawn.global_position - get_spawn_point(player_index)
 	to_broom.y = 0.0
 	return Vector3.FORWARD.dot(to_broom.normalized()) if to_broom.length() > 0.01 else 0.0
+## On foot there, a wizard is falling: no island has ground that far below its spawns.
+func is_in_abyss(position: Vector3) -> bool: return position.y < get_spawn_point(0).y - 1.0
 func is_position_inside_bounds(position: Vector3) -> bool: return reach.has_point(position)
 func queue_return(body: Node3D) -> void:
 	if body == null or _return_queued.has(body.get_instance_id()): return
 	# Online the host returns everything it moves, a guest's own wizard included.
 	if not (body is DetachedProp or multiplayer.is_server()): return
 	if rescues_wizards and body is CharacterBody3D: return
-	if manages_grimoire and body.is_in_group(&"grimoire"): return
 	_return_queued[body.get_instance_id()] = true
 	_apply_return.call_deferred(body)
 func _face_toward(body: Node3D, target: Vector3) -> void:
@@ -132,20 +123,22 @@ func _apply_return(body: Node3D) -> void:
 	if not is_instance_valid(body): return
 	if body is CharacterBody3D:
 		return_wizard(body as CharacterBody3D)
-		return
-	var rigid: RigidBody3D = body as RigidBody3D
-	if rigid != null:
-		var target: Vector3 = _broom_spawn.global_position if rigid.is_in_group(&"broom") else _prop_return.global_position
-		var was_frozen: bool = rigid.freeze
-		rigid.freeze = true
-		rigid.global_position = target
-		rigid.global_rotation = _broom_spawn.global_rotation
-		rigid.linear_velocity = Vector3.ZERO
-		rigid.angular_velocity = Vector3.ZERO
-		rigid.freeze = was_frozen
-		rigid.sleeping = false
-		rigid.reset_physics_interpolation()
-		body_returned.emit(body, target)
+	elif body.is_in_group(&"grimoire"):
+		grimoire_fell.emit()
+	elif body is RigidBody3D:
+		place_body(body as RigidBody3D, _broom_spawn.global_position if body.is_in_group(&"broom")
+				else _prop_return.global_position)
+func place_body(rigid: RigidBody3D, target: Vector3) -> void:
+	var was_frozen: bool = rigid.freeze
+	rigid.freeze = true
+	rigid.global_position = target
+	rigid.global_rotation = _broom_spawn.global_rotation
+	rigid.linear_velocity = Vector3.ZERO
+	rigid.angular_velocity = Vector3.ZERO
+	rigid.freeze = was_frozen
+	rigid.sleeping = false
+	rigid.reset_physics_interpolation()
+	body_returned.emit(rigid, target)
 ## To the nearest start that nobody stands on.
 func return_wizard(wizard: CharacterBody3D) -> void:
 	var target: Vector3 = _nearest_spawn(wizard.global_position)
@@ -162,19 +155,96 @@ func place_wizard(wizard: CharacterBody3D, target: Vector3) -> void:
 	body_returned.emit(wizard, target)
 func _nearest_spawn(from_position: Vector3) -> Vector3:
 	var nearest: Vector3 = get_spawn_point(0)
-	for index: int in _spawns.size():
-		var spawn: Vector3 = get_spawn_point(index)
-		if from_position.distance_squared_to(spawn) < from_position.distance_squared_to(nearest):
-			nearest = spawn
+	for spawn: Marker3D in _spawns:
+		if from_position.distance_to(spawn.global_position) < from_position.distance_to(nearest):
+			nearest = spawn.global_position
 	return nearest
-## Juice: delega AudioDirector + VfxDirector + HUD de voo ao ArenaJuiceBinder.
+## Juice: liga AudioDirector + VfxDirector + HUD de voo. Audio via
+## bind_world (P1+P2); VFX por mago P1+P2 (camera/juice so no P1, dono
+## unico e o rig); turbo/speedlines/impacto o VfxDirector resolve por
+## velocidade/sinal; negacao -> shake minimo; HUD semeado dos getters.
 func _bind_juice() -> void:
-	if _juice == null:
-		_juice = ArenaJuiceBinder.new(self)
-	_juice.bind(_p1, _p2, _broom)
+	if _juice_bound: return
+	_juice_bound = true
+	var world: Node = get_parent()
+	if world == null or _p1 == null: return
+	(world.get_node(^"AudioDirector") as AudioDirector).bind_world(world)
+	var audio: AudioManagerNode = get_node(^"/root/AudioManager")
+	_bind_objective(audio)
+	var vfx: Node = world.get_node_or_null(^"VfxDirector")
+	var juice: Node = null
+	if vfx != null:
+		for wizard: CharacterBody3D in [_p1, _p2]:  # paridade P2 no VFX
+			if wizard == null: continue
+			vfx.call(&"bind_wizard", wizard)
+		vfx.call(&"bind_arena", self)
+		vfx.call(&"bind_broom", _broom)
+		var camera: Camera3D = _p1.get_node_or_null(^"CameraRig/SpringArm3D/Camera3D") as Camera3D
+		if camera != null: juice = vfx.call(&"bind_camera", camera) as Node
+	var hud: Node = _p1.get_node_or_null(^"PlayerHud")
+	if hud == null or _broom == null: return
+	_broom.connect(&"turbo_state_changed", Callable(hud, &"on_turbo_state_changed"))
+	_broom.connect(&"landing_state_changed", Callable(hud, &"on_landing_state_changed"))
+	for wizard: CharacterBody3D in [_p1, _p2]:
+		var seat: Node = wizard.get_node_or_null(^"SeatController") if wizard != null else null
+		if seat == null: continue
+		for denied: StringName in [&"board_denied", &"disembark_denied"]:
+			if seat.has_signal(denied):
+				seat.connect(denied, Callable(hud, &"on_board_denied"))
+				if juice != null:
+					seat.connect(denied, func(_reason: StringName) -> void: juice.call(&"add_shake", 0.12))
+	var shield: BroomShield = _broom.get_node_or_null(^"BroomShield") as BroomShield
+	if shield != null and vfx != null:
+		shield.blocked.connect(func(speed: float) -> void:
+			vfx.call(&"play_ring_glow_at", shield.global_position, 1.4)
+			vfx.call(&"feel_hit", speed * 0.4, shield.global_position))
+	if vfx != null: BroomToolEffects.bind(_broom as Broom, vfx as VfxDirector)
+	_bind_p2_verbs(audio, vfx)
+	hud.call(&"on_turbo_state_changed", float(_broom.call(&"get_turbo_charge")),
+			bool(_broom.call(&"is_turbo_active")), bool(_broom.call(&"is_turbo_overheated")))
+	hud.call(&"on_landing_state_changed", int(_broom.call(&"get_landing_state")))
 
+## Verbos do P2: campainha/ajuda do arbitro dele e cesto viram som/VFX
+## pelos diretores existentes — hooks, sem gameplay novo aqui.
+func _bind_p2_verbs(audio: AudioManagerNode, vfx: Node) -> void:
+	var arbiter: Node = _p2.get_node_or_null(^"InteractionArbiter") if _p2 != null else null
+	if arbiter != null:
+		arbiter.bell_rung.connect(func(pitch: float) -> void:
+			audio.play_at(&"bell", _broom.global_position, 1.0, pitch)
+			if vfx != null: vfx.call(&"play_ring_glow_at", _broom.global_position + Vector3(0.0, 0.7, 0.0), 0.7))
+		arbiter.assist_given.connect(show_help)
+	var cargo: Node = _broom.get_node_or_null(^"BroomCargo")
+	if cargo != null:
+		cargo.connect(&"cargo_deposited", func(_b: RigidBody3D, _kg: float) -> void:
+			audio.play_at(&"land", _broom.global_position, 0.7, 0.8))
+		cargo.connect(&"cargo_retrieved", func(_b: RigidBody3D, _kg: float) -> void:
+			audio.play_at(&"grab", _broom.global_position, 0.9, 1.2))
 
 func show_help(friend: CharacterBody3D) -> void:
-	if _juice == null:
-		_juice = ArenaJuiceBinder.new(self)
-	_juice.show_help(friend)
+	(get_node(^"/root/AudioManager") as AudioManagerNode).play_at(&"grab", friend.global_position, 1.0, 1.4)
+	(get_node(^"../VfxDirector") as VfxDirector).play_dust_at(friend.global_position, 0.8)
+
+## Objetivo -> juice: os 4 sinais do ObjectiveDirector ganham ouvinte
+## (antes 0). So SFX existentes do banco (ui_confirm/ui_denied/
+## ring_success); HUD nao tem toast generico de pontos (so o de
+## negacao de embarque), entao delta de score vira SFX de UI, nao toast.
+func _bind_objective(audio: AudioManagerNode) -> void:
+	var director: Node = get_node_or_null(^"ObjectiveDirector")
+	if director == null: return
+	director.connect(&"objective_started", func() -> void:
+		_objective_just_finished = false
+		_last_score = int(director.call(&"get_score"))
+		audio.play_ui(&"ui_confirm", 0.9, 1.15))
+	director.connect(&"objective_finished", func(_final: int) -> void:
+		_objective_just_finished = true
+		audio.play_at(&"ring_success", _broom.global_position, 1.0, 0.8))
+	director.connect(&"objective_time_up", func() -> void:
+		audio.play_ui(&"ui_denied", 0.9, 0.85))
+	director.connect(&"score_changed", func(score: int) -> void:
+		var delta: int = score - _last_score
+		_last_score = score
+		if delta == 0 or _objective_just_finished: return
+		if delta > 0:
+			audio.play_ui(&"ui_confirm", 0.55, 1.3)
+		else:
+			audio.play_ui(&"ui_denied", 0.7, 0.9))

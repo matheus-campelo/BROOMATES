@@ -1,0 +1,130 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/vehicles/kits/cargo_cage.tscn" id="1"]
+[ext_resource type="Material" path="res://assets/materials/broom_wood_dark.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/broom_teal.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="4"]
+[ext_resource type="Material" path="res://assets/materials/broom_lamp.tres" id="5"]
+[ext_resource type="Material" path="res://assets/materials/broom_terracotta.tres" id="7"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_yoke"]
+top_radius = 0.045
+bottom_radius = 0.045
+height = 1.02
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_housing"]
+top_radius = 0.12
+bottom_radius = 0.2
+height = 0.3
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_rim"]
+inner_radius = 0.16
+outer_radius = 0.225
+rings = 28
+ring_segments = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_lamp"]
+radius = 0.165
+height = 0.2
+radial_segments = 24
+rings = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mast"]
+top_radius = 0.03
+bottom_radius = 0.03
+height = 1.0
+radial_segments = 10
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_flag"]
+size = Vector3(0.05, 0.34, 0.5)
+
+[sub_resource type="BoxMesh" id="BoxMesh_star"]
+size = Vector3(0.07, 0.13, 0.13)
+
+[node name="CaravelKit" type="Node3D"]
+
+[node name="CargoCage" parent="." instance=ExtResource("1")]
+
+[node name="Yoke" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.12, -1.72)
+material_override = ExtResource("2")
+visibility_range_end = 90.0
+mesh = SubResource("CylinderMesh_yoke")
+
+[node name="Housing" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.5, 0.12, -1.78)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("3")
+mesh = SubResource("CylinderMesh_housing")
+
+[node name="Housing2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.5, 0.12, -1.78)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("3")
+mesh = SubResource("CylinderMesh_housing")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.5, 0.12, -1.94)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("4")
+mesh = SubResource("TorusMesh_rim")
+
+[node name="Rim2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.5, 0.12, -1.94)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("4")
+mesh = SubResource("TorusMesh_rim")
+
+[node name="Lamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.5, 0.12, -1.93)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("5")
+mesh = SubResource("SphereMesh_lamp")
+
+[node name="Lamp2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.5, 0.12, -1.93)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("5")
+mesh = SubResource("SphereMesh_lamp")
+
+[node name="Beam" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99027, 0.13917, 0, -0.13917, 0.99027, 0, 0.12, -2.1)
+light_color = Color(1, 0.86, 0.6, 1)
+light_energy = 4.0
+spot_range = 18.0
+spot_angle = 34.0
+spot_attenuation = 0.8
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+
+[node name="Mast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1.86, 2.23)
+material_override = ExtResource("2")
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("CylinderMesh_mast")
+
+[node name="Flag" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 2.14, 2.5)
+material_override = ExtResource("7")
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("BoxMesh_flag")
+
+[node name="FlagStar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.70711, -0.70711, 0, 0.70711, 0.70711, -0.8, 2.14, 2.5)
+material_override = ExtResource("4")
+cast_shadow = 0
+visibility_range_end = 30.0
+mesh = SubResource("BoxMesh_star")

@@ -7,9 +7,10 @@ extends RoomCheck
 ## M1.7 "soltar o assento de quem não voltou quando a noite acaba, no M2.1".
 ## Run: godot --headless --path . --script res://tests/rejoin_check.gd
 
-const IDENTITY: String = "user://rejoin_check.key"
 const STALL_FRAMES: int = 5
 const STALL_MSEC: int = 250
+
+var _identity: String = "user://rejoin_check_%d.key" % OS.get_process_id()
 
 
 func _run() -> void:
@@ -131,20 +132,22 @@ func _a_crash_is_noticed_on_both_ends() -> void:
 	_close_games(host_goes)
 
 
-## The game of a player opened again, a second copy beside it, and a damaged file.
+## The game of a player opened again, a second copy beside it, and a damaged file. The
+## numbers start at this check's own port: a game that opens or closes elsewhere on this
+## computer would change which one is the first free.
 func _a_local_player_is_who_they_were() -> void:
-	var first: LocalIdentity = LocalIdentity.new(IDENTITY)
-	var second: LocalIdentity = LocalIdentity.new(IDENTITY)
+	var first: LocalIdentity = LocalIdentity.new(_identity, _port)
+	var second: LocalIdentity = LocalIdentity.new(_identity, _port)
 	var was: String = first.credential
 	_equal(second.credential != was, true, "two copies open on one computer are two players")
 	first = null
-	first = LocalIdentity.new(IDENTITY)
+	first = LocalIdentity.new(_identity, _port)
 	_equal(first.credential, was, "a copy opened again is who it was")
-	FileAccess.open(IDENTITY, FileAccess.WRITE).store_string("cut sho")
-	second = LocalIdentity.new(IDENTITY)
-	_equal([FileAccess.get_file_as_string(IDENTITY).length(), second.credential != was], [64, true],
+	FileAccess.open(_identity, FileAccess.WRITE).store_string("cut sho")
+	second = LocalIdentity.new(_identity, _port)
+	_equal([FileAccess.get_file_as_string(_identity).length(), second.credential != was], [64, true],
 			"a damaged file gives way to a new key")
-	DirAccess.remove_absolute(IDENTITY)
+	DirAccess.remove_absolute(_identity)
 
 
 func _match_of(names: Array[String]) -> Array[NetworkManagerNode]:

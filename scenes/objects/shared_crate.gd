@@ -31,16 +31,29 @@ func follow_host() -> void:
 	_mirror = BodyMirror.new(self)
 
 
-## The flags of a crate are its integrity in percent.
 func to_bytes(time: float) -> PackedByteArray:
-	return BodyMirror.snapshot_of(self, time, roundi(ItemWorth.integrity_of(self) * 100.0),
-			teleports).to_bytes()
+	return BodyMirror.snapshot_of(self, time, _flags(), teleports).to_bytes()
 
 
 func receive(bytes: PackedByteArray, now: float) -> void:
 	var snapshot: BodySnapshot = BodySnapshot.from_bytes(bytes)
 	if _mirror.receive(snapshot, now):
-		ItemWorth.set_integrity(self, snapshot.flags / 100.0)
+		_hear_flags(snapshot.flags)
+
+
+## The flags of a crate are its integrity in percent.
+func _flags() -> int:
+	return roundi(ItemWorth.integrity_of(self) * 100.0)
+
+
+## Guests only: what is true of it right now, even in somebody's hands.
+func _hear_flags(flags: int) -> void:
+	ItemWorth.set_integrity(self, flags / 100.0)
+
+
+## Guests only: what goes with the place where a loose one is shown.
+func _show_flags(_flags_there: int) -> void:
+	pass
 
 
 ## is_kept while hands or the basket of this computer hold it: they place it then.
@@ -54,12 +67,14 @@ func advance(now: float, delta: float, is_kept: bool) -> void:
 	# Whoever let go of it left it to physics, which on this computer is the host's.
 	freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	freeze = true
-	var shown: BodySnapshot = _mirror.advance(now, delta)
+	var shown: BodySnapshot = _mirror.listen(now, delta)
 	if shown == null:
 		return
-	_apart *= exp(-SETTLE_RATE * delta)
-	if shown.teleports != _shown_teleports:
-		_shown_teleports = shown.teleports
-		_apart = Vector3.ZERO
+	var is_placed: bool = shown.teleports != _shown_teleports
+	_shown_teleports = shown.teleports
+	_apart = Vector3.ZERO if is_placed else _apart * exp(-SETTLE_RATE * delta)
+	shown.position += _apart
+	_show_flags(shown.flags)
+	_mirror.show(shown, delta)
+	if is_placed:
 		placed.emit(shown.position)
-	global_position += _apart

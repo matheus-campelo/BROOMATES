@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/vfx/vfx_broom_turbo.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/vfx/vfx_broom_turbo.gd" id="1_vfx"]
 
-[node name="BroomTurboVfx" type="Node3D"]
-script = ExtResource("1")
+[node name="BroomTurbo" type="Node3D"]
+script = ExtResource("1_vfx")

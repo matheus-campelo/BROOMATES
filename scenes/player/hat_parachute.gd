@@ -6,8 +6,7 @@ extends Node3D
 ##
 ## Tree: WizardPlayer or RemoteWizard > HatParachute (Node3D, hat_parachute.tscn)
 ##       |- Canopy (Node3D) > a copy of the hat
-##       |- Cords (Node3D) > four MeshInstance3D
-##       '- CallMark (Label3D), up while its wizard calls for help
+##       '- Cords (Node3D) > four MeshInstance3D
 
 const OPEN_SEC: float = 0.45
 const CLOSE_SEC: float = 0.15
@@ -17,15 +16,12 @@ const SWAY_RAD: float = 0.09
 const SWAY_RAD_PER_S: float = 2.6
 const CORD_FROM: Vector3 = Vector3(0.2, 1.15, 0.12)
 const CORD_TO: Vector3 = Vector3(0.72, 2.32, 0.66)
-const CALL_SEC: float = 2.4
 
 var _is_open: bool = false
 var _tween: Tween = null
-var _call_tween: Tween = null
 
 @onready var _canopy: Node3D = $Canopy
 @onready var _cords: Node3D = $Cords
-@onready var _call_mark: Label3D = $CallMark
 @onready var _visual: WizardVisual = $"../VisualRoot"
 @onready var _cosmetics: WizardCosmetics = $"../WizardCosmetics"
 
@@ -67,7 +63,6 @@ func set_open(open: bool) -> void:
 		return
 	_tween.tween_property(self, ^"scale", Vector3.ONE * CLOSED_SCALE, CLOSE_SEC)
 	_tween.tween_callback(hide)
-	_call_mark.visible = false
 	_visual.set_cosmetic_visible(WizardCosmetics.SLOT_HAT,
 			not _cosmetics.is_detached(WizardCosmetics.SLOT_HAT))
 
@@ -82,17 +77,3 @@ func _unpack() -> void:
 	_canopy.add_child(hat)
 	_visual.set_cosmetic_visible(WizardCosmetics.SLOT_HAT, false)
 	visible = true
-
-
-## Seen through walls: friends look for whoever calls from above the abyss.
-func call_out(color: Color) -> void:
-	_call_mark.modulate = color
-	_call_mark.visible = true
-	if _call_tween != null:
-		_call_tween.kill()
-	_call_tween = create_tween()
-	_call_tween.tween_property(_call_mark, ^"scale", Vector3.ONE, 0.5).from(
-			Vector3.ONE * 0.2).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
-	_call_tween.tween_interval(CALL_SEC - 0.7)
-	_call_tween.tween_property(_call_mark, ^"scale", Vector3.ONE * 0.01, 0.2)
-	_call_tween.tween_callback(_call_mark.hide)

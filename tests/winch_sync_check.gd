@@ -23,6 +23,7 @@ func _play() -> void:
 	await _back_to_the_pad()
 	await _enter_with(4)
 	await _the_pilot_of_four_has_the_horn()
+	_reads_the_hosts_speed()
 	await _close_room()
 	_finish("WINCH SYNC")
 

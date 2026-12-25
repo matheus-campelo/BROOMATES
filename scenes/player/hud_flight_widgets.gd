@@ -29,11 +29,19 @@ const DENIALS: Dictionary[StringName, String] = {
 	&"flight_horn_in_front": "Neste voo a buzina é de quem vai na frente",
 	&"horn_out_of_breath": "A buzina ainda está tomando fôlego",
 	&"crate_taken": "Outro aprendiz pegou a caixa primeiro",
+	&"book_taken": "O Grimório já está com outro aprendiz",
+	&"book_adrift": "O Grimório caiu! Sigam o farol: 60 s para o resgate",
+	&"book_lost": "O Grimório se perdeu até a próxima noite",
+	&"spell_spent": "Sem carga de magia: copiem uma em um altar com o Grimório",
+	&"spell_resting": "Sua magia ainda está recarregando",
+	&"spell_no_target": "Mire em um amigo ou em uma caixa por perto",
+	&"contract_hands_full": "Mãos ocupadas: solte a caixa para ler o Contrato",
 	&"not_seated": "",
 	&"flight_in_the_air": "Pousem para trocar o voo",
 	&"flight_for_pairs": "Os outros voos são só para dupla",
 	&"flight_without_crane": "Neste voo ninguém paira a vassoura no lugar",
 	&"expedition_needs_crew": "Expedição é de 2 a 4: chame alguém no orelhão da vila",
+	&"sale_open": "Fechem a venda no balcão da Guilda antes de sair",
 }
 const DENIED_OTHERWISE: String = "Não deu — tente perto da vassoura ancorada"
 ## Espelha Broom.LandingState (ordem travada no broom.gd); int p/ nao

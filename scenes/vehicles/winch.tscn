@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/prop_winch.glb" id="3"]
 [ext_resource type="Material" path="res://assets/materials/broom_straw.tres" id="7"]
 [ext_resource type="Material" path="res://assets/materials/winch_sight.tres" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/player/aim_ring.tscn" id="9"]
 
 [sub_resource type="CylinderMesh" id="Mesh_rope"]
 top_radius = 0.032
@@ -12,18 +13,6 @@ bottom_radius = 0.032
 height = 1.0
 radial_segments = 8
 rings = 1
-
-[sub_resource type="TorusMesh" id="Mesh_sight"]
-inner_radius = 0.4
-outer_radius = 0.46
-rings = 40
-ring_segments = 8
-
-[sub_resource type="CapsuleMesh" id="Mesh_tick"]
-radius = 0.035
-height = 0.24
-radial_segments = 10
-rings = 3
 
 [node name="Winch" type="Node3D"]
 script = ExtResource("1")
@@ -52,39 +41,6 @@ top_level = true
 remote_path = NodePath("../../Model/Hook")
 update_scale = false
 
-[node name="WinchSight" type="Node3D" parent="."]
-top_level = true
-visible = false
+[node name="WinchSight" parent="." instance=ExtResource("9")]
 script = ExtResource("2")
-
-[node name="Ring" type="Node3D" parent="WinchSight"]
-
-[node name="RingMesh" type="MeshInstance3D" parent="WinchSight/Ring"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
-cast_shadow = 0
-material_override = ExtResource("8")
-mesh = SubResource("Mesh_sight")
-
-[node name="TickN" type="MeshInstance3D" parent="WinchSight/Ring"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-cast_shadow = 0
-material_override = ExtResource("8")
-mesh = SubResource("Mesh_tick")
-
-[node name="TickS" type="MeshInstance3D" parent="WinchSight/Ring"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-cast_shadow = 0
-material_override = ExtResource("8")
-mesh = SubResource("Mesh_tick")
-
-[node name="TickE" type="MeshInstance3D" parent="WinchSight/Ring"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.5, 0, 0)
-cast_shadow = 0
-material_override = ExtResource("8")
-mesh = SubResource("Mesh_tick")
-
-[node name="TickW" type="MeshInstance3D" parent="WinchSight/Ring"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.5, 0, 0)
-cast_shadow = 0
-material_override = ExtResource("8")
-mesh = SubResource("Mesh_tick")
+material = ExtResource("8")

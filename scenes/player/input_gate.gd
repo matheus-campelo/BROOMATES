@@ -6,7 +6,7 @@ extends RefCounted
 ## Whatever was held while the state changed stays silent until it is let go:
 ## holding "forward" onto the broom must not make it climb.
 
-enum State { ON_FOOT, SEATED, TUMBLED, INSPECTING }
+enum State { ON_FOOT, SEATED, TUMBLED, READING }
 
 ## Each field of InputSnapshot that belongs to a state, with its neutral value.
 const FIELDS: Dictionary[State, Dictionary] = {
@@ -28,12 +28,6 @@ const FIELDS: Dictionary[State, Dictionary] = {
 		&"spell_next_just_pressed": false,
 		&"spell_prev_just_pressed": false,
 	},
-	State.INSPECTING: {
-		&"move_vector": Vector2.ZERO,
-		&"crouch_held": false,
-		&"inspect_grimoire_held": false,
-		&"inspect_contract_held": false,
-	},
 	# E leaves an anchored broom, and the second local player grabs with the bell.
 	State.SEATED: {
 		&"interact_held": false,
@@ -53,26 +47,30 @@ const FIELDS: Dictionary[State, Dictionary] = {
 		&"seat_flight_just_pressed": false,
 	},
 	State.TUMBLED: {},
+	# The hands are taken, and the legs are not.
+	State.READING: {
+		&"move_vector": Vector2.ZERO,
+		&"sprint_held": false,
+		&"crouch_held": false,
+		&"jump_held": false,
+		&"jump_just_pressed": false,
+		&"inspect_grimoire_held": false,
+		&"inspect_contract_held": false,
+	},
 }
 
 var _state: State = State.ON_FOOT
-## The last state that was not a tumble: falling over on the way does not make a
-## wizard let go of "forward".
+## The last state that was neither a tumble nor reading: neither makes a wizard who is
+## on the way let go of "forward".
 var _upright: State = State.ON_FOOT
 var _held_over: Dictionary[StringName, bool] = {}
 
 
 func enter(state: State) -> void:
-	var was_inspect_swap: bool = (
-		(_state == State.ON_FOOT and state == State.INSPECTING)
-		or (_state == State.INSPECTING and state == State.ON_FOOT)
-	)
 	_state = state
-	if state == State.TUMBLED or (state == State.ON_FOOT and _upright == state):
+	if state in [State.TUMBLED, State.READING] or (state == State.ON_FOOT and _upright == state):
 		return
 	_upright = state
-	if was_inspect_swap:
-		return
 	_held_over.clear()
 	for field: StringName in FIELDS[state]:
 		_held_over[field] = true

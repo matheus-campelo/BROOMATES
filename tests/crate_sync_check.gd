@@ -11,7 +11,8 @@ extends BroomGamesCheck
 const GATE_M: float = 0.5
 ## A heavy one is carried 1.25 m in front of the chest.
 const ARMS_M: float = 1.4
-const NOBODY: int = -1
+## How far a prompt that forgets where the hands point would still offer a crate.
+const NEAR_M: float = 1.9
 const HELP_TEXT: String = "[E] Ajudar a carregar"
 
 
@@ -28,6 +29,7 @@ func _play() -> void:
 	await _nothing_is_lost_over_the_edge()
 	await _a_changed_game_gets_nothing()
 	await _who_leaves_drops_it()
+	_reads_the_hosts_speed()
 	await _close_room()
 	_finish("CRATE SYNC")
 
@@ -93,17 +95,18 @@ func _two_carry_what_three_want() -> void:
 			"two walk faster with it than one alone (%.1f and %.1f m/s)" % [together, alone])
 
 
-## A prompt that measured only the distance offered it to a back turned on the crate,
-## and E then answered that there was no broom near.
+## A prompt that measured only the distance, up to NEAR_M, offered it to a back turned on
+## the crate, and E then answered that there was no broom near.
 func _the_screen_offers_what_e_does() -> void:
 	await _shows(1, "prompt", HELP_TEXT)
 	var side: Vector3 = _probe.own_place(1) - _crate()
 	var away: Key = KEY_D if side.x > 0.0 else KEY_A
-	await _tap(1, away)
+	_press(1, away, true)
 	await _until(func() -> bool: return HELP_TEXT not in str(_probe.shown_by(1, "prompt")))
-	_equal(HELP_TEXT in str(_probe.shown_by(1, "prompt")), false,
-			"with the back to it (%.1f m) the screen no longer offers it"
-			% _probe.own_place(1).distance_to(_crate()))
+	var off_m: float = _probe.own_place(1).distance_to(_crate())
+	_press(1, away, false)
+	_equal(off_m < NEAR_M, true,
+			"with the back to it (%.1f m) the screen no longer offers it" % off_m)
 	await _walk_to(1, _crate(), 1.2, 1.5)
 	await _shows(1, "prompt", HELP_TEXT)
 
@@ -218,10 +221,6 @@ func _off_the_host(places: Array) -> float:
 	var there: Array = _probe.shown_by(0, "crates")
 	return range(places.size()).map(func(index: int) -> float:
 		return (places[index] as Vector3).distance_to(there[index])).max()
-
-
-func _in_each_game(value: Variant) -> Array:
-	return _probe.players().map(func(_slot: int) -> Variant: return value)
 
 
 func _crate() -> Vector3:

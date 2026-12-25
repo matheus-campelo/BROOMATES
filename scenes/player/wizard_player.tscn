@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/player/wizard_player.gd" id="1_wiz"]
 [ext_resource type="Script" path="res://scenes/player/third_person_camera.gd" id="2_cam"]
@@ -12,7 +12,7 @@
 [ext_resource type="Script" path="res://scenes/player/wizard_cosmetics.gd" id="10_cosmetics"]
 [ext_resource type="PackedScene" path="res://scenes/player/wizard_name_label.tscn" id="11_label"]
 [ext_resource type="PackedScene" path="res://scenes/player/hat_parachute.tscn" id="12_chute"]
-[ext_resource type="Script" path="res://scenes/player/diegetic_reader.gd" id="13_reader"]
+[ext_resource type="PackedScene" path="res://scenes/objects/guild_contract.tscn" id="guild_contract"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -74,6 +74,8 @@ script = ExtResource("3_hands")
 
 [node name="HoldPoint" type="Marker3D" parent="HandsController"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.05)
+
+[node name="GuildContract" parent="HandsController" instance=ExtResource("guild_contract")]
 
 [node name="GrabArea" type="Area3D" parent="HandsController"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.95)
@@ -166,6 +168,3 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
 script = ExtResource("10_cosmetics")
 
 [node name="HatParachute" parent="." instance=ExtResource("12_chute")]
-
-[node name="DiegeticReader" type="Node" parent="."]
-script = ExtResource("13_reader")

@@ -34,10 +34,13 @@ func _connectors(module: Node3D) -> int:
 		return marker.is_in_group(&"module_connectors")).size()
 
 
+## What the player sees: the mesh that only casts the shadows repeats the same pieces.
 func _triangles(module: Node3D) -> int:
 	var total: int = 0
-	for piece: Node in module.find_children("*", "MeshInstance3D", true, false):
-		total += (piece as MeshInstance3D).mesh.get_faces().size() / 3
+	for node: Node in module.find_children("*", "MeshInstance3D", true, false):
+		var piece: MeshInstance3D = node as MeshInstance3D
+		if piece.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			total += piece.mesh.get_faces().size() / 3
 	return total
 
 

@@ -18,6 +18,12 @@ const TOY_MATERIALS: Array[Material] = [
 	preload("res://assets/materials/toy_matte_base.tres"),
 	preload("res://assets/materials/triplanar_noise.tres"),
 	preload("res://assets/materials/emissive_arcane.tres"),
+	preload("res://assets/materials/wood_honey.tres"),
+	preload("res://assets/materials/wood_honey_light.tres"),
+	preload("res://assets/materials/wood_honey_dark.tres"),
+	preload("res://assets/materials/neon_coral.tres"),
+	preload("res://assets/materials/neon_mint.tres"),
+	preload("res://assets/materials/window_glow.tres"),
 ]
 ## Glass and acid shine, so the matte roughness is not for them.
 const SHINY_MATERIALS: Array[Material] = [

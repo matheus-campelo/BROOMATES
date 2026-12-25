@@ -2,5 +2,5 @@
 
 [ext_resource type="Script" path="res://scenes/vfx/vfx_altar_channel.gd" id="1"]
 
-[node name="AltarChannelVfx" type="Node3D"]
+[node name="AltarChannel" type="Node3D"]
 script = ExtResource("1")
