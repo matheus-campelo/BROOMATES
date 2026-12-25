@@ -26,6 +26,12 @@
 [ext_resource type="PackedScene" path="res://scenes/world/hat_house.tscn" id="29"]
 [ext_resource type="PackedScene" path="res://scenes/world/lantern.tscn" id="30"]
 [ext_resource type="PackedScene" path="res://scenes/world/sky_rock.tscn" id="31"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_shared_crate.glb" id="32"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_cardboard_box.glb" id="33"]
+[ext_resource type="PackedScene" path="res://assets/models/env_ether_barrel.glb" id="34"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_skylight_shop.glb" id="35"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_sky_rock.glb" id="36"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_radio_fenda.glb" id="37"]
 
 [sub_resource type="SphereMesh" id="SphereMesh_1"]
 radius = 1.0
@@ -160,40 +166,8 @@ transform = Transform3D(8.6, 0, 0, 0, 0.62, 0, 0, 0, 6.8, 0, -0.25, 0)
 material_override = ExtResource("28")
 mesh = SubResource("SphereMesh_1")
 
-[node name="Upper" type="MeshInstance3D" parent="Home/Rock"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.8, 0, -1.65, 0)
-material_override = ExtResource("26")
-mesh = SubResource("CylinderMesh_2")
-
-[node name="Middle" type="MeshInstance3D" parent="Home/Rock"]
-transform = Transform3D(0.93969, 0, 0.27362, 0, 1, 0, -0.34202, 0, 0.75175, 0.3, -4.2, 0)
-material_override = ExtResource("27")
-mesh = SubResource("CylinderMesh_3")
-
-[node name="Tip" type="MeshInstance3D" parent="Home/Rock"]
-transform = Transform3D(0.99756, 0.06976, 0, -0.06976, 0.99756, 0, 0, 0, 0.8, 0.5, -6.95, 0)
-material_override = ExtResource("27")
-mesh = SubResource("CylinderMesh_4")
-
-[node name="Boulder1" type="MeshInstance3D" parent="Home/Rock"]
-transform = Transform3D(1.46722, -0.2339, 0, 0.31187, 1.10042, 0, 0, 0, 1.5, -7.2, -1.2, 1.6)
-material_override = ExtResource("26")
-mesh = SubResource("SphereMesh_1")
-
-[node name="Boulder2" type="MeshInstance3D" parent="Home/Rock"]
-transform = Transform3D(1.27382, -0.20307, 1.09274, 0.35345, 1.24714, 0, -1.06886, 0.17039, 1.30228, 7, -1.2, -1.8)
-material_override = ExtResource("26")
-mesh = SubResource("SphereMesh_1")
-
-[node name="Boulder3" type="MeshInstance3D" parent="Home/Rock"]
-transform = Transform3D(0.20382, -0.03249, 1.18177, 0.24949, 0.88033, 0, -1.15594, 0.18428, 0.20838, -4.6, -1.2, 4.4)
-material_override = ExtResource("26")
-mesh = SubResource("SphereMesh_1")
-
-[node name="Boulder4" type="MeshInstance3D" parent="Home/Rock"]
-transform = Transform3D(-0.53798, 0.08576, 0.95263, 0.2287, 0.80697, 0, -0.93181, 0.14855, -0.55, 5.2, -1.2, 3.9)
-material_override = ExtResource("26")
-mesh = SubResource("SphereMesh_1")
+[node name="Cliff" parent="Home/Rock" instance=ExtResource("36")]
+transform = Transform3D(7.2, 0, 0, 0, 3.6, 0, 0, 0, 5.8, 0, -0.45, 0)
 
 [node name="Deck" type="Node3D" parent="Home"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.9)
@@ -419,20 +393,17 @@ transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 3.4, -0.25, -4.2)
 [node name="Tree4" parent="Home" instance=ExtResource("11")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 5.9, -0.25, -2.6)
 
-[node name="Crate1" type="MeshInstance3D" parent="Home"]
-transform = Transform3D(0.95106, 0, 0.30902, 0, 1, 0, -0.30902, 0, 0.95106, -4.35, 0.5, -0.15)
-material_override = ExtResource("12")
-mesh = SubResource("BoxMesh_31")
+[node name="Crate1" parent="Home" instance=ExtResource("32")]
+transform = Transform3D(0.95106, 0, 0.30902, 0, 1, 0, -0.30902, 0, 0.95106, -4.35, 0.05, -0.15)
 
-[node name="Crate2" type="MeshInstance3D" parent="Home"]
-transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, -4.2, 1.3, -0.2)
-material_override = ExtResource("13")
-mesh = SubResource("BoxMesh_32")
+[node name="Crate2" parent="Home" instance=ExtResource("33")]
+transform = Transform3D(0.9703, 0, -0.24192, 0, 1, 0, 0.24192, 0, 0.9703, -4.2, 1.15, -0.2)
 
-[node name="Barrel" type="MeshInstance3D" parent="Home"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.6, -0.4)
-material_override = ExtResource("14")
-mesh = SubResource("CylinderMesh_33")
+[node name="Barrel" parent="Home" instance=ExtResource("34")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.3, 0.05, -0.4)
+
+[node name="Radio" parent="Home" instance=ExtResource("37")]
+transform = Transform3D(0.866, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866, 2.2, 0.05, -1.9)
 
 [node name="Lantern1" parent="Home" instance=ExtResource("30")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0, -0.6)
@@ -608,139 +579,11 @@ mesh = SubResource("SphereMesh_1")
 [node name="Market" type="Node3D" parent="."]
 transform = Transform3D(0.91355, 0, -0.40674, 0, 1, 0, 0.40674, 0, 0.91355, 21, 4.5, -36)
 
-[node name="Grass" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(11, 0, 0, 0, 0.7, 0, 0, 0, 7.5, 0, -0.4, 0)
-material_override = ExtResource("15")
-mesh = SubResource("SphereMesh_1")
+[node name="Cliff" parent="Market" instance=ExtResource("36")]
+transform = Transform3D(9.2, 0, 0, 0, 4.8, 0, 0, 0, 6.2, 0, -0.2, -0.4)
 
-[node name="Upper" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.7, 0, -2.4, 0)
-material_override = ExtResource("27")
-mesh = SubResource("CylinderMesh_38")
-
-[node name="Tip" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.7, 0, -7.6, 0)
-material_override = ExtResource("27")
-mesh = SubResource("CylinderMesh_39")
-
-[node name="Hall" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, -0.6)
-material_override = ExtResource("16")
-mesh = SubResource("BoxMesh_40")
-
-[node name="Roof" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.7, -0.6)
-material_override = ExtResource("2")
-mesh = SubResource("BoxMesh_41")
-
-[node name="Front" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 2.7)
-material_override = ExtResource("17")
-mesh = SubResource("BoxMesh_42")
-
-[node name="Shine1" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.7, 1.35, 2.82)
-material_override = ExtResource("5")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_43")
-
-[node name="Shine2" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 1.35, 2.82)
-material_override = ExtResource("5")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_43")
-
-[node name="Shine3" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 2.82)
-material_override = ExtResource("5")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_43")
-
-[node name="Shine4" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 1.35, 2.82)
-material_override = ExtResource("5")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_43")
-
-[node name="Shine5" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.7, 1.35, 2.82)
-material_override = ExtResource("5")
-cast_shadow = 0
-mesh = SubResource("BoxMesh_43")
-
-[node name="Awning1" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 0.91355, -0.40674, 0, 0.40674, 0.91355, -4.95, 3.05, 3.5)
-material_override = ExtResource("2")
-mesh = SubResource("BoxMesh_44")
-
-[node name="Awning2" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 0.91355, -0.40674, 0, 0.40674, 0.91355, -3.85, 3.05, 3.5)
-material_override = ExtResource("18")
-mesh = SubResource("BoxMesh_44")
-
-[node name="Awning3" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 0.91355, -0.40674, 0, 0.40674, 0.91355, -2.75, 3.05, 3.5)
-material_override = ExtResource("2")
-mesh = SubResource("BoxMesh_44")
-
-[node name="Awning4" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 0.91355, -0.40674, 0, 0.40674, 0.91355, -1.65, 3.05, 3.5)
-material_override = ExtResource("18")
-mesh = SubResource("BoxMesh_44")
-
-[node name="Awning5" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 0.91355, -0.40674, 0, 0.40674, 0.91355, -0.55, 3.05, 3.5)
-material_override = ExtResource("2")
-mesh = SubResource("BoxMesh_44")
-
-[node name="Awning6" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 0.91355, -0.40674, 0, 0.40674, 0.91355, 0.55, 3.05, 3.5)
-material_override = ExtResource("18")
-mesh = SubResource("BoxMesh_44")
-
-[node name="Awning7" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 0.91355, -0.40674, 0, 0.40674, 0.91355, 1.65, 3.05, 3.5)
-material_override = ExtResource("2")
-mesh = SubResource("BoxMesh_44")
-
-[node name="Awning8" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 0.91355, -0.40674, 0, 0.40674, 0.91355, 2.75, 3.05, 3.5)
-material_override = ExtResource("18")
-mesh = SubResource("BoxMesh_44")
-
-[node name="Awning9" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 0.91355, -0.40674, 0, 0.40674, 0.91355, 3.85, 3.05, 3.5)
-material_override = ExtResource("2")
-mesh = SubResource("BoxMesh_44")
-
-[node name="Awning10" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 0.91355, -0.40674, 0, 0.40674, 0.91355, 4.95, 3.05, 3.5)
-material_override = ExtResource("18")
-mesh = SubResource("BoxMesh_44")
-
-[node name="Board" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(0.99863, 0.05234, 0, -0.05234, 0.99863, 0, 0, 0, 1, 0, 6.1, 2.2)
-material_override = ExtResource("19")
-mesh = SubResource("BoxMesh_45")
-
-[node name="BoardLeg1" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 5.2, 2.1)
-material_override = ExtResource("3")
-mesh = SubResource("CylinderMesh_46")
-
-[node name="BoardLeg2" type="MeshInstance3D" parent="Market"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 5, 2.1)
-material_override = ExtResource("3")
-mesh = SubResource("CylinderMesh_46")
-
-[node name="Name" type="Label3D" parent="Market"]
-transform = Transform3D(0.99863, 0.05234, 0, -0.05234, 0.99863, 0, 0, 0, 1, 0, 6.1, 2.42)
-pixel_size = 0.0098
-modulate = Color(0.66, 0.2, 0.15, 1)
-outline_modulate = Color(1, 0.95, 0.84, 1)
-text = "MERCADINHO"
-font_size = 128
-outline_size = 22
+[node name="Shop" parent="Market" instance=ExtResource("35")]
+transform = Transform3D(-1.55, 0, 0, 0, 1.55, 0, 0, 0, -1.55, 0, 0.3, -0.6)
 
 [node name="Rocks" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
@@ -751,23 +594,11 @@ transform = Transform3D(1.5, 0, 0, 0, 1.5, 0, 0, 0, 1.5, -19, -3.5, -16)
 [node name="Rock2" parent="Rocks" instance=ExtResource("31")]
 transform = Transform3D(1.15702, 0, 1.37888, 0, 1.8, 0, -1.37888, 0, 1.15702, 34, -1, -30)
 
-[node name="Bush" parent="Rocks/Rock2" index="2"]
-visible = false
-
-[node name="Body" parent="Rocks/Rock2" index="1"]
-material_override = ExtResource("26")
-
 [node name="Rock3" parent="Rocks" instance=ExtResource("31")]
 transform = Transform3D(-0.38203, 0, 2.16658, 0, 2.2, 0, -2.16658, 0, -0.38203, -31, 10, -48)
 
 [node name="Rock4" parent="Rocks" instance=ExtResource("31")]
 transform = Transform3D(-1.73205, 0, 1, 0, 2, 0, -1, 0, -1.73205, 20, -3, -14)
-
-[node name="Bush" parent="Rocks/Rock4" index="2"]
-visible = false
-
-[node name="Body" parent="Rocks/Rock4" index="1"]
-material_override = ExtResource("26")
 
 [node name="Rock5" parent="Rocks" instance=ExtResource("31")]
 transform = Transform3D(-2.4432, 0, -0.88925, 0, 2.6, 0, 0.88925, 0, -2.4432, -27, 1, -34)

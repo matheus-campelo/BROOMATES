@@ -1,60 +1,7 @@
 [gd_scene format=3]
 
-[sub_resource type="StandardMaterial3D" id="cloud"]
-albedo_color = Color(1.0, 0.95, 0.86, 1)
-roughness = 0.92
-rim_enabled = true
-rim = 0.35
-rim_tint = 0.4
-backlight_enabled = true
-backlight = Color(0.5, 0.36, 0.26, 1)
-
-[sub_resource type="SphereMesh" id="SphereMesh_1"]
-radius = 1.0
-height = 2.0
-radial_segments = 24
-rings = 12
+[ext_resource type="PackedScene" path="res://assets/models/prop_stylized_cloud.glb" id="1"]
 
 [node name="MenuCloud" type="Node3D"]
 
-[node name="Puff1" type="MeshInstance3D" parent="."]
-transform = Transform3D(1.1, 0, 0, 0, 0.72, 0, 0, 0, 0.9, 0, 0, 0)
-material_override = SubResource("cloud")
-cast_shadow = 0
-mesh = SubResource("SphereMesh_1")
-
-[node name="Puff2" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.792, 0, 0, 0, 0.5184, 0, 0, 0, 0.648, 1.05, -0.18, 0.1)
-material_override = SubResource("cloud")
-cast_shadow = 0
-mesh = SubResource("SphereMesh_1")
-
-[node name="Puff3" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.858, 0, 0, 0, 0.5616, 0, 0, 0, 0.702, -1.1, -0.15, 0.05)
-material_override = SubResource("cloud")
-cast_shadow = 0
-mesh = SubResource("SphereMesh_1")
-
-[node name="Puff4" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.726, 0, 0, 0, 0.4752, 0, 0, 0, 0.594, 0.45, 0.42, -0.1)
-material_override = SubResource("cloud")
-cast_shadow = 0
-mesh = SubResource("SphereMesh_1")
-
-[node name="Puff5" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.66, 0, 0, 0, 0.432, 0, 0, 0, 0.54, -0.5, 0.32, 0.15)
-material_override = SubResource("cloud")
-cast_shadow = 0
-mesh = SubResource("SphereMesh_1")
-
-[node name="Puff6" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.462, 0, 0, 0, 0.3024, 0, 0, 0, 0.378, 1.8, -0.34, 0)
-material_override = SubResource("cloud")
-cast_shadow = 0
-mesh = SubResource("SphereMesh_1")
-
-[node name="Puff7" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.495, 0, 0, 0, 0.324, 0, 0, 0, 0.405, -1.85, -0.32, 0)
-material_override = SubResource("cloud")
-cast_shadow = 0
-mesh = SubResource("SphereMesh_1")
+[node name="Visual" parent="." instance=ExtResource("1")]

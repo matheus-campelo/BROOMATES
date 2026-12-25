@@ -1,58 +1,11 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/broom_wood_dark.tres" id="1"]
-[ext_resource type="Material" path="res://assets/materials/broom_lamp.tres" id="2"]
-[ext_resource type="Material" path="res://assets/materials/broom_teal.tres" id="3"]
-
-[sub_resource type="SphereMesh" id="SphereMesh_1"]
-radius = 1.0
-height = 2.0
-radial_segments = 24
-rings = 12
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_34"]
-top_radius = 0.08
-bottom_radius = 0.12
-height = 4.2
-radial_segments = 14
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_35"]
-top_radius = 0.05
-bottom_radius = 0.05
-height = 0.8
-radial_segments = 10
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_36"]
-top_radius = 0.05
-bottom_radius = 0.27
-height = 0.2
-radial_segments = 18
-rings = 1
+[ext_resource type="PackedScene" path="res://assets/models/prop_lantern.glb" id="1"]
 
 [node name="Lantern" type="Node3D"]
 
-[node name="Pole" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.05, 0)
-material_override = ExtResource("1")
-mesh = SubResource("CylinderMesh_34")
-
-[node name="Arm" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.35, 4, 0)
-material_override = ExtResource("1")
-mesh = SubResource("CylinderMesh_35")
-
-[node name="Cap" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 3.86, 0)
-material_override = ExtResource("3")
-mesh = SubResource("CylinderMesh_36")
-
-[node name="Lamp" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.2, 0, 0, 0, 0.23, 0, 0, 0, 0.2, 0.68, 3.63, 0)
-material_override = ExtResource("2")
-cast_shadow = 0
-mesh = SubResource("SphereMesh_1")
+[node name="Visual" parent="." instance=ExtResource("1")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
 
 [node name="Light" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 3.4, 0.3)

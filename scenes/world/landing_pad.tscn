@@ -1,25 +1,10 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/arena_pad_teal.tres" id="1"]
-[ext_resource type="Material" path="res://assets/materials/arena_pad_amber.tres" id="2"]
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
-bottom_radius = 3
-height = 0.12
-radial_segments = 36
-rings = 1
-top_radius = 3
+[ext_resource type="PackedScene" path="res://assets/models/prop_landing_pad.glb" id="1"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_1"]
 height = 0.12
 radius = 3
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
-bottom_radius = 1.2
-height = 0.04
-radial_segments = 28
-rings = 1
-top_radius = 1.2
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_2"]
 height = 0.04
@@ -29,19 +14,11 @@ radius = 1.2
 collision_layer = 513
 collision_mask = 0
 
-[node name="Pad" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
-material_override = ExtResource("1")
-mesh = SubResource("CylinderMesh_1")
+[node name="Visual" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, 0)
 
 [node name="PadShape" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 shape = SubResource("CylinderShape3D_1")
-
-[node name="Inner" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
-material_override = ExtResource("2")
-mesh = SubResource("CylinderMesh_2")
 
 [node name="InnerShape" type="CollisionShape3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)

@@ -1,5 +1,30 @@
 # Changelog
 
+## 2026-12-25 — Pipeline 3D MVP Completo: 77 GLBs Stylized Toy PBR, QA Técnico, Crítica Visual e Integração Godot 4.7.2
+
+### Objetivo
+Produzir, auditar automaticamente via `tools/blender/verify_assets.py` (Blender 5.3.1 headless), aprovar visualmente (média 8,9/10 nos 6 lotes Blender e 9,1/10 nas 6 capturas reais Godot 4.7.2 D3D12 Forward+) e integrar todos os **77 arquivos `.glb` do MVP** nas cenas `.tscn` do projeto, documentando a proveniência de IA em `docs/DEPENDENCIES.md`.
+
+### Problemas encontrados e correções
+- **Renderização headless no Blender 5.3.1 no sandbox:** `BLENDER_EEVEE` travava sem contexto GPU e `read_factory_settings()` batia em `PermissionError` nas extensões do usuário. `tools/blender/verify_assets.py` foi configurado com `CYCLES` em CPU (`16` amostras beauty / `4` silhueta) e limpeza direta de datablocks em `bpy.data` com `--factory-startup`.
+- **Bounds de `char_wizard.glb` com `Icosphere` oculta:** `Icosphere` (80 tris, `visible=False`, `Z=[-1.0, 1.0]`) inflava a altura reportada para `3,02 m`. O verificador passou a exigir todas as 13 malhas na checagem nominal/triângulos, mas calcular altura e enquadramento apenas sobre malhas visíveis (`2,0201 m`, `boots_min_z = -0,000`).
+- **Teto `max_non_wizard_mesh_tris <= 5.000` em `tests/perf_check.gd`:** modelos multi-parte iniciais excediam 5k tris em uma única malha (vassouras, inimigos, hub e módulos 01–10). `verify_assets.py` passou a reprovar qualquer malha não-mago `> 5.000` tris e exigir sub-nós de cena (`Bell`/`Bulb`, `Key`, `Drum`/`Hook`, `Body`/`Hood`/`Handset`, `rune_glow`, `Blades`). Todos os artistas dividiram suas malhas em sub-meshes (`máx. global = hub_star_map/StarMap_1: 4.200 tris`).
+- **Refinamento visual pós-crítica (`@art-critic`):**
+  - *Inimigos (`#40` → 8,7/10):* capuz-crânio orgânico e núcleo coeso na Sombra de Fenda, torso contínuo e asas arqueadas com penas em camadas no Pombo, prancheta luminosa voltada à frente no Fiscal e lintel chanfrado com parafusos/faixas na Porta com Placa de Peso.
+  - *Vassouras (`#52` → 9,3/10):* feixes de palha em fita sobrepostos em todas as 4 vassouras (removendo cones rígidos) e virola creme + tiras de couro com fivelas no `prop_broom_seat.glb`.
+  - *Hub/Módulos 01–05 (`#57` → 8,7/10):* toldo contínuo, paredes laterais detalhadas e interior mobiliado no `prop_skylight_shop.glb`, estratos rochosos no `prop_sky_rock.glb`, nuvem cheia no `prop_stylized_cloud.glb`, escarpas múltiplas + vigas sob ilhas/módulos e interiores/claraboias enriquecidos nos módulos 02–05.
+  - *Godot in-engine (`#89` → 9,1/10):* logo `BROOMMATES` estabilizado no menu, `Label3D` afastados `0,04 m` das placas com melhor nitidez, `RingCounter` elevado sobre o Anel 1, oficina do Hub com vigas/lanterna/placa ampla e pedras chanfradas, meio-fio alinhado no `module_01_parking_lot`, HUD sem sobreposição e pilares trocados por árvores/anel no `broom_test`, e neblina desativada na captura de `asset_gallery.tscn`.
+- **Regressão de `char_wizard.glb` e `docs/DEPENDENCIES.md` após merge em `7cfd814`:** a auditoria final detectou que `assets/models/char_wizard.glb` voltara ao arquivo base do `HEAD` (`1.642.464 B`, sem shape keys `blink`/`mouth_o`/`effort_grimace`). `@wizard-artist` reexecutou `tools/blender/wizard/refine_wizard.py`, restaurando `1.726.140 B` / `18.110` tris com todos os contratos de CI; `verify_assets.py` confirmou **77/77 PASS, 0 FAIL**. `docs/DEPENDENCIES.md` foi atualizado com a tabela completa dos 77 GLBs.
+
+### Resultado final verificado
+- **77/77 GLBs aprovados** em `assets/models/` (`verify_assets.py --no-render`: `TOTAL=77 PASS=77 FAIL=0`, maior malha não-mago `4.200 <= 5.000` tris):
+  - `wizard-artist` (10 GLBs, 9,2/10): `char_wizard.glb` + 5 chapéus + 3 barbas + `prop_hat_house.glb`.
+  - `broom-artist` (11 GLBs, 9,3/10): 4 vassouras + `prop_broom_seat.glb`, `prop_winch.glb`, `prop_arcane_horn.glb`, `prop_bait_chicken.glb`, `prop_grimoire.glb`, `prop_contract.glb`, `prop_altar.glb`.
+  - `enemy-artist` (9 GLBs, 8,7/10): 4 inimigos + 3 armadilhas + 2 puzzles coop.
+  - `loot-artist` (23 GLBs, 9,0/10): 6 loots + 4 scraps + 3 travessia aérea + 2 lore props + 8 props ativos de cena.
+  - `hub-artist` (15 GLBs, 8,7/10): `hub_dock_island.glb` + 5 terminais + `module_01..05.glb` + `prop_skylight_shop.glb`, `prop_sky_rock.glb`, `prop_toy_tree.glb`, `prop_stylized_cloud.glb`.
+  - `world-artist` (9 GLBs, 8,6/10): `module_06..10.glb` + 4 props de cenário (`env_*`).
+
 ## 2026-12-25 — M2.7d: VFX vassoura/altar, squash & stretch e toggle de tremor (`m2/track-b`)
 
 ### Objetivo
