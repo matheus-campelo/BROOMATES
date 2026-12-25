@@ -115,10 +115,8 @@ func _the_night_ends_at_the_counter() -> void:
 	await _all_show("objective", "", "and closes it")
 	_equal([_game.phase, _game.night], [GameManagerNode.PREPARATION, 2], "the next night waits for them")
 	_press(LATE, KEY_G, true)
-	await _until(func() -> bool: return not [] in _probe.all_show("stamps"))
-	_equal(_probe.all_show("stamps").map(func(stamps: Array) -> Array:
-		return stamps.map(func(stamp: String) -> String: return stamp.get_slice(":", 0))),
-			_in_each_game(["PASSAGEIRO CLANDESTINO · Aprendiz 2"]), "every game reads who watched the most")
+	for slot: int in [PILOT, CLIMBER, LATE]:
+		await _shows(slot, "stamps", "PASSAGEIRO CLANDESTINO · Aprendiz 2")
 	_press(LATE, KEY_G, false)
 
 
