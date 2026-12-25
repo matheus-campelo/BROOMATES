@@ -70,17 +70,20 @@ func request_hands(act: PlayerHands.Act, crate: int, aim: Vector3, charge: float
 			or bool(wizard.call(&"is_tumbled")):
 		return
 	var hands: CarryHands = CarryHands.of(wizard)
+	var item: LootItem = hands.get_held_body() as LootItem
 	if not hands.is_busy():
 		if act == PlayerHands.Act.GRAB and crate >= 0 and crate < _crates.size():
 			_give(_crates[crate], hands)
 		elif act == PlayerHands.Act.TAKE_OUT:
 			hands.take_out()
 	elif act == PlayerHands.Act.PUT_DOWN:
+		if item != null:
+			item.soften()
 		hands.put_down()
 	elif act == PlayerHands.Act.THROW and aim.is_finite() and is_finite(charge):
 		hands.release_held(hands.throw_velocity(aim.normalized(), charge))
-	elif act in [PlayerHands.Act.USE, PlayerHands.Act.STOP_USE] and hands.get_held_body() is LootItem:
-		(hands.get_held_body() as LootItem).press(act == PlayerHands.Act.USE)
+	elif act in [PlayerHands.Act.USE, PlayerHands.Act.STOP_USE] and item != null:
+		item.press(act == PlayerHands.Act.USE)
 
 
 func _give(crate: SharedCrate, hands: CarryHands) -> void:

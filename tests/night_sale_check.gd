@@ -12,8 +12,12 @@ extends BookGamesCheck
 const HOST: int = 0
 const SELLER: int = 1
 const LATE: int = 2
-## In the order of the loot: a can, two parts, two batteries and two crates of bottles.
-const WHOLE: Array = [15, 25, 25, 35, 35, 45, 45]
+## The same scrap every night, so that the coins below are known.
+const SCRAP: Array[ItemData] = [preload("res://data/items/expired_can.tres"),
+		preload("res://data/items/broken_part.tres"), preload("res://data/items/broken_part.tres"),
+		preload("res://data/items/car_battery.tres"), preload("res://data/items/car_battery.tres"),
+		preload("res://data/items/bottle_crate.tres"), preload("res://data/items/bottle_crate.tres")]
+const WHOLE: Array = [15, 25, 25, 35, 35, 45, 45, 0, 0, 0]
 const CAN: int = 0
 const BOTTLES: int = 5
 const APPRENTICE: Array = [&"apprentice_broom", ""]
@@ -38,6 +42,7 @@ func _play() -> void:
 	await _enter_with(2)
 	_arena = current_scene.get_node(^"GreyboxArena") as GreyboxArena
 	_loot = _sale.loot()
+	_lay_scrap()
 	await _the_loot_waits_on_the_island()
 	await _a_fall_costs_coins()
 	await _the_counter_is_shut_until_they_come_back()
@@ -58,15 +63,34 @@ func _the_loot_waits_on_the_island() -> void:
 	_equal(_is_laid_out(), true, "each piece at a place of its own on the island")
 
 
+func _lay_scrap() -> void:
+	(current_scene.get_node(^"LootSync") as LootSync).lay_out(SCRAP)
+
+
 func _is_laid_out() -> bool:
-	var spots: Array[Node] = get_nodes_in_group(LootSync.SPOTS)
 	return _probe.all_show("loot_at").all(func(places: Array) -> bool:
-		return range(spots.size()).all(func(index: int) -> bool:
-			return places[index].distance_to((spots[index] as Node3D).global_position) < 0.4))
+		var taken: Dictionary[Node, bool] = {}
+		for place: Vector3 in places.slice(0, SCRAP.size()):
+			for spot: Node in get_nodes_in_group(LootSync.SPOTS):
+				if place.distance_to((spot as Node3D).global_position) < 0.4:
+					taken[spot] = true
+		return taken.size() == SCRAP.size())
 
 
-## GDD 3.3: more than 4 m/s, which is a fall of 0.82 m.
+## GDD 3.3: more than 4 m/s, which is a fall of 0.82 m. Hands hold a can higher than that.
 func _a_fall_costs_coins() -> void:
+	var lane: Vector3 = YARD + Vector3(4.0, 0.0, 0.0)
+	_lay(CAN, lane)
+	_put(SELLER, lane + Vector3(0.0, 0.0, 1.0))
+	await _shows(SELLER, "prompt", "[E] Pegar Lata vencida")
+	await _tap(SELLER, KEY_E)
+	await _shows(SELLER, "prompt", "Arremessar")
+	_probe.walk_to.rpc_id(_net.peer_at(SELLER), lane + Vector3(0.0, 0.0, -5.0), 1.0, 1.0)
+	await _until(func() -> bool: return _probe.place(SELLER).z < lane.z - 1.0)
+	await _tap(SELLER, KEY_E)
+	await _probe.arrived
+	_equal([_loot[CAN].holder, _probe.all_show("loot")], [0, _in_each_game(WHOLE)],
+			"a can put down on the way loses nothing")
 	_lay(BOTTLES, YARD)
 	_put(SELLER, YARD + Vector3(0.0, 0.0, 1.3))
 	await _shows(SELLER, "prompt", "[E] Pegar Engradado de garrafas (45 moedas)")
@@ -143,9 +167,20 @@ func _the_second_press_closes_the_night() -> void:
 	_equal([_economy.pages, _economy.equipped], [{&"telekinetic_push": 1}, [&"telekinetic_push"]],
 			"with the page, ready for it")
 	await _all_show("page", "Em branco", "the next book is blank")
-	await _all_show("loot", WHOLE, "and there is new loot")
+	await _until(_shows_the_draw)
+	_equal(_shows_the_draw(), true, "every game has what the host drew for the new night, whole")
+	_lay_scrap()
 	await _until(_is_laid_out)
 	_equal(_is_laid_out(), true, "back on the island, the sold pieces too")
+
+
+func _shows_the_draw() -> bool:
+	var drawn: Array = _loot.map(func(item: LootItem) -> ItemData: return item.data)
+	var pieces: int = drawn.size() - drawn.count(null)
+	return pieces >= NightPool.FEWEST and _probe.each_shows("kinds", drawn.map(
+			func(data: ItemData) -> StringName: return data.id if data != null else &"")) \
+			and _probe.each_shows("loot", drawn.map(
+			func(data: ItemData) -> int: return data.base_value if data != null else 0))
 
 
 ## GDD 3.6. The guest had the bottles in hands last, and the host lost hat and beard.

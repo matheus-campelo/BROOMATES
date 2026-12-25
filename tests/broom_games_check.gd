@@ -169,7 +169,8 @@ func _in_each_game(value: Variant) -> Array:
 ## The game of that player says it on the screen.
 func _shows(slot: int, where: String, text: String) -> void:
 	await _until(func() -> bool: return text in str(_probe.shown_by(slot, where)))
-	_equal(text in str(_probe.shown_by(slot, where)), true, "game %d says: %s" % [slot + 1, text])
+	var said: String = str(_probe.shown_by(slot, where))
+	_equal(text if text in said else said, text, "game %d says: %s" % [slot + 1, text])
 
 
 func _tap(slot: int, key: Key) -> void:

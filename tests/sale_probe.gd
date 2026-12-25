@@ -1,8 +1,8 @@
 class_name SaleProbe
 extends BookProbe
 ## BookProbe for the checks of the night's sale: also tells what each game shows of the
-## loot, of the Guild's two screens, of the stamps in anybody's contract and of the broom
-## they have.
+## loot, slot by slot, of the Guild's two screens, of the stamps in anybody's contract and
+## of the broom they have.
 
 var _losses: Array[int] = []
 var _hears_hits: bool = false
@@ -27,6 +27,8 @@ func _observe() -> Dictionary:
 		get_tree().current_scene.get_node(^"VfxDirector").child_entered_tree.connect(_count_loss)
 	var kit: Node3D = broom().get_node_or_null(^"Visual/Kit") as Node3D
 	report.merge({
+		"kinds": loot().map(func(item: LootItem) -> StringName:
+			return item.data.id if item.is_visible_in_tree() else &""),
 		"loot": loot().map(func(item: LootItem) -> int: return item.worth()),
 		"loot_at": loot().map(func(item: LootItem) -> Vector3: return item.global_position),
 		"losses": _losses,

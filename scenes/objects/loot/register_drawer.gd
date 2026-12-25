@@ -9,17 +9,23 @@ const RATTLE_EVERY_M: float = 1.6
 const OPEN_M: float = 0.16
 
 var _walked_m: float = 0.0
-var _last_at: Vector3 = Vector3.ZERO
+## Where its carrier was, or INF while nobody carries it.
+var _last_at: Vector3 = Vector3.INF
 
 @onready var _drawer: Node3D = $Drawer
 
 
+## It counts the steps of whoever carries it: the way up from the floor is not a walk.
 func _physics_process(_delta: float) -> void:
-	_walked_m += body.global_position.distance_to(_last_at)
-	_last_at = body.global_position
-	if body.holder == 0:
+	var hands: CarryHands = CarryHands.on(body)
+	if hands == null:
 		_walked_m = 0.0
-	elif _walked_m >= RATTLE_EVERY_M:
+		_last_at = Vector3.INF
+		return
+	if _last_at.is_finite():
+		_walked_m += _last_at.distance_to(hands.global_position)
+	_last_at = hands.global_position
+	if _walked_m >= RATTLE_EVERY_M:
 		_walked_m = 0.0
 		_rattle()
 

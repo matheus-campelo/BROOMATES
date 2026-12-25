@@ -22,6 +22,9 @@ const GRABBABLE: StringName = &"grabbable"
 const TOOL: StringName = &"tool"
 ## Integrity that each m/s above what it bears takes.
 const LOSS_PER_MPS: float = 0.1
+## What is put down on purpose has this long to reach the floor unharmed: from the height
+## of the hands a small one lands at just over the 4 m/s that would break it.
+const SOFT_S: float = 0.6
 ## From farther it is a few pixels, and ten of them cost a draw call for each color.
 const SHOW_M: float = 60.0
 ## The flags: the integrity in the lowest 7 bits, then whether it is on, and in the high
@@ -39,6 +42,7 @@ var _use: ItemUse = null
 var _worth: int = 0
 var _was_on: bool = false
 var _hits: FragileHits = null
+var _soft_left_s: float = 0.0
 
 @onready var _layer: int = collision_layer
 
@@ -84,6 +88,7 @@ func _physics_process(delta: float) -> void:
 	if data == null:
 		return
 	if _hits != null:
+		_soft_left_s -= delta
 		last_holder = holder if holder != 0 else last_holder
 		var loose: Array[Node] = []
 		if is_in_group(GRABBABLE):
@@ -106,6 +111,11 @@ func worth() -> int:
 func mend() -> void:
 	last_holder = 0
 	ItemWorth.set_integrity(self, 1.0)
+
+
+## Host only: whoever has it in hands is about to put it down.
+func soften() -> void:
+	_soft_left_s = SOFT_S
 
 
 ## Host only: the key of whoever has it in hands.
@@ -133,6 +143,8 @@ func _notice_loss() -> void:
 
 
 func _on_hit(_at: Vector3, change: Vector3) -> void:
+	if _soft_left_s > 0.0:
+		return
 	var loss: float = (change.length() - data.impact_damage_speed) * LOSS_PER_MPS
 	ItemWorth.set_integrity(self, snappedf(ItemWorth.integrity_of(self) - loss, ItemWorth.PERCENT))
 	noise_made.emit(data.noise_on_break)
