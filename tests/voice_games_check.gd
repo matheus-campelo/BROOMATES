@@ -14,14 +14,14 @@ var _probe: VoiceProbe = VoiceProbe.new()
 
 func _add_probe() -> void:
 	# Or this would change the choices of whoever runs it.
-	VoiceSettings.file_path = "user://voice_check_%d.cfg" % OS.get_process_id()
+	SettingsFile.path = "user://voice_check_%d.cfg" % OS.get_process_id()
 	_probe.name = &"Probe"
 	root.add_child(_probe)
 
 
 func _end(suite: String) -> void:
 	await _close_room()
-	DirAccess.remove_absolute(VoiceSettings.file_path)
+	DirAccess.remove_absolute(SettingsFile.path)
 	_finish(suite)
 
 

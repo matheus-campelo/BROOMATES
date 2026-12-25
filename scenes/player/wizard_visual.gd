@@ -155,6 +155,7 @@ func _build_model() -> void:
 			add_child(wrapper)
 	_build_emblem()
 	_animator.setup(_skeleton, get_path_to(_skeleton))
+	add_child(SquashStretch.new(_model, _animator))
 	_life_rig = WizardLifeRig.new()
 	add_child(_life_rig)
 	_life_rig.setup(_skeleton, float(get_instance_id() % 628) / 100.0)

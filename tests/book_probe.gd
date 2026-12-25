@@ -26,18 +26,23 @@ func _observe() -> Dictionary:
 		"book_there": book.is_visible_in_tree(),
 		"clock": clock.text if clock.is_visible_in_tree() else "",
 		"altars": altars.map(func(altar: SpellAltar) -> int: return altar.state),
-		"channels": range(altars.size()).filter(func(index: int) -> bool:
-			return _is_channelling(altars[index])),
+		"channels": altars.map(_shown_by),
 		"paused": get_tree().paused,
 	})
 	return report
 
 
-## With its light and its sound.
-func _is_channelling(altar: Node) -> bool:
-	return (altar.get_node(^"Beam") as Node3D).visible \
-			and altar.find_children("*", "AudioStreamPlayer3D", true, false).any(
-			func(sound: AudioStreamPlayer3D) -> bool: return sound.playing)
+## What of a copy is seen and heard at that altar.
+func _shown_by(altar: Node) -> String:
+	var signs: PackedStringArray = []
+	if (altar.get_node(^"Beam") as Node3D).visible:
+		signs.append("light")
+	if (altar.get_node(^"AltarChannel") as AltarChannel).is_playing():
+		signs.append("energy")
+	if altar.find_children("*", "AudioStreamPlayer3D", true, false).any(
+			func(sound: AudioStreamPlayer3D) -> bool: return sound.playing):
+		signs.append("sound")
+	return " ".join(signs)
 
 
 ## What a changed game could send to fill the book or the group's purse.

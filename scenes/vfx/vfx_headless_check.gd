@@ -19,6 +19,7 @@ class BroomStub:
 	extends Node3D
 	signal anchor_engaged
 	signal anchor_released
+	signal impact_wobble(speed: float)
 func _initialize() -> void:
 	call_deferred(&"_run")
 func _run() -> void:
@@ -32,7 +33,8 @@ func _run() -> void:
 	total_budget += await _test_ring()
 	total_budget += await _test_fragile()
 	total_budget += await _test_splash()
-	_check(total_budget <= 220, "orcamento total dos 6 efeitos <= 220 (%d)" % total_budget)
+	total_budget += await _test_altar()
+	_check(total_budget <= 220, "orcamento total dos 7 efeitos <= 220 (%d)" % total_budget)
 	VfxCameraCheck.new().run(root, _check)
 	await _test_director()
 	print("VFX SUMMARY: %d passed, %d failed" % [_passed, _failed])
@@ -81,10 +83,10 @@ func _test_stars() -> int:
 	await process_frame
 	return stars.particle_budget() if is_instance_valid(stars) else 0
 func _test_turbo() -> int:
-	var turbo: TurboTrail = _spawn("res://scenes/vfx/turbo_trail.tscn") as TurboTrail
+	var turbo: BroomTurbo = _spawn("res://scenes/vfx/vfx_broom_turbo.tscn") as BroomTurbo
 	await process_frame
 	turbo.set_turbo(true, 0.9)
-	_check(turbo.is_playing() and absf(turbo.turbo_ratio() - 0.9) < 0.001, "TurboTrail.set_turbo liga o rastro (ratio=velocidade)")
+	_check(turbo.is_playing() and absf(turbo.turbo_ratio() - 0.9) < 0.001, "BroomTurbo.set_turbo liga o rastro (ratio=velocidade)")
 	# Speedlines proporcionais a velocidade, canal proprio:
 	var lines: GPUParticles3D = turbo.get_node("Speedlines") as GPUParticles3D
 	turbo.set_speed_ratio(0.2)
@@ -94,8 +96,8 @@ func _test_turbo() -> int:
 	turbo.set_turbo(false)
 	_check(turbo.turbo_ratio() == 0.0 and turbo.speedlines_emitting(), "soltar turbo mantem speedlines da velocidade")
 	turbo.stop()
-	_check(not turbo.is_playing(), "TurboTrail.stop desliga os dois canais")
-	var budget: int = _check_budget(turbo, "TurboTrail")
+	_check(not turbo.is_playing(), "BroomTurbo.stop desliga os dois canais")
+	var budget: int = _check_budget(turbo, "BroomTurbo")
 	turbo.queue_free()
 	await process_frame
 	return budget
@@ -130,6 +132,32 @@ func _test_splash() -> int:
 	splash.queue_free()
 	await process_frame
 	return budget
+## Intent: docs/ART_DIRECTION.md 4, "energia subindo durante os 3s de transcrição".
+func _test_altar() -> int:
+	var altar: AltarChannel = _spawn("res://scenes/vfx/vfx_altar_channel.tscn") as AltarChannel
+	await process_frame
+	var ring: Node3D = altar.get_node("Wave0") as Node3D
+	altar.set_progress(0.5)
+	altar._process(0.1)
+	var low: float = ring.position.y
+	altar._process(0.5)
+	_check(altar.is_playing() and ring.visible and ring.position.y > low + 0.2, "energy climbs the altar during a copy (%.2f to %.2f m)" % [low, ring.position.y])
+	altar.set_progress(0.0)
+	_check(not altar.is_playing() and not ring.visible, "and nothing is left of it after")
+	var budget: int = _check_budget(altar, "AltarChannel")
+	altar.queue_free()
+	await process_frame
+	return budget
+## Intent: docs/PROGRESS.md M2.7d, "trauma proporcional ao impacto": 10 m/s is the whole of
+## it, and from 8 m away it falls to nothing at 20 m.
+func _test_hits(director: VfxDirector, broom: BroomStub, camera: Camera3D) -> void:
+	var felt: Array[float] = []
+	for hit: Array in [[4.0, 5.0], [8.0, 5.0], [8.0, 14.0], [8.0, 30.0]]:
+		director.camera_juice().bind(camera)  # forgets the last one
+		camera.global_position = broom.global_position + Vector3.BACK * float(hit[1])
+		broom.impact_wobble.emit(float(hit[0]))
+		felt.append(snappedf(director.camera_juice().get_trauma(), 0.01))
+	_check(felt == [0.4, 0.8, 0.4, 0.0], "a hit of the broom shakes by its speed and how near it is (%s)" % [felt])
 func _test_director() -> void:
 	var director: VfxDirector = (load("res://scenes/vfx/vfx_director.tscn")
 			as PackedScene).instantiate() as VfxDirector
@@ -155,7 +183,7 @@ func _test_director() -> void:
 	var before: int = director.get_child_count()
 	wizard.tumble_started.emit(1.6, Vector3.RIGHT)
 	_check(director.get_child_count() > before, "tumble_started spawna poeira via diretor")
-	_check(director.camera_juice().get_trauma() > 0.0, "tumble_started gera shake")
+	_check(director.camera_juice().get_trauma() == 0.0, "whoever tumbles shakes their own camera: the director does not do it twice")
 	var stars: TumbleStars = wizard.get_node("TumbleStars") as TumbleStars
 	_check(stars != null and stars.is_playing(), "tumble_started liga as estrelas no mago")
 	wizard.tumble_ended.emit()
@@ -173,9 +201,10 @@ func _test_director() -> void:
 	_check(director.get_child_count() == before + 5, "2 tombos, anel, abismo e ancora spawnam um efeito cada (%d)"
 			% (director.get_child_count() - before))
 	director.set_turbo(true, 1.0)
-	var trail: TurboTrail = broom.get_node("TurboTrail") as TurboTrail
+	var trail: BroomTurbo = broom.get_node("BroomTurbo") as BroomTurbo
 	_check(trail != null and trail.is_playing(), "set_turbo liga o rastro na vassoura")
 	director.set_turbo(false)
+	_test_hits(director, broom, camera)
 	# Pouso por polling: cai rapido e toca o chao.
 	wizard.on_floor = false
 	wizard.velocity = Vector3(0.0, -8.0, 0.0)

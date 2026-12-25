@@ -197,7 +197,7 @@ func _bind_juice() -> void:
 	if shield != null and vfx != null:
 		shield.blocked.connect(func(speed: float) -> void:
 			vfx.call(&"play_ring_glow_at", shield.global_position, 1.4)
-			if juice != null: juice.call(&"add_shake", clampf(speed * 0.04, 0.15, 0.4)))
+			vfx.call(&"feel_hit", speed * 0.4, shield.global_position))
 	if vfx != null: BroomToolEffects.bind(_broom as Broom, vfx as VfxDirector)
 	_bind_p2_verbs(audio, vfx)
 	hud.call(&"on_turbo_state_changed", float(_broom.call(&"get_turbo_charge")),

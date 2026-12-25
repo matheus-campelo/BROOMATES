@@ -13,6 +13,7 @@ func run(root: Window, check_cb: Callable) -> void:
 	_check_cb = check_cb
 	_test_camera_juice()
 	_test_single_owner()
+	_test_shake_switched_off()
 
 
 func _check(condition: bool, label: String) -> void:
@@ -73,3 +74,32 @@ func _test_single_owner() -> void:
 	juice.unbind()
 	rig.queue_free()
 	juice.queue_free()
+
+
+## Intent: docs/PROGRESS.md M2.7d, "toggle em user://settings.cfg [...] desligável
+## (acessibilidade)", with the file as docs/CONTRACTS.md 8 has it.
+func _test_shake_switched_off() -> void:
+	var own: String = SettingsFile.path
+	SettingsFile.path = "user://vfx_check_%d.cfg" % OS.get_process_id()
+	for choice: String in ["true", "false"]:
+		var file: FileAccess = FileAccess.open(SettingsFile.path, FileAccess.WRITE)
+		file.store_string("[accessibility]\n\ncamera_shake=%s\n" % choice)
+		file.close()
+		var camera: Camera3D = Camera3D.new()
+		camera.fov = 70.0
+		_root.add_child(camera)
+		var juice: CameraJuice = CameraJuice.new()
+		camera.add_child(juice)
+		juice.add_shake(1.0)
+		juice.kick_fov(4.0)
+		var moved: float = 0.0
+		var widest: float = 0.0
+		for step: int in 6:
+			juice._process(0.05)
+			moved += absf(camera.h_offset) + absf(camera.v_offset) + absf(camera.rotation.z)
+			widest = maxf(widest, camera.fov)
+		_check((moved > 0.0) == (choice == "true") and widest > 71.0,
+				"camera_shake=%s: a hit moves the camera by %.3f, and its FOV kick stays" % [choice, moved])
+		camera.queue_free()
+	DirAccess.remove_absolute(SettingsFile.path)
+	SettingsFile.path = own
