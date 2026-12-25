@@ -57,7 +57,9 @@ func _ready() -> void:
 	_address.text_submitted.connect(func(_text: String) -> void: _enter_or_cancel())
 	_address.gui_input.connect(_on_field_input)
 	_training.pressed.connect(_leave_for.bind(TRAINING_PATH))
-	_quit.pressed.connect(get_tree().quit)
+	# After the click, which is one of the sounds that have to end.
+	_quit.pressed.connect(get_tree().root.propagate_notification.bind(
+			NOTIFICATION_WM_CLOSE_REQUEST), CONNECT_DEFERRED)
 	for button: JuicyButton in [_return, _create, _join, _enter, _training, _quit]:
 		button.sound_through(_audio)
 	_net.connection_state_changed.connect(_on_state_changed)

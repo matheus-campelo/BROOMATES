@@ -46,6 +46,13 @@ func _process(_delta: float) -> void:
 		voice.sound_from(ears, ears.to_global(Vector3.FORWARD), SIDE_BY_SIDE_M)
 
 
+## A voice keeps its own hold on the sound that AudioManager waits for (CONTRACTS 5.2).
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		for peer_id: int in voices.keys():
+			_on_player_left(peer_id)
+
+
 ## Nobody listens to a player who is not in a room.
 func _on_state_changed(state: StringName) -> void:
 	if state == NetworkManagerNode.OFFLINE:
