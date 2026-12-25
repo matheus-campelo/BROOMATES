@@ -43,8 +43,7 @@ func _process(delta: float) -> void:
 
 ## The plain broom that the kit of this model goes on.
 func show_on(plain: Node3D) -> void:
-	_model.add_child(plain.duplicate())
-	_model.add_child(broom.make_kit())
+	_model.add_child(broom.make_kit() if broom.kit != null else plain.duplicate())
 	for part: Node in _model.find_children("*", "GeometryInstance3D", true, false):
 		(part as GeometryInstance3D).visibility_range_end = SHOW_M
 

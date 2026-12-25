@@ -78,6 +78,9 @@ func _fit() -> void:
 	if old != null:
 		_plain.remove_child(old)
 		old.queue_free()
+	var apprentice: Node3D = _plain.get_node_or_null(^"Model") as Node3D
+	if apprentice != null:
+		apprentice.visible = model.kit == null
 	if model.kit == null:
 		return
 	var kit: Node3D = model.make_kit()

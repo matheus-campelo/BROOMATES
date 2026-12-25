@@ -11,6 +11,8 @@
 [ext_resource type="Resource" path="res://data/cosmetics/short_braid.tres" id="r9"]
 [ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="1"]
 [ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/cosmetic_hat_pointy.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/models/cosmetic_beard_classic.glb" id="11"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_1"]
 top_radius = 1.35
@@ -68,3 +70,9 @@ cosmetic = ExtResource("r8")
 [node name="ShortBraid" parent="." instance=ExtResource("r3")]
 transform = Transform3D(0.12187, 0, -0.99255, 0, 1, 0, 0.99255, 0, 0.12187, -2.43174, 0, -1.60142)
 cosmetic = ExtResource("r9")
+
+[node name="PointyHatDisplay" parent="." instance=ExtResource("10")]
+transform = Transform3D(0.85, 0, 0, 0, 0.85, 0, 0, 0, 0.85, -1.18, 0.085, 0.35)
+
+[node name="ClassicBeardDisplay" parent="." instance=ExtResource("11")]
+transform = Transform3D(-0.85, 0, 0, 0, 0.85, 0, 0, 0, -0.85, 1.18, 0.35, 0.35)

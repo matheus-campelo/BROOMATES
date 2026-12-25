@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scenes/world/interactable.gd" id="3"]
 [ext_resource type="Shader" path="res://assets/materials/star_chart.gdshader" id="4"]
 [ext_resource type="Texture2D" path="res://assets/materials/palette_atlas.png" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_star_map.glb" id="6"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_chart"]
 shader = ExtResource("4")
@@ -24,6 +25,9 @@ size = Vector3(1.8, 1.8, 1)
 script = ExtResource("1")
 
 [node name="Screen" parent="." instance=ExtResource("2")]
+
+[node name="Model" parent="." instance=ExtResource("6")]
+transform = Transform3D(1.05, 0, 0, 0, 1.06, 0, 0, 0, 0.58, 0, -0.87, -0.35)
 
 [node name="Chart" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.09, 0.369)
