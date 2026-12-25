@@ -212,32 +212,28 @@ func _test_online_world_wiring_and_rate_limit() -> void:
 
 	# Offline local fallback via wheel signal.
 	if ping_sync != null and wheel != null and net.state == NetworkManagerNode.OFFLINE:
+		hud.clear_all()
 		var before: int = ping_sync.get_active_ping_count()
 		wheel.ping_chosen.emit(WorldPing.Kind.LOOT)
-		_check(ping_sync.get_active_ping_count() == before + 1,
-				"wheel ping_chosen spawns WorldPing offline")
-
-		# Host validation and 1.0s per-slot rate-limit check.
-		_check(ping_sync._can_accept_ping(0, WorldPing.Kind.HERE, Vector3.ONE, 10.0),
-				"host accepts valid ping at t=10.0")
+		_check(ping_sync.get_active_ping_count() == before + 1, "wheel spawns WorldPing")
+		_check(hud.get_active_texts() == ["[P1 Azul]: Loot / Grimório!"], "LOOT has 1 caption")
+		hud.clear_all()
+		wheel.ping_chosen.emit(WorldPing.Kind.SALUTE)
+		var salute_pos: Vector3 = ping_sync._active_pings.back().position - Vector3(0.0, WorldPing.HEIGHT_OFFSET_M, 0.0)
+		var wizard: Node3D = world.get_node(^"WizardPlayer") as Node3D
+		_check(hud.get_active_texts() == ["[P1 Azul]: Saudação Arcana!"], "SALUTE has 1 caption")
+		_check(salute_pos.distance_to(wizard.global_position) < 0.05, "SALUTE spawns at wizard")
+		_check(ping_sync._can_accept_ping(0, WorldPing.Kind.HERE, Vector3.ONE, 10.0), "valid ping")
 		ping_sync._last_ping_at[0] = 10.0
-		_check(not ping_sync._can_accept_ping(0, WorldPing.Kind.DANGER, Vector3.ONE, 10.5),
-				"host blocks second ping within 1.0s")
-		_check(ping_sync._can_accept_ping(1, WorldPing.Kind.DANGER, Vector3.ONE, 10.5),
-				"host rate-limit is per slot")
-		_check(ping_sync._can_accept_ping(0, WorldPing.Kind.SALUTE, Vector3.ONE, 11.1),
-				"host accepts ping after 1.0s")
-		_check(not ping_sync._can_accept_ping(0, 99, Vector3.ZERO, 20.0),
-				"host rejects invalid ping kind")
-		_check(not ping_sync._can_accept_ping(0, WorldPing.Kind.HERE, Vector3(NAN, 0.0, 0.0), 20.0),
-				"host rejects non-finite ping position")
-		_check(not ping_sync._can_accept_ping(-1, WorldPing.Kind.HERE, Vector3.ZERO, 20.0),
-				"host rejects negative slot")
-		# Forged direct request_ping while sender not in crew spawns nothing.
+		_check(not ping_sync._can_accept_ping(0, WorldPing.Kind.DANGER, Vector3.ONE, 10.5), "rate-limit")
+		_check(ping_sync._can_accept_ping(1, WorldPing.Kind.DANGER, Vector3.ONE, 10.5), "per-slot limit")
+		_check(ping_sync._can_accept_ping(0, WorldPing.Kind.SALUTE, Vector3.ONE, 11.1), "cooldown ok")
+		_check(not ping_sync._can_accept_ping(0, 99, Vector3.ZERO, 20.0), "bad kind rejected")
+		_check(not ping_sync._can_accept_ping(0, WorldPing.Kind.HERE, Vector3(NAN, 0, 0), 20.0), "NaN rejected")
+		_check(not ping_sync._can_accept_ping(-1, WorldPing.Kind.HERE, Vector3.ZERO, 20.0), "neg slot rejected")
 		var before_rl: int = ping_sync.get_active_ping_count()
 		ping_sync.request_ping(WorldPing.Kind.HERE, Vector3(1.0, 0.0, 1.0))
-		_check(ping_sync.get_active_ping_count() == before_rl,
-				"unregistered sender request_ping is ignored")
+		_check(ping_sync.get_active_ping_count() == before_rl, "unregistered sender ignored")
 
 	world.queue_free()
 	await process_frame

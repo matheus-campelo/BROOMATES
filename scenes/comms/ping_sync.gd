@@ -47,7 +47,8 @@ func get_active_ping_count() -> int:
 
 
 func _on_ping_chosen(kind: int) -> void:
-	var world_pos: Vector3 = _target_world_pos()
+	var world_pos: Vector3 = (_wizard.global_position
+			if kind == WorldPing.Kind.SALUTE else _target_world_pos())
 	if _net.state == NetworkManagerNode.OFFLINE:
 		share_ping(0, kind, world_pos)
 		return
@@ -101,11 +102,15 @@ func share_ping(slot: int, kind: int, world_pos: Vector3) -> void:
 	ping.setup(slot, kind, world_pos)
 	_active_pings.append(ping)
 	_prune_pings()
-	if kind == WorldPing.Kind.SALUTE:
+	var is_salute: bool = kind == WorldPing.Kind.SALUTE
+	var sfx_id: StringName = &"arcane_horn" if is_salute else &"ping_call"
+	if _subtitles != null:
+		_subtitles.suppress_next_sfx(sfx_id)
+	if is_salute:
 		WorldPing.play_salute_hat(_crew.wizard_at(slot))
-		_audio.play_at(&"arcane_horn", world_pos, 0.85, SALUTE_PITCH)
+		_audio.play_at(sfx_id, world_pos, 0.85, SALUTE_PITCH)
 	else:
-		_audio.play_at(&"ping_call", world_pos, 0.9)
+		_audio.play_at(sfx_id, world_pos, 0.9)
 	if _subtitles != null:
 		_subtitles.add_ping_caption(slot, kind)
 

@@ -35,6 +35,7 @@ var _entries: Array[Dictionary] = []
 var _audio: AudioManagerNode = null
 var _voice: ProximityVoice = null
 var _talking_state: Dictionary[int, bool] = {}
+var _suppressed_sfx: Dictionary[StringName, int] = {}
 
 @onready var _stack: VBoxContainer = $Stack
 
@@ -152,7 +153,20 @@ func _process(delta: float) -> void:
 	_entries = keep
 
 
+## Suppresses the next matching sfx_played caption so callers like PingSync
+## avoid double-captioning or mislabeling a salute horn as a tactical horn.
+func suppress_next_sfx(sfx_id: StringName) -> void:
+	_suppressed_sfx[sfx_id] = int(_suppressed_sfx.get(sfx_id, 0)) + 1
+
+
 func _on_sfx_played(sfx_id: StringName) -> void:
+	var count: int = int(_suppressed_sfx.get(sfx_id, 0))
+	if count > 0:
+		if count == 1:
+			_suppressed_sfx.erase(sfx_id)
+		else:
+			_suppressed_sfx[sfx_id] = count - 1
+		return
 	if SFX_CAPTIONS.has(sfx_id):
 		add_caption(sfx_id, SFX_CAPTIONS[sfx_id])
 
