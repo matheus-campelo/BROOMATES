@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-25 — M2.13: Comunicação acessível base (`m2/track-b`)
+
+### Objetivo
+Implementar roda radial de pings com Saudação Arcana (`ping_wheel` / `V` / `RS`, sem ação nova e sem pausar), marcadores 3D com forma geométrica daltônica (`WorldPing`), sincronização host-autoridade com rate-limit 1,0 s (`PingSync`), legendas de sons críticos/voz/pings (`SubtitleHud`) e configuração compartilhada `[accessibility]` em `user://settings.cfg` (`AccessibilitySettings`, pronta para M2.7d).
+
+### Problemas encontrados e correções
+- **Preservação do chamado rápido de queda (M2.9):** `PingSync` bloqueia a roda enquanto `RescueSync.fall_of(slot) == RescueSync.Fall.GLIDING` ou enquanto `VoicePanel` estiver aberto, mantendo `KEY_V` funcionando como chamado rápido em queda (`tests/rescue_sync_check.gd`).
+- **Validação host-autoridade de `request_ping` sem backdoors:** lógica de checagem de slot, `kind in 0..5`, `world_pos.is_finite()` e cooldown de 1,0 s por slot extraída em `_can_accept_ping`, chamada diretamente por `request_ping` após conferir `multiplayer.is_server()` e remetente real.
+- **Teto e modularidade:** todos os scripts novos ficaram entre 49 e 244 linhas efetivas (`<=250`), com `.gd.uid` gerados via Godot 4.7.2 `--import --quit`.
+
 ## 2026-12-24 — Fase 1: Integração local `m2/base-integrated`
 
 ### Objetivo

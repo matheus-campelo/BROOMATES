@@ -709,6 +709,19 @@ O host decide em que ponto da queda cada mago está (`RescueSync.Fall`), e cada 
 - **Vassoura cheia:** só acontece quando a sala cresceu com ela no ar. O mago volta ao ponto de partida mais próximo.
 - **Treino no mesmo PC:** não tem `RescueSync`, e a arena devolve o mago na hora, como no M0.
 
+### 7.7 Comunicação acessível: pings e legendas (M2.13)
+
+Nós `PingSync` (`scenes/comms/ping_sync.gd`), `PingWheelLayer` (`FittedLayer` > `PingWheel`, layer 18) e `SubtitleLayer` (`FittedLayer` > `SubtitleHud`, layer 17) em `online_world.tscn`, irmãos na raiz depois de `RescueSync`.
+A roda usa só `ping_wheel` (V / RS), sem ação nova e sem pausar a partida. Em `RescueSync.Fall.GLIDING` ou com o painel de voz aberto, a roda fica bloqueada (mantém o chamado rápido da §7.6).
+
+| RPC (`PingSync`) | Direção e modo | Parâmetros | Quando | Validação |
+| --- | --- | --- | --- | --- |
+| `request_ping` | qualquer jogador→host, o host inclusive, `reliable` | `kind: int` (`WorldPing.Kind`, 0..5), `world_pos: Vector3` | Jogador solta `ping_wheel` com fatia válida | Só o host processa: exige `slot` válido, `kind in 0..5`, `world_pos.is_finite()` e intervalo mínimo de 1,0 s por slot |
+| `share_ping` | host→cliente, `reliable` | `slot: int`, `kind: int`, `world_pos: Vector3` | Ping aceito pelo host (chamado direto no host + `rpc_id` para `_crew.get_guests()`) | Só o host pode chamar. Instancia `WorldPing` (forma geométrica de `WizardPalette`, 4,5 s), toca `arcane_horn` pitch `1.45` (+ ergue chapéu) em `SALUTE` ou `ping_call` nos demais, e adiciona legenda no `SubtitleHud` |
+
+- **6 fatias (`WorldPing.Kind`):** `HERE` ("Olha aqui!"), `DANGER` ("Perigo!"), `LOOT` ("Loot / Grimório!"), `HELP` ("Ajuda!"), `BROOM` ("Voltar à vassoura!") e `SALUTE` ("Saudação Arcana!").
+- **Legendas (`SubtitleHud`):** faixa inferior central (máx. 3 linhas, fade 3,0 s, `mouse_filter = IGNORE`). Escuta `AudioManager.sfx_played` (sons críticos: `tumble`, `arcane_horn`, `fragile_impact`, `hat_detach`, `beard_detach`, `spell_copy`, `chute_open`, `ping_call`, `pant`, `spring`, `bell`, além de ganchos `inspector_*`/`mannequin_*`), `Voice` (`WizardVoice.is_talking()`) e pings recebidos.
+
 ## 8. Save e Persistência
 
 - Um save local por instalação em `user://save.json`, escrito só pelo host/dono da progressão do grupo; clientes não escrevem economia.
@@ -719,7 +732,7 @@ O host decide em que ponto da queda cada mago está (`RescueSync.Fall`), e cada 
 - **Fechar no meio da noite:** o save guarda a noite, não a fase. Ao voltar, o grupo está em casa antes daquela noite, com as moedas que tinha ao fechar, como já acontece ao sair da sala (§5.3).
 - Mudança de schema incrementa `version` e traz migração testada em `tests/run_tests.gd` no mesmo PR.
 - Game over do save (cota não paga, GDD §2.1): zera ciclo/saldo/upgrades conforme o GDD, **mantém** cosméticos desbloqueados e páginas arrancadas (§4.4). `balance` pode ser negativo: é a dívida de um resgate.
-- Configurações (volume, preset gráfico, sensibilidade) vivem em `user://settings.cfg`, separadas do save de progressão. Hoje ele tem a seção `[voice]` (M1.5): `push_to_talk` (bool), `input_device` e `output_device` (nome do aparelho; `Default` segue o do sistema). Aparelho salvo que não está ligado não é esquecido: o jogo usa o do sistema até ele voltar. A seção `[volumes]` (M1.7) guarda o volume de cada amigo, de 0 a 2, com a identidade estável (§7) como chave; quem está em 1 não aparece nela. Quem grava uma seção preserva as outras. Remapeamento de teclas pelo jogador é pós-MVP (§2.4) — não prometer no painel do M4.6.
+- Configurações (volume, preset gráfico, sensibilidade) vivem em `user://settings.cfg`, separadas do save de progressão. Hoje ele tem a seção `[voice]` (M1.5): `push_to_talk` (bool), `input_device` e `output_device` (nome do aparelho; `Default` segue o do sistema). Aparelho salvo que não está ligado não é esquecido: o jogo usa o do sistema até ele voltar. A seção `[volumes]` (M1.7) guarda o volume de cada amigo, de 0 a 2, com a identidade estável (§7) como chave; quem está em 1 não aparece nela. A seção `[accessibility]` (M2.13/M2.7d, `AccessibilitySettings`) guarda `camera_shake_enabled` e `subtitles_enabled` (bool, padrão `true`). Quem grava uma seção preserva as outras. Remapeamento de teclas pelo jogador é pós-MVP (§2.4) — não prometer no painel do M4.6.
 - `user://identity.key` (M1.7) é quem o jogador é na rede local (§7). Apagar o arquivo faz dele outra pessoa para os amigos; copiá-lo para outro PC deixa os dois com a mesma identidade.
 - **Save mora no host (decisão aprovada, 24/12/2026):** o progresso do grupo fica no computador de quem abre a sala, e o MVP não tem ferramenta para levá-lo a outro. Se o grupo trocar de host, ele joga com o save do novo host. Os grupos precisam saber disso antes do gate de diversão, não descobrir jogando.
 
