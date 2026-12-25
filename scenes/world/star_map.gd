@@ -47,7 +47,7 @@ func show_routes(routes: Array[Array], picked: int, is_open: bool) -> void:
 	_look.set_shader_parameter(&"is_open", float(is_open))
 	for index: int in _stars.size():
 		var risk: Label3D = _stars[index].get_node(^"Risk") as Label3D
-		risk.text = "RISCO %d" % RouteChoice.risk_of(routes[index])
+		risk.text = "RISCO %d" % RouteModifierData.risk_of(routes[index])
 		risk.modulate = PICKED if index == picked else OTHERS
 	_list(routes[picked])
 	if picked != _picked:

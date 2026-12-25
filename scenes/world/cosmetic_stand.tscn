@@ -4,8 +4,7 @@
 [ext_resource type="Script" path="res://scenes/world/purchase_point.gd" id="r2"]
 [ext_resource type="Material" path="res://assets/materials/island_wood_dark.tres" id="1"]
 [ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="2"]
-[ext_resource type="Material" path="res://assets/materials/broom_wood.tres" id="3"]
-[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="4"]
+[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="3"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_1"]
 top_radius = 0.2
@@ -57,34 +56,36 @@ collision_layer = 513
 collision_mask = 0
 script = ExtResource("r1")
 
-[node name="Foot" type="MeshInstance3D" parent="."]
+[node name="Wood" type="Node3D" parent="."]
+
+[node name="Foot" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
 material_override = ExtResource("1")
 visibility_range_end = 90.0
 mesh = SubResource("CylinderMesh_1")
 
-[node name="Post" type="MeshInstance3D" parent="."]
+[node name="Post" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
 material_override = ExtResource("1")
 visibility_range_end = 90.0
 mesh = SubResource("CylinderMesh_2")
 
-[node name="Neck" type="MeshInstance3D" parent="."]
+[node name="Neck" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
 material_override = ExtResource("2")
 cast_shadow = 0
 visibility_range_end = 90.0
 mesh = SubResource("SphereMesh_3")
 
-[node name="Head" type="MeshInstance3D" parent="."]
+[node name="Head" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(0.91, 0, 0, 0, 1, 0, 0, 0, 0.72, 0, 1.05, 0)
-material_override = ExtResource("3")
+material_override = ExtResource("1")
 visibility_range_end = 90.0
 mesh = SubResource("SphereMesh_4")
 
-[node name="Nose" type="MeshInstance3D" parent="."]
+[node name="Nose" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, -0.26)
-material_override = ExtResource("3")
+material_override = ExtResource("1")
 cast_shadow = 0
 visibility_range_end = 90.0
 mesh = SubResource("SphereMesh_5")
@@ -102,15 +103,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, -0.02)
 [node name="Tag" type="Node3D" parent="."]
 transform = Transform3D(-1, 0, 0, 0, 0.76604, 0.64279, 0, 0.64279, -0.76604, 0, 0.19, -0.6)
 
-[node name="Plate" type="MeshInstance3D" parent="Tag"]
+[node name="Plate" type="Node3D" parent="Wood"]
+transform = Transform3D(-1, 0, 0, 0, 0.76604, 0.64279, 0, 0.64279, -0.76604, 0, 0.19, -0.6)
+
+[node name="Rim" type="MeshInstance3D" parent="Wood/Plate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 material_override = ExtResource("2")
 visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_7")
 
-[node name="Face" type="MeshInstance3D" parent="Tag"]
+[node name="Face" type="MeshInstance3D" parent="Wood/Plate"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.014)
-material_override = ExtResource("4")
+material_override = ExtResource("3")
 cast_shadow = 0
 visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_8")

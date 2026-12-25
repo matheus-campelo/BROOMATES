@@ -78,89 +78,91 @@ collision_layer = 513
 collision_mask = 0
 script = ExtResource("r1")
 
-[node name="Arch" type="MeshInstance3D" parent="."]
+[node name="Wood" type="Node3D" parent="."]
+
+[node name="Arch" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.525, -0.02)
 material_override = ExtResource("1")
 visibility_range_end = 90.0
 mesh = SubResource("CylinderMesh_1")
 
-[node name="Back" type="MeshInstance3D" parent="."]
+[node name="Back" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.875, -0.02)
 material_override = ExtResource("1")
 visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_2")
 
-[node name="Inlay" type="MeshInstance3D" parent="."]
+[node name="Inlay" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 1.525, 0.032)
 material_override = ExtResource("2")
 cast_shadow = 0
 visibility_range_end = 90.0
 mesh = SubResource("CylinderMesh_3")
 
-[node name="InlayLow" type="MeshInstance3D" parent="."]
+[node name="InlayLow" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.91, 0.032)
 material_override = ExtResource("2")
 cast_shadow = 0
 visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_4")
 
-[node name="PostRight" type="MeshInstance3D" parent="."]
+[node name="PostRight" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.7, -0.02)
 material_override = ExtResource("1")
 visibility_range_end = 90.0
 mesh = SubResource("CylinderMesh_5")
 
-[node name="FootRight" type="MeshInstance3D" parent="."]
+[node name="FootRight" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 0.065, -0.02)
 material_override = ExtResource("1")
 visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_6")
 
-[node name="BallRight" type="MeshInstance3D" parent="."]
+[node name="BallRight" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.98, 1.4, -0.02)
 material_override = ExtResource("2")
 visibility_range_end = 90.0
 mesh = SubResource("SphereMesh_7")
 
-[node name="PivotRight" type="MeshInstance3D" parent="."]
+[node name="PivotRight" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.88, 1.2, -0.02)
 material_override = ExtResource("2")
 cast_shadow = 0
 visibility_range_end = 90.0
 mesh = SubResource("CylinderMesh_8")
 
-[node name="PostLeft" type="MeshInstance3D" parent="."]
+[node name="PostLeft" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 0.7, -0.02)
 material_override = ExtResource("1")
 visibility_range_end = 90.0
 mesh = SubResource("CylinderMesh_5")
 
-[node name="FootLeft" type="MeshInstance3D" parent="."]
+[node name="FootLeft" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 0.065, -0.02)
 material_override = ExtResource("1")
 visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_6")
 
-[node name="BallLeft" type="MeshInstance3D" parent="."]
+[node name="BallLeft" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.98, 1.4, -0.02)
 material_override = ExtResource("2")
 visibility_range_end = 90.0
 mesh = SubResource("SphereMesh_7")
 
-[node name="PivotLeft" type="MeshInstance3D" parent="."]
+[node name="PivotLeft" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.88, 1.2, -0.02)
 material_override = ExtResource("2")
 cast_shadow = 0
 visibility_range_end = 90.0
 mesh = SubResource("CylinderMesh_8")
 
-[node name="Bar" type="MeshInstance3D" parent="."]
+[node name="Bar" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.2, -0.02)
 material_override = ExtResource("1")
 visibility_range_end = 90.0
 mesh = SubResource("CylinderMesh_9")
 
-[node name="Finial" type="MeshInstance3D" parent="."]
+[node name="Finial" type="MeshInstance3D" parent="Wood"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.405, -0.02)
 material_override = ExtResource("2")
 visibility_range_end = 90.0

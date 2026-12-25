@@ -5,7 +5,7 @@ extends StaticBody3D
 ## eye would be on the other side of it.
 ##
 ## Tree: MirrorCorner > StandingMirror (StaticBody3D, standing_mirror.tscn)
-##       |- the wooden frame and its feet (MeshInstance3D, joined by MeshMerge)
+##       |- Wood (Node3D) > the frame and its feet (MeshInstance3D), joined by MirrorCorner
 ##       |- Shape (CollisionShape3D)
 ##       |- Glass (MeshInstance3D, mirror_glass.gdshader)
 ##       '- View (SubViewport) > Eye (Camera3D)
@@ -23,7 +23,6 @@ const DEEP_M: float = 45.0
 
 
 func _ready() -> void:
-	MeshMerge.merge(self, [_glass])
 	_look.set_shader_parameter(&"seen", _view.get_texture())
 
 

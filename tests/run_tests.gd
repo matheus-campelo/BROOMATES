@@ -36,6 +36,7 @@ func _run_all() -> void:
 	NightRulesTests.new().run(self, _assert_equal)
 	IslandModuleTests.new().run(self, _assert_equal)
 	MeshMergeTests.new().run(self, _assert_equal)
+	RouteChoiceTests.run(_assert_equal)
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failures])
 	quit(0 if _failures == 0 else 1)
 

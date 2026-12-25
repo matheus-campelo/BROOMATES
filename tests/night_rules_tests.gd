@@ -99,9 +99,8 @@ func _test_pages_kept_and_equipped() -> void:
 	_economy.sell_book([SWAP], 0)
 	_equal.call([PUSH.id, PUSH.id, LEVITATION.id, SWAP.id].map(_economy.equip_page),
 			[true, false, true, false], "two different pages go along, not three")
-	_economy.unequip_page(PUSH.id)
-	_equal.call([_economy.equip_page(SWAP.id), _economy.equipped],
-			[true, [&"unstable_levitation", &"swap"]], "one left home makes room for another")
+	_economy.equip_next_pages()
+	_equal.call(_economy.equipped, [&"telekinetic_push", &"swap"], "one left home makes room for another")
 
 
 ## GDD 2.1: a rescue without the coins comes out of the next sale.

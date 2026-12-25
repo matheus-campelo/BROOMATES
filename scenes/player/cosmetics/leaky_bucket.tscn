@@ -2,7 +2,6 @@
 
 [ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="1"]
 [ext_resource type="Material" path="res://assets/materials/arena_pit_indigo.tres" id="2"]
-[ext_resource type="Material" path="res://assets/materials/broom_leather.tres" id="3"]
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_1"]
 top_radius = 0.26
@@ -86,6 +85,6 @@ mesh = SubResource("CylinderMesh_5")
 
 [node name="Handle" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.46947, -0.88295, 0, 0.88295, 0.46947, 0, 0.1, 0.12)
-material_override = ExtResource("3")
+material_override = ExtResource("1")
 cast_shadow = 0
 mesh = SubResource("TorusMesh_6")

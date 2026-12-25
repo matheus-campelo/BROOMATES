@@ -70,11 +70,6 @@ static func routes_of(draw: int, cycle: int) -> Array[Array]:
 	return [[light[0]], [heavy[0]], [light[1], heavy[1]]]
 
 
-static func risk_of(modifiers: Array) -> int:
-	return modifiers.reduce(func(sum: int, modifier: RouteModifierData) -> int:
-		return sum + modifier.risk, 0)
-
-
 static func _two_of(risk: int, cycle: int, dice: RandomNumberGenerator) -> Array[RouteModifierData]:
 	var offered: Array[RouteModifierData] = MODIFIERS.filter(
 			func(modifier: RouteModifierData) -> bool:

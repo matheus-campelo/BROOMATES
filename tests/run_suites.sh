@@ -71,6 +71,7 @@ suites=(
   "tests/steam_guests_check.gd|^GUESTS SUMMARY: $green"
   "tests/steam_route_log_check.gd|^STEAM LOG SUMMARY: $green"
   "tests/m0_loop_simulation.gd|^LOOP SUMMARY: $green"
+  "tests/hub_terminals_check.gd|^HUB TERMINALS SUMMARY: $green"
 )
 
 # A suite is green only if it ends well, prints no error of its own and prints its line.

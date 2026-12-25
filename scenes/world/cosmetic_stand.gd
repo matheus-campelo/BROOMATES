@@ -5,14 +5,15 @@ extends StaticBody3D
 ## who wears what.
 ##
 ## Tree: MirrorCorner > CosmeticStand (StaticBody3D, cosmetic_stand.tscn)
-##       |- Foot, Post, Neck, Head (MeshInstance3D, joined by MeshMerge)
+##       |- Wood (Node3D) > the head on its foot and the plate (MeshInstance3D), joined
+##       |  by MirrorCorner
 ##       |- Shape (CollisionShape3D)
 ##       |- HatPlace, BeardPlace (Marker3D), one of them with the piece
-##       |- Tag (Node3D) > Plate, Rim (MeshInstance3D); Price, Mark (Label3D)
+##       |- Tag (Node3D) > Price, Mark (Label3D)
 ##       '- Point (PurchasePoint)
 
 const GROUP: StringName = &"cosmetic_stands"
-## From farther, only the wooden heads are drawn.
+## From farther, only the wood is drawn.
 const SHOW_M: float = 20.0
 const LIFT_M: float = 0.13
 const LIFT_PER_S: float = 5.0
@@ -45,10 +46,10 @@ var _swayed_s: float = 0.0
 
 func _ready() -> void:
 	add_to_group(GROUP)
-	MeshMerge.merge(self)
 	(get_node(^"HatPlace" if cosmetic.slot == &"hat" else ^"BeardPlace")).add_child(_piece)
 	for part: GeometryInstance3D in _piece.find_children("*", "GeometryInstance3D", true, false):
 		part.visibility_range_end = SHOW_M
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_is_theirs = _economy.has_cosmetic(cosmetic)
 	_economy.progress_changed.connect(_write)
 	_write()

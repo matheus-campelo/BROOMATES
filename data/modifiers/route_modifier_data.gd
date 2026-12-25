@@ -11,3 +11,8 @@ extends Resource
 @export_range(1, 2) var risk: int = 1
 ## The cycle from which the Guild offers it.
 @export var tier_min: int = 1
+
+
+static func risk_of(modifiers: Array) -> int:
+	return modifiers.reduce(func(sum: int, modifier: RouteModifierData) -> int:
+		return sum + modifier.risk, 0)

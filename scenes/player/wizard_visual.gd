@@ -11,12 +11,14 @@ const MODEL_PATH: String = "res://assets/models/char_wizard.glb"
 const SLOT_HAT: StringName = &"hat"
 const SLOT_BEARD: StringName = &"beard"
 const EMBLEM_BONE: StringName = &"chest"
+## Within the outline of the rest of the wizard, where a shadow of their own adds nothing
+## and would cost up to sixteen draw calls (docs/CONTRACTS.md section 10).
+const INSIDE: Array[String] = ["belly", "eyes", "nose_mouth"]
 # Costas do manto (AABB do robe: z max ~0.29, peito em y~0.82).
 const EMBLEM_OFFSET: Vector3 = Vector3(0.0, -0.01, 0.305)
 
 var _model: Node3D = null
 var _skeleton: Skeleton3D = null
-var _worn: WornPieces = WornPieces.new()
 var _greybox_tint_materials: Array[StandardMaterial3D] = []
 var _emblem: Node3D = null
 var _variant_meshes: Array[MeshInstance3D] = []
@@ -26,6 +28,8 @@ var _variant_materials: Array = []  # por alvo: [null, P2, P3, P4] prontos
 var _variant: int = 0
 var _asset_failed: bool = false
 var _life_rig: WizardLifeRig = null
+## Only once in the tree: a wizard that never enters it would leave this one behind.
+@onready var _worn: WornPieces = WornPieces.new()
 @onready var _animator: WizardAnimator = $AnimationPlayer
 
 
@@ -132,6 +136,8 @@ func _build_model() -> void:
 		_fail_asset("GLB sem Skeleton3D (contrato de rig violado)")
 		return
 	_worn.take_from_model(_skeleton)
+	for part: String in INSIDE:
+		(_skeleton.get_node(part) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_build_emblem()
 	_animator.setup(_skeleton, get_path_to(_skeleton))
 	add_child(SquashStretch.new(_model, _animator))
