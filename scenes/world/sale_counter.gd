@@ -2,8 +2,8 @@ class_name SaleCounter
 extends Node3D
 ## The Guild's counter (GDD 3.3 and 6.4). At window 2 the scale weighs what the group
 ## brought home, and a second press closes the sale. At window 1 they choose the page to
-## keep, with what it costs before anybody confirms. It only shows and asks: NightSale
-## says what is on it.
+## keep, with what it costs before anybody confirms, and before the trip which of the kept
+## ones go along. It only shows and asks: NightSale says what is on it.
 ##
 ## Tree: Office > SaleCounter (Node3D, sale_counter.tscn)
 ##       |- PageScreen, SaleScreen (CrtScreen)
@@ -60,7 +60,6 @@ func _process(delta: float) -> void:
 func show_shut() -> void:
 	if _sold_s > 0.0:
 		return
-	page_point.words = LATER
 	page_point.comes_first = false
 	sale_point.offer(LATER, "")
 	sale_point.comes_first = false
@@ -70,7 +69,7 @@ func show_shut() -> void:
 	_sale_screen.write("GUICHÊ 2 · COTA", Coins.text(_economy.quota), "Moedas\nNoite",
 			"%s\n%d de %d" % [Coins.text(_economy.balance), _game.night,
 			GameManagerNode.NIGHTS_PER_CYCLE], "Ciclo %d" % _game.cycle)
-	_page_screen.write(PAGE_TITLE, "FECHADO", "", "", "abre na volta da ilha")
+	_write_kept_pages()
 
 
 ## book is what the group brought home, empty if it did not; torn is the position in it
@@ -139,6 +138,27 @@ func _write_page(book: Array[SpellData], torn: int, is_full: bool) -> void:
 				"%s\n%s" % [Coins.text(whole - _economy.sale_value(book, torn)),
 				Coins.text(_economy.sale_value(book, torn))],
 				"já tem 2 cargas: não soma" if is_full else "+1 carga em toda noite")
+
+
+## Until the broom leaves, a group that has more pages than fit changes which ones go.
+func _write_kept_pages() -> void:
+	var owned: int = _economy.pages.size()
+	var taken: Array[StringName] = _economy.equipped
+	var can_swap: bool = owned > taken.size() and _game.phase == GameManagerNode.PREPARATION
+	page_point.words = "[E] Trocar as páginas desta noite" if can_swap else LATER
+	if owned == 0:
+		_page_screen.write(PAGE_TITLE, "FECHADO", "", "", "abre na volta da ilha")
+		return
+	_page_screen.write("GUICHÊ 1 · PÁGINAS DA NOITE", "%d DE %d" % [taken.size(), owned],
+			"\n".join(taken.map(_name_of)), "\n".join(taken.map(func(spell_id: StringName) -> String:
+				return "+%d" % _economy.pages[spell_id])), "cargas em toda noite")
+
+
+func _name_of(spell_id: StringName) -> String:
+	for spell: SpellData in SpellSync.SPELLS:
+		if spell.id == spell_id:
+			return spell.display_name
+	return ""
 
 
 func _synergy(book: Array[SpellData], torn: int) -> String:

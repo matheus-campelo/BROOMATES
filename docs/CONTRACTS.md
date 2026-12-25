@@ -154,6 +154,7 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `interactable` | `Interactable` (§12.1), na layer 8: o que um mago a pé usa com E ou X | `InteractionArbiter`, `ArenaPrompts` |
 | `loot_spots` | `Marker3D` na ilha, um para cada `LootItem` | `LootSync` (§7.10) |
 | `broom_stands` | `broom_stand.tscn` | `BroomShop` (§7.10) |
+| `cosmetic_stands` | `cosmetic_stand.tscn` | `Wardrobe` (§7.11) |
 
 **Metas de item agarrável (contrato):** no `RigidBody3D` do grupo `grabbable`, `heavy: bool` (default `false`; na cena, `metadata/heavy = true`) decide peso nas mãos/animação (`PlayerHands`) e valor base no cesto; `score_value: int` opcional vence o base (pesada 150 / leve 50); `integrity: float`, de 0 a 1 (default 1), multiplica o valor. Quem lê e escreve valor e integridade é o `ItemWorth` (`scenes/objects/item_worth.gd`): `points_of`, `integrity_of`, `set_integrity`. O `LootItem` (§7.10) escreve as três a partir do `ItemData`; ausência = leve, 50 e inteiro, nunca erro.
 
@@ -172,13 +173,13 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | `CosmeticData` | `data/cosmetics/` | `id: StringName`, `display_name: String`, `slot: StringName` (`&"hat"` \| `&"beard"`), `cost: int`, `unlock_hint: String`, `mesh_scene: PackedScene` |
 | `EconomyData` | `data/economy/` | `quota_2_players`, `quota_3_players`, `quota_4_players`, `inspection_fee`, `rescue_cost`, `copy_worth_percent` (todos `PackedInt32Array`), `pure_edition: float`, `anomalous_fusion: float`, `max_page_charges: int`, `max_equipped_pages: int` (§4.4) |
 | `RouteData` | `data/routes/` | `distance_m: float`, `climb_m: float`, `ring_count: int`, `ring_margin_m: float`, `ring_swing_m: float`, `ring_lift_m: float`, `raid_s: float` (§4.5) |
-| `RouteModifierData` | `data/modifiers/` | `id: StringName`, `display_name: String`, `description: String`, `tier_min: int`, `loot_value_mult: float`, `loot_integrity_mult: float`, `gust_strength_mult: float`, `blackout_enabled: bool`, `pigeon_flock_bonus: int`, `extra_inspectors: int` |
+| `RouteModifierData` | `data/modifiers/` | `id: StringName`, `display_name: String`, `description: String`, `risk: int` (1 ou 2), `tier_min: int` (o ciclo a partir do qual ele aparece) (§7.11). No M3.4, com os efeitos: `loot_value_mult: float`, `loot_integrity_mult: float`, `gust_strength_mult: float`, `blackout_enabled: bool`, `pigeon_flock_bonus: int`, `extra_inspectors: int` |
 | `SignalData` | `data/signals/` | `title: String`, `icon: Texture2D`, `marks_place: bool` (vale para o lugar que o jogador olha, e não para o mago), `pitch: float` (o som de aviso, mais grave ou mais agudo), `greets: bool` (faz a saudação) (§7.8) |
 
 No `SpellData`, `cooldown` é o descanso de quem lançou, em segundos; `max_charges`, o teto de cargas do grupo por noite; `noise_radius`, o raio em metros do pulso que o Fiscal vai ouvir (M3.6); e `scene_effect`, a cena do efeito (§7.9).
 
 No `ItemData`, `base_value` são as moedas de um inteiro; `impact_damage_speed`, os m/s que ele aguenta; `noise_on_carry` e `noise_on_break`, os raios em metros que o Fiscal vai ouvir (M3.6); `is_metal`, o que o Ímã Caótico puxa (M3.5); e `mesh_scene`, uma `CollisionShape3D` com as malhas dentro, para a forma e o desenho andarem juntos.
-No `CosmeticData`, `unlock_hint` é a conquista de um que não se compra, e `mesh_scene` fica vazia até o M3.11.
+No `CosmeticData`, `unlock_hint` é a conquista de um que não se compra, e `mesh_scene`, a peça desenhada em volta do osso dela, fica vazia só nas duas que já vêm no modelo do mago.
 No `BroomData`, `wind_resistance` ainda não muda nada: as rajadas chegam com a travessia do M2.11.
 
 ### 4.1 Vassoura (`broom.tscn`, M0.3) — sinais e API
@@ -210,8 +211,8 @@ Decisões do tcortega sobre o que o GDD deixa em aberto.
 Os números são hipótese até a telemetria do M3.11, que pode recalibrá-los.
 
 - **Valor base das magias:** `SpellData.base_value` é 70 em todas, inclusive no Ímã Caótico do M3.5. Três cópias iguais rendem 70 × (100% + 60% + 40%) × 1,65 = 231, mais que as 210 de três magias diferentes, como o GDD §0.2 item 5 pede.
-- **Equipamentos à venda:** nenhum no M2. A loja vende vassouras (M2.6, §7.10) e os cosméticos abaixo, que são dados em `data/cosmetics/` à espera de quem os venda (M2.10) e das malhas (M3.11).
-- **Terminais da Ilha-Base (M2.10):** repartição pública da Guilda. Balcão de madeira, Mapa Estelar e cota em telas de tubo gordinhas com números legíveis de longe, balança e carimbo no balcão, espelho de pé com os chapéus ao lado.
+- **Equipamentos à venda:** nenhum no M2. A loja vende vassouras (M2.6, §7.10) e os cosméticos abaixo (M2.10, §7.11), que são dados em `data/cosmetics/`.
+- **Terminais da Ilha-Base (M2.10, §7.10 e §7.11):** repartição pública da Guilda. Balcão de madeira, Mapa Estelar e cota em telas de tubo gordinhas com números legíveis de longe, balança e carimbo no balcão, espelho de pé com os chapéus ao lado.
 - **Chapéus e barbas** (os do GDD §6.3): os cinco comprados somam 430 moedas.
 
 | Cosmético | `slot` | `cost` | Como se consegue |
@@ -241,7 +242,7 @@ O que o GDD não diz e o M2.1 decidiu:
 - **Cota não paga:** saldo, ciclo e noite voltam ao começo, e a vassoura volta a ser a de aprendiz (M2.2). As páginas arrancadas ficam, porque o GDD §3.3 as chama de desbloqueio permanente, e os cosméticos também (GDD §2.1).
 - **Dano (M2.6):** cada m/s acima do que o item aguenta tira 10% da integridade. Uma queda de 1,6 m custa uns 11%.
 - **Vassoura nova (M2.6):** paga o preço cheio, sem nada de volta pela antiga, e nunca é pior do que a que o grupo já tem. A cota não reserva moedas: a segunda pergunta da compra diz quanto sobra e quanto a cota pede.
-- **Página arrancada (M2.6):** já vai equipada na noite seguinte, se couber nas duas. Trocar as equipadas é do M2.10.
+- **Página arrancada (M2.6):** já vai equipada na noite seguinte, se couber nas duas. Quem tem mais de duas troca as equipadas no guichê 1, antes de sair (§7.10).
 
 ---
 
@@ -340,7 +341,7 @@ Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`
 ### 5.3 `GameManager` e `EconomyManager` (M2.1)
 
 Só o host decide com os dois.
-Nos clientes eles repetem o que o host conta: o relógio da tempestade, a noite, o saldo, a cota e a vassoura.
+Nos clientes eles repetem o que o host conta: o relógio da tempestade, a noite, o saldo, a cota, a vassoura, as páginas e os cosméticos do grupo.
 É deles que o Contrato (§7.7) e as telas que vierem leem, em qualquer computador.
 Quem chama já conferiu quem pediu e a distância (§7).
 Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os testes rodam vários jogos num processo só.
@@ -357,7 +358,8 @@ Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os
 | RPC (`GameManager`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
 | `share_storm` | host→todos, o host inclusive, `reliable` | `seconds_left: int` | Uma vez por segundo com a tempestade a caminho | Só o host pode chamar. Vira `storm_timer_updated` em cada computador, e em 0 também `storm_expired`, uma vez |
-| `share_night` | host→quem já está na sala, `reliable` | `new_cycle: int`, `new_night: int`, `new_phase: StringName`, `balance: int`, `quota: int`, `broom_id: StringName` | A cada mudança de fase, de saldo ou de cota, e quando alguém entra na sala, no meio da noite inclusive | Só o host pode chamar. O cliente passa a ter os mesmos valores e emite os mesmos `phase_changed` e `quota_updated`. `night_started` continua só do host. O save do cliente não muda (§5.4) |
+| `share_goods` | host→quem já está na sala, `reliable` | `pages: Dictionary[StringName, int]`, `equipped: Array[StringName]`, `cosmetics: Array[StringName]` (os comprados ou conquistados) | Logo antes de cada `share_night` | Só o host pode chamar. O cliente passa a ter os mesmos valores e emite `progress_changed`. O save do cliente não muda (§5.4) |
+| `share_night` | host→quem já está na sala, `reliable` | `new_cycle: int`, `new_night: int`, `new_phase: StringName`, `balance: int`, `quota: int`, `broom_id: StringName` | A cada mudança de fase, de cota ou do que o grupo tem, e quando alguém entra na sala, no meio da noite inclusive | Só o host pode chamar. O cliente passa a ter os mesmos valores e emite os mesmos `phase_changed` e `quota_updated`. `night_started` continua só do host. O save do cliente não muda (§5.4) |
 
 - **Quem chama:** a `Expedition` (§12.1), quando a vassoura sai da base, pousa na ilha e volta. Quem chama `end_night()` é a `NightSale` (§7.10), quando o grupo fecha a venda.
 - **Fim do relógio:** mudar de fase, recomeçar a noite ou sair da sala o apaga. Depois do 0 ainda não acontece nada além do aviso: a Sombra de Fenda é do M3.8.
@@ -371,11 +373,11 @@ Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os
 | `sale_value(book, torn = -1)`, `tear_cost(book, torn)` | Quanto o livro rende, e quanto a venda perde se o grupo guardar a página daquela posição |
 | `page_values(book)`, `synergy_of(book)` | As duas partes da conta, para a Balança mostrar |
 | `sell_book(book, torn = -1)`, `sell_loot(coins)`, `pay_rescue()` | Mexem no saldo; a venda do livro também guarda a página arrancada |
-| `pages`, `equipped`, `equip_page(id)`, `unequip_page(id)` | Cargas por noite de cada página guardada, e as que vão na próxima noite |
+| `pages`, `equipped`, `equip_page(id)`, `equip_next_pages()` | Cargas por noite de cada página guardada, e as que vão na próxima noite. `equip_next_pages()` passa para a escolha seguinte, com todas as que cabem, e percorre todas |
 | `broom_id` | A vassoura do grupo, pelo `id` do `BroomData`. Começa em `&"apprentice_broom"` |
 | `BROOMS`, `broom()`, `buy_broom(model)` | Os quatro modelos do GDD §3.2, do pior ao melhor; o que o grupo tem; e a compra, que devolve `false` sem moedas ou quando o modelo não é melhor |
-| `cosmetics_unlocked`, `unlock_cosmetic(id)` | Chapéus e barbas comprados ou conquistados. Os que já vêm com o mago (§4.3) não aparecem na lista |
-| `cosmetics_equipped`, `equip_cosmetic(slot, id)` | O que está em uso em `&"hat"` e `&"beard"`. `slot` que não está ali usa o que vem com o mago |
+| `cosmetics_unlocked`, `unlock_cosmetic(id)`, `has_cosmetic(peça)`, `buy_cosmetic(peça)` | Chapéus e barbas comprados ou conquistados. Os que já vêm com o mago (§4.3) não aparecem na lista, mas `has_cosmetic` os conta. A compra devolve `false` sem moedas, para o que o grupo já tem e para o que é conquista |
+| `cosmetics_equipped`, `equip_cosmetic(slot, id)` | O que o mago do host usa em `&"hat"` e `&"beard"`; o que os outros usam está no `Wardrobe` (§7.11). Um `id` vazio tira a peça, e `slot` que não está ali usa o que vem com o mago |
 | `progress_changed()` | Algo que o save guarda mudou. Quem criar um campo novo do save emite este sinal ao mudá-lo |
 
 `book` é um `Array[SpellData]` na ordem em que o grupo transcreveu.
@@ -395,7 +397,7 @@ O formato e a troca dos arquivos ficam em `SaveFile` (`autoload/save_file.gd`), 
 
 - **Quando salva:** no fim do quadro em que `progress_changed` ou `night_started` saiu, e ao fechar o jogo. No fim do quadro porque o ciclo fecha em dois passos, e um arquivo do meio deles perderia as moedas e o ciclo que elas pagaram. Abrir o jogo não grava nada.
 - **Quando lê:** ao abrir o jogo, ao sair da sala de outra pessoa e ao abrir uma sala, porque outra cópia do jogo no mesmo PC pode ter jogado. Se o arquivo estragou com o jogo aberto, vale o que o jogo já tinha.
-- **Convidado:** entre `&"connected"` e a saída nada é gravado, embora os managers dele tenham os valores do host (`share_night`, §5.3). Ao sair, o progresso dele volta do arquivo.
+- **Convidado:** entre `&"connected"` e a saída nada é gravado, embora os managers dele tenham os valores do host (`share_goods` e `share_night`, §5.3). Ao sair, o progresso dele volta do arquivo.
 - **Disco recusou:** o jogo segue, o log registra o erro e uma nova tentativa sai a cada 2 s.
 - **Testes e demos:** com um script de `SceneTree` no lugar do jogo, o autoload fica parado, para não mexer no save de quem roda os testes. Quem testa o save põe um `SaveManagerNode` com `path` próprio (`tests/save_check.gd`).
 
@@ -433,7 +435,7 @@ Regras de RPC:
 
 - Cliente **nunca** chama RPC que altere estado do mundo diretamente: envia intenção (`request_*`, ex.: `request_hands`, `request_act`, `request_cast(spell, aim)`) e o host valida distância, posse, cooldown e fase da noite antes de executar e replicar o resultado (`*_applied` / sincronização de propriedade).
 - Todo RPC novo entra nesta seção no mesmo PR: nome, direção (cliente→host ou host→todos), parâmetros tipados e validação do host.
-- RPCs do `NetworkManager` (só o host pode chamar; confiáveis, menos a `close_room`); as dos magos estão na §7.2, as da vassoura na §7.3, as da voz na §7.4, as das caixas na §7.5, as da queda na §7.6, as do Grimório na §7.7, as das magias na §7.9, as da venda e da oficina na §7.10 e as da noite e da tempestade na §5.3:
+- RPCs do `NetworkManager` (só o host pode chamar; confiáveis, menos a `close_room`); as dos magos estão na §7.2, as da vassoura na §7.3, as da voz na §7.4, as das caixas na §7.5, as da queda na §7.6, as do Grimório na §7.7, as das magias na §7.9, as da venda e da oficina na §7.10, as da rota e do espelho na §7.11 e as da noite e da tempestade na §5.3:
 
   | RPC | Direção | Parâmetros | Quando |
   | --- | --- | --- | --- |
@@ -820,8 +822,8 @@ Só o host mede dano, vende e soma. Os outros pedem e mostram.
 
 | RPC | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
-| `NightSale.request_page` | qualquer jogador→host, o host inclusive, `reliable` | nenhum | E ou X no guichê 1: a próxima página do livro, e nenhuma depois da última | A noite está na apuração e o mago de quem enviou está no guichê (2,4 m, com folga para o atraso) |
-| `NightSale.request_sale` | qualquer jogador→host, o host inclusive, `reliable` | nenhum | O segundo E ou X no guichê 2 | A mesma, no guichê 2 |
+| `NightSale.request_page` | qualquer jogador→host, o host inclusive, `reliable` | nenhum | E ou X no guichê 1. Na apuração, a próxima página do livro, e nenhuma depois da última. Na preparação, a próxima escolha das páginas guardadas | A noite está numa das duas fases e o mago de quem enviou está no guichê (2,4 m, com folga para o atraso) |
+| `NightSale.request_sale` | qualquer jogador→host, o host inclusive, `reliable` | nenhum | O segundo E ou X no guichê 2 | A noite está na apuração e o mago está no guichê 2 |
 | `NightSale.share_page` | host→cliente, `reliable` | `torn: int` (posição no livro, -1 = nenhuma), `is_full: bool` (a página dessa magia já tem 2 cargas) | A cada escolha e quando alguém entra na arena | Só o host pode chamar |
 | `NightSale.share_sale` | host→cliente, `reliable` | `total: int` (moedas da venda), `outcome: NightSale.Outcome` (`NIGHT`, `QUOTA_PAID`, `QUOTA_MISSED`), `stamps: PackedInt32Array` (§5.3) | A venda fechou, depois do `share_night` da noite nova | Só o host pode chamar |
 | `BroomShop.request_broom` | qualquer jogador→host, o host inclusive, `reliable` | `id: StringName` | O segundo E ou X num estande | O estande existe, o mago está nele, há moedas e o modelo é melhor que o do grupo |
@@ -831,14 +833,38 @@ Só o host mede dano, vende e soma. Os outros pedem e mostram.
 - **Sucata:** Lata vencida 15, Peça quebrada 25, Bateria de carro 35 e Engradado de garrafas 45, que pede as duas mãos. São sete por noite, cada uma em um `loot_spots`; a noite nova as devolve inteiras, vendidas ou não.
 - **Dano:** o host acha a batida com o `FragileHits`, o mesmo das faíscas, e muda a integridade, que já viaja com a posição (§7.5). Cada computador vê o valor cair, mostra as moedas perdidas no lugar e toca o som com a legenda "Algo quebrou". Na mão e no cesto nada quebra.
 - **O que é vendido:** o livro e a sucata que estão no `reach` da base, no chão, na mão ou no cesto. O que ficou na ilha não conta, e o livro no balão também não.
-- **Balcão (`SaleCounter`):** as duas telas têm o que este computador ouviu do host. Fora da apuração, a de venda mostra a cota, as moedas e a noite.
+- **Balcão (`SaleCounter`):** as duas telas têm o que este computador ouviu do host. Fora da apuração, a de venda mostra a cota, as moedas e a noite, e a de páginas mostra quais vão na próxima noite, com as cargas de cada uma.
 - **Página:** a tela mostra quanto a venda perde sem aquela cópia e quanto o livro rende sem ela, antes de alguém confirmar.
-- **Duas vezes para valer:** `ConfirmPoint` é um `Interactable` que na primeira vez só troca as palavras e na segunda, em até 5 s, emite `confirmed`.
+- **Duas vezes para valer:** `ConfirmPoint` é um `Interactable` que na primeira vez só troca as palavras e na segunda, em até 5 s, emite `confirmed`. O `PurchasePoint` é um deles com preço: diz quantas moedas faltam ou, na segunda pergunta, quantas sobram e quanto a cota pede.
 - **Ninguém sai com a venda aberta:** a vassoura volta ao pouso e o HUD diz por quê (`sale_open`).
 - **Carimbos (`NightStamps`):** "Mão de Alface", para quem segurou por último o que mais perdeu moedas em batidas; "Calvo de Guerra", para quem mais perdeu chapéu ou barba; "Passageiro Clandestino", para quem menos usou os controles, com pelo menos 20 s de voo e outro a bordo para comparar. Empate fica com o lugar mais baixo. Sem ninguém, a folha diz "Nada consta".
 - **Vassoura:** todos os computadores trocam o `BroomData` e o `kit` da mesma vassoura quando `broom_id` muda, também depois de abrir um save ou de perder a cota. Quem está a bordo continua no lugar.
 
 `tests/night_sale_check.gd` joga tudo isso com três jogos no mesmo PC, e o `tests/expedition_check.gd` fecha a noite depois da viagem.
+
+### 7.11 Mapa Estelar e espelho (M2.10)
+
+Dois nós de `online_world.tscn`: o `RouteChoice` (`scenes/world/route_choice.gd`) e o `Wardrobe` (`scenes/world/wardrobe.gd`).
+Só o host sorteia, vende e veste.
+Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E ou X.
+
+| RPC | Direção e modo | Parâmetros | Quando | Validação |
+| --- | --- | --- | --- | --- |
+| `RouteChoice.request_route` | qualquer jogador→host, o host inclusive, `reliable` | nenhum | E ou X no guichê 3: a próxima rota, e a primeira depois da última | A noite está na preparação e o mago de quem enviou está no guichê (com folga para o atraso) |
+| `RouteChoice.share_route` | host→cliente, `reliable` | `draw: int` (o sorteio da noite), `picked: int` (0 a 2) | Noite nova, a cada escolha e quando alguém entra na arena | Só o host pode chamar |
+| `Wardrobe.request_cosmetic` | qualquer jogador→host, o host inclusive, `reliable` | `id: StringName` | O segundo E ou X num chapéu ou barba à venda, ou o primeiro num que o grupo já tem | O estande existe, o mago está nele e o grupo tem a peça ou as moedas para ela |
+| `Wardrobe.share_looks` | host→cliente, `reliable` | `looks: Dictionary[int, Dictionary]` (por lugar na sala, o `id` em cada `slot`), `changed: int` (o lugar de quem acabou de trocar, -1 = ninguém) | A cada troca e quando alguém entra na arena | Só o host pode chamar |
+
+- **As três rotas:** `RouteChoice.routes_of(draw, cycle)` dá as mesmas em todos os computadores. Os modificadores valem 1 ou 2 de risco, e o risco da rota é a soma: a primeira tem um de 1, a segunda um de 2, a terceira um de cada. Nenhum aparece em duas rotas.
+- **Escolha do grupo:** uma só, de quem mexer por último, até a vassoura sair. Sem ninguém mexer, vale a de menor risco.
+- **Efeitos:** no M2.10 o mapa sorteia, mostra e guarda a escolha, e a noite ainda não muda com ela. Quem faz cada modificador agir é o M3.4.
+- **Modificador novo:** um `.tres` em `data/modifiers/` e uma linha em `RouteChoice.MODIFIERS`. Cada risco precisa de dois ou mais já no ciclo 1.
+- **Chapéus e barbas:** a compra é do grupo, sai do saldo e quem comprou já sai usando. Depois, cada mago usa o que quiser, e dois podem usar o mesmo. Usar de novo o que está na cabeça devolve o que o mago trouxe.
+- **Onde fica guardado:** o que o grupo tem e o que o host usa vão para o save (§8). O que cada convidado usa o host lembra enquanto a sala existe, também para quem cai e volta.
+- **Peça (`WornPieces`):** fica nos ossos `HatBone` e `BeardBone` e voa no tombo como a do modelo. Vestir pelo espelho traz de volta a que estava no chão. Ao lado dela, E ou X a põe de volta, e a dica na tela diz isso.
+- **Espelho (`StandingMirror`):** uma segunda câmera desenha o reflexo só com alguém a menos de 7,5 m e o vidro à vista.
+
+`tests/hub_terminals_check.gd` joga tudo isso com três jogos no mesmo PC, e as regras do sorteio estão em `tests/route_choice_tests.gd`.
 
 ## 8. Save e Persistência
 
@@ -956,7 +982,7 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 
 | Nó | Tipo | Contrato |
 | :--- | :--- | :--- |
-| `HubIsland` | `Haven` (`scenes/world/hub_island.tscn`) | O gramado em volta do pátio e a vila: a repartição da Guilda, com o balcão da venda (§7.10) e lugar para os outros terminais do M2.10, o orelhão e a oficina, com as três vassouras à venda. A bancada de conserto (M2.15) entra ao lado delas, se o M2.0f a aprovar |
+| `HubIsland` | `Haven` (`scenes/world/hub_island.tscn`) | O gramado em volta do pátio e a vila: a repartição da Guilda, com o balcão da venda (§7.10) e o Mapa Estelar, o canto do espelho com os chapéus e barbas (§7.11), o orelhão e a oficina, com as três vassouras à venda. A bancada de conserto (M2.15) entra ao lado delas, se o M2.0f a aprovar |
 | `Route` | `Route` (`scenes/world/route.gd`), no pouso da base | Põe a ilha onde o `RouteData` diz (§4.5), cria os anéis e espalha pedras e nuvens onde a vassoura não chega. `light_rings(homeward)` recomeça os anéis pelo lado de onde se parte |
 | `Route/Island` | `Haven` | A ilha da noite. Hoje é o módulo 1, o estacionamento, com sete `loot_spots` |
 | `BookStand` | `scenes/objects/book_stand.tscn`, ao lado do pouso | Onde o Grimório começa cada noite (§7.7) |

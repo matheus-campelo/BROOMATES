@@ -7,7 +7,7 @@ extends StaticBody3D
 ##       |- Base, Rim, Post (MeshInstance3D, joined by MeshMerge), Shape (CollisionShape3D)
 ##       |- Model (Node3D) > a copy of the broom's Visual, with the kit on it
 ##       |- Sign (Node3D) > Plate (MeshInstance3D); Title, Price, Pitch, Mark (Label3D)
-##       '- Point (ConfirmPoint)
+##       '- Point (PurchasePoint)
 
 const GROUP: StringName = &"broom_stands"
 const TURN_RATE: float = 0.5
@@ -19,7 +19,7 @@ const SHOW_M: float = 20.0
 
 @export var broom: BroomData
 
-@onready var point: ConfirmPoint = $Point
+@onready var point: PurchasePoint = $Point
 @onready var _economy: EconomyManagerNode = get_node(^"/root/EconomyManager")
 @onready var _model: Node3D = $Model
 @onready var _title: Label3D = $Sign/Title
@@ -56,22 +56,15 @@ func stamp() -> void:
 
 
 func _write() -> void:
-	var missing: int = broom.cost - _economy.balance
-	var cost: String = Coins.text(broom.cost)
 	var is_theirs: bool = _economy.broom() == broom
 	var is_better: bool = broom.cost > _economy.broom().cost
-	_price.text = cost
-	_price.modulate = AFFORDED if is_better and missing <= 0 else TOO_MUCH
+	_price.text = Coins.text(broom.cost)
+	_price.modulate = TOO_MUCH
 	_price.visible = is_better
 	_mark.text = "DE VOCÊS" if is_theirs else ("" if is_better else "PASSADA")
 	if is_theirs:
 		point.offer("É a vassoura de vocês, esperando no cais", "")
 	elif not is_better:
 		point.offer("A vassoura de vocês já é melhor", "")
-	elif missing > 0:
-		point.offer("Faltam %s moedas para a %s" % [
-				Coins.text(missing), broom.display_name], "")
-	else:
-		point.offer("[E] Comprar a %s · %s moedas" % [broom.display_name, cost],
-				"[E] de novo compra: sobram %s, a cota pede %s" % [Coins.text(-missing),
-				Coins.text(_economy.quota + _economy.inspection_fee())])
+	elif point.offer_purchase("a " + broom.display_name, broom.cost):
+		_price.modulate = AFFORDED

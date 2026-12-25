@@ -1,0 +1,90 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/arena_pit_indigo.tres" id="2"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.26
+bottom_radius = 0.36
+height = 0.46
+radial_segments = 28
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_2"]
+inner_radius = 0.33
+outer_radius = 0.39
+rings = 28
+ring_segments = 10
+
+[sub_resource type="TorusMesh" id="TorusMesh_3"]
+inner_radius = 0.29
+outer_radius = 0.325
+rings = 28
+ring_segments = 10
+
+[sub_resource type="TorusMesh" id="TorusMesh_4"]
+inner_radius = 0.21
+outer_radius = 0.275
+rings = 28
+ring_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.03
+radial_segments = 16
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_6"]
+inner_radius = 0.36
+outer_radius = 0.39
+rings = 28
+ring_segments = 8
+
+[node name="LeakyBucket" type="Node3D"]
+
+[node name="Side" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+material_override = ExtResource("1")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Rim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+material_override = ExtResource("1")
+mesh = SubResource("TorusMesh_2")
+
+[node name="Hoop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_3")
+
+[node name="Bottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, 0)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_4")
+
+[node name="Hole1" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.88295, -0.45921, 0.09761, 0, 0.20791, 0.97815, -0.46947, -0.86365, 0.18358, -0.15064, 0.2, -0.28331)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Hole2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.9703, 0.23664, -0.0503, 0, 0.20791, 0.97815, 0.24192, -0.94909, 0.20174, 0.06921, 0.36, -0.27759)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Hole3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.46947, 0.86365, -0.18358, 0, 0.20791, 0.97815, 0.88295, -0.45921, 0.09761, 0.28907, 0.17, -0.1537)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Handle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.46947, -0.88295, 0, 0.88295, 0.46947, 0, 0.1, 0.12)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_6")

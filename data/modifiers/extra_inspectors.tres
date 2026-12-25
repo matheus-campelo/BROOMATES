@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="RouteModifierData" format=3]
+
+[ext_resource type="Script" path="res://data/modifiers/route_modifier_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"extra_inspectors"
+display_name = "Fiscal Reforçado"
+description = "mais Fiscais na patrulha"
+risk = 2

@@ -10,5 +10,15 @@ extends Resource
 @export var cost: int = 0
 ## What earns it, for one that no coins buy; empty for the others.
 @export var unlock_hint: String = ""
-## Null while it is only a name and a price (M3.11).
+## Drawn around the bone of its slot as the wizard stands, facing -Z. Null for what the
+## wizard comes with, which is in the model.
 @export var mesh_scene: PackedScene
+
+
+## The hat or the beard, ready to wear or to show.
+func make_piece() -> Node3D:
+	var made: Node3D = mesh_scene.instantiate() as Node3D
+	MeshMerge.merge(made)
+	# With its scene's name, a duplicate() of it would load the separate pieces again.
+	made.scene_file_path = ""
+	return made

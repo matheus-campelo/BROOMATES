@@ -30,10 +30,15 @@ func offer(first_words: String, sure_words: String) -> void:
 		_sure_s = 0.0
 
 
+## For what can be taken back: the first press already means it.
+func offer_at_once(words_now: String) -> void:
+	offer(words_now, words_now)
+
+
 func _on_used() -> void:
 	if _sure_words.is_empty():
 		return
-	if _sure_s == 0.0:
+	if _sure_s == 0.0 and _sure_words != _first_words:
 		_sure_s = SURE_S
 		return
 	_sure_s = 0.0

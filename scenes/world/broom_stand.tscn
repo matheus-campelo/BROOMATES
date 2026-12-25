@@ -1,7 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/world/broom_stand.gd" id="1"]
-[ext_resource type="Script" path="res://scenes/world/confirm_point.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/world/purchase_point.gd" id="2"]
 [ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="3"]
 [ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="4"]
 [ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="5"]

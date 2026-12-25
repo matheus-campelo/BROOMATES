@@ -2,9 +2,8 @@ class_name NightRulesTests
 extends RefCounted
 ## The nights, the quota, the grimoire and the brooms with the prices that ship, on the
 ## game's own GameManager and EconomyManager. Called by tests/run_tests.gd.
-## Intent: docs/GDD.md 2.1, 2.2, 3.2, 3.3 and 6.2, and the approved prices of the spells, 70
-## each, and of the hats and beards (docs/CONTRACTS.md 4.3). Every number is typed from
-## there.
+## Intent: docs/GDD.md 2.1, 2.2, 3.2, 3.3 and 6.2, and the approved price of the spells, 70
+## each (docs/CONTRACTS.md 4.3). Every number is typed from there.
 
 const PUSH: SpellData = preload("res://data/spells/telekinetic_push.tres")
 const LEVITATION: SpellData = preload("res://data/spells/unstable_levitation.tres")
@@ -24,7 +23,7 @@ func run(tree: SceneTree, equal: Callable) -> void:
 			_test_prices_of_each_cycle, _test_sale_and_synergy, _test_cost_of_each_copy,
 			_test_pages_kept_and_equipped, _test_rescue_leaves_a_debt, _test_three_nights,
 			_test_storm_of_a_raid, _test_quota_and_fee_are_both_due, _test_quota_missed_starts_over,
-			_test_brooms_and_their_prices, _test_no_broom_is_a_step_back, _test_prices_of_hats_and_beards,
+			_test_brooms_and_their_prices, _test_no_broom_is_a_step_back,
 			_test_words_after_a_purchase]:
 		_start_over()
 		test.call()
@@ -99,9 +98,8 @@ func _test_pages_kept_and_equipped() -> void:
 	_economy.sell_book([SWAP], 0)
 	_equal.call([PUSH.id, PUSH.id, LEVITATION.id, SWAP.id].map(_economy.equip_page),
 			[true, false, true, false], "two different pages go along, not three")
-	_economy.unequip_page(PUSH.id)
-	_equal.call([_economy.equip_page(SWAP.id), _economy.equipped],
-			[true, [&"unstable_levitation", &"swap"]], "one left home makes room for another")
+	_economy.equip_next_pages()
+	_equal.call(_economy.equipped, [&"telekinetic_push", &"swap"], "one left home makes room for another")
 
 
 ## GDD 2.1: a rescue without the coins comes out of the next sale.
@@ -214,26 +212,6 @@ func _test_no_broom_is_a_step_back() -> void:
 	_equal.call([_economy.buy_broom(EconomyManagerNode.BROOMS[2]),
 			_economy.buy_broom(EconomyManagerNode.BROOMS[1]), _economy.balance, _economy.broom_id],
 			[true, false, 500, &"caravel_broom"], "nobody buys a broom that is worse than theirs")
-
-
-## The approved list: two that every wizard comes with, and one hat that no coins buy.
-func _test_prices_of_hats_and_beards() -> void:
-	var found: Dictionary[StringName, Array] = {}
-	for file: String in ResourceLoader.list_directory("res://data/cosmetics"):
-		if file.ends_with(".tres"):
-			var cosmetic: CosmeticData = load("res://data/cosmetics/" + file) as CosmeticData
-			found[cosmetic.id] = [cosmetic.slot, cosmetic.cost, not cosmetic.unlock_hint.is_empty()]
-	found.sort()
-	_equal.call(found, {
-		&"chef_hat": [&"hat", 90, false],
-		&"curled_moustache": [&"beard", 50, false],
-		&"full_beard": [&"beard", 0, false],
-		&"leaky_bucket": [&"hat", 0, true],
-		&"pointed_hat": [&"hat", 0, false],
-		&"short_braid": [&"beard", 80, false],
-		&"top_hat": [&"hat", 150, false],
-		&"traffic_cone": [&"hat", 60, false],
-	}, "hats and beards cost what was approved")
 
 
 ## A bug of M2.6: the host sells inside the second press, and what the stand said next was

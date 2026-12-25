@@ -9,6 +9,10 @@ extends RefCounted
 ## CrewPrompts says what is different online.
 
 const BOARD_RANGE_M: float = 3.2
+const PUT_BACK: Dictionary[StringName, String] = {
+	&"hat": "[E] Pôr o chapéu de volta",
+	&"beard": "[E] Pôr a barba de volta",
+}
 
 var _p1: CharacterBody3D = null
 var _p2: CharacterBody3D = null
@@ -52,6 +56,9 @@ func _on_foot_text(anchored: bool) -> String:
 			+ (" (cesto cheio)" if at_broom else "")
 	if CarryHands.of(_p1).is_helping():
 		return "[E] Soltar a sua ponta da caixa"
+	var piece: DetachedProp = _piece_in_reach(_p1)
+	if piece != null:
+		return PUT_BACK[piece.slot]
 	var item: RigidBody3D = _item_in_reach(_p1)
 	if item != null:
 		return "[E] Ajudar a carregar" if _is_carried(item) else "[E] Pegar"
@@ -109,6 +116,8 @@ func _holding(wizard: CharacterBody3D) -> bool:
 	return wizard != null and _flag(wizard.get_node_or_null(^"HandsController"), &"is_holding")
 func _item_in_reach(wizard: CharacterBody3D) -> RigidBody3D:
 	return (CarryHands.of(wizard) as PlayerHands).get_item_in_reach()
+func _piece_in_reach(wizard: CharacterBody3D) -> DetachedProp:
+	return (CarryHands.of(wizard) as PlayerHands).get_piece_in_reach()
 func _is_carried(item: RigidBody3D) -> bool:
 	return item != null and not item.is_in_group(&"grabbable")
 func _worth_text(wizard: CharacterBody3D) -> String:
