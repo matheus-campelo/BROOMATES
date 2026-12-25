@@ -10,6 +10,7 @@ extends BroomProbe
 
 const PAD: int = 0
 const SHOP: int = 1
+const BOOK: int = 2
 ## A lost message holds up those behind it: on a bad connection a report is a second old.
 const TRAIL_TICKS: int = 120
 ## Only ends a walk that something blocks.
@@ -182,12 +183,12 @@ func click() -> void:
 func cheat_at_crates(victim: int) -> void:
 	var host: int = NetworkManagerNode.HOST_ID
 	var crates: CrateSync = get_tree().current_scene.get_node(^"CrateSync") as CrateSync
-	for index: int in [PAD, SHOP, -1, 99]:
+	for index: int in [PAD, SHOP, BOOK, -1, 99]:
 		crates.request_hands.rpc_id(host, PlayerHands.Act.GRAB, index, Vector3.FORWARD, 0.0)
 	for act: SeatController.Act in [SeatController.Act.WINCH, SeatController.Act.CRANE, SeatController.Act.HORN]:
 		sync().request_act.rpc_id(host, act, Vector3.DOWN)
 	var elsewhere: PackedByteArray = _far_from_now().to_bytes()
-	var places: Array[PackedByteArray] = [elsewhere, elsewhere]
+	var places: Array[PackedByteArray] = [elsewhere, elsewhere, elsewhere]
 	crates.share_places.rpc_id(victim, places)
 	crates.share_holder.rpc_id(victim, PAD, _me(), 0, Vector3.UP)
 	crates.share_basket.rpc_id(victim, PackedInt32Array([SHOP]), PackedFloat32Array([0.0]))

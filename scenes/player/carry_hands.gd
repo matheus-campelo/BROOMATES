@@ -64,7 +64,7 @@ func _ready() -> void:
 	raised.setup(_hold_point, $GuildContract)
 
 
-## What the arms look like they hold.
+## What the arms look like they hold: one hand on what is read (GDD 3.1).
 func get_hold_weight() -> HoldWeight:
 	return HoldWeight.HEAVY if is_helping() else HoldWeight.LIGHT if raised.is_up() else _held_weight
 ## What the legs feel: a heavy one weighs little between two.

@@ -60,8 +60,9 @@ func write(book: Array[SpellData]) -> void:
 	for spell: SpellData in charges:
 		lines.append("%s\n%d %s · %d moedas" % [spell.display_name, charges[spell],
 				"carga" if charges[spell] == 1 else "cargas", worth[spell]])
-	_left_page.text = "\n\n".join(lines)
-	_right_page.text = "%s\n\nVale %d moedas\nna Guilda" % [_synergy_words(book),
+	# Label3D drops a line with nothing in it.
+	_left_page.text = "\n \n".join(lines)
+	_right_page.text = "%s\n \nVale %d moedas\nna Guilda" % [_synergy_words(book),
 			_economy.sale_value(book)]
 
 

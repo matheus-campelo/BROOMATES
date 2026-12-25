@@ -12,8 +12,14 @@ const SAME_SPEED: float = 0.01
 ## The slots, and so the seats, of whoever flies: the operator has altitude and winch.
 const PILOT: int = 0
 const OPERATOR: int = 1
+## In the "holders" of a report, for a crate that is in no hands.
+const NOBODY: int = -1
 
-var _probe: WinchProbe = WinchProbe.new()
+var _probe: WinchProbe = _new_probe()
+
+
+func _new_probe() -> WinchProbe:
+	return WinchProbe.new()
 
 
 func _add_probe() -> void:
@@ -140,7 +146,11 @@ func _walk_to(slot: int, there: Vector3, row_m: float, near_m: float) -> void:
 
 func _all_show(what: String, value: Variant, text: String) -> void:
 	await _until(func() -> bool: return _probe.each_shows(what, value))
-	_equal(_probe.all_show(what), _probe.players().map(func(_slot: int) -> Variant: return value), text)
+	_equal(_probe.all_show(what), _in_each_game(value), text)
+
+
+func _in_each_game(value: Variant) -> Array:
+	return _probe.players().map(func(_slot: int) -> Variant: return value)
 
 
 ## The game of that player says it on the screen.

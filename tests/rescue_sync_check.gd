@@ -10,7 +10,6 @@ extends BroomGamesCheck
 ## Run: godot --headless --path . --script res://tests/rescue_sync_check.gd
 
 const FALLER: int = 2
-const NOBODY: int = -1
 ## Straight ahead to the east is the pit, without the post of its sign in the way.
 const BY_THE_PIT: Vector3 = Vector3(9.0, 0.0, 16.2)
 ## Where that walk into it ends, from above.
@@ -39,7 +38,7 @@ func _play() -> void:
 func _a_changed_game_changes_nothing() -> void:
 	_probe.cheat_at_rescue.rpc_id(_net.peer_at(OPERATOR), _net.peer_at(FALLER))
 	await _wait(0.5)
-	_equal([_probe.all_show("falls"), _probe.all_show("denied")], [_everywhere(_falls(RescueSync.Fall.NONE)), _everywhere("")],
+	_equal([_probe.all_show("falls"), _probe.all_show("denied")], [_in_each_game(_falls(RescueSync.Fall.NONE)), _in_each_game("")],
 			"forged messages make nobody fall, call or stand up")
 
 
@@ -82,8 +81,8 @@ func _the_rescue_is_paid() -> void:
 	var seconds: float = (Time.get_ticks_msec() - _fell_at) / 1000.0
 	_equal([seconds > 7.5, seconds < 9.0], [true, true], "8 s after falling (%.1f s)" % seconds)
 	_equal(_balance(), -FIRST_RESCUE, "for what the first cycle asks, although the group had nothing")
-	await _all_show("integrity", [80, 100], "the crate lost a fifth of its worth in every game")
-	_equal(_probe.all_show("holders"), _everywhere([NOBODY, NOBODY]), "and stayed behind")
+	await _all_show("integrity", [80, 100, 100], "the crate lost a fifth of its worth in every game")
+	_equal(_probe.all_show("holders"), _in_each_game([NOBODY, NOBODY, NOBODY]), "and stayed behind")
 	await _all_show("open_hats", [], "the hat is a hat again")
 
 
@@ -91,7 +90,7 @@ func _friends_hoist_for_free() -> void:
 	await _tap(FALLER, KEY_E)
 	await _all_show("seats", [NOBODY, NOBODY, NOBODY], "it gets off at once")
 	await _wait(0.3)
-	_equal([_probe.all_show("falls"), _balance()], [_everywhere(_falls(RescueSync.Fall.NONE)), -FIRST_RESCUE],
+	_equal([_probe.all_show("falls"), _balance()], [_in_each_game(_falls(RescueSync.Fall.NONE)), -FIRST_RESCUE],
 			"and what its game sent from down there does not charge a second rescue")
 	await _comes_to_rest(_probe.crate(WinchProbe.PAD))
 	await _stand(FALLER, BY_THE_PIT)
@@ -115,7 +114,7 @@ func _friends_hoist_for_free() -> void:
 	await _all_show("seats", [PILOT, FALLER, OPERATOR], "and lifts the wizard aboard, in flight")
 	_equal(_balance(), -FIRST_RESCUE, "for nothing")
 	await _all_show("basket", [WinchProbe.PAD], "with the crate, now in the basket")
-	_equal(_probe.all_show("integrity"), _everywhere([80, 100]), "as whole as before")
+	_equal(_probe.all_show("integrity"), _in_each_game([80, 100, 100]), "as whole as before")
 	await _all_show("falls", _falls(RescueSync.Fall.NONE), "nobody is falling any more")
 
 
@@ -133,7 +132,7 @@ func _seconds_down(meanwhile: Callable) -> float:
 func _take_the_crate() -> void:
 	await _stand(FALLER, _probe.crate(WinchProbe.PAD).global_position + Vector3(-1.5, -0.4, 0.8))
 	await _tap(FALLER, KEY_E)
-	await _all_show("holders", [FALLER, NOBODY], "the third one has the crate in hands")
+	await _all_show("holders", [FALLER, NOBODY, NOBODY], "the third one has the crate in hands")
 
 
 func _fall_into_the_pit() -> void:
@@ -146,10 +145,6 @@ func _fall_into_the_pit() -> void:
 ## Nobody falls but the one who does.
 func _falls(fall: RescueSync.Fall) -> Array:
 	return [RescueSync.Fall.NONE, RescueSync.Fall.NONE, fall, RescueSync.Fall.NONE]
-
-
-func _everywhere(value: Variant) -> Array:
-	return _probe.players().map(func(_slot: int) -> Variant: return value)
 
 
 func _balance() -> int:

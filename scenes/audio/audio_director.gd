@@ -75,6 +75,8 @@ func bind_hands(hands: CarryHands, owner: Node3D) -> void:
 			_audio.play_at(&"effort_light", owner.global_position, 0.7)
 		else:
 			_audio.play_at(&"grab", body.global_position, 0.5, 0.8))
+	hands.raised.changed.connect(func() -> void:
+		_audio.play_at(&"grab", owner.global_position, 0.5, 1.7))
 	if hands is PlayerHands:
 		(hands as PlayerHands).cosmetic_reattached.connect(func(_slot: StringName) -> void:
 			_audio.play_at(&"grab", owner.global_position, 0.9, 1.35))

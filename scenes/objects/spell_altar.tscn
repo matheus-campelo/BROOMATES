@@ -125,6 +125,7 @@ omni_range = 5.5
 
 [node name="Words" type="Label3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0)
+visibility_range_begin = 2.8
 visibility_range_end = 16.0
 pixel_size = 0.0036
 billboard = 1

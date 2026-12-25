@@ -38,7 +38,10 @@ func announce(wizard: CharacterBody3D, before: RescueSync.Fall, fall: RescueSync
 		RescueSync.Fall.RESCUED:
 			var words: String = "%s: resgate %s" % [_name_of(wizard),
 					"de −%d moedas" % price if price > 0 else FREE]
-			if CarryHands.of(wizard).is_holding():
+			var left: RigidBody3D = CarryHands.of(wizard).get_held_body()
+			if left is Grimoire:
+				words += " · o Grimório ficou para trás"
+			elif left != null:
 				words += " · a carga ficou para trás, −%d%%" % roundi(RescueSync.ITEM_LOSS * 100.0)
 			_hud.show_news(words)
 
