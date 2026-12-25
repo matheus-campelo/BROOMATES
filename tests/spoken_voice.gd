@@ -9,6 +9,9 @@ const CHUNK_USEC: int = VoiceMicrophone.FRAME_MSEC * 1000
 ## With open speakers the microphone hears them this much later and quieter.
 const ECHO_SEC: float = 0.1
 const ECHO_GAIN: float = 0.5
+## The automatic gain of a new microphone brings its first sentences down by 8 dB. That
+## took two sentences in most of 320 microphones, and five in the slowest.
+const SETTLING_SENTENCES: int = 10
 
 ## Always from the first word, so that every run hears the same sentence.
 var speaking: bool = false:
@@ -32,6 +35,21 @@ func _init(microphone: VoiceMicrophone) -> void:
 	_microphone = microphone
 	_speech = AudioStreamWAV.load_from_file(SAMPLE).data
 	process_priority = -1  # before two-voip looks for a gap in the sound
+
+
+func _ready() -> void:
+	_settle_the_gain()
+
+
+## All at once, because at the pace of a voice it would take 17 s. Waiting for two as loud
+## would not do: the slowest gains stay up for three sentences before they come down.
+func _settle_the_gain() -> void:
+	var silence: PackedVector2Array = []
+	silence.resize(_microphone._mic.audio_chunk_size)
+	var said: Array[PackedVector2Array] = sentence()
+	for time: int in SETTLING_SENTENCES:
+		for chunk: PackedVector2Array in said:
+			_microphone._mic.conditioner.condition(chunk, silence)
 
 
 ## From here on the microphone also hears what this game plays.
