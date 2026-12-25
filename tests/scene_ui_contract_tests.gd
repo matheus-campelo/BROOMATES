@@ -52,15 +52,18 @@ func _test_ring_sequence_labels(world: Node3D) -> void:
 		"RingCounter starts as objective counter (ENTREGA)")
 
 
-# New players learn the arena from its signs, so no text may leave its board.
+# New players learn the arena from its signs, so no text may leave its board. In the
+# tree MeshMerge joins the boards, so they are read from the scene as it was saved.
 func _test_signs_fit_their_boards(world: Node3D) -> void:
 	const MARGIN_M: float = 0.05
+	var saved: Node = (load(world.scene_file_path) as PackedScene).instantiate()
 	for sign_name: String in SIGNS:
 		var sign_path: String = "GreyboxArena/" + sign_name
-		var board: Rect2 = _front_face(world.get_node(sign_path + "/PanelMesh") as VisualInstance3D)
+		var board: Rect2 = _front_face(saved.get_node(sign_path + "/PanelMesh") as VisualInstance3D)
 		var text: Rect2 = _front_face(world.get_node(sign_path + "/Label3D") as VisualInstance3D)
 		_assert(text.has_area() and board.grow(-MARGIN_M).encloses(text),
 			"%s: text %s fits its board %s" % [sign_name, text.size, board.size])
+	saved.free()
 
 
 # Bug: the ramp hid the abyss sign and an arch pillar hid the rings sign.

@@ -436,12 +436,25 @@ A última coluna traz o começo do nome dos arquivos, todos em `assets/models/`.
 Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substituir o trabalho dele.
 
 - **Mercado:** as dez cenas estão em `scenes/world/modules/`, com colisão e `module_connectors`. As de 2 a 10 só têm isso e o modelo: pontos de loot, altares e lugares para ninhos e armadilhas entram no M3.2 (2 a 5) e no M3.3 (6 a 10).
+  Nelas só o piso, as paredes e as vergas das portas são sólidos: o mago atravessa prateleiras, caixas e balcões, e nada segura quem pousa no teto.
+  Os colisores que faltam entram nos mesmos dois itens.
 - **Só o modelo pronto:** os `enemy_`, `trap_`, `puzzle_` e `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. `scenes/enemies/variants/` está vazia, só com o `.gitkeep`.
-- **Chamadas de desenho:** as 669 do M2.12 foram medidas antes destes modelos. Quem conta chamadas mede de novo na main atual. O limite continua 700.
+- **Chamadas de desenho:** os modelos levaram a vista mais pesada da Ilha-Base de 669 para 897, e o M3.1 a trouxe para @HOME@. Quem conta chamadas mede de novo na main atual. O limite continua 700.
 
-- [ ] **M3.1 — Gerador determinístico por seed + BFS (sem módulos novos)** · branch: `m3/island-generator`
-  - Arquivos: `scenes/world/island_generator.gd`, testes de determinismo em `tests/run_tests.gd`
+- [x] **M3.1 — Gerador determinístico por seed + BFS (sem módulos novos)** · branch: `m3/island-generator`
+  - Arquivos: `scenes/world/island_generator.gd`, `scenes/world/island_layout.gd`, testes de determinismo em `tests/island_generator_tests.gd`, chamado por `tests/run_tests.gd`
   - Pronto quando: mesma seed = mesma ilha em todos os clientes (só o inteiro trafega), conectividade validada por BFS, seed inválida incrementa sozinha; teste headless cobre 100 seeds sem ilha desconectada.
+  - Resultado: o grupo acha uma ilha diferente a cada noite, com os dez módulos do Matheus encaixados porta com porta atrás do estacionamento.
+    Só a seed da sala trafega, e quem entra no meio da noite monta a mesma ilha.
+    As 100 seeds do teste ligam os dez módulos, e a que não liga passa para a seguinte sozinha.
+    Contrato em `docs/CONTRACTS.md` §7.12.
+  - Mudou nas cenas: o conector do estacionamento ficava diante da loja fechada e foi para a beira de trás do asfalto, e o `reach` dele cobre o mercado todo.
+  - Corrigido no caminho: a main já passava do limite de 700 chamadas, com 897 na vista mais pesada da Ilha-Base e 565 na ilha.
+    O `MeshMerge` passou a juntar também os modelos pintados com a paleta, com a mesma aparência.
+    Agora são @HOME@ na Ilha-Base e @ISLAND@ na ilha gerada, com quatro magos vestidos e a carga da noite, contadas num PC sem placa de vídeo.
+    Em troca, os modelos juntos não trocam mais de detalhe com a distância, e a cena desenha mais triângulos: @TRI@.
+  - **Ficou para depois:** loot e altares dentro dos módulos, e os colisores que faltam (M3.2 e M3.3); até lá, a noite usa os dez pontos e os cinco altares do estacionamento.
+    Portas que sobram, umas sete por ilha, dão para o céu.
 - [ ] **M3.2 — Módulos do supermercado 1–5** · branch: `m3/modules-batch-1`
   - Arquivos: 5 cenas em `scenes/world/modules/` com conectores `Marker3D` no grupo `module_connectors`
   - Pronto quando: módulos encaixam no gerador, respeitam layers/grupos de `docs/CONTRACTS.md` e o pipeline de assets (§10).

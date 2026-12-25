@@ -2,7 +2,8 @@ class_name GraphicsPresetTests
 extends RefCounted
 ## The low preset turns off what costs most, in every mood (AGENTS.md section 5),
 ## and the test scene switches to the cold storage (docs/PROGRESS.md, M2.7b). Whoever
-## nears the supermarket sees it in a light of its own (M2.7e, docs/ART_DIRECTION.md 3).
+## nears the supermarket sees it in a light of its own (M2.7e, docs/ART_DIRECTION.md 3),
+## which goes on through the modules behind the landing (M3.1).
 
 const Look: GDScript = preload("res://scenes/main/graphics_preset.gd")
 const TEST_SCENE: PackedScene = preload("res://scenes/vehicles/broom_test.tscn")
@@ -78,14 +79,15 @@ func _test_way_to_market(scene: Node3D) -> void:
 	var camera: Camera3D = Camera3D.new()
 	scene.add_child(camera)
 	camera.make_current()
-	for stop: Array in [[170.0, 0.6, 0.35, 1.15], [105.0, 0.51, 0.475, 1.35125], [40.0, 0.42, 0.6, 1.5525]]:
+	for stop: Array in [[170.0, 0.6, 0.35, 1.15], [105.0, 0.51, 0.475, 1.35125], [40.0, 0.42, 0.6, 1.5525],
+			[-110.0, 0.42, 0.6, 1.5525]]:
 		camera.global_position = Vector3(0.0, 0.0, stop[0])
 		light._process(0.0)
 		var environment: Environment = _environment(scene)
 		var seen: Vector3 = Vector3(environment.ambient_light_energy, environment.glow_intensity,
 				(scene.get_node(^"Sun") as DirectionalLight3D).light_energy)
 		_check.call(seen.is_equal_approx(Vector3(stop[1], stop[2], stop[3])), true,
-				"Ambient, glow and sun %d m from the supermarket: %s" % [stop[0], seen])
+				"Ambient, glow and sun %d m before the landing: %s" % [stop[0], seen])
 	_check.call(is_equal_approx(WARM.ambient_light_energy, 0.6), true, "The home island's own light is left as it was")
 	if before != null:
 		before.make_current()

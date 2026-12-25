@@ -27,6 +27,9 @@ const NOBODY: int = -1
 
 var cycle: int = 1
 var night: int = 1
+## How many nights the match has begun. Unlike the night, it never goes back, so no island
+## comes twice (IslandGenerator).
+var nights: int = 0
 var phase: StringName = PREPARATION
 ## Who earned what on the night just sold, as NightStamps.give writes it; empty before
 ## the first sale. NightSale brings it to everybody.
@@ -66,6 +69,7 @@ func _physics_process(delta: float) -> void:
 func start_night(new_cycle: int, new_night: int) -> void:
 	cycle = new_cycle
 	night = new_night
+	nights += 1
 	_economy.cycle = cycle
 	_set_phase(PREPARATION)
 	_fit_quota()
@@ -113,6 +117,7 @@ func end_night() -> bool:
 ## A match may have ended in the middle of a night: the next one starts it over.
 func _on_match_started() -> void:
 	if multiplayer.is_server():
+		nights = 0
 		start_night(cycle, night)
 
 
@@ -141,8 +146,8 @@ func _tell_night() -> void:
 		if guest != 0 and guest != NetworkManagerNode.HOST_ID:
 			share_goods.rpc_id(guest, _economy.pages, _economy.equipped,
 					_economy.cosmetics_unlocked)
-			share_night.rpc_id(guest, cycle, night, phase, _economy.balance, _economy.quota,
-					_economy.broom_id)
+			share_night.rpc_id(guest, cycle, night, nights, phase, _economy.balance,
+					_economy.quota, _economy.broom_id)
 
 
 ## Host to guest: the pages that the group kept, those that go along tonight, and the
@@ -158,15 +163,17 @@ func share_goods(pages: Dictionary[StringName, int], equipped: Array[StringName]
 
 ## Host to guest: which night it is, how far from the quota the group is and its broom.
 @rpc("authority", "call_remote", "reliable")
-func share_night(new_cycle: int, new_night: int, new_phase: StringName, balance: int, quota: int,
-		broom_id: StringName) -> void:
+func share_night(new_cycle: int, new_night: int, new_nights: int, new_phase: StringName,
+		balance: int, quota: int, broom_id: StringName) -> void:
+	var is_new: bool = new_phase != phase or new_nights != nights
 	cycle = new_cycle
 	night = new_night
+	nights = new_nights
 	_economy.cycle = cycle
 	_economy.balance = balance
 	_economy.quota = quota
 	_economy.broom_id = broom_id
-	if new_phase != phase:
+	if is_new:
 		_set_phase(new_phase)
 
 

@@ -48,7 +48,8 @@ func run(world: Node3D) -> void:
 	var materials: Array[Material] = TOY_MATERIALS.duplicate()
 	for node: Node in world.find_children("*", "MeshInstance3D", true, false):
 		var material: Material = (node as MeshInstance3D).material_override
-		if _uses_atlas(material) and not materials.has(material):
+		# The joined pieces bring their tones in the mesh, where MeshMergeTests follows them.
+		if material != PlainPaint.MATERIAL and _uses_atlas(material) and not materials.has(material):
 			materials.append(material)
 	for material: Material in materials:
 		_test_points(material)

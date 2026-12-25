@@ -17,5 +17,6 @@ const NEAR_M: float = 40.0
 func _process(_delta: float) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera != null:
-		var away: float = camera.global_position.distance_to(island.global_position)
-		_world.call(&"blend_market", smoothstep(FAR_M, NEAR_M, away))
+		var from: Vector3 = camera.global_position - island.global_position
+		from.z = maxf(from.z, 0.0)  # behind the landing the market goes on, in the same light
+		_world.call(&"blend_market", smoothstep(FAR_M, NEAR_M, from.length()))

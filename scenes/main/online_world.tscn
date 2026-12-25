@@ -34,6 +34,7 @@
 [ext_resource type="Script" path="res://scenes/world/broom_shop.gd" id="33"]
 [ext_resource type="Script" path="res://scenes/world/route_choice.gd" id="35"]
 [ext_resource type="Script" path="res://scenes/world/wardrobe.gd" id="36"]
+[ext_resource type="Script" path="res://scenes/world/island_generator.gd" id="37"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -166,6 +167,9 @@ script = ExtResource("14")
 data = ExtResource("15")
 
 [node name="Island" parent="Route" instance=ExtResource("16")]
+
+[node name="Market" type="Node3D" parent="Route/Island"]
+script = ExtResource("37")
 
 [node name="MarketLight" type="Node" parent="." node_paths=PackedStringArray("island")]
 script = ExtResource("26")

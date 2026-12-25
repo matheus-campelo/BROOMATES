@@ -2,7 +2,8 @@ extends BroomGamesCheck
 ## Two players fly the trip of the night, out to the island and back, and close it.
 ## Intent: docs/PROGRESS.md M2.3 "grupo spawna na Ilha-Base, voa ate a ilha, pousa com
 ## ancora automatica e volta; travessia de 45-60s com aneis de corrente", and
-## docs/GDD.md 2.2 for the Arcane Storm that comes with the raid and for the sale that
+## docs/GDD.md 4.2 for an island that every game builds alike from the seed, and another one
+## each night (M3.1), 2.2 for the Arcane Storm that comes with the raid and for the sale that
 ## closes the night at home. M2.9 for whoever falls on the way: "ou reaparece na
 ## vassoura".
 ## Run: godot --headless --path . --script res://tests/expedition_check.gd
@@ -54,6 +55,7 @@ func _they_cross_to_the_island() -> void:
 	_equal(seconds >= 45.0 and seconds <= 60.0, true, "the crossing takes 45 to 60 s (%.1f)" % seconds)
 	_equal([_phases, _all_in(_route.island)], [[GameManagerNode.EXPEDITION], true],
 			"the night has begun and both are on the island")
+	await _all_show("market", _market_of_the_host(), "which is the same one in both games")
 
 
 func _the_storm_is_on_its_way() -> void:
@@ -71,6 +73,7 @@ func _a_third_finds_them_at_the_island() -> void:
 	await _until(func() -> bool: return _route.island.holds(_probe.own_place(LATE)))
 	_equal(_route.island.holds(_probe.own_place(LATE)), true, "who enters later enters on the island")
 	await _shows(LATE, "objective", "A tempestade chegou")
+	await _all_show("market", _market_of_the_host(), "to the same island")
 	await _stand(LATE, _route.island.to_global(BY_THE_EDGE))
 	await _wait(1.0)
 	_probe.stand_at.rpc_id(_net.peer_at(LATE), _route.island.to_global(OFF_THE_EDGE))
@@ -110,10 +113,13 @@ func _the_night_ends_at_the_counter() -> void:
 	await _tap(LATE, KEY_E)
 	await _all_show("seats", [PILOT, CLIMBER, NOBODY], "the passenger gets off")
 	await _put_at(LATE, counter.sale_point)
+	var first_island: Array = _market_of_the_host()
 	await _shows(LATE, "prompt", "[E] Fechar a venda e a noite · 0 moedas")
 	await _press_twice(LATE)
 	await _all_show("objective", "", "and closes it")
 	_equal([_game.phase, _game.night], [GameManagerNode.PREPARATION, 2], "the next night waits for them")
+	_equal(_market_of_the_host() != first_island, true, "with an island of its own")
+	await _all_show("market", _market_of_the_host(), "the same one in every game")
 	_press(LATE, KEY_G, true)
 	for slot: int in [PILOT, CLIMBER, LATE]:
 		await _shows(slot, "stamps", "PASSAGEIRO CLANDESTINO · Aprendiz 2")
@@ -144,6 +150,10 @@ func _ring_places() -> Array[Vector3]:
 	for offset: Vector3 in _route.data.ring_offsets():
 		places.append(_route.to_global(offset))
 	return places
+
+
+func _market_of_the_host() -> Array:
+	return (_probe as SaleProbe).market()
 
 
 func _all_in(there: Haven) -> bool:

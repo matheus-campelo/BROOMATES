@@ -1,8 +1,8 @@
 class_name SaleProbe
 extends BookProbe
 ## BookProbe for the checks of the night's sale: also tells what each game shows of the
-## loot, slot by slot, of the Guild's two screens, of the stamps in anybody's contract and
-## of the broom they have.
+## loot, slot by slot, of the Guild's two screens, of the stamps in anybody's contract, of
+## the broom they have and of the island of the night.
 
 var _losses: Array[int] = []
 var _hears_hits: bool = false
@@ -20,6 +20,12 @@ func stands() -> Array[Node]:
 	return get_tree().get_nodes_in_group(BroomStand.GROUP)
 
 
+## Where each module of the island of the night stands, and how it is turned.
+func market() -> Array:
+	return get_tree().current_scene.get_node(^"Route/Island/Market").get_children().map(
+			func(module: Node) -> Transform3D: return (module as Node3D).global_transform)
+
+
 func _observe() -> Dictionary:
 	var report: Dictionary = super()
 	if not _hears_hits:
@@ -32,6 +38,7 @@ func _observe() -> Dictionary:
 		"loot": loot().map(func(item: LootItem) -> int: return item.worth()),
 		"loot_at": loot().map(func(item: LootItem) -> Vector3: return item.global_position),
 		"losses": _losses,
+		"market": market(),
 		"page_screen": _written_on(desk().get_node(^"PageScreen") as CrtScreen),
 		"sale_screen": _written_on(desk().get_node(^"SaleScreen") as CrtScreen),
 		"stamps": _stamps_in_hands(),

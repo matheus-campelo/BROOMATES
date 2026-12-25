@@ -77,7 +77,7 @@ func _ready() -> void:
 		elif MOOD_ARGS.has(arg):
 			mood = MOOD_ARGS[arg]
 	apply_preset(preset)
-	MeshMerge.merge(self)
+	MeshMerge.merge(self, [], 0.0, Broom.MESH_TRIANGLES)
 
 
 func is_low() -> bool:

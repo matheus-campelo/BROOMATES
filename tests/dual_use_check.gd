@@ -137,8 +137,7 @@ func _the_extinguisher_pushes_and_wears_out() -> void:
 	_press(USER, KEY_F, false)
 	await _until_tumbled(false)
 	ItemWorth.set_integrity(_loot[JET], 0.05)
-	# Away from the hat and the beard of that fall: E takes whatever is closest.
-	await _take(USER, JET, YARD + Vector3(-6.0, 0.0, 0.0), "[F] Jato (segure) · vale 5")
+	await _take(USER, JET, YARD, "[F] Jato (segure) · vale 5")
 	_press(USER, KEY_F, true)
 	await _shows(USER, "prompt", "Arremessar")
 	await _all_show("signs", [], "empty, it blows no more")
