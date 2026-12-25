@@ -73,6 +73,8 @@ suites=(
   "tests/m0_loop_simulation.gd|^LOOP SUMMARY: $green"
   "tests/hub_terminals_check.gd|^HUB TERMINALS SUMMARY: $green"
   "tests/dual_use_check.gd|^DUAL USE SUMMARY: $green"
+  "tests/local_training_check.gd|^LOCAL TRAINING SUMMARY: $green"
+  "tests/world_wire_check.gd|^WORLD WIRE SUMMARY: $green"
 )
 
 # A suite is green only if it ends well, prints no error of its own and prints its line.

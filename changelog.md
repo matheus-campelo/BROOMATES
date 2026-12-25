@@ -1,5 +1,23 @@
 # Changelog
 
+## 2026-12-25 — Integração E2E no Treino no mesmo PC: Loop Completo 1P/2P + 30 GLBs de M2 + Módulos 01–10 + Galeria M3
+
+### Objetivo
+Integrar ponta a ponta na `main` (e no GitHub) todas as features M0/M1/M2, os 30 `.glb` de M2 ainda em greybox, os módulos `01`–`10` e o acesso à galeria dos 10 `.glb` do M3 dentro do **"Treino no mesmo PC"** (`online_world.tscn`), preservando `game_world.tscn` intacta para as 11 suítes M0/perf.
+
+### Entregas e correções integradas (3 frentes revisadas pelo Neon)
+- **Fase 1 (`feat/e2e-training-local`, `a938cf0` → `5a109d0`):**
+  - `NetworkManager.local_training` + `start_local_training()` (host offline para RPCs `call_local`, sem anunciar sala na Steam/LAN); `MainMenu._start_training()` abre `online_world.tscn` direto sem abrir `Lobby`.
+  - `Expedition.is_free_training()` exige `not _net.local_training` (ciclo solo completo no treino; online solo via Lobby preservado); `Broom.allow_solo_flights`/`BroomReferee`/`FlightSign` liberam `VOO 1/2/3` (`K`/Back) no treino solo e 2P.
+  - Novo `LocalTraining` (`scenes/main/local_training.{tscn,gd}`): toggle `[E]`/`X` no cais entre 1P solo e 2P local no mesmo PC (`WizardPlayerP2`), com hooks em `WizardCrew`, `BroomSync`, `CrateSync` e `RescueSync`. Teste: `tests/local_training_check.gd` (`20/0`).
+- **Fase 2 (`feat/e2e-art-wire`, `69c4b85` → `29623fd`):**
+  - 30/30 `.glb` de M2 ligados nas cenas reais (`grimoire`, `guild_contract`, `spell_altar`, kits/vassouras `reinforced`/`caravel`/`turbo`, 10 `loot_*`, 8 `cosmetic_*`, `star_map`, `sale_counter`, `standing_mirror`, `hub_repair_workbench`, `env_promo_sign`).
+  - *Problema e fix:* `prop_altar.glb` nos 5 altares levou `module_01_parking_lot.tscn` a `64.674` tris; substituído `Model/rune_glow` redundante por `ArrayMesh` vazio e reduzidos segmentos de `RuneRing`/`Beam`, voltando a `58.614 / 60.000` tris.
+- **Fase 3 (`feat/e2e-world-wire`, `c079aca` + `2cf01db` → `a0d98a5`):**
+  - `IslandLayout` + `IslandBuilder` acoplados em `Route`: módulos `02`–`10` conectados em runtime ao norte de `module_01` com BFS 10/10 determinístico e fallback canônico (sem mover `PowerDoor` nem expandir `+Z`/`min_y` de `island.reach`).
+  - `GalleryPortal` no cais (só em `local_training`) + `AssetGallery` (`asset_gallery.gd`, câmera livre WASD/mouse/gamepad com `Shift`/`RT` rápido, foco nos 10 `.glb` do M3 e retorno `Esc`/`B`).
+  - *Problemas e fixes:* extraído `island_layout.gd` para respeitar `<=250` linhas (`wc -l + ;`), corrigido `bool(net.get(...))`, adicionada paridade `RT` (`broom_thrust`), e movido `RailNorth` para `[2.0, 28.0]` liberando a porta Sul de `module_02_entrance`. Teste: `tests/world_wire_check.gd` (`99/0`).
+
 ## 2026-12-25 — Merge oficial da `origin/main` (`c0afebc`) + 77 GLBs (`3383e80`) na `main`
 
 ### Objetivo
