@@ -166,8 +166,6 @@ func _bind_juice() -> void:
 		for wizard: CharacterBody3D in [_p1, _p2]:  # paridade P2 no VFX
 			if wizard == null: continue
 			vfx.call(&"bind_wizard", wizard)
-			var hands: Node = wizard.get_node_or_null(^"HandsController")
-			if hands != null: vfx.call(&"bind_hands", hands)
 		vfx.call(&"bind_arena", self)
 		vfx.call(&"bind_broom", _broom)
 		var camera: Camera3D = _p1.get_node_or_null(^"CameraRig/SpringArm3D/Camera3D") as Camera3D

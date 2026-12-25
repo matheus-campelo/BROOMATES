@@ -2,23 +2,25 @@ class_name VfxDirector
 extends Node3D
 ## Cola de integracao: escuta sinais existentes e dispara os VFX.
 ## Binds idempotentes P1/P2; turbo/FOV por velocidade real (polling).
-const DUST_SCENE: PackedScene = preload("res://scenes/vfx/dust_puff.tscn")
-const STARS_SCENE: PackedScene = preload("res://scenes/vfx/tumble_stars.tscn")
+const DUST_SCENE: PackedScene = preload("res://scenes/vfx/vfx_dust_puff.tscn")
+const STARS_SCENE: PackedScene = preload("res://scenes/vfx/vfx_tumble_stars.tscn")
 const TURBO_SCENE: PackedScene = preload("res://scenes/vfx/turbo_trail.tscn")
 const RING_SCENE: PackedScene = preload("res://scenes/vfx/ring_glow.tscn")
-const CRATE_SCENE: PackedScene = preload("res://scenes/vfx/crate_impact.tscn")
+const FRAGILE_SCENE: PackedScene = preload("res://scenes/vfx/vfx_fragile_impact.tscn")
 const SPLASH_SCENE: PackedScene = preload("res://scenes/vfx/abyss_return_splash.tscn")
 ## Cruzeiro da vassoura (BroomData.cruise_speed): abaixo, ratio 0.
 const CRUISE_SPEED: float = 1.5
 const FALLBACK_MAX_SPEED: float = 10.0
+## How far away the camera feels a crate hit something.
+const SHAKE_REACH_M: float = 14.0
 @export var tuning: VfxTuningData
 @export var poll_locomotion: bool = true
-@export var run_dust_min_speed: float = 4.2  # poeira de corrida (m/s)
+@export var run_dust_min_speed: float = 6.0  # poeira de corrida (m/s); andar e 5,2
 @export var land_dust_min_fall: float = 2.5  # queda p/ poeira de pouso
 
 # Por mago ligado: id -> {wizard, stars, dust, was_floor, fall}.
 var _wizards: Dictionary = {}
-var _bound_hands: Dictionary = {}
+var _fragile_hits: FragileHits
 var _broom: Node3D = null
 var _turbo: TurboTrail = null
 var _juice: CameraJuice = null
@@ -26,7 +28,13 @@ var _hitstop_until_msec: int = 0
 var _prev_time_scale: float = 1.0
 
 func _ready() -> void:
-	if tuning == null: tuning = VfxEffect.DEFAULT_TUNING
+	_fragile_hits = FragileHits.new(_tuning().fragile_min_speed)
+	_fragile_hits.hit.connect(_on_fragile_hit)
+	# Never played: it has the shaders ready, or the first hit of a match stops the frame.
+	add_child(FRAGILE_SCENE.instantiate())
+	# After CrateSync and BroomSync: the velocity that they give a guest's copy is the host's
+	# only until the physics step, which adds to it how far the copy moved.
+	process_physics_priority = 4
 	set_physics_process(poll_locomotion)
 
 func _exit_tree() -> void:
@@ -43,6 +51,7 @@ func bind_wizard(wizard: Node3D) -> void:
 		return
 	var stars: TumbleStars = STARS_SCENE.instantiate() as TumbleStars
 	stars.tuning = _tuning()
+	stars.wearer = wizard.get_node_or_null(^"VisualRoot") as WizardVisual
 	wizard.add_child(stars)
 	var dust: DustPuff = DUST_SCENE.instantiate() as DustPuff
 	dust.tuning = _tuning()
@@ -84,11 +93,6 @@ func bind_camera(camera: Camera3D) -> CameraJuice:
 	_juice.bind(camera)  # sob o rig, ele e o dono; juice so soma
 	return _juice
 
-func bind_hands(hands: Node) -> void:
-	if hands == null or _bound_hands.has(hands.get_instance_id()):
-		return
-	_bound_hands[hands.get_instance_id()] = true
-	if hands.has_signal(&"item_released"): hands.connect(&"item_released", _on_item_released)
 func camera_juice() -> CameraJuice: return _juice
 
 ## Turbo manual (teste/demo): rastro + FOV. Com vassoura ligada o
@@ -126,12 +130,14 @@ func play_dust_at(world_position: Vector3, intensity: float = 1.0) -> DustPuff:
 	dust.play(intensity)
 	return dust
 
-func play_crate_impact_at(world_position: Vector3,
-		intensity: float = 1.0) -> CrateImpact:
-	var impact: CrateImpact = _spawn(CRATE_SCENE, world_position) as CrateImpact
-	impact.play(intensity)
-	if _juice != null: _juice.add_shake(0.18 * clampf(intensity, 0.0, 2.0))
-	if intensity >= 1.3: hitstop(0.04)
+func play_fragile_impact_at(world_position: Vector3, intensity: float = 1.0,
+		away: Vector3 = Vector3.UP) -> FragileImpact:
+	var impact: FragileImpact = _spawn(FRAGILE_SCENE, world_position) as FragileImpact
+	impact.burst_along(away, intensity)
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if _juice != null and camera != null:
+		var nearness: float = 1.0 - camera.global_position.distance_to(world_position) / SHAKE_REACH_M
+		_juice.add_shake(0.18 * intensity * clampf(nearness, 0.0, 1.0))
 	return impact
 
 func play_ring_glow_at(world_position: Vector3,
@@ -190,12 +196,8 @@ func _on_impact_wobble(speed: float) -> void:
 	if _juice != null: _juice.add_shake(clampf(0.2 + speed * 0.04, 0.2, 0.6))
 	if speed >= 4.0: hitstop(clampf(0.03 + speed * 0.004, 0.03, 0.07))
 
-func _on_item_released(body: Node3D) -> void:
-	if body == null:
-		return
-	var velocity: Variant = body.get("linear_velocity")
-	var speed: float = (velocity as Vector3).length() if velocity is Vector3 else 0.0
-	play_crate_impact_at(body.global_position, clampf(0.35 + speed * 0.12, 0.35, 1.6))
+func _on_fragile_hit(at: Vector3, change: Vector3) -> void:
+	play_fragile_impact_at(at, clampf(change.length() / 8.0, 0.5, 2.0), change)
 
 func _physics_process(_delta: float) -> void:
 	for id: int in _wizards.keys():
@@ -204,6 +206,7 @@ func _physics_process(_delta: float) -> void:
 		else:
 			_wizards.erase(id)
 	_poll_broom_speed()
+	_fragile_hits.poll(get_tree().get_nodes_in_group(&"grabbable"))
 
 func _poll_wizard(entry: Dictionary) -> void:
 	var wizard: Node3D = entry.get("wizard") as Node3D
@@ -222,11 +225,9 @@ func _poll_wizard(entry: Dictionary) -> void:
 		fall = 0.0
 	entry["fall"] = fall
 	entry["was_floor"] = on_floor
-	var dust: DustPuff = entry.get("dust") as DustPuff
-	if dust != null:
-		var flat_speed: float = Vector2(vel.x, vel.z).length()
-		dust.set_running(on_floor and flat_speed >= run_dust_min_speed,
-				clampf(flat_speed / 8.2, 0.2, 1.0))
+	var flat_speed: float = Vector2(vel.x, vel.z).length()
+	(entry["dust"] as DustPuff).set_running(
+			on_floor and flat_speed >= run_dust_min_speed, vel)
 
 ## Rastro/speedlines/FOV seguem a velocidade real: turbo ligado com
 ## vassoura lenta = pouco efeito; deriva rapida = speedlines sem turbo.

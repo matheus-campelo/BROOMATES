@@ -15,21 +15,23 @@ extends Resource
 @export_range(0.25, 1.0) var quality_scale: float = 1.0
 
 @export_group("Poeira (pouso/corrida)")
-@export var dust_color: Color = Color(0.85, 0.76, 0.62, 0.55)
+@export var dust_color: Color = Color(0.88, 0.72, 0.50, 0.7)
 @export_range(4, 48) var dust_burst_amount: int = 22
-@export_range(2, 32) var dust_run_amount: int = 14
+@export_range(2, 32) var dust_run_amount: int = 16
 @export var dust_lifetime_sec: float = 0.65
 @export var dust_speed: float = 2.2
-@export var dust_size: float = 0.34
+@export var dust_size: float = 0.55
 
 @export_group("Estrelas do tombo")
-@export var star_color: Color = Color(1.0, 0.84, 0.25, 1.0)
+@export var star_color: Color = Color(1.0, 0.70, 0.08, 1.0)
+## Any higher and AgX washes the gold out to cream.
+@export var star_energy: float = 0.5
 @export_range(3, 8) var star_count: int = 5
 @export var star_orbit_radius: float = 0.42
 @export var star_orbit_speed_rad: float = 4.2
-@export var star_size: float = 0.11
-## Altura das estrelas acima da origem do efeito (cabeca do mago).
-@export var star_height: float = 1.85
+@export var star_size: float = 0.13
+## Altura das estrelas acima da cabeca do mago.
+@export var star_height: float = 0.45
 
 @export_group("Turbo (rastro/speedlines)")
 @export var turbo_color: Color = Color(0.45, 0.95, 1.0, 0.85)
@@ -50,13 +52,23 @@ extends Resource
 @export var ring_idle_energy: float = 1.6
 @export var ring_pulse_energy: float = 5.0
 
-@export_group("Impacto de caixa")
-@export var crate_chip_color: Color = Color(0.72, 0.50, 0.30, 1.0)
-@export_range(4, 40) var crate_chip_amount: int = 16
-@export_range(0, 24) var crate_dust_amount: int = 10
-@export var crate_lifetime_sec: float = 0.7
-@export var crate_speed: float = 3.4
-@export var crate_chip_size: float = 0.07
+@export_group("Impacto fragil")
+## How hard (m/s) a loose crate has to hit to spark (GDD 3.5).
+@export var fragile_min_speed: float = 4.0
+## A spark is born pale and cools down to this.
+@export var fragile_spark_color: Color = Color(1.0, 0.30, 0.03, 1.0)
+@export var fragile_spark_energy: float = 2.0
+@export_range(4, 40) var fragile_spark_amount: int = 24
+@export var fragile_spark_lifetime_sec: float = 0.42
+@export var fragile_spark_speed: float = 7.5
+## Length of the streak (m).
+@export var fragile_spark_size: float = 0.42
+@export var fragile_chip_color: Color = Color(0.72, 0.50, 0.30, 1.0)
+@export_range(4, 40) var fragile_chip_amount: int = 14
+@export_range(0, 24) var fragile_dust_amount: int = 10
+@export var fragile_lifetime_sec: float = 0.7
+@export var fragile_speed: float = 3.4
+@export var fragile_chip_size: float = 0.07
 
 @export_group("Splash do abismo")
 @export var splash_color: Color = Color(0.55, 0.45, 1.0, 0.9)

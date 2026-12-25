@@ -133,7 +133,7 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `asleep` | `remote_wizard.tscn` a bordo cujo jogador caiu (§7.2) | Tripulação da vassoura |
 | `broom` | `broom.tscn` | Magos, guincho, extração, Sombra de Fenda |
 | `grimoire` | `grimoire.tscn` | Fiscal da Guilda, altares, balança arcana |
-| `grabbable` | `loot_item.tscn`, `grimoire.tscn`, `guild_contract.tscn`, `shared_crate.tscn` (§7.5) | Mãos físicas do mago |
+| `grabbable` | `loot_item.tscn`, `grimoire.tscn`, `guild_contract.tscn`, `shared_crate.tscn` (§7.5) | Mãos físicas do mago, faíscas da batida (`VfxDirector`, §7.5) |
 | `metal` | Itens/props metálicos (carrinhos, minas, latas) | Ímã Caótico |
 | `detached_cosmetic` | `detached_prop.tscn` (chapéu/barba soltos) | Pombo Mutante, recolha pelo mago |
 | `enemies` | Cenas derivadas de `base_enemy.tscn` | Magias, itens atordoadores, Sombra de Fenda |
@@ -643,6 +643,8 @@ Só o host move caixas. O loot do M2.6 entra pelo mesmo caminho.
 - **Solta ou no gancho:** nos clientes ela aparece 100 ms atrás, com as regras da §7.1, como a vassoura que a puxa.
 - **Dois ao mesmo tempo:** fica com quem o host ouviu primeiro; o outro recebe a recusa `&"crate_taken"`.
 - **Quem tomba ou sai da sala** larga a caixa ali mesmo.
+- **Batida acima de 4 m/s (M2.7c):** as faíscas não passam pela rede.
+  Cada computador acha a batida na velocidade da caixa que mostra (`scenes/vfx/fragile_hits.gd`), e isso é só visual: o dano do M2.6 é decisão do host, não destas faíscas.
 - **Nada se perde:** caixa, chapéu ou barba que passa do limite da arena volta ao `PropReturnPoint`.
 - **Embarcar com a caixa na mão não dá:** guarde no cesto, com E perto da vassoura, ou solte antes.
 
