@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-25 — Merge dos PRs #75 (limpeza de dados pessoais) e #38 (Pilar C: Fôlego do Coração + Cabo Envergado)
+
+### Objetivo
+Mergear os dois PRs abertos no GitHub (`#75` `inf/remove-personal-data-pd86` e `#38` `chore/roadmap-voo-limitado-launch`), mantendo o estado atual da `main` íntegro e incorporando oficialmente a proposta do Pilar C (`M2.0g`/`M2.19`, emendas `E9`/`E10`) em `docs/PROGRESS.md`.
+
+### Problemas encontrados e correções
+- **PR #75 (`b45c798`):** mergeado sem conflitos com 5/5 checks de CI verdes (remoção de caminhos pessoais e Steam IDs realistas em 19 arquivos).
+- **PR #38 (`docs/PROGRESS.md`):** possuía 9 hunks de conflito contra a `main` atual (descrição antiga do CI, itens `[x]` do M2 desatualizados e ordem antiga do M3).
+- **Correção:** mergeado `origin/main` na branch `chore/roadmap-voo-limitado-launch` com `-X theirs`, preservando 100% do estado atual da `main` e mantendo apenas as adições do Pilar C (`+38 / -3` linhas antes dos ajustes finos). Atualizadas as referências em `M2.20` e na nota da ordem do M3 para refletir `M2.0g`/`M2.19` vindos do PR #38.
+
 ## 2026-12-25 — Integração E2E no Treino no mesmo PC: Loop Completo 1P/2P + 30 GLBs de M2 + Módulos 01–10 + Galeria M3
 
 ### Objetivo

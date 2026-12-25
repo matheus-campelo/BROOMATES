@@ -379,7 +379,7 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
   - Pronto quando: roda de pings/emotes com saudação arcana dentro dela (sem ação nova), legenda de quem fala e de sons críticos (tombo, buzina, Fiscal, quebra) legíveis com mouse e gamepad — quem não pode/não quer falar joga junto. Polimento final segue no M4.6/M4.7.
   - Resultado: segurar V, ou RS no gamepad, abre a roda com oito sinais: Sobe!, Cuidado!, Ali!, Ajuda!, Desce!, Espera!, Beleza! e Saudação. Apontar e soltar envia, e um toque rápido deixa a roda aberta para quem não consegue segurar e apontar. O sinal vira um balão na cor de quem enviou, no lugar apontado ou sobre a cabeça, e fica na borda da tela quando está fora da vista. A saudação levanta o chapéu e toca uma corneta de bolso. Tombo, buzina e carga caída aparecem escritos no canto, com uma seta para o lado do som, e o nome de quem fala ganhou a mesma seta. O chamado de quem cai virou o balão Ajuda!. Contratos em `docs/CONTRACTS.md` §2.4, §4, §5.2 e §7.8.
   - **Ficou para depois:** a legenda "Algo quebrou" (feito no M2.6); a do Fiscal entra com o som dele, no M3.7. Ligar, desligar e aumentar as legendas é do M4.6.
-- [x] **M2.20 — Corte de eco da voz para quem joga sem fone** · branch: `m2/voice-echo` *(aprovado em 24/12/2026, completa o M1.5; o número M2.19 fica para o PR #38, ainda aberto)*
+- [x] **M2.20 — Corte de eco da voz para quem joga sem fone** · branch: `m2/voice-echo` *(aprovado em 24/12/2026, completa o M1.5; o número M2.19 veio do PR #38)*
   - Arquivos: `scenes/voice/voice_microphone.tscn`, com o `EchoCancel` do two-voip ligado, `scenes/voice/voice_microphone.gd`, que mantém o corte em dia com a caixa de som, e os números medidos em `docs/CONTRACTS.md` §7.4
   - Pronto quando: com caixa de som aberta, a voz do amigo não volta para ele, com o eco medido antes e depois, e o atraso da voz continua dentro dos 300 ms. Se o corte da biblioteca não bastar, registrar os números e parar: outra biblioteca é decisão à parte.
   - Resultado: com caixa de som aberta, o amigo se ouvia de volta em 70 a 79 % do tempo em que falava, com palavras que dava para entender. Agora sobra som em 0 a 20 %, sem frase que dê para entender. O atraso da voz foi de 254 ms no pior momento (limite: 300 ms). Medido com a acústica gravada de PCs reais e aparelhos virtuais; números em `docs/CONTRACTS.md` §7.4. **Limites:** com os dois falando ao mesmo tempo, quem está com a caixa perde parte das palavras; em saída 5.1 ou 7.1 o corte não funciona. **Ainda sem prova:** ninguém ouviu numa casa de verdade; fica para o teste com amigos.
@@ -429,7 +429,7 @@ Itens que não se esperam podem andar juntos.
 | M2.11 (travessia) | M3.4a e M3.10 | `crossing_wind_ring`, já em uso nos anéis da rota, `crossing_balloon_chest` e `crossing_floating_debris` |
 | M3.4b (Ventania) | M2.11 e M3.4a | nenhum modelo próprio |
 
-Os itens do redesenho do voo ainda abertos (M2.0b a M2.0f e M2.14 a M2.18) continuam esperando as sessões do protótipo e não seguram o M3.
+Os itens do redesenho do voo ainda abertos (M2.0b a M2.0g e M2.14 a M2.19) continuam esperando as sessões do protótipo e não seguram o M3.
 
 **Arte que já está na main (25/12/2026):** os 77 modelos do Matheus entraram no merge `94be925`.
 A última coluna traz o começo do nome dos arquivos, todos em `assets/models/`.
