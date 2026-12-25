@@ -1,17 +1,14 @@
 class_name VfxDirector
 extends Node3D
 ## Cola de integracao: escuta sinais existentes e dispara os VFX.
-## Binds idempotentes P1/P2; turbo/FOV por velocidade real (polling).
 const DUST_SCENE: PackedScene = preload("res://scenes/vfx/vfx_dust_puff.tscn")
 const STARS_SCENE: PackedScene = preload("res://scenes/vfx/vfx_tumble_stars.tscn")
-const TURBO_SCENE: PackedScene = preload("res://scenes/vfx/turbo_trail.tscn")
+const TURBO_SCENE: PackedScene = preload("res://scenes/vfx/vfx_broom_turbo.tscn")
 const RING_SCENE: PackedScene = preload("res://scenes/vfx/ring_glow.tscn")
 const FRAGILE_SCENE: PackedScene = preload("res://scenes/vfx/vfx_fragile_impact.tscn")
 const SPLASH_SCENE: PackedScene = preload("res://scenes/vfx/abyss_return_splash.tscn")
-## Cruzeiro da vassoura (BroomData.cruise_speed): abaixo, ratio 0.
 const CRUISE_SPEED: float = 1.5
 const FALLBACK_MAX_SPEED: float = 10.0
-## How far away the camera feels a crate hit something.
 const SHAKE_REACH_M: float = 14.0
 @export var tuning: VfxTuningData
 @export var poll_locomotion: bool = true
@@ -30,11 +27,8 @@ var _prev_time_scale: float = 1.0
 func _ready() -> void:
 	_fragile_hits = FragileHits.new(_tuning().fragile_min_speed)
 	_fragile_hits.hit.connect(_on_fragile_hit)
-	# Never played: it has the shaders ready, or the first hit of a match stops the frame.
-	add_child(FRAGILE_SCENE.instantiate())
-	# After CrateSync and BroomSync: the velocity that they give a guest's copy is the host's
-	# only until the physics step, which adds to it how far the copy moved.
-	process_physics_priority = 4
+	add_child(FRAGILE_SCENE.instantiate())  # pre-warms shaders
+	process_physics_priority = 4  # after CrateSync and BroomSync
 	set_physics_process(poll_locomotion)
 
 func _exit_tree() -> void:
@@ -58,10 +52,13 @@ func bind_wizard(wizard: Node3D) -> void:
 	dust.position = Vector3(0.0, 0.08, 0.0)
 	wizard.add_child(dust)
 	_wizards[wizard.get_instance_id()] = {"wizard": wizard, "stars": stars,
-			"dust": dust, "was_floor": true, "fall": 0.0}
+			"dust": dust, "squash": SquashStretch.attach_to(wizard),
+			"was_floor": true, "fall": 0.0}
 	if wizard.has_signal(&"tumble_started"): wizard.connect(&"tumble_started", _on_tumble_started.bind(wizard))
 	if wizard.has_signal(&"tumble_ended"): wizard.connect(&"tumble_ended", _on_tumble_ended.bind(wizard))
 func bound_wizard_count() -> int: return _wizards.size()
+func bind_altar(altar: Node3D) -> AltarChannelVfx:
+	return AltarChannelVfx.attach_to(altar, _tuning())
 
 func bind_arena(arena: Node) -> void:
 	if arena == null:
@@ -78,6 +75,7 @@ func bind_broom(broom: Node3D) -> void:
 		return
 	_broom = broom
 	_turbo = TURBO_SCENE.instantiate() as TurboTrail
+	_turbo.name = "TurboTrail"
 	_turbo.tuning = _tuning()
 	_turbo.position = Vector3(0.0, 0.1, 0.9)  # popa (frente = -Z)
 	broom.add_child(_turbo)
@@ -95,8 +93,7 @@ func bind_camera(camera: Camera3D) -> CameraJuice:
 
 func camera_juice() -> CameraJuice: return _juice
 
-## Turbo manual (teste/demo): rastro + FOV. Com vassoura ligada o
-## polling de velocidade sobrescreve a cada tick — ratio e velocidade.
+## Turbo manual (teste/demo): rastro + FOV.
 func set_turbo(active: bool, ratio: float = 1.0) -> void:
 	if _turbo != null:
 		_turbo.set_turbo(active, ratio)
@@ -109,8 +106,7 @@ static func speed_ratio_for(speed: float, max_speed: float) -> float:
 	return clampf((speed - CRUISE_SPEED) / maxf(max_speed - CRUISE_SPEED, 0.1),
 			0.0, 1.0)
 
-## Hitstop curto: congela o tempo por ~45ms reais (timer ignora o
-## time_scale) e restaura o anterior. Nao empilha nem estende.
+## Hitstop curto (~45ms reais, nao empilha).
 func hitstop(duration_sec: float = 0.045, scale: float = 0.05) -> void:
 	if duration_sec <= 0.0 or not is_inside_tree() or is_hitstopping():
 		return
@@ -190,8 +186,7 @@ func _on_anchor_engaged() -> void:
 func _on_anchor_released() -> void:
 	if _broom != null: play_dust_at(_broom.global_position + Vector3(0.0, -0.25, 0.0), 0.6)
 
-## Colisao da vassoura: shake proporcional + hitstop curto no impacto
-## forte (antes a arena ligava o shake solto; agora e um dono so).
+## Colisao da vassoura: shake proporcional + hitstop curto.
 func _on_impact_wobble(speed: float) -> void:
 	if _juice != null: _juice.add_shake(clampf(0.2 + speed * 0.04, 0.2, 0.6))
 	if speed >= 4.0: hitstop(clampf(0.03 + speed * 0.004, 0.03, 0.07))
@@ -214,9 +209,15 @@ func _poll_wizard(entry: Dictionary) -> void:
 	var velocity: Variant = wizard.get("velocity")
 	var vel: Vector3 = velocity if velocity is Vector3 else Vector3.ZERO
 	var fall: float = float(entry.get("fall", 0.0))
+	var squash: SquashStretch = entry.get("squash") as SquashStretch
+	var was_floor: bool = bool(entry.get("was_floor", true))
 	if not on_floor:
+		if was_floor and vel.y > 0.5 and squash != null:
+			squash.trigger_jump()
 		fall = maxf(fall, -vel.y)
-	elif not bool(entry.get("was_floor", true)):
+	elif not was_floor:
+		if squash != null and fall >= 0.8:
+			squash.trigger_land(fall)
 		if fall >= land_dust_min_fall:
 			play_dust_at(wizard.global_position + Vector3(0.0, 0.08, 0.0),
 					clampf(fall / 6.0, 0.4, 1.8))
@@ -229,8 +230,7 @@ func _poll_wizard(entry: Dictionary) -> void:
 	(entry["dust"] as DustPuff).set_running(
 			on_floor and flat_speed >= run_dust_min_speed, vel)
 
-## Rastro/speedlines/FOV seguem a velocidade real: turbo ligado com
-## vassoura lenta = pouco efeito; deriva rapida = speedlines sem turbo.
+## Rastro/speedlines/FOV seguem a velocidade real da vassoura.
 func _poll_broom_speed() -> void:
 	if _broom == null or not is_instance_valid(_broom) or _turbo == null:
 		return

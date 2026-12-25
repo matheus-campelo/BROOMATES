@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-25 — M2.7d: VFX vassoura/altar, squash & stretch e toggle de tremor (`m2/track-b`)
+
+### Objetivo
+Implementar os VFX canônicos `vfx_broom_turbo` (`BroomTurboVfx extends TurboTrail`, com fumaça fofa estilizada + faíscas + speedlines, ≤54 partículas), `vfx_altar_channel` (`AltarChannelVfx`, 28 espiral + 18 burst + anel `emissive_arcane.tres`), `SquashStretch` anexado dinamicamente ao `VisualRoot` sem tocar `wizard_player.gd`/`CollisionShape3D`, e integração de `AccessibilitySettings` (`camera_shake_enabled` e `subtitles_enabled`) no `CameraJuice` e no `VoicePanel`.
+
+### Problemas encontrados e correções
+- **Preservação do teto de 250 linhas em `scenes/vfx/vfx_director.gd` (250/250):** lógica de altar e squash extraída em `AltarChannelVfx.attach_to()` e `SquashStretch.attach_to()`, com comentários enxugados para manter `vfx_director.gd` abaixo de 250 linhas efetivas sem usar `;`.
+- **Compatibilidade com suítes existentes:** `BroomTurboVfx` estende `TurboTrail` e continua montado com nome `"TurboTrail"` na vassoura, mantendo `vfx_headless_check.gd` e `juice_integration_check.gd` compatíveis.
+
 ## 2026-12-25 — M2.13: Comunicação acessível base (`m2/track-b`)
 
 ### Objetivo

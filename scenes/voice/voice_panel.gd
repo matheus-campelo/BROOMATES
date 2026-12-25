@@ -25,6 +25,8 @@ const HELP_LINUX: String = ("Nenhum som chega do microfone. Confira se ele está
 @onready var _output_device: OptionButton = %OutputDevice
 @onready var _level: ProgressBar = %Level
 @onready var _help: Control = %Help
+@onready var _shake_btn: Button = %ShakeButton
+@onready var _subtitles_btn: Button = %SubtitlesButton
 
 
 func _ready() -> void:
@@ -34,6 +36,8 @@ func _ready() -> void:
 	_mute.pressed.connect(func() -> void: _voice.microphone.muted = true)
 	_input_device.item_selected.connect(_on_input_chosen)
 	_output_device.item_selected.connect(_on_output_chosen)
+	_shake_btn.toggled.connect(_on_shake_toggled)
+	_subtitles_btn.toggled.connect(_on_subtitles_toggled)
 	_level.max_value = VoiceGlyph.FULL_RMS
 	var on_windows: bool = OS.has_feature("windows")
 	(%HelpText as Label).text = HELP_WINDOWS if on_windows else HELP_LINUX
@@ -55,6 +59,9 @@ func _on_opened() -> void:
 		_voice.microphone.reopen()
 	_list(_input_device, AudioServer.get_input_device_list(), AudioServer.input_device)
 	_list(_output_device, AudioServer.get_output_device_list(), AudioServer.output_device)
+	var access: AccessibilitySettings = AccessibilitySettings.new()
+	_shake_btn.set_pressed_no_signal(access.camera_shake_enabled)
+	_subtitles_btn.set_pressed_no_signal(access.subtitles_enabled)
 	(_hold if _voice.microphone.push_to_talk else _open).grab_focus()
 
 
@@ -75,6 +82,18 @@ func _on_output_chosen(index: int) -> void:
 	_voice.settings.output_device = _output_device.get_item_metadata(index)
 	_voice.settings.save()
 	AudioServer.output_device = _voice.settings.output_device
+
+
+func _on_shake_toggled(enabled: bool) -> void:
+	AccessibilitySettings.set_camera_shake_enabled(enabled)
+	for node: Node in get_tree().root.find_children("*", "CameraJuice", true, false):
+		(node as CameraJuice).set_shake_enabled(enabled)
+
+
+func _on_subtitles_toggled(enabled: bool) -> void:
+	AccessibilitySettings.set_subtitles_enabled(enabled)
+	for node: Node in get_tree().root.find_children("*", "SubtitleHud", true, false):
+		(node as SubtitleHud).set_subtitles_enabled(enabled)
 
 
 static func _list(choices: OptionButton, devices: PackedStringArray, current: String) -> void:
