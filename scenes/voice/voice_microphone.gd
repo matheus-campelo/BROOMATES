@@ -156,11 +156,13 @@ func _configure() -> void:
 ## the player's first words go with it. It only stops after seconds of sound that did not
 ## come back, so it gets them here, before anybody talks. The two sides differ because it
 ## starts over when they first do, and again after five minutes in which they do not: the
-## panner on the Master bus keeps them apart by a hair.
+## panner on the Master bus keeps them apart by a hair. The microphone hisses like a real
+## one: after pure silence the cut would take more from two people talking at once.
 func _warm_up_the_echo_cut() -> void:
-	var silence: PackedVector2Array = []
-	silence.resize(_mic.audio_chunk_size)
-	var speakers: PackedVector2Array = silence.duplicate()
+	var hiss: PackedVector2Array = []
+	for frame: int in _mic.audio_chunk_size:
+		hiss.append(Vector2.ONE * randf_range(-0.005, 0.005))
+	var speakers: PackedVector2Array = hiss.duplicate()
 	speakers.fill(Vector2(0.03, 0.0))
 	for chunk: int in int(WARM_UP_SEC * 1000.0 / FRAME_MSEC):
-		_mic.conditioner.condition(silence, speakers)
+		_mic.conditioner.condition(hiss, speakers)
