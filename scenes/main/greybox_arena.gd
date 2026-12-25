@@ -26,6 +26,8 @@ var _broom: Node3D = null
 var prompts: ArenaPrompts = ArenaPrompts.new()
 ## Set by RescueSync, which brings back whoever falls instead of the arena.
 var rescues_wizards: bool = false
+## Set by GrimoireSync, which floats a dropped Grimoire for 60 s instead of returning it.
+var manages_grimoire: bool = false
 var _juice: ArenaJuiceBinder = null
 ## Whatever leaves this comes back: the yard and 8 m around it, or a whole trip (Expedition).
 var reach: AABB = AABB(Vector3(-28.0, KILL_Y, -28.0), Vector3(56.0, 500.0, 56.0))
@@ -102,6 +104,7 @@ func queue_return(body: Node3D) -> void:
 	# Online the host returns everything it moves, a guest's own wizard included.
 	if not (body is DetachedProp or multiplayer.is_server()): return
 	if rescues_wizards and body is CharacterBody3D: return
+	if manages_grimoire and body.is_in_group(&"grimoire"): return
 	_return_queued[body.get_instance_id()] = true
 	_apply_return.call_deferred(body)
 func _face_toward(body: Node3D, target: Vector3) -> void:

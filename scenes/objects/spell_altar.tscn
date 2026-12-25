@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/objects/spell_altar.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/world/interactable.gd" id="2"]
+[ext_resource type="Material" path="res://assets/materials/island_rock.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/emissive_arcane.tres" id="4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pedestal"]
+size = Vector3(0.9, 1.1, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pedestal"]
+size = Vector3(0.9, 1.1, 0.9)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rune"]
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.06
+radial_segments = 16
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_use"]
+radius = 1.6
+
+[node name="SpellAltar" type="StaticBody3D" groups=["spell_altars"]]
+collision_layer = 513
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="PedestalMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+material_override = ExtResource("3")
+mesh = SubResource("BoxMesh_pedestal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+shape = SubResource("BoxShape3D_pedestal")
+
+[node name="RuneMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.13, 0)
+material_override = ExtResource("4")
+mesh = SubResource("CylinderMesh_rune")
+
+[node name="AltarLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
+light_color = Color(0.75, 0.55, 1, 1)
+omni_range = 3.5
+
+[node name="ProgressLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+billboard = 1
+pixel_size = 0.004
+modulate = Color(0.92, 0.85, 1, 1)
+text = "Altar"
+font_size = 42
+outline_size = 6
+
+[node name="InteractArea" type="Area3D" parent="." groups=["interactable"]]
+collision_layer = 128
+collision_mask = 0
+script = ExtResource("2")
+words = "[Segure E] Transcrever"
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="InteractArea"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+shape = SubResource("SphereShape3D_use")

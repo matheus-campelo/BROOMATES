@@ -1,0 +1,31 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/objects/guild_contract.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/broom_cream.tres" id="2"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_paper"]
+size = Vector3(0.42, 0.54, 0.015)
+
+[node name="GuildContract" type="Node3D"]
+script = ExtResource("1")
+
+[node name="PaperMesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_paper")
+
+[node name="FrontLabel" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0.012)
+pixel_size = 0.0018
+modulate = Color(0.18, 0.14, 0.12, 1)
+text = "CONTRATO DA GUILDA"
+font_size = 32
+outline_size = 0
+
+[node name="BackLabel" type="Label3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.02, -0.012)
+pixel_size = 0.0018
+modulate = Color(0.32, 0.18, 0.14, 1)
+text = "CARIMBOS"
+font_size = 28
+outline_size = 0

@@ -65,6 +65,8 @@ func process_active(delta: float) -> void:
 			* (0.88 if hold_weight == PlayerHands.HoldWeight.LIGHT else 1.0)
 	elif _posture.is_crouching():
 		speed = _wizard.crouch_speed
+	if bool(_wizard.get_meta(&"inspecting", false)):
+		speed *= 0.5
 	if _hands.is_helping():
 		speed *= HELPER_SPEED
 	var accel_t: float = clampf(

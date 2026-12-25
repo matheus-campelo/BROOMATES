@@ -6,7 +6,7 @@ extends RefCounted
 ## Whatever was held while the state changed stays silent until it is let go:
 ## holding "forward" onto the broom must not make it climb.
 
-enum State { ON_FOOT, SEATED, TUMBLED }
+enum State { ON_FOOT, SEATED, TUMBLED, INSPECTING }
 
 ## Each field of InputSnapshot that belongs to a state, with its neutral value.
 const FIELDS: Dictionary[State, Dictionary] = {
@@ -27,6 +27,12 @@ const FIELDS: Dictionary[State, Dictionary] = {
 		&"inspect_contract_held": false,
 		&"spell_next_just_pressed": false,
 		&"spell_prev_just_pressed": false,
+	},
+	State.INSPECTING: {
+		&"move_vector": Vector2.ZERO,
+		&"crouch_held": false,
+		&"inspect_grimoire_held": false,
+		&"inspect_contract_held": false,
 	},
 	# E leaves an anchored broom, and the second local player grabs with the bell.
 	State.SEATED: {
@@ -57,10 +63,16 @@ var _held_over: Dictionary[StringName, bool] = {}
 
 
 func enter(state: State) -> void:
+	var was_inspect_swap: bool = (
+		(_state == State.ON_FOOT and state == State.INSPECTING)
+		or (_state == State.INSPECTING and state == State.ON_FOOT)
+	)
 	_state = state
 	if state == State.TUMBLED or (state == State.ON_FOOT and _upright == state):
 		return
 	_upright = state
+	if was_inspect_swap:
+		return
 	_held_over.clear()
 	for field: StringName in FIELDS[state]:
 		_held_over[field] = true

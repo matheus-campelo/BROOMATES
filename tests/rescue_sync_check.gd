@@ -82,8 +82,8 @@ func _the_rescue_is_paid() -> void:
 	var seconds: float = (Time.get_ticks_msec() - _fell_at) / 1000.0
 	_equal([seconds > 7.5, seconds < 9.0], [true, true], "8 s after falling (%.1f s)" % seconds)
 	_equal(_balance(), -FIRST_RESCUE, "for what the first cycle asks, although the group had nothing")
-	await _all_show("integrity", [80, 100], "the crate lost a fifth of its worth in every game")
-	_equal(_probe.all_show("holders"), _everywhere([NOBODY, NOBODY]), "and stayed behind")
+	await _all_show("integrity", [80, 100, 100], "the crate lost a fifth of its worth in every game")
+	_equal(_probe.all_show("holders"), _everywhere([NOBODY, NOBODY, NOBODY]), "and stayed behind")
 	await _all_show("open_hats", [], "the hat is a hat again")
 
 
@@ -115,7 +115,7 @@ func _friends_hoist_for_free() -> void:
 	await _all_show("seats", [PILOT, FALLER, OPERATOR], "and lifts the wizard aboard, in flight")
 	_equal(_balance(), -FIRST_RESCUE, "for nothing")
 	await _all_show("basket", [WinchProbe.PAD], "with the crate, now in the basket")
-	_equal(_probe.all_show("integrity"), _everywhere([80, 100]), "as whole as before")
+	_equal(_probe.all_show("integrity"), _everywhere([80, 100, 100]), "as whole as before")
 	await _all_show("falls", _falls(RescueSync.Fall.NONE), "nobody is falling any more")
 
 
@@ -133,7 +133,7 @@ func _seconds_down(meanwhile: Callable) -> float:
 func _take_the_crate() -> void:
 	await _stand(_probe.crate(WinchProbe.PAD).global_position + Vector3(-1.5, -0.4, 0.8))
 	await _tap(FALLER, KEY_E)
-	await _all_show("holders", [FALLER, NOBODY], "the third one has the crate in hands")
+	await _all_show("holders", [FALLER, NOBODY, NOBODY], "the third one has the crate in hands")
 
 
 ## A second without moving first: the host lets nobody go more than 12 m at once.
