@@ -65,6 +65,12 @@ func get_contract_data() -> Dictionary:
 	return _contract_data
 
 
+func can_start_transcribe() -> bool:
+	return (_mode == ReadMode.NONE and not _wizard.is_tumbled()
+			and not _wizard.is_seated() and _held_grimoire() != null
+			and _candidate_altar() != null)
+
+
 func apply_contract_snapshot(cycle: int, night: int, phase: StringName, balance: int,
 		quota: int, paid: int, fee: int) -> void:
 	_contract_data = {

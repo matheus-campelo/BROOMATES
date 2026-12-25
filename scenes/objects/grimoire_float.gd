@@ -9,7 +9,7 @@ var _last_sent_s: int = -1
 
 
 ## Advances float state on the host. Returns true when state/timer changed enough to sync.
-func tick(delta: float, grimoire: Grimoire, is_secured: bool,
+func tick(delta: float, grimoire: Grimoire, is_secured: bool, unfreeze_on_rescue: bool,
 		game: GameManagerNode, economy: EconomyManagerNode) -> bool:
 	if grimoire == null or grimoire.float_state == Grimoire.FloatState.LOST:
 		return false
@@ -26,6 +26,8 @@ func tick(delta: float, grimoire: Grimoire, is_secured: bool,
 		return false
 	if is_secured:
 		_last_sent_s = -1
+		if unfreeze_on_rescue:
+			grimoire.freeze = false
 		grimoire.set_float_state(Grimoire.FloatState.NORMAL, Grimoire.FLOAT_DURATION_S)
 		return true
 	var left_s: float = maxf(0.0, grimoire.float_left_s - delta)

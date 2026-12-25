@@ -76,10 +76,18 @@ func _test_diegetic_reading() -> void:
 		[DiegeticReader.ReadMode.NONE, false],
 		"releasing inspect_contract returns to ON_FOOT")
 	_hands.grab_body(_grimoire)
-	await _hold_input({&"inspect_grimoire": true}, 3)
+	await _hold_input({
+		&"inspect_grimoire": true, &"move": Vector2(0.0, -1.0),
+		&"grab_held": true, &"throw_held": true, &"cast_edge": true,
+		&"jump_held": true, &"sprint": true,
+	}, 3)
 	_equal([_reader.get_mode(), _grimoire.is_open()],
 		[DiegeticReader.ReadMode.GRIMOIRE, true],
 		"inspect_grimoire opens held Grimoire in INSPECTING state")
+	_equal([_input.grab_held, _input.throw_held, _input.cast_just_pressed,
+		_input.jump_held, _input.sprint_held, _input.move_vector.y < 0.0],
+		[false, false, false, false, false, true],
+		"INSPECTING blocks grab/throw/cast/jump/sprint while allowing move")
 	await _ticks(4)
 	_equal([_reader.get_mode(), _grimoire.is_open()],
 		[DiegeticReader.ReadMode.NONE, false],
@@ -93,13 +101,13 @@ func _test_transcription_cancel_and_complete() -> void:
 	_wizard.global_position = _altar.global_position + Vector3(0.0, 0.2, 1.4)
 	_hands.grab_body(_grimoire)
 	await _ticks(2)
-	_sync.request_transcribe.rpc_id(NetworkManagerNode.HOST_ID, 0, true)
-	await _ticks(60)  # 1.0 s < 3.0 s
-	_equal(_altar.is_channeling(), true, "altar channels while held")
-	_sync.request_transcribe.rpc_id(NetworkManagerNode.HOST_ID, 0, false)
-	await _ticks(4)
+	await _hold_input({&"interact_edge": true, &"interact_held": true}, 1)
+	await _hold_input({&"interact_held": true}, 55)
+	_equal([_hands.get_held_body() == _grimoire, _altar.is_channeling()],
+		[true, true], "holding E near altar keeps Grimoire in hands and channels")
+	await _ticks(6)
 	_equal([_grimoire.entries.size(), _altar.spent, _altar.is_channeling()],
-		[0, false, false], "cancelling before 3 s writes nothing and resets altar")
+		[0, false, false], "releasing E before 3 s writes nothing and resets altar")
 	_sync.request_transcribe.rpc_id(NetworkManagerNode.HOST_ID, 0, true)
 	await _until(func() -> bool: return _altar.spent, 5.0)
 	_equal([_altar.spent, _grimoire.entries.size(),
@@ -115,12 +123,20 @@ func _test_float_and_loss_night_one() -> void:
 	_grimoire.freeze = false
 	_grimoire.global_position = Vector3(15.0, -3.0, 16.0)
 	await _until(func() -> bool: return _grimoire.float_state == Grimoire.FloatState.FLOATING, 2.0)
-	_equal([_grimoire.float_state, _grimoire.get_collision_layer_value(WinchAim.TARGET_LAYER)],
-		[Grimoire.FloatState.FLOATING, true],
-		"dropped Grimoire floats with winch_target layer enabled")
+	_equal([_grimoire.float_state, _grimoire.freeze,
+		_grimoire.get_collision_layer_value(WinchAim.TARGET_LAYER)],
+		[Grimoire.FloatState.FLOATING, true, true],
+		"dropped Grimoire floats frozen with winch_target layer enabled")
+	var floater: GrimoireFloat = GrimoireFloat.new()
+	var changed: bool = floater.tick(0.016, _grimoire, true, true, _game, _economy)
+	_equal([changed, _grimoire.float_state, _grimoire.freeze],
+		[true, Grimoire.FloatState.NORMAL, false],
+		"winch rescue cancels float and unfreezes Grimoire")
+	_grimoire.global_position = Vector3(15.0, -3.0, 16.0)
+	await _until(func() -> bool: return _grimoire.float_state == Grimoire.FloatState.FLOATING, 2.0)
 	_hands.grab_body(_grimoire)
 	await _until(func() -> bool: return _grimoire.float_state == Grimoire.FloatState.NORMAL, 2.0)
-	_equal(_grimoire.float_state, Grimoire.FloatState.NORMAL, "rescuing cancels float")
+	_equal(_grimoire.float_state, Grimoire.FloatState.NORMAL, "hand rescue cancels float")
 	_hands.release_held(Vector3.ZERO)
 	_grimoire.global_position = Vector3(15.0, -3.0, 16.0)
 	await _until(func() -> bool: return _grimoire.float_state == Grimoire.FloatState.FLOATING, 2.0)

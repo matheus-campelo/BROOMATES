@@ -21,6 +21,7 @@ var _transcribe: GrimoireTranscribe = GrimoireTranscribe.new()
 @onready var _crew: WizardCrew = $"../WizardCrew"
 @onready var _wizard: WizardPlayer = $"../WizardPlayer"
 @onready var _cargo: BroomCargo = $"../Broom/BroomCargo"
+@onready var _winch: Winch = ($"../Broom" as Broom).get_winch()
 @onready var _grimoire: Grimoire = $"../Crates/Grimoire"
 
 
@@ -128,9 +129,10 @@ func _cancel_transcription() -> void:
 
 
 func _tick_float(delta: float) -> void:
-	var is_secured: bool = _grimoire != null and (
+	var held_or_stowed: bool = _grimoire != null and (
 		CarryHands.on(_grimoire) != null or _cargo.holds(_grimoire))
-	if _float.tick(delta, _grimoire, is_secured, _game, _economy):
+	var on_winch: bool = _grimoire != null and _winch != null and _winch.get_load() == _grimoire
+	if _float.tick(delta, _grimoire, held_or_stowed or on_winch, on_winch, _game, _economy):
 		_send_float(_grimoire.float_state, _grimoire.float_left_s)
 
 
@@ -142,7 +144,8 @@ func reset_for_night() -> void:
 	if _grimoire != null:
 		_grimoire.reset_to(_grimoire_home)
 	if multiplayer.is_server():
-		_send_book(_grimoire.get_spell_ids(), _grimoire.charges)
+		if _grimoire != null:
+			_send_book(_grimoire.get_spell_ids(), _grimoire.charges)
 		_send_float(Grimoire.FloatState.NORMAL, Grimoire.FLOAT_DURATION_S)
 		for idx: int in _altars.size():
 			_send_altar(idx, false, -1.0)

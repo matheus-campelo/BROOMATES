@@ -19,6 +19,7 @@ Implementar o módulo **M2.4** na branch local `m2/track-a` (base `m2/base-integ
 - **Terceiro item em `Crates` (`Grimoire`):** `tests/crate_sync_check.gd` e `tests/rescue_sync_check.gd` atualizados para o array de 3 itens (`[slot, NOBODY, NOBODY]` / `[80, 100, 100]`).
 - **Transição `ON_FOOT <-> INSPECTING` no `InputGate`:** preservados `inspect_*_held` e `move_vector` ao entrar/sair de leitura para não silenciar o próprio botão que abriu o livro/contrato.
 - **RPC para convidado desconectado/fora da arena (`grimoire_sync.gd`):** substituído `.rpc(...)` por envio local + `_live_guests()` (filtrando `_crew.get_guests()` por `multiplayer.get_peers()` e `OFFLINE`), eliminando `Node not found` antes do load e `Attempt to call RPC with unknown peer ID` durante disconnect/`leave_room()`.
+- **Revisão M2.4 (`InteractionArbiter` + guincho + null-safety):** `DiegeticReader.can_start_transcribe()` impede que segurar `E` perto de um altar largue o Grimório; `GrimoireSync._tick_float()`/`GrimoireFloat.tick()` reconhecem `_winch.get_load() == _grimoire` e descongelam (`freeze = false`) no resgate pelo guincho; guard `if _grimoire != null:` estendido a `_send_book` em `reset_for_night()`. Cobertos em `tests/grimoire_contract_check.gd` junto ao bloqueio de ações em `InputGate.State.INSPECTING`.
 - **Primeiro `--import --quit` no worktree novo:** crash transitório `ThemeOwner::_owner_context_changed` (signal 11) antes do primeiro scan; reexecução gerou `.godot/` e `.uid` normalmente.
 
 ## 2026-12-24 — Fase 1: Integração local `m2/base-integrated`
