@@ -27,7 +27,9 @@ func _initialize() -> void:
 
 
 ## Another game: its NetworkManager under a multiplayer branch of its own. Two with
-## the same credential are the same player.
+## the same credential are the same player, and one without is a player of its own:
+## the numbers of LocalIdentity are for the whole computer, and once other checks hold
+## them all, every game of this process would be the same player.
 func _new_game(port: int, credential: String = "") -> NetworkManagerNode:
 	_games += 1
 	var branch: Node = Node.new()
@@ -36,7 +38,7 @@ func _new_game(port: int, credential: String = "") -> NetworkManagerNode:
 	set_multiplayer(SceneMultiplayer.new(), branch.get_path())
 	var manager: NetworkManagerNode = NetworkManagerNode.new()
 	manager.name = &"NetworkManager"
-	manager.transport = EnetTransport.new(port, credential)
+	manager.transport = EnetTransport.new(port, str(branch.name) if credential.is_empty() else credential)
 	branch.add_child(manager)
 	return manager
 
@@ -51,6 +53,31 @@ func _logged_game(credential: String = "") -> NetworkManagerNode:
 	manager.peer_connected_game.connect(func(id: int) -> void: lines.append("in %d" % id))
 	manager.peer_disconnected_game.connect(func(id: int) -> void: lines.append("out %d" % id))
 	return manager
+
+
+## The managers of the night beside a NetworkManager, as the autoloads of a game are.
+static func _add_night(net: NetworkManagerNode) -> GameManagerNode:
+	var economy: EconomyManagerNode = EconomyManagerNode.new()
+	economy.name = &"EconomyManager"
+	net.get_parent().add_child(economy)
+	var game: GameManagerNode = GameManagerNode.new()
+	game.name = &"GameManager"
+	net.get_parent().add_child(game)
+	return game
+
+
+static func _net_of(game: GameManagerNode) -> NetworkManagerNode:
+	return game.get_node(^"../NetworkManager")
+
+
+static func _economy_of(game: GameManagerNode) -> EconomyManagerNode:
+	return game.get_node(^"../EconomyManager")
+
+
+static func _end_night(game: GameManagerNode) -> void:
+	game.depart()
+	game.come_home()
+	game.end_night()
 
 
 ## Everyone into one room, one at a time, so that slots follow the order given.
@@ -105,6 +132,18 @@ static func press_pad(button: JoyButton, down: bool) -> void:
 	Input.parse_input_event(event)
 
 
+static func tilt_pad(axis: JoyAxis, value: float) -> void:
+	var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	event.axis = axis
+	event.axis_value = value
+	Input.parse_input_event(event)
+
+
+## The right one, which casts on foot and is the turbo in seat 1.
+static func press_trigger(value: float) -> void:
+	tilt_pad(JOY_AXIS_TRIGGER_RIGHT, value)
+
+
 ## Down and up at once, for menus: the window has handled it when this returns.
 func _push_key(key: Key, unicode: int = 0) -> void:
 	for pressed: bool in [true, false]:
@@ -122,6 +161,11 @@ func _push_pad(button: JoyButton) -> void:
 		event.button_index = button
 		event.pressed = pressed
 		root.push_input(event)
+
+
+func _ticks(count: int) -> void:
+	for tick: int in count:
+		await physics_frame
 
 
 ## Waits on the event, never on a fixed time: the limit only ends a broken run.

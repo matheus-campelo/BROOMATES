@@ -14,18 +14,19 @@ var _layout: Array[BroomSeatData] = []
 var _seats: Array[Node] = []
 ## Occupants still on their way to the seat: it is theirs, but it obeys nobody yet.
 var _arriving: Array[Node] = []
-var _override_enabled: bool = false
-var _override_yaw: float = 0.0
-var _override_turbo: bool = false
-var _override_alt: float = 0.0
-var _override_brake: bool = false
+## Occupants whose seats got other jobs: what they hold from before counts for nothing
+## until they let go of everything.
+var _holding_over: Array[Node] = []
+var _pulls: BroomPulls = BroomPulls.new()
+## A test's hands, by field of InputSnapshot, which go through the same seats.
+var _override: Dictionary[StringName, Variant] = {}
 
 
 ## Puts the seats of the broom's group size where the data says, hides the others
 ## and returns the ones in use. The menu calls it on a broom that is in no scene.
 static func place_seats(broom: Broom) -> Array[Node3D]:
 	var placed: Array[Node3D] = []
-	var layout: Array[BroomSeatData] = broom.data.seat_layout(broom.group_size)
+	var layout: Array[BroomSeatData] = broom.data.seat_layout(broom.group_size, broom.flight)
 	for index: int in MAX_SEATS:
 		var seat: Node3D = broom.get_node("Seat%d" % (index + 1)) as Node3D
 		seat.visible = index < layout.size()
@@ -39,7 +40,9 @@ static func place_seats(broom: Broom) -> Array[Node3D]:
 ## moves to a free one; the caller makes sure that there is one for everybody.
 func configure(layout: Array[BroomSeatData]) -> void:
 	_layout = layout.duplicate()
+	_pulls.start(_layout)
 	var crew: Array[Node] = occupants()
+	_holding_over = crew
 	var before: Array[Node] = _seats.duplicate()
 	_seats.clear()
 	_seats.resize(_layout.size())
@@ -153,51 +156,45 @@ func refresh_inputs(delta: float) -> void:
 		var input: PlayerInput = _occupant_input(occupant) as PlayerInput
 		if input != null:
 			input.poll_if_stale(delta)
+	_holding_over = _holding_over.filter(is_steering)
+	var hands: Array[InputSnapshot] = []
+	for seat: int in _seats.size():
+		hands.append(_input_at(seat) if _is_manned(seat) else null)
+	_pulls.update(delta, hands)
 
 
 func set_input_override(yaw_axis: float, turbo: bool, alt_axis: float,
 		brake: bool = false) -> void:
-	_override_enabled = true
-	_override_yaw = clampf(yaw_axis, -1.0, 1.0)
-	_override_turbo = turbo
-	_override_alt = clampf(alt_axis, -1.0, 1.0)
-	_override_brake = brake
+	_override = {
+		&"seat_yaw_axis": clampf(yaw_axis, -1.0, 1.0),
+		&"seat_turbo_held": turbo,
+		&"seat_alt_axis": clampf(alt_axis, -1.0, 1.0),
+		&"seat_brake_held": brake,
+	}
 
 
 func clear_input_override() -> void:
-	_override_enabled = false
+	_override.clear()
+
+
+func get_pulls() -> BroomPulls:
+	return _pulls
 
 
 func read_yaw_axis() -> float:
-	var seat: int = _seat_driving(&"yaw")
-	if _override_enabled:
-		return _override_yaw if seat >= 0 else 0.0
-	var input: InputSnapshot = _input_at(seat)
-	return input.seat_yaw_axis if input != null else 0.0
+	return _pulls.yaw_axis() if _pulls.is_on() else float(_read(_seat_driving(&"yaw"), &"seat_yaw_axis"))
 
 
 func read_alt_axis() -> float:
-	var seat: int = _seat_driving(&"altitude")
-	if _override_enabled:
-		return _override_alt if seat >= 0 else 0.0
-	var input: InputSnapshot = _input_at(seat)
-	return input.seat_alt_axis if input != null else 0.0
+	return _pulls.alt_axis() if _pulls.is_on() else float(_read(_seat_driving(&"altitude"), &"seat_alt_axis"))
 
 
 func read_turbo_requested() -> bool:
-	var seat: int = _seat_with(&"turbo")
-	if _override_enabled:
-		return _override_turbo and seat >= 0
-	var input: InputSnapshot = _input_at(seat)
-	return input != null and input.seat_turbo_held
+	return _pulls.gives_turbo() if _pulls.is_on() else bool(_read(_seat_with(&"turbo"), &"seat_turbo_held"))
 
 
 func read_brake() -> bool:
-	var seat: int = _seat_with(&"brake")
-	if _override_enabled:
-		return _override_brake and seat >= 0
-	var input: InputSnapshot = _input_at(seat)
-	return input != null and input.seat_brake_held
+	return _pulls.is_held() if _pulls.is_on() else bool(_read(_seat_with(&"brake"), &"seat_brake_held"))
 
 
 ## Whether somebody in that seat has this verb right now.
@@ -211,7 +208,22 @@ func is_driven(axis_name: StringName) -> bool:
 
 
 func _is_manned(index: int) -> bool:
-	return is_awake(index) and not _arriving.has(_seats[index])
+	return (is_awake(index) and not _arriving.has(_seats[index])
+			and not _holding_over.has(_seats[index]))
+
+
+## What the hands in that seat do, or nothing for the seat -1.
+func _read(seat: int, field: StringName) -> Variant:
+	var input: InputSnapshot = _input_at(seat)
+	if seat >= 0 and _override.has(field):
+		return _override[field]
+	return input.get(field) if input != null else 0.0
+
+
+func is_steering(occupant: Node) -> bool:
+	var input: InputSnapshot = _occupant_input(occupant) if is_instance_valid(occupant) else null
+	return input != null and (input.seat_yaw_axis != 0.0 or input.seat_alt_axis != 0.0
+			or input.seat_turbo_held or input.seat_brake_held)
 
 
 func _input_at(index: int) -> InputSnapshot:

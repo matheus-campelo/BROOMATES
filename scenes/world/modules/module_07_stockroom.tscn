@@ -1,0 +1,76 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/module_07_stockroom.glb" id="1_glb"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
+size = Vector3(16, 0.4, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_full"]
+size = Vector3(16, 4.6, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_half"]
+size = Vector3(6, 4.6, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lintel"]
+size = Vector3(4, 1.1, 0.5)
+
+[node name="Module07Stockroom" type="Node3D"]
+
+[node name="Visual" parent="." instance=ExtResource("1_glb")]
+
+[node name="Structure" type="StaticBody3D" parent="."]
+collision_layer = 513
+collision_mask = 0
+
+[node name="FloorShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
+shape = SubResource("BoxShape3D_floor")
+
+[node name="WallEastShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.75, 2.3, 0)
+shape = SubResource("BoxShape3D_wall_full")
+
+[node name="WallNorthLeftShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.3, -7.75)
+shape = SubResource("BoxShape3D_wall_half")
+
+[node name="WallNorthRightShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.3, -7.75)
+shape = SubResource("BoxShape3D_wall_half")
+
+[node name="WallNorthLintelShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, -7.75)
+shape = SubResource("BoxShape3D_lintel")
+
+[node name="WallSouthLeftShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.3, 7.75)
+shape = SubResource("BoxShape3D_wall_half")
+
+[node name="WallSouthRightShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.3, 7.75)
+shape = SubResource("BoxShape3D_wall_half")
+
+[node name="WallSouthLintelShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, 7.75)
+shape = SubResource("BoxShape3D_lintel")
+
+[node name="WallWestLeftShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.75, 2.3, -5)
+shape = SubResource("BoxShape3D_wall_half")
+
+[node name="WallWestRightShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.75, 2.3, 5)
+shape = SubResource("BoxShape3D_wall_half")
+
+[node name="WallWestLintelShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.75, 4.05, 0)
+shape = SubResource("BoxShape3D_lintel")
+
+[node name="Connector_North" type="Marker3D" parent="." groups=["module_connectors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
+
+[node name="Connector_South" type="Marker3D" parent="." groups=["module_connectors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+
+[node name="Connector_West" type="Marker3D" parent="." groups=["module_connectors"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, 0)

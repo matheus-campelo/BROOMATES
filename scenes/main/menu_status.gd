@@ -33,7 +33,7 @@ func say(message: String, color: Color = HudTheme.CREAM) -> void:
 
 
 ## Says nothing when the player left because they wanted to.
-func explain(net: NetworkManagerNode, audio: AudioDirector) -> void:
+func explain(net: NetworkManagerNode, audio: AudioManagerNode) -> void:
 	if not REASONS.has(net.last_error):
 		return
 	var reason: String = REASONS[net.last_error]

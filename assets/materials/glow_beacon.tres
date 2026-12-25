@@ -1,0 +1,21 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_fade"]
+gradient = SubResource("Gradient_fade")
+width = 4
+height = 64
+fill_to = Vector2(0, 0.5)
+
+;; As glow_arcane, for what has to be found from far away: mixed in and not added, or
+;; the bright sky of the evening washes it out.
+[resource]
+transparency = 1
+cull_mode = 2
+shading_mode = 0
+disable_receive_shadows = true
+disable_fog = true
+albedo_color = Color(1, 0.7, 0.24, 0.75)
+albedo_texture = SubResource("GradientTexture2D_fade")

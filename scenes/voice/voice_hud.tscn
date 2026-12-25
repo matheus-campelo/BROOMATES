@@ -1,8 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/voice/voice_hud.gd" id="1"]
-[ext_resource type="Script" path="res://scenes/voice/voice_glyph.gd" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/voice/voice_chip.tscn" id="2"]
 [ext_resource type="Script" path="res://scenes/voice/voice_list.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/voice/caption_list.gd" id="4"]
 
 [node name="VoiceHud" type="Control"]
 layout_mode = 3
@@ -28,6 +29,12 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
+[node name="Captions" type="VBoxContainer" parent="Column"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("4")
+
 [node name="Talkers" type="VBoxContainer" parent="Column"]
 layout_mode = 2
 mouse_filter = 2
@@ -39,27 +46,7 @@ layout_mode = 2
 size_flags_horizontal = 8
 mouse_filter = 2
 
-[node name="Row" type="HBoxContainer" parent="Column/Own"]
+[node name="Row" parent="Column/Own" instance=ExtResource("2")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 12
-
-[node name="Glyph" type="Control" parent="Column/Own/Row"]
-custom_minimum_size = Vector2(40, 48)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-script = ExtResource("2")
-
-[node name="Text" type="VBoxContainer" parent="Column/Own/Row"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = -4
-
-[node name="State" type="Label" parent="Column/Own/Row/Text"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 26
-
-[node name="Hint" type="Label" parent="Column/Own/Row/Text"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 19
+way_to_panel = "[V] sinais · [Esc] voz"
+way_to_help = "[V] sinais · [Esc] o que fazer"

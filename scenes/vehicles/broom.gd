@@ -1,10 +1,9 @@
 class_name Broom
 extends RigidBody3D
 ## Vassoura compartilhada (GDD 3.2): input travado por assento amarrado
-## (BroomCrew sobre layout de dados 2-4; snapshot seat_* do ocupante),
-## ancora automatica, cesto real (BroomCargo), turbo com custo
-## (BroomFeel), voo em BroomFlight, falha comica em BroomImpact.
-## Vazia nao decola; vazia no ar desce e ancora.
+## (BroomCrew sobre layout de dados 1-4), ancora automatica, cesto real
+## (BroomCargo), turbo com custo (BroomFeel), voo em BroomFlight, falha
+## comica em BroomImpact. Vazia nao decola; vazia no ar desce e ancora.
 signal anchor_engaged
 signal anchor_released
 signal cargo_changed(total_cargo_kg: float)
@@ -21,9 +20,12 @@ const GROUND_RAY_LENGTH_M: float = 2.4
 const EMPTY_SINK_SPEED: float = 0.8
 const MAX_BANK_RAD: float = 0.38
 const MAX_CARGO_TILT_RAD: float = 0.32
+const MESH_TRIANGLES: int = 5000  # the budget of a prop (docs/CONTRACTS.md section 10)
 @export var data: BroomData
-## Tamanho do grupo = lugares (2-4, GDD 3.2); layout vem do BroomData.
-@export_range(2, 4) var group_size: int = 2
+## Tamanho do grupo = lugares (2-4, GDD 3.2; 1 no Treino Livre, 3.6); layout vem do BroomData.
+@export_range(1, 4) var group_size: int = 2
+var flight: BroomData.Flight = BroomData.Flight.CLASSIC
+var allow_solo_flights: bool = false
 var _crew_count: int = 0
 var _cargo_kg: float = 0.0
 var _cargo_lateral_m: float = 0.0
@@ -39,7 +41,6 @@ var _last_velocity: Vector3 = Vector3.ZERO
 var _turbo_signal_bucket: int = -1
 var _peak_descent: float = 0.0  # pico recente: solver amortece o contato
 @onready var _ground_ray: RayCast3D = $GroundRay
-@onready var _cargo_mesh: MeshInstance3D = $Visual/CargoMesh
 @onready var _anchor_mesh: MeshInstance3D = $Visual/AnchorMesh
 @onready var _shield: BroomShield = $BroomShield
 @onready var _cargo: BroomCargo = $BroomCargo
@@ -56,6 +57,7 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 4
 	body_entered.connect(_on_body_entered)
+	MeshMerge.merge($Visual, [_anchor_mesh], 0.0, MESH_TRIANGLES)
 	_apply_mass()
 	_refresh_visuals()
 func is_anchored() -> bool: return _anchored
@@ -93,13 +95,14 @@ func get_cargo() -> BroomCargo: return _cargo
 func get_winch() -> Winch: return _winch
 func get_crane() -> BroomCrane: return _crane
 func get_horn() -> ArcaneHorn: return _horn
-## Muda o tamanho do grupo (lobby): layout novo do BroomData. Never in flight with
-## people aboard: a new layout gives their seats other jobs.
-func set_group_size(size: int) -> bool:
+## Muda o tamanho do grupo (lobby); so dupla troca voo salvo allow_solo_flights.
+func set_group_size(size: int, how: BroomData.Flight = flight) -> bool:
 	if _crew.occupants().size() > (size if _anchored else 0):
 		return false
-	group_size = clampi(size, 2, 4)
-	_crew.configure(data.seat_layout(group_size))
+	group_size = clampi(size, 1, 4)
+	var can_switch: bool = group_size == 2 or (allow_solo_flights and group_size == 1)
+	flight = how if can_switch else BroomData.Flight.CLASSIC
+	_crew.configure(data.seat_layout(group_size, flight))
 	BroomCrew.place_seats(self)
 	_seat_crew()
 	return true
@@ -171,8 +174,7 @@ func _physics_process(delta: float) -> void:
 	var alt_axis: float = _crew.read_alt_axis()
 	if _anchored:  # decolagem exige Assento 2 pedindo subida: vazia nao sai
 		if alt_axis > 0.3 and get_crew_count() > 0: _release_anchor()
-	elif _landing.should_anchor(delta, linear_velocity.length(), alt_axis,
-			_crew.read_brake(), get_ground_clearance_m()) and not _crane.is_on():
+	elif _landing.should_anchor(delta, self, alt_axis) and not _crane.is_on():
 		engage_anchor()
 	_update_landing_state(alt_axis)
 	_refresh_visuals()
@@ -243,7 +245,6 @@ func _on_body_entered(body: Node) -> void:
 func _apply_mass() -> void: mass = get_total_mass_kg()
 func _refresh_visuals() -> void:
 	if not is_node_ready(): return
-	_cargo_mesh.visible = _cargo_kg > 0.5
 	_anchor_mesh.visible = _anchored or is_landing_ready()
 	var pulse: float = 1.15 + 0.2 * sin(Time.get_ticks_msec() * 0.006) if is_landing_ready() else 1.0
 	_anchor_mesh.scale = Vector3.ONE * pulse

@@ -7,7 +7,7 @@ extends CharacterBody3D
 ## Tree: RemoteWizard (CharacterBody3D, layer player, no mask)
 ##       |- CollisionShape3D, NameLabel (wizard_name_label.tscn)
 ##       |- VisualRoot (wizard_puppet.tscn)
-##       |- PlayerInput (InputSnapshot), SeatController
+##       |- PlayerInput (FlownInput), SeatController, HookPoint (Marker3D)
 ##       |- HandsController (CarryHands) > HoldPoint
 ##       '- WizardCosmetics
 ## The signals are WizardPlayer's, so sounds and effects treat both the same.
@@ -24,26 +24,27 @@ signal placed(at: Vector3)
 signal tumble_ordered(impulse: Vector3, duration: float)
 signal cosmetic_ordered(slot: StringName, velocity: Vector3)
 
-## What a wizard's BodySnapshot.flags say.
+## What a wizard's BodySnapshot.flags say; the two bits above are its RaisedPage.Page.
 enum Flag { GROUNDED = 1, CROUCHING = 2, TUMBLED = 4, HAT_OFF = 8, BEARD_OFF = 16,
-	SEATED = 32 }
+	SEATED = 32, WINDED = 64 }
+const RAISED_SHIFT: int = 7
 
-const PLAYER_LAYER_BIT: int = 2
+const PLAYER_LAYER: int = 2
+const PLAYER_LAYER_BIT: int = 1 << PLAYER_LAYER - 1
 const PROP_SCENE: PackedScene = preload("res://scenes/player/detached_prop.tscn")
 const TUMBLE_SEC: float = 1.6
 const ASLEEP: StringName = &"asleep"
-## Without news for this long, the player let go of everything.
-const FLY_SILENCE_SEC: float = 0.5
 
 ## Peer id of its player, 0 while they are away.
 var player: int = 0
+## Hanging from the winch, where RescueSync puts it.
+var is_hanging: bool = false
 
 var _buffer: SnapshotBuffer = SnapshotBuffer.new()
 var _shown: BodySnapshot = BodySnapshot.new()
 var _posture: WizardPosture = WizardPosture.new()
+var _was_helped: bool = false
 var _props: Dictionary[StringName, DetachedProp] = {}
-var _flown_tick: int = -1
-var _flown_left: float = 0.0
 
 @onready var _collider: CollisionShape3D = $CollisionShape3D
 @onready var _capsule: CapsuleShape3D = _collider.shape as CapsuleShape3D
@@ -51,7 +52,7 @@ var _flown_left: float = 0.0
 @onready var _tilt: TumbleTilt = TumbleTilt.new(_visual)
 @onready var _name_label: Label3D = $NameLabel
 @onready var _cosmetics: WizardCosmetics = $WizardCosmetics
-@onready var _input: InputSnapshot = $PlayerInput
+@onready var _input: FlownInput = $PlayerInput
 @onready var _seat: SeatController = $SeatController
 @onready var _hands: CarryHands = $HandsController
 @onready var _shake: WizardVoiceModifier = WizardVoiceModifier.wear(_visual)
@@ -76,7 +77,9 @@ static func snapshot_of(wizard: WizardPlayer) -> BodySnapshot:
 			| Flag.TUMBLED * int(wizard.is_tumbled())
 			| Flag.HAT_OFF * int(wizard.is_cosmetic_detached(WizardCosmetics.SLOT_HAT))
 			| Flag.BEARD_OFF * int(wizard.is_cosmetic_detached(WizardCosmetics.SLOT_BEARD))
-			| Flag.SEATED * int(wizard.is_seated()))
+			| Flag.SEATED * int(wizard.is_seated())
+			| Flag.WINDED * int(wizard.is_winded())
+			| CarryHands.of(wizard).raised.page << RAISED_SHIFT)
 	return snapshot
 
 
@@ -85,8 +88,8 @@ func wear_slot(slot: int) -> void:
 	_name_label.text = title()
 
 
-func title() -> String:
-	return "Aprendiz %d" % (_visual.get_color_variant() + 1)
+func title() -> String: return WizardPalette.player_name(_visual.get_color_variant())
+func color() -> Color: return WizardPalette.variant_color(_visual.get_color_variant())
 
 
 ## Whoever comes back does it in another run of the game, which counts time and
@@ -95,7 +98,7 @@ func wake_up(peer_id: int, first: BodySnapshot) -> void:
 	player = peer_id
 	remove_from_group(ASLEEP)
 	_name_label.text = title()
-	_flown_tick = -1
+	_input.start_over()
 	put(first)
 
 
@@ -110,10 +113,6 @@ func fall_asleep() -> void:
 		var aboard: BodySnapshot = BodySnapshot.new()
 		aboard.flags = Flag.GROUNDED | Flag.SEATED
 		receive(aboard, 0.0)
-
-
-func color() -> Color:
-	return WizardPalette.variant_color(_visual.get_color_variant())
 
 
 func show_talking(talking: bool) -> void:
@@ -142,13 +141,14 @@ func advance(now: float, delta: float) -> void:
 		return
 	var before: BodySnapshot = _shown
 	_shown = _buffer.sample(now, delta)
-	_let_go_in_silence(delta)
+	_input.let_go_in_silence(delta)
 	# The seat holds whoever is aboard, and SEATED on foot is news from before.
 	if not is_seated() and not _shown.has_flag(Flag.SEATED):
 		global_position = _shown.position
 	velocity = _shown.velocity
 	_visual.rotation.y = 0.0 if is_seated() else _shown.rotation.get_euler().y
 	_posture.update(delta, is_crouching())
+	_hands.raised.page = (_shown.flags >> RAISED_SHIFT) as RaisedPage.Page
 	_follow_tumble(before.has_flag(Flag.TUMBLED))
 	_follow_cosmetic(WizardCosmetics.SLOT_HAT, Flag.HAT_OFF)
 	_follow_cosmetic(WizardCosmetics.SLOT_BEARD, Flag.BEARD_OFF)
@@ -167,26 +167,22 @@ func give_way_to(wizard: WizardPlayer) -> void:
 	var apart: Vector3 = wizard.global_position - global_position
 	var touching: bool = (Vector2(apart.x, apart.z).length() < _capsule.radius * 2.0
 			and absf(apart.y) < _capsule.height - 0.05)
-	collision_layer = 0 if touching else PLAYER_LAYER_BIT
+	set_collision_layer_value(PLAYER_LAYER, not touching)
 
 
 func is_away() -> bool: return player == 0
 func is_seated() -> bool: return _seat.is_seated()
+## The host knows where it is, whatever its own computer says.
+func is_carried() -> bool: return is_seated() or is_hanging
 func is_grounded() -> bool: return _shown.has_flag(Flag.GROUNDED)
 func is_crouching() -> bool: return _shown.has_flag(Flag.CROUCHING)
 func is_tumbled() -> bool: return _shown.has_flag(Flag.TUMBLED)
+func is_winded() -> bool: return _shown.has_flag(Flag.WINDED)
 
 
 ## On the host: what this player does with the broom right now.
 func fly(tick: int, axes: Vector2, turbo: bool, brake: bool) -> void:
-	if tick <= _flown_tick or not axes.is_finite():
-		return
-	_flown_tick = tick
-	_flown_left = FLY_SILENCE_SEC
-	_input.seat_yaw_axis = clampf(axes.x, -1.0, 1.0)
-	_input.seat_alt_axis = clampf(axes.y, -1.0, 1.0)
-	_input.seat_turbo_held = turbo
-	_input.seat_brake_held = brake
+	_input.fly(tick, axes, turbo, brake)
 
 
 ## WizardPlayer's, for the broom that throws its crew off.
@@ -202,17 +198,17 @@ func detach_cosmetic(slot: StringName, base_velocity: Vector3 = Vector3.ZERO) ->
 	return true
 
 
-func _let_go_in_silence(delta: float) -> void:
-	_flown_left -= delta
-	if _flown_left <= 0.0:
-		_input.seat_yaw_axis = 0.0
-		_input.seat_alt_axis = 0.0
-		_input.seat_turbo_held = false
-		_input.seat_brake_held = false
+## WizardPlayer's: true once per tumble. Its own computer gets it up earlier.
+func assist_recovery() -> bool:
+	if not is_tumbled() or _was_helped:
+		return false
+	_was_helped = true
+	return true
 
 
 func _follow_tumble(was_tumbled: bool) -> void:
 	if is_tumbled() and not was_tumbled:
+		_was_helped = false
 		_hands.force_drop()
 		_tilt.lie_down(TUMBLE_SEC)
 		_visual.play_tumble(TUMBLE_SEC)

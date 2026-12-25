@@ -21,4 +21,4 @@ static func bind(broom: Broom, vfx: VfxDirector) -> void:
 		if held:
 			vfx.play_ring_glow_at(basket, 0.9)
 		else:
-			vfx.play_crate_impact_at(basket))
+			vfx.play_dust_at(basket, 0.9))

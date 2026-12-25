@@ -1,9 +1,12 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/materials/arena_hazard.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://tig4to07cmgc" path="res://assets/materials/palette_atlas.png" id="2_atlas"]
 
 ;; Arena Onda 2: borda zebrada do abismo.
 [resource]
 shader = ExtResource("1_shader")
-shader_parameter/coral = Color(0.6814, 0.0815, 0.0323, 1)
-shader_parameter/cream = Color(0.8324, 0.6994, 0.4707, 1)
+shader_parameter/palette_atlas = ExtResource("2_atlas")
+shader_parameter/coral_tone = Vector2(0.875, 0.625)
+shader_parameter/cream_tone = Vector2(0.625, 0.125)
+shader_parameter/roughness_value = 0.86

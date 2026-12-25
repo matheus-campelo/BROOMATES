@@ -124,11 +124,13 @@ func _read_local() -> void:
 	seat_swap_just_pressed = p2 == false and _edge(&"broom_seat_swap")
 	seat_winch_just_pressed = p2 == false and _edge(&"broom_winch")
 	seat_crane_just_pressed = p2 == false and _edge(&"broom_crane")
+	seat_flight_just_pressed = p2 == false and _edge(&"broom_flight_mode")
 	cast_just_pressed = p2 == false and _edge(&"cast_spell")
 	inspect_grimoire_held = p2 == false and Input.is_action_pressed(&"inspect_grimoire")
 	inspect_contract_held = p2 == false and Input.is_action_pressed(&"inspect_contract")
 	spell_next_just_pressed = p2 == false and _edge(&"spell_cycle_next")
 	spell_prev_just_pressed = p2 == false and _edge(&"spell_cycle_prev")
+	ping_held = p2 == false and Input.is_action_pressed(&"ping_wheel")
 	ping_just_pressed = p2 == false and _edge(&"ping_wheel")
 	voice_ptt_held = p2 == false and Input.is_action_pressed(&"voice_ptt")
 

@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/loot_scrap_toilet_paper.glb" id="1"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_can"]
+height = 0.5
+radius = 0.21
+
+[node name="ExpiredCan" type="CollisionShape3D"]
+shape = SubResource("CylinderShape3D_can")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 0, -0.22, 0.01)

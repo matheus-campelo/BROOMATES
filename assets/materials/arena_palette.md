@@ -2,13 +2,12 @@
 
 Coesão com o mago/vassoura (Stylized Toy PBR fosco, ART_DIRECTION §2:
 família **Supermercado Pós-Apoc** + acentos Ilha-Base/Arcano).
-Tudo procedural em shader ou cor sólida: **zero textura, zero geometria
-nova, zero draw call novo** — identidade sem sair do greybox M0.
+Os desenhos são procedurais em shader: **zero geometria nova, zero draw
+call novo** — identidade sem sair do greybox M0. As cores vêm do
+`palette_atlas.png` e a mancha sutil do piso vem do `toy_noise.tres`.
 Regras: `roughness` 0,78–0,92, `metallic` 0, sem outline preto.
-Nota de cor: `shader_parameter` de cor **não** passa pela conversão
-sRGB→linear do `StandardMaterial3D`; os valores gravados nos
-`arena_*.tres` de shader já estão em **linear** (paleta sRGB da tabela
-elevada a 2,2) — sem isso tudo lava para pastel sob AgX + sol quente.
+Nos `arena_*.tres` de shader cada cor é um parâmetro `*_tone`: o ponto do
+tom no atlas (tabela na `docs/ART_DIRECTION.md` §2), nunca um valor de cor.
 
 ## Cores travadas (sRGB aprox.)
 
@@ -16,7 +15,7 @@ elevada a 2,2) — sem isso tudo lava para pastel sob AgX + sol quente.
 | --- | --- | --- |
 | Menta retrô | `(0.36, 0.62, 0.52)` | gôndolas, azulejo de parede |
 | Menta profundo | `(0.18, 0.42, 0.37)` | arremates, nervuras, rodapé |
-| Azulejo frio | `(0.54, 0.64, 0.60)` / `(0.44, 0.56, 0.54)` | xadrez do chão (2 m) |
+| Azulejo frio | `(0.49, 0.59, 0.56)` / `(0.39, 0.51, 0.49)` | xadrez do chão (2 m) |
 | Creme quente | `(0.93, 0.86, 0.72)` | parede alta, rótulos, faixa do arco |
 | Vermelho promocional desbotado | `(0.76, 0.30, 0.24)` | faixa promo, arco de caixa, fronteira do voo |
 | Amarelo mercadinho | `(0.94, 0.71, 0.16)` | régua de preço, guias de corredor, etiqueta |
@@ -26,7 +25,7 @@ elevada a 2,2) — sem isso tudo lava para pastel sob AgX + sol quente.
 | Coral perigo / índigo | `(0.86, 0.33, 0.22)` / `(0.23, 0.25, 0.42)` | borda do abismo / interior arcano |
 
 Sólidos reutilizáveis: `arena_mint.tres`, `arena_mint_deep.tres`,
-`arena_cream.tres`, `arena_promo_red.tres`, `arena_market_yellow.tres`,
+`toy_matte_base.tres` (creme), `arena_promo_red.tres`, `arena_market_yellow.tres`,
 `arena_indigo.tres`, `arena_terracotta.tres`, `arena_pad_teal.tres`,
 `arena_pad_amber.tres`, `arena_pit_indigo.tres`.
 
@@ -37,7 +36,7 @@ legíveis a pé e em voo) + lavagem de cor por zona + linhas de fronteira.
 
 | Zona | Onde | Leitura |
 | --- | --- | --- |
-| **Cais / decolagem** | sul, `z > 10` | lavagem quente creme-mel, linha teal em `z=10`, pad teal/âmbar |
+| **Cais / decolagem** | sul, `z > 10` | lavagem quente creme-mel, linha menta profundo em `z=10`, pad teal/âmbar |
 | **Mercado** | centro, `-5 < z < 10` | azulejo frio neutro, guias amarelas tracejadas de corredor em `x=±3,2` rumo ao arco |
 | **Voo / slalom** | norte, `z < -5` | lavagem fria azulada, linha vermelha promocional em `z=-5` |
 | **Estoque** | oeste, `x < -9` | lavagem terracota, fronteira amarela tracejada em `x=-9` |

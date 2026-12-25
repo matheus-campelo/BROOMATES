@@ -2,17 +2,16 @@
 
 [ext_resource type="Script" path="res://scenes/main/main_menu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/main/menu_backdrop.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://scenes/audio/audio_director.tscn" id="3"]
 [ext_resource type="Script" path="res://scenes/main/juicy_button.gd" id="4"]
 [ext_resource type="Script" path="res://scenes/main/menu_title.gd" id="5"]
 [ext_resource type="Script" path="res://scenes/main/menu_status.gd" id="6"]
+[ext_resource type="Script" path="res://scenes/main/version_label.gd" id="7"]
+[ext_resource type="Script" path="res://scenes/main/curtain.gd" id="8"]
 
 [node name="MainMenu" type="Node3D"]
 script = ExtResource("1")
 
 [node name="Backdrop" parent="." instance=ExtResource("2")]
-
-[node name="Audio" parent="." instance=ExtResource("3")]
 
 [node name="Screen" type="CanvasLayer" parent="."]
 
@@ -105,8 +104,17 @@ text = "Sair"
 alignment = 0
 script = ExtResource("4")
 
+[node name="Version" type="Label" parent="Screen"]
+offset_left = 28.0
+offset_top = 18.0
+offset_right = 428.0
+offset_bottom = 50.0
+theme_override_font_sizes/font_size = 22
+script = ExtResource("7")
+
 [node name="Curtain" type="CanvasLayer" parent="."]
 layer = 10
+script = ExtResource("8")
 
 [node name="Shade" type="ColorRect" parent="Curtain"]
 visible = false

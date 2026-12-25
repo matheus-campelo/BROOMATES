@@ -1,23 +1,13 @@
 class_name NetworkManagerNode
 extends Node
-## Rooms for 2 to 4 players: who is in, on which slot, and the world seed.
-## The host decides everything; a client only shows what the host sent.
-##
-## Tree: NetworkManager (Node, autoload)
-##       '- JoinTimer (Timer, one shot)
-## Entering a room goes state, seed, players, match; leaving goes players, state. The
-## local player is in the roster too, so its own peer_connected_game fires as well.
-## Whoever drops out of a match keeps the slot, and gets it back with a new peer id.
-##
-## CI checks each script alone, where autoload names do not exist: reach this node
-## with get_node(^"/root/NetworkManager"), typed by the class name.
+## Rooms for 2 to 4 players: roster, slots and world seed. Host decides all.
+## Tree: NetworkManager (autoload) > JoinTimer (one shot).
 
 signal peer_connected_game(peer_id: int)
 signal peer_disconnected_game(peer_id: int)
 signal seed_synced(world_seed: int)
 signal connection_state_changed(state: StringName)
-## The host is in the arena and everyone else follows. A player who enters the room
-## later hears it on entering.
+## The host is in the arena and everyone else follows.
 signal match_started
 
 const MAX_PLAYERS: int = RoomSlots.COUNT
@@ -38,8 +28,7 @@ const ERROR_HOST_LEFT: StringName = &"host_left"
 const ERROR_CONNECTION_LOST: StringName = &"connection_lost"
 const ERROR_NETWORK_LOST: StringName = &"network_lost"
 
-## Steam when it is running, the local network otherwise or when asked for with
-## `-- --lan`. Whoever sets it before _ready chooses instead.
+## Steam when running, LAN otherwise or with `-- --lan`. Override before _ready.
 var transport: NetworkTransport = null:
 	set(value):
 		transport = value
@@ -54,6 +43,7 @@ var lost_room: String = ""
 var door: RoomDoor = RoomDoor.new()
 var world_seed: int = 0
 var playing: bool = false
+var local_training: bool = false
 
 var _slots: RoomSlots = RoomSlots.new()
 var _address: String = ""
@@ -77,16 +67,16 @@ func _ready() -> void:
 	multiplayer.server_disconnected.connect(_on_server_disconnected)
 
 
-## Quitting the game closes the window before anyone calls leave_room.
+## Quitting closes the window before leave_room.
 func _exit_tree() -> void:
-	_say_goodbye()
+	if state == HOSTING and not local_training:
+		door.say_goodbye(close_room.rpc)
 
 
 func create_room() -> void:
 	leave_room()
 	_set_state(CONNECTING)
-	# More connections than seats: an extra guest is told that the room is full, and
-	# who dropped can be back before the old connection is given up.
+	# Extra connections let an extra guest hear room_full or a returning player rejoin.
 	var peer: MultiplayerPeer = transport.open_room(MAX_PLAYERS * 2)
 	if peer == null:
 		_end_room(ERROR_CANNOT_HOST)
@@ -116,9 +106,22 @@ func leave_room() -> void:
 	_end_room(ERROR_NONE)
 
 
+## Offline host mode for single-PC training so call_local RPCs work without sockets.
+func start_local_training() -> void:
+	leave_room()
+	local_training = true
+	_apply_room(HOSTING, randi(), RoomSlots.new([HOST_ID], ["local"]), false)
+
+
 ## Called by the host once its own arena is up, so nobody gets there before it.
 func start_match() -> void:
 	_share_room(_slots, true)
+
+
+## Host only: the night is over, and whoever has not come back loses the slot.
+func free_kept_slots() -> void:
+	if state == HOSTING:
+		_share_room(_slots.without_absent(), playing)
 
 
 ## Peer id on a slot, 0 when it is free or its player dropped out.
@@ -154,8 +157,7 @@ func refuse_join(reason: StringName) -> void:
 	_end_room(reason)
 
 
-## Host to guests: this room ends now. Sent more than once, since nobody is left to
-## send again what gets lost: ordered, because Steam then sends it reliably.
+## Host to guests: ends room now (ordered so Steam sends it reliably).
 @rpc("authority", "call_remote", "unreliable_ordered")
 func close_room() -> void:
 	_end_room(ERROR_HOST_LEFT)
@@ -174,7 +176,7 @@ func _on_peer_connected(peer_id: int) -> void:
 	var before: int = _slots.peers[slot]
 	_share_room(_slots.with(slot, peer_id, person), playing)
 	if before != 0:  # back before anyone noticed that the old connection was dead
-		transport.drop_connection(multiplayer.multiplayer_peer, before)
+		transport.cut_connection(multiplayer.multiplayer_peer, before)
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
@@ -184,8 +186,7 @@ func _on_peer_disconnected(peer_id: int) -> void:
 		_share_room(_slots.with(slot, 0, person), playing)
 
 
-## A host hears this too: ENet closes the whole room when this computer loses its
-## network. Before the host let us in there was no room to lose.
+## A host hears this too when this computer loses its network.
 func _on_server_disconnected() -> void:
 	var lost: StringName = ERROR_NETWORK_LOST if state == HOSTING else ERROR_CONNECTION_LOST
 	_end_room(ERROR_UNREACHABLE if state == CONNECTING else lost)
@@ -222,7 +223,9 @@ func _apply_slots(new_slots: RoomSlots) -> void:
 func _end_room(reason: StringName) -> void:
 	last_error = reason
 	_join_timer.stop()
-	_say_goodbye()
+	if state == HOSTING and not local_training:
+		door.say_goodbye(close_room.rpc)
+	local_training = false
 	if reason == ERROR_CONNECTION_LOST:
 		lost_room = _address
 	transport.meet_guests(multiplayer.multiplayer_peer, {})
@@ -235,16 +238,9 @@ func _end_room(reason: StringName) -> void:
 	_set_state(OFFLINE)
 
 
-func _say_goodbye() -> void:
-	var is_up: bool = (multiplayer.multiplayer_peer.get_connection_status()
-			== MultiplayerPeer.CONNECTION_CONNECTED)
-	if state == HOSTING and is_up and not multiplayer.get_peers().is_empty():
-		transport.say_goodbye(multiplayer.multiplayer_peer, multiplayer.get_peers(), close_room.rpc)
-
-
 func _set_state(new_state: StringName) -> void:
 	if state == new_state:
 		return
 	state = new_state
-	transport.share_room(state == HOSTING or state == CONNECTED)
+	transport.share_room(not local_training and (state == HOSTING or state == CONNECTED))
 	connection_state_changed.emit(state)

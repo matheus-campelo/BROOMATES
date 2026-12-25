@@ -7,7 +7,7 @@ const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
 const SAME_PLACE_M: float = 0.03
 
 ## On the host: the newest report of every game, by peer id. A report has the
-## wizards that game shows, by slot, and how many it saw being put back.
+## wizards that game shows, by slot, how many it saw being put back and how many pants it played.
 var reports: Dictionary[int, Dictionary] = {}
 ## Where this game showed every wizard, one Dictionary by slot per tick.
 var track: Array[Dictionary] = []
@@ -15,6 +15,7 @@ var track: Array[Dictionary] = []
 var _jumps: Dictionary[int, int] = {}
 var _airborne: Dictionary[int, bool] = {}
 var _returns: int = 0
+var _pants: int = 0
 var _arena: GreyboxArena = null
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
@@ -22,6 +23,7 @@ var _arena: GreyboxArena = null
 
 func _ready() -> void:
 	process_physics_priority = 100  # after everything that moves a wizard
+	get_node(^"/root/AudioManager").connect(&"sfx_played", func(id: StringName) -> void: _pants += int(id == &"pant"))
 
 
 func _physics_process(_delta: float) -> void:
@@ -39,7 +41,7 @@ func _physics_process(_delta: float) -> void:
 ## What this game shows right now.
 func _observe() -> Dictionary:
 	track.append(_wizards())
-	return {"wizards": track[-1], "returns": _returns}
+	return {"wizards": track[-1], "returns": _returns, "pants": _pants}
 
 
 func crew() -> WizardCrew:
@@ -83,9 +85,11 @@ func tumble() -> void:
 	wizard().trigger_tumble(Vector3(0.0, 3.0, 1.0), 1.2, true)
 
 
+## What Godot does when the player closes the window.
 @rpc("authority", "call_remote", "reliable")
 func close_game() -> void:
-	get_tree().quit()
+	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	get_tree().root.close_requested.emit()
 
 
 ## Dies without a goodbye, as in a crash.
@@ -215,9 +219,7 @@ func place(slot: int) -> Vector3:
 
 
 func places() -> Array[Vector3]:
-	var found: Array[Vector3] = []
-	found.assign(range(4).map(place))
-	return found
+	return Array(range(4).map(place), TYPE_VECTOR3, &"", null)
 
 
 ## How many games show that wizard right there.

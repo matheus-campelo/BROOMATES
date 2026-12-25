@@ -55,6 +55,7 @@ var facing_yaw: float:
 	get: return _visual_root.rotation.y
 	set(value): _visual_root.rotation.y = value
 
+var air: WizardAir = WizardAir.new()
 var _state: State = State.ACTIVE
 var _stamina: WizardStamina = WizardStamina.new()
 var _posture: WizardPosture = WizardPosture.new()
@@ -88,7 +89,7 @@ func _ready() -> void:
 		add_to_group(&"players")
 	_stamina.setup(max_stamina, stamina_drain_rate, stamina_regen_rate,
 		stamina_regen_delay, sprint_recover_threshold)
-	_stamina.changed.connect(_on_stamina_changed)
+	_stamina.changed.connect(stamina_changed.emit)
 	# Capsula por instancia (sub-recurso compartilhado vazaria o agachar p/ o 2P).
 	_collider.shape = _collider.shape.duplicate() as Shape3D
 	_posture.setup(_collider, _ceiling_ray, _visual_root)
@@ -110,9 +111,7 @@ func _ready() -> void:
 	else:
 		_camera_rig.bind_input(_input)
 	_cosmetics.setup(_visual_root, detached_prop_scene, cosmetic_detach_chance)
-	_cosmetics.cosmetic_detached.connect(
-		func(slot: StringName, prop: DetachedProp) -> void:
-			cosmetic_detached.emit(slot, prop))
+	_cosmetics.cosmetic_detached.connect(cosmetic_detached.emit)
 	var aim_rig: ThirdPersonCamera = _camera_rig
 	if _movement_reference != null:
 		aim_rig = _movement_reference.get_node_or_null(^"CameraRig") as ThirdPersonCamera
@@ -121,6 +120,7 @@ func _ready() -> void:
 	_locomotion.setup(self, _input, _posture, _stamina, _hands,
 		_camera_rig, _visual_root, _ledge_low_ray, _ledge_high_ray)
 	_hands.item_grabbed.connect(_on_item_grabbed)
+	_hands.raised.changed.connect(_on_raised_changed)
 	stamina_changed.connect(_hud.set_stamina)
 	_hands.throw_charge_changed.connect(_hud.set_throw_charge)
 	_hands.interact_target_changed.connect(_hud.set_interact_hint)
@@ -147,7 +147,7 @@ func _physics_process(delta: float) -> void:
 		_posture.is_crouching(), int(_hands.get_hold_weight()), _state == State.TUMBLED,
 		_state == State.SEATED and not sliding)
 func _process_tumbled(delta: float) -> void:
-	velocity.y -= gravity * delta
+	velocity = air.fall(velocity, gravity, delta)
 	var drag_t: float = clampf((4.5 if is_on_floor() else 1.0) * delta, 0.0, 1.0)
 	velocity.x = lerpf(velocity.x, 0.0, drag_t)
 	velocity.z = lerpf(velocity.z, 0.0, drag_t)
@@ -169,7 +169,7 @@ func trigger_tumble(impact_impulse: Vector3, duration: float = 1.6, guaranteed_d
 	velocity.y = maxf(impact_impulse.y, 2.5 if is_on_floor() else velocity.y)
 	if owns_presentation:
 		_camera_rig.set_mode(ThirdPersonCamera.Mode.TUMBLE)
-		_camera_rig.add_shake(0.55)
+		_camera_rig.add_shake(0.35 + CameraJuice.DEFAULT_TUNING.trauma_of(impact_impulse.length()))
 	_tilt.lie_down(clamped)
 	_visual_root.play_tumble(clamped)
 	_cosmetics.maybe_detach(SLOT_HAT, guaranteed_detach)
@@ -188,6 +188,7 @@ func is_tumbled() -> bool: return _state == State.TUMBLED
 func is_grounded() -> bool: return is_on_floor()
 func is_seated() -> bool: return _state == State.SEATED
 func _on_boarded(_seat_index: int) -> void:
+	if _state == State.TUMBLED: _end_tumble()  # hoisted while still dizzy
 	_state = State.SEATED
 	_input.gate.enter(InputGate.State.SEATED)
 	velocity = Vector3.ZERO
@@ -203,17 +204,12 @@ func _on_disembarked() -> void:
 	facing_yaw += heading
 	_camera_rig.apply_look_delta(heading, 0.0)
 	_hands.set_input_enabled(_hands_input_allowed())
-func _hands_input_allowed() -> bool:
-	return accepts_local_input and _state == State.ACTIVE
-func get_movement_reference() -> WizardPlayer:
-	return _movement_reference
-
+func _hands_input_allowed() -> bool: return accepts_local_input and _state == State.ACTIVE
+func get_movement_reference() -> WizardPlayer: return _movement_reference
 func get_stamina() -> float: return _stamina.current()
+func is_winded() -> bool: return _stamina.is_winded()
 func is_crouching() -> bool: return _posture.is_crouching()
-func _on_stamina_changed(current: float, max_value: float) -> void:
-	stamina_changed.emit(current, max_value)
-func is_cosmetic_detached(slot: StringName) -> bool:
-	return _cosmetics.is_detached(slot)
+func is_cosmetic_detached(slot: StringName) -> bool: return _cosmetics.is_detached(slot)
 ## Solta chapeu/barba sem tombar (voo duro/colisao sentado, Onda 3).
 func detach_cosmetic(slot: StringName, base_velocity: Vector3 = Vector3.ZERO) -> bool:
 	return _cosmetics.detach(slot, base_velocity)
@@ -224,9 +220,15 @@ func set_color_variant(variant: int) -> void:
 	color_variant = clampi(variant, 0, 3)
 	_visual_root.set_color_variant(color_variant)
 
+func _on_raised_changed() -> void:
+	var is_reading: bool = _hands.raised.is_up()
+	if _state == State.ACTIVE:
+		_input.gate.enter(InputGate.State.READING if is_reading else InputGate.State.ON_FOOT)
+	if owns_presentation:
+		_camera_rig.set_inspect_zoom(is_reading)
+		_hud.show_reticle(not is_reading)
 func _on_item_grabbed(_b: RigidBody3D, _w: int) -> void: _visual_root.play_pickup()
-func reattach_cosmetic(slot: StringName) -> void:
-	_cosmetics.reattach(slot)
+func reattach_cosmetic(slot: StringName) -> void: _cosmetics.reattach(slot)
 
 func _end_tumble() -> void:
 	_state = State.ACTIVE

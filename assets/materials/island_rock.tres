@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/materials/ground_noise.tres" id="1_noise"]
+
+[resource]
+albedo_color = Color(0.58, 0.4, 0.31, 1)
+roughness = 0.92
+detail_enabled = true
+detail_blend_mode = 3
+detail_uv_layer = 1
+detail_albedo = ExtResource("1_noise")
+uv2_scale = Vector3(0.16, 0.16, 0.16)
+uv2_triplanar = true
+uv2_triplanar_sharpness = 4.0
+uv2_world_triplanar = true

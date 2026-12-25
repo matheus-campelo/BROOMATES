@@ -3,7 +3,8 @@ extends Node3D
 ## The Arcane Horn on the broom's nose (GDD 3.2), for the pilot of a full crew of
 ## four. The host counts the blows; everybody hears each one.
 ##
-## Tree: Broom > ArcaneHorn (Node3D, arcane_horn.tscn) > Bell (Node3D) > meshes; Bulb
+## Tree: Broom > ArcaneHorn (Node3D, arcane_horn.tscn) > Bell (Node3D) > meshes,
+##       joined by MeshMerge; Bulb
 
 signal blown
 
@@ -17,6 +18,10 @@ var _cooldown_s: float = 0.0
 @onready var _broom: Broom = get_parent() as Broom
 @onready var _bell: Node3D = $Bell
 @onready var _bulb: Node3D = $Bulb
+
+
+func _ready() -> void:
+	MeshMerge.merge(_bell)
 
 
 func is_ready() -> bool:

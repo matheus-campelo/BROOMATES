@@ -9,6 +9,15 @@ extends ArenaPrompts
 const AXIS_TEXT: Dictionary[StringName, String] = {
 	&"yaw": "[A/D] direção",
 	&"altitude": "[W/S] altitude",
+	&"yaw_altitude": "[A/D] direção · [W/S] altitude",
+	&"nw_se": "[W/A] sobe à esquerda · [S/D] desce à direita",
+	&"ne_sw": "[W/D] sobe à direita · [S/A] desce à esquerda",
+	&"up_left": "[W] sobe · [A] esquerda",
+	&"down_right": "[S] desce · [D] direita",
+}
+const HOLD_TEXT: Dictionary[StringName, String] = {
+	&"nw_se": "[W+D] segura",
+	&"ne_sw": "[W+A] segura",
 }
 const VERB_TEXT: Dictionary[StringName, String] = {
 	&"turbo": "[Shift] turbo",
@@ -24,33 +33,79 @@ var asker_slot: int = -1
 ## The slot of whoever this player is waiting for, or -1.
 var asked_slot: int = -1
 var bait_out: bool = false
+## What a falling player reads instead of everything else. RescueSync writes it.
+var fall_lines: PackedStringArray = ["", ""]
+## The spell that a player on foot has ready, if any. SpellSync writes it.
+var spell_line: String = ""
+## What came in the contract, until this player reads it or gets aboard. NightSale
+## writes it.
+var stamps_line: String = ""
 
+var _has_read_contract: bool = false
 var _seat: SeatController = null
+var _arbiter: InteractionArbiter = null
 
 
-func setup(tree: SceneTree, p1: CharacterBody3D, p2: CharacterBody3D,
+func setup(p1: CharacterBody3D, p2: CharacterBody3D,
 		broom: Node3D) -> void:
-	super(tree, p1, p2, broom)
+	super(p1, p2, broom)
 	_seat = SeatController.of(p1)
+	_arbiter = p1.get_node(^"InteractionArbiter") as InteractionArbiter
 	(p1.get_node(^"PlayerHud") as PlayerHud).set_landing_hint("")
 
 
 func _main_text(anchored: bool) -> String:
+	if not fall_lines[0].is_empty():
+		return fall_lines[0]
 	if _flag(_p1, &"is_tumbled"):
 		return ""
 	if not _seat.is_seated():
+		var friend: RemoteWizard = _arbiter.assist_target() as RemoteWizard
+		if friend != null and not CarryHands.of(_p1).is_busy():
+			return "[E] Ajudar %s a levantar" % friend.title()
 		return _on_foot_text(anchored)
 	var words: PackedStringArray = ["[E] desembarcar"] if anchored else []
 	var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
 	if AXIS_TEXT.has(seat.axis):
 		words.append(AXIS_TEXT[seat.axis])
-	for verb: StringName in VERB_TEXT:
-		if seat.has_verb(verb):
-			words.append(_verb_text(verb))
+	if not _is_line_full():
+		words.append_array(_verb_words(seat))
 	if seat.drives_axis(&"yaw") and not anchored:
 		words.append("[Espaço] soltar" if (_broom as Broom).get_crane().is_on()
 				else "[Espaço] pairar")
 	return " · ".join(words)
+
+
+func _on_foot_text(anchored: bool) -> String:
+	var hands: CarryHands = CarryHands.of(_p1)
+	if hands.raised.is_up():
+		return ""
+	var thing: Interactable = Interactable.near(_p1)
+	if thing != null and thing.comes_first:
+		return thing.words
+	var altar: SpellAltar = SpellAltar.near(_p1)
+	if hands.get_held_body() is Grimoire:
+		if altar != null and altar.state == SpellAltar.State.COPYING:
+			return "Copiando %s: fique perto do altar" % altar.spell.display_name
+		if anchored and _near_broom(_p1) and not _cargo_full():
+			return "[E] Guardar o Grimório no cesto · [Tab] Ler"
+		return "[Tab] Ler · [F] Arremessar · [E] Soltar o Grimório"
+	var item: RigidBody3D = null
+	if not hands.is_busy() and _piece_in_reach(_p1) == null:
+		item = _item_in_reach(_p1)
+	if item is Grimoire:
+		return "[E] Pegar o Grimório"
+	if item is LootItem and not _is_carried(item):
+		return "[E] Pegar %s (%d moedas)" % [_name_of(item), ItemWorth.points_of(item)]
+	var text: String = super(anchored)
+	if text == "" and altar != null and altar.state == SpellAltar.State.LIT:
+		return "Traga o Grimório para copiar %s" % altar.spell.display_name
+	return text
+
+
+func _use_words() -> String:
+	var held: LootItem = CarryHands.of(_p1).get_held_body() as LootItem
+	return "" if held == null else held.use_words()
 
 
 func _sub_text(_anchored: bool) -> String:
@@ -58,10 +113,53 @@ func _sub_text(_anchored: bool) -> String:
 		return "Aprendiz %d quer o seu lugar · [R] aceitar" % (asker_slot + 1)
 	if asked_slot >= 0:
 		return "Esperando o Aprendiz %d trocar de lugar" % (asked_slot + 1)
-	return "[R] trocar de lugar" if _seat.is_seated() else ""
+	if not _seat.is_seated():
+		if not fall_lines[0].is_empty():
+			return fall_lines[1]
+		var page: RaisedPage.Page = CarryHands.of(_p1).raised.page
+		if page == RaisedPage.Page.CONTRACT:
+			_has_read_contract = true
+			stamps_line = ""
+			return ""
+		if not stamps_line.is_empty():
+			return stamps_line
+		if not spell_line.is_empty():
+			return spell_line
+		return ("[G] Contrato da Guilda" if not _has_read_contract
+				and page == RaisedPage.Page.NONE else "")
+	stamps_line = ""
+	var words: PackedStringArray = []
+	if _is_line_full():
+		var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
+		if HOLD_TEXT.has(seat.axis):
+			words.append(HOLD_TEXT[seat.axis])
+		words.append_array(_verb_words(seat))
+	if (_broom as Broom).group_size > 1:
+		words.append("[R] trocar de lugar")
+	return " · ".join(words)
+
+
+## The pulls and the solo broom's two axes take the whole first line, so the verbs
+## move to the second.
+func _is_line_full() -> bool:
+	return _is_pulling() or (_broom as Broom).group_size == 1
+
+
+func _is_pulling() -> bool:
+	return (_broom as Broom).get_crew().get_pulls().is_on()
+
+
+func _verb_words(seat: BroomSeatData) -> PackedStringArray:
+	var words: PackedStringArray = []
+	for verb: StringName in VERB_TEXT:
+		if seat.has_verb(verb):
+			words.append(_verb_text(verb))
+	return words
 
 
 func _verb_text(verb: StringName) -> String:
+	if verb == &"turbo" and _is_pulling():
+		return "[Shift] turbo juntos"
 	if verb == &"bait" and bait_out:
 		return "isca solta"
 	if verb == &"winch" and (_broom as Broom).get_winch().get_state() == Winch.State.CAUGHT:

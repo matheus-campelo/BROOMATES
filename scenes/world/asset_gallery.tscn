@@ -1,0 +1,343 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://assets/environments/base_world_env.tres" id="1_env"]
+[ext_resource type="Material" path="res://assets/materials/arena_floor.tres" id="2_floor"]
+[ext_resource type="PackedScene" path="res://assets/models/char_wizard.glb" id="3_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/cosmetic_beard_braided.glb" id="4_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/cosmetic_beard_classic.glb" id="5_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/cosmetic_beard_mustache.glb" id="6_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/cosmetic_hat_bucket.glb" id="7_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/cosmetic_hat_chef.glb" id="8_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/cosmetic_hat_cone.glb" id="9_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/cosmetic_hat_pointy.glb" id="10_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/cosmetic_hat_tophat.glb" id="11_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/crossing_balloon_chest.glb" id="12_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/crossing_floating_debris.glb" id="13_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/crossing_wind_ring.glb" id="14_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/enemy_inspector.glb" id="15_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/enemy_mannequin.glb" id="16_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/enemy_pigeon.glb" id="17_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/enemy_rift_shadow.glb" id="18_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/env_ether_barrel.glb" id="19_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/env_gondola_shelf.glb" id="20_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/env_promo_sign.glb" id="21_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/env_wooden_pallet.glb" id="22_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_arcane_scale.glb" id="23_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_cosmetic_mirror.glb" id="24_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_dock_island.glb" id="25_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_guild_terminal.glb" id="26_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_repair_workbench.glb" id="27_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_star_map.glb" id="28_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_arcane_extinguisher.glb" id="29_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_cash_register.glb" id="30_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_crt_monitor.glb" id="31_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_cursed_toaster.glb" id="32_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_portable_generator.glb" id="33_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_scrap_barcode_scanner.glb" id="34_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_scrap_battery_pack.glb" id="35_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_scrap_cans_crate.glb" id="36_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_scrap_toilet_paper.glb" id="37_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_truck_horn.glb" id="38_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/module_01_parking_lot.glb" id="39_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/module_02_entrance.glb" id="40_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/module_03_aisle_a.glb" id="41_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/module_04_aisle_b.glb" id="42_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/module_05_aisle_c.glb" id="43_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/module_06_cold_storage.glb" id="44_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/module_07_stockroom.glb" id="45_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/module_08_checkouts.glb" id="46_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/module_09_manager_office.glb" id="47_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/module_10_loading_dock.glb" id="48_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_altar.glb" id="49_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_arcane_horn.glb" id="50_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_bait_chicken.glb" id="51_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_broom_seat.glb" id="52_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_cardboard_box.glb" id="53_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_contract.glb" id="54_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_grimoire.glb" id="55_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_hat_house.glb" id="56_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_landing_pad.glb" id="57_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_lantern.glb" id="58_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_mooring_post.glb" id="59_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_radio_fenda.glb" id="60_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_shared_crate.glb" id="61_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_shopping_cart.glb" id="62_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_sky_rock.glb" id="63_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_skylight_shop.glb" id="64_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_street_phone.glb" id="65_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_stylized_cloud.glb" id="66_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_toy_tree.glb" id="67_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_tumble_pad.glb" id="68_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_winch.glb" id="69_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_wood_signpost.glb" id="70_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/puzzle_launch_seesaw.glb" id="71_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/puzzle_weight_plate_door.glb" id="72_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/trap_conveyor.glb" id="73_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/trap_industrial_fan.glb" id="74_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/trap_spring_mine.glb" id="75_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/veh_broom_apprentice.glb" id="76_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/veh_broom_caravel.glb" id="77_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/veh_broom_reinforced.glb" id="78_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/veh_broom_turbo.glb" id="79_glb"]
+[ext_resource type="Script" path="res://scenes/world/asset_gallery.gd" id="80_script"]
+[ext_resource type="Script" path="res://scenes/main/invite_exit.gd" id="81_invite"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_floor"]
+size = Vector3(240, 0.5, 140)
+
+[node name="AssetGallery" type="Node3D"]
+script = ExtResource("80_script")
+
+[node name="InviteExit" type="Node" parent="."]
+script = ExtResource("81_invite")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = ExtResource("1_env")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, 0.439385, -0.368688, 0, 0.642788, 0.766044, 0.573576, -0.627507, 0.526541, 0, 0, 0)
+light_color = Color(1, 0.945, 0.839, 1)
+light_energy = 1.25
+shadow_enabled = true
+
+[node name="Floor" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.25, -25)
+material_override = ExtResource("2_floor")
+mesh = SubResource("BoxMesh_floor")
+
+[node name="Camera3D" type="Camera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 22, 34)
+current = true
+fov = 50.0
+far = 500.0
+
+[node name="char_wizard" parent="." instance=ExtResource("3_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.80, 0.00, 12.00)
+
+[node name="cosmetic_beard_braided" parent="." instance=ExtResource("4_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.00, 1.40, 12.00)
+
+[node name="cosmetic_beard_classic" parent="." instance=ExtResource("5_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.20, 1.40, 12.00)
+
+[node name="cosmetic_beard_mustache" parent="." instance=ExtResource("6_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.40, 1.40, 12.00)
+
+[node name="cosmetic_hat_bucket" parent="." instance=ExtResource("7_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.60, 1.40, 12.00)
+
+[node name="cosmetic_hat_chef" parent="." instance=ExtResource("8_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.80, 1.40, 12.00)
+
+[node name="cosmetic_hat_cone" parent="." instance=ExtResource("9_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 1.40, 12.00)
+
+[node name="cosmetic_hat_pointy" parent="." instance=ExtResource("10_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.80, 1.40, 12.00)
+
+[node name="cosmetic_hat_tophat" parent="." instance=ExtResource("11_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.60, 1.40, 12.00)
+
+[node name="crossing_balloon_chest" parent="." instance=ExtResource("12_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.40, 0.00, 12.00)
+
+[node name="crossing_floating_debris" parent="." instance=ExtResource("13_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.20, 0.00, 12.00)
+
+[node name="enemy_inspector" parent="." instance=ExtResource("15_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.00, 0.00, 12.00)
+
+[node name="enemy_mannequin" parent="." instance=ExtResource("16_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.80, 0.00, 12.00)
+
+[node name="enemy_pigeon" parent="." instance=ExtResource("17_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.80, 0.00, 7.00)
+
+[node name="enemy_rift_shadow" parent="." instance=ExtResource("18_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.00, 0.00, 7.00)
+
+[node name="env_ether_barrel" parent="." instance=ExtResource("19_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.20, 0.00, 7.00)
+
+[node name="env_gondola_shelf" parent="." instance=ExtResource("20_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.40, 0.00, 7.00)
+
+[node name="env_promo_sign" parent="." instance=ExtResource("21_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.60, 0.00, 7.00)
+
+[node name="env_wooden_pallet" parent="." instance=ExtResource("22_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.80, 0.00, 7.00)
+
+[node name="hub_arcane_scale" parent="." instance=ExtResource("23_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 0.00, 7.00)
+
+[node name="hub_cosmetic_mirror" parent="." instance=ExtResource("24_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.80, 0.00, 7.00)
+
+[node name="hub_guild_terminal" parent="." instance=ExtResource("26_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.60, 0.00, 7.00)
+
+[node name="hub_repair_workbench" parent="." instance=ExtResource("27_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.40, 0.00, 7.00)
+
+[node name="hub_star_map" parent="." instance=ExtResource("28_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.20, 0.00, 7.00)
+
+[node name="loot_arcane_extinguisher" parent="." instance=ExtResource("29_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.00, 0.00, 7.00)
+
+[node name="loot_cash_register" parent="." instance=ExtResource("30_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.80, 0.00, 7.00)
+
+[node name="loot_crt_monitor" parent="." instance=ExtResource("31_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.80, 0.00, 2.00)
+
+[node name="loot_cursed_toaster" parent="." instance=ExtResource("32_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.00, 0.00, 2.00)
+
+[node name="loot_portable_generator" parent="." instance=ExtResource("33_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.20, 0.00, 2.00)
+
+[node name="loot_scrap_barcode_scanner" parent="." instance=ExtResource("34_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.40, 0.00, 2.00)
+
+[node name="loot_scrap_battery_pack" parent="." instance=ExtResource("35_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.60, 0.00, 2.00)
+
+[node name="loot_scrap_cans_crate" parent="." instance=ExtResource("36_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.80, 0.00, 2.00)
+
+[node name="loot_scrap_toilet_paper" parent="." instance=ExtResource("37_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 0.00, 2.00)
+
+[node name="loot_truck_horn" parent="." instance=ExtResource("38_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.80, 0.00, 2.00)
+
+[node name="prop_altar" parent="." instance=ExtResource("49_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.60, 0.00, 2.00)
+
+[node name="prop_arcane_horn" parent="." instance=ExtResource("50_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.40, 0.00, 2.00)
+
+[node name="prop_bait_chicken" parent="." instance=ExtResource("51_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.20, 0.00, 2.00)
+
+[node name="prop_broom_seat" parent="." instance=ExtResource("52_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.00, 0.00, 2.00)
+
+[node name="prop_cardboard_box" parent="." instance=ExtResource("53_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.80, 0.00, 2.00)
+
+[node name="prop_contract" parent="." instance=ExtResource("54_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.80, 0.00, -3.00)
+
+[node name="prop_grimoire" parent="." instance=ExtResource("55_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.00, 0.00, -3.00)
+
+[node name="prop_lantern" parent="." instance=ExtResource("58_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.20, 0.00, -3.00)
+
+[node name="prop_mooring_post" parent="." instance=ExtResource("59_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.40, 0.00, -3.00)
+
+[node name="prop_radio_fenda" parent="." instance=ExtResource("60_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.60, 0.00, -3.00)
+
+[node name="prop_shared_crate" parent="." instance=ExtResource("61_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.80, 0.00, -3.00)
+
+[node name="prop_shopping_cart" parent="." instance=ExtResource("62_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 0.00, -3.00)
+
+[node name="prop_sky_rock" parent="." instance=ExtResource("63_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.80, 0.00, -3.00)
+
+[node name="prop_street_phone" parent="." instance=ExtResource("65_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.60, 0.00, -3.00)
+
+[node name="prop_stylized_cloud" parent="." instance=ExtResource("66_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.40, 0.00, -3.00)
+
+[node name="prop_toy_tree" parent="." instance=ExtResource("67_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.20, 0.00, -3.00)
+
+[node name="prop_tumble_pad" parent="." instance=ExtResource("68_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.00, 0.00, -3.00)
+
+[node name="prop_winch" parent="." instance=ExtResource("69_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.80, 0.00, -3.00)
+
+[node name="prop_wood_signpost" parent="." instance=ExtResource("70_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.80, 0.00, -8.00)
+
+[node name="puzzle_launch_seesaw" parent="." instance=ExtResource("71_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.00, 0.00, -8.00)
+
+[node name="puzzle_weight_plate_door" parent="." instance=ExtResource("72_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.20, 0.00, -8.00)
+
+[node name="trap_conveyor" parent="." instance=ExtResource("73_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.40, 0.00, -8.00)
+
+[node name="trap_industrial_fan" parent="." instance=ExtResource("74_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.60, 0.00, -8.00)
+
+[node name="trap_spring_mine" parent="." instance=ExtResource("75_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.80, 0.00, -8.00)
+
+[node name="veh_broom_apprentice" parent="." instance=ExtResource("76_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 0.00, -8.00)
+
+[node name="veh_broom_caravel" parent="." instance=ExtResource("77_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.80, 0.00, -8.00)
+
+[node name="veh_broom_reinforced" parent="." instance=ExtResource("78_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.60, 0.00, -8.00)
+
+[node name="veh_broom_turbo" parent="." instance=ExtResource("79_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.40, 0.00, -8.00)
+
+[node name="crossing_wind_ring" parent="." instance=ExtResource("14_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.25, 3.50, -20.00)
+
+[node name="prop_hat_house" parent="." instance=ExtResource("56_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.75, 0.00, -20.00)
+
+[node name="prop_landing_pad" parent="." instance=ExtResource("57_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0.00, -20.00)
+
+[node name="prop_skylight_shop" parent="." instance=ExtResource("64_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.25, 0.00, -20.00)
+
+[node name="module_01_parking_lot" parent="." instance=ExtResource("39_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.00, 0.40, -40.00)
+
+[node name="module_02_entrance" parent="." instance=ExtResource("40_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.00, 0.40, -40.00)
+
+[node name="module_03_aisle_a" parent="." instance=ExtResource("41_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 0.40, -40.00)
+
+[node name="module_04_aisle_b" parent="." instance=ExtResource("42_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.00, 0.40, -40.00)
+
+[node name="module_05_aisle_c" parent="." instance=ExtResource("43_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.00, 0.40, -40.00)
+
+[node name="module_06_cold_storage" parent="." instance=ExtResource("44_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.00, 0.40, -62.00)
+
+[node name="module_07_stockroom" parent="." instance=ExtResource("45_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.00, 0.40, -62.00)
+
+[node name="module_08_checkouts" parent="." instance=ExtResource("46_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 0.40, -62.00)
+
+[node name="module_09_manager_office" parent="." instance=ExtResource("47_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.00, 0.40, -62.00)
+
+[node name="module_10_loading_dock" parent="." instance=ExtResource("48_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.00, 0.40, -62.00)
+
+[node name="hub_dock_island" parent="." instance=ExtResource("25_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.00, 2.00, -45.00)

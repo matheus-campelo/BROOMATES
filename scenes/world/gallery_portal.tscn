@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/gallery_portal.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/world/interactable.gd" id="2"]
+[ext_resource type="Material" path="res://assets/materials/arena_pallet_wood.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/arena_market_yellow.tres" id="4"]
+[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_post"]
+size = Vector3(0.2, 1.5, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_post"]
+size = Vector3(0.16, 1.5, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame"]
+size = Vector3(2.3, 1.35, 0.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_panel"]
+size = Vector3(2.15, 1.2, 0.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_reach"]
+size = Vector3(1.8, 2.0, 1.8)
+
+[node name="GalleryPortal" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Post" type="StaticBody3D" parent="."]
+collision_layer = 513
+collision_mask = 0
+
+[node name="PostShape" type="CollisionShape3D" parent="Post"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_post")
+
+[node name="PostMesh" type="MeshInstance3D" parent="Post"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = ExtResource("3")
+visibility_range_end = 90.0
+mesh = SubResource("BoxMesh_post")
+
+[node name="FrameMesh" type="MeshInstance3D" parent="Post"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+material_override = ExtResource("4")
+visibility_range_end = 90.0
+mesh = SubResource("BoxMesh_frame")
+
+[node name="PanelMesh" type="MeshInstance3D" parent="Post"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
+material_override = ExtResource("5")
+visibility_range_end = 90.0
+mesh = SubResource("BoxMesh_panel")
+
+[node name="TitleLabel" type="Label3D" parent="Post"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.82, 0.08)
+pixel_size = 0.0045
+modulate = Color(1, 0.88, 0.42, 1)
+outline_modulate = Color(0.12, 0.1, 0.18, 1)
+text = "GALERIA M3"
+font_size = 64
+outline_size = 12
+cast_shadow = 0
+visibility_range_end = 45.0
+
+[node name="HintLabel" type="Label3D" parent="Post"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0.08)
+pixel_size = 0.0032
+modulate = Color(1, 0.98, 0.9, 1)
+outline_modulate = Color(0.12, 0.1, 0.18, 1)
+text = "[E] / X · Preview 3D
+10 modelos M3"
+font_size = 48
+outline_size = 10
+cast_shadow = 0
+visibility_range_end = 35.0
+
+[node name="Reach" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.6)
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("2")
+words = "[E] Galeria de Assets (preview M3)"
+
+[node name="Shape" type="CollisionShape3D" parent="Reach"]
+shape = SubResource("BoxShape3D_reach")

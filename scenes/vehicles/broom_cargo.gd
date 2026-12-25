@@ -1,22 +1,14 @@
 class_name BroomCargo
 extends Node3D
-## Cesto da vassoura em jogo (Onda 3): caixa depositada vira carga real —
-## soma kg via Broom.set_cargo(kg, lateral_m), trava no CargoAnchor e
-## entorta a vassoura para o lado de quem depositou (tilt de carga do
-## GDD 3.2). Antes set_cargo so era chamado por teste; agora o loop e:
-## segurar caixa perto da vassoura ancorada + verbo de agarrar (E do P1,
-## [,] do P2, arbitrado em PlayerHands) guarda no cesto; verbo de tirar
-## (F do P1, [,] do P2 sem nada nas maos) devolve a ultima caixa as maos.
+## What the broom carries (GDD 3.2): each thing that somebody puts in weighs on it and
+## leans it to the side it came from, so loading from both sides keeps it level.
+## SeatController and PlayerHands say who may; a group's host answers for all (CrateSync).
 ##
-## kg por massa do corpo: as caixas do greybox tem mass 1.5/8.0 (fisica de
-## arremesso), mas na referencia de 200 kg da vassoura isso nao entortaria
-## nada; CARGO_KG_PER_MASS traduz p/ peso de loot (leve ~7,5 kg, pesada
-## ~40 kg). Slots = BroomData.cargo_slots. Lateral: sinal do lado do
-## depositante em relacao ao eixo da vassoura (direita = +), magnitude
-## fixa por slot — guardar dos dois lados equilibra o tilt.
+## The grabbable bodies are light, for throwing: at the broom's 200 kg they would lean
+## nothing, so CARGO_KG_PER_MASS makes a light one 7.5 kg and a heavy one 40 kg.
 ##
-## Arvore: Broom (RigidBody3D) > BroomCargo (Node3D, este script);
-## marcadores Seat1..Seat4/CargoAnchor sao irmaos no broom.tscn.
+## Tree: Broom (RigidBody3D) > BroomCargo (Node3D), with the markers Seat1..Seat4 and
+##       CargoAnchor beside it in broom.tscn
 
 signal cargo_deposited(body: RigidBody3D, total_kg: float)
 signal cargo_retrieved(body: RigidBody3D, total_kg: float)
@@ -29,6 +21,12 @@ const DEPOSIT_RANGE_M: float = 3.2  # espelha SeatController.BOARD_RANGE_M
 const SLOT_LATERAL_M: float = 0.55
 const SLOT_OFFSET_X: float = 0.30
 const SLOT_STACK_Y: float = 0.42
+## Up to this many go one on top of the other in the basket.
+const PILE_SLOTS: int = 3
+## On the deck of the bigger brooms (cargo_cage.tscn), three in a row and two on top, or
+## the pile would hide the way from the camera. From the CargoAnchor.
+const DECK: Array[Vector3] = [Vector3(0.0, 0.42, 0.6), Vector3(-0.49, 0.42, 0.6),
+		Vector3(0.49, 0.42, 0.6), Vector3(-0.25, 0.84, 0.6), Vector3(0.25, 0.84, 0.6)]
 
 var _broom: Broom = null
 var _items: Array[CargoItem] = []
@@ -91,15 +89,13 @@ func is_full() -> bool:
 	return get_count() >= _slot_capacity()
 
 
-## Pontos da carga no cesto (objetivo): pesada vale mais; meta
-## score_value do item vence. Derramando (pouso duro) ja vale 0.
+## Pontos da carga no cesto (objetivo). Derramando (pouso duro) ja vale 0.
 func get_score() -> int:
 	if _spilling:
 		return 0
 	var total: int = 0
 	for item: CargoItem in get_items():
-		total += int(item.body.get_meta(&"score_value",
-			150 if bool(item.body.get_meta(&"heavy", false)) else 50))
+		total += ItemWorth.points_of(item.body)
 	return total
 
 
@@ -179,6 +175,12 @@ func retrieve() -> RigidBody3D:
 	return _take_out(_items.size() - 1) if get_count() > 0 else null
 
 
+func take(body: RigidBody3D) -> void:
+	for index: int in range(get_count() - 1, -1, -1):
+		if _items[index].body == body:
+			_take_out(index)
+
+
 ## On a guest's computer the host says what is in it.
 func show_load(bodies: Array[RigidBody3D], laterals: PackedFloat32Array) -> void:
 	for index: int in range(get_count() - 1, -1, -1):
@@ -219,8 +221,8 @@ func _lock_bodies() -> void:
 	if anchor == null:
 		return
 	for i: int in get_count():
-		var offset: Vector3 = Vector3(_items[i].lateral_m * SLOT_OFFSET_X / SLOT_LATERAL_M,
-			SLOT_STACK_Y * float(i), 0.0)
+		var offset: Vector3 = DECK[i] if _slot_capacity() > PILE_SLOTS else Vector3(
+				_items[i].lateral_m * SLOT_OFFSET_X / SLOT_LATERAL_M, SLOT_STACK_Y * i, 0.0)
 		_items[i].body.global_transform = anchor.global_transform \
 			* Transform3D(Basis.IDENTITY, offset)
 

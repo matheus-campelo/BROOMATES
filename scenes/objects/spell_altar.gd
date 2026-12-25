@@ -1,0 +1,136 @@
+class_name SpellAltar
+extends StaticBody3D
+## Where the grimoire gets one spell: held beside a lit altar for COPY_S it copies the
+## spell, and the altar goes dark until the next night (GDD 3.3). The host measures it
+## (GrimoireSync), and this shows on every computer how far the copy is.
+##
+## Tree: SpellAltar (StaticBody3D, layers world_static, interactable and vision_occluder,
+##       group spell_altars)
+##       |- CollisionShape3D; Step, Pedestal, Bowl (MeshInstance3D)
+##       |- RuneRing, Crystal, Beam, Thread (MeshInstance3D)
+##       |- Glow (OmniLight3D), Words (Label3D)
+##       '- AltarChannel (vfx_altar_channel.tscn)
+
+enum State { LIT, COPYING, DARK }
+
+const GROUP: StringName = &"spell_altars"
+const COPY_S: float = 3.0
+const REACH_M: float = 2.6
+const COLD: Material = preload("res://assets/materials/arena_pit_indigo.tres")
+const CRYSTAL_M: float = 1.72
+const CRYSTAL_FALLEN_M: float = 1.16
+const RING_LOW_M: float = 0.24
+const RING_FALLEN_M: float = 0.17
+const BOWL_M: float = 1.1
+const BEAM_M: float = 5.0
+const GLOW_IDLE: float = 1.4
+const GLOW_FULL: float = 7.0
+
+@export var spell: SpellData
+
+var state: State = State.LIT
+
+var _book: Node3D = null
+## How much of the copy is shown, from 0 to COPY_S; interrupted, it runs back.
+var _shown_s: float = 0.0
+var _age: float = 0.0
+
+@onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
+@onready var _hum: AudioStreamPlayer3D = _audio.player_on(&"spell_copy", self)
+@onready var _ring: MeshInstance3D = $RuneRing
+@onready var _crystal: MeshInstance3D = $Crystal
+@onready var _beam: MeshInstance3D = $Beam
+@onready var _thread: MeshInstance3D = $Thread
+@onready var _glow: OmniLight3D = $Glow
+@onready var _words: Label3D = $Words
+@onready var _channel: AltarChannel = $AltarChannel
+
+
+func _ready() -> void:
+	_show_lit()
+
+
+## The closest one within that wizard's reach, or null.
+static func near(wizard: Node3D) -> SpellAltar:
+	return Interactable.closest_in(GROUP, wizard, REACH_M) as SpellAltar
+
+
+## book is what the light ties the altar to while it copies.
+func show_state(new_state: State, book: Node3D) -> void:
+	if new_state == state:
+		return
+	var before: State = state
+	state = new_state
+	_book = book
+	_hum.stop()
+	if state == State.COPYING:
+		_hum.play()
+	elif state == State.DARK:
+		_go_dark(before == State.COPYING)
+	elif before == State.DARK:
+		_show_lit()
+
+
+func _process(delta: float) -> void:
+	_age += delta
+	_shown_s = minf(_shown_s + delta, COPY_S) if state == State.COPYING \
+			else maxf(_shown_s - 4.0 * delta, 0.0)
+	var done: float = _shown_s / COPY_S
+	_crystal.rotate_y((0.9 + 11.0 * done) * delta)
+	_crystal.position.y = CRYSTAL_M + 0.05 * sin(_age * 2.0) + 0.22 * done
+	_ring.position.y = lerpf(RING_LOW_M, _crystal.position.y, done)
+	_ring.scale = Vector3.ONE * lerpf(1.0, 0.5, done)
+	_ring.rotate_y((0.3 + 4.0 * done) * delta)
+	_glow.light_energy = lerpf(GLOW_IDLE, GLOW_FULL, done)
+	_beam.visible = done > 0.0
+	_beam.scale = Vector3(1.0, maxf(done, 0.01), 1.0)
+	_beam.position.y = BOWL_M + BEAM_M * 0.5 * _beam.scale.y
+	_channel.set_progress(done)
+	_tie_to_book()
+
+
+func _tie_to_book() -> void:
+	_thread.visible = state == State.COPYING
+	if not _thread.visible:
+		return
+	var from: Vector3 = _crystal.global_position
+	var way: Vector3 = _book.global_position - from
+	_thread.global_transform = Transform3D(
+			Basis(Quaternion(Vector3.UP, way.normalized())).scaled_local(
+			Vector3(1.0, way.length(), 1.0)), from + way * 0.5)
+
+
+func _show_lit() -> void:
+	set_process(true)
+	_shown_s = 0.0
+	_crystal.rotation = Vector3.ZERO
+	_crystal.material_override = null
+	_ring.material_override = null
+	_glow.visible = true
+	_words.modulate.a = 1.0
+	_words.text = "%s\n%s" % [spell.display_name, spell.theme_name()]
+
+
+## The crystal drops into the bowl and the ring onto the step, both cold.
+func _go_dark(just_copied: bool) -> void:
+	set_process(false)
+	_shown_s = 0.0
+	_beam.visible = false
+	_thread.visible = false
+	_channel.stop()
+	_crystal.material_override = COLD
+	_ring.material_override = COLD
+	_ring.scale = Vector3.ONE
+	_words.modulate.a = 0.55
+	_words.text = "%s\njá copiada" % spell.display_name
+	var fall: Tween = create_tween().set_parallel()
+	fall.tween_property(_crystal, ^"position:y", CRYSTAL_FALLEN_M, 0.5).set_trans(
+			Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	fall.tween_property(_crystal, ^"rotation:z", 1.2, 0.5)
+	fall.tween_property(_ring, ^"position:y", RING_FALLEN_M, 0.45).set_trans(
+			Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+	if just_copied:
+		_audio.play_at(&"ring_success", _crystal.global_position)
+		_glow.light_energy = GLOW_FULL * 2.0
+	fall.tween_property(_glow, ^"light_energy", 0.0, 0.6)
+	fall.chain().tween_callback(_glow.hide)

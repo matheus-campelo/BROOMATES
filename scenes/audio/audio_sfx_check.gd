@@ -1,20 +1,24 @@
 extends SceneTree
-## Teste headless do juice sonoro procedural (ONDA 1, frente audio).
-## Rodar: godot --headless --path . --script res://scenes/audio/audio_sfx_check.gd
-## Valida: >=10 sons distintos, pico sem clipping, RMS audivel, disparo de
-## cada som pelo AudioDirector, loop de turbo e binds com o game_world.
+## The sound base of M2.8 (docs/PROGRESS.md): every sound goes through AudioManager, the
+## essential ones are there, and nothing clips. And its captions of M2.13: what falls,
+## toots or breaks is written too.
+## Run: godot --headless --path . --script res://scenes/audio/audio_sfx_check.gd
 
 const BANK: SfxBankData = preload("res://data/audio/sfx_bank.tres")
-const DIRECTOR_SCENE: PackedScene = preload("res://scenes/audio/audio_director.tscn")
 const GAME_WORLD: PackedScene = preload("res://scenes/main/game_world.tscn")
-const EXPECTED: Array[StringName] = [&"footstep", &"jump", &"land", &"tumble",
-	&"hat_detach", &"beard_detach", &"grab", &"throw", &"board", &"disembark",
-	&"turbo_loop", &"ring_success", &"anchor", &"anchor_release", &"abyss_return",
-	&"bell", &"ui_click", &"ui_denied", &"ui_confirm", &"effort_grunt", &"effort_light"]
+## The list of M2.8, sound by sound.
+const ESSENTIAL: Array[StringName] = [&"tumble", &"hat_bounce", &"arcane_horn",
+	&"fragile_impact", &"spring", &"spell_copy", &"jump", &"land"]
+## What each of the four wizards asks for when all are thrown off the broom.
+const CRASH: Array[StringName] = [&"tumble", &"effort_grunt", &"hat_detach", &"beard_detach"]
+## -1 dBFS, and as much again as reading it can be off.
+const CEILING: float = 0.9
+const LOUD: float = 0.5
 
 var _passed: int = 0
 var _failed: int = 0
-var _played: Array[StringName] = []
+var _heard: Array[StringName] = []
+var _audio: AudioManagerNode
 
 
 func _initialize() -> void:
@@ -22,161 +26,162 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	_audio = root.get_node(^"AudioManager") as AudioManagerNode
+	_audio.sfx_played.connect(_heard.append)
 	_test_recipes()
-	var director: AudioDirector = DIRECTOR_SCENE.instantiate() as AudioDirector
-	root.add_child(director)
-	await process_frame
-	director.sfx_played.connect(func(sfx_id: StringName) -> void: _played.append(sfx_id))
-	await _test_play_all(director)
-	_test_buses_beds_ui(director)
-	await _test_turbo(director)
-	await _test_bind_world(director)
+	_test_essentials()
+	_test_captions()
+	await _test_crash()
+	await _test_arena()
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
 
 
 func _test_recipes() -> void:
-	_assert(BANK.recipes.size() >= 10, "banco tem >=10 receitas (%d)" % BANK.recipes.size())
-	var hashes: Dictionary = {}
-	for expected_id: StringName in EXPECTED:
-		_assert(BANK.get_recipe(expected_id) != null, "receita existe: %s" % expected_id)
+	var made: Dictionary[int, StringName] = {}
 	for recipe: SfxRecipeData in BANK.recipes:
 		var samples: PackedFloat32Array = SfxSynth.render_samples(recipe, 4242)
 		var peak: float = SfxSynth.peak_of(samples)
 		var rms: float = SfxSynth.rms_of(samples)
-		var stream: AudioStreamWAV = SfxSynth.render(recipe, 4242)
-		var digest: int = hash(stream.data)
-		print("SFX %-14s dur=%.2fs peak=%.3f (%.1f dBFS) rms=%.3f vol=%.0f dB loop=%s" % [
-			recipe.id, recipe.duration_sec, peak, linear_to_db(maxf(peak, 0.0001)),
-			rms, recipe.volume_db, recipe.loop])
-		_assert(peak <= 0.891, "%s sem clipping (peak %.3f <= 0.89)" % [recipe.id, peak])
-		_assert(absf(peak - recipe.peak_target) < 0.02,
-			"%s pico normalizado no alvo %.2f" % [recipe.id, recipe.peak_target])
-		_assert(rms > 0.02, "%s RMS audivel (%.3f > 0.02)" % [recipe.id, rms])
-		_assert(not hashes.has(digest), "%s waveform distinta das demais" % recipe.id)
-		hashes[digest] = recipe.id
+		print("SFX %-14s dur=%.2fs peak=%.3f rms=%.3f vol=%.0f dB" % [
+			recipe.id, recipe.duration_sec, peak, rms, recipe.volume_db])
+		_check(absf(peak - recipe.peak_target) < 0.02 and peak <= 0.891,
+			"%s peaks where its recipe says, under -1 dBFS (%.3f)" % [recipe.id, peak])
+		_check(rms > 0.02, "%s can be heard (RMS %.3f)" % [recipe.id, rms])
+		var digest: int = hash(samples)
+		_check(not made.has(digest), "%s sounds like no other" % recipe.id)
+		made[digest] = recipe.id
 		if recipe.loop:
-			_assert(stream.loop_mode == AudioStreamWAV.LOOP_FORWARD
-				and stream.loop_end == samples.size(), "%s loop forward configurado" % recipe.id)
 			var seam: float = absf(samples[0] - samples[samples.size() - 1])
-			_assert(seam < 0.25, "%s emenda do loop suave (salto %.3f)" % [recipe.id, seam])
+			_check(seam < 0.25, "%s repeats without a click (jump of %.3f)" % [recipe.id, seam])
 
 
-func _test_play_all(director: AudioDirector) -> void:
-	for sfx_id: StringName in EXPECTED:
-		if sfx_id == &"turbo_loop":
-			continue
-		var ok: bool = director.play_at(sfx_id, Vector3(1.0, 1.0, 0.0), 1.0)
-		_assert(ok, "dispara sem erro: %s" % sfx_id)
-		await process_frame
-	for variant: int in 4:
-		_assert(director.play_footstep(Vector3.ZERO, 1.0 + 0.2 * float(variant)),
-			"passo variante %d dispara" % variant)
-	_assert(not director.play_at(&"nao_existe", Vector3.ZERO),
-		"id desconhecido retorna false (sem crash)")
-	_assert(_played.size() >= EXPECTED.size() - 1 + 4,
-		"sinal sfx_played emitido em cada disparo (%d)" % _played.size())
-	var assigned: int = 0
-	for child: Node in director.get_children():
-		var player: AudioStreamPlayer3D = child as AudioStreamPlayer3D
-		if player != null and player.stream != null:
-			assigned += 1
-	_assert(assigned >= 10, "pool com streams atribuidos (%d players)" % assigned)
+func _test_essentials() -> void:
+	for sfx_id: StringName in ESSENTIAL:
+		_heard.clear()
+		var before: int = _voices_playing()
+		_check(_audio.play_at(sfx_id, Vector3.ZERO) and _heard == [sfx_id]
+				and _voices_playing() == before + 1, "%s plays in the world" % sfx_id)
+	_check(not _audio.play_at(&"no_such_sound", Vector3.ZERO),
+			"a sound that is not in the bank answers false")
 
 
-func _test_buses_beds_ui(director: AudioDirector) -> void:
-	for bus_name: StringName in [&"SFX", &"Ambience", &"Music", &"UI", &"Voice"]:
-		_assert(AudioServer.get_bus_index(bus_name) > 0, "bus existe: %s" % bus_name)
-	var turbo: AudioStreamPlayer3D = director.get_node(^"TurboLoop") as AudioStreamPlayer3D
-	_assert(turbo != null and turbo.bus == &"SFX", "turbo no bus SFX")
-	_assert(director.beds_playing(), "ambience+music procedurais tocando")
-	_assert(director.play_ui(&"ui_click", 0.8), "play_ui dispara no bus UI")
-	_assert(AudioDirector.speed_ratio_for(1.5, 10.0) == 0.0
-			and AudioDirector.speed_ratio_for(10.0, 10.0) == 1.0
-			and AudioDirector.speed_ratio_for(5.75, 10.0) > 0.45,
-			"amount do turbo e funcao da velocidade")
+func _test_captions() -> void:
+	var read: Array = []
+	var note: Callable = func(caption: String, at: Vector3) -> void: read.append([caption, at])
+	_audio.caption_heard.connect(note)
+	for sfx_id: StringName in [&"tumble", &"jump", &"arcane_horn", &"land", &"fragile_impact", &"cargo_lost"]:
+		_audio.play_at(sfx_id, Vector3.LEFT)
+	_audio.caption_heard.disconnect(note)
+	_check(read == [["Tombo", Vector3.LEFT], ["Buzina", Vector3.LEFT], ["Algo quebrou", Vector3.LEFT],
+			["Carga caiu", Vector3.LEFT]], "a tumble, the horn, a breakage and lost cargo have words and a place, a jump and a landing have none (%s)" % [read])
 
 
-func _test_turbo(director: AudioDirector) -> void:
-	director.auto_turbo = false
-	director.set_turbo(true, 1.0)
-	await create_timer(0.6).timeout
-	var turbo: AudioStreamPlayer3D = director.get_node(^"TurboLoop") as AudioStreamPlayer3D
-	_assert(director.is_turbo_active(), "turbo ativo apos set_turbo(true)")
-	_assert(turbo != null and turbo.stream != null and turbo.volume_db > -30.0,
-		"turbo com stream e volume subindo (%.1f dB, playing=%s)"
-		% [turbo.volume_db if turbo != null else -99.0,
-			turbo.playing if turbo != null else false])
-	director.set_turbo(false)
-	await create_timer(0.8).timeout
-	_assert(not director.is_turbo_active() and not turbo.playing,
-		"turbo para com fade apos set_turbo(false)")
+## The loudest moment of the game, heard from one metre away.
+func _test_crash() -> void:
+	await _wait_until(func() -> bool: return _voices_playing() == 0, 4.0)
+	var camera: Camera3D = Camera3D.new()
+	camera.position = Vector3(0.0, 0.8, 1.0)
+	root.add_child(camera)
+	camera.make_current()
+	var capture: AudioEffectCapture = AudioEffectCapture.new()
+	capture.buffer_length = 2.0
+	AudioServer.add_bus_effect(0, capture)
+	_audio.play_at(&"anchor", Vector3.ZERO)
+	for wizard: int in 4:
+		for sfx_id: StringName in CRASH:
+			_audio.play_at(sfx_id, Vector3(-1.5 + wizard, 0.8, 0.0))
+	_check(_voices_playing() == 17,
+			"four wizards thrown off at once: none of the 17 sounds is cut (%d play)"
+			% _voices_playing())
+	await create_timer(1.0).timeout
+	var peak: float = 0.0
+	for frame: Vector2 in capture.get_buffer(capture.get_frames_available()):
+		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
+	_check(peak > LOUD and peak <= CEILING, "and the mix does not clip (peak %.3f)" % peak)
+	AudioServer.remove_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1)
+	camera.free()
 
 
-func _test_bind_world(director: AudioDirector) -> void:
+func _test_arena() -> void:
 	var world: Node3D = GAME_WORLD.instantiate() as Node3D
 	root.add_child(world)
 	await process_frame
 	await physics_frame
-	var binds: int = director.bind_world(world)
-	_assert(binds == 8, "bind_world liga P1+P2+broom/arena (%d)" % binds)
-	_assert(director.bound_wizard_count() == 2, "audio com paridade P2 (2 magos)")
-	_assert(director.bind_world(world) == 8 and director.bound_wizard_count() == 2,
-			"bind_world idempotente (sem duplicar P2)")
-	_played.clear()
-	# Emite os sinais direto (duck-typed): testa a fiacao do director sem
-	# depender do estado interno de gameplay de outras frentes.
-	var wizard: CharacterBody3D = world.get_node(^"WizardPlayer") as CharacterBody3D
-	var dummy_prop: Node3D = Node3D.new()
-	world.add_child(dummy_prop)
-	wizard.emit_signal(&"tumble_started", 1.6, Vector3.BACK)
-	wizard.emit_signal(&"cosmetic_detached", &"hat", dummy_prop)
-	wizard.emit_signal(&"cosmetic_detached", &"beard", dummy_prop)
-	var arena: Node = world.get_node(^"GreyboxArena")
-	arena.emit_signal(&"ring_passed", 0, wizard)
-	arena.emit_signal(&"body_returned", wizard, wizard.global_position)
-	var broom: Node = world.get_node(^"Broom")
-	broom.emit_signal(&"anchor_engaged")
-	broom.emit_signal(&"anchor_released")
-	var seat: Node = wizard.get_node(^"SeatController")
-	seat.emit_signal(&"boarded", 0)
-	seat.emit_signal(&"disembarked")
-	var hands: Node = wizard.get_node(^"HandsController")
-	var box: RigidBody3D = world.get_node(^"TestLightBox") as RigidBody3D
-	hands.emit_signal(&"item_grabbed", box, 0)
-	# Paridade P2: tombo/assento/maos do segundo mago tambem soam.
-	var p2: CharacterBody3D = world.get_node(^"WizardPlayerP2") as CharacterBody3D
-	p2.emit_signal(&"tumble_started", 1.6, Vector3.BACK)
-	var p2_seat: Node = p2.get_node(^"SeatController")
-	p2_seat.emit_signal(&"boarded", 1)
-	p2_seat.emit_signal(&"board_denied", &"no_anchored_broom_in_range")
-	var p2_hands: Node = p2.get_node(^"HandsController")
-	p2_hands.emit_signal(&"item_grabbed", box, 2)
-	await process_frame
-	for expected_id: StringName in [&"tumble", &"hat_detach", &"beard_detach",
-			&"ring_success", &"abyss_return", &"anchor", &"anchor_release",
-			&"board", &"disembark", &"grab", &"effort_grunt", &"ui_confirm",
-			&"ui_denied", &"ui_click"]:
-		_assert(_played.has(expected_id), "bind dispara %s (ouvidos: %s)"
-			% [expected_id, ", ".join(_played)])
-	# Amount = velocidade, nao carga: carga baixa+rapido = amount alto;
-	# carga cheia+lento = amount baixo.
-	var broom_body: RigidBody3D = broom as RigidBody3D
-	broom_body.linear_velocity = Vector3(10.0, 0.0, 0.0)
-	broom.emit_signal(&"turbo_state_changed", 0.05, true, false)
-	director._process(0.016)
-	_assert(director.get_turbo_amount() > 0.9,
-			"turbo amount segue velocidade (carga 0.05, amount %.2f)" % director.get_turbo_amount())
-	broom_body.linear_velocity = Vector3(2.0, 0.0, 0.0)
-	broom.emit_signal(&"turbo_state_changed", 0.95, true, false)
-	director._process(0.016)
-	_assert(director.get_turbo_amount() < 0.1,
-			"turbo amount ignora carga cheia (amount %.2f)" % director.get_turbo_amount())
+	for bus: StringName in [&"Music", &"Ambience"]:
+		var playing: Array[Node] = root.find_children("*", "AudioStreamPlayer", true, false).filter(
+				func(player: AudioStreamPlayer) -> bool: return player.bus == bus and player.playing)
+		_check(playing.size() == 1, "one %s with an arena open (%d play)" % [bus, playing.size()])
+	_test_events(world)
+	await _test_hat_bounce(world)
 	world.queue_free()
 	await process_frame
 
 
-func _assert(condition: bool, label: String) -> void:
+## Both wizards of the arena, the broom and the arena itself are heard.
+func _test_events(world: Node3D) -> void:
+	var box: RigidBody3D = world.get_node(^"TestLightBox") as RigidBody3D
+	var broom: Broom = world.get_node(^"Broom") as Broom
+	var arena: GreyboxArena = world.get_node(^"GreyboxArena") as GreyboxArena
+	for wizard_name: String in ["WizardPlayer", "WizardPlayerP2"]:
+		var wizard: WizardPlayer = world.get_node(wizard_name) as WizardPlayer
+		var seat: SeatController = SeatController.of(wizard)
+		var hands: CarryHands = CarryHands.of(wizard)
+		_expect(wizard.tumble_started, [1.6, Vector3.BACK], [&"tumble", &"effort_grunt"])
+		_expect(wizard.tumble_ended, [], [&"land"])
+		_expect(seat.boarded, [0], [&"board", &"ui_confirm"])
+		_expect(seat.disembarked, [], [&"disembark", &"ui_click"])
+		_expect(seat.board_denied, [&"no_anchored_broom_in_range"], [&"ui_denied"])
+		_expect(hands.item_grabbed, [box, 0], [&"grab", &"effort_light"])
+		_expect(hands.item_grabbed, [box, 2], [&"grab", &"effort_grunt"])
+	_expect(broom.anchor_engaged, [], [&"anchor"])
+	_expect(broom.anchor_released, [], [&"anchor_release"])
+	_expect(broom.get_horn().blown, [], [&"arcane_horn"])
+	_expect(broom.get_cargo().cargo_slid, [false], [&"cargo_lost"])
+	_expect(broom.get_cargo().cargo_slid, [true], [&"effort_grunt"])
+	_expect(broom.turbo_state_changed, [0.0, false, true], [&"ui_denied"])
+	_expect(broom.turbo_state_changed, [0.1, false, true], [])
+	_expect(arena.ring_passed, [0, broom], [&"ring_success"])
+	_expect(arena.body_returned, [broom, Vector3.ZERO], [&"abyss_return"])
+
+
+## GDD 7: a falling hat is heard, and only when it hits something.
+func _test_hat_bounce(world: Node3D) -> void:
+	_heard.clear()
+	(world.get_node(^"WizardPlayer") as WizardPlayer).trigger_tumble(Vector3.UP * 2.0, 1.6, true)
+	await create_timer(0.5).timeout
+	_check(_heard.has(&"hat_detach") and not _heard.has(&"hat_bounce"),
+			"a tumble throws the hat, silent while it flies")
+	var hat: DetachedProp = get_first_node_in_group(&"detached_cosmetic") as DetachedProp
+	hat.linear_velocity = Vector3.DOWN * 9.0
+	await physics_frame
+	(world.get_node(^"GreyboxArena") as GreyboxArena).queue_return(hat)
+	for tick: int in 3:
+		await physics_frame
+	_check(not _heard.has(&"hat_bounce"), "and when the arena stops its fall to put it back")
+	await _wait_until(func() -> bool: return _heard.count(&"hat_bounce") >= 2, 4.0)
+	_check(_heard.count(&"hat_bounce") >= 2, "the hat and the beard are heard hitting the ground")
+
+
+func _expect(event: Signal, details: Array, sounds: Array[StringName]) -> void:
+	_heard.clear()
+	event.emit.callv(details)
+	_check(_heard == sounds, "%s.%s%s sounds as %s (%s)" % [
+			event.get_object().get(&"name"), event.get_name(), details, sounds, _heard])
+
+
+func _voices_playing() -> int:
+	return _audio.find_children("*", "AudioStreamPlayer3D", true, false).filter(
+			func(voice: AudioStreamPlayer3D) -> bool: return voice.playing).size()
+
+
+func _wait_until(is_done: Callable, limit_sec: float) -> void:
+	var deadline: int = Time.get_ticks_msec() + int(limit_sec * 1000.0)
+	while not bool(is_done.call()) and Time.get_ticks_msec() < deadline:
+		await process_frame
+
+
+func _check(condition: bool, label: String) -> void:
 	if condition:
 		_passed += 1
 		print("PASS: %s" % label)

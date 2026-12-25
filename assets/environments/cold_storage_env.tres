@@ -1,0 +1,27 @@
+[gd_resource type="Environment" format=3]
+
+[resource]
+background_mode = 1
+background_color = Color(0.03, 0.06, 0.1, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.3, 0.55, 0.9, 1)
+ambient_light_energy = 0.2
+reflected_light_source = 1
+tonemap_mode = 4
+ssao_enabled = true
+ssao_radius = 1.2
+ssao_intensity = 1.5
+glow_enabled = true
+glow_intensity = 0.35
+glow_strength = 0.9
+fog_enabled = true
+fog_mode = 1
+fog_light_color = Color(0.05, 0.1, 0.16, 1)
+fog_density = 1.0
+fog_depth_begin = 4.0
+fog_depth_end = 20.0
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.03
+volumetric_fog_albedo = Color(0.55, 0.78, 1, 1)
+volumetric_fog_emission = Color(0.05, 0.1, 0.16, 1)
+volumetric_fog_length = 20.0

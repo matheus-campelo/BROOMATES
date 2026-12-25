@@ -6,6 +6,9 @@ extends Resource
 
 @export var id: StringName = &"sfx"
 @export var display_name: String = "SFX"
+## Written on the screen when it sounds in the world, for whoever plays without sound.
+## Only what a player has to know about has one.
+@export var caption: String = ""
 @export_group("Saida")
 @export_range(0.03, 4.0) var duration_sec: float = 0.3
 ## Pico apos normalizacao (0.89 ~= -1 dBFS: teto anti-clipping do banco).
@@ -14,6 +17,8 @@ extends Resource
 ## Variacao aleatoria de pitch por disparo (fracao, ex.: 0.06 = +/-6%).
 @export_range(0.0, 0.3) var pitch_jitter: float = 0.04
 @export var loop: bool = false
+## How many takes with other noise are made of it, for a sound heard many times in a row.
+@export_range(1, 6) var takes: int = 1
 @export_group("Tom (senoide + harmonicos)")
 @export_range(0.0, 1.0) var tone_amount: float = 0.7
 @export_range(20.0, 8000.0) var freq_start_hz: float = 440.0

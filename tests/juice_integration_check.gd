@@ -1,8 +1,8 @@
 extends SceneTree
 ## Prova de integracao do juice (Onda 2): instancia o game_world REAL e
 ## dirige o loop curto embarcar -> decolar -> turbo -> pousar ->
-## desembarcar -> tombo, conferindo que som (AudioDirector.sfx_played),
-## VFX (TurboTrail/TumbleStars/CameraJuice shake+FOV) e HUD de voo
+## desembarcar -> tombo, conferindo que som (AudioManager.sfx_played),
+## VFX (BroomTurbo/TumbleStars/CameraJuice shake+FOV) e HUD de voo
 ## (barra de turbo, indicador de pouso, toast de negacao) disparam dos
 ## sinais reais, sem mock. Fases de voo/tombo em JuiceFlightPhase;
 ## aqui orquestracao, locomocao, abismo/anel e o log de sinais
@@ -18,12 +18,13 @@ var _events: Array[String] = []
 var _p1: WizardPlayer
 var _p2: WizardPlayer
 var _broom: Broom
-var _audio: AudioDirector
 var _vfx: VfxDirector
 var _hud: PlayerHud
 var _camera: Camera3D
 var _juice: CameraJuice
 var _flight: JuiceFlightPhase = JuiceFlightPhase.new()
+var _ground: JuiceGroundPhase = JuiceGroundPhase.new()
+var _body: JuiceBodyPhase = JuiceBodyPhase.new()
 
 
 func _initialize() -> void:
@@ -35,17 +36,17 @@ func _run() -> void:
 	_p1 = world.get_node(^"WizardPlayer") as WizardPlayer
 	_p2 = world.get_node(^"WizardPlayerP2") as WizardPlayer
 	_broom = world.get_node(^"Broom") as Broom
-	_audio = world.get_node_or_null(^"AudioDirector") as AudioDirector
 	_vfx = world.get_node_or_null(^"VfxDirector") as VfxDirector
 	_hud = _p1.get_node(^"PlayerHud") as PlayerHud
 	_camera = _p1.get_node(^"CameraRig/SpringArm3D/Camera3D") as Camera3D
-	_assert(_audio != null and _vfx != null,
-			"AudioDirector+VfxDirector no game_world")
-	if _audio == null or _vfx == null:
+	_assert(_vfx != null, "VfxDirector no game_world")
+	if _vfx == null:
 		quit(1)
 		return
-	_flight.setup(self, _p1, _p2, _broom, _audio, _hud, _camera, _sfx, _events)
+	_flight.setup(self, _p1, _p2, _broom, _hud, _camera, _sfx, _events)
 	_flight.asserted.connect(_assert)
+	_ground.asserted.connect(_assert)
+	_body.asserted.connect(_assert)
 	_connect_log(world)  # antes da arvore: captura ate a ancora inicial
 	root.add_child(world)
 	await _flight.frames(90)
@@ -56,18 +57,12 @@ func _run() -> void:
 	_assert(_p2.get_node_or_null(^"TumbleStars") != null
 			and _p2.get_node_or_null(^"DustPuff") != null,
 			"TumbleStars+DustPuff filhos do P2 (paridade VFX)")
-	_assert(_audio.bound_wizard_count() == 2
-			and _vfx.bound_wizard_count() == 2,
-			"audio+VFX ligados nos 2 magos")
-	_assert(_audio.beds_playing() and AudioServer.get_bus_index(&"SFX") > 0,
-			"ambience/music tocando + bus SFX existe")
-	_assert(_broom.get_node_or_null(^"TurboTrail") != null,
-			"TurboTrail filho da vassoura")
+	_assert(_vfx.bound_wizard_count() == 2, "VFX ligados nos 2 magos")
+	_assert(_broom.get_node_or_null(^"BroomTurbo") != null,
+			"BroomTurbo filho da vassoura")
 	_assert(_p1.get_node_or_null(^"TumbleStars") != null
 			and _p1.get_node_or_null(^"DustPuff") != null,
 			"TumbleStars+DustPuff filhos do P1")
-	_assert(_audio.get_child_count() >= 13,
-			"pool de audio montado (%d nos)" % _audio.get_child_count())
 	_assert(_broom.is_anchored() and _sfx.has(&"anchor"),
 			"ancora inicial tocou sfx anchor")
 	_assert(_hud.get_landing_state() == PlayerHud.LANDING_ANCHORED,
@@ -78,6 +73,9 @@ func _run() -> void:
 	await _flight.land_and_disembark()
 	await _flight.tumble(world)
 	await _abyss_and_ring()
+	await _body.play(_p1, _flight)
+	# Last, so that its own falls and landings answer for none of the sounds above.
+	await _ground.play(world, _p1, _flight)
 	_flight.release_all()
 	print("JUICE SUMMARY: %d passed, %d failed | sfx=%s"
 			% [_passed, _failed, str(_sfx)])
@@ -85,11 +83,9 @@ func _run() -> void:
 
 
 func _connect_log(world: Node3D) -> void:
-	_audio.sfx_played.connect(func(id: StringName) -> void:
+	(root.get_node(^"AudioManager") as AudioManagerNode).sfx_played.connect(func(id: StringName) -> void:
 		_sfx.append(id)
 		_log("sfx_played(%s)" % id))
-	_audio.turbo_changed.connect(func(active: bool) -> void:
-		_log("audio.turbo_changed(%s)" % active))
 	_broom.turbo_state_changed.connect(
 			func(charge: float, active: bool, hot: bool) -> void:
 				_log("turbo_state_changed(charge=%.2f active=%s hot=%s)"

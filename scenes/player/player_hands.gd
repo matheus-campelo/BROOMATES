@@ -17,10 +17,11 @@ extends CarryHands
 signal cosmetic_reattached(slot: StringName)
 signal throw_charge_changed(ratio: float, charging: bool)
 signal interact_target_changed(has_target: bool)
-## body is null for everything but GRAB, and charge is 0 for everything but THROW.
+## body is null for everything but GRAB, and charge is 0 for everything but THROW. USE and
+## STOP_USE are the key of a tool going down and up.
 signal asked(act: Act, body: RigidBody3D, charge: float)
 
-enum Act { GRAB, PUT_DOWN, THROW, TAKE_OUT }
+enum Act { GRAB, PUT_DOWN, THROW, TAKE_OUT, USE, STOP_USE }
 
 const BOARD_RANGE_M: float = 3.2
 
@@ -35,6 +36,7 @@ var _targeting: GrabTargeting = GrabTargeting.new()
 var _throw: PlayerThrow = PlayerThrow.new()
 var _had_interact_target: bool = false
 var _input_enabled: bool = true
+var _is_using: bool = false
 
 @onready var _grab_area: Area3D = $GrabArea
 
@@ -52,39 +54,34 @@ func set_input_enabled(enabled: bool) -> void:
 
 func _physics_process(delta: float) -> void:
 	super(delta)
+	if not host_decides: drop_lost_helper()
 	_update_interact_hint()
 
 
 ## Verbo de maos (o arbitro chama). True = maos consumiram o toque.
 func try_grab_or_release() -> bool:
-	if is_holding():
+	if is_busy():
 		if host_decides:
 			asked.emit(Act.PUT_DOWN, null, 0.0)
 		else:
 			put_down()
 		return true
-	var cosmetic: DetachedProp = _find_closest_cosmetic()
-	var item: RigidBody3D = _find_closest_grabbable()
-	var hands_dist: float = INF
-	if cosmetic != null:
-		hands_dist = minf(hands_dist, global_position.distance_to(cosmetic.global_position))
-	if item != null:
-		hands_dist = minf(hands_dist, global_position.distance_to(item.global_position))
-	if hands_dist == INF or _boardable_broom_distance() < hands_dist:
+	var piece: DetachedProp = get_piece_in_reach()
+	var item: RigidBody3D = get_item_in_reach()
+	if piece == null and item == null:
 		return false  # sem alvo, ou vassoura mais perto: embarque vence
-	if cosmetic != null and (item == null or global_position.distance_to(
-			cosmetic.global_position) <= global_position.distance_to(item.global_position)):
-		cosmetic_reattached.emit(cosmetic.collect())
+	if piece != null:
+		cosmetic_reattached.emit(piece.collect())
 	elif host_decides:
 		asked.emit(Act.GRAB, item, 0.0)
 	else:
-		grab_body(item)
+		take(item)
 	return true
 
 
 ## Tira a ultima caixa do cesto p/ as maos (F do P1, [,] do P2).
 func try_retrieve_cargo() -> bool:
-	if is_holding(): return false
+	if is_busy(): return false
 	if not host_decides:
 		return take_out()
 	if BroomCargo.find_retrieve_target(get_tree(), global_position) == null:
@@ -98,14 +95,21 @@ func release_held(launch_velocity: Vector3) -> void:
 	super(launch_velocity)
 
 
+## Where this player looks.
+func aim() -> Vector3:
+	return -_camera_rig.get_aim_basis().z
+
+
 ## Velocidade de arremesso p/ carga 0..1, na mira da camera.
 func get_throw_velocity(charge: float) -> Vector3:
-	return throw_velocity(-_camera_rig.get_aim_basis().z, charge)
+	return throw_velocity(aim(), charge)
 
 
 ## Carga do arremesso alimentada pelo snapshot (arbitro chama todo
 ## tick a pe; sentado/tombado as maos estao desligadas e cancela).
 func process_throw_input(delta: float, held: bool, edge: bool) -> void:
+	if _use_tool(held, edge):
+		return
 	if not _input_enabled:
 		_cancel_throw_charge()
 		return
@@ -122,6 +126,20 @@ func process_throw_input(delta: float, held: bool, edge: bool) -> void:
 				asked.emit(Act.THROW, null, _throw.charge)
 			else:
 				release_held(get_throw_velocity(_throw.charge))
+
+
+## The key of the throw uses a tool instead (GDD 3.5), and it lets go of the key too when
+## the tool or this player's say in it is gone. True while a tool is in these hands.
+func _use_tool(held: bool, edge: bool) -> bool:
+	var has_tool: bool = is_holding() and bool(get_held_body().get_meta(&"tool", false))
+	var may_use: bool = has_tool and _input_enabled
+	if _is_using and not (may_use and held):
+		_is_using = false
+		asked.emit(Act.STOP_USE, null, 0.0)
+	elif may_use and edge:
+		_is_using = true
+		asked.emit(Act.USE, null, 0.0)
+	return has_tool
 
 
 ## Looking up lifts it. Online nobody else sees where this camera looks, and a crate
@@ -144,20 +162,31 @@ func _boardable_broom_distance() -> float:
 
 func _update_interact_hint() -> void:
 	var has_target: bool = false
-	if not is_holding():
-		has_target = _find_closest_cosmetic() != null or _find_closest_grabbable() != null \
+	if not is_busy():
+		has_target = get_piece_in_reach() != null or get_item_in_reach() != null \
 			or _boardable_broom_distance() != INF
 	if has_target != _had_interact_target:
 		_had_interact_target = has_target
 		interact_target_changed.emit(has_target)
 
 
-func _find_closest_cosmetic() -> DetachedProp:
-	return _targeting.closest_cosmetic(_chest_position())
+## What these hands would take now, loose or the free end of a heavy one. The prompts
+## read it too, so they never promise what the press does not do.
+func get_item_in_reach() -> RigidBody3D:
+	var item: RigidBody3D = _targeting.closest_grabbable(_chest_position())
+	return item if _distance_to(item) <= _boardable_broom_distance() else null
 
 
-func _find_closest_grabbable() -> RigidBody3D:
-	return _targeting.closest_grabbable(_chest_position())
+## The hat or beard on the ground that these hands would put back on now, for the prompts
+## too.
+func get_piece_in_reach() -> DetachedProp:
+	var piece: DetachedProp = _targeting.closest_cosmetic(_chest_position())
+	return piece if _distance_to(piece) <= minf(_boardable_broom_distance(),
+			_distance_to(get_item_in_reach())) else null
+
+
+func _distance_to(body: RigidBody3D) -> float:
+	return global_position.distance_to(body.global_position) if body != null else INF
 
 
 func _cancel_throw_charge() -> void:

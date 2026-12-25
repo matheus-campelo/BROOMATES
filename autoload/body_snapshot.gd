@@ -1,9 +1,9 @@
 class_name BodySnapshot
 extends RefCounted
-## Where a moving body was at one moment, and the 32 bytes that carry it between
+## Where a moving body was at one moment, and the 33 bytes that carry it between
 ## computers. What each flag means belongs to whoever sends the body.
 
-const BYTES: int = 32
+const BYTES: int = 33
 
 ## Seconds on the sender's own clock, exact to 1 ms.
 var time: float = 0.0
@@ -29,8 +29,8 @@ func to_bytes() -> PackedByteArray:
 	var turn: Vector4 = Vector4(rotation.x, rotation.y, rotation.z, rotation.w)
 	for part: int in 4:
 		bytes.encode_half(16 + part * 2, turn[part])
-	bytes.encode_u8(30, flags)
-	bytes.encode_u8(31, teleports)
+	bytes.encode_u16(30, flags)
+	bytes.encode_u8(32, teleports)
 	return bytes
 
 
@@ -46,8 +46,8 @@ static func from_bytes(bytes: PackedByteArray) -> BodySnapshot:
 	var turn: Vector4 = Vector4.ZERO
 	for part: int in 4:
 		turn[part] = bytes.decode_half(16 + part * 2)
-	snapshot.flags = bytes.decode_u8(30)
-	snapshot.teleports = bytes.decode_u8(31)
+	snapshot.flags = bytes.decode_u16(30)
+	snapshot.teleports = bytes.decode_u8(32)
 	if not (snapshot.position.is_finite() and snapshot.velocity.is_finite()
 			and turn.length() > 0.9 and turn.length() < 1.1):
 		return null

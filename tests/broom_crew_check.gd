@@ -3,7 +3,8 @@ extends BroomGamesCheck
 ## throws them all off, and two who drop out in the air and come back.
 ## Intent: docs/PROGRESS.md M1.3 "grupos de 2, 3 e 4 embarcam com a divisao
 ## eixo/verbo do GDD 3.2, Escudo frontal e Isca arremessavel", and M1.7 "cliente que
-## cai volta para o assento dele na mesma noite [...] em <=60s".
+## cai volta para o assento dele na mesma noite [...] em <=60s". Its seat is only for
+## that night: M1.7 "soltar o assento de quem não voltou quando a noite acaba, no M2.1".
 ## Run: godot --headless --path . --script res://tests/broom_crew_check.gd
 
 
@@ -14,6 +15,7 @@ func _play() -> void:
 	await _the_fourth_seat_has_the_bait()
 	await _a_hard_landing_throws_everybody_off()
 	await _who_drops_out_keeps_the_seat()
+	await _a_new_night_frees_the_seat()
 	await _close_room()
 	_finish("BROOM CREW")
 
@@ -111,4 +113,18 @@ func _who_drops_out_keeps_the_seat() -> void:
 	_press(2, KEY_SHIFT, false)
 	await _open_game(3)
 	await _all_show("asleep", [], "the last one is back too")
-	_equal(_probe.shown_by(3, "seats"), [0, 2, 1, 3], "in the seat they never left")
+	await _all_show("seats", [0, 2, 1, 3], "in the seat they never left")
+
+
+func _a_new_night_frees_the_seat() -> void:
+	var game: GameManagerNode = root.get_node(^"GameManager")
+	_probe.crash_game.rpc_id(_net.peer_at(3))
+	await _until(func() -> bool: return _probe.players().size() == 3, NOTICED_SEC)
+	await _all_show("asleep", [3], "a player crashes again")
+	game.depart()
+	game.come_home()
+	await _all_show("seats", [0, 2, 1, 3], "and has the seat for as long as the night lasts")
+	game.end_night()
+	await _all_show("seats", [0, 2, 1, -1], "the next night the seat is free in every game")
+	await _until(func() -> bool: return get_nodes_in_group(&"players").size() == 3)
+	_equal(get_nodes_in_group(&"players").size(), 3, "and the sleeping wizard is gone")

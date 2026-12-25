@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/veh_broom_caravel.glb" id="1"]
+
+[node name="CaravelKit" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Beam" type="SpotLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.99027, 0.13917, 0, -0.13917, 0.99027, 0, 0.12, -2.1)
+light_color = Color(1, 0.86, 0.6, 1)
+light_energy = 4.0
+spot_range = 18.0
+spot_angle = 34.0
+spot_attenuation = 0.8
+distance_fade_enabled = true
+distance_fade_begin = 40.0

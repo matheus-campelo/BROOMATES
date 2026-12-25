@@ -7,18 +7,17 @@ extends Node3D
 ## on without a cut.
 ##
 ## Tree: MainMenu (Node3D)
-##       |- Backdrop (MenuBackdrop), Audio (AudioDirector)
-##       |- Screen (CanvasLayer) > Menu (Control) > Column (VBoxContainer)
+##       |- Backdrop (MenuBackdrop)
+##       |- Screen (CanvasLayer) > Version (VersionLabel), Menu (Control) > Column (VBoxContainer)
 ##       |    Title, Status (MenuStatus), ReturnButton, CreateButton, JoinButton,
 ##       |    JoinRow (AddressField, EnterButton), TrainingButton, QuitButton
-##       |- Curtain (CanvasLayer) > Shade (ColorRect)
+##       |- Curtain (Curtain)
 ##       '- Lobby (only while in a room)
 ## Hears NetworkManager.connection_state_changed; calls create_room, join_room
 ## and leave_room. The host's lobby asks for the match; the guests hear
 ## match_started and follow it into the arena.
 
 const LOBBY_SCENE: PackedScene = preload("res://scenes/main/lobby.tscn")
-const TRAINING_PATH: String = "res://scenes/main/game_world.tscn"
 const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
 ## Long enough to see everyone thrown into the sky.
 const DEPARTURE_SEC: float = 0.75
@@ -28,11 +27,10 @@ const STEAM_MISSING: String = "Para chamar amigos, abra a Steam e reinicie o jog
 
 var _lobby: Lobby = null
 var _slide: Tween = null
-var _fade: Tween = null
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
+@onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 @onready var _backdrop: MenuBackdrop = $Backdrop
-@onready var _audio: AudioDirector = $Audio
 @onready var _menu: Control = $Screen/Menu
 @onready var _status: MenuStatus = $Screen/Menu/Column/Status
 @onready var _return: JuicyButton = $Screen/Menu/Column/ReturnButton
@@ -43,7 +41,7 @@ var _fade: Tween = null
 @onready var _enter: JuicyButton = $Screen/Menu/Column/JoinRow/EnterButton
 @onready var _training: JuicyButton = $Screen/Menu/Column/TrainingButton
 @onready var _quit: JuicyButton = $Screen/Menu/Column/QuitButton
-@onready var _shade: ColorRect = $Curtain/Shade
+@onready var _curtain: Curtain = $Curtain
 
 
 func _ready() -> void:
@@ -57,8 +55,10 @@ func _ready() -> void:
 	_enter.pressed.connect(_enter_or_cancel)
 	_address.text_submitted.connect(func(_text: String) -> void: _enter_or_cancel())
 	_address.gui_input.connect(_on_field_input)
-	_training.pressed.connect(_leave_for.bind(TRAINING_PATH))
-	_quit.pressed.connect(get_tree().quit)
+	_training.pressed.connect(_start_training)
+	# After the click, which is one of the sounds that have to end.
+	_quit.pressed.connect(get_tree().root.propagate_notification.bind(
+			NOTIFICATION_WM_CLOSE_REQUEST), CONNECT_DEFERRED)
 	for button: JuicyButton in [_return, _create, _join, _enter, _training, _quit]:
 		button.sound_through(_audio)
 	_net.connection_state_changed.connect(_on_state_changed)
@@ -102,7 +102,7 @@ func _fit_window() -> void:
 
 func _on_state_changed(state: StringName) -> void:
 	# Loading an arena leaves the menu out of the tree for a moment, still listening.
-	if state == NetworkManagerNode.CONNECTING or not is_inside_tree():
+	if state == NetworkManagerNode.CONNECTING or _net.local_training or not is_inside_tree():
 		return
 	_status.say("")
 	if _lobby != null:
@@ -196,9 +196,7 @@ func _enter_or_cancel() -> void:
 func _show_search() -> void:
 	if _net.state != NetworkManagerNode.CONNECTING or not is_inside_tree():
 		return
-	if _shade.visible:
-		_fade.kill()
-		_shade.hide()
+	if _curtain.lift():
 		_show_menu(true)
 	_status.say("Procurando a sala...")
 	_join.hide()
@@ -220,6 +218,11 @@ func _set_joining(joining: bool) -> void:
 		_address.grab_focus()
 
 
+func _start_training() -> void:
+	_net.start_local_training()
+	_leave_for(ONLINE_PATH)
+
+
 func _depart() -> void:
 	_lobby.depart()
 	_leave_for(ONLINE_PATH, DEPARTURE_SEC)
@@ -227,11 +230,7 @@ func _depart() -> void:
 
 func _leave_for(scene_path: String, delay_sec: float = 0.0) -> void:
 	_show_menu(false)
-	_shade.modulate.a = 0.0
-	_shade.show()
-	_fade = create_tween()
-	_fade.tween_property(_shade, ^"modulate:a", 1.0, 0.35).set_delay(delay_sec)
-	_fade.tween_callback(get_tree().change_scene_to_file.bind(scene_path))
+	_curtain.leave_for(scene_path, delay_sec)
 
 
 func _show_menu(shown: bool) -> void:

@@ -16,7 +16,7 @@ const NOBODY: String = "Nenhum amigo online na Steam"
 const ALL_HERE: String = "Os amigos online já estão aqui"
 
 var _net: NetworkManagerNode
-var _audio: AudioDirector
+var _audio: AudioManagerNode
 var _button_of: Dictionary[int, JuicyButton] = {}
 
 @onready var _caption: Label = $Caption
@@ -25,7 +25,7 @@ var _button_of: Dictionary[int, JuicyButton] = {}
 @onready var _refresh: Timer = $Refresh
 
 
-func open(net: NetworkManagerNode, audio: AudioDirector) -> void:
+func open(net: NetworkManagerNode, audio: AudioManagerNode) -> void:
 	_net = net
 	_audio = audio
 	_net.peer_connected_game.connect(_show_friends.unbind(1))

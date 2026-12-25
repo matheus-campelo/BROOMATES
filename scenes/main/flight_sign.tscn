@@ -1,0 +1,68 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/main/flight_sign.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/arena_pallet_wood.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/arena_market_yellow.tres" id="4"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_post"]
+size = Vector3(0.18, 1.5, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_post"]
+size = Vector3(0.18, 1.5, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_panel"]
+size = Vector3(3.4, 2.3, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame"]
+size = Vector3(3.6, 2.5, 0.08)
+
+[node name="FlightSign" type="StaticBody3D"]
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_post")
+
+[node name="PostMesh" type="MeshInstance3D" parent="."]
+material_override = ExtResource("3")
+mesh = SubResource("BoxMesh_post")
+
+[node name="Board" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
+
+[node name="FrameMesh" type="MeshInstance3D" parent="Board"]
+material_override = ExtResource("4")
+mesh = SubResource("BoxMesh_frame")
+
+[node name="PanelMesh" type="MeshInstance3D" parent="Board"]
+material_override = ExtResource("2")
+mesh = SubResource("BoxMesh_panel")
+
+[node name="TitleLabel" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0.09)
+pixel_size = 0.006
+font_size = 64
+outline_size = 12
+modulate = Color(1, 0.98, 0.9, 1)
+
+[node name="FrontLabel" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.09)
+pixel_size = 0.004
+font_size = 56
+outline_size = 12
+modulate = Color(1, 0.98, 0.9, 1)
+
+[node name="BackLabel" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.31, 0.09)
+pixel_size = 0.004
+font_size = 56
+outline_size = 12
+modulate = Color(1, 0.98, 0.9, 1)
+
+[node name="HintLabel" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.86, 0.09)
+pixel_size = 0.0044
+font_size = 48
+outline_size = 12
+modulate = Color(1, 0.98, 0.9, 1)

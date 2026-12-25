@@ -3,26 +3,17 @@
 [ext_resource type="PackedScene" path="res://scenes/main/arena_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://scenes/player/wizard_player.tscn" id="4_wiz"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/broom.tscn" id="7_broom"]
-[ext_resource type="Material" path="res://assets/materials/arena_crate_heavy.tres" id="23_arena_crate_heavy"]
-[ext_resource type="Material" path="res://assets/materials/arena_crate_light.tres" id="24_arena_crate_light"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_cardboard_box.glb" id="13_box_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_shared_crate.glb" id="14_crate_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_wood_signpost.glb" id="15_sign_glb"]
 [ext_resource type="Script" path="res://scenes/main/objective_director.gd" id="11_objective"]
 [ext_resource type="Resource" path="res://data/objective/guild_trial.tres" id="12_trial"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_light"]
 size = Vector3(0.65, 0.65, 0.65)
 
-[sub_resource type="BoxMesh" id="BoxMesh_light"]
-size = Vector3(0.65, 0.65, 0.65)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_heavy"]
 size = Vector3(1.05, 1.05, 1.05)
-
-[sub_resource type="BoxMesh" id="BoxMesh_heavy"]
-size = Vector3(1.05, 1.05, 1.05)
-
-[sub_resource type="StandardMaterial3D" id="Mat_gate"]
-albedo_color = Color(0.85, 0.5, 0.35, 1)
-roughness = 0.84
 
 [sub_resource type="StandardMaterial3D" id="Mat_pad"]
 albedo_color = Color(0.25, 0.55, 0.6, 1)
@@ -30,9 +21,6 @@ roughness = 0.82
 
 [sub_resource type="BoxShape3D" id="Shape_SignTakeoff"]
 size = Vector3(0.18, 1.5, 0.18)
-
-[sub_resource type="BoxMesh" id="Mesh_SignTakeoffPost"]
-size = Vector3(0.18, 1.5, 0.1)
 
 [sub_resource type="BoxMesh" id="Mesh_SignTakeoffPanel"]
 size = Vector3(3.2, 1.1, 0.12)
@@ -54,9 +42,8 @@ mass = 1.5
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TestLightBox"]
 shape = SubResource("BoxShape3D_light")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="TestLightBox"]
-material_override = ExtResource("24_arena_crate_light")
-mesh = SubResource("BoxMesh_light")
+[node name="Visual" parent="TestLightBox" instance=ExtResource("13_box_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.325, 0)
 
 [node name="TestHeavyCrate" type="RigidBody3D" parent="." index="9" groups=["grabbable"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 0.6, 2.5)
@@ -68,12 +55,11 @@ metadata/heavy = true
 [node name="CollisionShape3D" type="CollisionShape3D" parent="TestHeavyCrate"]
 shape = SubResource("BoxShape3D_heavy")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="TestHeavyCrate"]
-material_override = ExtResource("23_arena_crate_heavy")
-mesh = SubResource("BoxMesh_heavy")
+[node name="Visual" parent="TestHeavyCrate" instance=ExtResource("14_crate_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.525, 0)
 
 [node name="RingCounter" type="Label3D" parent="GreyboxArena" index="6"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.3, -5.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9.6, -11.5)
 billboard = 1
 pixel_size = 0.006
 font_size = 80
@@ -106,21 +92,20 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/SignTakeoff"]
 shape = SubResource("Shape_SignTakeoff")
 
-[node name="PostMesh" type="MeshInstance3D" parent="GreyboxArena/SignTakeoff"]
-material_override = SubResource("Mat_gate")
-mesh = SubResource("Mesh_SignTakeoffPost")
+[node name="PostVisual" parent="GreyboxArena/SignTakeoff" instance=ExtResource("15_sign_glb")]
+transform = Transform3D(1.02, 0, 0, 0, 1.25, 0, 0, 0, 1, 0, -0.75, -0.1)
 
 [node name="PanelMesh" type="MeshInstance3D" parent="GreyboxArena/SignTakeoff"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0.12)
 material_override = SubResource("Mat_pad")
 mesh = SubResource("Mesh_SignTakeoffTallPanel")
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignTakeoff"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0.09)
-pixel_size = 0.0034
-font_size = 36
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0.25)
+pixel_size = 0.0017
+font_size = 72
 modulate = Color(1, 0.98, 0.9, 1)
-outline_size = 8
+outline_size = 4
 text = "DECOLAGEM — cada um embarca
 com sua tecla perto da vassoura
 P1 WASD + [E] embarcar
@@ -139,21 +124,20 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/SignRings"]
 shape = SubResource("Shape_SignTakeoff")
 
-[node name="PostMesh" type="MeshInstance3D" parent="GreyboxArena/SignRings"]
-material_override = SubResource("Mat_gate")
-mesh = SubResource("Mesh_SignTakeoffPost")
+[node name="PostVisual" parent="GreyboxArena/SignRings" instance=ExtResource("15_sign_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -0.1)
 
 [node name="PanelMesh" type="MeshInstance3D" parent="GreyboxArena/SignRings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.12)
 material_override = SubResource("Mat_pad")
 mesh = SubResource("Mesh_SignTakeoffPanel")
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignRings"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.09)
-pixel_size = 0.0034
-font_size = 36
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.25)
+pixel_size = 0.0017
+font_size = 72
 modulate = Color(1, 0.98, 0.9, 1)
-outline_size = 8
+outline_size = 4
 text = "ENTREGA DA GUILDA — 3 anéis em 40s
 na ordem: +100 e +3s · fora: +40
 carga no cesto pontua · pouse ancorado p/ fechar"

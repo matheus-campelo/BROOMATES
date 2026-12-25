@@ -76,6 +76,13 @@ func drop_connection(peer: MultiplayerPeer, peer_id: int) -> void:
 	(peer as ENetMultiplayerPeer).get_peer(peer_id).peer_disconnect_later()
 
 
+## Godot would only find out on its next poll. Until then it still passes on what the
+## other guests send there, such as their voice, and each packet prints an error.
+func cut_connection(peer: MultiplayerPeer, peer_id: int) -> void:
+	(peer as ENetMultiplayerPeer).get_peer(peer_id).peer_disconnect_now()
+	peer.peer_disconnected.emit(peer_id)
+
+
 ## Closing tells the guests too, but once, and a guest that reads that first throws
 ## away what came with it: each connection is dropped without a word instead.
 func say_goodbye(peer: MultiplayerPeer, guests: PackedInt32Array, send: Callable) -> void:

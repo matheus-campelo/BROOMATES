@@ -1,0 +1,83 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/main/local_training.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/world/interactable.gd" id="2"]
+[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/arena_pallet_wood.tres" id="4"]
+[ext_resource type="Material" path="res://assets/materials/arena_market_yellow.tres" id="5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_post"]
+size = Vector3(0.18, 1.5, 0.18)
+
+[sub_resource type="BoxMesh" id="BoxMesh_post"]
+size = Vector3(0.18, 1.5, 0.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_panel"]
+size = Vector3(2.8, 1.9, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_frame"]
+size = Vector3(3.0, 2.1, 0.08)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_reach"]
+size = Vector3(1.6, 1.8, 1.2)
+
+[node name="LocalTraining" type="StaticBody3D"]
+collision_layer = 513
+collision_mask = 0
+script = ExtResource("1")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+shape = SubResource("BoxShape3D_post")
+
+[node name="PostMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
+material_override = ExtResource("4")
+mesh = SubResource("BoxMesh_post")
+
+[node name="Board" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+
+[node name="FrameMesh" type="MeshInstance3D" parent="Board"]
+material_override = ExtResource("5")
+mesh = SubResource("BoxMesh_frame")
+
+[node name="PanelMesh" type="MeshInstance3D" parent="Board"]
+material_override = ExtResource("3")
+mesh = SubResource("BoxMesh_panel")
+
+[node name="TitleLabel" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0.09)
+pixel_size = 0.0052
+modulate = Color(1, 0.98, 0.9, 1)
+text = "TREINO NO MESMO PC"
+font_size = 56
+outline_size = 12
+
+[node name="StatusLabel" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.09)
+pixel_size = 0.004
+modulate = Color(0.95, 0.9, 0.6, 1)
+text = "MODO: 1P SOLO"
+font_size = 48
+outline_size = 10
+
+[node name="HintLabel" type="Label3D" parent="Board"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.56, 0.09)
+pixel_size = 0.0038
+modulate = Color(0.86, 0.94, 1, 1)
+text = "P2: Setas · Enter · ,
+ou Gamepad 2"
+font_size = 42
+outline_size = 10
+
+[node name="Reach" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.65)
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("2")
+words = "[E] Ativar 2P local"
+
+[node name="Shape" type="CollisionShape3D" parent="Reach"]
+shape = SubResource("BoxShape3D_reach")

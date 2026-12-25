@@ -3,13 +3,11 @@ extends RefCounted
 ## What the winch's hook can hold, and which of it a player means. The operator's
 ## marker and the host's answer both ask here, so what lights up is what is caught.
 
-const TARGET_LAYER_BIT: int = 256
+const TARGET_LAYER: int = 9
+const TARGET_LAYER_BIT: int = 1 << TARGET_LAYER - 1
 const WALL_LAYER_BIT: int = 1
 ## The rope's length.
 const REACH_M: float = 14.0
-## Cosine of the widest angle between the aim and a target it still means. The camera
-## looks over the wizard's shoulder and not from its eyes, so a tight one would miss.
-const CONE_COS: float = 0.94
 const MAX_CANDIDATES: int = 16
 
 
@@ -23,10 +21,15 @@ static func is_target(body: Node) -> bool:
 ## a wall as in a crate that fell over, to its middle. INF when something stops it first.
 static func way_to(world: World3D, from: Vector3, target: PhysicsBody3D) -> Vector3:
 	for to: Vector3 in [hook_point(target), target.global_position]:
-		if world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
-				from, to, WALL_LAYER_BIT | TARGET_LAYER_BIT, [target.get_rid()])).is_empty():
+		if is_free(world, from, to, target):
 			return to
 	return Vector3.INF
+
+
+## Nothing between the two but the target itself.
+static func is_free(world: World3D, from: Vector3, to: Vector3, target: PhysicsBody3D) -> bool:
+	return world.direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(
+			from, to, WALL_LAYER_BIT | TARGET_LAYER_BIT, [target.get_rid()])).is_empty()
 
 
 ## Where the hook holds it.
@@ -35,11 +38,12 @@ static func hook_point(body: Node3D) -> Vector3:
 	return ring.global_position if ring != null else body.global_position
 
 
-## The target nearest to the middle of the aim that the rope reaches with nothing in
-## between, or null.
-static func pick(world: World3D, eye: Vector3, aim: Vector3, muzzle: Vector3) -> PhysicsBody3D:
+## The target nearest to the middle of the aim, no farther from it than cone_cos, that the
+## rope reaches with nothing in between, or null.
+static func pick(world: World3D, eye: Vector3, aim: Vector3, muzzle: Vector3,
+		cone_cos: float) -> PhysicsBody3D:
 	var best: PhysicsBody3D = null
-	var best_cos: float = CONE_COS
+	var best_cos: float = cone_cos
 	for body: PhysicsBody3D in _within_reach(world, muzzle):
 		var at: Vector3 = hook_point(body)
 		var cos_off: float = (at - eye).normalized().dot(aim)

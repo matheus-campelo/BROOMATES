@@ -1,7 +1,8 @@
 class_name RoomDoor
 extends RefCounted
-## The first words between two games, before anyone is in a room: the guest shows its
-## version and who it is, and the host lets it in or says which version it runs.
+## The first words between two games, before anyone is in a room, and the host's last
+## ones. The guest shows its version and who it is, and the host lets it in or says
+## which version it runs.
 ## Different versions may not have the same RPCs, so these words cannot be one: they
 ## go through SceneMultiplayer's authentication, and never change (CONTRACTS 7).
 
@@ -41,6 +42,14 @@ func take_person(peer_id: int) -> String:
 	var person: String = _people[peer_id]
 	_people.erase(peer_id)
 	return person
+
+
+## Host only, when the room ends: gets what `send` sends to every guest.
+func say_goodbye(send: Callable) -> void:
+	var peer: MultiplayerPeer = _api.multiplayer_peer
+	var is_up: bool = peer.get_connection_status() == MultiplayerPeer.CONNECTION_CONNECTED
+	if is_up and not _api.get_peers().is_empty():
+		transport.say_goodbye(peer, _api.get_peers(), send)
 
 
 func _meet(peer_id: int) -> void:

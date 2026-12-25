@@ -3,6 +3,12 @@ extends Resource
 ## Dados de um modelo de vassoura (schema em docs/CONTRACTS.md secao 4).
 ## Upgrade muda performance/cesto, nunca quem pode jogar (GDD 3.2).
 
+## How a pair flies: CLASSIC is the table of GDD 3.2, the other two are the prototype of
+## docs/PROGRESS.md M2.0a.
+enum Flight { CLASSIC, DIAGONAL, SPLIT }
+
+const SEATS: CrewSeats = preload("res://data/brooms/crew_seats.tres")
+
 @export var id: StringName = &"apprentice_broom"
 @export var display_name: String = "Vassoura de Aprendiz"
 @export var cost: int = 0
@@ -14,6 +20,10 @@ extends Resource
 @export var wind_resistance: float = 0.3
 ## Times the pull and the reeling speed of the plain winch.
 @export var winch_strength: float = 1.0
+## Cosine of the widest angle between the winch's aim and a target it still means. The
+## camera looks over the wizard's shoulder and not from its eyes, so a tight one would
+## miss; a magnetic winch takes a wider one.
+@export var winch_aim_cos: float = 0.94
 ## Deriva lenta sem turbo (m/s, GDD 3.2 "deriva lenta"): nao e cruzeiro
 ## forcado; andar de verdade e o turbo do Assento 1, parar e o freio do 2.
 @export var cruise_speed: float = 1.5
@@ -64,48 +74,26 @@ extends Resource
 ## somebody is out of the seat holding it.
 @export var cargo_spill_speed: float = 6.0
 
-## Layouts de assentos por tamanho de grupo (GDD 3.2, dado no .tres):
-## lugares = grupo (2-4), nunca upgrade. Vazio = tabela padrao abaixo.
-@export var seats_group_2: Array[BroomSeatData] = []
-@export var seats_group_3: Array[BroomSeatData] = []
-@export var seats_group_4: Array[BroomSeatData] = []
+## What is mounted on the plain broom to make this one, in the space of its Visual; none
+## on the first.
+@export var kit: PackedScene
+## What the workshop says it does.
+@export_multiline var pitch: String
 
 
-## Assentos p/ o grupo (clamp 2-4). Layout do .tres se completo,
-## senao a tabela do GDD construida aqui (fallback de dado ausente).
-func seat_layout(group_size: int) -> Array[BroomSeatData]:
-	var size: int = clampi(group_size, 2, 4)
-	var authored: Array[BroomSeatData] = seats_group_2
-	if size == 3:
-		authored = seats_group_3
-	elif size == 4:
-		authored = seats_group_4
-	if authored.size() == size:
-		return authored.duplicate()
-	return _default_layout(size)
+## The kit, ready to go on a plain broom.
+func make_kit() -> Node3D:
+	var made: Node3D = kit.instantiate() as Node3D
+	MeshMerge.merge(made)
+	return made
 
 
-func _default_layout(size: int) -> Array[BroomSeatData]:
-	var layout: Array[BroomSeatData] = []
-	if size == 2:
-		layout.append(BroomSeatData.new(&"direction", &"yaw", &"turbo",
-			&"Seat1", Vector3(0.0, 0.07, -0.55)))
-		layout.append(BroomSeatData.new(&"altitude", &"altitude",
-			&"winch_brake", &"Seat2", Vector3(0.0, 0.07, 0.5)))
-	elif size == 3:
-		layout.append(BroomSeatData.new(&"direction", &"yaw", &"turbo",
-			&"Seat1", Vector3(0.0, 0.07, -0.9)))
-		layout.append(BroomSeatData.new(&"altitude", &"altitude",
-			&"brake", &"Seat2", Vector3(0.0, 0.07, 0.0)))
-		layout.append(BroomSeatData.new(&"tactical", &"none",
-			&"winch_shield", &"Seat3", Vector3(0.0, 0.07, 0.9)))
-	else:
-		layout.append(BroomSeatData.new(&"direction", &"yaw", &"horn",
-			&"Seat1", Vector3(0.0, 0.07, -1.2)))
-		layout.append(BroomSeatData.new(&"propulsion", &"none",
-			&"turbo_brake", &"Seat2", Vector3(0.0, 0.07, -0.4)))
-		layout.append(BroomSeatData.new(&"altitude", &"altitude",
-			&"shield", &"Seat3", Vector3(0.0, 0.07, 0.4)))
-		layout.append(BroomSeatData.new(&"tactical", &"none",
-			&"winch_bait", &"Seat4", Vector3(0.0, 0.07, 1.2)))
-	return layout
+## The seats for a group of this size, from 1 to 4. Only the pair has other flights.
+func seat_layout(group_size: int, flight: Flight = Flight.CLASSIC) -> Array[BroomSeatData]:
+	match flight:
+		Flight.DIAGONAL:
+			return SEATS.diagonal
+		Flight.SPLIT:
+			return SEATS.split
+	var by_size: Array[Array] = [SEATS.solo, SEATS.group_2, SEATS.group_3, SEATS.group_4]
+	return by_size[clampi(group_size, 1, 4) - 1]

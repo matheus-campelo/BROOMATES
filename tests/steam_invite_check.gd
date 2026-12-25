@@ -1,18 +1,14 @@
 extends MenuCheck
-## Invites from the player's side: calling friends from the lobby, and accepting
-## one in the menu, in the arena and inside another room. Steam is not here: a
-## friends list and rooms over ENet stand in for it, so what Steam itself does
-## is only proved with real accounts (docs/CONTRACTS.md 7.1).
-## Intent: docs/PROGRESS.md M1.6 "com convite via overlay/amigos como fluxo
-## principal", AGENTS.md 2 "Gamepad com paridade", and a friend already in the room is
-## not one to call (M1.7).
-## Run: godot --headless --path . --script res://tests/steam_invite_check.gd
+## Invites from the player's side over ENet (Steam itself needs real accounts, CONTRACTS 7.1).
+## Intent: docs/PROGRESS.md M1.6/M1.7, AGENTS.md 2 (Gamepad). Run: tests/steam_invite_check.gd
 
 const ARENA_PATH: String = "res://scenes/main/game_world.tscn"
-## The highest account number there is: an invite to it has to be heard too.
+const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
+## The highest account number there is: an invite to it has to be heard too. The three
+## are made up, and sit at that end so that none is taken for a person's.
 const ANA: int = 76561202255233023
-const BIA: int = 76561197960265731
-const CAIO: int = 76561197960265738
+const BIA: int = ANA - 1
+const CAIO: int = ANA - 2
 
 var _mine: NetworkManagerNode
 var _friend: NetworkManagerNode
@@ -24,8 +20,7 @@ class FriendsOverLan extends EnetTransport:
 	var invited: Array[int] = []
 	var refuses: bool = false
 
-	## Not the friend's port, two rooms have to exist on this computer: 0 is any
-	## free one.
+	## Dynamic free port so two rooms coexist on localhost.
 	func open_room(max_guests: int) -> MultiplayerPeer:
 		return EnetTransport.new(0).open_room(max_guests)
 
@@ -102,7 +97,7 @@ func _call_friends_from_the_lobby() -> void:
 	_equal(_friends(), ["Ana", "Não foi enviado"], "an invite Steam refuses says so")
 	_steam.friends = {}
 	await _until(func() -> bool: return _friends().is_empty())
-	_equal([_caption(), _focused()], ["Nenhum amigo online na Steam", "LeaveButton"], "nobody online")
+	_equal([_caption(), _focused()], ["Nenhum amigo online na Steam", "StartButton"], "nobody online: train alone")
 	_push_pad(JOY_BUTTON_B)
 	await _until_menu()
 
@@ -173,20 +168,23 @@ func _accept_in_the_arena() -> void:
 func _accept_while_the_arena_opens() -> void:
 	await _start_training()
 	await process_frame
+	_equal([_mine.local_training, current_scene.has_node(^"Lobby")], [true, false],
+			"starting training sets local_training without opening the lobby")
 	_steam.invite_accepted.emit(LOCALHOST)
 	_equal([_status(), _focused()], ["Procurando a sala...", "EnterButton"],
 			"an invite brings the menu back from the way into the arena")
 	await _until(func() -> bool:
-		return current_scene != null and (current_scene.scene_file_path == ARENA_PATH
+		return current_scene != null and (current_scene.scene_file_path == ONLINE_PATH
 				or not (current_scene.get_node(^"Curtain/Shade") as Control).visible))
 	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])
-	_equal(_names(), ["Aprendiz 1", "Você", "", ""], "and the arena does not open over the lobby")
+	_equal([_names(), _mine.local_training], [["Aprendiz 1", "Você", "", ""], false],
+			"and the arena does not open over the lobby")
 
 
 ## Loading an arena leaves a moment with neither scene in the tree.
 func _accept_while_an_arena_loads(start: Callable) -> void:
 	await start.call()
-	await _until(func() -> bool: return current_scene == null)
+	await current_scene.tree_exited
 	var between_scenes: bool = current_scene == null
 	_steam.invite_accepted.emit(LOCALHOST)
 	await _until(func() -> bool: return _names() == ["Aprendiz 1", "Você", "", ""])

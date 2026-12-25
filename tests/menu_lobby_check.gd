@@ -2,12 +2,13 @@ extends MenuCheck
 ## The real main menu, driven by key and gamepad events, with a second game in
 ## this process that hosts or joins over ENet.
 ## Intent: docs/PROGRESS.md M1.1 "menu principal leva ao lobby; host cria sala,
-## cliente entra por IP", M1.7 "UI minima de erro/reconexao" and AGENTS.md 2 "Gamepad
-## com paridade".
+## cliente entra por IP", M1.7 "UI minima de erro/reconexao", M1.8 "versao visivel na
+## tela" and AGENTS.md 2 "Gamepad com paridade".
 ## Run: godot --headless --path . --script res://tests/menu_lobby_check.gd
 
 var _mine: NetworkManagerNode
 var _friend: NetworkManagerNode
+var _project_version: String = "Versão %s" % ProjectSettings.get_setting("application/config/version")
 
 
 func _run() -> void:
@@ -18,6 +19,7 @@ func _run() -> void:
 	await _until_menu()
 	_equal(_status(), "Para chamar amigos, abra a Steam e reinicie o jogo.",
 			"without Steam the menu says what is missing (CONTRACTS 7)")
+	_equal(_version(), _project_version, "the menu says which version the game is")
 	await _host_with_a_gamepad()
 	await _wrong_address_and_cancel()
 	await _join_by_typing_the_address()
@@ -33,6 +35,7 @@ func _host_with_a_gamepad() -> void:
 	_equal(_status(), "", "opening a room is not a search")
 	await _until(func() -> bool: return _names() == ["Você", "", "", ""])
 	_equal(_names(), ["Você", "", "", ""], "the host stands alone in the lobby")
+	_equal(_version(), _project_version, "the lobby says which version the game is")
 	_friend.join_room(LOCALHOST)
 	await _until(func() -> bool: return _names() == ["Você", "Aprendiz 2", "", ""])
 	_equal(_names(), ["Você", "Aprendiz 2", "", ""], "the friend who joined stands beside")
@@ -131,12 +134,17 @@ func _training_opens_the_arena() -> void:
 	_push_pad(JOY_BUTTON_DPAD_DOWN)
 	_push_pad(JOY_BUTTON_DPAD_DOWN)
 	_push_pad(JOY_BUTTON_A)
-	var arena: String = "res://scenes/main/game_world.tscn"
-	await _until(func() -> bool: return current_scene != null and current_scene.scene_file_path == arena)
-	_equal(current_scene.scene_file_path, arena, "the M0 arena still opens from the menu")
+	var online: String = "res://scenes/main/online_world.tscn"
+	await _until(func() -> bool: return current_scene != null and current_scene.scene_file_path == online)
+	_equal([current_scene.scene_file_path, _mine.local_training], [online, true],
+			"training opens online_world in local training mode")
+	_mine.leave_room()
+	await _until_menu()
+	_equal(_mine.local_training, false, "leaving training clears local_training")
 
 
-## CONTRACTS 7: 2 to 4 players, and the host decides.
+## CONTRACTS 7: the host decides, with 2 to 4 players for an expedition or alone for the
+## free training (docs/PROGRESS.md M2.3 "Ilha-Base tambem e o Treino Livre solo").
 func _the_host_starts_the_match() -> void:
 	change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	await _until_menu()
@@ -149,16 +157,28 @@ func _the_host_starts_the_match() -> void:
 	await _until(func() -> bool: return not current_scene.has_node(^"Lobby"))
 	_push_pad(JOY_BUTTON_A)
 	await _until(func() -> bool: return _names() == ["Você", "", "", ""])
-	_equal([_start_button().is_visible_in_tree(), _start_button().disabled], [true, true],
-			"a host alone sees it but cannot press it")
+	_equal([_start_button().is_visible_in_tree(), _start_button().text], [true, "Treino livre"],
+			"a host alone can start the free training")
 	_friend.join_room(LOCALHOST)
-	await _until(func() -> bool: return not _start_button().disabled)
+	await _until(func() -> bool: return _start_button().text == "Começar")
+	_equal(_start_button().text, "Começar", "and with a friend in, an expedition")
 	_push_pad(JOY_BUTTON_DPAD_RIGHT)
-	_equal(_focused(), "StartButton", "with a friend in, the gamepad reaches it")
+	_equal(_focused(), "StartButton", "the gamepad reaches it")
 	_push_pad(JOY_BUTTON_A)
-	await _until(func() -> bool: return _friend.playing)
+	# Looked at once per frame, before anything else in it: what the last picture showed.
+	var bare: Array[bool] = []
+	await _until(func() -> bool:
+		bare.append(current_scene == null)
+		return _friend.playing)
 	_equal([_friend.playing, current_scene.scene_file_path],
 			[true, "res://scenes/main/online_world.tscn"], "the host is in the arena and calls the friend")
+	_equal(bare.count(true), 0, "no picture between the lobby and the arena is without a scene")
+
+
+## Only what the player can see, "" otherwise.
+func _version() -> String:
+	var label: Label = current_scene.get_node(^"Screen/Version") as Label
+	return label.text if label.is_visible_in_tree() else ""
 
 
 func _start_button() -> JuicyButton:

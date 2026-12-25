@@ -1,0 +1,49 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/loot_cursed_toaster.glb" id="1"]
+[ext_resource type="Script" path="res://scenes/objects/loot/toaster_glow.gd" id="8"]
+[ext_resource type="Material" path="res://assets/materials/wood_honey_light.tres" id="9"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.56, 0.44, 0.38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_12"]
+size = Vector3(0.28, 0.26, 0.04)
+
+[node name="CursedToaster" type="CollisionShape3D"]
+shape = SubResource("BoxShape3D_1")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.05, 0, 0, 0, 1.05, 0, 0, 0, 1.05, 0, -0.22, 0.02)
+
+[node name="Use" type="Node3D" parent="."]
+script = ExtResource("8")
+mode = 2
+words = "Torrar: luz por 12 s"
+words_on = "Torrando"
+burst_s = 12.0
+rest_s = 1.0
+start_sfx = &"toaster_pop"
+loop_sfx = &"toaster_buzz"
+
+[node name="Toast" type="Node3D" parent="Use"]
+
+[node name="Slice" type="MeshInstance3D" parent="Use/Toast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.06)
+mesh = SubResource("BoxMesh_12")
+surface_material_override/0 = ExtResource("9")
+visibility_range_end = 60.0
+
+[node name="Slice2" type="MeshInstance3D" parent="Use/Toast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.06)
+mesh = SubResource("BoxMesh_12")
+surface_material_override/0 = ExtResource("9")
+visibility_range_end = 60.0
+
+[node name="Light" type="OmniLight3D" parent="Use"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.6)
+visible = false
+light_color = Color(1, 0.62, 0.3, 1)
+light_energy = 0.0
+omni_range = 9.0
+omni_attenuation = 1.2

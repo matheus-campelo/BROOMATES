@@ -16,7 +16,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (v3.2, §7) · Contratos técn
 
 ## 2. Paleta Travada (`assets/materials/palette_atlas.png`)
 
-Um único atlas compacto (`512×512` ou `1024×1024`, filtragem *nearest* ou margens generosas entre blocos para evitar *bleeding* de mipmap) organizado em 4 famílias:
+Um único atlas compacto (`512×512`, com margens generosas entre blocos para evitar *bleeding* de mipmap) organizado em 4 famílias:
 
 | Família | Tons-base | Onde usar |
 | --- | --- | --- |
@@ -25,8 +25,19 @@ Um único atlas compacto (`512×512` ou `1024×1024`, filtragem *nearest* ou mar
 | **Arcano / Perigo** | Índigo/violeta (altares/Grimório), âmbar quente (faróis/lanternas), verde ácido (poças), coral vivo (armadilhas) | Contraste funcional e leitura imediata de ameaça/objetivo |
 | **4 Cores de Jogador** | Azul, vermelho, amarelo, verde (alto contraste) | Poncho curto + ping; reforçado por silhueta de chapéu (acessibilidade para daltonismo) |
 
+**Onde fica cada tom.** Cada família é uma linha do atlas e cada tom é uma coluna, com três faixas chapadas: clara, base e escura. Um tom é um ponto UV: `x` da coluna e `y` da faixa.
+
+| Família (`y` clara / base / escura) | `x` 0,125 | `x` 0,375 | `x` 0,625 | `x` 0,875 |
+| --- | --- | --- | --- | --- |
+| **Ilha-Base** (0,03125 / 0,125 / 0,21875) | Madeira mel | Terracota | Creme quente | Céu dourado |
+| **Supermercado** (0,28125 / 0,375 / 0,46875) | Menta retrô | Amarelo mercadinho | Vermelho promocional | Azulejo frio |
+| **Arcano / Perigo** (0,53125 / 0,625 / 0,71875) | Índigo/violeta | Âmbar quente | Verde ácido | Coral vivo |
+| **Jogador** (0,78125 / 0,875 / 0,96875) | Azul | Vermelho | Amarelo | Verde |
+
+O atlas é desenhado por `tools/palette/make_palette_atlas.gd`: para mudar uma cor, mude o valor lá e rode o script. A posição de um tom não muda, porque os materiais apontam para ela.
+
 - **Superfícies grandes** (pisos, paredes, teto, prateleiras amplas) usam `assets/materials/triplanar_noise.tres` (projeção triplanar + `FastNoiseLite` sutil), eliminando UVs complexos e repetição chapada.
-- **Materiais especiais reutilizáveis (`M2.7`):** `emissive_arcane.tres` (altares/runas com glow contido), `glass_stylized.tres` (vitrine/garrafas/CRT) e `acid_puddle.tres` (poças estilizadas com movimento sutil).
+- **Materiais especiais reutilizáveis (`M2.7b`):** `emissive_arcane.tres` (altares/runas com glow contido), `glass_stylized.tres` (vitrine/garrafas/CRT, com bordas fechadas e dois riscos de reflexo) e `acid_puddle.tres` (poças estilizadas com movimento sutil: bolhas que incham e estouram). Como usar cada um: [`docs/CONTRACTS.md`](CONTRACTS.md) §10.
 
 ---
 
@@ -35,11 +46,20 @@ Um único atlas compacto (`512×512` ou `1024×1024`, filtragem *nearest* ou mar
 | Mood | Ambiente | Direção de Luz | Meta de Atmosfera |
 | --- | --- | --- | --- |
 | **Mood A — Ilha-Base & Travessia** | `base_world_env.tres` (AgX, SSAO curto, céu procedural quente, fog dourada separando ilhas) | `DirectionalLight3D` quente `#FFF1D6` + sombras nítidas | Fim de tarde acolhedor; brilho no farol da vassoura e baús de balão |
-| **Mood B — Supermercado Interior** | Mesmo tonemap AgX com contraste mais alto entre sol e sombra | Luz solar filtrada pelo teto rasgado + neons *emissive* (sem abusar de `OmniLight3D`) | Corredores legíveis, sujeira estilizada, leitura clara de armadilhas e loot |
+| **Mood B — Supermercado** | `market_env.tres` (mesmo tonemap AgX, contraste mais alto entre sol e sombra) | Luz solar filtrada pelo teto rasgado + neons *emissive* (sem abusar de `OmniLight3D`) | Corredores legíveis, sujeira estilizada, leitura clara de armadilhas e loot |
 | **Mood C — Câmara Fria (terror)** | `cold_storage_env.tres` (escuridão azul-fria, fog densa curta) | Quase sem luz ambiente; lanternas, Torradeira Amaldiçoada e farol da vassoura guiam a visão | Estranhamento imediato pro Manequim; trilha zerada e foco em áudio espacial |
 
 - **Regra dura de luzes:** teto de luzes dinâmicas com sombra por módulo em [`docs/CONTRACTS.md`](CONTRACTS.md) §10 (meta de performance idem). Use *emission* + *glow* contido para placas, botões, neons e indicadores.
-- **Preset gráfico baixo:** desliga **SSAO** e **fog volumétrica**, preservando AgX, cor quente e leitura das silhuetas.
+- **Preset gráfico baixo:** desliga **SSAO** e **fog volumétrica**, preservando AgX, a cor do clima (quente ou fria) e a leitura das silhuetas.
+- **Ver os climas:** `scenes/vehicles/broom_test.tscn` tem os materiais especiais em props de teste e abre em qualquer clima e preset (`-- --mood=cold --preset=low`). Na partida em rede, o Mood A vira B no fim da travessia.
+
+### Golden Corner: as 3 imagens de referência (M2.7e)
+
+Todo lote de arte novo é comparado com estas imagens, tiradas do jogo no preset médio.
+
+| Mood A: o cais | Mood A para B: a travessia | Mood B: o Mercadinho |
+| --- | --- | --- |
+| ![Mago e vassoura no deque do cais, com cordas, varal de luzes e a vila ao fundo](golden_corner/dock.png) | ![Mago em turbo sobre o mar de nuvens, com a ilha do Mercadinho à frente](golden_corner/crossing.png) | ![Mago copia uma magia no altar em frente ao Mercadinho aceso](golden_corner/market.png) |
 
 ---
 

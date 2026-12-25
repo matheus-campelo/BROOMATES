@@ -1,10 +1,13 @@
-[gd_resource type="ShaderMaterial" load_steps=2 format=3]
+[gd_resource type="ShaderMaterial" format=3]
 
 [ext_resource type="Shader" path="res://assets/materials/arena_conveyor.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://tig4to07cmgc" path="res://assets/materials/palette_atlas.png" id="2_atlas"]
 
 ;; Arena Onda 2: rampa-esteira de caixa.
 [resource]
 shader = ExtResource("1_shader")
-shader_parameter/belt_color = Color(0.029, 0.1726, 0.1899, 1)
-shader_parameter/slat_color = Color(0.0608, 0.2793, 0.2684, 1)
-shader_parameter/rail_color = Color(0.9141, 0.531, 0.0259, 1)
+shader_parameter/palette_atlas = ExtResource("2_atlas")
+shader_parameter/belt_tone = Vector2(0.875, 0.46875)
+shader_parameter/slat_tone = Vector2(0.125, 0.46875)
+shader_parameter/rail_tone = Vector2(0.375, 0.375)
+shader_parameter/roughness_value = 0.84

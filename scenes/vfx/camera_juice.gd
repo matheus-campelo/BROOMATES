@@ -34,6 +34,8 @@ var _noise: FastNoiseLite = FastNoiseLite.new()
 func _ready() -> void:
 	if tuning == null:
 		tuning = DEFAULT_TUNING
+	if is_same(SettingsFile.read().get_value("accessibility", "camera_shake", true), false):
+		set_shake_scale(0.0)
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_noise.frequency = 1.0
 	_noise.seed = 20261223

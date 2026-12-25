@@ -1,6 +1,6 @@
 class_name CameraBoomTests
 extends RefCounted
-## The camera never enters the wizard: with the back to walls low and tall, and
+## The camera never enters the wizard: in the first picture of an arena, with the back to walls low and tall, and
 ## while the crewed broom passes under the arch. Under the ramp it stays below the
 ## slab, with the wizard in sight. Called by tests/run_tests.gd.
 
@@ -35,9 +35,25 @@ func run(tree: SceneTree, world: Node3D) -> void:
 	_p1 = world.get_node(^"WizardPlayer") as WizardPlayer
 	_rig = _p1.get_node(^"CameraRig") as ThirdPersonCamera
 	_camera = _rig.get_node(^"SpringArm3D/Camera3D") as Camera3D
+	await _test_first_picture(world)
 	await _test_back_to_the_wall()
 	await _test_under_the_ramp(world)
 	await _test_under_the_arch(world)
+
+
+## The first picture is drawn before any _process or physics tick, so the camera has
+## to be in place as soon as the wizard enters the tree.
+func _test_first_picture(world: Node3D) -> void:
+	await _drawn_eye()
+	var newcomer: WizardPlayer = (load(_p1.scene_file_path) as PackedScene).instantiate() as WizardPlayer
+	newcomer.transform = _p1.transform
+	world.add_child(newcomer)
+	var first: Vector3 = (newcomer.get_node(^"CameraRig/SpringArm3D/Camera3D") as Camera3D).position
+	_assert(first.is_equal_approx(_camera.position),
+		"first picture: the camera is already where it stays (%s, stays at %s)"
+		% [first, _camera.position])
+	newcomer.free()
+	_camera.make_current()
 
 
 func _test_back_to_the_wall() -> void:

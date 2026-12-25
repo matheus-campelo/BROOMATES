@@ -102,8 +102,7 @@ func _test_cargo(world: Node3D) -> void:
 	var anchor: Marker3D = _broom.get_node(^"CargoAnchor") as Marker3D
 	_check(heavy.global_position.distance_to(anchor.global_position) < 0.7,
 		"caixa travada no CargoAnchor")
-	_check((_broom.get_node(^"Visual/CargoMesh") as MeshInstance3D).visible,
-		"CargoMesh aparece com carga")
+	_check(heavy.is_visible_in_tree(), "quem olha o cesto ve a propria caixa")
 	await _grab(_p2, light, func() -> void: await _tap_key(KEY_COMMA))
 	_teleport(_p2, _broom.global_position + Vector3(-1.7, -0.6, 0.0), PI / 2.0)
 	await _frames(15)
@@ -162,7 +161,7 @@ func _test_flight_bell_tilt() -> void:
 	for i: int in 180:  # alt segurado: mede o roll assentado no voo
 		await physics_frame
 		var roll: float = atan2(_broom.global_transform.basis.x.y,
-			_broom.global_transform.basis.x.x)
+			_broom.global_transform.basis.y.y)
 		min_roll = minf(min_roll, roll)
 	Input.action_release(&"p2_alt_up")
 	_check(min_roll < -0.04, "voo entortado p/ o lado da carga",

@@ -1,28 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/objects/shared_crate.gd" id="1"]
-[ext_resource type="Material" path="res://assets/materials/arena_crate_heavy.tres" id="2"]
-[ext_resource type="Material" path="res://assets/materials/arena_market_yellow.tres" id="3"]
-[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_shared_crate.glb" id="2"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_crate"]
 size = Vector3(1.05, 1.05, 1.05)
-
-[sub_resource type="BoxMesh" id="BoxMesh_crate"]
-size = Vector3(1.05, 1.05, 1.05)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_plate"]
-top_radius = 0.17
-bottom_radius = 0.2
-height = 0.05
-radial_segments = 20
-rings = 1
-
-[sub_resource type="TorusMesh" id="TorusMesh_ring"]
-inner_radius = 0.085
-outer_radius = 0.145
-rings = 20
-ring_segments = 10
 
 [node name="SharedCrate" type="RigidBody3D" groups=["grabbable"]]
 collision_layer = 264
@@ -35,19 +17,8 @@ metadata/heavy = true
 [node name="CollisionShape3D" type="CollisionShape3D" parent="."]
 shape = SubResource("BoxShape3D_crate")
 
-[node name="BoxMesh" type="MeshInstance3D" parent="."]
-material_override = ExtResource("2")
-mesh = SubResource("BoxMesh_crate")
-
-[node name="PlateMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.545, 0)
-material_override = ExtResource("3")
-mesh = SubResource("CylinderMesh_plate")
-
-[node name="RingMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0.66, 0)
-material_override = ExtResource("4")
-mesh = SubResource("TorusMesh_ring")
+[node name="Visual" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.525, 0)
 
 [node name="HookPoint" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.78, 0)

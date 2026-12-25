@@ -30,7 +30,15 @@ func _run_all() -> void:
 	await _run_group("hands-heavy", _group_hands_heavy)
 	await _run_group("capsule-isolation", _group_capsule_isolation)
 	await _run_group("greybox-arena", _group_greybox_arena)
+	await _run_group("palette", _group_palette)
 	await _run_broom_suite()
+	print("== group: night-rules")
+	NightRulesTests.new().run(self, _assert_equal)
+	NightPoolTests.new().run(_assert_equal)
+	IslandModuleTests.new().run(self, _assert_equal)
+	MeshMergeTests.new().run(self, _assert_equal)
+	RouteChoiceTests.run(_assert_equal)
+	CosmeticsTests.run(self, _assert_equal)
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -94,6 +102,12 @@ func _group_greybox_arena(world: Node3D) -> void:
 	_absorb(arena_tests.passed, arena_tests.failed)
 
 
+func _group_palette(world: Node3D) -> void:
+	var palette_tests: PaletteTests = PaletteTests.new()
+	palette_tests.run(world)
+	_absorb(palette_tests.passed, palette_tests.failed)
+
+
 func _absorb(passed: int, failed: int) -> void:
 	_passed += passed
 	_failures += failed
@@ -118,9 +132,9 @@ func _test_scene_contracts(world: Node3D) -> void:
 		return
 	_assert_true(wizard.is_in_group(&"players"),
 		"WizardPlayer is in group players")
-	_assert_eq_int(wizard.collision_layer, 2,
+	_assert_equal(wizard.collision_layer, 2,
 		"WizardPlayer collision_layer == 2")
-	_assert_eq_int(wizard.collision_mask, 239,
+	_assert_equal(wizard.collision_mask, 239,
 		"WizardPlayer collision_mask == 239")
 	var cam_node: Camera3D = wizard.get_node_or_null(
 		^"CameraRig/SpringArm3D/Camera3D") as Camera3D
@@ -140,47 +154,15 @@ func _test_scene_contracts(world: Node3D) -> void:
 	_assert_true(world.get_node_or_null(^"TumbleTestPad") == null,
 		"TumbleTestPad absent from production scene")
 	var pad: TumbleTestPad = TumbleTestPad.new()
-	_assert_eq_int(pad.collision_layer, 64,
+	_assert_equal(pad.collision_layer, 64,
 		"TumbleTestPad fixture collision_layer == 64")
-	_assert_eq_int(pad.collision_mask, 2,
+	_assert_equal(pad.collision_mask, 2,
 		"TumbleTestPad fixture collision_mask == 2")
 	pad.free()
-	_test_graphics_preset(world)
+	GraphicsPresetTests.new().run(world, _assert_equal)
 	var ui_tests: SceneUiContractTests = SceneUiContractTests.new()
 	ui_tests.run(world)
 	_absorb(ui_tests.passed, ui_tests.failed)
-
-
-func _test_graphics_preset(world: Node3D) -> void:
-	var sun: DirectionalLight3D = world.get_node_or_null(^"Sun") \
-		as DirectionalLight3D
-	var we: WorldEnvironment = world.get_node_or_null(^"WorldEnvironment") \
-		as WorldEnvironment
-	_assert_true(sun != null and we != null,
-		"Sun + WorldEnvironment exist for preset")
-	if sun == null or we == null:
-		return
-	world.call(&"apply_preset", 1)  # Preset.LOW
-	_assert_true(not we.environment.ssao_enabled, "LOW preset disables SSAO")
-	_assert_true(not we.environment.fog_enabled, "LOW preset disables fog")
-	_assert_true(not we.environment.volumetric_fog_enabled,
-		"LOW preset disables volumetric fog")
-	_assert_true(not we.environment.glow_enabled, "LOW preset disables glow")
-	_assert_true(not sun.shadow_enabled, "LOW preset disables sun shadow")
-	_assert_true(root.msaa_3d == Viewport.MSAA_DISABLED
-		and root.screen_space_aa == Viewport.SCREEN_SPACE_AA_DISABLED,
-		"LOW preset disables AA (MSAA sempre off, SMAA off no LOW)")
-	_assert_true(root.scaling_3d_scale < 1.0,
-		"LOW preset lowers render scale")
-	world.call(&"apply_preset", 0)  # Preset.MEDIUM (restaura p/ a suite)
-	_assert_true(we.environment.ssao_enabled and sun.shadow_enabled,
-		"MEDIUM preset restores SSAO + sun shadow")
-	_assert_true(root.msaa_3d == Viewport.MSAA_DISABLED
-		and root.screen_space_aa == Viewport.SCREEN_SPACE_AA_SMAA
-		and root.scaling_3d_scale == 1.0,
-		"MEDIUM preset: AA unico SMAA (sem MSAA duplicado) + scale 1.0")
-
-
 
 
 func _test_grabbable_contract(world: Node3D, node_name: NodePath,
@@ -190,9 +172,9 @@ func _test_grabbable_contract(world: Node3D, node_name: NodePath,
 		"%s in group grabbable" % node_name)
 	if body == null:
 		return
-	_assert_eq_int(body.collision_layer, 8,
+	_assert_equal(body.collision_layer, 8,
 		"%s collision_layer == 8" % node_name)
-	_assert_eq_int(body.collision_mask, 111,
+	_assert_equal(body.collision_mask, 111,
 		"%s collision_mask == 111" % node_name)
 	_assert_true(bool(body.get_meta(&"heavy", false)) == heavy,
 		"%s heavy meta == %s" % [node_name, heavy])
@@ -226,11 +208,11 @@ func _assert_true(condition: bool, label: String) -> void:
 		push_error("FAIL: %s" % label)
 
 
-func _assert_eq_int(actual: int, expected: int, label: String) -> void:
+func _assert_equal(actual: Variant, expected: Variant, label: String) -> void:
 	if actual == expected:
 		_passed += 1
-		print("PASS: %s (%d)" % [label, actual])
+		print("PASS: %s (%s)" % [label, actual])
 	else:
 		_failures += 1
-		push_error("FAIL: %s (expected %d, got %d)"
+		push_error("FAIL: %s (expected %s, got %s)"
 			% [label, expected, actual])

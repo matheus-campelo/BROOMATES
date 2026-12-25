@@ -1,7 +1,7 @@
 class_name SfxBankData
 extends Resource
 ## Banco de receitas de SFX procedural. Instancia padrao: sfx_bank.tres.
-## AudioDirector pre-renderiza cada receita uma vez no _ready (cache).
+## AudioManager renderiza todas uma vez, quando o jogo abre.
 
 @export var recipes: Array[SfxRecipeData] = []
 

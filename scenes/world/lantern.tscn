@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/prop_lantern.glb" id="1"]
+
+[node name="Lantern" type="Node3D"]
+
+[node name="Visual" parent="." instance=ExtResource("1")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, 3.4, 0.3)
+light_color = Color(1, 0.74, 0.4, 1)
+light_energy = 1.6
+omni_range = 5.0

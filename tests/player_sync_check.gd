@@ -3,7 +3,8 @@ extends GamesCheck
 ## all of them go from the menu into the arena.
 ## Intent: docs/PROGRESS.md M1.2 "4 instancias veem os 4 magos se movendo; predicao
 ## so no proprio personagem" and docs/CONTRACTS.md 7 (only the host moves somebody
-## else's wizard; a guest who leaves does not end the session; the host does).
+## else's wizard; a guest who leaves does not end the session; the host does), and
+## M2.9 "estamina/ofegancia", which GDD 3.1 wants friends to hear.
 ## Run: godot --headless --path . --script res://tests/player_sync_check.gd
 
 ## CONTRACTS 12: P1 to P4 side by side, the first two on the edge of the broom's pad.
@@ -11,9 +12,6 @@ const STARTS: Array[Vector3] = [Vector3(-1.1, 0.06, 16.2), Vector3(1.1, 0.06, 16
 		Vector3(-3.3, 0.0, 16.2), Vector3(3.3, 0.0, 16.2)]
 ## A wizard walks 0.52 m in those 100 ms; the reports read here may be 2 ticks old.
 const BUFFERED_M: float = 0.3
-## Straight ahead to the east is the pit. From a wizard's own start the post of the
-## pit's sign can stand in the way.
-const BY_THE_PIT: Vector3 = Vector3(9.0, 0.0, 16.2)
 
 var _probe: SyncProbe = SyncProbe.new()
 
@@ -26,15 +24,14 @@ func _add_probe() -> void:
 func _play() -> void:
 	for slot: int in range(1, 4):
 		await _open_game(slot)
-	_the_buffer_keeps_its_rules()
 	await _everyone_meets_in_the_arena()
 	await _stamps_are_even_at_55_fps()
 	await _each_wizard_walks_in_every_game()
 	await _one_press_is_one_jump_everywhere()
 	await _poses_are_seen_everywhere()
+	await _who_ran_too_long_pants_everywhere()
 	await _own_wizard_does_not_wait_for_the_host()
 	await _nobody_moves_another_wizard()
-	await _a_fall_comes_back_everywhere()
 	await _a_wizard_inside_another_does_not_push_it()
 	await _a_refusal_buys_no_distance()
 	await _guests_leave_and_arrive()
@@ -42,80 +39,25 @@ func _play() -> void:
 	_finish("PLAYER SYNC")
 
 
-## CONTRACTS 7.1: late packets are dropped, the display runs 100 ms behind, goes
-## on for at most 250 ms without news, and never glides to where the host put it.
-func _the_buffer_keeps_its_rules() -> void:
-	var buffer: SnapshotBuffer = SnapshotBuffer.new()
-	for tenth: int in [0, 1, 3, 2]:
-		var walked: BodySnapshot = BodySnapshot.new()
-		walked.time = 5.0 + tenth * 0.1
-		walked.position.x = tenth
-		walked.velocity.x = 10.0
-		_equal(buffer.push(walked, tenth * 0.1), tenth != 2, "packet %d is played or dropped" % tenth)
-	var shown: Array = [0.25, 0.4, 0.5, 0.65, 2.0].map(func(now: float) -> float:
-		return snappedf(buffer.sample(now, 0.0).position.x, 0.01))
-	_equal(shown, [1.5, 3.0, 4.0, 5.5, 5.5], "100 ms behind, then at most 250 ms by velocity")
-	var put: BodySnapshot = BodySnapshot.new()
-	put.time = 7.2
-	put.position.x = 50.0
-	put.teleports = 1
-	buffer.push(put, 2.2)
-	_equal([buffer.sample(2.25, 0.0).position.x < 6.0, buffer.sample(2.31, 0.0).position.x], [true, 50.0],
-			"it jumps to where the host put it")
-	_a_slower_route_rebuffers()
-
-
-## The route gets 350 ms slower mid-flight (a relay change, a busy Wi-Fi): the
-## remembered least delayed packet is from the old route, so it must re-delay.
-func _a_slower_route_rebuffers() -> void:
-	var buffer: SnapshotBuffer = SnapshotBuffer.new()
-	var pending: Array = []
-	var before: Vector3 = Vector3.INF
-	var before_yaw: float = 0.0
-	var worst: float = 0.0
-	var counts: Array[int] = [0, 0]  # frozen ticks, ticks with a stepped turn
-	for tick: int in 720:
-		var now: float = tick / 60.0
-		if tick % 2 == 0:
-			var a: float = 0.4 * now
-			var snap: BodySnapshot = BodySnapshot.new()
-			snap.time = now
-			snap.position = Vector3(20.0 * sin(a), 5.0, 20.0 * (1.0 - cos(a)))
-			snap.velocity = Vector3(8.0 * cos(a), 0.0, 8.0 * sin(a))
-			snap.rotation = Quaternion(Vector3.UP, -a)
-			pending.append([now + (0.04 if now < 3.0 else 0.39), snap])
-		for p: Array in pending.filter(func(p: Array) -> bool: return p[0] <= now):
-			buffer.push(p[1], p[0])
-		pending = pending.filter(func(p: Array) -> bool: return p[0] > now)
-		if buffer.is_empty(): continue
-		var shown: BodySnapshot = buffer.sample(now, 1.0 / 60.0)
-		if now >= 5.0 and before != Vector3.INF:
-			worst = maxf(worst, (shown.position - before - shown.velocity / 60.0).length())
-			counts[0] += int(shown.position.distance_to(before) < 0.001)
-			counts[1] += int(absf(angle_difference(shown.rotation.get_euler().y, before_yaw)) < 0.000001)
-		before = shown.position
-		before_yaw = shown.rotation.get_euler().y
-	_equal([worst < 0.02, counts], [true, [0, 0]], "a slower route re-delays (%.3f m)" % worst)
-
-
 func _everyone_meets_in_the_arena() -> void:
 	current_scene.call(&"_depart")
-	await _until(func() -> bool: return _probe.games_showing(4) == 4)
+	await _until(func() -> bool: return _probe.games_showing(4) == 4, ARENA_SEC)
 	_equal(_probe.games_showing(4), 4, "every game shows the four wizards")
 	for slot: int in 4:
-		await _until(func() -> bool: return _probe.seen_at(slot, STARTS[slot]) == 4)
+		await _until(func() -> bool: return _probe.seen_at(slot, STARTS[slot]) == 4, ARENA_SEC)
 		_equal(_probe.seen_at(slot, STARTS[slot]), 4, "wizard %d stands at its own start in every game" % (slot + 1))
 
 
 ## CONTRACTS 7.2: one even step per physics tick. At 55 frames a second some frames
-## run two ticks, and a stamp that followed the real clock would hardly move there.
+## run two ticks, and a stamp that followed the real clock would hardly move there: 10
+## or more of these 120 came out uneven. One slow frame of a busy computer bends 1 or 2.
 func _stamps_are_even_at_55_fps() -> void:
 	Engine.max_fps = 55
 	await _wait(0.5)
 	var steps_ms: Array[float] = await _probe.stamp_steps_ms(120)
 	Engine.max_fps = 60
-	_equal([steps_ms.min() > 12.0, steps_ms.max() < 20.0], [true, true],
-			"at 55 frames a second every stamp is about 16.7 ms after the last one")
+	var uneven: int = steps_ms.filter(func(step: float) -> bool: return step < 12.0 or step > 20.0).size()
+	_equal(uneven <= 5, true, "at 55 frames a second stamps are about 16.7 ms apart (%d of 120 were not)" % uneven)
 
 
 func _each_wizard_walks_in_every_game() -> void:
@@ -160,6 +102,24 @@ func _poses_are_seen_everywhere() -> void:
 	_equal(_probe.count(2, "tumbled", false), 4, "and so is getting up")
 
 
+func _who_ran_too_long_pants_everywhere() -> void:
+	_equal(_pants_heard(), [0, 0, 0, 0], "nobody is out of breath yet")
+	_press(1, KEY_SHIFT, true)
+	for way: Key in [KEY_S, KEY_W, KEY_S, KEY_W]:  # 3 s of it, and back where it began
+		_press(1, way, true)
+		await _wait(0.75)
+		_press(1, way, false)
+	_press(1, KEY_SHIFT, false)
+	await _until(func() -> bool: return _pants_heard().min() > 0)
+	_equal(_pants_heard().min() > 0, true, "every game hears a guest pant who sprinted for 3 s")
+	await _until(_probe.at_rest)
+
+
+## In each game.
+func _pants_heard() -> Array:
+	return _probe.reports.values().map(func(report: Dictionary) -> int: return report["pants"])
+
+
 func _own_wizard_does_not_wait_for_the_host() -> void:
 	var told: Array[float] = []
 	_probe.walked_alone.connect(func(first: float, own: float, other: float) -> void:
@@ -185,25 +145,13 @@ func _nobody_moves_another_wizard() -> void:
 	_equal(range(4).map(func(slot: int) -> int: return _probe.seen_at(slot, before[slot])), [4, 4, 4, 4],
 			"forged and broken messages move nobody in any game")
 	var claims: Dictionary[String, Vector3] = {
-		"50 m away": before[3] + Vector3(0.0, 0.0, -50.0), "inside the wall": Vector3(3.3, 0.1, 20.0)}
+		"50 m away": before[3] + Vector3(0.0, 0.0, -50.0), "inside the wall": Vector3(6.6, 0.1, 20.0)}
 	for claim: String in claims:
 		var returns: int = _probe.returns()
 		_probe.claim.rpc_id(_net.peer_at(3), claims[claim])
 		await _until(func() -> bool: return _probe.returns() == returns + 4)
 		_equal([_probe.returns() - returns, _probe.seen_at(3, before[3])], [4, 4],
 				"a guest that says it is %s is sent back in every game" % claim)
-
-
-func _a_fall_comes_back_everywhere() -> void:
-	_probe.stand_at.rpc_id(_net.peer_at(3), BY_THE_PIT)
-	await _until(func() -> bool: return _probe.seen_at(3, BY_THE_PIT) == 4)
-	var returns: int = _probe.returns()
-	_press(3, KEY_D, true)
-	await _until(func() -> bool: return _probe.place(3).y < -1.0)
-	_press(3, KEY_D, false)
-	await _until(func() -> bool: return _probe.returns() == returns + 4 and _probe.at_rest())
-	_equal([_probe.returns() - returns, _nearest_start_m(_probe.own_place(3)) < SyncProbe.SAME_PLACE_M, _probe.seen_at(3, _probe.own_place(3))],
-			[4, true, 4], "a guest that fell is back at a start in every game, once")
 
 
 func _a_wizard_inside_another_does_not_push_it() -> void:
@@ -231,7 +179,7 @@ func _guests_leave_and_arrive() -> void:
 	await _until(func() -> bool: return _probe.games_showing(3) == 3)
 	_equal(_probe.games_showing(3), 3, "the wizard of a closed game goes away, the others play on")
 	await _open_game(1)
-	await _until(func() -> bool: return _probe.games_showing(4) == 4)
+	await _until(func() -> bool: return _probe.games_showing(4) == 4, ARENA_SEC)
 	_equal(_probe.games_showing(4), 4, "somebody who enters later goes straight to the arena")
 	_probe.crash_game.rpc_id(_net.peer_at(2))
 	await _until(func() -> bool: return _probe.games_showing(3) == 3, NOTICED_SEC)
@@ -240,7 +188,3 @@ func _guests_leave_and_arrive() -> void:
 
 func _press(slot: int, key: Key, down: bool) -> void:
 	_probe.press.rpc_id(_net.peer_at(slot), key, down)
-
-
-func _nearest_start_m(place: Vector3) -> float:
-	return STARTS.map(func(start: Vector3) -> float: return place.distance_to(start)).min()

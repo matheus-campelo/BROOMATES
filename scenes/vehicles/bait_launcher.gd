@@ -12,13 +12,13 @@ const HAND_REACH_M: float = 0.8
 const HAND_ASIDE_M: float = 0.7
 const TOSS_UP: float = 4.0
 
-var _audio: AudioDirector
+var _audio: AudioManagerNode
 var _vfx: VfxDirector
 var _bait: Bait = null
 var _mirror: BodyMirror = null
 
 
-func _init(audio: AudioDirector, vfx: VfxDirector) -> void:
+func _init(audio: AudioManagerNode, vfx: VfxDirector) -> void:
 	_audio = audio
 	_vfx = vfx
 

@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/loot_portable_generator.glb" id="1"]
+[ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/arena_promo_red.tres" id="4"]
+[ext_resource type="Material" path="res://assets/materials/neon_mint.tres" id="5"]
+[ext_resource type="Script" path="res://scenes/objects/loot/generator_motor.gd" id="6"]
+[ext_resource type="Material" path="res://assets/materials/broom_cream.tres" id="7"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.78, 0.6, 0.56)
+
+[sub_resource type="BoxMesh" id="BoxMesh_9"]
+size = Vector3(0.34, 0.26, 0.34)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_10"]
+top_radius = 0.15
+bottom_radius = 0.15
+height = 0.24
+radial_segments = 20
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_11"]
+size = Vector3(0.2, 0.14, 0.04)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_12"]
+top_radius = 0.032
+bottom_radius = 0.032
+height = 0.03
+radial_segments = 12
+rings = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_13"]
+radius = 0.032
+height = 0.064
+radial_segments = 12
+rings = 8
+
+[node name="PortableGenerator" type="CollisionShape3D"]
+shape = SubResource("BoxShape3D_1")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(1.08, 0, 0, 0, 1.08, 0, 0, 0, 1.08, 0, -0.25, 0)
+
+[node name="Use" type="Node3D" parent="."]
+script = ExtResource("6")
+mode = 1
+words = "Ligar o gerador"
+words_on = "Desligar o gerador"
+start_sfx = &"generator_start"
+loop_sfx = &"generator_hum"
+bulb_on = ExtResource("5")
+
+[node name="Engine" type="Node3D" parent="Use"]
+
+[node name="Block" type="MeshInstance3D" parent="Use/Engine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, -0.07, 0)
+mesh = SubResource("BoxMesh_9")
+surface_material_override/0 = ExtResource("2")
+visibility_range_end = 60.0
+
+[node name="Coil" type="MeshInstance3D" parent="Use/Engine"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.17, -0.07, 0)
+mesh = SubResource("CylinderMesh_10")
+surface_material_override/0 = ExtResource("5")
+visibility_range_end = 60.0
+
+[node name="Panel" type="MeshInstance3D" parent="Use/Engine"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, -0.05, 0.19)
+mesh = SubResource("BoxMesh_11")
+surface_material_override/0 = ExtResource("7")
+visibility_range_end = 60.0
+
+[node name="Socket" type="MeshInstance3D" parent="Use/Engine"]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.06, -0.05, 0.21)
+mesh = SubResource("CylinderMesh_12")
+surface_material_override/0 = ExtResource("3")
+visibility_range_end = 60.0
+
+[node name="Bulb" type="MeshInstance3D" parent="Use"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.05, 0.22)
+mesh = SubResource("SphereMesh_13")
+surface_material_override/0 = ExtResource("4")
+visibility_range_end = 60.0

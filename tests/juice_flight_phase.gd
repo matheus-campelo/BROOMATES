@@ -7,6 +7,10 @@ extends RefCounted
 ## (quem conta e imprime e o check principal); sfx/events sao as
 ## listas compartilhadas do log de sinais.
 
+## The turbo's wind at a third of the way from cruise to full speed: the recipe's -14 dB,
+## the game's 3 dB of headroom and a third of the volume.
+const WIND_AT_THIRD_DB: float = -27.0
+
 signal asserted(condition: bool, label: String)
 
 var juice: CameraJuice = null  # ligado apos o mundo entrar na arvore
@@ -15,7 +19,6 @@ var _tree: SceneTree = null
 var _p1: WizardPlayer = null
 var _p2: WizardPlayer = null
 var _broom: Broom = null
-var _audio: AudioDirector = null
 var _hud: PlayerHud = null
 var _camera: Camera3D = null
 var _sfx: Array[StringName] = []
@@ -25,14 +28,13 @@ var _max_fov: float = 0.0
 
 
 func setup(tree: SceneTree, p1: WizardPlayer, p2: WizardPlayer,
-		broom: Broom, audio: AudioDirector, hud: PlayerHud,
+		broom: Broom, hud: PlayerHud,
 		camera: Camera3D, sfx: Array[StringName],
 		events: Array[String]) -> void:
 	_tree = tree
 	_p1 = p1
 	_p2 = p2
 	_broom = broom
-	_audio = audio
 	_hud = hud
 	_camera = camera
 	_sfx = sfx
@@ -96,15 +98,17 @@ func board_and_fly() -> void:
 			Input.action_release(&"p2_alt_up")
 			Input.action_release(&"p2_alt_down")
 		await frames(1)
-	var trail: TurboTrail = _broom.get_node(^"TurboTrail") as TurboTrail
-	_assert(_broom.is_turbo_active() and _audio.is_turbo_active(),
+	var trail: BroomTurbo = _broom.get_node(^"BroomTurbo") as BroomTurbo
+	var wind: AudioStreamPlayer3D = _broom.get_node(^"TurboLoop") as AudioStreamPlayer3D
+	_assert(_broom.is_turbo_active() and wind.playing,
 			"turbo ativo: vassoura + loop de audio")
-	_assert(trail != null and trail.is_playing(), "TurboTrail emitindo")
+	_assert(trail != null and trail.is_playing(), "BroomTurbo emitindo")
 	_assert(_max_fov > 75.0,
 			"FOV alvo voo + boost por velocidade (max=%.1f)" % _max_fov)
-	_assert(_audio.get_turbo_amount() > 0.3,
-			"amount do turbo por velocidade (%.2f, carga %.2f)"
-			% [_audio.get_turbo_amount(), _broom.get_turbo_charge()])
+	var speed: float = _broom.linear_velocity.length()
+	_assert(wind.volume_db > WIND_AT_THIRD_DB,
+			"vento do turbo alto a %.1f m/s (%.1f dB, carga %.2f)"
+			% [speed, wind.volume_db, _broom.get_turbo_charge()])
 	_assert(trail.speedline_ratio() > 0.3,
 			"speedlines proporcionais a velocidade (%.2f)"
 			% trail.speedline_ratio())
@@ -117,7 +121,7 @@ func board_and_fly() -> void:
 	Input.action_release(&"p1_turbo")
 	release_all()
 	await frames(30)
-	_assert(trail.turbo_ratio() == 0.0 and not _audio.is_turbo_active(),
+	_assert(trail.turbo_ratio() == 0.0 and not wind.playing,
 			"soltar turbo para rastro + loop (speedlines seguem a velocidade)")
 	_assert(_camera.fov < _max_fov - 2.0,
 			"boost de FOV saiu apos turbo (%.1f < max %.1f)"

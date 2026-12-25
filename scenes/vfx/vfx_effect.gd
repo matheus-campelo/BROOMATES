@@ -3,7 +3,7 @@ extends Node3D
 ## Base dos VFX procedurais (sem assets: malhas/materiais gerados em codigo).
 ##
 ## Arvore de cada efeito (montada em _ready pelo script filho):
-##   <Efeito> (Node3D, script do efeito, ex.: dust_puff.tscn)
+##   <Efeito> (Node3D, script do efeito, ex.: vfx_dust_puff.tscn)
 ##   '- GPUParticles3D (um ou mais emissores, nomes estaveis)
 ## Contrato comum:
 ##   play(intensity)  -> dispara/reinicia o efeito (intensity 0..2)
@@ -16,6 +16,7 @@ extends Node3D
 signal finished(effect: VfxEffect)
 
 const DEFAULT_TUNING: VfxTuningData = preload("res://data/vfx/vfx_tuning.tres")
+const PUFF_CORE: float = 0.45
 
 @export var tuning: VfxTuningData
 ## One-shot: libera o no sozinho ao terminar (uso via VfxDirector).
@@ -132,6 +133,40 @@ func _make_process(direction: Vector3, spread_deg: float, speed: float,
 	return process
 
 
+## Toy dust: puffs with a solid middle that swell and settle as they fade. An emitter
+## compiles the shader of its process as soon as it gets it, so whatever else the
+## process needs goes in before _make_dust.
+func _make_dust_process(direction: Vector3, spread_deg: float, speed: float,
+		color: Color = tuning.dust_color) -> ParticleProcessMaterial:
+	var process: ParticleProcessMaterial = _make_process(direction, spread_deg,
+			speed, Vector3(0.0, 0.5, 0.0), color, 2.4)
+	_scale_over_life(process, 0.45, 1.0)
+	return process
+
+
+func _make_dust(emitter_name: StringName, amount: int, lifetime_sec: float,
+		one_shot: bool, process: ParticleProcessMaterial, size: float,
+		color: Color = tuning.dust_color) -> GPUParticles3D:
+	var emitter: GPUParticles3D = _make_emitter(emitter_name, amount,
+			lifetime_sec, one_shot)
+	emitter.process_material = process
+	var puff: QuadMesh = _soft_quad(size, color)
+	(puff.material as StandardMaterial3D).albedo_texture = _radial_texture(PUFF_CORE)
+	emitter.draw_pass_1 = puff
+	# Born lower, the floor would cut every puff off with a hard edge.
+	emitter.position.y = size * 0.3
+	return emitter
+
+
+func _scale_over_life(process: ParticleProcessMaterial, from: float, to: float) -> void:
+	var curve: Curve = Curve.new()
+	curve.add_point(Vector2(0.0, from))
+	curve.add_point(Vector2(1.0, to))
+	var texture: CurveTexture = CurveTexture.new()
+	texture.curve = curve
+	process.scale_curve = texture
+
+
 ## Quad billboard macio (textura radial procedural) p/ poeira/splash.
 func _soft_quad(size: float, color: Color, energy: float = 0.0) -> QuadMesh:
 	var quad: QuadMesh = QuadMesh.new()
@@ -140,7 +175,7 @@ func _soft_quad(size: float, color: Color, energy: float = 0.0) -> QuadMesh:
 	return quad
 
 
-## Quad billboard alongado (speedlines do turbo).
+## Quad billboard alongado (faiscas do impacto fragil).
 func _streak_quad(width: float, length: float, color: Color) -> QuadMesh:
 	var quad: QuadMesh = QuadMesh.new()
 	quad.size = Vector2(width, length)
@@ -177,14 +212,16 @@ func _solid_material(color: Color, energy: float) -> StandardMaterial3D:
 	return material
 
 
-static var _radial_cache: GradientTexture2D = null
+static var _radial_cache: Dictionary[float, GradientTexture2D] = {}
 
 
-static func _radial_texture() -> GradientTexture2D:
-	if _radial_cache != null:
-		return _radial_cache
+## White fading outwards from core, the share of the radius that stays solid.
+static func _radial_texture(core: float = 0.0) -> GradientTexture2D:
+	if _radial_cache.has(core):
+		return _radial_cache[core]
 	var gradient: Gradient = Gradient.new()
 	gradient.set_color(0, Color(1.0, 1.0, 1.0, 1.0))
+	gradient.set_offset(0, core)
 	gradient.set_color(1, Color(1.0, 1.0, 1.0, 0.0))
 	var texture: GradientTexture2D = GradientTexture2D.new()
 	texture.gradient = gradient
@@ -193,5 +230,5 @@ static func _radial_texture() -> GradientTexture2D:
 	texture.fill_to = Vector2(1.0, 0.5)
 	texture.width = 64
 	texture.height = 64
-	_radial_cache = texture
+	_radial_cache[core] = texture
 	return texture

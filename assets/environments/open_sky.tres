@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/environments/open_sky.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" path="res://assets/environments/cloud_noise.tres" id="2_noise"]
+
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/top_color = Color(0.16, 0.4, 0.85, 1)
+shader_parameter/middle_color = Color(0.72, 0.62, 0.9, 1)
+shader_parameter/horizon_color = Color(1, 0.7, 0.46, 1)
+shader_parameter/cloud_light = Color(1, 0.86, 0.8, 1)
+shader_parameter/cloud_shade = Color(1, 0.62, 0.66, 1)
+shader_parameter/cloud_deep = Color(0.78, 0.56, 0.78, 1)
+shader_parameter/sun_color = Color(1, 0.8, 0.5, 1)
+shader_parameter/cloud_noise = ExtResource("2_noise")

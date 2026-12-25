@@ -56,7 +56,7 @@ func _test_objective_complete(world: Node3D) -> void:
 		_check(sig.get_connections().size() >= 1,
 				"fun: sinal do objetivo com ouvinte (%s)" % sig.get_name())
 	var heard: Array[StringName] = []
-	var audio: Node = world.get_node(^"AudioDirector")
+	var audio: Node = root.get_node(^"AudioManager")
 	audio.connect(&"sfx_played",
 			func(sfx_id: StringName) -> void: heard.append(sfx_id))
 	_check(cargo.deposit(crate, (ctx["p1"] as Node3D).global_position),
@@ -128,6 +128,11 @@ func _test_seated_detach_collision_and_wind(world: Node3D) -> void:
 	await _takeoff(broom)
 	broom.set_input_override(0.0, false, 0.4)
 	await _wait_until(func() -> bool: return broom.global_position.y > 2.5, 300)
+	# Vento exige >= 7,5 m/s sustentados, mas guinando desde o cruzeiro
+	# a curva equilibra em ~5,8 m/s: sem embalo o chapeu so saia por
+	# colisao acidental. Ceu aberto com embalo de turbo, sem obstaculo.
+	broom.global_position = Vector3(0.0, 20.0, 0.0)
+	broom.linear_velocity = -broom.global_transform.basis.z * 9.0
 	broom.set_input_override(1.0, true, 0.3)  # voo duro: turbo+guinada cheia
 	await _wait_until(func() -> bool:
 		return p1.is_cosmetic_detached(&"hat"), 420)

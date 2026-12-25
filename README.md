@@ -37,18 +37,19 @@ res://
 │   │   └── variants/         # BaseEnemy, Pombo, Fiscal, Manequim e Sombra de Fenda
 │   ├── traps/                # Ventilador, Mina de Mola e Esteira
 │   └── voice/                # Voz por proximidade: microfone, quem fala e ajustes
-└── assets/
-    ├── environments/         # WorldEnvironment (AgX, SSAO, luz quente #FFF1D6)
-    ├── materials/            # Palette atlas, materiais foscos e triplanar
-    ├── models/               # Modelos GLB Stylized Toy PBR
-    └── audio/                # SFX e ambientes 3D
+├── assets/
+│   ├── environments/         # WorldEnvironment dos climas quente e frio (AgX, SSAO)
+│   ├── materials/            # Palette atlas, materiais foscos, triplanar e especiais
+│   ├── models/               # Modelos GLB Stylized Toy PBR
+│   └── audio/                # SFX e ambientes 3D
+└── tools/                    # Scripts de desenvolvimento e a build para os amigos (build/)
 ```
 
 ## Roadmap e Gates Go/No-Go
 
 Estimativa operacional reestimada (Onda 1 Nota 10, 23/12/2026): **M1 = 4–7 semanas** (não 2–4: rede física host-autoridade + VoIP inegociável + Steam relay/app id/build são o risco central, com spike Steam/VoIP **cedo**, no M1.0). Aritmética honesta: M0 (~1) + M1 (4–7) + M2 (3–4) + M3 (3–5) = **11–17 semanas até o gate de diversão**; o M4 fica **à parte** e condicionado. A estimativa "9–14 semanas até demo" do GDD §9 está superada por esta reestimativa operacional até o GDD ser atualizado por decisão registrada — não usar o número antigo para prometer data.
 
-Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-go de cada gate: [`docs/PROGRESS.md`](docs/PROGRESS.md) §"Gates mensuráveis" (fonte única; a tabela abaixo é resumo).
+Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-go de cada gate: [`docs/PROGRESS.md`](docs/PROGRESS.md) §"Gates mensuráveis" (fonte única; a tabela abaixo é resumo). Os gates M1 e M2 rodam depois do M3, junto do gate de diversão: a construção não espera por eles.
 
 | Marco | Escopo | Gate de Aceitação (resumo mensurável) |
 | --- | --- | --- |
@@ -58,6 +59,12 @@ Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-g
 | **M3 — Variedade e economia** *(~3–5 sem)* | Geração por seed com 10 módulos, modificadores de rota, Ímã Caótico, Pombo + Fiscal + Manequim, 3 armadilhas, customização chapéu/barba, medição e recalibração da economia | Mesma seed = mesma ilha em todos (100 seeds headless); sessão de 30 min; Ciclo 1 pago por 65–75% **só é declarado com n ≥ 20 grupos** (abaixo disso, reportar contagem, não percentual) |
 | **Gate de diversão** *(marco principal)* | Playtest do jogo completo com amigos, build distribuível do M1.8 reaproveitada | ≥3 grupos de amigos sem ajuda do dev; ≥2/3 pedem/jogam 2ª sessão em até 7 dias; "jogaria de novo amanhã?" ≥75% sim. Só então abre o M4 |
 | **M4 — Fase comercial** *(condicionada ao gate de diversão)* | Arte final toy nos módulos do MVP, página Steam, demo para festival, playtest fechado com 50 grupos e balanceamento | 50 grupos remotos, ≥95% das sessões sem crash crítico, ≥60 fps (p95 ≤16,6 ms) em 1080p preset médio na GPU alvo declarada; wishlist/clipe avaliados antes de Early Access. Calendário de festivais é referência condicional, não compromisso |
+
+## Build para os amigos
+
+`tools/build/build.sh`, num clone limpo em Linux (com `git-lfs`, `curl`, `unzip`, `zip` e `fontconfig`), deixa em `builds/` um zip para Windows e um para Linux.
+Número de versão e envio: [`docs/CONTRACTS.md`](docs/CONTRACTS.md) §11.
+Roteiro do teste: [`docs/TESTE_COM_AMIGOS.md`](docs/TESTE_COM_AMIGOS.md).
 
 ## Merge e Git LFS (receita resumida)
 

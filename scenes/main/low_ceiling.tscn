@@ -1,0 +1,89 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/arena_wall.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/arena_terracotta.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/arena_market_yellow.tres" id="3"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_slab"]
+size = Vector3(6, 0.4, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_slab"]
+size = Vector3(6, 0.4, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_edge"]
+size = Vector3(6.1, 0.14, 0.12)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_stub"]
+height = 1.1
+radius = 0.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_stub"]
+top_radius = 0.2
+bottom_radius = 0.2
+height = 1.1
+radial_segments = 20
+rings = 1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_post"]
+height = 4.3
+radius = 0.2
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_post"]
+top_radius = 0.2
+bottom_radius = 0.2
+height = 4.3
+radial_segments = 20
+rings = 1
+
+[node name="LowCeiling" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="SlabShape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+shape = SubResource("BoxShape3D_slab")
+
+[node name="SlabMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0)
+material_override = ExtResource("1")
+mesh = SubResource("BoxMesh_slab")
+
+[node name="EdgeMesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.4, 2.62)
+material_override = ExtResource("3")
+mesh = SubResource("BoxMesh_edge")
+
+[node name="Post1Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 3.75, 2)
+shape = SubResource("CylinderShape3D_stub")
+
+[node name="Post1Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 3.75, 2)
+material_override = ExtResource("2")
+mesh = SubResource("CylinderMesh_stub")
+
+[node name="Post2Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 3.75, 2)
+shape = SubResource("CylinderShape3D_stub")
+
+[node name="Post2Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 3.75, 2)
+material_override = ExtResource("2")
+mesh = SubResource("CylinderMesh_stub")
+
+[node name="Post3Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 2.15, -2)
+shape = SubResource("CylinderShape3D_post")
+
+[node name="Post3Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.3, 2.15, -2)
+material_override = ExtResource("2")
+mesh = SubResource("CylinderMesh_post")
+
+[node name="Post4Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 2.15, -2)
+shape = SubResource("CylinderShape3D_post")
+
+[node name="Post4Mesh" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.3, 2.15, -2)
+material_override = ExtResource("2")
+mesh = SubResource("CylinderMesh_post")

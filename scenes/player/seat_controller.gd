@@ -25,7 +25,7 @@ signal board_denied(reason: StringName)
 signal disembark_denied(reason: StringName)
 signal asked(act: Act)
 
-enum Act { BOARD, LEAVE, SWAP, VERB, WINCH, CRANE, HORN }
+enum Act { BOARD, LEAVE, SWAP, VERB, WINCH, CRANE, HORN, FLIGHT }
 
 const BOARD_RANGE_M: float = 3.2
 const HULL_LAYER_BIT: int = 4
@@ -94,7 +94,7 @@ func get_disembark_block_reason() -> StringName:
 func get_board_block_reason() -> StringName:
 	if is_seated():
 		return &"already_seated"
-	if _hands != null and _hands.is_holding():
+	if _hands != null and _hands.is_busy():
 		return &"hands_full"
 	var candidate: Broom = _find_boardable_broom()
 	if candidate == null:

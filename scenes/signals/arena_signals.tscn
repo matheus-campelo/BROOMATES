@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/signals/arena_signals.gd" id="1"]
+[ext_resource type="Script" path="res://scenes/main/fitted_layer.gd" id="2"]
+[ext_resource type="Script" path="res://scenes/signals/signal_marks.gd" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/signals/signal_wheel.tscn" id="4"]
+[ext_resource type="Script" path="res://data/signals/signal_data.gd" id="5"]
+[ext_resource type="Resource" path="res://data/signals/up.tres" id="6"]
+[ext_resource type="Resource" path="res://data/signals/watch_out.tres" id="7"]
+[ext_resource type="Resource" path="res://data/signals/there.tres" id="8"]
+[ext_resource type="Resource" path="res://data/signals/help.tres" id="9"]
+[ext_resource type="Resource" path="res://data/signals/down.tres" id="10"]
+[ext_resource type="Resource" path="res://data/signals/wait.tres" id="11"]
+[ext_resource type="Resource" path="res://data/signals/all_good.tres" id="12"]
+[ext_resource type="Resource" path="res://data/signals/greet.tres" id="13"]
+
+[node name="ArenaSignals" type="Node"]
+script = ExtResource("1")
+choices = Array[ExtResource("5")]([ExtResource("6"), ExtResource("7"), ExtResource("8"), ExtResource("9"), ExtResource("10"), ExtResource("11"), ExtResource("12"), ExtResource("13")])
+
+[node name="Marks" type="CanvasLayer" parent="."]
+layer = 0
+script = ExtResource("2")
+
+[node name="Bubbles" type="Control" parent="Marks"]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 1920.0
+offset_bottom = 1080.0
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Screen" type="CanvasLayer" parent="."]
+layer = 10
+script = ExtResource("2")
+
+[node name="Wheel" parent="Screen" instance=ExtResource("4")]

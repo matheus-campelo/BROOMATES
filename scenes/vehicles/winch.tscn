@@ -2,54 +2,10 @@
 
 [ext_resource type="Script" path="res://scenes/vehicles/winch.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/vehicles/winch_sight.gd" id="2"]
-[ext_resource type="Material" path="res://assets/materials/broom_wood_dark.tres" id="3"]
-[ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="4"]
-[ext_resource type="Material" path="res://assets/materials/broom_teal.tres" id="5"]
-[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="6"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_winch.glb" id="3"]
 [ext_resource type="Material" path="res://assets/materials/broom_straw.tres" id="7"]
 [ext_resource type="Material" path="res://assets/materials/winch_sight.tres" id="8"]
-
-[sub_resource type="CylinderMesh" id="Mesh_drum"]
-top_radius = 0.1
-bottom_radius = 0.1
-height = 0.24
-radial_segments = 24
-
-[sub_resource type="CylinderMesh" id="Mesh_flange"]
-top_radius = 0.145
-bottom_radius = 0.145
-height = 0.04
-radial_segments = 28
-
-[sub_resource type="CylinderMesh" id="Mesh_axle"]
-top_radius = 0.032
-bottom_radius = 0.032
-height = 0.46
-radial_segments = 14
-
-[sub_resource type="CapsuleMesh" id="Mesh_bracket"]
-radius = 0.035
-height = 0.4
-radial_segments = 16
-rings = 4
-
-[sub_resource type="CapsuleMesh" id="Mesh_crank"]
-radius = 0.022
-height = 0.2
-radial_segments = 12
-rings = 4
-
-[sub_resource type="SphereMesh" id="Mesh_grip"]
-radius = 0.045
-height = 0.09
-radial_segments = 16
-rings = 8
-
-[sub_resource type="TorusMesh" id="Mesh_lead"]
-inner_radius = 0.032
-outer_radius = 0.066
-rings = 20
-ring_segments = 10
+[ext_resource type="PackedScene" path="res://scenes/player/aim_ring.tscn" id="9"]
 
 [sub_resource type="CylinderMesh" id="Mesh_rope"]
 top_radius = 0.032
@@ -58,91 +14,16 @@ height = 1.0
 radial_segments = 8
 rings = 1
 
-[sub_resource type="SphereMesh" id="Mesh_weight"]
-radius = 0.085
-height = 0.17
-radial_segments = 20
-rings = 10
-
-[sub_resource type="CapsuleMesh" id="Mesh_shank"]
-radius = 0.03
-height = 0.2
-radial_segments = 14
-rings = 4
-
-[sub_resource type="CapsuleMesh" id="Mesh_claw"]
-radius = 0.026
-height = 0.2
-radial_segments = 14
-rings = 4
-
-[sub_resource type="CylinderMesh" id="Mesh_barb"]
-top_radius = 0.0
-bottom_radius = 0.045
-height = 0.1
-radial_segments = 14
-
-[sub_resource type="TorusMesh" id="Mesh_sight"]
-inner_radius = 0.4
-outer_radius = 0.46
-rings = 40
-ring_segments = 8
-
-[sub_resource type="CapsuleMesh" id="Mesh_tick"]
-radius = 0.035
-height = 0.24
-radial_segments = 10
-rings = 3
-
 [node name="Winch" type="Node3D"]
 script = ExtResource("1")
 
-[node name="BracketL" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.34202, -0.939693, 0, 0.939693, 0.34202, -0.17, 0.04, 0.14)
-material_override = ExtResource("3")
-mesh = SubResource("Mesh_bracket")
-
-[node name="BracketR" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.34202, -0.939693, 0, 0.939693, 0.34202, 0.17, 0.04, 0.14)
-material_override = ExtResource("3")
-mesh = SubResource("Mesh_bracket")
-
-[node name="FairleadMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, -0.04)
-material_override = ExtResource("6")
-mesh = SubResource("Mesh_lead")
+[node name="Model" parent="." instance=ExtResource("3")]
 
 [node name="Drum" type="Node3D" parent="."]
 
-[node name="AxleMesh" type="MeshInstance3D" parent="Drum"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
-material_override = ExtResource("4")
-mesh = SubResource("Mesh_axle")
-
-[node name="DrumMesh" type="MeshInstance3D" parent="Drum"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0)
-material_override = ExtResource("7")
-mesh = SubResource("Mesh_drum")
-
-[node name="FlangeL" type="MeshInstance3D" parent="Drum"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.115, 0, 0)
-material_override = ExtResource("5")
-mesh = SubResource("Mesh_flange")
-
-[node name="FlangeR" type="MeshInstance3D" parent="Drum"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.115, 0, 0)
-material_override = ExtResource("5")
-mesh = SubResource("Mesh_flange")
-
-[node name="CrankMesh" type="MeshInstance3D" parent="Drum"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.235, 0.07, 0)
-material_override = ExtResource("4")
-mesh = SubResource("Mesh_crank")
-
-[node name="GripMesh" type="MeshInstance3D" parent="Drum"]
-transform = Transform3D(1.5, 0, 0, 0, 1, 0, 0, 0, 1, 0.28, 0.15, 0)
-material_override = ExtResource("6")
-mesh = SubResource("Mesh_grip")
+[node name="Remote" type="RemoteTransform3D" parent="Drum"]
+remote_path = NodePath("../../Model/Drum")
+update_scale = false
 
 [node name="Muzzle" type="Marker3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, -0.04)
@@ -156,88 +37,10 @@ mesh = SubResource("Mesh_rope")
 [node name="Hook" type="Node3D" parent="."]
 top_level = true
 
-[node name="ShankMesh" type="MeshInstance3D" parent="Hook"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
-material_override = ExtResource("4")
-mesh = SubResource("Mesh_shank")
+[node name="Remote" type="RemoteTransform3D" parent="Hook"]
+remote_path = NodePath("../../Model/Hook")
+update_scale = false
 
-[node name="WeightMesh" type="MeshInstance3D" parent="Hook"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 0)
-material_override = ExtResource("6")
-mesh = SubResource("Mesh_weight")
-
-[node name="Claw1" type="Node3D" parent="Hook"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
-
-[node name="ArmMesh" type="MeshInstance3D" parent="Hook/Claw1"]
-transform = Transform3D(0.5, 0.866025, 0, -0.866025, 0.5, 0, 0, 0, 1, 0.09, 0, 0)
-material_override = ExtResource("4")
-mesh = SubResource("Mesh_claw")
-
-[node name="BarbMesh" type="MeshInstance3D" parent="Hook/Claw1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.09, 0)
-material_override = ExtResource("4")
-mesh = SubResource("Mesh_barb")
-
-[node name="Claw2" type="Node3D" parent="Hook"]
-transform = Transform3D(-0.5, 0, 0.866025, 0, 1, 0, -0.866025, 0, -0.5, 0, -0.2, 0)
-
-[node name="ArmMesh" type="MeshInstance3D" parent="Hook/Claw2"]
-transform = Transform3D(0.5, 0.866025, 0, -0.866025, 0.5, 0, 0, 0, 1, 0.09, 0, 0)
-material_override = ExtResource("4")
-mesh = SubResource("Mesh_claw")
-
-[node name="BarbMesh" type="MeshInstance3D" parent="Hook/Claw2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.09, 0)
-material_override = ExtResource("4")
-mesh = SubResource("Mesh_barb")
-
-[node name="Claw3" type="Node3D" parent="Hook"]
-transform = Transform3D(-0.5, 0, -0.866025, 0, 1, 0, 0.866025, 0, -0.5, 0, -0.2, 0)
-
-[node name="ArmMesh" type="MeshInstance3D" parent="Hook/Claw3"]
-transform = Transform3D(0.5, 0.866025, 0, -0.866025, 0.5, 0, 0, 0, 1, 0.09, 0, 0)
-material_override = ExtResource("4")
-mesh = SubResource("Mesh_claw")
-
-[node name="BarbMesh" type="MeshInstance3D" parent="Hook/Claw3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.175, 0.09, 0)
-material_override = ExtResource("4")
-mesh = SubResource("Mesh_barb")
-
-[node name="WinchSight" type="Node3D" parent="."]
-top_level = true
-visible = false
+[node name="WinchSight" parent="." instance=ExtResource("9")]
 script = ExtResource("2")
-
-[node name="Ring" type="Node3D" parent="WinchSight"]
-
-[node name="RingMesh" type="MeshInstance3D" parent="WinchSight/Ring"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
-cast_shadow = 0
-material_override = ExtResource("8")
-mesh = SubResource("Mesh_sight")
-
-[node name="TickN" type="MeshInstance3D" parent="WinchSight/Ring"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
-cast_shadow = 0
-material_override = ExtResource("8")
-mesh = SubResource("Mesh_tick")
-
-[node name="TickS" type="MeshInstance3D" parent="WinchSight/Ring"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
-cast_shadow = 0
-material_override = ExtResource("8")
-mesh = SubResource("Mesh_tick")
-
-[node name="TickE" type="MeshInstance3D" parent="WinchSight/Ring"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0.5, 0, 0)
-cast_shadow = 0
-material_override = ExtResource("8")
-mesh = SubResource("Mesh_tick")
-
-[node name="TickW" type="MeshInstance3D" parent="WinchSight/Ring"]
-transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, -0.5, 0, 0)
-cast_shadow = 0
-material_override = ExtResource("8")
-mesh = SubResource("Mesh_tick")
+material = ExtResource("8")

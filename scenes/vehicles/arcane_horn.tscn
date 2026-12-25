@@ -1,93 +1,20 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/vehicles/arcane_horn.gd" id="1"]
-[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="2"]
-[ext_resource type="Material" path="res://assets/materials/broom_wood_dark.tres" id="3"]
-[ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="4"]
-[ext_resource type="Material" path="res://assets/materials/arena_promo_red.tres" id="5"]
-
-[sub_resource type="CylinderMesh" id="Mesh_tube"]
-top_radius = 0.05
-bottom_radius = 0.03
-height = 0.26
-radial_segments = 20
-
-[sub_resource type="CylinderMesh" id="Mesh_flare"]
-top_radius = 0.17
-bottom_radius = 0.05
-height = 0.14
-radial_segments = 28
-cap_top = false
-
-[sub_resource type="TorusMesh" id="Mesh_lip"]
-inner_radius = 0.15
-outer_radius = 0.19
-rings = 32
-ring_segments = 10
-
-[sub_resource type="CylinderMesh" id="Mesh_throat"]
-top_radius = 0.15
-bottom_radius = 0.15
-height = 0.01
-radial_segments = 28
-
-[sub_resource type="TorusMesh" id="Mesh_curl"]
-inner_radius = 0.055
-outer_radius = 0.105
-rings = 28
-ring_segments = 12
-
-[sub_resource type="SphereMesh" id="Mesh_bulb"]
-radius = 0.095
-height = 0.19
-radial_segments = 22
-rings = 12
-
-[sub_resource type="CapsuleMesh" id="Mesh_clamp"]
-radius = 0.03
-height = 0.3
-radial_segments = 14
-rings = 4
+[ext_resource type="PackedScene" path="res://assets/models/prop_arcane_horn.glb" id="2"]
 
 [node name="ArcaneHorn" type="Node3D"]
 script = ExtResource("1")
 
-[node name="ClampMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.5, 0.866025, 0, -0.866025, 0.5, 0, 0, 0, 1, -0.12, -0.08, 0.02)
-material_override = ExtResource("4")
-mesh = SubResource("Mesh_clamp")
-
-[node name="CurlMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.06, 0.1)
-material_override = ExtResource("2")
-mesh = SubResource("Mesh_curl")
+[node name="Model" parent="." instance=ExtResource("2")]
 
 [node name="Bell" type="Node3D" parent="."]
 
-[node name="TubeMesh" type="MeshInstance3D" parent="Bell"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.03)
-material_override = ExtResource("2")
-mesh = SubResource("Mesh_tube")
-
-[node name="FlareMesh" type="MeshInstance3D" parent="Bell"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.23)
-material_override = ExtResource("2")
-mesh = SubResource("Mesh_flare")
-
-[node name="LipMesh" type="MeshInstance3D" parent="Bell"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.3)
-material_override = ExtResource("2")
-mesh = SubResource("Mesh_lip")
-
-[node name="ThroatMesh" type="MeshInstance3D" parent="Bell"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, -0.288)
-material_override = ExtResource("3")
-mesh = SubResource("Mesh_throat")
+[node name="Remote" type="RemoteTransform3D" parent="Bell"]
+remote_path = NodePath("../../Model/Bell")
 
 [node name="Bulb" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.21)
 
-[node name="BulbMesh" type="MeshInstance3D" parent="Bulb"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.25, 0, 0, 0)
-material_override = ExtResource("5")
-mesh = SubResource("Mesh_bulb")
+[node name="Remote" type="RemoteTransform3D" parent="Bulb"]
+remote_path = NodePath("../../Model/Bulb")

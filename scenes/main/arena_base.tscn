@@ -15,13 +15,22 @@
 [ext_resource type="Material" path="res://assets/materials/arena_conveyor.tres" id="30_arena_conveyor"]
 [ext_resource type="Material" path="res://assets/materials/arena_hazard.tres" id="31_arena_hazard"]
 [ext_resource type="Material" path="res://assets/materials/arena_promo_ball.tres" id="32_arena_promo_ball"]
-[ext_resource type="Material" path="res://assets/materials/arena_pad_teal.tres" id="33_arena_pad_teal"]
 [ext_resource type="Material" path="res://assets/materials/arena_pad_amber.tres" id="34_arena_pad_amber"]
 [ext_resource type="Material" path="res://assets/materials/arena_pit_indigo.tres" id="35_arena_pit_indigo"]
 [ext_resource type="PackedScene" path="res://scenes/audio/audio_director.tscn" id="9_audio"]
 [ext_resource type="PackedScene" path="res://scenes/vfx/vfx_director.tscn" id="10_vfx"]
 [ext_resource type="Script" path="res://scenes/traps/tumble_pad.gd" id="13_tumble_pad"]
 [ext_resource type="Script" path="res://scenes/main/invite_exit.gd" id="14_invite_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/landing_pad.tscn" id="36_landing_pad"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_shared_crate.glb" id="37_shared_crate"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_cardboard_box.glb" id="38_cardboard_box"]
+[ext_resource type="PackedScene" path="res://assets/models/env_ether_barrel.glb" id="39_ether_barrel"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_scrap_barcode_scanner.glb" id="40_ref_prop"]
+[ext_resource type="PackedScene" path="res://assets/models/crossing_balloon_chest.glb" id="41_balloon"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_mooring_post.glb" id="42_mooring"]
+[ext_resource type="PackedScene" path="res://assets/models/env_wooden_pallet.glb" id="43_pallet"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_tumble_pad.glb" id="44_tumble_pad"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_wood_signpost.glb" id="45_signpost"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_u04jg"]
 size = Vector3(1.6, 1.6, 1.6)
@@ -120,28 +129,6 @@ emission_enabled = true
 emission = Color(0.75, 0.45, 0.85, 1)
 emission_energy_multiplier = 0.55
 
-[sub_resource type="CylinderShape3D" id="Shape_1"]
-height = 0.12
-radius = 3.0
-
-[sub_resource type="CylinderMesh" id="Mesh_1"]
-radial_segments = 36
-rings = 1
-top_radius = 3.0
-bottom_radius = 3.0
-height = 0.12
-
-[sub_resource type="CylinderShape3D" id="Shape_2"]
-height = 0.04
-radius = 1.2
-
-[sub_resource type="CylinderMesh" id="Mesh_2"]
-radial_segments = 28
-rings = 1
-top_radius = 1.2
-bottom_radius = 1.2
-height = 0.04
-
 [sub_resource type="BoxShape3D" id="Shape_3"]
 size = Vector3(40.8, 1.6, 0.8)
 
@@ -223,11 +210,19 @@ radius = 1.7
 [sub_resource type="TorusMesh" id="Mesh_29"]
 inner_radius = 1.6
 outer_radius = 2.0
+rings = 20
+ring_segments = 8
 
 [sub_resource type="BoxMesh" id="Mesh_AbyssWallNorth"]
 size = Vector3(8, 7, 0.2)
 
 [sub_resource type="BoxMesh" id="Mesh_AbyssWallWest"]
+size = Vector3(0.2, 7, 8)
+
+[sub_resource type="BoxShape3D" id="Shape_AbyssWallNorth"]
+size = Vector3(8, 7, 0.2)
+
+[sub_resource type="BoxShape3D" id="Shape_AbyssWallWest"]
 size = Vector3(0.2, 7, 8)
 
 [sub_resource type="BoxShape3D" id="Shape_SignTakeoff"]
@@ -314,8 +309,12 @@ collision_mask = 0
 shape = SubResource("BoxShape3D_u04jg")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="ReferenceCrate"]
+visible = false
 material_override = ExtResource("22_arena_crate_cardboard")
 mesh = SubResource("BoxMesh_db1t7")
+
+[node name="Visual" parent="ReferenceCrate" instance=ExtResource("37_shared_crate")]
+transform = Transform3D(1.45, 0, 0, 0, 1.45, 0, 0, 0, 1.45, 0, -0.8, 0)
 
 [node name="ReferenceBarrel" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, -1.2)
@@ -325,8 +324,12 @@ collision_mask = 0
 shape = SubResource("CylinderShape3D_barrel")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="ReferenceBarrel"]
+visible = false
 material_override = ExtResource("26_arena_barrel")
 mesh = SubResource("CylinderMesh_d5wi0")
+
+[node name="Visual" parent="ReferenceBarrel" instance=ExtResource("39_ether_barrel")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, -0.8, 0)
 
 [node name="ReferenceBall" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.4, 0.8, 0.4)
@@ -336,8 +339,12 @@ collision_mask = 0
 shape = SubResource("SphereShape3D_ball")
 
 [node name="MeshInstance3D" type="MeshInstance3D" parent="ReferenceBall"]
+visible = false
 material_override = ExtResource("32_arena_promo_ball")
 mesh = SubResource("SphereMesh_lf4sr")
+
+[node name="Visual" parent="ReferenceBall" instance=ExtResource("40_ref_prop")]
+transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, -0.8, 0)
 
 [node name="PreviewCamera" type="Camera3D" parent="."]
 transform = Transform3D(0.8137334, -0.19892654, 0.5461375, 0, 0.93961036, 0.34224612, -0.58123827, -0.2784971, 0.76459235, 7.5, 5.5, 10.5)
@@ -350,9 +357,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="LowLedgeBlock"]
 shape = SubResource("BoxShape3D_ledge")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="LowLedgeBlock"]
-material_override = ExtResource("28_arena_gondola_shelf")
-mesh = SubResource("BoxMesh_ledge")
+[node name="Visual" parent="LowLedgeBlock" instance=ExtResource("43_pallet")]
+transform = Transform3D(2.4, 0, 0, 0, 1, 0, 0, 0, 1.9, 0, -0.475, 0)
 
 [node name="HighFallPlatform" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.5, 0, -2)
@@ -402,25 +408,8 @@ script = ExtResource("8_rings")
 
 [node name="Abyss" type="Node3D" parent="GreyboxArena"]
 
-[node name="LandingPad" type="StaticBody3D" parent="GreyboxArena"]
+[node name="LandingPad" parent="GreyboxArena" instance=ExtResource("36_landing_pad")]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 0, 0, 13.5)
-collision_mask = 0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/LandingPad"]
-shape = SubResource("Shape_1")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/LandingPad"]
-material_override = ExtResource("33_arena_pad_teal")
-mesh = SubResource("Mesh_1")
-
-[node name="InnerShape" type="CollisionShape3D" parent="GreyboxArena/LandingPad"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
-shape = SubResource("Shape_2")
-
-[node name="InnerMesh" type="MeshInstance3D" parent="GreyboxArena/LandingPad"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
-material_override = ExtResource("34_arena_pad_amber")
-mesh = SubResource("Mesh_2")
 
 [node name="WallNorth" type="StaticBody3D" parent="GreyboxArena/PerimeterWalls"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 0, 0.8, -20)
@@ -473,9 +462,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/CrateStackA"]
 shape = SubResource("BoxShape3D_u04jg")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/CrateStackA"]
-material_override = ExtResource("22_arena_crate_cardboard")
-mesh = SubResource("BoxMesh_db1t7")
+[node name="Visual" parent="GreyboxArena/Obstacles/CrateStackA" instance=ExtResource("38_cardboard_box")]
+transform = Transform3D(2.45, 0, 0, 0, 2.45, 0, 0, 0, 2.45, 0, -0.8, 0)
 
 [node name="CrateStackB" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(0.955336, 0, -0.29552, 0, 1, 0, 0.29552, -0, 0.955336, -10.3, 0.8, -8)
@@ -484,9 +472,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/CrateStackB"]
 shape = SubResource("BoxShape3D_u04jg")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/CrateStackB"]
-material_override = ExtResource("22_arena_crate_cardboard")
-mesh = SubResource("BoxMesh_db1t7")
+[node name="Visual" parent="GreyboxArena/Obstacles/CrateStackB" instance=ExtResource("38_cardboard_box")]
+transform = Transform3D(2.45, 0, 0, 0, 2.45, 0, 0, 0, 2.45, 0, -0.8, 0)
 
 [node name="CrateStackTop" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(0.988771, 0, -0.149438, 0, 1, 0, 0.149438, -0, 0.988771, -11.15, 2.4, -8)
@@ -495,9 +482,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/CrateStackTop"]
 shape = SubResource("BoxShape3D_u04jg")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/CrateStackTop"]
-material_override = ExtResource("22_arena_crate_cardboard")
-mesh = SubResource("BoxMesh_db1t7")
+[node name="Visual" parent="GreyboxArena/Obstacles/CrateStackTop" instance=ExtResource("38_cardboard_box")]
+transform = Transform3D(2.45, 0, 0, 0, 2.45, 0, 0, 0, 2.45, 0, -0.8, 0)
 
 [node name="BarrelA" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, -13, 0.8, 2)
@@ -506,9 +492,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/BarrelA"]
 shape = SubResource("CylinderShape3D_barrel")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/BarrelA"]
-material_override = ExtResource("26_arena_barrel")
-mesh = SubResource("CylinderMesh_d5wi0")
+[node name="Visual" parent="GreyboxArena/Obstacles/BarrelA" instance=ExtResource("39_ether_barrel")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, -0.8, 0)
 
 [node name="BarrelB" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, -11.5, 0.8, 3.2)
@@ -517,20 +502,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/BarrelB"]
 shape = SubResource("CylinderShape3D_barrel")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/BarrelB"]
-material_override = ExtResource("26_arena_barrel")
-mesh = SubResource("CylinderMesh_d5wi0")
-
-[node name="BarrelC" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
-transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, -12.4, 0.8, 4.4)
-collision_mask = 0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/BarrelC"]
-shape = SubResource("CylinderShape3D_barrel")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/BarrelC"]
-material_override = ExtResource("26_arena_barrel")
-mesh = SubResource("CylinderMesh_d5wi0")
+[node name="Visual" parent="GreyboxArena/Obstacles/BarrelB" instance=ExtResource("39_ether_barrel")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, -0.8, 0)
 
 [node name="BallObstacle" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, -8, 1.1, -13)
@@ -539,9 +512,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/BallObstacle"]
 shape = SubResource("Shape_13")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/BallObstacle"]
-material_override = ExtResource("32_arena_promo_ball")
-mesh = SubResource("Mesh_13")
+[node name="Visual" parent="GreyboxArena/Obstacles/BallObstacle" instance=ExtResource("41_balloon")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, -1.1, 0)
 
 [node name="SlalomPillarWest" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, -6, 1.6, -9)
@@ -550,9 +522,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/SlalomPillarWest"]
 shape = SubResource("Shape_14")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/SlalomPillarWest"]
-material_override = ExtResource("27_arena_gondola_pillar")
-mesh = SubResource("Mesh_14")
+[node name="Visual" parent="GreyboxArena/Obstacles/SlalomPillarWest" instance=ExtResource("42_mooring")]
+transform = Transform3D(1.4, 0, 0, 0, 1.55, 0, 0, 0, 1.4, 0, -1.6, 0)
 
 [node name="SlalomPillarCenter" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 1.4, 1.6, -9)
@@ -561,9 +532,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/SlalomPillarCenter"]
 shape = SubResource("Shape_14")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/SlalomPillarCenter"]
-material_override = ExtResource("27_arena_gondola_pillar")
-mesh = SubResource("Mesh_14")
+[node name="Visual" parent="GreyboxArena/Obstacles/SlalomPillarCenter" instance=ExtResource("42_mooring")]
+transform = Transform3D(1.4, 0, 0, 0, 1.55, 0, 0, 0, 1.4, 0, -1.6, 0)
 
 [node name="SlalomPillarEast" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 6, 1.6, -9)
@@ -572,9 +542,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/SlalomPillarEast"]
 shape = SubResource("Shape_14")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/SlalomPillarEast"]
-material_override = ExtResource("27_arena_gondola_pillar")
-mesh = SubResource("Mesh_14")
+[node name="Visual" parent="GreyboxArena/Obstacles/SlalomPillarEast" instance=ExtResource("42_mooring")]
+transform = Transform3D(1.4, 0, 0, 0, 1.55, 0, 0, 0, 1.4, 0, -1.6, 0)
 
 [node name="GatePillarWest" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, -2.6, 2.2, -5.5)
@@ -616,9 +585,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/LookoutStep1"]
 shape = SubResource("Shape_20")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/LookoutStep1"]
-material_override = ExtResource("25_arena_pallet_wood")
-mesh = SubResource("Mesh_20")
+[node name="Visual" parent="GreyboxArena/Obstacles/LookoutStep1" instance=ExtResource("38_cardboard_box")]
+transform = Transform3D(3.69, 0, 0, 0, 0.92, 0, 0, 0, 3.69, 0, -0.3, 0)
 
 [node name="LookoutStep2" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, -13, 0.6, 13)
@@ -627,9 +595,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/LookoutStep2"]
 shape = SubResource("Shape_21")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/LookoutStep2"]
-material_override = ExtResource("25_arena_pallet_wood")
-mesh = SubResource("Mesh_21")
+[node name="Visual" parent="GreyboxArena/Obstacles/LookoutStep2" instance=ExtResource("38_cardboard_box")]
+transform = Transform3D(3.69, 0, 0, 0, 1.84, 0, 0, 0, 3.69, 0, -0.6, 0)
 
 [node name="LookoutPlatform" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, -15.4, 1.2, 13)
@@ -638,9 +605,8 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Obstacles/LookoutPlatform"]
 shape = SubResource("Shape_22")
 
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/Obstacles/LookoutPlatform"]
-material_override = ExtResource("25_arena_pallet_wood")
-mesh = SubResource("Mesh_22")
+[node name="Visual" parent="GreyboxArena/Obstacles/LookoutPlatform" instance=ExtResource("38_cardboard_box")]
+transform = Transform3D(4.92, 0, 0, 0, 3.69, 0, 0, 0, 4.92, 0, -1.2, 0)
 
 [node name="AbyssRimNorth" type="MeshInstance3D" parent="GreyboxArena/Abyss"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 15, 0.07, 9.8)
@@ -716,20 +682,44 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -3.5, 10.1)
 material_override = ExtResource("35_arena_pit_indigo")
 mesh = SubResource("Mesh_AbyssWallNorth")
 
+[node name="Body" type="StaticBody3D" parent="GreyboxArena/Abyss/AbyssWallNorth"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssWallNorth/Body"]
+shape = SubResource("Shape_AbyssWallNorth")
+
 [node name="AbyssWallSouth" type="MeshInstance3D" parent="GreyboxArena/Abyss"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, -3.5, 17.9)
 material_override = ExtResource("35_arena_pit_indigo")
 mesh = SubResource("Mesh_AbyssWallNorth")
+
+[node name="Body" type="StaticBody3D" parent="GreyboxArena/Abyss/AbyssWallSouth"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssWallSouth/Body"]
+shape = SubResource("Shape_AbyssWallNorth")
 
 [node name="AbyssWallWest" type="MeshInstance3D" parent="GreyboxArena/Abyss"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.1, -3.5, 14)
 material_override = ExtResource("35_arena_pit_indigo")
 mesh = SubResource("Mesh_AbyssWallWest")
 
+[node name="Body" type="StaticBody3D" parent="GreyboxArena/Abyss/AbyssWallWest"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssWallWest/Body"]
+shape = SubResource("Shape_AbyssWallWest")
+
 [node name="AbyssWallEast" type="MeshInstance3D" parent="GreyboxArena/Abyss"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.9, -3.5, 14)
 material_override = ExtResource("35_arena_pit_indigo")
 mesh = SubResource("Mesh_AbyssWallWest")
+
+[node name="Body" type="StaticBody3D" parent="GreyboxArena/Abyss/AbyssWallEast"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/Abyss/AbyssWallEast/Body"]
+shape = SubResource("Shape_AbyssWallWest")
 
 [node name="OrderLabel" type="Label3D" parent="GreyboxArena/TestRings/TestRing1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.0000, -0.0000, 2.7000)
@@ -770,14 +760,8 @@ script = ExtResource("13_tumble_pad")
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/TumblePad"]
 shape = SubResource("Shape_TumblePad")
 
-[node name="PadMesh" type="MeshInstance3D" parent="GreyboxArena/TumblePad"]
-material_override = ExtResource("31_arena_hazard")
-mesh = SubResource("Mesh_TumblePad")
-
-[node name="PadInnerMesh" type="MeshInstance3D" parent="GreyboxArena/TumblePad"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
-material_override = ExtResource("34_arena_pad_amber")
-mesh = SubResource("Mesh_TumblePadInner")
+[node name="Visual" parent="GreyboxArena/TumblePad" instance=ExtResource("44_tumble_pad")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
 
 [node name="SignAbyss" type="StaticBody3D" parent="GreyboxArena"]
 transform = Transform3D(0.258819, 0, -0.965926, 0, 1, 0, 0.965926, 0, 0.258819, 10, 0.75, 14)
@@ -786,21 +770,20 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/SignAbyss"]
 shape = SubResource("Shape_SignTakeoff")
 
-[node name="PostMesh" type="MeshInstance3D" parent="GreyboxArena/SignAbyss"]
-material_override = SubResource("Mat_gate")
-mesh = SubResource("Mesh_SignTakeoffPost")
+[node name="PostVisual" parent="GreyboxArena/SignAbyss" instance=ExtResource("45_signpost")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -0.1)
 
 [node name="PanelMesh" type="MeshInstance3D" parent="GreyboxArena/SignAbyss"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.12)
 material_override = SubResource("Mat_pad")
 mesh = SubResource("Mesh_SignTakeoffPanel")
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignAbyss"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.09)
-pixel_size = 0.0045
-font_size = 42
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.25)
+pixel_size = 0.00225
+font_size = 84
 modulate = Color(1, 0.98, 0.9, 1)
-outline_size = 8
+outline_size = 4
 text = "ABISMO
 queda = retorno seguro"
 
@@ -811,21 +794,20 @@ collision_mask = 0
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/SignTumble"]
 shape = SubResource("Shape_SignTakeoff")
 
-[node name="PostMesh" type="MeshInstance3D" parent="GreyboxArena/SignTumble"]
-material_override = SubResource("Mat_gate")
-mesh = SubResource("Mesh_SignTakeoffPost")
+[node name="PostVisual" parent="GreyboxArena/SignTumble" instance=ExtResource("45_signpost")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -0.1)
 
 [node name="PanelMesh" type="MeshInstance3D" parent="GreyboxArena/SignTumble"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.12)
 material_override = SubResource("Mat_pad")
 mesh = SubResource("Mesh_SignTakeoffPanel")
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignTumble"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.09)
-pixel_size = 0.0038
-font_size = 36
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.25)
+pixel_size = 0.0019
+font_size = 72
 modulate = Color(1, 0.98, 0.9, 1)
-outline_size = 8
+outline_size = 4
 text = "TOMBO — pise no pad vermelho ao lado
 chapéu e barba voam! Recolha com [E]"
 

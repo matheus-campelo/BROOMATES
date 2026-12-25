@@ -10,7 +10,6 @@ const MAX_PEAK: float = 0.89
 const LOOP_CROSSFADE_SEC: float = 0.25
 const TAIL_FADE_SEC: float = 0.003
 
-
 static func render(recipe: SfxRecipeData, seed_value: int) -> AudioStreamWAV:
 	var samples: PackedFloat32Array = render_samples(recipe, seed_value)
 	var stream: AudioStreamWAV = AudioStreamWAV.new()
