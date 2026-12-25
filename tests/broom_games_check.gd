@@ -51,6 +51,19 @@ func _stand(slot: int, there: Vector3) -> void:
 	await _until(func() -> bool: return _probe.place(slot).distance_to(there) < 0.5)
 
 
+## As the host puts back whoever fell.
+func _put(slot: int, there: Vector3) -> void:
+	var crew: WizardCrew = _probe.crew()
+	(current_scene.get_node(^"GreyboxArena") as GreyboxArena).place_wizard(crew.wizard_at(slot), there)
+
+
+## In front of a counter or a stand, where its key works.
+func _put_at(slot: int, point: Interactable) -> void:
+	var there: Vector3 = point.global_position + Vector3(0.0, -0.8, -0.9)
+	_put(slot, there)
+	await _until(func() -> bool: return _probe.own_place(slot).distance_to(there) < 0.5)
+
+
 func _aim(slot: int, there: Vector3) -> void:
 	_probe.look_at.rpc_id(_net.peer_at(slot), there)
 
@@ -163,6 +176,13 @@ func _tap(slot: int, key: Key) -> void:
 	_press(slot, key, true)
 	await _wait(0.1)
 	_press(slot, key, false)
+
+
+## What cannot be undone asks for the key again.
+func _press_twice(slot: int) -> void:
+	for time: int in 2:
+		await _tap(slot, KEY_E)
+		await _wait(0.2)
 
 
 func _press(slot: int, key: Key, down: bool) -> void:

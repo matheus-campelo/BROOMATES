@@ -37,6 +37,9 @@ var bait_out: bool = false
 var fall_lines: PackedStringArray = ["", ""]
 ## The spell that a player on foot has ready, if any. SpellSync writes it.
 var spell_line: String = ""
+## What came in the contract, until this player reads it or gets aboard. NightSale
+## writes it.
+var stamps_line: String = ""
 
 var _has_read_contract: bool = false
 var _seat: SeatController = null
@@ -77,6 +80,9 @@ func _on_foot_text(anchored: bool) -> String:
 	var hands: CarryHands = CarryHands.of(_p1)
 	if hands.raised.is_up():
 		return ""
+	var thing: Interactable = Interactable.near(_p1)
+	if thing != null and thing.comes_first:
+		return thing.words
 	var altar: SpellAltar = SpellAltar.near(_p1)
 	if hands.get_held_body() is Grimoire:
 		if altar != null and altar.state == SpellAltar.State.COPYING:
@@ -84,8 +90,11 @@ func _on_foot_text(anchored: bool) -> String:
 		if anchored and _near_broom(_p1) and not _cargo_full():
 			return "[E] Guardar o Grimório no cesto · [Tab] Ler"
 		return "[Tab] Ler · [F] Arremessar · [E] Soltar o Grimório"
-	if not hands.is_busy() and _item_in_reach(_p1) is Grimoire:
+	var item: RigidBody3D = null if hands.is_busy() else _item_in_reach(_p1)
+	if item is Grimoire:
 		return "[E] Pegar o Grimório"
+	if item is LootItem and not _is_carried(item):
+		return "[E] Pegar %s (%d moedas)" % [_name_of(item), ItemWorth.points_of(item)]
 	var text: String = super(anchored)
 	if text == "" and altar != null and altar.state == SpellAltar.State.LIT:
 		return "Traga o Grimório para copiar %s" % altar.spell.display_name
@@ -100,12 +109,18 @@ func _sub_text(_anchored: bool) -> String:
 	if not _seat.is_seated():
 		if not fall_lines[0].is_empty():
 			return fall_lines[1]
+		var page: RaisedPage.Page = CarryHands.of(_p1).raised.page
+		if page == RaisedPage.Page.CONTRACT:
+			_has_read_contract = true
+			stamps_line = ""
+			return ""
+		if not stamps_line.is_empty():
+			return stamps_line
 		if not spell_line.is_empty():
 			return spell_line
-		var page: RaisedPage.Page = CarryHands.of(_p1).raised.page
-		_has_read_contract = _has_read_contract or page == RaisedPage.Page.CONTRACT
 		return ("[G] Contrato da Guilda" if not _has_read_contract
 				and page == RaisedPage.Page.NONE else "")
+	stamps_line = ""
 	var words: PackedStringArray = []
 	if _is_line_full():
 		var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())

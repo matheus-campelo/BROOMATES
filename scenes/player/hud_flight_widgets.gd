@@ -41,6 +41,7 @@ const DENIALS: Dictionary[StringName, String] = {
 	&"flight_for_pairs": "Os outros voos são só para dupla",
 	&"flight_without_crane": "Neste voo ninguém paira a vassoura no lugar",
 	&"expedition_needs_crew": "Expedição é de 2 a 4: chame alguém no orelhão da vila",
+	&"sale_open": "Fechem a venda no balcão da Guilda antes de sair",
 }
 const DENIED_OTHERWISE: String = "Não deu — tente perto da vassoura ancorada"
 ## Espelha Broom.LandingState (ordem travada no broom.gd); int p/ nao

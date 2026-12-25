@@ -8,9 +8,6 @@ const TARGET_LAYER_BIT: int = 1 << TARGET_LAYER - 1
 const WALL_LAYER_BIT: int = 1
 ## The rope's length.
 const REACH_M: float = 14.0
-## Cosine of the widest angle between the aim and a target it still means. The camera
-## looks over the wizard's shoulder and not from its eyes, so a tight one would miss.
-const CONE_COS: float = 0.94
 const MAX_CANDIDATES: int = 16
 
 
@@ -41,11 +38,12 @@ static func hook_point(body: Node3D) -> Vector3:
 	return ring.global_position if ring != null else body.global_position
 
 
-## The target nearest to the middle of the aim that the rope reaches with nothing in
-## between, or null.
-static func pick(world: World3D, eye: Vector3, aim: Vector3, muzzle: Vector3) -> PhysicsBody3D:
+## The target nearest to the middle of the aim, no farther from it than cone_cos, that the
+## rope reaches with nothing in between, or null.
+static func pick(world: World3D, eye: Vector3, aim: Vector3, muzzle: Vector3,
+		cone_cos: float) -> PhysicsBody3D:
 	var best: PhysicsBody3D = null
-	var best_cos: float = CONE_COS
+	var best_cos: float = cone_cos
 	for body: PhysicsBody3D in _within_reach(world, muzzle):
 		var at: Vector3 = hook_point(body)
 		var cos_off: float = (at - eye).normalized().dot(aim)

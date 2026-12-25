@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CosmeticData" format=3]
+
+[ext_resource type="Script" path="res://data/cosmetics/cosmetic_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"leaky_bucket"
+display_name = "Balde furado"
+slot = &"hat"
+unlock_hint = "Perder o Grimório na primeira noite"

@@ -5,13 +5,15 @@ extends Node
 ## where it is belong to CrateSync.
 ##
 ## Tree: OnlineWorld (online_world.tscn)
-##       |- GreyboxArena, VfxDirector, WizardCrew, Broom, BroomSync
+##       |- GreyboxArena, VfxDirector, WizardPlayer, WizardCrew, Broom, BroomSync
 ##       |- Crates > Grimoire; CrateSync; Route > Island > SpellAltar, any number
 ##       '- GrimoireSync (Node, after all of them)
 
 const RESCUE_S: float = 60.0
 const NO_ALTAR: int = -1
 const RISE_SPEED: float = 5.0
+## What the Guild gives whoever loses the book on the very first night (GDD 6.3).
+const BUCKET: CosmeticData = preload("res://data/cosmetics/leaky_bucket.tres")
 
 ## In tree order, the same on every computer.
 var _altars: Array[SpellAltar] = []
@@ -25,6 +27,8 @@ var _channel_s: float = 0.0
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _game: GameManagerNode = get_node(^"/root/GameManager")
+@onready var _economy: EconomyManagerNode = get_node(^"/root/EconomyManager")
+@onready var _hud: PlayerHud = $"../WizardPlayer/PlayerHud"
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
 @onready var _vfx: VfxDirector = $"../VfxDirector"
 @onready var _crew: WizardCrew = $"../WizardCrew"
@@ -102,6 +106,11 @@ func _float(delta: float) -> void:
 		rescue()
 	elif _drift_s == Grimoire.LOST:
 		_share(_copied, _copying, Grimoire.LOST)
+		if (_game.cycle == 1 and _game.night == 1
+				and not _economy.cosmetics_unlocked.has(BUCKET.id)):
+			share_bucket()
+			for guest: int in _crew.get_guests():
+				share_bucket.rpc_id(guest)
 	else:
 		_book.global_position.y = move_toward(_book.global_position.y,
 				_arena.get_prop_return_point().y + 0.12 * sin(_drift_s * 2.0), RISE_SPEED * delta)
@@ -146,3 +155,10 @@ func share_book(copied: PackedInt32Array, copying: int, drift_s: float) -> void:
 		_altars[altar].show_state(SpellAltar.State.DARK if _copied.has(altar)
 				else SpellAltar.State.COPYING if altar == _copying
 				else SpellAltar.State.LIT, _book)
+
+
+## Host to guest: the group earned the hat.
+@rpc("authority", "call_remote", "reliable")
+func share_bucket() -> void:
+	_economy.unlock_cosmetic(BUCKET.id)
+	_hud.show_news("O Grimório se perdeu. Conquista: %s" % BUCKET.display_name)

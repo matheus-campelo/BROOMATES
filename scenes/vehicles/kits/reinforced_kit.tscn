@@ -1,0 +1,144 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/broom_teal.tres" id="4"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_band"]
+top_radius = 0.125
+bottom_radius = 0.125
+height = 0.1
+radial_segments = 24
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_hoop"]
+inner_radius = 0.43
+outer_radius = 0.5
+rings = 28
+ring_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_plate"]
+size = Vector3(0.16, 0.44, 0.06)
+
+[sub_resource type="BoxMesh" id="BoxMesh_fin"]
+size = Vector3(0.86, 0.07, 0.42)
+
+[sub_resource type="BoxMesh" id="BoxMesh_tip"]
+size = Vector3(0.12, 0.11, 0.46)
+
+[sub_resource type="BoxMesh" id="BoxMesh_rudder"]
+size = Vector3(0.07, 0.46, 0.4)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_flange"]
+top_radius = 0.2
+bottom_radius = 0.2
+height = 0.05
+radial_segments = 24
+rings = 1
+
+[node name="ReinforcedKit" type="Node3D"]
+
+[node name="Band" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -1.12)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("1")
+mesh = SubResource("CylinderMesh_band")
+
+[node name="Band2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, -0.24)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("1")
+mesh = SubResource("CylinderMesh_band")
+
+[node name="Band3" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0.24)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("1")
+mesh = SubResource("CylinderMesh_band")
+
+[node name="Hoop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 1.08)
+material_override = ExtResource("1")
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("TorusMesh_hoop")
+
+[node name="Plate" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, 0.64279, 0.35238, -0.16, 1.37568)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("3")
+mesh = SubResource("BoxMesh_plate")
+
+[node name="Plate2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, -0.64279, 0.35238, -0.16, 0.78432)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("3")
+mesh = SubResource("BoxMesh_plate")
+
+[node name="Plate3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.64279, 0, -0.76604, 0, 1, 0, 0.76604, 0, -0.64279, -0.35238, -0.16, 0.78432)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("3")
+mesh = SubResource("BoxMesh_plate")
+
+[node name="Plate4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.64279, 0, -0.76604, 0, 1, 0, 0.76604, 0, 0.64279, -0.35238, -0.16, 1.37568)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("3")
+mesh = SubResource("BoxMesh_plate")
+
+[node name="Fin" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.89967, -0.15864, -0.40674, 0.17365, 0.98481, 0, 0.40056, -0.07063, 0.91355, 0.68, 0.06, 1.72)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("4")
+mesh = SubResource("BoxMesh_fin")
+
+[node name="Fin2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.89967, 0.15864, 0.40674, -0.17365, 0.98481, 0, -0.40056, -0.07063, 0.91355, -0.68, 0.06, 1.72)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("4")
+mesh = SubResource("BoxMesh_fin")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.89967, -0.15864, -0.40674, 0.17365, 0.98481, 0, 0.40056, -0.07063, 0.91355, 1.07, 0.135, 1.9)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("3")
+mesh = SubResource("BoxMesh_tip")
+
+[node name="Tip2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.89967, 0.15864, 0.40674, -0.17365, 0.98481, 0, -0.40056, -0.07063, 0.91355, -1.07, 0.135, 1.9)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("3")
+mesh = SubResource("BoxMesh_tip")
+
+[node name="Rudder" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.91355, 0.40674, 0, -0.40674, 0.91355, 0, 0.44, 2.02)
+material_override = ExtResource("4")
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("BoxMesh_rudder")
+
+[node name="Flange" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0.2, 0.2, -2.29)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("3")
+mesh = SubResource("CylinderMesh_flange")
+
+[node name="Flange2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, -0.2, 0.2, -2.29)
+cast_shadow = 0
+visibility_range_end = 60.0
+material_override = ExtResource("3")
+mesh = SubResource("CylinderMesh_flange")

@@ -49,12 +49,6 @@ func _drop(there: Vector3) -> void:
 	_probe.crate(WinchProbe.BOOK).global_position = there
 
 
-## As the host puts back whoever fell.
-func _put(slot: int, there: Vector3) -> void:
-	var crew: WizardCrew = _probe.crew()
-	(current_scene.get_node(^"GreyboxArena") as GreyboxArena).place_wizard(crew.wizard_at(slot), there)
-
-
 func _put_beside_altar(slot: int, altar: int) -> void:
 	_put(slot, _altar(altar) + Vector3(0.0, 0.1, 1.9))
 

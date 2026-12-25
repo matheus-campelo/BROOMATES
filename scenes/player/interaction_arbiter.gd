@@ -152,9 +152,9 @@ func _arbitrate_unified_interact() -> void:
 	if partner != null and not _hands.is_busy():
 		_help_up(partner)
 		return
-	if _hands.try_grab_or_release():
-		return
 	var thing: Interactable = Interactable.near(_wizard)
+	if (thing == null or not thing.comes_first) and _hands.try_grab_or_release():
+		return
 	if thing != null:
 		thing.used.emit(_wizard)
 		return

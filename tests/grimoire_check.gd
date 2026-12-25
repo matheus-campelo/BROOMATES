@@ -3,10 +3,10 @@ extends BookGamesCheck
 ## book, copy spells from the altars, and let the book fall three times.
 ## Intent: docs/PROGRESS.md M2.4 "transcrição canaliza 3s com luz/som, 1 por altar por
 ## noite (altar apaga), leitura diegética sem pausar e sem menu em tela cheia; Grimório
-## caído flutua 60s com farol", M2.7d "canalização de 3s do altar com VFX", docs/GDD.md
-## 3.3 for what a copy is worth and who may rescue the book, and docs/CONTRACTS.md 7 for
-## the night, the coins and the quota that every game hears from the host, whoever enters
-## later too.
+## caído flutua 60s com farol", M2.7d "canalização de 3s do altar com VFX", M2.6 for the
+## basket's prompt, docs/GDD.md 3.3 for what a copy is worth and who may rescue the book,
+## 6.3 for the hat that losing it can earn, and docs/CONTRACTS.md 7 for the night, the
+## coins and the quota that every game hears from the host, whoever enters later too.
 ## Run: godot --headless --path . --script res://tests/grimoire_check.gd
 
 const READER: int = 1
@@ -28,6 +28,8 @@ func _play() -> void:
 	await _a_fallen_book_floats_until_somebody_has_it()
 	await _the_winch_rescues_it_too()
 	await _after_a_minute_it_is_lost_until_the_next_night()
+	await _the_basket_says_that_it_holds_the_book()
+	await _losing_it_on_the_first_night_earns_the_bucket()
 	await _close_room()
 	_finish("GRIMOIRE")
 
@@ -157,8 +159,7 @@ func _the_winch_rescues_it_too() -> void:
 func _after_a_minute_it_is_lost_until_the_next_night() -> void:
 	_drop(UNDER_THE_PIT)
 	await _floats("it falls a third time")
-	var sync: GrimoireSync = current_scene.get_node(^"GrimoireSync") as GrimoireSync
-	sync._physics_process(55.0)
+	_let_55_seconds_go_by()
 	_equal(_probe.all_show("book_there"), _in_each_game(true), "55 s later it is still there")
 	await _all_show("book_there", false, "after the minute no game has it any more")
 	await _all_show("altars", [DARK, LIT, LIT, DARK, LIT], "and its altars stay dark")
@@ -167,6 +168,31 @@ func _after_a_minute_it_is_lost_until_the_next_night() -> void:
 	await _all_show("page", "Em branco", "a blank one")
 	await _all_show("altars", [LIT, LIT, LIT, LIT, LIT], "and every altar is lit")
 	_equal(_book().distance_to(_pedestal() + Vector3.UP) < 0.3, true, "it waits on its stand by the broom")
+
+
+## M2.6 corrects a prompt that called whatever was in there a box.
+func _the_basket_says_that_it_holds_the_book() -> void:
+	var broom: Broom = _probe.broom()
+	broom.get_cargo().deposit(_probe.crate(WinchProbe.BOOK), broom.global_position)
+	_put(LATE, broom.to_global(Vector3(-1.7, -0.6, 0.0)))
+	await _shows(LATE, "prompt", "[E] Embarcar · [F] Tirar Grimório do cesto")
+	broom.get_cargo().retrieve()
+
+
+## GDD 6.3, the hat for "Perder o Grimório na primeira noite".
+func _losing_it_on_the_first_night_earns_the_bucket() -> void:
+	_equal(_probe.all_show("unlocked"), _in_each_game([]), "on any other night a lost book earns nothing")
+	_game.start_night(1, 1)
+	await _all_show("altars", [LIT, LIT, LIT, LIT, LIT], "on the very first night")
+	_drop(UNDER_THE_PIT)
+	await _floats("it falls")
+	_let_55_seconds_go_by()
+	await _all_show("unlocked", [&"leaky_bucket"], "and once it is lost, every game has the bucket")
+	await _shows(LATE, "denied", "Conquista: Balde furado")
+
+
+func _let_55_seconds_go_by() -> void:
+	(current_scene.get_node(^"GrimoireSync") as GrimoireSync)._physics_process(55.0)
 
 
 func _places_of(slot: int) -> Array:

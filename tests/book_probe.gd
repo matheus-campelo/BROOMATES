@@ -1,7 +1,7 @@
 class_name BookProbe
 extends WinchProbe
 ## WinchProbe for grimoire_check: also tells what each game shows of the book, of the
-## altars and of the contract in anybody's hands.
+## altars, of the contract in anybody's hands and of the hats that the group earned.
 
 
 func _observe() -> Dictionary:
@@ -27,6 +27,7 @@ func _observe() -> Dictionary:
 		"clock": clock.text if clock.is_visible_in_tree() else "",
 		"altars": altars.map(func(altar: SpellAltar) -> int: return altar.state),
 		"channels": altars.map(_shown_by),
+		"unlocked": (get_node(^"/root/EconomyManager") as EconomyManagerNode).cosmetics_unlocked,
 		"paused": get_tree().paused,
 	})
 	return report
@@ -53,4 +54,5 @@ func cheat_at_book(victim: int) -> void:
 	for target: int in [NetworkManagerNode.HOST_ID, victim]:
 		(world.get_node(^"GrimoireSync") as GrimoireSync).share_book.rpc_id(
 				target, PackedInt32Array([0, 1, 2, 3, 4]), -1, Grimoire.LOST)
-		game.share_night.rpc_id(target, 4, 3, GameManagerNode.SETTLEMENT, 99999, 1)
+		game.share_night.rpc_id(target, 4, 3, GameManagerNode.SETTLEMENT, 99999, 1,
+				&"turbo_broom")

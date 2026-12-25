@@ -3,13 +3,14 @@ extends Node
 ## Which night it is and what the group is doing in it (GDD 2.1 and 2.2, CONTRACTS 5.3).
 ## Only the host runs this; whoever calls has already checked who asked. The other
 ## computers hear from it the clock of the storm, and which night it is with the group's
-## coins and quota, which are what everybody reads in the contract.
+## coins, quota and broom.
 
 signal phase_changed(new_phase: StringName)
 signal night_started(cycle: int, night: int)
 ## Once a second while the storm is on its way.
 signal storm_timer_updated(seconds_left: float)
 signal storm_expired
+signal stamps_given
 
 const NIGHTS_PER_CYCLE: int = 3
 
@@ -24,6 +25,12 @@ const NO_STORM: float = -1.0
 var cycle: int = 1
 var night: int = 1
 var phase: StringName = PREPARATION
+## Who earned what on the night just sold, as NightStamps.give writes it; empty before
+## the first sale. NightSale brings it to everybody.
+var stamps: PackedInt32Array = []:
+	set(value):
+		stamps = value
+		stamps_given.emit()
 ## Host only: seconds until the storm arrives, 0 once it is here.
 var _storm_s: float = NO_STORM
 
@@ -129,17 +136,20 @@ func _tell_night() -> void:
 	for slot: int in NetworkManagerNode.MAX_PLAYERS:
 		var guest: int = _net.peer_at(slot)
 		if guest != 0 and guest != NetworkManagerNode.HOST_ID:
-			share_night.rpc_id(guest, cycle, night, phase, _economy.balance, _economy.quota)
+			share_night.rpc_id(guest, cycle, night, phase, _economy.balance, _economy.quota,
+					_economy.broom_id)
 
 
-## Host to guest: which night it is, and how far from the quota the group is.
+## Host to guest: which night it is, how far from the quota the group is and its broom.
 @rpc("authority", "call_remote", "reliable")
-func share_night(new_cycle: int, new_night: int, new_phase: StringName, balance: int, quota: int) -> void:
+func share_night(new_cycle: int, new_night: int, new_phase: StringName, balance: int, quota: int,
+		broom_id: StringName) -> void:
 	cycle = new_cycle
 	night = new_night
 	_economy.cycle = cycle
 	_economy.balance = balance
 	_economy.quota = quota
+	_economy.broom_id = broom_id
 	if new_phase != phase:
 		_set_phase(new_phase)
 
