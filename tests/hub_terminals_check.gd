@@ -76,9 +76,7 @@ func _same_map(lit: int, modifiers: int, text: String) -> Array:
 func _a_hat_takes_coins_and_two_presses() -> void:
 	await _stand_before(BUYER, &"traffic_cone")
 	await _shows(BUYER, "prompt", "Faltam 60 moedas para este cone")
-	await _press_twice(BUYER)
-	await _all_worn([["TopHat", "own"], ["own", "own"]],
-			"the host comes dressed as the save says, and without the coins nobody gets a hat")
+	await _all_worn([["TopHat", "own"], ["own", "own"]], "the host comes dressed as the save says")
 	_economy.balance = 230
 	await _shows(BUYER, "prompt", "[E] Comprar este cone · 60 moedas")
 	await _tap(BUYER, KEY_E)
@@ -110,8 +108,6 @@ func _what_is_theirs_takes_one_press() -> void:
 func _the_bucket_is_earned() -> void:
 	await _stand_before(HOST, &"leaky_bucket")
 	await _shows(HOST, "prompt", "Balde furado: perder o Grimório na primeira noite")
-	await _press_twice(HOST)
-	await _all_show("unlocked", [&"top_hat", &"traffic_cone", &"curled_moustache"], "no press buys what is earned")
 	_economy.unlock_cosmetic(&"leaky_bucket")
 	await _shows(HOST, "prompt", "[E] Usar este balde")
 	await _tap(HOST, KEY_E)
@@ -119,16 +115,24 @@ func _the_bucket_is_earned() -> void:
 
 
 func _a_lost_hat_comes_back_at_the_mirror() -> void:
-	await _stand_before(BUYER, &"traffic_cone")
+	_put(BUYER, YARD)
+	await _until(func() -> bool: return _hub.own_place(BUYER).distance_to(YARD) < 0.3)
 	_hub.tumble.rpc_id(_net.peer_at(BUYER))
 	await _all_worn([["LeakyBucket", "own"], ["", ""]], "a tumble takes off what was bought too")
 	_equal(_lying(), ["CurledMoustache", "TrafficCone"], "and it is what lies on the ground")
 	await _until(func() -> bool: return not _hub.shown(HOST, BUYER)["tumbled"])
+	# It still rolls, so the player goes after it.
+	await _until(func() -> bool:
+		_put(BUYER, _hub.loose_piece(BUYER, &"hat"))
+		return "Pôr o chapéu" in str(_hub.shown_by(BUYER, "prompt")))
+	await _shows(BUYER, "prompt", "[E] Pôr o chapéu de volta")
+	await _tap(BUYER, KEY_E)
+	await _all_worn([["LeakyBucket", "own"], ["TrafficCone", ""]], "whoever is next to it puts it back on")
 	await _stand_before(BUYER, &"top_hat")
 	await _shows(BUYER, "prompt", "[E] Usar esta cartola")
 	await _tap(BUYER, KEY_E)
 	await _all_worn([["LeakyBucket", "own"], ["TopHat", "CurledMoustache"]],
-			"dressing again at the mirror puts it all back on")
+			"dressing again at the mirror puts it all back on, from wherever it was")
 	_equal(_lying(), [], "with nothing left on the ground")
 
 

@@ -17,6 +17,11 @@ func stand_of(id: StringName) -> CosmeticStand:
 	return null
 
 
+## Where the game of `viewer` shows the loose hat or beard.
+func loose_piece(viewer: int, slot: StringName) -> Vector3:
+	return _report(viewer)["loose"].get(slot, Vector3.INF)
+
+
 func _observe() -> Dictionary:
 	var report: Dictionary = super()
 	var marks: Dictionary[StringName, String] = {}
@@ -26,10 +31,14 @@ func _observe() -> Dictionary:
 	for body: Node in get_tree().get_nodes_in_group(&"players"):
 		worn[_slot_shown(body)] = SLOTS.keys().map(func(slot: StringName) -> String:
 			return _on_bone(body, slot))
+	var loose: Dictionary[StringName, Vector3] = {}
+	for prop: DetachedProp in get_tree().get_nodes_in_group(&"detached_cosmetic"):
+		loose[prop.slot] = prop.global_position
 	report.merge({
 		"routes": _on_the_map(),
 		"marks": marks,
 		"worn": worn,
+		"loose": loose,
 	})
 	return report
 

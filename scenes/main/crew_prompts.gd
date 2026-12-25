@@ -90,7 +90,9 @@ func _on_foot_text(anchored: bool) -> String:
 		if anchored and _near_broom(_p1) and not _cargo_full():
 			return "[E] Guardar o Grimório no cesto · [Tab] Ler"
 		return "[Tab] Ler · [F] Arremessar · [E] Soltar o Grimório"
-	var item: RigidBody3D = null if hands.is_busy() else _item_in_reach(_p1)
+	var item: RigidBody3D = null
+	if not hands.is_busy() and _piece_in_reach(_p1) == null:
+		item = _item_in_reach(_p1)
 	if item is Grimoire:
 		return "[E] Pegar o Grimório"
 	if item is LootItem and not _is_carried(item):
