@@ -215,7 +215,6 @@ func _on_disembarked() -> void:
 	_hands.set_input_enabled(_hands_input_allowed())
 func _hands_input_allowed() -> bool: return accepts_local_input and _state == State.ACTIVE
 func get_movement_reference() -> WizardPlayer: return _movement_reference
-
 func get_stamina() -> float: return _stamina.current()
 func is_winded() -> bool: return _stamina.is_winded()
 func is_crouching() -> bool: return _posture.is_crouching()
@@ -236,6 +235,7 @@ func _on_raised_changed() -> void:
 		_input.gate.enter(InputGate.State.READING if is_reading else InputGate.State.ON_FOOT)
 	if owns_presentation:
 		_camera_rig.set_inspect_zoom(is_reading)
+		_hud.show_reticle(not is_reading)
 func _on_item_grabbed(_b: RigidBody3D, _w: int) -> void: _visual_root.play_pickup()
 func reattach_cosmetic(slot: StringName) -> void: _cosmetics.reattach(slot)
 
