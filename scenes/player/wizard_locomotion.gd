@@ -9,6 +9,8 @@ extends RefCounted
 const SHARED_TURN: float = 0.3
 ## Whoever helps carry catches up with the one who leads, who walks as fast otherwise.
 const HELPER_SPEED: float = 1.2
+## A jump on level ground lands just above it, so only a longer fall shakes the camera.
+const KNEES_TAKE_MPS: float = 6.0
 
 var _wizard: WizardPlayer = null
 var _input: PlayerInput = null
@@ -83,8 +85,8 @@ func process_active(delta: float) -> void:
 	if not was_on_floor and _wizard.is_on_floor():
 		var impact_speed: float = -_last_air_vy
 		_last_air_vy = 0.0
-		if impact_speed > 6.0 and _wizard.owns_presentation:
-			_camera_rig.add_shake(clampf((impact_speed - 6.0) / 10.0, 0.0, 0.6))
+		if _wizard.owns_presentation:
+			_camera_rig.add_shake(CameraJuice.DEFAULT_TUNING.trauma_of(impact_speed - KNEES_TAKE_MPS))
 		if impact_speed >= _wizard.fall_tumble_speed:
 			_wizard.trigger_tumble(
 				Vector3(_wizard.velocity.x, 0.0, _wizard.velocity.z) * 0.5,

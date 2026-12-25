@@ -33,15 +33,27 @@ extends Resource
 ## Altura das estrelas acima da cabeca do mago.
 @export var star_height: float = 0.45
 
-@export_group("Turbo (rastro/speedlines)")
-@export var turbo_color: Color = Color(0.45, 0.95, 1.0, 0.85)
-@export_range(4, 48) var turbo_trail_amount: int = 36
+@export_group("Turbo da vassoura")
+@export var turbo_smoke_color: Color = Color(0.80, 0.97, 1.0, 0.8)
+@export_range(4, 48) var turbo_smoke_amount: int = 16
+@export var turbo_smoke_size: float = 0.8
+@export_range(4, 48) var turbo_star_amount: int = 16
+@export var turbo_star_size: float = 0.11
+@export var turbo_line_color: Color = Color(1.0, 1.0, 1.0, 0.85)
 @export_range(0, 32) var turbo_speedline_amount: int = 18
-@export var turbo_lifetime_sec: float = 0.45
-@export var turbo_speed: float = 7.0
-@export var turbo_size: float = 0.16
+@export var turbo_lifetime_sec: float = 0.55
+## How fast (m/s) the smoke and the stars are blown back.
+@export var turbo_speed: float = 3.0
 ## FOV extra (graus) em turbo cheio, via CameraJuice.set_fov_boost().
 @export var turbo_fov_deg: float = 7.0
+
+@export_group("Canal do altar")
+@export_range(4, 48) var altar_mote_amount: int = 16
+@export var altar_mote_size: float = 0.07
+@export var altar_mote_lifetime_sec: float = 1.3
+@export_range(1, 6) var altar_wave_count: int = 3
+## Waves of light per second, when the copy begins and when it ends.
+@export var altar_wave_hz: Vector2 = Vector2(0.5, 1.6)
 
 @export_group("Brilho do anel")
 @export var ring_color: Color = Color(1.0, 0.72, 0.20, 1.0)
@@ -81,6 +93,8 @@ extends Resource
 @export_group("Camera juice (shake/FOV)")
 ## Deslocamento maximo do shake em trauma 1.0 (metros no h/v_offset).
 @export var shake_max_offset: float = 0.14
+## How fast (m/s) something has to hit to shake at trauma 1.0; slower, in proportion.
+@export var shake_full_impact_mps: float = 10.0
 ## Rolagem maxima do shake em trauma 1.0 (graus).
 @export var shake_max_roll_deg: float = 2.2
 ## Trauma por segundo de decaimento (1.0 -> 0 em ~1.4s).
@@ -96,3 +110,8 @@ extends Resource
 func scaled_amount(base_amount: int) -> int:
 	var scaled: int = int(round(float(base_amount) * quality_scale))
 	return clampi(scaled, 1, max_particles_per_effect)
+
+
+## Trauma, from 0 to 1, of a hit at that speed.
+func trauma_of(speed_mps: float) -> float:
+	return clampf(speed_mps / shake_full_impact_mps, 0.0, 1.0)

@@ -4,15 +4,18 @@ extends Node3D
 ## Binds idempotentes P1/P2; turbo/FOV por velocidade real (polling).
 const DUST_SCENE: PackedScene = preload("res://scenes/vfx/vfx_dust_puff.tscn")
 const STARS_SCENE: PackedScene = preload("res://scenes/vfx/vfx_tumble_stars.tscn")
-const TURBO_SCENE: PackedScene = preload("res://scenes/vfx/turbo_trail.tscn")
+const TURBO_SCENE: PackedScene = preload("res://scenes/vfx/vfx_broom_turbo.tscn")
 const RING_SCENE: PackedScene = preload("res://scenes/vfx/ring_glow.tscn")
 const FRAGILE_SCENE: PackedScene = preload("res://scenes/vfx/vfx_fragile_impact.tscn")
 const SPLASH_SCENE: PackedScene = preload("res://scenes/vfx/abyss_return_splash.tscn")
 ## Cruzeiro da vassoura (BroomData.cruise_speed): abaixo, ratio 0.
 const CRUISE_SPEED: float = 1.5
 const FALLBACK_MAX_SPEED: float = 10.0
-## How far away the camera feels a crate hit something.
-const SHAKE_REACH_M: float = 14.0
+## A hit up to here shakes the camera in full: aboard, it is this far from the broom.
+const SHAKE_NEAR_M: float = 8.0
+const SHAKE_REACH_M: float = 20.0
+## A crate is this much lighter than whoever feels it hit the floor.
+const CRATE_WEIGHT: float = 0.2
 @export var tuning: VfxTuningData
 @export var poll_locomotion: bool = true
 @export var run_dust_min_speed: float = 6.0  # poeira de corrida (m/s); andar e 5,2
@@ -22,7 +25,8 @@ const SHAKE_REACH_M: float = 14.0
 var _wizards: Dictionary = {}
 var _fragile_hits: FragileHits
 var _broom: Node3D = null
-var _turbo: TurboTrail = null
+var _turbo: BroomTurbo = null
+var _sink_speed: float = 0.0
 var _juice: CameraJuice = null
 var _hitstop_until_msec: int = 0
 var _prev_time_scale: float = 1.0
@@ -74,9 +78,8 @@ func bind_broom(broom: Node3D) -> void:
 	if broom == null or broom == _broom:
 		return
 	_broom = broom
-	_turbo = TURBO_SCENE.instantiate() as TurboTrail
+	_turbo = TURBO_SCENE.instantiate() as BroomTurbo
 	_turbo.tuning = _tuning()
-	_turbo.position = Vector3(0.0, 0.1, 0.9)  # popa (frente = -Z)
 	broom.add_child(_turbo)
 	if broom.has_signal(&"anchor_engaged"): broom.connect(&"anchor_engaged", _on_anchor_engaged)
 	if broom.has_signal(&"anchor_released"): broom.connect(&"anchor_released", _on_anchor_released)
@@ -131,11 +134,14 @@ func play_fragile_impact_at(world_position: Vector3, intensity: float = 1.0,
 		away: Vector3 = Vector3.UP) -> FragileImpact:
 	var impact: FragileImpact = _spawn(FRAGILE_SCENE, world_position) as FragileImpact
 	impact.burst_along(away, intensity)
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	if _juice != null and camera != null:
-		var nearness: float = 1.0 - camera.global_position.distance_to(world_position) / SHAKE_REACH_M
-		_juice.add_shake(0.18 * intensity * clampf(nearness, 0.0, 1.0))
 	return impact
+
+## Shakes this screen in proportion to a hit, and less the farther away it is.
+func feel_hit(speed: float, at: Vector3) -> void:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if _juice == null or camera == null: return
+	_juice.add_shake(_tuning().trauma_of(speed) * clampf(inverse_lerp(
+			SHAKE_REACH_M, SHAKE_NEAR_M, camera.global_position.distance_to(at)), 0.0, 1.0))
 
 func play_ring_glow_at(world_position: Vector3,
 		intensity: float = 1.0) -> RingGlow:
@@ -161,9 +167,7 @@ func _on_tumble_started(duration: float, _dir: Vector3, wizard: Node3D) -> void:
 	_stars_of(wizard).play(duration)
 	play_dust_at(wizard.global_position + Vector3(0.0, 0.08, 0.0), 1.1)
 	if wizard is RemoteWizard: return  # someone else's fall does not shake this screen
-	if _juice != null:
-		_juice.add_shake(0.5)
-		_juice.kick_fov(-2.5)
+	if _juice != null: _juice.kick_fov(-2.5)
 	hitstop(0.05)
 
 func _on_tumble_ended(wizard: Node3D) -> void:
@@ -181,28 +185,29 @@ func _on_body_returned(body: Node3D, return_point: Vector3) -> void:
 	if _juice != null and not body is RemoteWizard: _juice.add_shake(0.22)
 
 func _on_anchor_engaged() -> void:
-	if _broom != null: play_dust_at(_broom.global_position + Vector3(0.0, -0.25, 0.0), 0.9)
-	if _juice != null: _juice.add_shake(0.15)
+	if _broom == null: return
+	play_dust_at(_broom.global_position + Vector3(0.0, -0.25, 0.0), 0.9)
+	feel_hit(_sink_speed, _broom.global_position)
 
 func _on_anchor_released() -> void:
 	if _broom != null: play_dust_at(_broom.global_position + Vector3(0.0, -0.25, 0.0), 0.6)
 
-## Colisao da vassoura: shake proporcional + hitstop curto no impacto
-## forte (antes a arena ligava o shake solto; agora e um dono so).
+## Colisao da vassoura: shake proporcional + hitstop curto no impacto forte.
 func _on_impact_wobble(speed: float) -> void:
-	if _juice != null: _juice.add_shake(clampf(0.2 + speed * 0.04, 0.2, 0.6))
+	feel_hit(speed, _broom.global_position)
 	if speed >= 4.0: hitstop(clampf(0.03 + speed * 0.004, 0.03, 0.07))
 
 func _on_fragile_hit(at: Vector3, change: Vector3) -> void:
 	play_fragile_impact_at(at, clampf(change.length() / 8.0, 0.5, 2.0), change)
+	feel_hit(change.length() * CRATE_WEIGHT, at)
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	for id: int in _wizards.keys():
 		if is_instance_id_valid(id):
 			_poll_wizard(_wizards[id] as Dictionary)
 		else:
 			_wizards.erase(id)
-	_poll_broom_speed()
+	_poll_broom_speed(delta)
 	_fragile_hits.poll(get_tree().get_nodes_in_group(&"grabbable"))
 
 func _poll_wizard(entry: Dictionary) -> void:
@@ -217,8 +222,6 @@ func _poll_wizard(entry: Dictionary) -> void:
 		if fall >= land_dust_min_fall:
 			play_dust_at(wizard.global_position + Vector3(0.0, 0.08, 0.0),
 					clampf(fall / 6.0, 0.4, 1.8))
-			if _juice != null and fall >= 7.0 and not wizard is RemoteWizard:
-				_juice.add_shake(0.3)
 		fall = 0.0
 	entry["fall"] = fall
 	entry["was_floor"] = on_floor
@@ -228,18 +231,17 @@ func _poll_wizard(entry: Dictionary) -> void:
 
 ## Rastro/speedlines/FOV seguem a velocidade real: turbo ligado com
 ## vassoura lenta = pouco efeito; deriva rapida = speedlines sem turbo.
-func _poll_broom_speed() -> void:
+func _poll_broom_speed(delta: float) -> void:
 	if _broom == null or not is_instance_valid(_broom) or _turbo == null:
 		return
 	var velocity: Variant = _broom.get("linear_velocity")
 	if not (velocity is Vector3) or not _broom.has_method(&"is_turbo_active"):
 		return
 	var speed: float = (velocity as Vector3).length()
-	var max_speed: float = FALLBACK_MAX_SPEED
-	var data: Variant = _broom.get("data")
-	if data is Resource and (data as Resource).get("max_speed") != null:
-		max_speed = float((data as Resource).get("max_speed"))
-	var ratio: float = speed_ratio_for(speed, max_speed)
+	# The ground has already stopped the broom by the time it anchors.
+	_sink_speed = maxf(_sink_speed * exp(-4.0 * delta), -(velocity as Vector3).y)
+	var data: BroomData = _broom.get("data") as BroomData
+	var ratio: float = speed_ratio_for(speed, data.max_speed if data != null else FALLBACK_MAX_SPEED)
 	var active: bool = bool(_broom.call(&"is_turbo_active"))
 	_turbo.set_turbo(active, ratio)
 	_turbo.set_speed_ratio(ratio)

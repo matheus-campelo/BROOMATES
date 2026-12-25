@@ -98,11 +98,11 @@ func board_and_fly() -> void:
 			Input.action_release(&"p2_alt_up")
 			Input.action_release(&"p2_alt_down")
 		await frames(1)
-	var trail: TurboTrail = _broom.get_node(^"TurboTrail") as TurboTrail
+	var trail: BroomTurbo = _broom.get_node(^"BroomTurbo") as BroomTurbo
 	var wind: AudioStreamPlayer3D = _broom.get_node(^"TurboLoop") as AudioStreamPlayer3D
 	_assert(_broom.is_turbo_active() and wind.playing,
 			"turbo ativo: vassoura + loop de audio")
-	_assert(trail != null and trail.is_playing(), "TurboTrail emitindo")
+	_assert(trail != null and trail.is_playing(), "BroomTurbo emitindo")
 	_assert(_max_fov > 75.0,
 			"FOV alvo voo + boost por velocidade (max=%.1f)" % _max_fov)
 	var speed: float = _broom.linear_velocity.length()

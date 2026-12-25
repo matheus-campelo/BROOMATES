@@ -200,7 +200,7 @@ func unregister_juice(juice: Node) -> void:
 	if _juice == juice: _juice = null
 func get_juice_contributor() -> Node: return _juice
 
-## Acumula trauma de shake (0..1): tombo ~0.55, pouso duro proporcional.
+## Acumula trauma de shake (0..1), proporcional ao impacto (VfxTuningData.trauma_of).
 ## Com juice ligado o trauma vive nele (pool unico); sem juice, fallback
 ## interno — nos dois casos quem escreve na camera e o compose abaixo.
 func add_shake(amount: float) -> void:

@@ -18,7 +18,7 @@ var _angle: float = 0.0
 
 
 func _build() -> void:
-	var star_mesh: ArrayMesh = _make_star_mesh(tuning.star_size)
+	var star_mesh: ArrayMesh = make_star_mesh(tuning.star_size)
 	var material: StandardMaterial3D = _solid_material(
 			tuning.star_color, tuning.star_energy)
 	for index: int in tuning.star_count:
@@ -87,7 +87,7 @@ func _update_orbit(delta: float) -> void:
 
 
 ## Estrela de 5 pontas extrudada (prisma), gerada por triangulacao em leque.
-static func _make_star_mesh(size: float) -> ArrayMesh:
+static func make_star_mesh(size: float) -> ArrayMesh:
 	var points: Array[Vector2] = []
 	for index: int in 10:
 		var radius: float = size if index % 2 == 0 else size * 0.45

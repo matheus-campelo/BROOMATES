@@ -178,7 +178,7 @@ func trigger_tumble(impact_impulse: Vector3, duration: float = 1.6, guaranteed_d
 	velocity.y = maxf(impact_impulse.y, 2.5 if is_on_floor() else velocity.y)
 	if owns_presentation:
 		_camera_rig.set_mode(ThirdPersonCamera.Mode.TUMBLE)
-		_camera_rig.add_shake(0.55)
+		_camera_rig.add_shake(0.35 + CameraJuice.DEFAULT_TUNING.trauma_of(impact_impulse.length()))
 	_tilt.lie_down(clamped)
 	_visual_root.play_tumble(clamped)
 	_cosmetics.maybe_detach(SLOT_HAT, guaranteed_detach)

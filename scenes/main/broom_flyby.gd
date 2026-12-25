@@ -3,11 +3,11 @@ extends Node3D
 ## Two apprentices riding laps around the home island, for the main menu.
 ##
 ## Tree: Flyby (Node3D) > Rig (Node3D, moved along the lap)
-##       '- broom visual, two WizardVisual, TurboTrail (built here)
+##       '- broom visual, two WizardVisual, BroomTurbo (built here)
 
 const BROOM_SCENE: PackedScene = preload("res://scenes/vehicles/broom.tscn")
 const WIZARD_SCENE: PackedScene = preload("res://scenes/player/wizard_puppet.tscn")
-const TRAIL_SCENE: PackedScene = preload("res://scenes/vfx/turbo_trail.tscn")
+const TRAIL_SCENE: PackedScene = preload("res://scenes/vfx/vfx_broom_turbo.tscn")
 const LAP_SEC: float = 15.0
 const RADIUS: Vector2 = Vector2(9.0, 8.4)
 const SEATS: Array[Vector3] = [Vector3(0.0, 0.45, -0.55), Vector3(0.0, 0.45, 0.5)]
@@ -28,8 +28,7 @@ func _ready() -> void:
 		rider.position = SEATS[slot]
 		_rig.add_child(rider)
 		_riders.append(rider)
-	var trail: TurboTrail = TRAIL_SCENE.instantiate() as TurboTrail
-	trail.position = Vector3(0.0, 0.0, 1.9)
+	var trail: BroomTurbo = TRAIL_SCENE.instantiate() as BroomTurbo
 	_rig.add_child(trail)
 	trail.set_turbo(true, 0.7)
 	_place(0.0)

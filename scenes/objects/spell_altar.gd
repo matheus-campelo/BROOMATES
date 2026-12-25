@@ -8,7 +8,8 @@ extends StaticBody3D
 ##       group spell_altars)
 ##       |- CollisionShape3D; Step, Pedestal, Bowl (MeshInstance3D)
 ##       |- RuneRing, Crystal, Beam, Thread (MeshInstance3D)
-##       '- Glow (OmniLight3D), Words (Label3D)
+##       |- Glow (OmniLight3D), Words (Label3D)
+##       '- AltarChannel (vfx_altar_channel.tscn)
 
 enum State { LIT, COPYING, DARK }
 
@@ -42,6 +43,7 @@ var _age: float = 0.0
 @onready var _thread: MeshInstance3D = $Thread
 @onready var _glow: OmniLight3D = $Glow
 @onready var _words: Label3D = $Words
+@onready var _channel: AltarChannel = $AltarChannel
 
 
 func _ready() -> void:
@@ -83,6 +85,7 @@ func _process(delta: float) -> void:
 	_beam.visible = done > 0.0
 	_beam.scale = Vector3(1.0, maxf(done, 0.01), 1.0)
 	_beam.position.y = BOWL_M + BEAM_M * 0.5 * _beam.scale.y
+	_channel.set_progress(done)
 	_tie_to_book()
 
 
@@ -114,6 +117,7 @@ func _go_dark(just_copied: bool) -> void:
 	_shown_s = 0.0
 	_beam.visible = false
 	_thread.visible = false
+	_channel.stop()
 	_crystal.material_override = COLD
 	_ring.material_override = COLD
 	_ring.scale = Vector3.ONE

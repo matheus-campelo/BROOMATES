@@ -3,9 +3,10 @@ extends BroomGamesCheck
 ## book, copy spells from the altars, and let the book fall three times.
 ## Intent: docs/PROGRESS.md M2.4 "transcrição canaliza 3s com luz/som, 1 por altar por
 ## noite (altar apaga), leitura diegética sem pausar e sem menu em tela cheia; Grimório
-## caído flutua 60s com farol", docs/GDD.md 3.3 for what a copy is worth and who may
-## rescue the book, and docs/CONTRACTS.md 7 for the night, the coins and the quota that
-## every game hears from the host, whoever enters later too.
+## caído flutua 60s com farol", M2.7d "canalização de 3s do altar com VFX", docs/GDD.md
+## 3.3 for what a copy is worth and who may rescue the book, and docs/CONTRACTS.md 7 for
+## the night, the coins and the quota that every game hears from the host, whoever enters
+## later too.
 ## Run: godot --headless --path . --script res://tests/grimoire_check.gd
 
 const READER: int = 1
@@ -95,7 +96,8 @@ func _reading_stops_nobody() -> void:
 func _a_copy_takes_three_seconds_beside_the_altar() -> void:
 	_put_beside_altar(READER, 0)
 	await _all_show("altars", [COPYING, LIT, LIT, LIT, LIT], "held beside an altar, the book copies")
-	await _all_show("channels", [0], "with light and sound in every game")
+	await _all_show("channels", ["light energy sound", "", "", "", ""],
+			"with light, energy that climbs and sound in every game")
 	await _wait(1.5)
 	_put(READER, _altar(0) + Vector3(0.0, 0.1, 7.0))
 	await _all_show("altars", [LIT, LIT, LIT, LIT, LIT], "whoever walks away stops it")
@@ -107,7 +109,7 @@ func _a_copy_takes_three_seconds_beside_the_altar() -> void:
 	var seconds: float = float(Engine.get_physics_frames() - start) / Engine.physics_ticks_per_second
 	_equal(absf(seconds - 3.0) < 0.1, true, "back there it takes the whole 3 s (%.2f)" % seconds)
 	await _all_show("altars", [DARK, LIT, LIT, LIT, LIT], "and that altar goes dark in every game")
-	await _all_show("channels", [], "and silent")
+	await _all_show("channels", ["", "", "", "", ""], "still and silent")
 	await _all_show("page", "Troca de Lugar\n1 carga · 70 moedas", "the spell is in the book")
 
 

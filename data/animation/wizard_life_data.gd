@@ -58,6 +58,13 @@ extends Resource
 @export_range(1.0, 15.0, 0.1) var heavy_tremor_hz: float = 7.0
 @export_range(0.0, 8.0, 0.1) var carry_bob_deg: float = 3.0
 
+@export_group("Squash & stretch")
+## Share of the height that a jump stretches at the most.
+@export_range(0.0, 0.3, 0.01) var jump_stretch: float = 0.1
+## Share of the height that a landing squashes, for each m/s of the fall and at the most.
+@export_range(0.0, 0.05, 0.001) var land_squash_per_mps: float = 0.015
+@export_range(0.0, 0.3, 0.01) var land_squash_max: float = 0.16
+
 @export_group("Voz")
 ## RMS of a shout; a softer voice shakes less, in proportion.
 @export_range(0.01, 1.0, 0.01) var voice_shout_rms: float = 0.3

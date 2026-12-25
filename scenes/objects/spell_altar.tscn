@@ -6,6 +6,7 @@
 [ext_resource type="Material" path="res://assets/materials/emissive_arcane.tres" id="4"]
 [ext_resource type="Material" path="res://assets/materials/glow_arcane.tres" id="5"]
 [ext_resource type="Material" path="res://assets/materials/island_rock.tres" id="6"]
+[ext_resource type="PackedScene" path="res://scenes/vfx/vfx_altar_channel.tscn" id="7"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_altar"]
 height = 1.1
@@ -133,3 +134,5 @@ modulate = Color(1, 0.98, 0.9, 1)
 outline_modulate = Color(0.16, 0.1, 0.34, 1)
 font_size = 48
 outline_size = 14
+
+[node name="AltarChannel" parent="." instance=ExtResource("7")]
