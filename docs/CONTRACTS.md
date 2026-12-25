@@ -605,8 +605,7 @@ Na sala (M2.21), com o corte de eco ligado, três jogos no mesmo PC Linux, por E
 | A mesma frase dita por cada um dos três | -15,4 a -16,8 dB em quem ouve |
 | Atraso até o host e até o outro cliente | 196 a 222 ms e 245 a 261 ms, uma medida por frase |
 | Alguém fala enquanto a arena abre | O microfone não é reaberto, e a frase perde de 0,20 a 0,24 s, enquanto o jogo carrega |
-| Primeira frase (5,2 s) de quem ainda ouviu pouco os amigos | O corte de eco tira de 0,3 a 0,8 s, em falhas curtas, e a primeira palavra pode sumir. Sem o corte, nada se perde |
-| Depois de ouvir duas frases dos amigos | Nada se perde |
+| Primeira frase de quem ainda ouviu pouco os amigos: sete jogos de dois, na sala e na partida, sem perda de pacotes | Nada se perde. Sem o aquecimento do corte de eco, sumiam de 0,04 a 0,26 s em cada um |
 
 A perda é o tempo em que o jogo para para carregar, então depende do PC: desenhando sem placa de vídeo, a pausa foi de 2,9 s.
 Com a pausa alongada de propósito para 0,9 e 2,2 s, o atraso voltou a 0,2 s logo na frase seguinte.
