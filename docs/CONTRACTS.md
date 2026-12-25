@@ -150,7 +150,7 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `enemies` | Cenas derivadas de `base_enemy.tscn` | Magias, itens atordoadores, Sombra de Fenda |
 | `noise_listeners` | Fiscal da Guilda *(e futuros ouvintes)* | `NoiseSystem` |
 | `spell_altars` | `spell_altar.tscn` | `GrimoireSync` (§7.7), `CrewPrompts` |
-| `module_connectors` | `Marker3D` de encaixe nos módulos de ilha | `IslandGenerator` (§7.12) |
+| `module_connectors` | `Marker3D` de encaixe nos módulos de ilha | `IslandLayout` (§7.12) |
 | `interactable` | `Interactable` (§12.1), na layer 8: o que um mago a pé usa com E ou X | `InteractionArbiter`, `ArenaPrompts` |
 | `loot_spots` | `Marker3D` na ilha, um para cada `LootItem` | `LootSync` (§7.10) |
 | `locked_spots` | `Marker3D` atrás de cada `power_door.tscn` | `LootSync` (§7.10) |
@@ -763,7 +763,7 @@ Só o host mede as cópias e o relógio.
 | `share_book` | host→cliente, `reliable` | `copied: PackedInt32Array` (altares já copiados, na ordem), `copying: int` (o altar que está sendo copiado, -1 = nenhum), `drift_s: float` (segundos para o resgate, -1 = a salvo, 0 = perdido) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
 | `share_bucket` | host→cliente, `reliable` | nenhum | O livro se perdeu na noite 1 do ciclo 1, e o grupo ainda não tinha o Balde furado | Só o host pode chamar. Cada computador põe `&"leaky_bucket"` em `cosmetics_unlocked` e avisa no HUD |
 
-- **Altar pelo número:** a ordem do grupo `spell_altars` na árvore, igual em todos os computadores. O `IslandGenerator` mantém essa ordem, porque cria os módulos uma vez só (§7.12).
+- **Altar pelo número:** a ordem do grupo `spell_altars` na árvore, igual em todos os computadores. O `IslandBuilder` mantém essa ordem, porque cria os módulos uma vez só (§7.12).
 - **Copiar não tem pedido:** ficar 3 s com o livro nas mãos a até 2,6 m de um altar aceso. O host já sabe quem tem o livro e onde está, então não há intenção para forjar. Sair de perto, soltar o livro ou cair recomeça a conta.
 - **Um por altar por noite:** copiado, o altar apaga em todos os computadores até a próxima noite, mesmo que o livro se perca.
 - **Livro (`Grimoire`):** `write(book)` põe nas páginas as magias, as cargas que ainda restam (§7.9) e quanto a Guilda paga, com as contas do `EconomyManager` (§5.3). Ele abre para quem o lê e enquanto copia.
@@ -893,32 +893,33 @@ Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E o
 
 ### 7.12 Ilha da noite por seed (M3.1)
 
-A cada noite, os dez módulos se encaixam de um jeito novo atrás do estacionamento.
+A cada noite, os nove módulos do mercado se encaixam de um jeito novo atrás do estacionamento.
 Cada computador monta a ilha sozinho e chega à mesma, porque só a seed da sala trafega.
 
 | Peça | Contrato |
 | --- | --- |
-| `IslandLayout` (`scenes/world/island_layout.gd`) | A conta, sem cena nenhuma. `of(número, portas)` devolve a célula e os quartos de volta de cada módulo, e `reached()` é a BFS a partir do pouso |
-| `IslandGenerator` (`scenes/world/island_generator.gd`), em `Route/Island/Market` | Cria os módulos 2 a 10 uma vez, junta as peças de cada um (§10) e os muda de lugar a cada noite. `get_layout()` é a ilha de agora |
+| `IslandLayout` (`scenes/world/island_layout.gd`) | A conta, sem cena montada. `compute_layout(seed)` devolve a célula de cada módulo, `bfs_reachable_count()` é a BFS e `doors_of(módulo)` lê os `module_connectors` da cena dele |
+| `IslandBuilder` (`scenes/world/island_builder.gd`), em `Route/GeneratedModules` | Cria a passarela e os módulos 2 a 10 uma vez, junta as peças de cada um (§10) e, com `arrange(seed)`, os muda de lugar a cada noite. `built_modules` são os nove, sempre na mesma ordem |
 
-- **Número da ilha:** `IslandGenerator.number_of(world_seed, nights)`, com o `nights` do `GameManager` (§5.3).
+- **Seed da noite:** `IslandLayout.seed_of_night(world_seed, nights)`, com o `nights` do `GameManager` (§5.3).
   Quem entra no meio da noite recebe os dois e monta a mesma ilha.
 - **Seed que não serve:** se a BFS não chega aos dez módulos, vale o número seguinte.
-  De 1.000 números, 942 serviram de primeira, 56 no seguinte e 2 no outro.
-- **Grade:** cada módulo ocupa uma célula de 16 × 16 m, com a origem no centro, no chão.
+  De 2.000 números, 1.873 serviram de primeira, 117 no seguinte e 10 no outro.
+  Depois de 32 tentativas, que nenhum número precisou, vale o `CANONICAL_LAYOUT`.
+- **Grade:** cada módulo ocupa uma célula de 16 × 16 m, com a origem no centro, no chão, e nunca gira.
   Cada conector fica no meio de um lado, e é a posição dele que diz para onde a porta dá.
   Duas portas se ligam quando os conectores ficam no mesmo ponto.
-- **Montagem:** a entrada vem logo atrás do `EntranceConnector` do estacionamento.
-  Os outros entram em ordem sorteada, cada um atrás de uma porta livre.
-  O mercado cabe em cinco fileiras de cinco células, e o `reach` do estacionamento cobre todas.
+- **Caminho do pouso:** a passarela sai do lado leste do estacionamento, contorna a loja fechada e termina na porta sul da entrada.
+  Ela não muda de lugar, e a entrada também não.
+- **`reach` da ilha:** a cada noite, `expand_reach_safely()` parte do `reach` do estacionamento e o abre só para `-Z` e `±X`, até cobrir o mercado.
 - **Extremidade (GDD §4.2):** o escritório do cofre tem uma porta só, então é sempre um fim de caminho.
-- **Porta que sobra** fica aberta para o céu ou para a parede do vizinho, umas sete por ilha.
+- **Porta que sobra** fica aberta para o céu ou para a parede do vizinho.
   Quem cai por ela volta como em qualquer borda (§7.6).
 - **Loot e altares:** por enquanto são os do estacionamento, dez pontos e cinco altares.
   Um `loot_spots` ou um altar posto num módulo entra no sorteio e na contagem sem mudar o gerador.
 - **Sempre a pé:** `tests/island_module_tests.gd` anda com a cápsula do mago de uma porta do módulo até as outras, os `loot_spots` e os altares.
   Nada ali pode pedir o Modo Guindaste, que o `DIAGONAL` e o `SPLIT` não têm (§4.4).
-- **Testes:** `tests/island_generator_tests.gd` monta 100 seeds e anda de porta em porta.
+- **Testes:** `tests/island_builder_tests.gd` monta 100 seeds, anda de porta em porta e leva a cápsula do pouso até os nove módulos.
   `tests/expedition_check.gd` compara a ilha do host, de um convidado e de quem entra depois.
 
 ## 8. Save e Persistência
@@ -974,8 +975,8 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - Ficam de fora, com tudo o que têm dentro: nó com script, `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com ossos ou com `ShaderMaterial` também, porque vários shaders leem a posição dela.
   - Peça que um script ou um `RemoteTransform3D` move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
   - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.
-  - Já chamam: `Haven` (Ilha-Base e estacionamento), `IslandGenerator` (os outros nove módulos), `GreyboxArena`, `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`, e desde o M2.12 as partes que se mexem nos itens de uso e a `PowerDoor`. Módulo novo não precisa de nada.
-  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M2.12 a vista mais pesada da Ilha-Base deu 669 (limite 700), contadas num PC sem placa de vídeo. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
+  - Já chamam: `Haven` (Ilha-Base e estacionamento), `IslandBuilder` (os outros nove módulos), `GreyboxArena`, `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`, desde o M2.12 as partes que se mexem nos itens de uso e a `PowerDoor`, e desde o M3.1 `SharedCrate`, `StarMap` e os assentos da vassoura (`BroomCrew.place_seats()`). Módulo novo não precisa de nada.
+  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.1 a vista mais pesada deu 667 na Ilha-Base e 479 na ilha gerada (limite 700), contadas num PC sem placa de vídeo. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
 - **Chão e folhas das ilhas (M2.7e):** `island_grass`, `island_leaf`, `island_leaf_light`, `island_rock`, `island_rock_deep` e `island_asphalt` levam a mancha de `ground_noise.tres` em projeção triplanar de mundo.
 - **Clima e preset (`scenes/main/graphics_preset.gd`):** a cena que usa o script tem `WorldEnvironment` e `Sun` como filhos diretos e troca as duas coisas em separado.
   - `mood` (`Mood.WARM`, `Mood.MARKET` ou `Mood.COLD`; `-- --mood=market` ou `-- --mood=cold`) escolhe o `Environment`: `base_world_env.tres`, `market_env.tres` ou `cold_storage_env.tres`. No Mercadinho o sol é 1,35 vez mais forte e a sombra mais escura; no frio o sol apaga.
@@ -1042,7 +1043,7 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 | `HubIsland` | `Haven` (`scenes/world/hub_island.tscn`) | O gramado em volta do pátio e a vila: a repartição da Guilda, com o balcão da venda (§7.10) e o Mapa Estelar, o canto do espelho com os chapéus e barbas (§7.11), o orelhão e a oficina, com as três vassouras à venda. A bancada de conserto (M2.15) entra ao lado delas, se o M2.0f a aprovar |
 | `Route` | `Route` (`scenes/world/route.gd`), no pouso da base | Põe a ilha onde o `RouteData` diz (§4.5), cria os anéis e espalha pedras e nuvens onde a vassoura não chega. `light_rings(homeward)` recomeça os anéis pelo lado de onde se parte |
 | `Route/Island` | `Haven` | A ilha da noite, a partir do módulo 1: o estacionamento, com o pouso, dez `loot_spots`, quatro `cart_spots` e uma loja fechada, a `PowerDoor` |
-| `Route/Island/Market` | `IslandGenerator` | Os outros nove módulos, montados atrás do estacionamento pela seed da noite (§7.12) |
+| `Route/GeneratedModules` | `IslandBuilder` | A passarela e os outros nove módulos, montados atrás do estacionamento pela seed da noite (§7.12) |
 | `PowerDoor` | `scenes/world/power_door.tscn`, dentro do módulo | Uma porta de enrolar sem energia, com um `locked_spots` atrás dela. Sobe com um gerador ligado a até 8 m e desce quando ele para, mas nunca com um mago dentro. Cada computador decide sozinho pelo que já vê, e nada dela trafega |
 | `BookStand` | `scenes/objects/book_stand.tscn`, ao lado do pouso | Onde o Grimório começa cada noite (§7.7) |
 | `MarketLight` | `MarketLight` (`scenes/world/market_light.gd`), depois da rota | Leva a luz da base à do Mercadinho entre 170 e 40 m da ilha, pela câmera de cada tela (§10). Atrás do pouso ela fica inteira |
@@ -1057,7 +1058,6 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 - **Sozinho não há expedição:** a vassoura volta ao pouso da base e o HUD diz por quê (`expedition_needs_crew`). Quem ficou sozinho no meio da noite pode continuar.
 - **Treino Livre:** o host sozinho na sala aperta "Treino livre" e joga na mesma cena, com o assento único da §4.1. As caixas e o poste do pátio são os alvos do guincho, e cair não custa nada (§7.6).
 - **Treino no mesmo PC (`local_training`, M2 E2E):** clicar em "Treino no mesmo PC" no menu chama `NetworkManager.start_local_training()` (host offline funcional para RPCs `call_local`, sem anunciar sala na Steam/LAN) e abre `online_world.tscn` direto. Nesse modo, `Expedition.is_free_training()` é `false` (o ciclo completo — decolagem, tempestade, altares, magias, loot, venda e upgrades — funciona solo ou em dupla), `Broom.allow_solo_flights` libera `VOO 1/2/3` (`K`/Back) mesmo com 1 jogador, `LocalTraining` (`scenes/main/local_training.tscn`, `[E]`/`X`) alterna 1P solo ↔ 2P local no mesmo PC (`WizardPlayerP2`, `p2_*`, troca direta de assento), e `Route` instancia `GalleryPortal` (`scenes/world/gallery_portal.tscn`) no cais para visitar `scenes/world/asset_gallery.tscn` (câmera livre WASD/mouse/gamepad com `Shift`/`RT` rápido, foco nos 10 `.glb` do M3 e retorno em `Esc`/`B`). `game_world.tscn` continua preservada para as 11 suítes M0/perf.
-- **Módulos 02–10 conectados em runtime (`IslandBuilder` + `IslandLayout`):** `Route` constrói em runtime a cadeia dos módulos `02`–`10` ao norte de `module_01_parking_lot.tscn` com validação BFS 10/10 determinística pela seed e fallback canônico (passarela Leste sem mover `PowerDoor` nem `LootSpot1..10`, `RailNorth` livre no vão da porta Sul de `module_02_entrance`). `expand_reach_safely()` expande `island.reach` apenas em `-Z` e `±X`, preservando `+Z` e `min_y`.
 - **`Interactable`** (`scenes/world/interactable.gd`): `Area3D` que diz para que serve (`words`, com a tecla) e emite `used(wizard)` só na tela de quem usou, a até 2,4 m. No E, vem depois do item e antes da vassoura, menos com `comes_first`: aí vem antes de tudo, com as mãos cheias também, como o balcão durante a venda.
 - **Orelhão (`phone.tscn`):** convida amigos da Steam ou mostra o endereço da sala. Quem entra por ele cai na partida em andamento.
 

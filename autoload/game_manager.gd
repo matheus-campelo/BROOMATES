@@ -27,8 +27,8 @@ const NOBODY: int = -1
 
 var cycle: int = 1
 var night: int = 1
-## How many nights the match has begun. Unlike the night, it never goes back, so no island
-## comes twice (IslandGenerator).
+## How many nights the match has begun. Unlike the night, it never goes back, so the
+## nights after a lost cycle have islands of their own too (IslandLayout).
 var nights: int = 0
 var phase: StringName = PREPARATION
 ## Who earned what on the night just sold, as NightStamps.give writes it; empty before

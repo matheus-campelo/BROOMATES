@@ -29,6 +29,7 @@ var _picked: int = -1
 
 
 func _ready() -> void:
+	MeshMerge.merge(self)
 	($Screen as CrtScreen).write(TITLE, "", "", "", "")
 	var middle: Vector3 = ($Chart as Node3D).position
 	var places: PackedVector2Array = []

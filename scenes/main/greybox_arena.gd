@@ -1,10 +1,9 @@
 class_name GreyboxArena
 extends Node3D
-## Arena greybox do M0: spawns olhando p/ a vassoura, aneis, abismo com
-## retorno seguro, rede fora dos limites, prompts contextuais
-## (ArenaPrompts) e fiacao do juice (Audio/Vfx/HUD de voo). P1 e P2 sao
-## o mesmo WizardPlayer (perfil local 0/1, camera compartilhada do P1):
-## nao ha driver do P2 na arena. Retornos adiados (call_deferred).
+## Arena greybox do M0: spawns olhando p/ a vassoura, aneis, abismo com retorno seguro, rede
+## fora dos limites, prompts contextuais (ArenaPrompts) e fiacao do juice (Audio/Vfx/HUD de
+## voo). P1 e P2 sao o mesmo WizardPlayer (perfil local 0/1, camera compartilhada do P1): nao
+## ha driver do P2 na arena. Retornos adiados (call_deferred).
 signal ring_passed(ring_index: int, body: Node3D)
 signal body_returned(body: Node3D, return_point: Vector3)
 ## The one thing that does not come back by itself: GrimoireSync floats it for a rescue.
@@ -52,6 +51,7 @@ func _ready() -> void:
 	_face_spawns.call_deferred()
 	_bind_juice.call_deferred()
 	MeshMerge.merge(self, [], 0.0, Broom.MESH_TRIANGLES)
+
 func _face_spawns() -> void:
 	if _p1 != null: _face_toward(_p1, _broom_spawn.global_position)
 	if _p2 != null: _face_toward(_p2, _broom_spawn.global_position)

@@ -20,10 +20,10 @@ func stands() -> Array[Node]:
 	return get_tree().get_nodes_in_group(BroomStand.GROUP)
 
 
-## Where each module of the island of the night stands, and how it is turned.
+## Where each module of the island of the night stands.
 func market() -> Array:
-	return get_tree().current_scene.get_node(^"Route/Island/Market").get_children().map(
-			func(module: Node) -> Transform3D: return (module as Node3D).global_transform)
+	return (get_tree().current_scene.get_node(^"Route") as Route).island_builder.built_modules.map(
+			func(module: Node3D) -> Vector3: return module.global_position)
 
 
 func _observe() -> Dictionary:

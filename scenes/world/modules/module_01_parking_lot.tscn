@@ -144,7 +144,7 @@ top_radius = 3.5
 
 [node name="Module01ParkingLot" type="Node3D" node_paths=PackedStringArray("points")]
 script = ExtResource("1")
-reach = AABB(-46, -16, -120, 92, 500, 150)
+reach = AABB(-30, -16, -36, 60, 500, 66)
 points = NodePath("SpawnPoints")
 
 [node name="LandingPad" parent="." instance=ExtResource("2")]
@@ -171,7 +171,7 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.7, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 0.9, -1)
 
 [node name="EntranceConnector" type="Marker3D" parent="." groups=["module_connectors"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -33.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -24)
 
 [node name="Ground" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

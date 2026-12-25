@@ -23,18 +23,6 @@ const MODULE_SCENES: Dictionary[StringName, String] = {
 	&"module_10_loading_dock": "res://scenes/world/modules/module_10_loading_dock.tscn",
 }
 
-const MODULE_CONNECTORS: Dictionary[StringName, Array] = {
-	&"module_02_entrance": [&"N", &"S", &"E", &"W"],
-	&"module_03_aisle_a": [&"N", &"S"],
-	&"module_04_aisle_b": [&"N", &"S", &"E"],
-	&"module_05_aisle_c": [&"N", &"S", &"W"],
-	&"module_06_cold_storage": [&"S", &"E"],
-	&"module_07_stockroom": [&"N", &"S", &"W"],
-	&"module_08_checkouts": [&"N", &"S", &"E", &"W"],
-	&"module_09_manager_office": [&"S"],
-	&"module_10_loading_dock": [&"S", &"W"],
-}
-
 ## Grid +Y goes north (-Z); gy >= 0 keeps every room clear of module_01 and PowerDoor.
 const DIR_OFFSET: Dictionary[StringName, Vector2i] = {
 	&"N": Vector2i(0, 1),
@@ -63,6 +51,8 @@ const CANONICAL_LAYOUT: Dictionary[StringName, Vector2i] = {
 	&"module_07_stockroom": Vector2i(1, 1),
 }
 
+static var _doors: Dictionary[StringName, Array] = {}
+
 
 ## Safe read of NetworkManager.local_training (works before or after training-dev merge).
 static func is_local_training(net: Node) -> bool:
@@ -70,6 +60,26 @@ static func is_local_training(net: Node) -> bool:
 		return false
 	var value: Variant = net.get(&"local_training")
 	return value is bool and (value as bool)
+
+
+## What the island of a night is drawn from. Only the seed of the room travels for it: every
+## computer knows how many nights there were (GameManager).
+static func seed_of_night(world_seed: int, nights: int) -> int:
+	return hash([world_seed, nights])
+
+
+## The sides of a module that open, from the module_connectors in its scene.
+static func doors_of(mod_id: StringName) -> Array[StringName]:
+	if not _doors.has(mod_id):
+		var doors: Array[StringName] = []
+		var module: Node = (load(MODULE_SCENES[mod_id]) as PackedScene).instantiate()
+		for marker: Node in module.find_children("*", "Marker3D", true, false):
+			if marker.is_in_group(&"module_connectors"):
+				var side: Vector3 = (marker as Marker3D).position * 2.0 / MODULE_SIZE_M
+				doors.append(DIR_OFFSET.find_key(Vector2i(roundi(side.x), roundi(-side.z))))
+		module.free()
+		_doors[mod_id] = doors
+	return _doors[mod_id] as Array[StringName]
 
 
 ## Generates a deterministic, overlap-free 10/10 BFS-validated layout for a seed.
@@ -107,15 +117,14 @@ static func bfs_reachable_count(candidate: Dictionary[StringName, Vector2i]) -> 
 	while not queue.is_empty():
 		var current_id: StringName = queue.pop_front() as StringName
 		var cell: Vector2i = candidate[current_id]
-		for raw_dir: Variant in MODULE_CONNECTORS.get(current_id, []):
-			var dir: StringName = raw_dir as StringName
+		for dir: StringName in doors_of(current_id):
 			var neighbor_cell: Vector2i = cell + DIR_OFFSET[dir]
 			if not cell_to_id.has(neighbor_cell):
 				continue
 			var neighbor_id: StringName = cell_to_id[neighbor_cell]
 			if visited.has(neighbor_id):
 				continue
-			if (MODULE_CONNECTORS.get(neighbor_id, []) as Array).has(DIR_OPPOSITE[dir]):
+			if doors_of(neighbor_id).has(DIR_OPPOSITE[dir]):
 				visited[neighbor_id] = true
 				queue.append(neighbor_id)
 	return visited.size()
@@ -160,11 +169,10 @@ static func _try_generate(candidate_seed: int) -> Dictionary[StringName, Vector2
 	for mod_id: StringName in _ordered_ids(rng):
 		var candidates: Array[Vector2i] = []
 		var seen: Dictionary[Vector2i, bool] = {}
-		var my_dirs: Array = MODULE_CONNECTORS[mod_id]
+		var my_dirs: Array[StringName] = doors_of(mod_id)
 		for existing_id: StringName in placed:
 			var base_cell: Vector2i = placed[existing_id]
-			for raw_dir: Variant in MODULE_CONNECTORS[existing_id]:
-				var dir: StringName = raw_dir as StringName
+			for dir: StringName in doors_of(existing_id):
 				if not my_dirs.has(DIR_OPPOSITE[dir]):
 					continue
 				var target: Vector2i = base_cell + DIR_OFFSET[dir]

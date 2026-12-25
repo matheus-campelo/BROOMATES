@@ -21,8 +21,8 @@ var _swing: Tween = null
 
 func _ready() -> void:
 	($Reach as Interactable).used.connect(_on_used)
-	for part: Node3D in [$Body, _hood, _handset]:
-		MeshMerge.merge(part)
+	# The model's own hood and handset follow these two (RemoteTransform3D).
+	MeshMerge.merge($Model as Node3D, [$Model/Hood, $Model/Handset])
 
 
 func _on_used(wizard: WizardPlayer) -> void:

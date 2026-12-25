@@ -30,6 +30,10 @@ var _shown_teleports: int = 0
 var _apart: Vector3 = Vector3.ZERO
 
 
+func _ready() -> void:
+	MeshMerge.merge($Visual as Node3D)
+
+
 func follow_host() -> void:
 	_mirror = BodyMirror.new(self)
 

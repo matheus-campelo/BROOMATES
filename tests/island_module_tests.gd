@@ -68,7 +68,7 @@ func _out_of_reach(module: Node3D) -> Array:
 	var places: Array = module.find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool:
 		return PLACES.any(node.is_in_group))
 	var ways_in: Array = places.filter(func(node: Node) -> bool: return node.is_in_group(PLACES[0]))
-	var floor_there: Array[Vector3] = _walked_from(module, (ways_in[0] as Node3D).global_position)
+	var floor_there: Array[Vector3] = walked_from(module, (ways_in[0] as Node3D).global_position)
 	return places.filter(func(node: Node) -> bool:
 		var there: Vector3 = (node as Node3D).global_position
 		var reach_m: float = STEP_M if node in ways_in else SpellAltar.REACH_M
@@ -77,7 +77,7 @@ func _out_of_reach(module: Node3D) -> Array:
 
 
 ## Where on the floor the body of a wizard fits, stride by stride from there.
-func _walked_from(module: Node3D, there: Vector3) -> Array[Vector3]:
+static func walked_from(module: Node3D, there: Vector3) -> Array[Vector3]:
 	var wizard: Node = WIZARD.instantiate()
 	var body: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	body.shape = (wizard.find_children("*", "CollisionShape3D", false)[0] as CollisionShape3D).shape
@@ -90,10 +90,12 @@ func _walked_from(module: Node3D, there: Vector3) -> Array[Vector3]:
 	while not next.is_empty():
 		var from: Vector2i = next.pop_back()
 		for way: Vector2i in [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]:
+			if floors.has(from + way):
+				continue
 			var step: Vector3 = floors[from] + Vector3(way.x, 0.0, way.y) * STRIDE_M
 			var ground: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(
 					step + Vector3.UP * STEP_M, step + Vector3.DOWN * STEP_M, WORLD_STATIC_AND_LOS))
-			if floors.has(from + way) or ground.is_empty():
+			if ground.is_empty():
 				continue
 			body.transform.origin = ground["position"] + Vector3.UP * (half_m + 0.05)
 			if space.intersect_shape(body, 1).is_empty():
