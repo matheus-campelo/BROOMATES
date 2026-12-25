@@ -3,7 +3,8 @@ extends Node
 ## The group's coins, what moves them and what they bought: the sale of the grimoire, the
 ## torn page, the teleport rescue and the quota (GDD 3.3 and 6.2, CONTRACTS 4.4). Only the
 ## host runs this; whoever calls has already checked who asked and in which phase of the
-## night.
+## night. On the other computers GameManager keeps the coins, the quota and the cycle equal
+## to the host's.
 
 signal balance_changed(new_balance: int)
 ## paid is how much of the quota the balance covers once the inspection fee is set aside.

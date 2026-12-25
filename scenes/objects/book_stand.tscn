@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/island_wood_dark.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/arena_promo_red.tres" id="2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_stand"]
+size = Vector3(0.78, 0.9, 0.9)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_post"]
+material = ExtResource("1")
+top_radius = 0.16
+bottom_radius = 0.34
+height = 0.82
+radial_segments = 12
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+material = ExtResource("1")
+size = Vector3(0.78, 0.08, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cloth"]
+material = ExtResource("2")
+size = Vector3(0.6, 0.02, 0.94)
+
+[node name="BookStand" type="StaticBody3D"]
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
+shape = SubResource("BoxShape3D_stand")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.41, 0)
+mesh = SubResource("CylinderMesh_post")
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.86, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_top")
+
+[node name="Cloth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.892, 0)
+cast_shadow = 0
+visibility_range_end = 25.0
+mesh = SubResource("BoxMesh_cloth")

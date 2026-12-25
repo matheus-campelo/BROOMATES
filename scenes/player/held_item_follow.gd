@@ -7,6 +7,9 @@ extends RefCounted
 ## andando/girando; pesado amortece mais devagar. As maos donas do
 ## estado (quem segura o que) chamam update() a cada tick.
 
+## In one tick, no wizard goes this far on its own: somebody put it there.
+const PUT_ELSEWHERE_M: float = 3.0
+
 var _collision: CarryCollision = null
 var _prev_target: Vector3 = Vector3.ZERO
 var _prev_hold_basis: Basis = Basis.IDENTITY
@@ -26,8 +29,13 @@ func reset() -> void:
 func update(delta: float, body: RigidBody3D, hold_point: Marker3D,
 		chest_position: Vector3, distance: float, pitch_offset: float,
 		chest_height: float, follow_rate: float) -> void:
-	hold_point.position = Vector3(0.0, chest_height + pitch_offset, -distance)
+	hold_point.position = Vector3(hold_point.position.x, chest_height + pitch_offset, -distance)
 	hold_target = _collision.clamp_target(chest_position, hold_point.global_position)
+	if _has_prev and hold_target.distance_to(_prev_target) > PUT_ELSEWHERE_M:
+		# Swept there, it would stop at the first wall on the way.
+		body.global_position = hold_target
+		body.reset_physics_interpolation()
+		_prev_target = hold_target
 	# Feed-forward: item acompanha o delta do alvo (clampado) preservando
 	# o offset; amortecimento so fecha o offset inicial do grab.
 	var carried_pos: Vector3 = body.global_position

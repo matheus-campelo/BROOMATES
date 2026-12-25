@@ -1,8 +1,9 @@
 class_name GameManagerNode
 extends Node
 ## Which night it is and what the group is doing in it (GDD 2.1 and 2.2, CONTRACTS 5.3).
-## Only the host runs this; whoever calls has already checked who asked. The storm is
-## the exception: every computer hears its clock from the host.
+## Only the host runs this; whoever calls has already checked who asked. The other
+## computers hear from it the clock of the storm, and which night it is with the group's
+## coins and quota, which are what everybody reads in the contract.
 
 signal phase_changed(new_phase: StringName)
 signal night_started(cycle: int, night: int)
@@ -36,6 +37,9 @@ func _ready() -> void:
 	_net.peer_disconnected_game.connect(_fit_quota.unbind(1))
 	_net.match_started.connect(_on_match_started)
 	_net.connection_state_changed.connect(func(_state: StringName) -> void: _storm_s = NO_STORM)
+	# After _fit_quota, so that whoever enters hears the quota that counts them.
+	_net.peer_connected_game.connect(_tell_night.unbind(1))
+	_economy.quota_updated.connect(_tell_night.unbind(2))
 	_fit_quota()
 
 
@@ -117,6 +121,29 @@ func share_storm(seconds_left: int) -> void:
 		storm_expired.emit()
 
 
+## Only to who is in the room: whoever is still at the door has a save of their own open,
+## which these numbers would end up in.
+func _tell_night() -> void:
+	if not multiplayer.is_server():
+		return
+	for slot: int in NetworkManagerNode.MAX_PLAYERS:
+		var guest: int = _net.peer_at(slot)
+		if guest != 0 and guest != NetworkManagerNode.HOST_ID:
+			share_night.rpc_id(guest, cycle, night, phase, _economy.balance, _economy.quota)
+
+
+## Host to guest: which night it is, and how far from the quota the group is.
+@rpc("authority", "call_remote", "reliable")
+func share_night(new_cycle: int, new_night: int, new_phase: StringName, balance: int, quota: int) -> void:
+	cycle = new_cycle
+	night = new_night
+	_economy.cycle = cycle
+	_economy.balance = balance
+	_economy.quota = quota
+	if new_phase != phase:
+		_set_phase(new_phase)
+
+
 func _go(from: StringName, to: StringName) -> bool:
 	if phase != from:
 		return false
@@ -127,4 +154,5 @@ func _go(from: StringName, to: StringName) -> bool:
 func _set_phase(new_phase: StringName) -> void:
 	phase = new_phase
 	_storm_s = NO_STORM
+	_tell_night()
 	phase_changed.emit(phase)

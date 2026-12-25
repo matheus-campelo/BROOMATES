@@ -5,8 +5,8 @@ extends Node3D
 ## camera persegue com amortecimento exponencial; apply_look_delta() e
 ## snap p/ demo/teste. Modos: EXPLORE, SPRINT (FOV+), FLIGHT (afasta, FOV
 ## por velocidade, olhar pesado, segue o heading da vassoura quando o
-## olhar esta ocioso e recentraliza ao embarcar), CRANE (FLIGHT looking down at
-## the hook), TUMBLE (afasta/amortece) e inspect (Grimorio, prioridade maxima).
+## olhar esta ocioso e recentraliza ao embarcar), CRANE (FLIGHT looking down at the
+## hook), TUMBLE (afasta/amortece) e inspect (Grimorio e Contrato, prioridade maxima).
 ## DONO UNICO da Camera3D: so este rig escreve position (CameraBoom), fov,
 ## h_offset, v_offset e rotation.z, uma vez por frame em _compose_camera(). O CameraJuice e
 ## contribuinte (register_juice): o rig amostra sample_juice() e SOMA
@@ -22,13 +22,15 @@ const LOOK_WEIGHT: Dictionary[Mode, float] = {Mode.FLIGHT: 0.55, Mode.CRANE: 0.2
 ## from behind, the riders hide what it lifts.
 const FLIGHT_VIEW: Vector2 = Vector2(0.0, -0.18)
 const CRANE_VIEW: Vector2 = Vector2(0.8, -0.75)
+## How much higher the shoulder is while reading, to see the page past the brim.
+const INSPECT_RISE_M: float = 0.38
 
 @export var mouse_sensitivity: float = 0.0028
 @export var gamepad_sensitivity: float = 2.6
 @export var min_pitch_deg: float = -65.0
 @export var max_pitch_deg: float = 55.0
 @export var default_length: float = 3.4
-@export var inspect_length: float = 1.65
+@export var inspect_length: float = 0.35
 @export var base_fov: float = 72.0
 @export var shoulder_offset: float = 0.48
 ## Rigidez da perseguicao do alvo (1/s): maior = mais colado no mouse.
@@ -123,7 +125,7 @@ func recenter_to_heading() -> void:
 	_target_pitch = _rest_view().y
 	_look_idle_sec = 99.0
 
-func _is_flying() -> bool: return _mode == Mode.FLIGHT or _mode == Mode.CRANE
+func _is_flying() -> bool: return _mode in [Mode.FLIGHT, Mode.CRANE]
 func _rest_view() -> Vector2: return CRANE_VIEW if _mode == Mode.CRANE else FLIGHT_VIEW
 
 ## Em voo sem olhar manual por >1s, o alvo desliza p/ tras do heading.
@@ -165,7 +167,7 @@ func set_inspect_zoom(enabled: bool) -> void: _inspect_zoom = enabled
 ## Alvos de enquadramento por modo: [comprimento, fov, ombro].
 func framing_targets() -> Vector3:
 	if _inspect_zoom:
-		return Vector3(inspect_length, base_fov - 10.0, shoulder_offset * 0.6)
+		return Vector3(inspect_length, base_fov - 14.0, shoulder_offset * 1.3)
 	match _mode:
 		Mode.SPRINT:
 			return Vector3(default_length + 0.45, base_fov + 6.0, shoulder_offset)
@@ -188,7 +190,8 @@ func _smooth_framing(delta: float) -> void:
 	# FOV do modo suaviza no ALVO interno; quem escreve na camera e o
 	# _compose_camera (alvo + juice), nunca dois escritores no fov.
 	_framing_fov = lerpf(_framing_fov, targets.y, weight)
-	_spring_arm.position.x = lerpf(_spring_arm.position.x, targets.z, weight)
+	var shoulder: Vector3 = Vector3(targets.z, INSPECT_RISE_M if _inspect_zoom else 0.0, 0.0)
+	_spring_arm.position = _spring_arm.position.lerp(shoulder, weight)
 
 ## Registra o contribuinte de juice (CameraJuice.bind descobre o rig).
 ## Um contribuinte por vez: o novo substitui o anterior.
@@ -238,13 +241,8 @@ func get_pitch() -> float: return _pitch
 func get_target_yaw() -> float: return _target_yaw
 
 func get_aim_basis() -> Basis:
-	if _camera != null:
-		return _camera.global_basis
-	return global_basis
+	return _camera.global_basis if _camera != null else global_basis
 
 func get_forward_flat() -> Vector3:
-	var forward: Vector3 = -global_basis.z
-	forward.y = 0.0
-	if forward.length_squared() < 0.0001:
-		return Vector3.FORWARD
-	return forward.normalized()
+	var forward: Vector3 = -global_basis.z * Vector3(1.0, 0.0, 1.0)
+	return Vector3.FORWARD if forward.length_squared() < 0.0001 else forward.normalized()

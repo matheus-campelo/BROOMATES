@@ -24,9 +24,10 @@ signal placed(at: Vector3)
 signal tumble_ordered(impulse: Vector3, duration: float)
 signal cosmetic_ordered(slot: StringName, velocity: Vector3)
 
-## What a wizard's BodySnapshot.flags say.
+## What a wizard's BodySnapshot.flags say; the two bits above are its RaisedPage.Page.
 enum Flag { GROUNDED = 1, CROUCHING = 2, TUMBLED = 4, HAT_OFF = 8, BEARD_OFF = 16,
 	SEATED = 32, WINDED = 64 }
+const RAISED_SHIFT: int = 7
 
 const PLAYER_LAYER: int = 2
 const PLAYER_LAYER_BIT: int = 1 << PLAYER_LAYER - 1
@@ -77,7 +78,8 @@ static func snapshot_of(wizard: WizardPlayer) -> BodySnapshot:
 			| Flag.HAT_OFF * int(wizard.is_cosmetic_detached(WizardCosmetics.SLOT_HAT))
 			| Flag.BEARD_OFF * int(wizard.is_cosmetic_detached(WizardCosmetics.SLOT_BEARD))
 			| Flag.SEATED * int(wizard.is_seated())
-			| Flag.WINDED * int(wizard.is_winded()))
+			| Flag.WINDED * int(wizard.is_winded())
+			| CarryHands.of(wizard).raised.page << RAISED_SHIFT)
 	return snapshot
 
 
@@ -86,8 +88,8 @@ func wear_slot(slot: int) -> void:
 	_name_label.text = title()
 
 
-func title() -> String:
-	return WizardPalette.player_name(_visual.get_color_variant())
+func title() -> String: return WizardPalette.player_name(_visual.get_color_variant())
+func color() -> Color: return WizardPalette.variant_color(_visual.get_color_variant())
 
 
 ## Whoever comes back does it in another run of the game, which counts time and
@@ -111,10 +113,6 @@ func fall_asleep() -> void:
 		var aboard: BodySnapshot = BodySnapshot.new()
 		aboard.flags = Flag.GROUNDED | Flag.SEATED
 		receive(aboard, 0.0)
-
-
-func color() -> Color:
-	return WizardPalette.variant_color(_visual.get_color_variant())
 
 
 func show_talking(talking: bool) -> void:
@@ -150,6 +148,7 @@ func advance(now: float, delta: float) -> void:
 	velocity = _shown.velocity
 	_visual.rotation.y = 0.0 if is_seated() else _shown.rotation.get_euler().y
 	_posture.update(delta, is_crouching())
+	_hands.raised.page = (_shown.flags >> RAISED_SHIFT) as RaisedPage.Page
 	_follow_tumble(before.has_flag(Flag.TUMBLED))
 	_follow_cosmetic(WizardCosmetics.SLOT_HAT, Flag.HAT_OFF)
 	_follow_cosmetic(WizardCosmetics.SLOT_BEARD, Flag.BEARD_OFF)

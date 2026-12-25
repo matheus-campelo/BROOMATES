@@ -114,9 +114,7 @@ func _ready() -> void:
 	else:
 		_camera_rig.bind_input(_input)
 	_cosmetics.setup(_visual_root, detached_prop_scene, cosmetic_detach_chance)
-	_cosmetics.cosmetic_detached.connect(
-		func(slot: StringName, prop: DetachedProp) -> void:
-			cosmetic_detached.emit(slot, prop))
+	_cosmetics.cosmetic_detached.connect(cosmetic_detached.emit)
 	var aim_rig: ThirdPersonCamera = _camera_rig
 	if _movement_reference != null:
 		aim_rig = _movement_reference.get_node_or_null(^"CameraRig") as ThirdPersonCamera
@@ -125,6 +123,7 @@ func _ready() -> void:
 	_locomotion.setup(self, _input, _posture, _stamina, _hands,
 		_camera_rig, _visual_root, _ledge_low_ray, _ledge_high_ray)
 	_hands.item_grabbed.connect(_on_item_grabbed)
+	_hands.raised.changed.connect(_on_raised_changed)
 	stamina_changed.connect(_hud.set_stamina)
 	_hands.throw_charge_changed.connect(_hud.set_throw_charge)
 	_hands.interact_target_changed.connect(_hud.set_interact_hint)
@@ -214,16 +213,12 @@ func _on_disembarked() -> void:
 	facing_yaw += heading
 	_camera_rig.apply_look_delta(heading, 0.0)
 	_hands.set_input_enabled(_hands_input_allowed())
-func _hands_input_allowed() -> bool:
-	return accepts_local_input and _state == State.ACTIVE
-func get_movement_reference() -> WizardPlayer:
-	return _movement_reference
-
+func _hands_input_allowed() -> bool: return accepts_local_input and _state == State.ACTIVE
+func get_movement_reference() -> WizardPlayer: return _movement_reference
 func get_stamina() -> float: return _stamina.current()
 func is_winded() -> bool: return _stamina.is_winded()
 func is_crouching() -> bool: return _posture.is_crouching()
-func is_cosmetic_detached(slot: StringName) -> bool:
-	return _cosmetics.is_detached(slot)
+func is_cosmetic_detached(slot: StringName) -> bool: return _cosmetics.is_detached(slot)
 ## Solta chapeu/barba sem tombar (voo duro/colisao sentado, Onda 3).
 func detach_cosmetic(slot: StringName, base_velocity: Vector3 = Vector3.ZERO) -> bool:
 	return _cosmetics.detach(slot, base_velocity)
@@ -234,9 +229,15 @@ func set_color_variant(variant: int) -> void:
 	color_variant = clampi(variant, 0, 3)
 	_visual_root.set_color_variant(color_variant)
 
+func _on_raised_changed() -> void:
+	var is_reading: bool = _hands.raised.is_up()
+	if _state == State.ACTIVE:
+		_input.gate.enter(InputGate.State.READING if is_reading else InputGate.State.ON_FOOT)
+	if owns_presentation:
+		_camera_rig.set_inspect_zoom(is_reading)
+		_hud.show_reticle(not is_reading)
 func _on_item_grabbed(_b: RigidBody3D, _w: int) -> void: _visual_root.play_pickup()
-func reattach_cosmetic(slot: StringName) -> void:
-	_cosmetics.reattach(slot)
+func reattach_cosmetic(slot: StringName) -> void: _cosmetics.reattach(slot)
 
 func _end_tumble() -> void:
 	_state = State.ACTIVE

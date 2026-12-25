@@ -7,12 +7,13 @@ extends Node3D
 ## nao ha driver do P2 na arena. Retornos adiados (call_deferred).
 signal ring_passed(ring_index: int, body: Node3D)
 signal body_returned(body: Node3D, return_point: Vector3)
+## The one thing that does not come back by itself: GrimoireSync floats it for a rescue.
+signal grimoire_fell
 const PLAYER_LAYER_BIT: int = 2
 const BROOM_LAYER_BIT: int = 4
 const KILL_Y: float = -10.0
 const RING_PULSE_SCALE: float = 1.18
 const RING_PULSE_SEC: float = 0.35
-const BOARD_RANGE_M: float = 3.2
 ## Frozen, they are in somebody's hands or in the basket, and fall with those.
 const LOOSE_GROUPS: Array[StringName] = [&"broom", &"grabbable", &"detached_cosmetic"]
 var _passed_rings: Dictionary = {}
@@ -52,10 +53,8 @@ func _ready() -> void:
 	_bind_juice.call_deferred()
 
 func _face_spawns() -> void:
-	if _p1 != null:
-		_face_toward(_p1, _broom_spawn.global_position)
-	if _p2 != null:
-		_face_toward(_p2, _broom_spawn.global_position)
+	if _p1 != null: _face_toward(_p1, _broom_spawn.global_position)
+	if _p2 != null: _face_toward(_p2, _broom_spawn.global_position)
 	prompts.setup(_p1, _p2, _broom)
 
 func _physics_process(_delta: float) -> void:
@@ -76,8 +75,7 @@ func return_to(points: Node3D) -> void:
 	_spawns = points.find_children("SpawnPointP*", "Marker3D", false)
 	_broom_spawn = points.get_node(^"BroomSpawnPoint")
 	_prop_return = points.get_node(^"PropReturnPoint")
-func get_spawn_point(player_index: int) -> Vector3:
-	return (_spawns[player_index] as Marker3D).global_position
+func get_spawn_point(player_index: int) -> Vector3: return (_spawns[player_index] as Marker3D).global_position
 func get_broom_spawn_point() -> Vector3: return _broom_spawn.global_position
 func get_prop_return_point() -> Vector3: return _prop_return.global_position
 func get_ring_count() -> int: return _rings_root.get_child_count()
@@ -125,20 +123,22 @@ func _apply_return(body: Node3D) -> void:
 	if not is_instance_valid(body): return
 	if body is CharacterBody3D:
 		return_wizard(body as CharacterBody3D)
-		return
-	var rigid: RigidBody3D = body as RigidBody3D
-	if rigid != null:
-		var target: Vector3 = _broom_spawn.global_position if rigid.is_in_group(&"broom") else _prop_return.global_position
-		var was_frozen: bool = rigid.freeze
-		rigid.freeze = true
-		rigid.global_position = target
-		rigid.global_rotation = _broom_spawn.global_rotation
-		rigid.linear_velocity = Vector3.ZERO
-		rigid.angular_velocity = Vector3.ZERO
-		rigid.freeze = was_frozen
-		rigid.sleeping = false
-		rigid.reset_physics_interpolation()
-		body_returned.emit(body, target)
+	elif body.is_in_group(&"grimoire"):
+		grimoire_fell.emit()
+	elif body is RigidBody3D:
+		place_body(body as RigidBody3D, _broom_spawn.global_position if body.is_in_group(&"broom")
+				else _prop_return.global_position)
+func place_body(rigid: RigidBody3D, target: Vector3) -> void:
+	var was_frozen: bool = rigid.freeze
+	rigid.freeze = true
+	rigid.global_position = target
+	rigid.global_rotation = _broom_spawn.global_rotation
+	rigid.linear_velocity = Vector3.ZERO
+	rigid.angular_velocity = Vector3.ZERO
+	rigid.freeze = was_frozen
+	rigid.sleeping = false
+	rigid.reset_physics_interpolation()
+	body_returned.emit(rigid, target)
 ## To the nearest start that nobody stands on.
 func return_wizard(wizard: CharacterBody3D) -> void:
 	var target: Vector3 = _nearest_spawn(wizard.global_position)

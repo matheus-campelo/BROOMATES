@@ -36,6 +36,7 @@ var _bell_cooldown: float = 0.0
 var _bell_combo: int = 0
 var _bell_combo_timer: float = 0.0
 var _bell_count: int = 0
+var _was_contract_held: bool = false
 
 
 func _ready() -> void:
@@ -57,12 +58,29 @@ func _physics_process(delta: float) -> void:
 	_bell_combo_timer = maxf(0.0, _bell_combo_timer - delta)
 	if _bell_combo_timer <= 0.0:
 		_bell_combo = 0
+	_hands.raised.page = _arbitrate_reading()
 	if _wizard.is_tumbled():
 		return
 	if _seat.is_seated():
 		_arbitrate_seated()
 		return
 	_arbitrate_on_foot(delta)
+
+
+## Raised for as long as the key is held. The book is read by whoever has it in hands,
+## and the contract by anyone whose hands are not full.
+func _arbitrate_reading() -> RaisedPage.Page:
+	var asks_now: bool = _input.inspect_contract_held and not _was_contract_held
+	_was_contract_held = _input.inspect_contract_held
+	if _wizard.is_tumbled() or _seat.is_seated():
+		return RaisedPage.Page.NONE
+	if _input.inspect_contract_held and _hands.has_room_for_contract():
+		return RaisedPage.Page.CONTRACT
+	if asks_now:
+		_seat.notify_board_denied(&"contract_hands_full")
+	if _input.inspect_grimoire_held and _hands.get_held_body() is Grimoire:
+		return RaisedPage.Page.BOOK
+	return RaisedPage.Page.NONE
 
 
 func _arbitrate_seated() -> void:

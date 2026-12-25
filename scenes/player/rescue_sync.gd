@@ -111,7 +111,7 @@ func _bring_aboard(wizard: CharacterBody3D, how: Fall) -> void:
 	if how == Fall.RESCUED:
 		if _price > 0:
 			_economy.pay_rescue()
-		if item != null:
+		if item != null and not item is Grimoire:  # which is worth what is written in it
 			ItemWorth.set_integrity(item, ItemWorth.integrity_of(item) - ITEM_LOSS)
 	elif item != null:
 		_broom.get_cargo().deposit(item, item.global_position)

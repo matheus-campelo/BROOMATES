@@ -151,6 +151,11 @@ func set_interact_hint(has_target: bool) -> void:
 	_reticle.scale = Vector2(1.45, 1.45) if has_target else Vector2.ONE
 
 
+## Over a raised page, it would sit on the words.
+func show_reticle(shown: bool) -> void:
+	_reticle.visible = shown
+
+
 ## Prompt contextual: linha principal (verbo do P1) + linha do P2.
 ## Texto vazio nas duas oculta; chamada repetida com o mesmo texto e no-op.
 func set_prompt(main_text: String, sub_text: String = "") -> void:
