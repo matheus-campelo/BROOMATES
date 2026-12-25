@@ -113,7 +113,7 @@ func _nothing_is_lost_over_the_edge() -> void:
 	var hat: DetachedProp = get_nodes_in_group(&"detached_cosmetic").front() as DetachedProp
 	var lost: Array[RigidBody3D] = [_probe.crate(WinchProbe.PAD), hat]
 	for body: RigidBody3D in lost:
-		body.global_position = Vector3(-29.0, 1.0, 0.0)
+		body.global_position = Vector3(arena.reach.position.x - 1.0, 1.0, 0.0)
 	await _until(func() -> bool: return lost.all(func(body: RigidBody3D) -> bool:
 		return arena.is_position_inside_bounds(body.global_position)))
 	_equal(lost.map(func(body: RigidBody3D) -> bool:

@@ -128,7 +128,7 @@ func _nobody_moves_another_wizard() -> void:
 	_equal(range(4).map(func(slot: int) -> int: return _probe.seen_at(slot, before[slot])), [4, 4, 4, 4],
 			"forged and broken messages move nobody in any game")
 	var claims: Dictionary[String, Vector3] = {
-		"50 m away": before[3] + Vector3(0.0, 0.0, -50.0), "inside the wall": Vector3(3.3, 0.1, 20.0)}
+		"50 m away": before[3] + Vector3(0.0, 0.0, -50.0), "inside the wall": Vector3(6.6, 0.1, 20.0)}
 	for claim: String in claims:
 		var returns: int = _probe.returns()
 		_probe.claim.rpc_id(_net.peer_at(3), claims[claim])

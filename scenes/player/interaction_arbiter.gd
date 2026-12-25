@@ -7,7 +7,7 @@ extends Node
 ## P1/P2 ou injetado por um teste). Um verbo por tick, por jogador:
 ##
 ## P1 (tecla unificada E): segurando guarda no cesto/solta; livre, o
-## alvo mais perto vence (item vs vassoura ancorada); sentado desembarca
+## alvo mais perto vence (item, coisa de usar, vassoura ancorada); sentado desembarca
 ## ancorado ou nega legivel. F livre tira caixa do cesto, F segurando
 ## carrega o arremesso. P2 (teclas separadas): [,] e so maos/cesto
 ## (sentado vira campainha), [Enter] contextual ajuda o parceiro
@@ -135,6 +135,10 @@ func _arbitrate_unified_interact() -> void:
 			assist_given.emit(partner)
 		return
 	if _hands.try_grab_or_release():
+		return
+	var thing: Interactable = Interactable.near(_wizard)
+	if thing != null:
+		thing.used.emit(_wizard)
 		return
 	if not _seat.try_board():
 		_seat.notify_board_denied(_seat.get_board_block_reason())

@@ -4,8 +4,9 @@ extends Resource
 ## voo, verbo ativo e onde o mago senta. Os layouts de grupo 2/3/4 vivem
 ## no BroomData (.tres), nao em ifs espalhados: lugares = tamanho do
 ## grupo (GDD 3.2), upgrade muda performance/cesto, nunca quem joga.
-## axis: &"yaw" | &"altitude" | &"none" (operador tatico sem eixo), or one of
-## BroomPulls.WAYS for a seat that pulls the broom.
+## axis: &"yaw" | &"altitude" | &"none" (operador tatico sem eixo), both of them
+## (&"yaw_altitude") for whoever trains alone, or one of BroomPulls.WAYS for a seat
+## that pulls the broom.
 ## verb: turbo, brake, winch, horn, shield e bait; dois verbos no mesmo
 ## assento se escrevem juntos com "_" (&"winch_bait", tabela do GDD 3.2).
 
@@ -30,7 +31,7 @@ func _init(p_role: StringName = &"direction", p_axis: StringName = &"yaw",
 
 ## Este assento comanda o eixo pedido (&"yaw"/&"altitude")?
 func drives_axis(axis_name: StringName) -> bool:
-	return axis == axis_name
+	return axis == axis_name or String(axis_name) in String(axis).split("_")
 
 
 func has_verb(verb_name: StringName) -> bool:

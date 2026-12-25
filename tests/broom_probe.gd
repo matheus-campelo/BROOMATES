@@ -60,6 +60,7 @@ func _observe() -> Dictionary:
 		"correction_m": _worst_correction_m,
 		"denied": (wizard().get_node(^"PlayerHud") as PlayerHud).get_denied_text(),
 		"prompt": (wizard().get_node(^"PlayerHud") as PlayerHud).get_prompt_text(),
+		"objective": (wizard().get_node(^"PlayerHud") as PlayerHud).get_objective_text(),
 	})
 	return report
 

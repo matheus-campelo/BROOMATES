@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/island_leaf_light.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/island_rock_deep.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/island_grass.tres" id="3"]
+
+[sub_resource type="SphereMesh" id="SphereMesh_1"]
+radius = 1.0
+height = 2.0
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_47"]
+top_radius = 1.22
+bottom_radius = 0.25
+height = 1.9
+radial_segments = 12
+rings = 1
+
+[node name="SkyRock" type="Node3D"]
+
+[node name="Top" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.3, 0, 0, 0, 0.25, 0, 0, 0, 1.1, 0, 0, 0)
+material_override = ExtResource("3")
+mesh = SubResource("SphereMesh_1")
+
+[node name="Body" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 0.85, 0, -1, 0)
+material_override = ExtResource("2")
+mesh = SubResource("CylinderMesh_47")
+
+[node name="Bush" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5, 0, 0, 0, 0.45, 0, 0, 0, 0.5, 0.3, 0.4, 0)
+material_override = ExtResource("1")
+mesh = SubResource("SphereMesh_1")

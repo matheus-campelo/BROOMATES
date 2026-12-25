@@ -15,13 +15,13 @@
 [ext_resource type="Material" path="res://assets/materials/arena_conveyor.tres" id="30_arena_conveyor"]
 [ext_resource type="Material" path="res://assets/materials/arena_hazard.tres" id="31_arena_hazard"]
 [ext_resource type="Material" path="res://assets/materials/arena_promo_ball.tres" id="32_arena_promo_ball"]
-[ext_resource type="Material" path="res://assets/materials/arena_pad_teal.tres" id="33_arena_pad_teal"]
 [ext_resource type="Material" path="res://assets/materials/arena_pad_amber.tres" id="34_arena_pad_amber"]
 [ext_resource type="Material" path="res://assets/materials/arena_pit_indigo.tres" id="35_arena_pit_indigo"]
 [ext_resource type="PackedScene" path="res://scenes/audio/audio_director.tscn" id="9_audio"]
 [ext_resource type="PackedScene" path="res://scenes/vfx/vfx_director.tscn" id="10_vfx"]
 [ext_resource type="Script" path="res://scenes/traps/tumble_pad.gd" id="13_tumble_pad"]
 [ext_resource type="Script" path="res://scenes/main/invite_exit.gd" id="14_invite_exit"]
+[ext_resource type="PackedScene" path="res://scenes/world/landing_pad.tscn" id="36_landing_pad"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_u04jg"]
 size = Vector3(1.6, 1.6, 1.6)
@@ -119,28 +119,6 @@ roughness = 0.7
 emission_enabled = true
 emission = Color(0.75, 0.45, 0.85, 1)
 emission_energy_multiplier = 0.55
-
-[sub_resource type="CylinderShape3D" id="Shape_1"]
-height = 0.12
-radius = 3.0
-
-[sub_resource type="CylinderMesh" id="Mesh_1"]
-radial_segments = 36
-rings = 1
-top_radius = 3.0
-bottom_radius = 3.0
-height = 0.12
-
-[sub_resource type="CylinderShape3D" id="Shape_2"]
-height = 0.04
-radius = 1.2
-
-[sub_resource type="CylinderMesh" id="Mesh_2"]
-radial_segments = 28
-rings = 1
-top_radius = 1.2
-bottom_radius = 1.2
-height = 0.04
 
 [sub_resource type="BoxShape3D" id="Shape_3"]
 size = Vector3(40.8, 1.6, 0.8)
@@ -402,25 +380,8 @@ script = ExtResource("8_rings")
 
 [node name="Abyss" type="Node3D" parent="GreyboxArena"]
 
-[node name="LandingPad" type="StaticBody3D" parent="GreyboxArena"]
+[node name="LandingPad" parent="GreyboxArena" instance=ExtResource("36_landing_pad")]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 0, 0, 13.5)
-collision_mask = 0
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="GreyboxArena/LandingPad"]
-shape = SubResource("Shape_1")
-
-[node name="MeshInstance3D" type="MeshInstance3D" parent="GreyboxArena/LandingPad"]
-material_override = ExtResource("33_arena_pad_teal")
-mesh = SubResource("Mesh_1")
-
-[node name="InnerShape" type="CollisionShape3D" parent="GreyboxArena/LandingPad"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
-shape = SubResource("Shape_2")
-
-[node name="InnerMesh" type="MeshInstance3D" parent="GreyboxArena/LandingPad"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
-material_override = ExtResource("34_arena_pad_amber")
-mesh = SubResource("Mesh_2")
 
 [node name="WallNorth" type="StaticBody3D" parent="GreyboxArena/PerimeterWalls"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, 0, 0.8, -20)

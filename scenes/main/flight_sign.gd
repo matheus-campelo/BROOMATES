@@ -16,6 +16,8 @@ const SENTENCES: Dictionary[BroomData.Flight, Array] = {
 	BroomData.Flight.SPLIT: ["Quem vai na frente\nsobe e vira à esquerda.", "Quem vai atrás\ndesce e vira à direita."],
 }
 const HINT: String = "[K] a bordo troca o voo"
+const SOLO_SENTENCES: PackedStringArray = ["Treino livre: você vira,\nsobe, desce e dá o turbo.",
+		"Expedição é de 2 a 4.\nChame alguém no orelhão."]
 const CROWD_SENTENCE: String = "Os outros voos\nsão só para dupla."
 const TURN_S: float = 0.55
 
@@ -54,7 +56,12 @@ func _follow_broom() -> void:
 
 func _write() -> void:
 	var is_pair: bool = _broom.group_size == 2
+	var sentences: Array = ["", CROWD_SENTENCE]
+	if is_pair:
+		sentences = SENTENCES[_broom.flight]
+	elif _broom.group_size == 1:
+		sentences = SOLO_SENTENCES
 	_title.text = "VOO %d" % (_broom.flight + 1)
-	_front.text = SENTENCES[_broom.flight][0] if is_pair else ""
-	_back.text = SENTENCES[_broom.flight][1] if is_pair else CROWD_SENTENCE
+	_front.text = sentences[0]
+	_back.text = sentences[1]
 	_hint.text = HINT if is_pair else ""

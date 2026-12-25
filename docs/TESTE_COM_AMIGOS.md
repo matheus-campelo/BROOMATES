@@ -48,7 +48,7 @@ Anote ao lado de cada passo o que aconteceu, com a hora.
    - Anote: quanto demorou, e se o convite também apareceu por cima do jogo.
 3. [ ] **"Entrar no jogo".** Os outros entram sem convite: na lista de amigos da Steam, botão direito no nome do anfitrião e "Entrar no jogo".
    - Deve acontecer: o mesmo do passo 2.
-   - Durante uma partida este é o caminho, porque os convites do jogo só existem no lobby.
+   - Durante uma partida também dá para convidar pelo orelhão da vila, na Ilha-Base.
 4. [ ] **Relay em todas as conexões.** Com os 4 na sala, espere um minuto.
    - Deve acontecer: nos registros, cada pessoa tem 3 conexões, todas `pelo relay`. Entre dois convidados também.
    - Anote: o código do relay de cada par.

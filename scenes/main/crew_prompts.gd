@@ -9,6 +9,7 @@ extends ArenaPrompts
 const AXIS_TEXT: Dictionary[StringName, String] = {
 	&"yaw": "[A/D] direção",
 	&"altitude": "[W/S] altitude",
+	&"yaw_altitude": "[A/D] direção · [W/S] altitude",
 	&"nw_se": "[W/A] sobe à esquerda · [S/D] desce à direita",
 	&"ne_sw": "[W/D] sobe à direita · [S/A] desce à esquerda",
 	&"up_left": "[W] sobe · [A] esquerda",
@@ -52,7 +53,7 @@ func _main_text(anchored: bool) -> String:
 	var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
 	if AXIS_TEXT.has(seat.axis):
 		words.append(AXIS_TEXT[seat.axis])
-	if not _is_pulling():
+	if not _is_line_full():
 		words.append_array(_verb_words(seat))
 	if seat.drives_axis(&"yaw") and not anchored:
 		words.append("[Espaço] soltar" if (_broom as Broom).get_crane().is_on()
@@ -68,16 +69,22 @@ func _sub_text(_anchored: bool) -> String:
 	if not _seat.is_seated():
 		return ""
 	var words: PackedStringArray = []
-	if _is_pulling():
+	if _is_line_full():
 		var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
 		if HOLD_TEXT.has(seat.axis):
 			words.append(HOLD_TEXT[seat.axis])
 		words.append_array(_verb_words(seat))
-	words.append("[R] trocar de lugar")
+	if (_broom as Broom).group_size > 1:
+		words.append("[R] trocar de lugar")
 	return " · ".join(words)
 
 
-## The pulls take the whole first line, so the verbs move to the second.
+## The pulls and the solo broom's two axes take the whole first line, so the verbs
+## move to the second.
+func _is_line_full() -> bool:
+	return _is_pulling() or (_broom as Broom).group_size == 1
+
+
 func _is_pulling() -> bool:
 	return (_broom as Broom).get_crew().get_pulls().is_on()
 

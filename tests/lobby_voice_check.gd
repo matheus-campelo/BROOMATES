@@ -25,14 +25,14 @@ func _play() -> void:
 
 
 func _everyone_is_as_loud() -> void:
-	# The gain of a microphone that just opened brings its first sentences down by 6 dB.
-	await _friends_speak([1, 2])
-	await _wait(SENTENCE_SEC * 3.0)
-	await _friends_speak([])
 	var loud: Array[float] = []
 	var metres: Array[float] = []
 	for slot: int in [1, 2]:
+		# One at a time: the echo cancelling of a game that just opened takes the same
+		# recording from the other friend for an echo, and cuts its own player's words.
 		await _friends_speak([slot])
+		# The gain of a microphone that just opened brings its first sentences down by 6 dB.
+		await _wait(SENTENCE_SEC * 3.0)
 		loud.append(await _heard_db())
 		metres.append(_probe.voice_of(slot).global_position.distance_to(
 				root.get_camera_3d().global_position))

@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1"]
+albedo_color = Color(0.96, 0.62, 0.16, 1)
+emission = Color(0.96, 0.62, 0.16, 1)
+emission_enabled = true
+emission_energy_multiplier = 0.55
+roughness = 0.7
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_1"]
+height = 1.2
+radius = 2.8
+
+[sub_resource type="TorusMesh" id="TorusMesh_1"]
+inner_radius = 2.7
+outer_radius = 3.2
+ring_segments = 14
+rings = 40
+
+[node name="RouteRing" type="Area3D"]
+collision_layer = 64
+collision_mask = 6
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+shape = SubResource("CylinderShape3D_1")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_1")
+mesh = SubResource("TorusMesh_1")

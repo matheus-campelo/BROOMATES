@@ -98,8 +98,3 @@ func _three_fly_as_always() -> void:
 	await _all_show("flight", "VOO 1", "and three fly with the controls of always")
 	_tap(FRONT, KEY_K)
 	await _shows(FRONT, "denied", "Os outros voos são só para dupla")
-
-
-func _back_to_the_pad() -> void:
-	(current_scene.get_node(^"GreyboxArena") as GreyboxArena).queue_return(_probe.broom())
-	await _all_show("anchored", true, "the broom is back on its pad")

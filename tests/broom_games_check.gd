@@ -33,7 +33,52 @@ func _land(pilot: int) -> void:
 	while not _probe.broom().is_anchored():
 		await _tap(pilot, KEY_S)
 		await _hover()
+
+
+func _back_to_the_pad() -> void:
 	(current_scene.get_node(^"GreyboxArena") as GreyboxArena).queue_return(_probe.broom())
+	await _all_show("anchored", true, "the broom is back on its pad")
+
+
+## Where the broom waits for the group: at home, or on the island they moored at.
+func _pad() -> Vector3:
+	return (current_scene.get_node(^"GreyboxArena") as GreyboxArena).get_broom_spawn_point()
+
+
+## Steers and climbs through those places with the keys of the two seats, one player
+## or two, with the turbo whenever it has breath, and brakes over the last one. A
+## guest's keys arrive late, so it lets go of them before the broom is there.
+func _fly(places: Array[Vector3], pilot: int, climber: int, wait_sec: float = 30.0) -> void:
+	var keys: Dictionary[Key, int] = {KEY_A: pilot, KEY_D: pilot, KEY_SHIFT: pilot,
+			KEY_W: climber, KEY_S: climber, KEY_CTRL: climber}
+	var held: Dictionary[Key, bool] = {}
+	var limit: int = Time.get_ticks_msec() + int(wait_sec * 1000.0)
+	while Time.get_ticks_msec() < limit:
+		await physics_frame
+		var broom: Broom = _probe.broom()
+		var way: Vector3 = places[0] - broom.global_position
+		var flat_m: float = Vector2(way.x, way.z).length()
+		var is_last: bool = places.size() == 1
+		if not is_last and flat_m < 2.0:
+			places.pop_front()
+			continue
+		way.y -= broom.linear_velocity.y * 0.6
+		if flat_m < 0.8 and absf(way.y) < 0.4 and broom.linear_velocity.length() < 0.4:
+			break
+		var off: float = angle_difference(broom.global_rotation.y, atan2(-way.x, -way.z))
+		var stop_m: float = broom.linear_velocity.length() * 0.9
+		var breath: float = 0.05 if held.get(KEY_SHIFT, false) else 0.8
+		var wanted: Dictionary[Key, bool] = {
+			KEY_A: flat_m > 1.0 and off > 0.08, KEY_D: flat_m > 1.0 and off < -0.08,
+			KEY_SHIFT: (flat_m > 6.0 or not is_last) and absf(off) < 0.3 and broom.get_turbo_charge() > breath,
+			KEY_W: way.y > 0.3, KEY_S: way.y < -0.3,
+			KEY_CTRL: (is_last and (flat_m < stop_m or flat_m < 0.6)) or absf(off) > 0.5}
+		for key: Key in keys:
+			if wanted[key] != held.get(key, false):
+				held[key] = wanted[key]
+				_press(keys[key], key, wanted[key])
+	for key: Key in keys:
+		_press(keys[key], key, key == KEY_CTRL)
 
 
 func _flies_smoothly(how: String, seconds: float) -> void:
