@@ -14,9 +14,6 @@ extends RefCounted
 const PAINT: ShaderMaterial = preload("res://assets/materials/plain_paint.tres")
 ## All that PAINT shows of a material. One that sets anything else is not plain.
 const PAINTED: Array[StringName] = [&"albedo_color", &"roughness", &"metallic"]
-## The budget of one mesh (docs/CONTRACTS.md section 10). The shadows are not under it: they
-## repeat pieces already counted.
-const MOST_TRIANGLES: int = 5000
 const BEVEL_M: float = 0.05
 ## Of the smallest side, so a thin slat keeps its shape.
 const BEVEL_SHARE: float = 0.16
@@ -32,14 +29,16 @@ static var _box_triangles: PackedInt32Array = _join_corners()
 static var _is_plain: Dictionary[int, bool] = {}
 
 
-## Nothing under root is drawn from farther than show_m; 0 draws it from anywhere.
-static func merge(root: Node3D, keep: Array[Node3D] = [], show_m: float = 0.0) -> void:
+## Nothing under root is drawn from farther than show_m, and no mesh that is drawn has more
+## than most_triangles; 0 is no limit. The shadows only repeat pieces already counted.
+static func merge(root: Node3D, keep: Array[Node3D] = [], show_m: float = 0.0,
+		most_triangles: int = 0) -> void:
 	var looks: Dictionary[Material, Array] = {}
 	_collect(root, keep, looks)
 	var shapes: Dictionary[PrimitiveMesh, Array] = {}
 	var casters: Array = []
 	for material: Material in looks:
-		for share: Array in _shares(looks[material], shapes):
+		for share: Array in _shares(looks[material], shapes, most_triangles):
 			_add(root, share, shapes, material,
 					GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, show_m)
 		casters += looks[material].filter(func(piece: MeshInstance3D) -> bool:
@@ -79,17 +78,19 @@ static func _plain(material: BaseMaterial3D) -> bool:
 	return _is_plain[id]
 
 
-## The pieces in as many lists as MOST_TRIANGLES asks for.
-static func _shares(pieces: Array, shapes: Dictionary[PrimitiveMesh, Array]) -> Array[Array]:
+static func _shares(pieces: Array, shapes: Dictionary[PrimitiveMesh, Array],
+		most_triangles: int) -> Array[Array]:
+	if most_triangles == 0:
+		return [pieces]
 	var shares: Array[Array] = [[]]
 	var count: int = 0
 	for piece: MeshInstance3D in pieces:
-		var triangles: PackedInt32Array = _box_triangles if piece.mesh is BoxMesh \
+		var points: PackedInt32Array = _box_triangles if piece.mesh is BoxMesh \
 				else _read(piece.mesh as PrimitiveMesh, shapes)[Mesh.ARRAY_INDEX]
-		count += triangles.size() / 3
-		if count > MOST_TRIANGLES and not shares[-1].is_empty():
+		count += points.size() / 3
+		if count > most_triangles and not shares[-1].is_empty():
 			shares.append([])
-			count = triangles.size() / 3
+			count = points.size() / 3
 		shares[-1].append(piece)
 	return shares
 
