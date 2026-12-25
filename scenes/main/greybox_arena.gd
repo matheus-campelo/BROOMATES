@@ -128,11 +128,11 @@ func _apply_return(body: Node3D) -> void:
 	elif body is RigidBody3D:
 		place_body(body as RigidBody3D, _broom_spawn.global_position if body.is_in_group(&"broom")
 				else _prop_return.global_position)
-func place_body(rigid: RigidBody3D, target: Vector3) -> void:
+func place_body(rigid: RigidBody3D, target: Vector3, turn: Basis = _broom_spawn.global_basis) -> void:
 	var was_frozen: bool = rigid.freeze
 	rigid.freeze = true
 	rigid.global_position = target
-	rigid.global_rotation = _broom_spawn.global_rotation
+	rigid.global_basis = turn
 	rigid.linear_velocity = Vector3.ZERO
 	rigid.angular_velocity = Vector3.ZERO
 	rigid.freeze = was_frozen

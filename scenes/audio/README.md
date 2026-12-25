@@ -57,6 +57,7 @@ scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 | `spell_push` | Empurrão Telecinético | onda grave que desce, com sopro |
 | `spell_swap` | Troca de Lugar, nos dois lugares | duas notas que sobem tremendo |
 | `spell_float` | Levitação Instável, em quem flutua | quatro notas que sobem devagar |
+| `spell_magnet` | Ímã Caótico, onde ele foi lançado | zumbido grave que sobe tremendo |
 
 Também existem `bell` (campainha do P2), `ui_click`/`ui_denied`/`ui_confirm`
 (bus `UI`, via `play_ui`; negação de embarque e superaquecimento do turbo

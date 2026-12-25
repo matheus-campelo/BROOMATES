@@ -21,7 +21,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | 8 | `interactable` | Altares de transcrição, terminais diegéticos, portas, placas de peso |
 | 9 | `winch_target` | Alvos válidos de engate do guincho (baús de balão, âncoras, loot pesado, mago de paraquedas aberto, §7.6). Quem pega um alvo na mão ou guarda no cesto o tira desta layer; o `Marker3D` `HookPoint` do alvo, se houver, é onde o gancho prende |
 | 10 | `vision_occluder` | Geometria opaca usada no raycast de LOS da cabeça do mago (Manequim) |
-| 11 | `metal_magnetic` | Objetos metálicos afetados pelo **Ímã Caótico** (carrinhos, minas, latas) |
+| 11 | `metal_magnetic` | Objetos metálicos soltos que o **Ímã Caótico** puxa (§7.9): loot com `is_metal`, carrinhos e, no M3.9, minas. Quem pega um deles na mão ou guarda no cesto o tira desta layer, como na 9 |
 | 12–16 | *(reservado)* | Não utilizar sem atualizar este documento |
 
 ### Matriz de Colisão Recomendada (Collision Mask)
@@ -33,6 +33,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | Vassoura (`broom`) | `3` | `1, 2, 3, 4, 6, 7` | Passageiros travados no assento ignoram colisão com o próprio casco |
 | Loot físico (`loot_item`) | `4` *(+ `11` se metálico, `9` se rebocável)* | `1, 2, 3, 4, 6, 7` | Dano por impacto acima de 4 m/s |
 | Caixa compartilhada (`shared_crate`) | `4, 9` | `1, 2, 3, 4, 6, 7` | Loot rebocável do M1.4 (§7.5), ainda sem dano |
+| Carrinho de mercado (`shopping_cart`) | `4, 9, 11` | `1, 2, 3, 4, 6, 7` | Uma caixa pesada de metal, que não é loot (§7.5) |
 | Grimório (`grimoire`) | `4, 9` | `1, 2, 3, 4, 6, 7` | Uma caixa como as outras (§7.7). Perdido, fica sem layer nenhuma até a próxima noite |
 | Poste de amarração (`mooring_post`) | `1, 9` | nenhuma | Alvo fixo: o guincho puxa a vassoura até ele |
 | Altar de transcrição (`spell_altar`) | `1, 8, 10` | nenhuma | Sólido e opaco. Quem procura o altar usa o grupo `spell_altars`, não a física |
@@ -40,7 +41,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | Inimigos (`BaseEnemy`) | `6` | `1, 2, 3, 4, 6, 7` | Pombo também consulta grupo `detached_cosmetic` |
 | Armadilhas | `7` | `2, 3, 4, 5, 6` | Ventilador afeta magos, chapéus e loot |
 | Raycast LOS Manequim | *(consulta)* | `1, 6, 10` | Origem na **cabeça do mago** — nunca no frustum da câmera |
-| Raio do Ímã Caótico | *(consulta)* | `11` | Raio de 10m; puxa também minas/carrinhos |
+| Raio do Ímã Caótico | *(consulta)* | `11`, e `1` para a parede | Raio de 10 m em volta de quem lança; parede no meio impede |
 | Mira e gancho do guincho | *(consulta)* | `1, 9` | Alcance de 14 m a partir do nariz da vassoura; parede ou outra carga no meio impede |
 
 ---
@@ -144,8 +145,7 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `asleep` | `remote_wizard.tscn` a bordo cujo jogador caiu (§7.2) | Tripulação da vassoura |
 | `broom` | `broom.tscn` | Magos, guincho, extração, Sombra de Fenda |
 | `grimoire` | `grimoire.tscn` | `GreyboxArena` (a queda, §7.7), `CrewPrompts`, Fiscal da Guilda, balança arcana |
-| `grabbable` | `loot_item.tscn`, `grimoire.tscn` (§7.7), `shared_crate.tscn` (§7.5) | Mãos físicas do mago, faíscas da batida (`VfxDirector`, §7.5) |
-| `metal` | Itens/props metálicos (carrinhos, minas, latas) | Ímã Caótico |
+| `grabbable` | `loot_item.tscn`, `grimoire.tscn` (§7.7), `shared_crate.tscn` e `shopping_cart.tscn` (§7.5) | Mãos físicas do mago, faíscas da batida (`VfxDirector`, §7.5) |
 | `detached_cosmetic` | `detached_prop.tscn` (chapéu/barba soltos) | Pombo Mutante, recolha pelo mago |
 | `enemies` | Cenas derivadas de `base_enemy.tscn` | Magias, itens atordoadores, Sombra de Fenda |
 | `noise_listeners` | Fiscal da Guilda *(e futuros ouvintes)* | `NoiseSystem` |
@@ -154,11 +154,13 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `interactable` | `Interactable` (§12.1), na layer 8: o que um mago a pé usa com E ou X | `InteractionArbiter`, `ArenaPrompts` |
 | `loot_spots` | `Marker3D` na ilha, um para cada `LootItem` | `LootSync` (§7.10) |
 | `locked_spots` | `Marker3D` atrás de cada `power_door.tscn` | `LootSync` (§7.10) |
+| `carts` | `shopping_cart.tscn` | `LootSync` (§7.10) |
+| `cart_spots` | `Marker3D` na ilha, um para cada carrinho, já virado para onde ele fica | `LootSync` (§7.10) |
 | `running_generators` | `GeneratorMotor`, só enquanto está ligado | `PowerDoor` (§12.1) |
 | `broom_stands` | `broom_stand.tscn` | `BroomShop` (§7.10) |
 | `cosmetic_stands` | `cosmetic_stand.tscn` | `Wardrobe` (§7.11) |
 
-**Metas de item agarrável (contrato):** no `RigidBody3D` do grupo `grabbable`, `heavy: bool` (default `false`; na cena, `metadata/heavy = true`) decide peso nas mãos/animação (`PlayerHands`) e valor base no cesto; `score_value: int` opcional vence o base (pesada 150 / leve 50); `integrity: float`, de 0 a 1 (default 1), multiplica o valor; `tool: bool` (default `false`) diz que `throw_use` usa o item em vez de arremessar, e quem a escreve é o `LootItem`. Quem lê e escreve valor e integridade é o `ItemWorth` (`scenes/objects/item_worth.gd`): `points_of`, `integrity_of`, `set_integrity`. O `LootItem` (§7.10) escreve todas a partir do `ItemData`; ausência = leve, 50 e inteiro, nunca erro.
+**Metas de item agarrável (contrato):** no `RigidBody3D` do grupo `grabbable`, `heavy: bool` (default `false`; na cena, `metadata/heavy = true`) decide peso nas mãos/animação (`PlayerHands`) e valor base no cesto; `score_value: int` opcional vence o base (pesada 150 / leve 50); `integrity: float`, de 0 a 1 (default 1), multiplica o valor; `tool: bool` (default `false`) diz que `throw_use` usa o item em vez de arremessar, e quem a escreve é o `LootItem`; `title: String` (default "caixa") é o nome no aviso de pegar do que não é loot. Quem lê e escreve valor e integridade é o `ItemWorth` (`scenes/objects/item_worth.gd`): `points_of`, `integrity_of`, `set_integrity`. O `LootItem` (§7.10) escreve todas a partir do `ItemData`; ausência = leve, 50 e inteiro, nunca erro.
 
 ---
 
@@ -697,6 +699,7 @@ A lista de aparelhos, segurar para falar, o mudo e um aparelho salvo que não ex
 
 Nó `CrateSync` (`scenes/objects/crate_sync.gd`) em `online_world.tscn`, depois da vassoura; as caixas são os filhos de `Crates` (`scenes/objects/shared_crate.tscn`), e o número de cada uma é a ordem delas ali.
 Só o host move caixas. O loot (§7.10) vai pelo mesmo caminho.
+Os quatro carrinhos (`scenes/world/shopping_cart.tscn`) também: são caixas pesadas de metal, que a mão, o cesto, o guincho e as magias pegam. Não valem moedas, e a cada noite voltam para as vagas deles na ilha.
 
 | RPC (`CrateSync`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
@@ -791,7 +794,7 @@ Pela rede vai só o número do sinal, a posição dele em `ArenaSignals.choices`
 
 O nó `SpellSync` (`scenes/objects/spells/spell_sync.gd`), o último de `online_world.tscn`, conta as cargas e decide quem lança o quê.
 Cada magia é um `SpellData` da lista `SpellSync.SPELLS` e uma cena que estende `SpellEffect`, na mesma pasta: `find` diz em quem ela pega, `act` a aplica no host e `show_cast` a mostra em todos.
-Uma magia nova entra com um `.tres`, uma cena e uma linha na lista.
+Uma magia nova entra com um `.tres`, uma cena e uma linha na lista. `why_nothing` troca a recusa de quando não há em quem pegar.
 
 | RPC (`SpellSync`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
@@ -809,13 +812,16 @@ Uma magia nova entra com um `.tres`, uma cena e uma linha na lista.
 | Empurrão Telecinético | 7 m, em leque | 2 s | 4 | 8 m | Lança a 10 m/s todo mago a pé e toda caixa solta à frente; a caixa pesada sai a 60% disso. O mago tomba por 1,4 s, perde o chapéu e solta o que carregava |
 | Troca de Lugar | 14 m | 3 s | 4 | 6 m | Troca quem lançou com um mago ou uma caixa. Amigo a bordo perde o assento para quem lançou. Livro no balão fica a salvo, e quem lançou cai no lugar dele. Não pega onde o mago não cabe |
 | Levitação Instável | 14 m, ou em si mesmo sem ninguém na mira | 3 s | 4 | 4 m | Por 6 s a gravidade cai a 35%, com um salto na hora, o ar balança o mago e ele quase não manda na direção |
+| Ímã Caótico (M3.5) | 10 m em volta, para onde quer que se olhe | 3 s | 4 | 10 m | Puxa todo metal solto da layer 11 até onde a magia foi lançada: o loot a 9 m/s, que não quebra ao chegar, só se bater em algo no caminho, e o resto a 14 m/s. O que não é loot derruba por 1,4 s o mago que estiver no caminho |
 
 Os números são hipótese até a telemetria do M3.11, como os da §4.3.
 
 - **Quem flutua:** a locomoção é de cada computador (§7.2), então a Levitação muda o `WizardAir` (`scenes/player/wizard_air.gd`) no jogo do próprio mago quando o `show_cast` chega. O mesmo `WizardAir` cuida da descida de paraquedas (§7.6).
-- **Recusas no HUD:** `&"spell_spent"`, `&"spell_resting"`, `&"spell_no_target"`.
+- **O que o Ímã não puxa:** o que está na mão, no cesto ou no gancho, o que já está a até 1,4 m e o que está atrás de uma parede. Por isso ele não tira a peça de trás da `PowerDoor` fechada (§12.1).
+- **Como ele puxa:** só o host move as coisas, com um `MagnetPull` para cada uma, e os outros jogos as veem pelo `share_places` (§7.5). A puxada acaba quando a coisa chega, fica presa ou depois de 2,5 s. Para ser puxada, uma mina (M3.9) só precisa ser um `RigidBody3D` na layer 11 que o host simula.
+- **Recusas no HUD:** `&"spell_spent"`, `&"spell_resting"`, `&"spell_no_target"`, `&"spell_no_metal"`.
 
-`tests/spells_check.gd` joga tudo isso com três jogos no mesmo PC.
+`tests/spells_check.gd` joga as três primeiras com três jogos no mesmo PC, e `tests/magnet_check.gd`, o Ímã com dois.
 
 ### 7.10 Loot, venda da noite e oficina (M2.6)
 
@@ -832,7 +838,7 @@ Só o host mede dano, vende e soma. Os outros pedem e mostram.
 | `BroomShop.share_purchase` | host→cliente, `reliable` | `id: StringName` | A compra foi feita | Só o host pode chamar. Só o carimbo, o som e, para quem não está diante do estande, o aviso: a vassoura em si vem no `share_night` |
 
 - **`LootItem`** (`scenes/objects/loot_item.tscn`): uma caixa da §7.5 com um `ItemData`. Mão, cesto, guincho e magias servem para ele sem código próprio. Um item novo é um `.tres` e uma cena com a forma.
-- **Piscina da noite (M2.12):** a cada noite o host sorteia com o `NightPool` (`scenes/objects/loot/night_pool.gd`) de 6 a 10 peças, das quais 1 a 3 são destaques, sem repetir. Os `LootItem` são sempre dez; os que sobram ficam vazios, sem forma, sem colisão e fora do grupo `grabbable`. Cada peça começa inteira em um `loot_spots`, e nada da noite anterior continua, vendido ou não.
+- **Piscina da noite (M2.12):** a cada noite o host sorteia com o `NightPool` (`scenes/objects/loot/night_pool.gd`) de 6 a 10 peças, das quais 1 a 3 são destaques, sem repetir. Os `LootItem` são sempre dez; os que sobram ficam vazios, sem forma, sem colisão e fora do grupo `grabbable`. Cada peça começa inteira em um `loot_spots`, e nada da noite anterior continua, vendido ou não. Os carrinhos (§7.5) voltam para os `cart_spots` na mesma hora.
 - **Sucata:** Lata vencida 15, Peça quebrada 25, Bateria de carro 35 e Engradado de garrafas 45, que pede as duas mãos. É sempre mais da metade da noite.
 - **Destaques:** os seis itens de uso da tabela abaixo. A chance de cada quantidade fica em `HIGHLIGHT_ODDS`, e a de cada item, no `spawn_weight`. Com os pesos de hoje a média é de 35 moedas por peça (281 por noite), medida em 200 mil sorteios; `tests/night_pool_tests.gd` reprova fora de 33,5 a 36,5. **Item novo ou peso novo refaz essa conta.**
 - **Atrás da porta:** na noite que tem gerador, a peça mais valiosa fora ele espera no `locked_spots`, dentro da loja que só o gerador abre (§12.1). Sem gerador, nada nasce ali.
@@ -1003,7 +1009,7 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 | :--- | :--- | :--- |
 | `HubIsland` | `Haven` (`scenes/world/hub_island.tscn`) | O gramado em volta do pátio e a vila: a repartição da Guilda, com o balcão da venda (§7.10) e o Mapa Estelar, o canto do espelho com os chapéus e barbas (§7.11), o orelhão e a oficina, com as três vassouras à venda. A bancada de conserto (M2.15) entra ao lado delas, se o M2.0f a aprovar |
 | `Route` | `Route` (`scenes/world/route.gd`), no pouso da base | Põe a ilha onde o `RouteData` diz (§4.5), cria os anéis e espalha pedras e nuvens onde a vassoura não chega. `light_rings(homeward)` recomeça os anéis pelo lado de onde se parte |
-| `Route/Island` | `Haven` | A ilha da noite. Hoje é o módulo 1, o estacionamento, com dez `loot_spots` e uma loja fechada, a `PowerDoor` |
+| `Route/Island` | `Haven` | A ilha da noite. Hoje é o módulo 1, o estacionamento, com dez `loot_spots`, quatro `cart_spots` e uma loja fechada, a `PowerDoor` |
 | `PowerDoor` | `scenes/world/power_door.tscn`, dentro do módulo | Uma porta de enrolar sem energia, com um `locked_spots` atrás dela. Sobe com um gerador ligado a até 8 m e desce quando ele para, mas nunca com um mago dentro. Cada computador decide sozinho pelo que já vê, e nada dela trafega |
 | `BookStand` | `scenes/objects/book_stand.tscn`, ao lado do pouso | Onde o Grimório começa cada noite (§7.7) |
 | `MarketLight` | `MarketLight` (`scenes/world/market_light.gd`), depois da rota | Leva a luz da base à do Mercadinho entre 170 e 40 m da ilha, pela câmera de cada tela (§10) |
@@ -1012,7 +1018,7 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 | `Expedition` | `Expedition` (`scenes/world/expedition.gd`), depois da rota | A viagem: chama o `GameManager` (§5.3), traz quem ficou para trás e mostra o relógio e o que falta fazer em casa |
 
 - **`Haven`:** um lugar onde a vassoura atraca. `reach` é tudo o que fica entre as bordas dele e o ar em volta; `points` tem `SpawnPointP1` a `P4`, `BroomSpawnPoint` e `PropReturnPoint`.
-- **Módulo de ilha:** a origem é o centro do pouso, no chão. Sólido opaco fica nas layers 1 e 10, e pelo menos um `Marker3D` está em `module_connectors`. `tests/island_module_tests.gd` confere isso e o orçamento da §10 em todo `scenes/world/modules/*.tscn`. Os altares são filhos do módulo, cada um com a sua `spell`; o estacionamento tem cinco: dois de Troca de Lugar, dois de Empurrão Telecinético e um de Levitação Instável.
+- **Módulo de ilha:** a origem é o centro do pouso, no chão. Sólido opaco fica nas layers 1 e 10, e pelo menos um `Marker3D` está em `module_connectors`. `tests/island_module_tests.gd` confere isso e o orçamento da §10 em todo `scenes/world/modules/*.tscn`. Os altares são filhos do módulo, cada um com a sua `spell`; o estacionamento tem seis: dois de Troca de Lugar, dois de Empurrão Telecinético, um de Levitação Instável e um de Ímã Caótico.
 - **Onde a vassoura atracou por último é a casa de todos:** ao ancorar em outro `Haven`, o host leva para lá quem ficou para trás, e o que cair no caminho volta para lá. Um mago que cai volta para a vassoura, ou para lá se ela estiver cheia (§7.6). O grupo nunca se divide.
 - **A noite começa** quando a vassoura sai do `reach` da base e acaba quando ela atraca na ilha e depois em casa. Dar meia-volta não gasta a noite.
 - **Sozinho não há expedição:** a vassoura volta ao pouso da base e o HUD diz por quê (`expedition_needs_crew`). Quem ficou sozinho no meio da noite pode continuar.

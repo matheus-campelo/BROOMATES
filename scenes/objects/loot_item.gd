@@ -6,7 +6,8 @@ extends SharedCrate
 ## sold (ItemUse): only the host judges both, and the others hear of them with the item's
 ## place (CONTRACTS 7.5).
 ##
-## Tree: LootItem (RigidBody3D, layers grabbable_loot and winch_target, group grabbable)
+## Tree: LootItem (RigidBody3D, layers grabbable_loot and winch_target, and metal_magnetic
+##       when its data says so, group grabbable)
 ##       |- HookPoint (Marker3D)
 ##       '- the shape of its data (CollisionShape3D > MeshInstance3D joined by MeshMerge,
 ##          and Use (ItemUse) in the ones that do something)
@@ -60,6 +61,8 @@ func dress(new_data: ItemData) -> void:
 	data = new_data
 	visible = data != null
 	collision_layer = _layer if data != null else 0
+	if data != null and data.is_metal:
+		collision_layer |= METAL_LAYER_BIT
 	freeze = data == null or _mirror != null
 	set_meta(TOOL, false)
 	if data == null:

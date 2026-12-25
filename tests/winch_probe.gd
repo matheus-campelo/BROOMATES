@@ -3,7 +3,8 @@ extends BroomProbe
 ## BroomProbe for the checks of the winch and the crates: also tells what each game
 ## shows of the hook, the crane, the horn, whoever falls, the arena's crates and the sparks
 ## where one hits hard, and measures on the host whether they all show a crate in the same
-## place. The loot of the island has a check of its own (night_sale_check). A guest sees everything a tenth of a second late (CONTRACTS 7.1), so what
+## place. The loot and the carts of the island have checks of their own (night_sale_check,
+## magnet_check). A guest sees everything a tenth of a second late (CONTRACTS 7.1), so what
 ## counts for a loose crate is how far it is from the way the host's crate just came, and
 ## for a held one whose hands it is in. In a guest's game it also reads the speed of the
 ## broom and the loose crates again after the physics step, which must leave the host's.
@@ -60,8 +61,7 @@ func _observe() -> Dictionary:
 				# The director puts it in its place right after adding it.
 				(func() -> void: _sparks.append((effect as Node3D).global_position)).call_deferred())
 	var crates: Array[SharedCrate] = []
-	crates.assign(shown.get_node(^"../Crates").get_children().filter(
-			func(one: Node) -> bool: return not one is LootItem))
+	crates.assign(shown.get_node(^"../Crates").get_children().slice(0, BOOK + 1))
 	report.merge({
 		"crates": crates.map(func(one: SharedCrate) -> Vector3: return one.global_position),
 		"holders": crates.map(_holder_shown),
@@ -175,6 +175,14 @@ func click() -> void:
 	RoomCheck.press_mouse(MOUSE_BUTTON_LEFT, true)
 	await get_tree().create_timer(0.1).timeout
 	RoomCheck.press_mouse(MOUSE_BUTTON_LEFT, false)
+
+
+## Casts the spell in hand.
+@rpc("authority", "call_local", "reliable")
+func right_click() -> void:
+	RoomCheck.press_mouse(MOUSE_BUTTON_RIGHT, true)
+	await get_tree().create_timer(0.1).timeout
+	RoomCheck.press_mouse(MOUSE_BUTTON_RIGHT, false)
 
 
 @rpc("authority", "call_local", "reliable")

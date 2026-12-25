@@ -16,6 +16,7 @@ const SPELLS: Array[SpellData] = [
 	preload("res://data/spells/telekinetic_push.tres"),
 	preload("res://data/spells/swap.tres"),
 	preload("res://data/spells/unstable_levitation.tres"),
+	preload("res://data/spells/chaotic_magnet.tres"),
 ]
 
 var _effects: Array[SpellEffect] = []
@@ -159,7 +160,7 @@ func _why_not(spell: int, slot: int, targets: Array[PhysicsBody3D]) -> StringNam
 		return &"spell_spent"
 	if RoomClock.real() < _rested_at_by_slot[slot]:
 		return &"spell_resting"
-	return &"spell_no_target" if targets.is_empty() else &""
+	return _effects[spell].why_nothing() if targets.is_empty() else &""
 
 
 ## Host to guest: that wizard cast this from here to there. friend is the slot of the

@@ -22,6 +22,7 @@ scenes/vfx/
   spell_push_wave.tscn     onda do Empurrão, na direção da mira
   spell_swap_beads.tscn    contas que cruzam entre os dois lugares da Troca de Lugar
   spell_float_aura.tscn    aro e pontos de luz em volta de quem levita
+  spell_magnet_field.tscn  ímã sobre quem lança, aros que fecham e contas até cada metal
   camera_juice.tscn        shake (trauma) + FOV kick/boost, filho da Camera3D
   vfx_director.tscn        cola por sinais (não edita gameplay alheio)
   vfx_headless_check.gd    teste headless de todos os efeitos
@@ -51,6 +52,7 @@ a cada frame, `RingGlow.set_idle_glow(active)`,
 `FragileImpact.burst_along(normal, intensity)`,
 `TumbleStars.wearer` (o `WizardVisual` cuja cabeça as estrelas seguem),
 `SpellPushWave.sweep(aim, reach_m)`, `SpellSwapBeads.cross_to(other)`,
+`SpellMagnetField.pull_in(bodies, reach_m)`,
 `CameraJuice.add_shake(trauma)` / `kick_fov(graus)` /
 `set_fov_boost(graus)` / `set_shake_scale(0..1.5)` / `bind(camera)` /
 `unbind()`. `camera_shake=false` na seção `[accessibility]` de

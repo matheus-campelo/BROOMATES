@@ -11,7 +11,6 @@ const SPEED: float = 10.0
 ## What keeps a friend in the air for long enough to clear a gap.
 const LIFT: Vector3 = Vector3(0.0, 0.5, 0.0)
 const HEAVY_SHARE: float = 0.6
-const TUMBLE_S: float = 1.4
 
 
 func find(caster: CharacterBody3D, aim: Vector3) -> Array[PhysicsBody3D]:
@@ -25,8 +24,7 @@ func act(caster: CharacterBody3D, aim: Vector3, targets: Array[PhysicsBody3D]) -
 	var launch: Vector3 = (aim + LIFT).normalized() * SPEED
 	for body: PhysicsBody3D in targets:
 		if body is CharacterBody3D:
-			CarryHands.of(body).release_held(launch)
-			body.call(&"trigger_tumble", launch, TUMBLE_S, true)
+			_knock_over(body as CharacterBody3D, launch)
 		else:
 			var crate: RigidBody3D = body as RigidBody3D
 			crate.sleeping = false

@@ -3,13 +3,14 @@ extends Node
 ## The loot of the night (GDD 3.3, 3.5): each night the host draws what there is, whole and
 ## somewhere else on the island, and every computer shows what a hit cost. Who holds an
 ## item and where it is belong to CrateSync, and what it is travels there too (CONTRACTS
-## 7.5).
+## 7.5). The shopping carts are not loot, but each night they too are back in their places.
 ##
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- GreyboxArena, VfxDirector
-##       |- Crates > LootItem, as many as NightPool.MOST; CrateSync
+##       |- Crates > LootItem, as many as NightPool.MOST, and shopping_cart.tscn in the
+##       |  group carts; CrateSync
 ##       |- Route > Island > Marker3D in the group loot_spots, one for each LootItem, and one
-##       |  in the group locked_spots behind each PowerDoor
+##       |  in the group locked_spots behind each PowerDoor; cart_spots, one for each cart
 ##       '- LootSync (Node, after all of them)
 
 ## Host only, for the Guild's inspector (M3.6): somebody could hear this item from there.
@@ -19,6 +20,8 @@ signal stun_emitted(origin: Vector3, radius: float, seconds: float)
 
 const SPOTS: StringName = &"loot_spots"
 const LOCKED_SPOTS: StringName = &"locked_spots"
+const CARTS: StringName = &"carts"
+const CART_SPOTS: StringName = &"cart_spots"
 const GENERATOR: ItemData = preload("res://data/items/portable_generator.tres")
 const LOST_VALUE: PackedScene = preload("res://scenes/vfx/lost_value.tscn")
 
@@ -50,6 +53,7 @@ func _ready() -> void:
 
 func _lay_out() -> void:
 	lay_out(NightPool.draw(_dice))
+	_park_carts()
 
 
 ## Host only: the last night's pieces, sold or not, become these from wherever they are.
@@ -66,6 +70,16 @@ func lay_out(pieces: Array[ItemData]) -> void:
 			var spot: Node = (get_tree().get_first_node_in_group(LOCKED_SPOTS)
 					if index == locked else spots[index])
 			_arena.place_body(item, (spot as Node3D).global_position)
+
+
+func _park_carts() -> void:
+	var carts: Array[Node] = get_tree().get_nodes_in_group(CARTS)
+	var spots: Array[Node] = get_tree().get_nodes_in_group(CART_SPOTS)
+	for index: int in mini(carts.size(), spots.size()):
+		var cart: SharedCrate = carts[index] as SharedCrate
+		var spot: Marker3D = spots[index] as Marker3D
+		_crates.take_back(cart)
+		_arena.place_body(cart, spot.global_position, spot.global_basis)
 
 
 ## The most valuable piece waits behind the door that only a generator opens, on the nights

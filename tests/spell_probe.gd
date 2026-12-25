@@ -24,13 +24,6 @@ func _name_of(body: Node) -> String:
 
 
 @rpc("authority", "call_local", "reliable")
-func right_click() -> void:
-	RoomCheck.press_mouse(MOUSE_BUTTON_RIGHT, true)
-	await get_tree().create_timer(0.1).timeout
-	RoomCheck.press_mouse(MOUSE_BUTTON_RIGHT, false)
-
-
-@rpc("authority", "call_local", "reliable")
 func pull_trigger() -> void:
 	RoomCheck.press_trigger(1.0)
 	await get_tree().create_timer(0.1).timeout
@@ -42,7 +35,7 @@ func pull_trigger() -> void:
 @rpc("authority", "call_remote", "reliable")
 func cast_anyway() -> void:
 	var spells: SpellSync = get_tree().current_scene.get_node(^"SpellSync") as SpellSync
-	for spell: int in [-1, 99, 0, 1, 2]:
+	for spell: int in [-1, 99, 0, 1, 2, 3]:
 		spells.request_cast.rpc_id(NetworkManagerNode.HOST_ID, spell, Vector3.FORWARD)
 	for aim: Vector3 in [Vector3(NAN, 0.0, 0.0), Vector3(INF, 0.0, 0.0)]:
 		spells.request_cast.rpc_id(NetworkManagerNode.HOST_ID, 2, aim)
@@ -53,5 +46,5 @@ func cast_anyway() -> void:
 func cheat_at_spells(victim: int) -> void:
 	var spells: SpellSync = get_tree().current_scene.get_node(^"SpellSync") as SpellSync
 	for target: int in [NetworkManagerNode.HOST_ID, victim]:
-		spells.share_charges.rpc_id(target, PackedInt32Array([9, 9, 9]))
+		spells.share_charges.rpc_id(target, PackedInt32Array([9, 9, 9, 9]))
 		spells.show_cast.rpc_id(target, 2, 0, Vector3.ZERO, Vector3.ZERO, 0)

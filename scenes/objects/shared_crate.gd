@@ -10,6 +10,9 @@ extends RigidBody3D
 ## Put somewhere by the host instead of moving there.
 signal placed(at: Vector3)
 
+## What an Ímã Caótico finds (CONTRACTS 7.9). Like the winch's, whoever takes a crate in
+## hands or puts it in the basket takes it off this layer.
+const METAL_LAYER_BIT: int = 1 << 10
 ## 1/s: how fast one that was let go slides over to where the host has it.
 const SETTLE_RATE: float = 10.0
 

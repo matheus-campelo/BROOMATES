@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="SpellData" format=3]
+
+[ext_resource type="Script" path="res://data/spells/spell_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spells/chaotic_magnet.tscn" id="2_effect"]
+
+[resource]
+script = ExtResource("1_data")
+id = &"chaotic_magnet"
+display_name = "Ímã Caótico"
+theme = &"post_apoc"
+base_value = 70
+cooldown = 3.0
+max_charges = 4
+noise_radius = 10.0
+scene_effect = ExtResource("2_effect")

@@ -27,6 +27,7 @@
 [ext_resource type="PackedScene" path="res://scenes/player/aim_ring.tscn" id="24"]
 [ext_resource type="Material" path="res://assets/materials/spell_sight.tres" id="25"]
 [ext_resource type="Script" path="res://scenes/world/market_light.gd" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/world/shopping_cart.tscn" id="27"]
 [ext_resource type="PackedScene" path="res://scenes/objects/loot_item.tscn" id="34"]
 [ext_resource type="Script" path="res://scenes/objects/loot_sync.gd" id="31"]
 [ext_resource type="Script" path="res://scenes/world/night_sale.gd" id="32"]
@@ -137,6 +138,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.99, 14.2)
 [node name="Loot9" parent="Crates" instance=ExtResource("34")]
 
 [node name="Loot10" parent="Crates" instance=ExtResource("34")]
+
+[node name="Cart1" parent="Crates" instance=ExtResource("27")]
+
+[node name="Cart2" parent="Crates" instance=ExtResource("27")]
+
+[node name="Cart3" parent="Crates" instance=ExtResource("27")]
+
+[node name="Cart4" parent="Crates" instance=ExtResource("27")]
 
 [node name="CrateSync" type="Node" parent="."]
 script = ExtResource("10")

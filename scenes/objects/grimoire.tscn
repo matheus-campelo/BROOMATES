@@ -161,15 +161,15 @@ visibility_range_end = 20.0
 mesh = SubResource("TorusMesh_emblem")
 
 [node name="Page" type="Label3D" parent="Halves/Left"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.235, 0.0015, -0.07)
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.235, 0.0015, -0.08)
 visible = false
 visibility_range_end = 9.0
 pixel_size = 0.0012
 modulate = Color(0.2, 0.12, 0.28, 1)
 text = "Em branco"
-font_size = 32
+font_size = 29
 outline_size = 0
-line_spacing = -4.0
+line_spacing = -8.0
 autowrap_mode = 2
 width = 360.0
 

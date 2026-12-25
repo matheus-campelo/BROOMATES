@@ -134,4 +134,4 @@ func _top_of_basket() -> String:
 func _name_of(body: RigidBody3D) -> String:
 	if body is LootItem:
 		return (body as LootItem).data.display_name
-	return "Grimório" if body is Grimoire else "caixa"
+	return "Grimório" if body is Grimoire else str(body.get_meta(&"title", "caixa"))
