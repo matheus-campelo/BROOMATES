@@ -29,13 +29,15 @@ const URGENT_S: float = 60.0
 
 func _ready() -> void:
 	process_physics_priority = 3  # after BroomSync has moved the broom
-	_arena.reach = _hub.get_reach().merge(_route.island.get_reach())
+	_open_the_way()
 	_route.ring_passed.connect(func(index: int, body: Node3D) -> void:
 		_arena.ring_passed.emit(_arena.get_ring_count() + index, body))
 	# Each takeoff is a new crossing, after one that turned back halfway too.
 	_broom.anchor_released.connect(func() -> void: _route.light_rings(_moored != _hub))
 	_game.storm_timer_updated.connect(_show_storm)
 	_game.storm_expired.connect(_sound_the_storm)
+	# After the route's own, which gives the night its island.
+	_game.phase_changed.connect(_open_the_way.unbind(1))
 	_game.phase_changed.connect(_show_errand.unbind(1))
 	_crew.guest_entered.connect(_game.tell_storm)
 	_show_errand()  # a guest may hear of the night before this world is there
@@ -47,6 +49,11 @@ func _physics_process(_delta: float) -> void:
 		_moor(here)
 	elif multiplayer.is_server() and _moored == _hub and not _hub.holds(_broom.global_position):
 		_leave()
+
+
+## Between the home island and the one of this night, nothing is brought back.
+func _open_the_way() -> void:
+	_arena.reach = _hub.get_reach().merge(_route.island.get_reach())
 
 
 ## Where the broom is anchored, or null in flight.

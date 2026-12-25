@@ -37,6 +37,7 @@ func _play() -> void:
 	await _a_third_finds_them_at_the_island()
 	await _they_come_home()
 	await _the_night_ends_at_the_counter()
+	_nobody_is_brought_back_from_the_market()
 	await _close_room()
 	_finish("EXPEDITION")
 
@@ -124,6 +125,18 @@ func _the_night_ends_at_the_counter() -> void:
 	for slot: int in [PILOT, CLIMBER, LATE]:
 		await _shows(slot, "stamps", "PASSAGEIRO CLANDESTINO · Aprendiz 2")
 	_press(LATE, KEY_G, false)
+
+
+## Bug: the arena knew only the island of the first night, and brought back whatever stood in
+## a part of the market that the first one did not have.
+func _nobody_is_brought_back_from_the_market() -> void:
+	var arena: GreyboxArena = current_scene.get_node(^"GreyboxArena") as GreyboxArena
+	var cut_short: Array[int] = []
+	for more: int in 10:
+		_game.start_night(1, 3)
+		if not _market_of_the_host().all(arena.is_position_inside_bounds):
+			cut_short.append(_game.nights)
+	_equal(cut_short, [], "on each of the next ten nights, whoever is in the market may stay")
 
 
 ## Over the rings, and down on the pad there. Returns how long the broom was in the air.

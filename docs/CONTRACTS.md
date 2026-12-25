@@ -912,10 +912,11 @@ Cada computador monta a ilha sozinho e chega à mesma, porque só a seed da sala
 - **Caminho do pouso:** a passarela sai do lado leste do estacionamento, contorna a loja fechada e termina na porta sul da entrada.
   Ela não muda de lugar, e a entrada também não.
 - **`reach` da ilha:** a cada noite, `expand_reach_safely()` parte do `reach` do estacionamento e o abre só para `-Z` e `±X`, até cobrir o mercado.
+  A `Expedition` dá esse espaço à arena no mesmo instante, senão ela devolveria quem estivesse no mercado novo.
 - **Extremidade (GDD §4.2):** o escritório do cofre tem uma porta só, então é sempre um fim de caminho.
 - **Porta que sobra** fica aberta para o céu ou para a parede do vizinho.
   Quem cai por ela volta como em qualquer borda (§7.6).
-- **Loot e altares:** por enquanto são os do estacionamento, dez pontos e cinco altares.
+- **Loot e altares:** por enquanto são os do estacionamento, dez pontos e seis altares.
   Um `loot_spots` ou um altar posto num módulo entra no sorteio e na contagem sem mudar o gerador.
 - **Sempre a pé:** `tests/island_module_tests.gd` anda com a cápsula do mago de uma porta do módulo até as outras, os `loot_spots` e os altares.
   Nada ali pode pedir o Modo Guindaste, que o `DIAGONAL` e o `SPLIT` não têm (§4.4).

@@ -453,7 +453,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     O `MeshMerge` passou a juntar também os modelos pintados com a paleta, com a mesma aparência.
     Agora são 667 na Ilha-Base e 479 na ilha gerada, com quatro magos vestidos e a carga da noite, contadas num PC sem placa de vídeo.
     Em troca, os modelos juntos não trocam mais de detalhe com a distância, e a cena desenha mais triângulos: de 932 mil para 1,69 milhão por quadro na Ilha-Base, e de 833 mil para 1,33 milhão na ilha.
-  - **Ficou para depois:** loot e altares dentro dos módulos, e os colisores que faltam (M3.2 e M3.3); até lá, a noite usa os dez pontos e os cinco altares do estacionamento.
+  - **Ficou para depois:** loot e altares dentro dos módulos, e os colisores que faltam (M3.2 e M3.3); até lá, a noite usa os dez pontos e os seis altares do estacionamento.
     As portas que sobram dão para o céu.
 - [ ] **M3.2 — Módulos do supermercado 1–5** · branch: `m3/modules-batch-1`
   - Arquivos: 5 cenas em `scenes/world/modules/` com conectores `Marker3D` no grupo `module_connectors`

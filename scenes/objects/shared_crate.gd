@@ -15,6 +15,8 @@ signal placed(at: Vector3)
 const METAL_LAYER_BIT: int = 1 << 10
 ## 1/s: how fast one that was let go slides over to where the host has it.
 const SETTLE_RATE: float = 10.0
+## Nobody misses one from farther than this, and each costs draw calls.
+const CRATE_SHOW_M: float = 90.0
 
 ## Peer id of whoever has it in hands and of who has its other end, 0 for nobody, and
 ## how fast it left the last hands. CrateSync keeps all three.
@@ -31,7 +33,7 @@ var _apart: Vector3 = Vector3.ZERO
 
 
 func _ready() -> void:
-	MeshMerge.merge($Visual as Node3D)
+	MeshMerge.merge($Visual as Node3D, [], CRATE_SHOW_M)
 
 
 func follow_host() -> void:
