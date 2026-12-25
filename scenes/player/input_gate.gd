@@ -6,7 +6,7 @@ extends RefCounted
 ## Whatever was held while the state changed stays silent until it is let go:
 ## holding "forward" onto the broom must not make it climb.
 
-enum State { ON_FOOT, SEATED, TUMBLED }
+enum State { ON_FOOT, SEATED, TUMBLED, READING }
 
 ## Each field of InputSnapshot that belongs to a state, with its neutral value.
 const FIELDS: Dictionary[State, Dictionary] = {
@@ -47,18 +47,25 @@ const FIELDS: Dictionary[State, Dictionary] = {
 		&"seat_flight_just_pressed": false,
 	},
 	State.TUMBLED: {},
+	# The hands are taken, and the wizard still walks.
+	State.READING: {
+		&"move_vector": Vector2.ZERO,
+		&"crouch_held": false,
+		&"inspect_grimoire_held": false,
+		&"inspect_contract_held": false,
+	},
 }
 
 var _state: State = State.ON_FOOT
-## The last state that was not a tumble: falling over on the way does not make a
-## wizard let go of "forward".
+## The last state that was neither a tumble nor reading: neither makes a wizard who is
+## on the way let go of "forward".
 var _upright: State = State.ON_FOOT
 var _held_over: Dictionary[StringName, bool] = {}
 
 
 func enter(state: State) -> void:
 	_state = state
-	if state == State.TUMBLED or (state == State.ON_FOOT and _upright == state):
+	if state in [State.TUMBLED, State.READING] or (state == State.ON_FOOT and _upright == state):
 		return
 	_upright = state
 	_held_over.clear()

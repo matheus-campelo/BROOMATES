@@ -19,11 +19,15 @@ func _ready() -> void:
 
 ## The closest one within a wizard's reach, or null.
 static func near(wizard: Node3D) -> Interactable:
-	var closest: Interactable = null
-	var closest_m: float = REACH_M
-	for node: Node in wizard.get_tree().get_nodes_in_group(GROUP):
+	return closest_in(GROUP, wizard, REACH_M) as Interactable
+
+
+static func closest_in(group: StringName, wizard: Node3D, reach_m: float) -> Node3D:
+	var closest: Node3D = null
+	var closest_m: float = reach_m
+	for node: Node in wizard.get_tree().get_nodes_in_group(group):
 		var away_m: float = (node as Node3D).global_position.distance_to(wizard.global_position)
 		if away_m < closest_m:
-			closest = node as Interactable
+			closest = node as Node3D
 			closest_m = away_m
 	return closest

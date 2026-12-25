@@ -1,0 +1,248 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/objects/grimoire.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/broom_cream.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="4"]
+[ext_resource type="Material" path="res://assets/materials/emissive_arcane.tres" id="5"]
+[ext_resource type="Material" path="res://assets/materials/arena_promo_red.tres" id="6"]
+[ext_resource type="Material" path="res://assets/materials/glow_beacon.tres" id="7"]
+[ext_resource type="Material" path="res://assets/materials/broom_wood_dark.tres" id="8"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_book"]
+size = Vector3(0.52, 0.17, 0.68)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cover"]
+material = ExtResource("2")
+size = Vector3(0.5, 0.025, 0.66)
+
+[sub_resource type="BoxMesh" id="BoxMesh_paper"]
+material = ExtResource("3")
+size = Vector3(0.465, 0.055, 0.61)
+
+[sub_resource type="BoxMesh" id="BoxMesh_corner"]
+material = ExtResource("4")
+size = Vector3(0.1, 0.034, 0.1)
+
+[sub_resource type="MultiMesh" id="MultiMesh_corners"]
+transform_format = 1
+instance_count = 4
+mesh = SubResource("BoxMesh_corner")
+buffer = PackedFloat32Array(1, 0, 0, -0.455, 0, 1, 0, 0, 0, 0, 1, -0.285, 1, 0, 0, -0.455, 0, 1, 0, 0, 0, 0, 1, 0.285, 1, 0, 0, -0.045, 0, 1, 0, 0, 0, 0, 1, -0.285, 1, 0, 0, -0.045, 0, 1, 0, 0, 0, 0, 1, 0.285)
+
+[sub_resource type="SphereMesh" id="SphereMesh_emblem"]
+material = ExtResource("5")
+radius = 0.07
+height = 0.03
+radial_segments = 4
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_emblem"]
+material = ExtResource("4")
+inner_radius = 0.125
+outer_radius = 0.15
+rings = 24
+ring_segments = 6
+
+[sub_resource type="Gradient" id="Gradient_halo"]
+interpolation_mode = 2
+colors = PackedColorArray(1, 1, 1, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_halo"]
+gradient = SubResource("Gradient_halo")
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(0.98, 0.5)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_halo"]
+transparency = 1
+blend_mode = 1
+shading_mode = 0
+disable_receive_shadows = true
+albedo_color = Color(0.55, 0.36, 1, 0.5)
+albedo_texture = SubResource("GradientTexture2D_halo")
+billboard_mode = 1
+
+[sub_resource type="QuadMesh" id="QuadMesh_halo"]
+material = SubResource("StandardMaterial3D_halo")
+size = Vector2(1.7, 1.7)
+
+[sub_resource type="SphereMesh" id="SphereMesh_balloon"]
+material = ExtResource("6")
+radius = 0.55
+height = 1.3
+radial_segments = 24
+rings = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_knot"]
+material = ExtResource("4")
+top_radius = 0.04
+bottom_radius = 0.12
+height = 0.14
+radial_segments = 12
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_rope"]
+material = ExtResource("8")
+top_radius = 0.018
+bottom_radius = 0.018
+height = 1.0
+radial_segments = 6
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beacon"]
+material = ExtResource("7")
+top_radius = 1.3
+bottom_radius = 0.45
+height = 34.0
+radial_segments = 20
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[node name="Grimoire" type="RigidBody3D" groups=["grabbable", "grimoire"]]
+collision_layer = 264
+collision_mask = 111
+mass = 1.5
+angular_damp = 1.2
+script = ExtResource("1")
+metadata/score_value = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_book")
+
+[node name="HookPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+
+[node name="Halo" type="MeshInstance3D" parent="."]
+cast_shadow = 0
+visibility_range_end = 8.0
+visibility_range_end_margin = 2.0
+visibility_range_fade_mode = 1
+mesh = SubResource("QuadMesh_halo")
+
+[node name="Halves" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, 0, 0)
+
+[node name="Left" type="Node3D" parent="Halves"]
+transform = Transform3D(-1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Cover" type="MeshInstance3D" parent="Halves/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -0.07, 0)
+mesh = SubResource("BoxMesh_cover")
+
+[node name="Paper" type="MeshInstance3D" parent="Halves/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.235, -0.03, 0)
+cast_shadow = 0
+visibility_range_end = 40.0
+mesh = SubResource("BoxMesh_paper")
+
+[node name="Corners" type="MultiMeshInstance3D" parent="Halves/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.07, 0)
+cast_shadow = 0
+visibility_range_end = 20.0
+multimesh = SubResource("MultiMesh_corners")
+
+[node name="Emblem" type="MeshInstance3D" parent="Halves/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1.7, -0.25, -0.082, 0)
+cast_shadow = 0
+visibility_range_end = 20.0
+mesh = SubResource("SphereMesh_emblem")
+
+[node name="EmblemRing" type="MeshInstance3D" parent="Halves/Left"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.25, -0.082, 0)
+cast_shadow = 0
+visibility_range_end = 20.0
+mesh = SubResource("TorusMesh_emblem")
+
+[node name="Page" type="Label3D" parent="Halves/Left"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, -0.235, 0.0015, 0)
+visible = false
+visibility_range_end = 9.0
+pixel_size = 0.0012
+modulate = Color(0.2, 0.12, 0.28, 1)
+text = "Em branco"
+font_size = 40
+outline_size = 0
+line_spacing = -4.0
+autowrap_mode = 2
+width = 360.0
+
+[node name="Right" type="Node3D" parent="Halves"]
+
+[node name="Cover" type="MeshInstance3D" parent="Halves/Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, -0.07, 0)
+mesh = SubResource("BoxMesh_cover")
+
+[node name="Paper" type="MeshInstance3D" parent="Halves/Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.235, -0.03, 0)
+cast_shadow = 0
+visibility_range_end = 40.0
+mesh = SubResource("BoxMesh_paper")
+
+[node name="Corners" type="MultiMeshInstance3D" parent="Halves/Right"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, -0.07, 0)
+cast_shadow = 0
+visibility_range_end = 20.0
+multimesh = SubResource("MultiMesh_corners")
+
+[node name="Page" type="Label3D" parent="Halves/Right"]
+transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0.235, 0.0015, 0)
+visible = false
+visibility_range_end = 9.0
+pixel_size = 0.0012
+modulate = Color(0.2, 0.12, 0.28, 1)
+text = "Segure o livro
+perto de um altar
+aceso por 3 s."
+font_size = 40
+outline_size = 0
+line_spacing = -4.0
+autowrap_mode = 2
+width = 360.0
+
+[node name="Rescue" type="Node3D" parent="."]
+visible = false
+
+[node name="Balloon" type="Node3D" parent="Rescue"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+
+[node name="Skin" type="MeshInstance3D" parent="Rescue/Balloon"]
+cast_shadow = 0
+mesh = SubResource("SphereMesh_balloon")
+
+[node name="Knot" type="MeshInstance3D" parent="Rescue/Balloon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.68, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_knot")
+
+[node name="Rope" type="MeshInstance3D" parent="Rescue"]
+transform = Transform3D(1, 0, 0, 0, 1.45, 0, 0, 0, 1, 0, 0.8, 0)
+cast_shadow = 0
+visibility_range_end = 50.0
+mesh = SubResource("CylinderMesh_rope")
+
+[node name="Beacon" type="MeshInstance3D" parent="Rescue"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 19.7, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_beacon")
+
+[node name="Lamp" type="OmniLight3D" parent="Rescue"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+light_color = Color(1, 0.7, 0.32, 1)
+light_energy = 4.0
+omni_range = 9.0
+
+[node name="Clock" type="Label3D" parent="Rescue"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.35, 0)
+pixel_size = 0.0016
+billboard = 1
+fixed_size = true
+no_depth_test = true
+render_priority = 2
+outline_render_priority = 1
+modulate = Color(1, 0.86, 0.36, 1)
+outline_modulate = Color(0.16, 0.1, 0.34, 1)
+text = "1:00"
+font_size = 40
+outline_size = 14

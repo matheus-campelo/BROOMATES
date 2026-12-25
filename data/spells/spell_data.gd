@@ -8,3 +8,7 @@ extends Resource
 @export var theme: StringName
 ## Coins for the first copy in the book, before synergy.
 @export var base_value: int
+
+
+func theme_name() -> String:
+	return "Pós-Apocalíptico" if theme == &"post_apoc" else "Cotidiano"

@@ -96,10 +96,13 @@ func process_active(delta: float) -> void:
 
 
 ## Towards where the wizard goes, or towards the end of the load that they help with.
+## Reading, the back stays to the camera, which looks at the page over the shoulder.
 ## A load on two pairs of hands swings slowly, or the helper would lose hold of it.
 func _turn(delta: float, move_dir: Vector3) -> void:
 	var facing: Vector3 = move_dir
-	if _hands.is_helping():
+	if _hands.raised.is_up():
+		facing = _camera_rig.get_forward_flat()
+	elif _hands.is_helping():
 		facing = _hands.get_helped_body().global_position - _wizard.global_position
 		facing.y = 0.0
 	if facing.length_squared() <= 0.01:

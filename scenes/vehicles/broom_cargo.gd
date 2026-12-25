@@ -177,6 +177,12 @@ func retrieve() -> RigidBody3D:
 	return _take_out(_items.size() - 1) if get_count() > 0 else null
 
 
+func take(body: RigidBody3D) -> void:
+	for index: int in range(get_count() - 1, -1, -1):
+		if _items[index].body == body:
+			_take_out(index)
+
+
 ## On a guest's computer the host says what is in it.
 func show_load(bodies: Array[RigidBody3D], laterals: PackedFloat32Array) -> void:
 	for index: int in range(get_count() - 1, -1, -1):

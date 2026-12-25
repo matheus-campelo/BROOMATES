@@ -26,6 +26,10 @@
 [ext_resource type="Material" path="res://assets/materials/island_leaf.tres" id="24"]
 [ext_resource type="PackedScene" path="res://scenes/main/menu_tree_light.tscn" id="25"]
 [ext_resource type="PackedScene" path="res://scenes/main/menu_tree.tscn" id="26"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="27"]
+[ext_resource type="Resource" path="res://data/spells/swap.tres" id="28"]
+[ext_resource type="Resource" path="res://data/spells/telekinetic_push.tres" id="29"]
+[ext_resource type="Resource" path="res://data/spells/unstable_levitation.tres" id="30"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 
@@ -1473,3 +1477,25 @@ transform = Transform3D(-0.99586, 0, 0.83562, 0, 1.3, 0, -0.83562, 0, -0.99586, 
 
 [node name="Tree4" parent="Weeds" instance=ExtResource("26")]
 transform = Transform3D(-1.03923, 0, -0.6, 0, 1.2, 0, 0.6, 0, -1.03923, -22.8, -0.05, -2)
+
+[node name="Altars" type="Node3D" parent="."]
+
+[node name="Altar" parent="Altars" instance=ExtResource("27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0, -8)
+spell = ExtResource("28")
+
+[node name="Altar2" parent="Altars" instance=ExtResource("27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0, -13)
+spell = ExtResource("29")
+
+[node name="Altar3" parent="Altars" instance=ExtResource("27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.5, 0, -21)
+spell = ExtResource("30")
+
+[node name="Altar4" parent="Altars" instance=ExtResource("27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.6, 0, -4)
+spell = ExtResource("28")
+
+[node name="Altar5" parent="Altars" instance=ExtResource("27")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.5, 0, 7.5)
+spell = ExtResource("29")

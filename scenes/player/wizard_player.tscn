@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scenes/player/wizard_cosmetics.gd" id="10_cosmetics"]
 [ext_resource type="PackedScene" path="res://scenes/player/wizard_name_label.tscn" id="11_label"]
 [ext_resource type="PackedScene" path="res://scenes/player/hat_parachute.tscn" id="12_chute"]
+[ext_resource type="PackedScene" path="res://scenes/objects/guild_contract.tscn" id="guild_contract"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -73,6 +74,8 @@ script = ExtResource("3_hands")
 
 [node name="HoldPoint" type="Marker3D" parent="HandsController"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1.05)
+
+[node name="GuildContract" parent="HandsController" instance=ExtResource("guild_contract")]
 
 [node name="GrabArea" type="Area3D" parent="HandsController"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, -0.95)

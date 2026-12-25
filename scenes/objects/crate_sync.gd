@@ -22,6 +22,7 @@ var _laterals: PackedFloat32Array = []
 @onready var _crew: WizardCrew = $"../WizardCrew"
 @onready var _broom_sync: BroomSync = $"../BroomSync"
 @onready var _cargo: BroomCargo = $"../Broom/BroomCargo"
+@onready var _winch: Winch = $"../Broom/Winch"
 @onready var _hands: PlayerHands = $"../WizardPlayer/HandsController"
 @onready var _camera: Camera3D = $"../WizardPlayer/CameraRig/SpringArm3D/Camera3D"
 
@@ -82,9 +83,20 @@ func request_hands(act: PlayerHands.Act, crate: int, aim: Vector3, charge: float
 
 func _give(crate: SharedCrate, hands: CarryHands) -> void:
 	if not GrabTargeting.can_be_taken(crate):
-		_broom_sync.refuse.rpc_id(_crew.peer_of(hands.get_parent()), &"crate_taken")
+		_broom_sync.refuse.rpc_id(_crew.peer_of(hands.get_parent()),
+				&"book_taken" if crate is Grimoire else &"crate_taken")
 	elif hands.can_reach(crate):
 		hands.take(crate)
+
+
+## Host only: out of the hands, the basket or the hook that has it.
+func take_back(crate: SharedCrate) -> void:
+	var hands: CarryHands = CarryHands.on(crate)
+	if hands != null:
+		hands.release_held(Vector3.ZERO)
+	_cargo.take(crate)
+	if _winch.get_load() == crate:
+		_winch.use(Vector3.ZERO, Vector3.DOWN)
 
 
 ## Host to guest: who has this crate in hands now and who has its other end, 0 for
