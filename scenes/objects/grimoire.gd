@@ -21,6 +21,9 @@ const LAYERS: int = 8 | 256
 const OPEN_S: float = 0.32
 ## Closed, the spine is this far from the middle.
 const HALF_COVER_M: float = 0.25
+## Label3D drops a line that is empty or has only spaces. A word joiner is neither, and
+## shows nothing.
+const GAP: String = "\n\u2060\n"
 const BLANK_LEFT: String = "Em branco"
 const BLANK_RIGHT: String = "Segure o livro\nperto de um altar\naceso por 3 s."
 
@@ -61,9 +64,8 @@ func write(book: Array[SpellData]) -> void:
 	for spell: SpellData in charges:
 		lines.append("%s\n%d %s · %d moedas" % [spell.display_name, charges[spell],
 				"carga" if charges[spell] == 1 else "cargas", worth[spell]])
-	# Label3D drops a line with nothing in it.
-	_left_page.text = "\n \n".join(lines)
-	_right_page.text = "%s\n \nVale %d moedas\nna Guilda" % [_synergy_words(book),
+	_left_page.text = GAP.join(lines)
+	_right_page.text = "%s%sVale %d moedas\nna Guilda" % [_synergy_words(book), GAP,
 			_economy.sale_value(book)]
 
 

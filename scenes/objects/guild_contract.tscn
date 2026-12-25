@@ -26,7 +26,7 @@ material = ExtResource("4")
 size = Vector3(0.5, 0.036, 0.016)
 
 [node name="GuildContract" type="Node3D"]
-transform = Transform3D(0.81201982, -0.039032003, 0.10723955, 0, 0.77054795, 0.28045652, -0.11412194, -0.27772713, 0.76304903, 0.4, 1.76, -0.84)
+transform = Transform3D(0.81201982, -0.039032003, 0.10723955, 0, 0.77054795, 0.28045652, -0.11412194, -0.27772713, 0.76304903, 0.42, 1.85, -0.84)
 visible = false
 script = ExtResource("1")
 
