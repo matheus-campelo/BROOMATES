@@ -181,9 +181,11 @@ func _test_quota_missed_starts_over() -> void:
 	_game.start_night(2, 1)
 	_game.start_night(2, 3)
 	_economy.balance = 1599
+	var begun: int = _game.nights
 	_play_night()
 	_equal.call([_game.cycle, _game.night, _economy.balance, _economy.quota, _economy.pages],
 			[1, 1, 0, 900, {&"telekinetic_push": 1}], "without the quota the run starts over with its pages")
+	_equal.call(_game.nights, begun + 1, "but with an island it has not seen (GDD 4.2, M3.1)")
 
 
 ## GDD 3.2, the table of the models: the price, the places in the basket, more speed and

@@ -18,29 +18,43 @@ var used_seed: int = 0
 var used_fallback: bool = false
 var layout: Dictionary[StringName, Vector2i] = {}
 var bfs_reachable: int = 0
+## In the order of IslandLayout.MODULE_SCENES.
 var built_modules: Array[Node3D] = []
+var _island: Haven = null
+## Without any market.
+var _lot_reach: AABB = AABB()
 
 
-## Builds walkway + modules 02-10 aligned to island (module_01) and expands reach safely.
+## Makes the walkway and modules 02-10, once: from night to night they only move. So the
+## tree, which numbers the altars (GrimoireSync), has the same order on every computer.
 func build(island: Haven, seed_value: int) -> void:
+	_island = island
+	_lot_reach = island.reach
 	position = island.position
+	_build_walkway()
+	for mod_id: StringName in IslandLayout.MODULE_SCENES:
+		var instance: Node3D = (load(IslandLayout.MODULE_SCENES[mod_id]) as PackedScene).instantiate() as Node3D
+		MeshMerge.merge(instance)
+		add_child(instance)
+		built_modules.append(instance)
+	arrange(seed_value)
+
+
+## Joins the modules the way that seed says and lets the island reach around them.
+func arrange(seed_value: int) -> void:
+	if base_seed == seed_value and not layout.is_empty():
+		return
 	base_seed = seed_value
 	var result: Dictionary = IslandLayout.compute_layout(seed_value)
 	layout = result["layout"] as Dictionary[StringName, Vector2i]
 	used_seed = int(result["used_seed"])
 	used_fallback = bool(result["fallback"])
 	bfs_reachable = int(result["reachable"])
-	_build_walkway()
-	for mod_id: StringName in layout:
-		var packed: PackedScene = load(IslandLayout.MODULE_SCENES[mod_id]) as PackedScene
-		if packed == null:
-			push_error("IslandBuilder: failed to load %s" % IslandLayout.MODULE_SCENES[mod_id])
-			continue
-		var instance: Node3D = packed.instantiate() as Node3D
-		instance.position = IslandLayout.grid_to_local(layout[mod_id])
-		add_child(instance)
-		built_modules.append(instance)
-	island.reach = IslandLayout.expand_reach_safely(island.reach, layout)
+	var ids: Array[StringName] = IslandLayout.MODULE_SCENES.keys()
+	for index: int in ids.size():
+		built_modules[index].position = IslandLayout.grid_to_local(layout[ids[index]])
+		built_modules[index].reset_physics_interpolation()
+	_island.reach = IslandLayout.expand_reach_safely(_lot_reach, layout)
 
 
 ## East-bypass walkway from parking lot (x=19, z=-14) around Shop & Tree2 to module_02 south door.

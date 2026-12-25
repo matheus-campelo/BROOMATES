@@ -59,6 +59,8 @@ func _take(slot: int, index: int, there: Vector3, prompt: String) -> void:
 	for other: int in _loot.size():
 		if other != index and _loot[other].global_position.distance_to(there) < 5.0:
 			_lay(other, AWAY + Vector3(other * 1.5, 0.0, 0.0))
+	# E takes whatever is closest, and a fall throws a hat and a beard at random.
+	(_probe as BookProbe).put_aside_hats_and_beards.rpc_id(_net.peer_at(slot), AWAY)
 	_put(slot, there)
 	await _until(func() -> bool: return _probe.own_place(slot).distance_to(there) < 0.3)
 	var hands: CarryHands = CarryHands.of(_probe.crew().wizard_at(slot))

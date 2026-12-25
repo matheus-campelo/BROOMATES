@@ -1,7 +1,16 @@
 shader_type spatial;
+render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 
-// Draws pieces of different plain colors in one call (MeshMerge): each point of the mesh
-// brings its color, in sRGB, and in UV how rough it is and how much of a metal.
+// Draws pieces that look different in one call (MeshMerge). Each point of the mesh brings:
+// COLOR.rgb  its color, in sRGB, times the tone of the palette at UV, if UV is on it
+// COLOR.a    1 for no glow, 0 for the strongest, in the color of the point
+// UV2        how rough it is and how much of a metal
+// Lit as the materials it stands for: a shader that names no light mode has no highlight.
+// Both sides, because the models have open shells.
+
+#include "toy.gdshaderinc"
+
+const float MOST_GLOW = 4.0;
 
 void vertex() {
 	COLOR.rgb = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)),
@@ -9,7 +18,12 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = COLOR.rgb;
-	ROUGHNESS = UV.x;
-	METALLIC = UV.y;
+	vec3 tone = COLOR.rgb;
+	if (UV.x >= 0.0) {
+		tone *= palette(UV);
+	}
+	ALBEDO = tone;
+	ROUGHNESS = UV2.x;
+	METALLIC = UV2.y;
+	EMISSION = tone * (1.0 - COLOR.a) * MOST_GLOW;
 }

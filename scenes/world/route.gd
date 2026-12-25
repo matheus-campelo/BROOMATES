@@ -6,7 +6,7 @@ extends Node3D
 ##
 ## Tree: OnlineWorld > Route (Node3D, on the pad at home)
 ##       |- Island (Haven: the first module, whose origin is its own pad)
-##       |- GeneratedModules (IslandBuilder: modules 02-10 connected via BFS)
+##       |- GeneratedModules (IslandBuilder: modules 02-10, joined anew every night)
 ##       |- Rings (RingSequence, made here) > Ring1..N (route_ring.tscn)
 ##       |- GalleryPortal (only when NetworkManager.local_training is true)
 ##       '- Rocks and clouds (sky_rock.tscn and menu_cloud.tscn, made here)
@@ -31,7 +31,8 @@ var island_builder: IslandBuilder = null
 var _rings: RingSequence = RingSequence.new()
 
 @onready var island: Haven = $Island
-@onready var _net: Node = get_node_or_null(^"/root/NetworkManager")
+@onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
+@onready var _game: GameManagerNode = get_node(^"/root/GameManager")
 
 
 func _ready() -> void:
@@ -39,8 +40,10 @@ func _ready() -> void:
 	island_builder = IslandBuilder.new()
 	island_builder.name = &"GeneratedModules"
 	add_child(island_builder)
-	var world_seed: int = int(_net.get(&"world_seed")) if _net != null else 0
-	island_builder.build(island, world_seed)
+	island_builder.build(island, _seed_of_tonight())
+	# On the host this comes before night_started, which lays the loot on the island.
+	_game.phase_changed.connect(func(_phase: StringName) -> void:
+		island_builder.arrange(_seed_of_tonight()))
 	if IslandLayout.is_local_training(_net):
 		var portal: Node3D = GALLERY_PORTAL_SCENE.instantiate() as Node3D
 		portal.name = &"GalleryPortal"
@@ -60,6 +63,10 @@ func _ready() -> void:
 ## A new crossing. Going home, the first ring is the one by the island.
 func light_rings(homeward: bool) -> void:
 	_rings.reset(homeward)
+
+
+func _seed_of_tonight() -> int:
+	return IslandLayout.seed_of_night(_net.world_seed, _game.nights)
 
 
 func _on_ring_entered(body: Node3D, index: int) -> void:

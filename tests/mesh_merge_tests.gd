@@ -8,6 +8,9 @@ const HOME: PackedScene = preload("res://scenes/world/hub_island.tscn")
 const WOOD: BaseMaterial3D = preload("res://assets/materials/island_wood.tres")
 const GOLD: BaseMaterial3D = preload("res://assets/materials/broom_gold.tres")
 const LEAF: BaseMaterial3D = preload("res://assets/materials/island_leaf.tres")
+## Flat tones, one that glows and a glass.
+const TERMINAL: PackedScene = preload("res://assets/models/hub_guild_terminal.glb")
+const PIGEON: PackedScene = preload("res://assets/models/enemy_pigeon.glb")
 const PORTAL: ShaderMaterial = preload("res://assets/materials/arena_barrel.tres")
 const OFF: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 const ONLY_SHADOW: GeometryInstance3D.ShadowCastingSetting = \
@@ -27,6 +30,7 @@ func run(tree: SceneTree, equal: Callable) -> void:
 	_test_home(tree)
 	_test_what_stays()
 	_test_paint()
+	_test_model()
 	_test_box()
 
 
@@ -65,17 +69,17 @@ func _test_what_stays() -> void:
 	var scripted: Haven = Haven.new()
 	root.add_child(scripted)
 	var its_own: MeshInstance3D = _piece(scripted, WOOD, Vector3.ZERO)
+	var pigeon: Node = PIGEON.instantiate()
+	root.add_child(pigeon)
+	var bent: Array[Node] = pigeon.find_children("*", "MeshInstance3D", true, false)
 	MeshMerge.merge(root, [kept])
-	_equal.call([shaded, kept, hidden, carried, its_own].all(is_instance_valid), true,
-			"What moves, changes, hides or has a shader keeps a mesh of its own")
+	_equal.call([bent.size() > 0, ([shaded, kept, hidden, carried, its_own] + bent).all(is_instance_valid)],
+			[true, true], "What moves, bends, changes, hides or has a shader keeps a mesh of its own")
 	var merged: Array[MeshInstance3D] = []
 	for child: Node in root.get_children():
 		if child is MeshInstance3D and not child in [shaded, kept, hidden]:
 			merged.append(child as MeshInstance3D)
-	# An empty material slot holds a typed null, which does not equal a plain one.
-	_equal.call(merged.map(func(mesh: MeshInstance3D) -> Array:
-		return [mesh.material_override if mesh.material_override != null else null, mesh.cast_shadow]),
-			[[MeshMerge.PAINT, OFF], [LEAF, OFF], [null, ONLY_SHADOW]],
+	_equal.call(merged.map(_look), [[MeshMerge.PAINT, OFF], [LEAF, OFF], [MeshMerge.PAINT, ONLY_SHADOW]],
 			"One mesh for the plain colors, one for each other material and one for the shadows of all")
 	_equal.call(merged[1].get_aabb().end.x, 9.5, "A piece without a shadow is still drawn")
 	_equal.call(merged[2].get_aabb().end.x, 2.5, "And still has no shadow")
@@ -91,7 +95,7 @@ func _test_paint() -> void:
 	var arrays: Array = (root.get_child(0) as MeshInstance3D).mesh.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	var colors: PackedColorArray = arrays[Mesh.ARRAY_COLOR]
-	var finishes: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV]
+	var finishes: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV2]
 	var wrong: int = 0
 	for point: int in points.size():
 		var material: BaseMaterial3D = GOLD if points[point].x > 1.5 else WOOD
@@ -101,6 +105,45 @@ func _test_paint() -> void:
 			wrong += 1
 	_equal.call([points.size(), wrong], [48, 0], "Two plain colors in one mesh stay as they were")
 	root.free()
+
+
+## Intent: docs/PROGRESS.md M3.1 (the models of the market fit the same budget). Each point
+## of a model still has its tone of the palette, its finish and its glow, and glass stays
+## apart, without a shadow.
+func _test_model() -> void:
+	var before: Array[Array] = []
+	var glass: Array[Material] = []
+	var model: Node3D = TERMINAL.instantiate() as Node3D
+	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (node as MeshInstance3D).mesh
+		for surface: int in mesh.get_surface_count():
+			var material: BaseMaterial3D = mesh.surface_get_material(surface) as BaseMaterial3D
+			if material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+				glass.append(material)
+				continue
+			var arrays: Array = mesh.surface_get_arrays(surface)
+			var glow: float = material.emission_energy_multiplier if material.emission_enabled else 0.0
+			for point: int in (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size():
+				before.append([_under(model, node as Node3D) * (arrays[Mesh.ARRAY_VERTEX][point] as Vector3),
+						arrays[Mesh.ARRAY_TEX_UV][point], Vector2(material.roughness, material.metallic), glow])
+	MeshMerge.merge(model)
+	var drawn: Array = model.find_children("*", "MeshInstance3D", true, false)
+	_equal.call(drawn.map(_look), [[MeshMerge.PAINT, OFF], [glass[0], OFF], [MeshMerge.PAINT, ONLY_SHADOW]],
+			"A model is one mesh for its tones, one for its glass and one for its shadow")
+	var after: Array = ((drawn[0] as MeshInstance3D).mesh as ArrayMesh).surface_get_arrays(0)
+	var wrong: int = 0
+	for point: int in before.size():
+		var glow: float = (1.0 - (after[Mesh.ARRAY_COLOR][point] as Color).a) * PlainPaint.MOST_GLOW
+		if (after[Mesh.ARRAY_VERTEX][point] as Vector3).distance_to(before[point][0]) > NEAR_M \
+				or after[Mesh.ARRAY_TEX_UV][point] != before[point][1] \
+				or after[Mesh.ARRAY_TEX_UV2][point] != before[point][2] \
+				or absf(glow - before[point][3]) > COLOR_STEP * PlainPaint.MOST_GLOW:
+			wrong += 1
+	_equal.call([(after[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), wrong], [before.size(), 0],
+			"And each point of it looks as it did")
+	var faces: Array = drawn.map(func(mesh: MeshInstance3D) -> int: return mesh.mesh.get_faces().size())
+	_equal.call(faces[2], faces[0], "What can be seen through has no shadow")
+	model.free()
 
 
 ## A turned and stretched box keeps its size, and every triangle faces out of it.
@@ -131,6 +174,10 @@ func _piece(parent: Node3D, material: Material, at: Vector3) -> MeshInstance3D:
 	piece.position = at
 	parent.add_child(piece)
 	return piece
+
+
+func _look(mesh: MeshInstance3D) -> Array:
+	return [mesh.material_override, mesh.cast_shadow]
 
 
 func _places(root: Node3D, type: String) -> Array:

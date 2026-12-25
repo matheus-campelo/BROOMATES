@@ -22,7 +22,7 @@ func _run() -> void:
 	_test_canonical_fallback()
 	_test_reach_expansion_preserves_south_and_min_y()
 	_test_route_builds_modules_without_moving_power_door()
-	_test_island_module_tests()
+	await _test_island_module_tests()
 	_test_gallery_portal_scene()
 	_test_local_training_flag_helper()
 	await _test_asset_gallery()
@@ -39,7 +39,7 @@ func _test_connector_table_matches_scenes() -> void:
 			if child.is_in_group(&"module_connectors"):
 				var short: String = String(child.name).trim_prefix("Connector_")
 				found.append(StringName(short.substr(0, 1)))
-		var expected: Array = IslandLayout.MODULE_CONNECTORS[mod_id]
+		var expected: Array = IslandLayout.doors_of(mod_id)
 		var match_ok: bool = found.size() == expected.size()
 		for dir: Variant in expected:
 			if not found.has(dir):
@@ -132,7 +132,7 @@ func _test_route_builds_modules_without_moving_power_door() -> void:
 
 func _test_island_module_tests() -> void:
 	var suite: IslandModuleTests = IslandModuleTests.new()
-	suite.run(self, func(actual: Variant, expected: Variant, label: String) -> void:
+	await suite.run(self, func(actual: Variant, expected: Variant, label: String) -> void:
 		_check(actual == expected, "IslandModuleTests: %s" % label))
 
 

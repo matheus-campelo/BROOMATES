@@ -2,11 +2,10 @@ class_name BroomCrew
 extends RefCounted
 ## Assentos e trava de input da vassoura (Onda 3 arquitetura): o layout
 ## vem como DADO do BroomData (grupo 2-4, papel/eixo/verbo por assento)
-## e o input de voo vem do snapshot seat_* do OCUPANTE (InputSnapshot),
-## nunca de Input.* direto — assento vazio = eixo/verbo mortos, e e
-## isto que impede a vassoura vazia de decolar com tecla a pe. Assento
-## amarrado: claim com preferred so ocupa AQUELE assento (P2 primeiro
-## nao rouba o Assento 1). Override de testes passa pela mesma trava.
+## e o input de voo vem do snapshot seat_* do OCUPANTE (InputSnapshot), nunca de Input.*
+## direto — assento vazio = eixo/verbo mortos, e e isto que impede a vassoura vazia de
+## decolar com tecla a pe. Assento amarrado: claim com preferred so ocupa AQUELE assento
+## (P2 primeiro nao rouba o Assento 1). Override de testes passa pela mesma trava.
 
 const MAX_SEATS: int = 4
 
@@ -29,6 +28,7 @@ static func place_seats(broom: Broom) -> Array[Node3D]:
 	var layout: Array[BroomSeatData] = broom.data.seat_layout(broom.group_size, broom.flight)
 	for index: int in MAX_SEATS:
 		var seat: Node3D = broom.get_node("Seat%d" % (index + 1)) as Node3D
+		MeshMerge.merge(seat.get_node(^"Visual") as Node3D)
 		seat.visible = index < layout.size()
 		if seat.visible:
 			seat.position = layout[index].local_offset

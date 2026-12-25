@@ -44,7 +44,8 @@ var _buffer: SnapshotBuffer = SnapshotBuffer.new()
 
 
 func _ready() -> void:
-	MeshMerge.merge(self, [_rope, _hook, _drum])
+	# The model's own hook and drum follow these two (RemoteTransform3D).
+	MeshMerge.merge(self, [_rope, _hook, _drum, $Model/Hook, $Model/Drum])
 	MeshMerge.merge(_hook)
 	MeshMerge.merge(_drum)
 

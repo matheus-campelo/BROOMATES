@@ -2,7 +2,8 @@ extends BroomGamesCheck
 ## Two players fly the trip of the night, out to the island and back, and close it.
 ## Intent: docs/PROGRESS.md M2.3 "grupo spawna na Ilha-Base, voa ate a ilha, pousa com
 ## ancora automatica e volta; travessia de 45-60s com aneis de corrente", and
-## docs/GDD.md 2.2 for the Arcane Storm that comes with the raid and for the sale that
+## docs/GDD.md 4.2 for an island that every game builds alike from the seed, and another one
+## each night (M3.1), 2.2 for the Arcane Storm that comes with the raid and for the sale that
 ## closes the night at home. M2.9 for whoever falls on the way: "ou reaparece na
 ## vassoura".
 ## Run: godot --headless --path . --script res://tests/expedition_check.gd
@@ -12,6 +13,8 @@ const LATE: int = 2
 ## From the middle of the pad of the island, towards home.
 const BY_THE_EDGE: Vector3 = Vector3(-3.3, 0.1, 6.0)
 const OFF_THE_EDGE: Vector3 = Vector3(-3.3, 0.1, 16.0)
+## The number of a room whose first market is short and some of the next ones are longer.
+const ROOM: int = 4
 
 var _game: GameManagerNode
 var _route: Route
@@ -26,6 +29,7 @@ func _new_probe() -> WinchProbe:
 
 func _play() -> void:
 	_game = root.get_node(^"GameManager") as GameManagerNode
+	_net.world_seed = ROOM
 	await _enter_with(2)
 	_route = current_scene.get_node(^"Route") as Route
 	_route.ring_passed.connect(func(_index: int, _broom: Node3D) -> void: _lit.append(_next_ring()))
@@ -36,6 +40,7 @@ func _play() -> void:
 	await _a_third_finds_them_at_the_island()
 	await _they_come_home()
 	await _the_night_ends_at_the_counter()
+	_nobody_is_brought_back_from_the_market()
 	await _close_room()
 	_finish("EXPEDITION")
 
@@ -54,6 +59,7 @@ func _they_cross_to_the_island() -> void:
 	_equal(seconds >= 45.0 and seconds <= 60.0, true, "the crossing takes 45 to 60 s (%.1f)" % seconds)
 	_equal([_phases, _all_in(_route.island)], [[GameManagerNode.EXPEDITION], true],
 			"the night has begun and both are on the island")
+	await _all_show("market", _market_of_the_host(), "which is the same one in both games")
 
 
 func _the_storm_is_on_its_way() -> void:
@@ -71,6 +77,7 @@ func _a_third_finds_them_at_the_island() -> void:
 	await _until(func() -> bool: return _route.island.holds(_probe.own_place(LATE)))
 	_equal(_route.island.holds(_probe.own_place(LATE)), true, "who enters later enters on the island")
 	await _shows(LATE, "objective", "A tempestade chegou")
+	await _all_show("market", _market_of_the_host(), "to the same island")
 	await _stand(LATE, _route.island.to_global(BY_THE_EDGE))
 	await _wait(1.0)
 	_probe.stand_at.rpc_id(_net.peer_at(LATE), _route.island.to_global(OFF_THE_EDGE))
@@ -110,14 +117,29 @@ func _the_night_ends_at_the_counter() -> void:
 	await _tap(LATE, KEY_E)
 	await _all_show("seats", [PILOT, CLIMBER, NOBODY], "the passenger gets off")
 	await _put_at(LATE, counter.sale_point)
+	var first_island: Array = _market_of_the_host()
 	await _shows(LATE, "prompt", "[E] Fechar a venda e a noite · 0 moedas")
 	await _press_twice(LATE)
 	await _all_show("objective", "", "and closes it")
 	_equal([_game.phase, _game.night], [GameManagerNode.PREPARATION, 2], "the next night waits for them")
+	_equal(_market_of_the_host() != first_island, true, "with an island of its own")
+	await _all_show("market", _market_of_the_host(), "the same one in every game")
 	_press(LATE, KEY_G, true)
 	for slot: int in [PILOT, CLIMBER, LATE]:
 		await _shows(slot, "stamps", "PASSAGEIRO CLANDESTINO · Aprendiz 2")
 	_press(LATE, KEY_G, false)
+
+
+## Bug: the arena knew only the island of the first night, and brought back whatever stood in
+## a part of the market that the first one did not have.
+func _nobody_is_brought_back_from_the_market() -> void:
+	var arena: GreyboxArena = current_scene.get_node(^"GreyboxArena") as GreyboxArena
+	var cut_short: Array[int] = []
+	for more: int in 10:
+		_game.start_night(1, 3)
+		if not _market_of_the_host().all(arena.is_position_inside_bounds):
+			cut_short.append(_game.nights)
+	_equal(cut_short, [], "on each of the next ten nights, whoever is in the market may stay")
 
 
 ## Over the rings, and down on the pad there. Returns how long the broom was in the air.
@@ -144,6 +166,10 @@ func _ring_places() -> Array[Vector3]:
 	for offset: Vector3 in _route.data.ring_offsets():
 		places.append(_route.to_global(offset))
 	return places
+
+
+func _market_of_the_host() -> Array:
+	return (_probe as SaleProbe).market()
 
 
 func _all_in(there: Haven) -> bool:
