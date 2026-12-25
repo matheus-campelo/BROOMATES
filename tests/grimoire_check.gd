@@ -224,10 +224,6 @@ func _take_from(slot: int, there: Vector3) -> void:
 	await _tap(slot, KEY_E)
 
 
-func _press_pad(slot: int, button: JoyButton, down: bool) -> void:
-	(_probe as BookProbe).press_pad.rpc_id(_net.peer_at(slot), button, down)
-
-
 func _places_of(slot: int) -> Array:
 	return _probe.players().map(func(viewer: int) -> Vector3: return _probe.shown(viewer, slot)["at"])
 

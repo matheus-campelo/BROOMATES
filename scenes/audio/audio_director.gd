@@ -118,7 +118,7 @@ func _bind_broom(broom: Broom) -> void:
 	broom.get_horn().blown.connect(func() -> void:
 		_audio.play_at(&"arcane_horn", broom.global_position, 1.3))
 	broom.get_cargo().cargo_slid.connect(func(held: bool) -> void:
-		_audio.play_at(&"effort_grunt" if held else &"tumble", broom.global_position))
+		_audio.play_at(&"effort_grunt" if held else &"cargo_lost", broom.global_position))
 	_bind_winch(broom.get_winch())
 
 

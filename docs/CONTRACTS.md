@@ -76,7 +76,7 @@ Nenhuma ação deve ser lida por tecla hardcoded em scripts de gameplay; use sem
 | `broom_flight_mode` | Troca o voo da dupla, com a vassoura ancorada (protótipo do M2.0a, §4.4) |
 | `voice_ptt` | Push-to-talk do VoIP por proximidade (M1) |
 | `voice_mute_toggle` | Mutar/desmutar microfone local (M1) |
-| `ping_wheel` | Roda de pings/emotes (acessibilidade sem microfone, M2.13). De paraquedas aberto, chama os amigos (§7.6) |
+| `ping_wheel` | Roda de sinais, com a saudação arcana dentro dela, para jogar sem microfone (§2.4, §7.8). De paraquedas aberto, chama os amigos (§7.6) |
 | `pause_menu` | Pausa/configurações (Esc / Start) — único menu em tela cheia permitido, fora da ação |
 | `camera_left`, `camera_right`, `camera_up`, `camera_down` | Rotação da câmera no stick direito (gamepad); no mouse, o movimento do mouse gira a câmera direto, sem ação |
 
@@ -84,7 +84,7 @@ Nenhuma ação deve ser lida por tecla hardcoded em scripts de gameplay; use sem
 
 Prefixar ações locais do greybox M0 com `p1_` e `p2_` (ex.: `p1_yaw_left`, `p1_yaw_right`, `p1_turbo`, `p2_alt_up`, `p2_alt_down`, `p2_winch`, `p2_interact`, `p2_bell`, `p2_grab`, `p2_crouch`, `p2_move_*`, `p2_jump`, `p2_sprint`, `p2_throw`, `p2_camera_*`), mantendo as ações canônicas prontas para o `PlayerInput` em rede no M1. Codificado no `project.godot`: p1 = A/D + Shift ou gamepad **0** (stick esquerdo + RT); p2 = setas ↑/↓ + Enter ou gamepad **1** (stick esquerdo + X). **Devices (Onda 3):** todo evento de gamepad das ações canônicas é `device=0` (jogador local 1) e o das ações `p2_*` é `device=1` — `device=-1` em gamepad quebra o split (os dois controles disparam a mesma ação: o E compartilhado embarcava os dois). Teclado/mouse mantêm `device=-1` (não se aplica). **Tecla própria por jogador:** embarque/desembarque é `grab_interact` (E) só do P1 e `p2_interact` (Enter contextual: embarca/desembarca perto/ancorado, ajuda parceiro tombado perto, freia sentado em voo via `p2_winch` na mesma tecla, pula longe) só do P2; **assento amarrado ao jogador** (`SeatController.preferred_seat_index` + `BroomCrew.claim(occupant, preferred)`): P1 só Seat1, P2 só Seat2, mesmo embarcando primeiro. Sentado, `p2_bell` ([,] / Y do gamepad 1) é a campainha cômica do Assento 2 (som/VFX, sem efeito no voo; a Buzina Arcana é da partida em rede, §7.3). A vassoura não lê `Input.*`: lê os campos `seat_*` do snapshot do ocupante (ver §2.2, snapshot completo). Divisão implementada no M0.3 (tabela de grupo de 2 do GDD §3.2): **Assento 1 (p1)** = direção yaw/roll (`p1_yaw_left/right`) + Turbo (`p1_turbo`); **Assento 2 (p2)** = altitude (`p2_alt_up/down`), com hover ao soltar. O verbo do Assento 2 no GDD é o guincho (`p2_winch`), que só entra no M1.4 (Modo Guindaste proibido no M0) — **decisão M0.3:** no M0 `p2_winch` é **freio/âncora manual** do P2 (segurar zera a velocidade alvo; perto do chão e devagar, ancora na hora), para o P2 não ficar morto no gate. O treino no mesmo PC continua assim: guincho, Modo Guindaste e Buzina Arcana são da partida em rede (M1.4, §7.3). **Propulsão (decisão M0.3):** não há eixo de thrust no split, então a vassoura deriva para frente em cruzeiro lento constante (`cruise_speed`) e o turbo acelera até `max_speed`. **Âncora automática:** chão a ≤0,75 m da origem, velocidade <1,6 m/s e sem input de subida por 0,25 s; solta segurando `p2_alt_up` (>0,3) ou via `break_anchor()` (eventos/inimigos). **Carga no M0 (ligada em jogo, Onda 3):** `BroomCargo` (filho da vassoura) guarda caixas depositadas pelo verbo de agarrar perto da vassoura ancorada (E do P1, [,] do P2), trava no `CargoAnchor`, publica `set_cargo(kg, lateral_m)` (kg = `mass × 5`, lateral pelo lado do depositante, slots = `cargo_slots`) e o tilt de carga entorta o roll; tirar é F do P1 / [,] do P2 de mãos livres perto do cesto. Loot do M2.6 entra pela mesma API.
 
-**P2 a pé no split (Onda 3 arquitetura, sem driver):** P1 e P2 são o **mesmo** `WizardPlayer`; muda o perfil do `PlayerInput` (`local_player_index`: 0 = canônico/gamepad 0, 1 = `p2_*`/gamepad 1), quem é dono de câmera/HUD (`owns_presentation`, só P1 na tela compartilhada) e a base de movimento do P2 (`movement_reference_path` → câmera do P1). Física, estamina, agachar, mãos e tombo são os mesmos componentes nos dois. **Snapshot completo** (`InputSnapshot`/`PlayerInput.make_snapshot()`/`inject_snapshot_data()`, 30 campos serializáveis): movimento/olhar, sprint/agachar/pulo, interagir, agarrar, arremessar, campainha, eixos `seat_yaw`/`seat_alt`, `seat_turbo`/`seat_brake`, verbo/troca de assento, troca de voo e verbos de Grimório/voz/ping. Ele não viaja pela rede quando o mago está a pé: vai o lugar, nunca a tecla (§7.2). Sentado na vassoura da partida em rede, vão os eixos do assento e as intenções (§7.3). **Árbitro único** (`InteractionArbiter`, prioridade −5 após a amostragem do `PlayerInput` em −10): único nó que decide o verbo do toque; `PlayerHands`/`SeatController` são executores sem leitura de `Input` (sem `consume_interact`/carimbo). P1: E unificado (segurando guarda/solta; livre, alvo mais perto vence; sentado desembarca/nega), F tira do cesto ou carrega arremesso. P2: `,`/`p2_grab` só mãos/cesto (sentado = campainha), Enter/`p2_interact` contextual (ajuda > embarque; longe é pulo, sentado em voo é freio), `.` agacha, `/` corre, `M` arremessa, setas andam na base da câmera do P1.
+**P2 a pé no split (Onda 3 arquitetura, sem driver):** P1 e P2 são o **mesmo** `WizardPlayer`; muda o perfil do `PlayerInput` (`local_player_index`: 0 = canônico/gamepad 0, 1 = `p2_*`/gamepad 1), quem é dono de câmera/HUD (`owns_presentation`, só P1 na tela compartilhada) e a base de movimento do P2 (`movement_reference_path` → câmera do P1). Física, estamina, agachar, mãos e tombo são os mesmos componentes nos dois. **Snapshot completo** (`InputSnapshot`/`PlayerInput.make_snapshot()`/`inject_snapshot_data()`, 31 campos serializáveis): movimento/olhar, sprint/agachar/pulo, interagir, agarrar, arremessar, campainha, eixos `seat_yaw`/`seat_alt`, `seat_turbo`/`seat_brake`, verbo/troca de assento, troca de voo e verbos de Grimório/voz/ping. Ele não viaja pela rede quando o mago está a pé: vai o lugar, nunca a tecla (§7.2). Sentado na vassoura da partida em rede, vão os eixos do assento e as intenções (§7.3). **Árbitro único** (`InteractionArbiter`, prioridade −5 após a amostragem do `PlayerInput` em −10): único nó que decide o verbo do toque; `PlayerHands`/`SeatController` são executores sem leitura de `Input` (sem `consume_interact`/carimbo). P1: E unificado (segurando guarda/solta; livre, alvo mais perto vence; sentado desembarca/nega), F tira do cesto ou carrega arremesso. P2: `,`/`p2_grab` só mãos/cesto (sentado = campainha), Enter/`p2_interact` contextual (ajuda > embarque; longe é pulo, sentado em voo é freio), `.` agacha, `/` corre, `M` arremessa, setas andam na base da câmera do P1.
 
 **Tecla M é P2-only no split:** `p2_throw` fica no `M` (prompt acima); `voice_mute_toggle` (canônica M1, sem uso no M0) saiu do `M` para o `N` no `project.godot` para não disparar junto com o arremesso do P2 — gamepad ← inalterado.
 
@@ -107,6 +107,7 @@ Quem tomba a pé e se levanta continua andando com a tecla que não soltou.
 O clique que devolve o mouse ao jogo, ao fechar o painel de voz ou depois do Esc, só faz isso: não dispara o guincho nem arremessa.
 Quem abre o Grimório ou o Contrato andando continua andando, e o mago fica de costas para a câmera enquanto lê.
 O Contrato abre com as mãos livres ou com algo leve nelas; com uma caixa pesada, o HUD diz para soltá-la.
+Com a roda de sinais aberta (§2.4) o mago continua obedecendo no estado em que está: só a câmera para, porque o mouse e o stick direito apontam na roda. O botão que envia ou fecha a roda só faz isso.
 
 ### 2.4 Gamepad (paridade obrigatória)
 
@@ -115,6 +116,12 @@ Toda ação canônica tem binding de gamepad no `project.godot` com `device=0` e
 **Menus:** usam as ações `ui_*` do Godot.
 `ui_accept` (Enter, Enter do teclado numérico, Espaço, A) e `ui_cancel` (Esc, B) estão regravadas no `project.godot` porque, de fábrica, as duas não têm botão de gamepad.
 Elas aceitam qualquer controle (`device=-1`): no menu ainda não existe jogador 1 e jogador 2.
+
+**Roda de sinais na partida em rede (M2.13):** segurar `ping_wheel` (V, RS) abre a roda, o mouse ou o stick direito aponta e soltar envia.
+Um toque rápido deixa a roda aberta para quem não consegue segurar e apontar ao mesmo tempo: aí V, RS, o clique ou A enviam, e Esc ou B fecham.
+Soltar ou confirmar sem apontar para nada fecha sem enviar.
+Os textos do meio da roda seguem o último aparelho usado.
+A roda abre a pé, no assento e caído, e fecha sozinha se o mago cai no abismo.
 
 **Voz na partida em rede (M1.5):** `voice_ptt` (T, D-pad ↓) fala enquanto estiver apertado, só no modo de segurar para falar.
 `voice_mute_toggle` (N, D-pad ←) desliga e liga o microfone, e funciona em qualquer estado do mago, inclusive no tombo.
@@ -163,6 +170,7 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | `EconomyData` | `data/economy/` | `quota_2_players`, `quota_3_players`, `quota_4_players`, `inspection_fee`, `rescue_cost`, `copy_worth_percent` (todos `PackedInt32Array`), `pure_edition: float`, `anomalous_fusion: float`, `max_page_charges: int`, `max_equipped_pages: int` (§4.4) |
 | `RouteData` | `data/routes/` | `distance_m: float`, `climb_m: float`, `ring_count: int`, `ring_margin_m: float`, `ring_swing_m: float`, `ring_lift_m: float`, `raid_s: float` (§4.5) |
 | `RouteModifierData` | `data/modifiers/` | `id: StringName`, `display_name: String`, `description: String`, `tier_min: int`, `loot_value_mult: float`, `loot_integrity_mult: float`, `gust_strength_mult: float`, `blackout_enabled: bool`, `pigeon_flock_bonus: int`, `extra_inspectors: int` |
+| `SignalData` | `data/signals/` | `title: String`, `icon: Texture2D`, `marks_place: bool` (vale para o lugar que o jogador olha, e não para o mago), `pitch: float` (o som de aviso, mais grave ou mais agudo), `greets: bool` (faz a saudação) (§7.8) |
 
 O `SpellData` de hoje tem só os quatro primeiros campos; os outros entram no M2.5, com os efeitos.
 
@@ -269,7 +277,7 @@ A primeira é `data/routes/parking_lot.tres`.
 | `NetworkManager` | `res://autoload/network_manager.gd` | ENet (LAN dev) / Steam P2P (externo), lobby host/join, RPCs e seed | `peer_connected_game(peer_id: int)`, `peer_disconnected_game(peer_id: int)`, `seed_synced(world_seed: int)`, `connection_state_changed(state: StringName)`, `match_started()` |
 | `EconomyManager` | `res://autoload/economy_manager.gd` | Sinergias do Grimório, página arrancada (teto 2 equipadas), saldo e upgrades | `balance_changed(new_balance: int)`, `quota_updated(paid: int, target: int)`, `torn_page_saved(spell_id: StringName)`, `cycle_quota_result(success: bool)`, `progress_changed()` |
 | `NoiseSystem` | `res://autoload/noise_system.gd` | Pulsos de ruído com raio por fonte (buzina 25m, quebra 15m, registradora 12m, torradeira/transcrição 10m, corrida 6m) | `noise_emitted(origin: Vector3, radius: float, source_tag: StringName)` |
-| `AudioManager` | `res://autoload/audio_manager.gd` | Todo som do jogo: pool de SFX 3D, sons de tela, ambiência e música; troca de ambiência por módulo quando houver módulos | `sfx_played(sfx_id: StringName)`, `ambience_changed(zone_id: StringName)` (com os módulos, no M3) |
+| `AudioManager` | `res://autoload/audio_manager.gd` | Todo som do jogo: pool de SFX 3D, sons de tela, ambiência e música; troca de ambiência por módulo quando houver módulos | `sfx_played(sfx_id: StringName)`, `caption_heard(caption: String, at: Vector3)`, `ambience_changed(zone_id: StringName)` (com os módulos, no M3) |
 | `Voice` | `res://scenes/voice/proximity_voice.tscn` | Voz dos jogadores da sala, do lobby ao fim da partida (§7.4); registrado no M2.21 | `voice_added(voice: WizardVoice)` |
 | `SaveManager` | `res://autoload/save_manager.gd` | Progresso do grupo entre uma abertura do jogo e a outra (§5.4 e §8); só o host escreve | `save_loaded(version: int)`, `save_written()`, `save_recovered(from_backup: bool)` |
 
@@ -310,9 +318,11 @@ Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`
 | `play_ui(sfx_id, intensity = 1.0, pitch = 1.0) -> bool` | Toca só para quem está neste computador, no bus `UI` |
 | `player_on(sfx_id, owner) -> AudioStreamPlayer3D` | Um player próprio, filho de `owner`, para som que acompanha algo ou pode ser cortado no meio (o turbo e a transcrição de 3 s). Quem pediu toca e para |
 | `set_excitement(value)` | De 0 a 1: a música sobe com o voo |
-| `sfx_played(sfx_id)` | Sai a cada som tocado por `play_at` e `play_ui`. É o gancho das legendas (M2.13) |
+| `sfx_played(sfx_id)` | Sai a cada som tocado por `play_at` e `play_ui` |
+| `caption_heard(caption, at)` | Sai quando `play_at` toca um som cuja receita tem `caption`. A `CaptionList` escreve no canto da tela (§7.8) |
 
 - **Os sons são receitas:** `data/audio/sfx_bank.tres`, sintetizadas uma vez quando o jogo abre. Som novo é uma receita nova ali, sem código.
+- **Legenda (M2.13):** é o campo `caption` da receita, em português e curto. Só tem legenda o que o jogador precisa saber: hoje "Tombo", "Buzina", "Carga caiu" e "Algo quebrou" (que espera a quebra do M2.6). O som do Fiscal (M3.7) ganha a dele preenchendo o campo, sem código.
 - **Quem ouve a arena:** o `AudioDirector` de cada arena liga os sinais do jogo aos sons e não toca nada sozinho. Som nunca trafega na rede: cada computador toca o que vê acontecer.
 - **Sem corte e sem *clipping*:** são 32 vozes, e o `Master` tem um limitador em −1 dBFS. O `audio_sfx_check.gd` confere os dois com os 17 sons de quatro magos arremessados de uma vez, ouvidos a 1 m.
 - **Fechar o jogo:** a janela e o botão "Sair" passam pelo mesmo lugar, a notificação `NOTIFICATION_WM_CLOSE_REQUEST`. O `AudioManager` pausa o jogo, para todos os sons, espera o Godot soltar cada um (até 0,1 s nas medidas, 0,5 s no máximo) e só então chama `quit()`. Quem criar outro jeito de fechar propaga essa notificação a partir da raiz e nunca chama `quit()` direto: no Godot 4.7.2, som que ainda toca no fim fica para trás com o aviso `ObjectDB instances were leaked at exit`, e a voz de um amigo fica nas mãos do motor depois de o two-voip já ter saído da memória. A correção sai no 4.9 ([PR #122742](https://github.com/godotengine/godot/pull/122742)). Quem guarda o playback de um player, como a voz (§7.4), solta-o nessa mesma notificação. O `tests/close_check.gd` confere os dois jeitos em jogos de verdade.
@@ -707,7 +717,7 @@ O host decide em que ponto da queda cada mago está (`RescueSync.Fall`), e cada 
 | --- | --- | --- | --- | --- |
 | `share_fall` | host→cliente, `reliable` | `slot: int` (lugar na sala), `fall: Fall` (`NONE`, `GLIDING`, `HOOKED`, `LOST`, `HOISTED`, `RESCUED`), `price: int` (resgate deste ciclo, 0 no treino livre) | A cada mudança e, para quem está caindo, quando alguém entra na arena | Só o host pode chamar |
 | `request_call` | qualquer jogador→host, o host inclusive, `reliable` | nenhum | O jogador aperta `ping_wheel` enquanto plana | Vale só para o mago de quem enviou, planando, uma vez por segundo |
-| `share_call` | host→cliente, `reliable` | `slot: int` | O chamado foi aceito | Só o host pode chamar |
+| `share_call` | host→cliente, `reliable` | `slot: int` | O chamado foi aceito: o balão Ajuda! aparece sobre o paraquedas (§7.8) | Só o host pode chamar |
 | `request_help` | qualquer jogador→host, o host inclusive, `reliable` | `slot: int` (o amigo tombado) | E perto de um amigo tombado | Quem ajuda está de pé, fora do assento, de mãos livres e a até 3,9 m (com folga para o atraso). Um tombo só é encurtado uma vez |
 | `share_help` | host→cliente, `reliable` | `slot: int` | A ajuda foi aceita | Só o host pode chamar. O computador de quem tombou corta pela metade o tempo que faltava |
 
@@ -740,6 +750,23 @@ Só o host mede as cópias e o relógio.
 - **Recusas e avisos no HUD:** `&"book_taken"`, `&"book_adrift"`, `&"book_lost"`, `&"contract_hands_full"`.
 
 `tests/grimoire_check.gd` joga tudo isso com três jogos no mesmo PC.
+
+### 7.8 Sinais, saudação e legendas (M2.13)
+
+Nó `ArenaSignals` (`scenes/signals/arena_signals.tscn`) em `online_world.tscn`, antes do `RescueSync`.
+O jogador escolhe na roda (§2.4), o host confere, e todos os computadores mostram quem disse o quê e onde.
+Pela rede vai só o número do sinal, a posição dele em `ArenaSignals.choices`, em sentido horário a partir do topo: Sobe!, Cuidado!, Ali!, Ajuda!, Desce!, Espera!, Beleza! e Saudação.
+
+| RPC (`ArenaSignals`) | Direção e modo | Parâmetros | Quando | Validação |
+| --- | --- | --- | --- | --- |
+| `request_signal` | qualquer jogador→host, o host inclusive, `reliable` | `index: int` (qual sinal), `place: Vector3` (para onde o jogador olhava ao abrir a roda) | O jogador envia pela roda | Vale só para o mago de quem enviou, uma vez a cada 0,6 s. Número fora da lista, lugar inválido e lugar marcado a mais de 320 m do mago são ignorados |
+| `share_signal` | host→cliente, `reliable` | `slot: int` (lugar na sala), `index: int`, `place: Vector3` | O sinal foi aceito | Só o host pode chamar |
+
+- **Balão:** um por jogador, com a cor dele, sempre do mesmo tamanho na tela e visto através de paredes. Cuidado! e Ali! ficam 6 s no lugar apontado; os outros, 3,6 s sobre a cabeça de quem enviou. Fora da vista, o balão espera na borda da tela daquele lado. O sinal novo troca o anterior do mesmo jogador.
+- **O chamado de quem cai** (§7.6) é o mesmo balão, com Ajuda!, sobre o paraquedas.
+- **Saudação:** o `WizardGreeting` levanta o chapéu e leva a corneta de bolso à barba por 1,7 s, por cima do que o corpo estiver fazendo. Quem carrega uma caixa ou lê não tem mão livre: só o chapéu pula. O som sai do lugar do mago. O dos outros sinais toca igual para todos, porque quem está longe também precisa notar.
+- **Legendas:** a `CaptionList` fica no canto da voz, em cima de quem está falando, e escreve os sons do mundo que têm `caption` (§5.2). Cada linha tem uma seta para o lado de onde veio o som, como a câmera vê: para cima é à frente, para baixo é atrás. Entram os sons a até 45 m, o alcance dos sons do mundo, por 3 s, e no máximo quatro linhas. O mesmo som de novo renova a linha dele. O nome de quem fala tem a mesma seta.
+- **Ainda não:** ligar e desligar as legendas e escolher o tamanho delas é do M4.6, com o resto dos ajustes.
 
 ## 8. Save e Persistência
 

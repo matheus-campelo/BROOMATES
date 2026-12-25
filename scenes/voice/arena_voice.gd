@@ -20,7 +20,7 @@ extends Node
 
 func _ready() -> void:
 	_panel.player = _input
-	_panel.toggled.connect(func(opened: bool) -> void: _hud.show_talkers(not opened))
+	_panel.toggled.connect(func(opened: bool) -> void: _hud.show_heard(not opened))
 
 
 func _exit_tree() -> void:

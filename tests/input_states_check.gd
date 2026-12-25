@@ -46,18 +46,18 @@ func _run() -> void:
 
 
 func _each_state_hears_its_own_keys() -> void:
-	_equal(await _heard(), [&"cast_edge", &"crouch", &"jump_edge", &"jump_held", &"move", &"ping_edge", &"spell_next_edge",
-			&"sprint", &"throw_edge", &"throw_held", &"voice_ptt"], "on foot: walking, hands and magic")
+	_equal(await _heard(), [&"cast_edge", &"crouch", &"jump_edge", &"jump_held", &"move", &"ping_edge", &"ping_held",
+			&"spell_next_edge", &"sprint", &"throw_edge", &"throw_held", &"voice_ptt"], "on foot: walking, hands and magic")
 	await _tap(KEY_G, [true])
-	_equal(await _heard(), [&"crouch", &"inspect_contract", &"jump_edge", &"jump_held", &"move", &"ping_edge",
+	_equal(await _heard(), [&"crouch", &"inspect_contract", &"jump_edge", &"jump_held", &"move", &"ping_edge", &"ping_held",
 			&"sprint", &"voice_ptt"], "reading the contract: walking, and neither hands nor magic")
 	press_key(KEY_G, false)
 	await _board()
-	_equal(await _heard(), [&"ping_edge", &"seat_alt", &"seat_brake", &"seat_crane_edge", &"seat_swap_edge",
-			&"seat_turbo", &"seat_verb_edge", &"seat_verb_held", &"seat_winch_edge", &"voice_ptt"], "seated: only what flies the broom")
+	_equal(await _heard(), [&"ping_edge", &"ping_held", &"seat_alt", &"seat_brake", &"seat_crane_edge",
+			&"seat_swap_edge", &"seat_turbo", &"seat_verb_edge", &"seat_verb_held", &"seat_winch_edge", &"voice_ptt"], "seated: only what flies the broom")
 	await _tap(KEY_E)
 	_wizard.trigger_tumble(Vector3.ZERO, WizardPlayer.MAX_TUMBLE_SEC)
-	_equal(await _heard(), [&"ping_edge", &"voice_ptt"], "fallen over: only talking and pinging")
+	_equal(await _heard(), [&"ping_edge", &"ping_held", &"voice_ptt"], "fallen over: only talking and pinging")
 	await _until(func() -> bool: return not _wizard.is_tumbled())
 
 
@@ -182,13 +182,13 @@ func _seated_to_tumbled_to_on_foot() -> void:
 
 
 ## Every field that anything reads while the shared keys, the mouse button and the
-## gamepad's trigger go down.
+## gamepad's trigger go down. Long enough for V to shut the signal wheel when it is let go.
 func _heard() -> Array[StringName]:
 	var fields: Dictionary[StringName, bool] = {}
 	_hold(SHARED_KEYS, true)
 	press_mouse(MOUSE_BUTTON_LEFT, true)
 	press_trigger(1.0)
-	for tick: int in 6:
+	for tick: int in 20:
 		await physics_frame
 		var now: Dictionary = _input.make_snapshot()
 		for field: StringName in now:

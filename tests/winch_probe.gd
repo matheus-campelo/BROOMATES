@@ -176,6 +176,11 @@ func click() -> void:
 	RoomCheck.press_mouse(MOUSE_BUTTON_LEFT, false)
 
 
+@rpc("authority", "call_local", "reliable")
+func press_pad(button: JoyButton, down: bool) -> void:
+	RoomCheck.press_pad(button, down)
+
+
 ## Everything a changed game could send to have a crate, the hook or the crane. What
 ## only the host may tell goes to another guest alone: the host would notice and tell
 ## everybody how it really is.

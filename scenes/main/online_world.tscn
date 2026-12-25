@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/grimoire.tscn" id="19"]
 [ext_resource type="PackedScene" path="res://scenes/objects/book_stand.tscn" id="20"]
 [ext_resource type="Script" path="res://scenes/objects/grimoire_sync.gd" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/signals/arena_signals.tscn" id="22"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -104,6 +105,8 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.99, 14.2)
 
 [node name="CrateSync" type="Node" parent="."]
 script = ExtResource("10")
+
+[node name="ArenaSignals" parent="." instance=ExtResource("22")]
 
 [node name="RescueSync" type="Node" parent="."]
 script = ExtResource("18")

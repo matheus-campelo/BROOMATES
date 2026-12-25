@@ -39,6 +39,7 @@ var inspect_grimoire_held: bool = false
 var inspect_contract_held: bool = false
 var spell_next_just_pressed: bool = false
 var spell_prev_just_pressed: bool = false
+var ping_held: bool = false
 var ping_just_pressed: bool = false
 var voice_ptt_held: bool = false
 
@@ -67,7 +68,8 @@ func make_snapshot() -> Dictionary:
 		&"inspect_contract": inspect_contract_held,
 		&"spell_next_edge": spell_next_just_pressed,
 		&"spell_prev_edge": spell_prev_just_pressed,
-		&"ping_edge": ping_just_pressed, &"voice_ptt": voice_ptt_held,
+		&"ping_held": ping_held, &"ping_edge": ping_just_pressed,
+		&"voice_ptt": voice_ptt_held,
 	}
 
 
@@ -117,6 +119,7 @@ func _apply_snapshot_data(data: Dictionary) -> void:
 	inspect_contract_held = bool(data.get(&"inspect_contract", false))
 	spell_next_just_pressed = bool(data.get(&"spell_next_edge", false))
 	spell_prev_just_pressed = bool(data.get(&"spell_prev_edge", false))
+	ping_held = bool(data.get(&"ping_held", false))
 	ping_just_pressed = bool(data.get(&"ping_edge", false))
 	voice_ptt_held = bool(data.get(&"voice_ptt", false))
 
