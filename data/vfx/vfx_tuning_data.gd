@@ -90,6 +90,14 @@ extends Resource
 @export var splash_size: float = 0.18
 @export var splash_ring_radius: float = 1.5
 
+@export_group("Magias")
+@export var spell_color: Color = Color(0.50, 0.24, 1.0, 0.95)
+## The other way of a swap, to tell the two streams apart.
+@export var spell_back_color: Color = Color(1.0, 0.52, 0.10, 0.95)
+@export var spell_energy: float = 1.0
+@export var push_sec: float = 0.5
+@export var swap_sec: float = 0.55
+
 @export_group("Camera juice (shake/FOV)")
 ## Deslocamento maximo do shake em trauma 1.0 (metros no h/v_offset).
 @export var shake_max_offset: float = 0.14

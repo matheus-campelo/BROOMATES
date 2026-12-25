@@ -58,6 +58,13 @@ func _physics_process(delta: float) -> void:
 		_watch_copy(delta)
 
 
+## Host only: off its balloon, if it hangs from one.
+func rescue() -> void:
+	if _drift_s > Grimoire.LOST:
+		_book.freeze = false
+		_share(_copied, _copying, Grimoire.SAFE)
+
+
 func _watch_copy(delta: float) -> void:
 	var altar: int = _altar_in_reach()
 	if altar != _copying:
@@ -89,10 +96,10 @@ func _on_fell() -> void:
 
 ## Up to where a wizard at the edge or a broom can reach it, until one of them does.
 func _float(delta: float) -> void:
-	var is_hooked: bool = _winch.get_load() == _book
-	if _book.holder != 0 or is_hooked:
-		_book.freeze = not is_hooked
+	if _book.holder != 0:
 		_share(_copied, _copying, Grimoire.SAFE)
+	elif _winch.get_load() == _book:
+		rescue()
 	elif _drift_s == Grimoire.LOST:
 		_share(_copied, _copying, Grimoire.LOST)
 	else:

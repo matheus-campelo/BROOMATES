@@ -15,8 +15,6 @@ const SLOT_HAT: StringName = &"hat"
 const SLOT_BEARD: StringName = &"beard"
 const MIN_TUMBLE_SEC: float = 1.2
 const MAX_TUMBLE_SEC: float = 2.0
-const GLIDE_SPEED: float = 0.8
-const CHUTE_BRAKE: float = 40.0  # m/s2
 
 signal stamina_changed(current: float, max_value: float)
 signal tumble_started(duration: float, impact_dir: Vector3)
@@ -57,8 +55,7 @@ var facing_yaw: float:
 	get: return _visual_root.rotation.y
 	set(value): _visual_root.rotation.y = value
 
-## Set by RescueSync.
-var is_gliding: bool = false
+var air: WizardAir = WizardAir.new()
 var _state: State = State.ACTIVE
 var _stamina: WizardStamina = WizardStamina.new()
 var _posture: WizardPosture = WizardPosture.new()
@@ -149,14 +146,8 @@ func _physics_process(delta: float) -> void:
 	_visual_root.update_animation(delta, flat_speed, is_on_floor() and not sliding, velocity.y,
 		_posture.is_crouching(), int(_hands.get_hold_weight()), _state == State.TUMBLED,
 		_state == State.SEATED and not sliding)
-## One tick in the air: down it goes, and slowly under the parachute.
-func fall(delta: float) -> void:
-	if is_gliding and velocity.y < -GLIDE_SPEED:
-		velocity.y = move_toward(velocity.y, -GLIDE_SPEED, CHUTE_BRAKE * delta)
-	else:
-		velocity.y -= gravity * delta
 func _process_tumbled(delta: float) -> void:
-	fall(delta)
+	velocity = air.fall(velocity, gravity, delta)
 	var drag_t: float = clampf((4.5 if is_on_floor() else 1.0) * delta, 0.0, 1.0)
 	velocity.x = lerpf(velocity.x, 0.0, drag_t)
 	velocity.z = lerpf(velocity.z, 0.0, drag_t)

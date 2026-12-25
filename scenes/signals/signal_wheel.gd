@@ -82,11 +82,11 @@ func get_picked() -> int:
 
 func _physics_process(delta: float) -> void:
 	if not _is_open:
-		if _keys.ping_just_pressed and not _wizard.is_gliding:
+		if _keys.ping_just_pressed and not _wizard.air.is_gliding:
 			_open()
 		return
 	_open_sec += delta
-	if _wizard.is_gliding or not _keys.is_local_enabled():
+	if _wizard.air.is_gliding or not _keys.is_local_enabled():
 		_close()
 		return
 	_point(_keys.consume_mouse_look(), _keys.look_vector)
