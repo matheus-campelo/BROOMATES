@@ -21,6 +21,9 @@ const EXPEDITION: StringName = &"expedition"
 ## Back home, selling what came along.
 const SETTLEMENT: StringName = &"settlement"
 const NO_STORM: float = -1.0
+## In stamps, the slot of one that no player earned. Not in NightStamps, which loads the
+## wizards: the contract that they hold reads this, and the two would wait for each other.
+const NOBODY: int = -1
 
 var cycle: int = 1
 var night: int = 1

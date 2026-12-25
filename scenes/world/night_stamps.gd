@@ -5,7 +5,6 @@ extends RefCounted
 
 enum Award { BUTTERFINGERS, BALD, STOWAWAY }
 
-const NOBODY: int = -1
 ## Below this much flight, nobody can be told to have sat it out.
 const MIN_ABOARD_S: float = 20.0
 
@@ -42,7 +41,7 @@ func tick(delta: float) -> void:
 
 
 func count_hit(slot: int, coins: int) -> void:
-	if slot != NOBODY:
+	if slot != GameManagerNode.NOBODY:
 		_coins[slot] = _coins.get(slot, 0) + coins
 
 
@@ -63,7 +62,7 @@ func give() -> PackedInt32Array:
 
 ## The first of them in a tie.
 func _most(counts: Dictionary[int, int]) -> PackedInt32Array:
-	var worst: int = NOBODY
+	var worst: int = GameManagerNode.NOBODY
 	for slot: int in NetworkManagerNode.MAX_PLAYERS:
 		if counts.get(slot, 0) > counts.get(worst, 0):
 			worst = slot

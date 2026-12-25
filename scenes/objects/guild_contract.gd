@@ -108,7 +108,7 @@ func _write_back() -> void:
 	_stamped = 0
 	for award: int in STAMP_NAMES.size():
 		var slot: int = _game.stamps[award * 2]
-		if slot != NightStamps.NOBODY:
+		if slot != GameManagerNode.NOBODY:
 			_write_stamp(STAMP_NAMES[award], STAMP_REASONS[award] % [
 					WizardPalette.player_name(slot), _game.stamps[award * 2 + 1]])
 	if _stamped == 0:
