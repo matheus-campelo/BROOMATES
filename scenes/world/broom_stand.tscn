@@ -120,7 +120,7 @@ outline_size = 0
 line_spacing = -8.0
 
 [node name="Mark" type="Label3D" parent="Sign"]
-transform = Transform3D(0.99619, -0.08716, 0, 0.08716, 0.99619, 0, 0, 0, 1, 0, 0.12, 0.084)
+transform = Transform3D(0.99619, -0.08716, 0, 0.08716, 0.99619, 0, 0, 0, 1, 0, 0.075, 0.084)
 cast_shadow = 0
 visibility_range_end = 35.0
 pixel_size = 0.00125
