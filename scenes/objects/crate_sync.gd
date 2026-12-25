@@ -63,10 +63,14 @@ func _on_asked(act: PlayerHands.Act, body: RigidBody3D, charge: float) -> void:
 ## Any player to the host: my hands want this. crate is -1 unless they grab one.
 @rpc("any_peer", "call_local", "reliable")
 func request_hands(act: PlayerHands.Act, crate: int, aim: Vector3, charge: float) -> void:
-	if not multiplayer.is_server():
-		return
-	var wizard: CharacterBody3D = _crew.wizard_of(multiplayer.get_remote_sender_id())
-	if wizard == null or SeatController.of(wizard).is_seated() \
+	if multiplayer.is_server():
+		hands_for(_crew.wizard_of(multiplayer.get_remote_sender_id()), act, crate, aim, charge)
+
+
+## Host handler for hand acts (also called directly by local training P2).
+func hands_for(wizard: CharacterBody3D, act: PlayerHands.Act, crate: int,
+		aim: Vector3, charge: float) -> void:
+	if not multiplayer.is_server() or wizard == null or SeatController.of(wizard).is_seated() \
 			or bool(wizard.call(&"is_tumbled")):
 		return
 	var hands: CarryHands = CarryHands.of(wizard)
@@ -86,10 +90,18 @@ func request_hands(act: PlayerHands.Act, crate: int, aim: Vector3, charge: float
 		item.press(act == PlayerHands.Act.USE)
 
 
+func index_of(body: RigidBody3D) -> int:
+	return _crates.find(body)
+
+
 func _give(crate: SharedCrate, hands: CarryHands) -> void:
 	if not GrabTargeting.can_be_taken(crate):
-		_broom_sync.refuse.rpc_id(_crew.peer_of(hands.get_parent()),
-				&"book_taken" if crate is Grimoire else &"crate_taken")
+		var peer: int = _crew.peer_of(hands.get_parent())
+		var reason: StringName = &"book_taken" if crate is Grimoire else &"crate_taken"
+		if peer > 0:
+			_broom_sync.refuse.rpc_id(peer, reason)
+		else:
+			_broom_sync.refuse(reason)
 	elif hands.can_reach(crate):
 		hands.take(crate)
 

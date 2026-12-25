@@ -1,17 +1,9 @@
 class_name WizardCrew
 extends Node
 ## Keeps the wizards of a room in step (CONTRACTS 7). Each computer moves its own
-## wizard at once and tells the host where it went; the host judges that and tells
-## the others. Only the resulting place travels: nothing here reads input, so one
-## key press stays one jump.
-##
-## Tree: OnlineWorld (online_world.tscn)
-##       |- GreyboxArena, AudioDirector, VfxDirector
-##       |- WizardPlayer (this computer's)
-##       '- WizardCrew (Node)
-##            '- one RemoteWizard for each other player
-## Whoever drops out aboard the broom leaves the wizard in its seat, asleep, and gets
-## it back on returning. On foot there is no seat to keep, and the wizard goes.
+## wizard and reports to the host; only positions travel (no remote input).
+## Tree: OnlineWorld > GreyboxArena, AudioDirector, VfxDirector, WizardPlayer, WizardCrew.
+## Dropped riders keep their seat asleep until returning; on foot they despawn.
 
 ## On the host: this player's arena is up.
 signal guest_entered(peer_id: int)
@@ -26,6 +18,7 @@ var _my_slot: int = -1
 var _teleports: int = 0
 ## By slot.
 var _remotes: Dictionary[int, RemoteWizard] = {}
+var _local_partner: WizardPlayer = null
 ## Host only: the guests whose arena is up, the only ones it sends anything to.
 var _referees: Dictionary[int, MovementReferee] = {}
 ## Host only: the newest move of each player that the guests have not been told.
@@ -74,10 +67,16 @@ func get_clock() -> float: return _clock.now
 func get_guests() -> Array[int]: return _referees.keys()
 
 
+func set_local_partner(partner: WizardPlayer) -> void:
+	_local_partner = partner
+
+
 ## Null while this computer has not heard of that wizard.
 func wizard_of(peer_id: int) -> CharacterBody3D: return wizard_at(_net.slot_of(peer_id))
 func wizard_at(slot: int) -> CharacterBody3D:
-	return _wizard if slot == _my_slot else _remotes.get(slot) as CharacterBody3D
+	if slot == _my_slot: return _wizard
+	if slot == 1 and is_instance_valid(_local_partner): return _local_partner
+	return _remotes.get(slot) as CharacterBody3D
 
 
 ## 0 for a wizard whose player left.
@@ -87,7 +86,9 @@ func peer_of(wizard: Node) -> int:
 
 ## -1 for null.
 func slot_of(wizard: Node) -> int:
-	var slot: Variant = _my_slot if wizard == _wizard else _remotes.find_key(wizard)
+	if wizard == _wizard: return _my_slot
+	if wizard != null and wizard == _local_partner: return 1
+	var slot: Variant = _remotes.find_key(wizard)
 	return slot if slot != null else -1
 
 

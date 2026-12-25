@@ -134,9 +134,13 @@ func _training_opens_the_arena() -> void:
 	_push_pad(JOY_BUTTON_DPAD_DOWN)
 	_push_pad(JOY_BUTTON_DPAD_DOWN)
 	_push_pad(JOY_BUTTON_A)
-	var arena: String = "res://scenes/main/game_world.tscn"
-	await _until(func() -> bool: return current_scene != null and current_scene.scene_file_path == arena)
-	_equal(current_scene.scene_file_path, arena, "the M0 arena still opens from the menu")
+	var online: String = "res://scenes/main/online_world.tscn"
+	await _until(func() -> bool: return current_scene != null and current_scene.scene_file_path == online)
+	_equal([current_scene.scene_file_path, _mine.local_training], [online, true],
+			"training opens online_world in local training mode")
+	_mine.leave_room()
+	await _until_menu()
+	_equal(_mine.local_training, false, "leaving training clears local_training")
 
 
 ## CONTRACTS 7: the host decides, with 2 to 4 players for an expedition or alone for the

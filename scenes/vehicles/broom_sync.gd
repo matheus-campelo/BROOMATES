@@ -1,13 +1,7 @@
 class_name BroomSync
 extends Node
-## Keeps the broom of a room in step (CONTRACTS 7.3). Only the host flies it: every
-## player, the host's own too, asks for a seat, a swap or a verb and sends what the
-## hands do; the host answers with the crew list and with where the broom is.
-##
-## Tree: OnlineWorld (online_world.tscn)
-##       |- GreyboxArena, VfxDirector, WizardPlayer, WizardCrew, Broom
-##       '- BroomSync (Node, after all of them)
-##            '- BaitLauncher (Node)
+## Keeps the broom in step (CONTRACTS 7.3). Host simulates; clients mirror.
+## Tree: OnlineWorld > BroomSync > BaitLauncher
 
 enum Hit { WOBBLE, BLOCKED, HARD_LANDING, CARGO_LOST, CARGO_HELD }
 ## What the broom's BodySnapshot.flags say above the two bits of the landing state.
@@ -15,20 +9,19 @@ enum Flag { TURBO = 4, OVERHEATED = 8, SHIELD = 16, CRANE = 32 }
 
 const LANDING_BITS: int = 3
 
-## Whose wizard is in each seat, by slot, -1 for a free one; empty until the host
-## tells it.
+## Whose wizard is in each seat (-1 free).
 var _seats: PackedInt32Array = []
 var _wanted: PackedInt32Array = []
 var _launcher: BaitLauncher = null
 var _prompts: CrewPrompts = CrewPrompts.new()
-## Host only.
+## Host only: swaps, referee, teleports. Guests only: mirror.
 var _swaps: SeatSwaps = null
 var _referee: BroomReferee = null
 var _teleports: int = 0
 ## Guests only.
 var _mirror: BodyMirror = null
 var _shown_teleports: int = 0
-## Turbo and shield from empty to full, how many times the horn has blown, and the pulls.
+## Turbo, shield, horn blows and pulls.
 var _gauges: PackedByteArray = [255, 255, 0]
 var _flight: BroomData.Flight = BroomData.Flight.CLASSIC
 
@@ -62,8 +55,7 @@ func _ready() -> void:
 	_swaps.changed.connect(_share_crew)
 	_referee = BroomReferee.new(_broom, _swaps, _launcher)
 	_crew.guest_entered.connect(_tell_crew)
-	(get_node(^"/root/GameManager") as GameManagerNode).night_started.connect(
-			_put_absent_off.unbind(2))
+	(get_node(^"/root/GameManager") as GameManagerNode).night_started.connect(_put_absent_off.unbind(2))
 	_arena.body_returned.connect(_on_body_returned)
 	_broom.impact_wobble.connect(_tell_hit.bind(Hit.WOBBLE))
 	_broom.get_shield().blocked.connect(_tell_hit.bind(Hit.BLOCKED))
@@ -72,9 +64,10 @@ func _ready() -> void:
 		_tell_hit(0.0, Hit.CARGO_HELD if held else Hit.CARGO_LOST))
 
 
-## A new night: whoever has not come back lost the seat, and WizardCrew takes away a
-## sleeping wizard that has none.
+## A new night: drop absent remote riders (never local training P2).
 func _put_absent_off() -> void:
+	if _net.local_training:
+		return
 	for wizard: Node in _broom.get_crew().occupants():
 		if _crew.peer_of(wizard) == 0:
 			_broom.release_seat(wizard)
@@ -96,9 +89,8 @@ func _physics_process(delta: float) -> void:
 	var is_send_tick: bool = Engine.get_physics_frames() % WizardCrew.TICKS_PER_SEND == 0
 	if multiplayer.is_server():
 		_swaps.tick(delta)
-		_referee.fit_group(range(NetworkManagerNode.MAX_PLAYERS).filter(
-				func(slot: int) -> bool: return (_net.peer_at(slot) != 0
-						or _crew.wizard_at(slot) != null)).size())
+		_referee.fit_group(range(NetworkManagerNode.MAX_PLAYERS).filter(func(slot: int) -> bool:
+			return _net.peer_at(slot) != 0 or _crew.wizard_at(slot) != null).size())
 		if is_send_tick:
 			_send_broom()
 		return
@@ -118,16 +110,28 @@ func _on_asked(act: SeatController.Act) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func request_act(act: SeatController.Act, aim: Vector3) -> void:
 	var peer_id: int = multiplayer.get_remote_sender_id()
-	var wizard: CharacterBody3D = _crew.wizard_of(peer_id) if multiplayer.is_server() else null
-	if wizard == null or bool(wizard.call(&"is_tumbled")):
+	act_for(_crew.wizard_of(peer_id) if multiplayer.is_server() else null, act, aim)
+
+
+## Host handler for broom acts (also called directly by local training P2).
+func act_for(wizard: CharacterBody3D, act: SeatController.Act, aim: Vector3) -> void:
+	if not multiplayer.is_server() or wizard == null or bool(wizard.call(&"is_tumbled")):
 		return
+	if act == SeatController.Act.SWAP and _net.local_training and _crew.wizard_at(1) != null:
+		var seat: int = _broom.get_crew().seat_of(wizard)
+		if seat >= 0 and _broom.get_seat_count() >= 2 and not SeatController.of(wizard).is_sliding():
+			_broom.swap_seats(seat, (seat + 1) % _broom.get_seat_count())
+			return
 	var denial: StringName = _referee.answer(wizard, act, aim)
 	if denial != &"":
-		refuse.rpc_id(peer_id, denial)
+		var peer: int = _crew.peer_of(wizard)
+		if peer > 0:
+			refuse.rpc_id(peer, denial)
+		else:
+			refuse(denial)
 
 
-## Guest to host: what my hands do with the controls. Which of them count, the seat
-## decides.
+## Guest to host: seat controls.
 @rpc("any_peer", "call_remote", "unreliable")
 func request_fly(tick: int, axes: Vector2, turbo: bool, brake: bool) -> void:
 	var remote: RemoteWizard = _crew.wizard_of(multiplayer.get_remote_sender_id()) as RemoteWizard
@@ -141,7 +145,7 @@ func refuse(reason: StringName) -> void:
 	_seat.notify_board_denied(reason)
 
 
-## Host to guest: who sits where, which seat each of them asked for and how they fly.
+## Host to guest: seat list, swap requests and flight mode.
 @rpc("authority", "call_remote", "reliable")
 func share_crew(seats: PackedInt32Array, wanted: PackedInt32Array, flight: BroomData.Flight) -> void:
 	_seats = seats
@@ -150,7 +154,7 @@ func share_crew(seats: PackedInt32Array, wanted: PackedInt32Array, flight: Broom
 	_match_crew()
 
 
-## Host to guest: where the broom, the bait and the hook are, and the gauges.
+## Host to guest: broom, bait, hook and gauges.
 @rpc("authority", "call_remote", "unreliable")
 func share_broom(broom: PackedByteArray, gauges: PackedByteArray, bait: PackedByteArray,
 		hook: PackedByteArray) -> void:
@@ -162,7 +166,7 @@ func share_broom(broom: PackedByteArray, gauges: PackedByteArray, bait: PackedBy
 	_broom.get_winch().receive(hook, now)
 
 
-## Host to guest: the broom hit something, and what that did.
+## Host to guest: broom hit event.
 @rpc("authority", "call_remote", "reliable")
 func show_hit(speed: float, hit: Hit) -> void:
 	match hit:
@@ -178,14 +182,10 @@ func show_hit(speed: float, hit: Hit) -> void:
 
 func _send_broom() -> void:
 	var flags: int = (_broom.get_landing_state()
-			| Flag.TURBO * int(_broom.is_turbo_active())
-			| Flag.OVERHEATED * int(_broom.is_turbo_overheated())
-			| Flag.SHIELD * int(_broom.get_shield().is_up())
-			| Flag.CRANE * int(_broom.get_crane().is_on()))
-	var broom: BodySnapshot = BodyMirror.snapshot_of(
-			_broom, _crew.get_clock(), flags, _teleports)
-	var gauges: PackedByteArray = [roundi(_broom.get_turbo_charge() * 255.0),
-			roundi(_broom.get_shield().get_charge() * 255.0), _broom.get_horn().get_blows()]
+			| Flag.TURBO * int(_broom.is_turbo_active()) | Flag.OVERHEATED * int(_broom.is_turbo_overheated())
+			| Flag.SHIELD * int(_broom.get_shield().is_up()) | Flag.CRANE * int(_broom.get_crane().is_on()))
+	var broom: BodySnapshot = BodyMirror.snapshot_of(_broom, _crew.get_clock(), flags, _teleports)
+	var gauges: PackedByteArray = [roundi(_broom.get_turbo_charge() * 255.0), roundi(_broom.get_shield().get_charge() * 255.0), _broom.get_horn().get_blows()]
 	gauges.append_array(_broom.get_crew().get_pulls().to_bytes())
 	var bait: PackedByteArray = _launcher.to_bytes(_crew.get_clock())
 	var hook: PackedByteArray = _broom.get_winch().to_bytes(_crew.get_clock())
@@ -216,8 +216,7 @@ func _on_body_returned(body: Node3D, _at: Vector3) -> void:
 		_teleports = (_teleports + 1) % 256
 
 
-## Seats whoever the host says. A wizard that this computer has not heard of yet
-## is missing until it shows up, and seats change only once the broom has landed.
+## Seats whoever the host says once anchored.
 func _match_crew() -> void:
 	var is_other: bool = _seats.size() != _broom.get_seat_count() or _flight != _broom.flight
 	if _seats.is_empty() or (is_other and not _broom.set_group_size(_seats.size(), _flight)):

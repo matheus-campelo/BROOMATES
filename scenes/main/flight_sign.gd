@@ -54,14 +54,20 @@ func _follow_broom() -> void:
 			Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
+func refresh() -> void:
+	_write()
+
+
 func _write() -> void:
 	var is_pair: bool = _broom.group_size == 2
+	var solo_flights: bool = _broom.allow_solo_flights and _broom.group_size == 1
+	var can_switch: bool = is_pair or solo_flights
 	var sentences: Array = ["", CROWD_SENTENCE]
-	if is_pair:
+	if is_pair or (solo_flights and _broom.flight != BroomData.Flight.CLASSIC):
 		sentences = SENTENCES[_broom.flight]
 	elif _broom.group_size == 1:
 		sentences = SOLO_SENTENCES
 	_title.text = "VOO %d" % (_broom.flight + 1)
 	_front.text = sentences[0]
 	_back.text = sentences[1]
-	_hint.text = HINT if is_pair else ""
+	_hint.text = HINT if can_switch else ""

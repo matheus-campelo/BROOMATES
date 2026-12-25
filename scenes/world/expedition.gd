@@ -14,6 +14,7 @@ extends Node
 const MIN_CREW: int = 2
 const URGENT_S: float = 60.0
 
+@onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _game: GameManagerNode = get_node(^"/root/GameManager")
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
@@ -59,7 +60,7 @@ func _haven_here() -> Haven:
 
 ## Nobody to leave with, and nothing to pay for.
 func is_free_training() -> bool:
-	return (_game.phase == GameManagerNode.PREPARATION
+	return (not _net.local_training and _game.phase == GameManagerNode.PREPARATION
 			and _crew.get_guests().size() + 1 < MIN_CREW)
 
 
