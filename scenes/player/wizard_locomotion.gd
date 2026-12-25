@@ -69,10 +69,11 @@ func process_active(delta: float) -> void:
 		speed = _wizard.crouch_speed
 	if _hands.is_helping():
 		speed *= HELPER_SPEED
-	var accel_t: float = clampf(
-		(14.0 if _wizard.is_on_floor() else _wizard.air.grip()) * delta, 0.0, 1.0)
+	var is_pushed: bool = _wizard.air.is_pushed()
+	var accel_t: float = clampf(_wizard.air.grip(was_on_floor) * delta, 0.0, 1.0)
 	_wizard.velocity.x = lerpf(_wizard.velocity.x, move_dir.x * speed, accel_t)
 	_wizard.velocity.z = lerpf(_wizard.velocity.z, move_dir.z * speed, accel_t)
+	_wizard.velocity = _wizard.air.pushed(_wizard.velocity, was_on_floor, delta)
 	# Coyote+buffer no PlayerInput: pulo vale no chao ou logo apos a borda.
 	if _try_ledge_climb(move_dir):
 		_input.try_consume_jump()  # descarta o buffer: escalada ja e o pulo
@@ -94,15 +95,16 @@ func process_active(delta: float) -> void:
 			return
 	elif _wizard.is_on_floor():
 		_last_air_vy = 0.0
-	_turn(delta, move_dir)
+	_turn(delta, move_dir, is_pushed)
 
 
 ## Towards where the wizard goes, or towards the end of the load that they help with.
-## Reading, the back stays to the camera, which looks at the page over the shoulder.
+## Reading, the back stays to the camera, which looks at the page over the shoulder, and
+## pushed about, to where they come from.
 ## A load on two pairs of hands swings slowly, or the helper would lose hold of it.
-func _turn(delta: float, move_dir: Vector3) -> void:
+func _turn(delta: float, move_dir: Vector3, is_pushed: bool) -> void:
 	var facing: Vector3 = move_dir
-	if _hands.raised.is_up():
+	if _hands.raised.is_up() or is_pushed:
 		facing = _camera_rig.get_forward_flat()
 	elif _hands.is_helping():
 		facing = _hands.get_helped_body().global_position - _wizard.global_position

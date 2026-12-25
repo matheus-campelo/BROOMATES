@@ -27,10 +27,6 @@
 [ext_resource type="Material" path="res://assets/materials/spell_sight.tres" id="25"]
 [ext_resource type="Script" path="res://scenes/world/market_light.gd" id="26"]
 [ext_resource type="PackedScene" path="res://scenes/objects/loot_item.tscn" id="34"]
-[ext_resource type="Resource" path="res://data/items/expired_can.tres" id="27"]
-[ext_resource type="Resource" path="res://data/items/broken_part.tres" id="28"]
-[ext_resource type="Resource" path="res://data/items/car_battery.tres" id="29"]
-[ext_resource type="Resource" path="res://data/items/bottle_crate.tres" id="30"]
 [ext_resource type="Script" path="res://scenes/objects/loot_sync.gd" id="31"]
 [ext_resource type="Script" path="res://scenes/world/night_sale.gd" id="32"]
 [ext_resource type="Script" path="res://scenes/world/broom_shop.gd" id="33"]
@@ -121,26 +117,25 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.56, -2.8)
 [node name="Grimoire" parent="Crates" instance=ExtResource("19")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.99, 14.2)
 
-[node name="Can" parent="Crates" instance=ExtResource("34")]
-data = ExtResource("27")
+[node name="Loot1" parent="Crates" instance=ExtResource("34")]
 
-[node name="Part" parent="Crates" instance=ExtResource("34")]
-data = ExtResource("28")
+[node name="Loot2" parent="Crates" instance=ExtResource("34")]
 
-[node name="Part2" parent="Crates" instance=ExtResource("34")]
-data = ExtResource("28")
+[node name="Loot3" parent="Crates" instance=ExtResource("34")]
 
-[node name="Battery" parent="Crates" instance=ExtResource("34")]
-data = ExtResource("29")
+[node name="Loot4" parent="Crates" instance=ExtResource("34")]
 
-[node name="Battery2" parent="Crates" instance=ExtResource("34")]
-data = ExtResource("29")
+[node name="Loot5" parent="Crates" instance=ExtResource("34")]
 
-[node name="Bottles" parent="Crates" instance=ExtResource("34")]
-data = ExtResource("30")
+[node name="Loot6" parent="Crates" instance=ExtResource("34")]
 
-[node name="Bottles2" parent="Crates" instance=ExtResource("34")]
-data = ExtResource("30")
+[node name="Loot7" parent="Crates" instance=ExtResource("34")]
+
+[node name="Loot8" parent="Crates" instance=ExtResource("34")]
+
+[node name="Loot9" parent="Crates" instance=ExtResource("34")]
+
+[node name="Loot10" parent="Crates" instance=ExtResource("34")]
 
 [node name="CrateSync" type="Node" parent="."]
 script = ExtResource("10")

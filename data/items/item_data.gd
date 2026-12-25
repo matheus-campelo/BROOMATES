@@ -15,5 +15,9 @@ extends Resource
 ## How far the Guild's inspector hears it, in metres (M3.6).
 @export var noise_on_carry: float
 @export var noise_on_break: float = 15.0
+@export var noise_on_use: float
+## How often the draw of a night picks it, next to the others of its sort: scrap or
+## highlight (NightPool).
+@export var spawn_weight: float = 1.0
 ## Its shape, a CollisionShape3D with the meshes as children, so that both travel together.
 @export var mesh_scene: PackedScene

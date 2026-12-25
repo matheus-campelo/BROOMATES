@@ -49,10 +49,12 @@ func _main_text(anchored: bool) -> String:
 	return "[E] Desembarcar" if anchored else "P1: [A/D] direção · [Shift] turbo"
 func _on_foot_text(anchored: bool) -> String:
 	var at_broom: bool = anchored and _near_broom(_p1)
+	var use: String = _use_words()
 	if _holding(_p1) and at_broom and not _cargo_full():
-		return "[E] Guardar no cesto (%s)" % _worth_text(_p1)
+		return "[E] Guardar no cesto (%s)" % _worth_text(_p1) \
+			+ ("" if use.is_empty() else " · [F] " + use)
 	if _holding(_p1):
-		return "[F] Arremessar (segure p/ força) · [E] Soltar" \
+		return "[F] %s · [E] Soltar" % ("Arremessar (segure p/ força)" if use.is_empty() else use) \
 			+ (" (cesto cheio)" if at_broom else "")
 	if CarryHands.of(_p1).is_helping():
 		return "[E] Soltar a sua ponta da caixa"
@@ -71,6 +73,9 @@ func _on_foot_text(anchored: bool) -> String:
 		return thing.words
 	if not _has_boarded_once:
 		return "Chegue perto da vassoura e aperte [E] p/ embarcar"
+	return ""
+## What [F] does with what P1 holds instead of throwing it.
+func _use_words() -> String:
 	return ""
 func _sub_text(anchored: bool) -> String:
 	if _p2 == null:
