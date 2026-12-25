@@ -3,7 +3,7 @@
 Rastreador oficial de implementação módulo a módulo (**1 módulo = 1 branch = 1 PR**).
 Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.md`](CONTRACTS.md) · [`docs/ART_DIRECTION.md`](ART_DIRECTION.md) · [`docs/DEPENDENCIES.md`](DEPENDENCIES.md) · [`AGENTS.md`](../AGENTS.md).
 
-> **Instrução para agentes de IA:** Antes de iniciar uma tarefa, verifique qual é o próximo item `[ ]` na sequência do marco atual (no M2, pela regra **Ordem** do M2.0). Trabalhe apenas naquele módulo, use o nome de branch sugerido, declare a árvore de nós antes de codar, atualize `docs/CONTRACTS.md` se criar contratos novos e marque o item como `[x]` no próprio PR. Não pule itens nem junte dois itens no mesmo PR: se um item parecer grande demais, proponha o fatiamento neste arquivo num PR `chore/` antes de implementar.
+> **Instrução para agentes de IA:** Antes de iniciar uma tarefa, verifique qual é o próximo item `[ ]` na sequência do marco atual (no M2, pela regra **Ordem** do M2.0; no M3, pela **Ordem** do M3). Trabalhe apenas naquele módulo, use o nome de branch sugerido, declare a árvore de nós antes de codar, atualize `docs/CONTRACTS.md` se criar contratos novos e marque o item como `[x]` no próprio PR. Não pule itens nem junte dois itens no mesmo PR: se um item parecer grande demais, proponha o fatiamento neste arquivo num PR `chore/` antes de implementar.
 >
 > **Definition of Done (todo item):** CI verde · nenhum erro/warning novo no console do Godot 4.7.2-stable · contratos novos registrados em `docs/CONTRACTS.md` · item marcado `[x]` · PR descreve como testar manualmente em ≤5 passos.
 
@@ -78,7 +78,7 @@ Mapeamento, **não escopo novo**: cada linha é sistema já descrito no GDD que 
 | Travessia gameplay: anéis de corrente (impulso), destroços giratórios, baús em balão, rajadas telegrafadas | **M2.11** (novo; arte final M4.5) |
 | Itens de uso duplo: 6 funções individuais + piscina de spawn (6–10 itens, 1–3 destaques, média ~35) | **M2.12** (novo; loot base M2.6) |
 | Ping wheel/emotes + saudação arcana; legendas de sons críticos e de quem fala (base) | **M2.13** (novo; polimento M4.6/M4.7) |
-| Modificadores de rota: 6 efeitos nomeados (Apagão, Bandos, Fiscal reforçado, Loot Frágil, Ventania, Câmara Fria Aberta) | M3.4 (enumerado) |
+| Modificadores de rota: 6 efeitos nomeados (Apagão, Bandos, Fiscal reforçado, Loot Frágil, Ventania, Câmara Fria Aberta) | **M3.4a** (todos, menos a Ventania) + **M3.4b** (Ventania) |
 | Pombo (ninho/recuperar), Fiscal (apreensão), Manequim (cone 100°/35 m, agarre), Sombra (atrasar com luz) | M3.7 / M3.8 (explicitado) |
 | Preços que o GDD não trava: valor base por magia, cosméticos, equipamentos além da vassoura | Decididos em `docs/CONTRACTS.md` §4.3; a telemetria do M3.11 recalibra |
 | Receita por tamanho de grupo (hipótese "mais mãos = mais receita") | Telemetria M3.11 separando 2/3/4; até lá é hipótese declarada |
@@ -225,7 +225,7 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
 
 **Regras de execução desta frente (valem para tcortega e qualquer agente):**
 
-- **Ordem (decisão do tcortega, 24/12/2026):** o **M2.0a** vem primeiro, e o resto do M2 anda junto. Só o **M2.11** e o planejamento do M3 esperam a decisão do voo (M2.0b). Quem espera quem: M2.2, M2.3 e M2.9 esperam o M2.1; M2.4 o M2.3; M2.5 o M2.4; M2.6 o M2.2 e o M2.5; M2.10 o M2.6; M2.11 também o M2.3; M2.12 o M2.6 e o M2.9; M2.13 o M2.8 e o M2.9; M2.7a a M2.7e seguem em sequência, com o M2.7d esperando também o M2.4 e o M2.7e o M2.3. M2.8, M2.20 e M2.21 não esperam ninguém. O planejamento do M3 espera do M2.10 ao M2.13. O redesenho segue em sequência: **M2.0a (P0) → M2.0b (decisão/emenda parcial) → M2.0c (eixos 3P/4P protótipo) → M2.0d (P1) → M2.0e (P2) → M2.0f (decisão/emenda completa)**, com os sistemas de produção em **M2.14–M2.18** (fim do M2, depois do esqueleto do loop existir). O GATE M1 deixa de ser condição para começar: ele roda depois do M3.
+- **Ordem (decisão do tcortega, 24/12/2026):** o **M2.0a** vem primeiro, e o resto do M2 anda junto. Só o **M2.11** fica para depois: desde 25/12/2026 ele não espera mais a decisão do voo (M2.0b) e entra na fila pela **Ordem** do M3. Quem espera quem: M2.2, M2.3 e M2.9 esperam o M2.1; M2.4 o M2.3; M2.5 o M2.4; M2.6 o M2.2 e o M2.5; M2.10 o M2.6; M2.12 o M2.6 e o M2.9; M2.13 o M2.8 e o M2.9; M2.7a a M2.7e seguem em sequência, com o M2.7d esperando também o M2.4 e o M2.7e o M2.3. M2.8, M2.20 e M2.21 não esperam ninguém. O redesenho segue em sequência: **M2.0a (P0) → M2.0b (decisão/emenda parcial) → M2.0c (eixos 3P/4P protótipo) → M2.0d (P1) → M2.0e (P2) → M2.0f (decisão/emenda completa)**, com os sistemas de produção em **M2.14–M2.18** (fim do M2, depois do esqueleto do loop existir). O GATE M1 deixa de ser condição para começar: ele roda depois do M3.
 - **Só o M2.0a é incondicional.** M2.0c–M2.0f e M2.14–M2.18 são **condicionais** aos critérios de confirmar de cada protótipo; critério de matar atingido = registrar a decisão neste arquivo (contagens cruas, sem percentual sem amostra), pular o bloco dependente e seguir a fila — nunca "seguir mesmo assim". Um protótipo por vez, decisão registrada antes de construir o próximo; **nenhum sistema completo antes do GATE de diversão** confirmar o redesenho em sessão com grupos que não são os devs.
 - **Protótipo é experimento atrás de flag, não emenda silenciosa:** o controle atual continua selecionável até o M2.14; código de protótipo é descartável e não vira contrato sem o item de decisão correspondente.
 - **GDD travado:** até a palavra do Matheus nos itens M2.0b/M2.0f, o GDD v3.2 continua sendo a verdade e as emendas E1–E8 abaixo são **proposta aguardando playtest** — nenhum agente reescreve decisão travada em silêncio nem cria documento de emenda paralelo (`AGENTS.md`: split-brain proibido); emenda aprovada entra no próprio GDD (nova entrada em §0 + texto de §3.2/§4.3) num PR `chore/` separado.
@@ -336,6 +336,7 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
   - **Ficou para depois:** o efeito de cada modificador na noite, que por enquanto só aparece no mapa (M3.4); guardar de uma sessão para outra o que cada convidado usa (M3.11); os modelos finais das peças (M4.1c).
 - [ ] **M2.11 — Travessia aérea gameplay (GDD §4.3)** · branch: `m2/aerial-crossing`
   - Pronto quando: travessia de 45–60s com anéis de corrente que impulsionam quem alinha, destroços giratórios com colisão que balança/derruba chapéu, baús em balão pescáveis pelo guincho e rajadas telegrafadas (aviso visual/sonoro antes da força) — sem embaralhar controles. Gates diagonais/teto baixo e vento em produção são o M2.18 (condicional ao M2.0); este item não fecha desenho de travessia que contradiga a decisão E6 do M2.0f. Arte final da travessia segue no M4.5.
+  - **Quando e em que voo (decisão do tcortega, 25/12/2026):** fica para o fim do M3, na vez que a **Ordem** de lá dá, e no voo de hoje (`CLASSIC`, `docs/CONTRACTS.md` §4.4). Se antes disso o protótipo do M2.0a for jogado e o M2.0b registrar a decisão, nasce no voo escolhido. Com 3 ou 4 na sala o voo é sempre o `CLASSIC`, então a travessia precisa funcionar nele nos dois casos.
 - [x] **M2.12 — Itens de uso duplo (6 funções) + piscina de spawn (GDD §3.5)** · branch: `m2/dual-use-items`
   - Pronto quando: Monitor CRT (pesado/desequilibra), Registradora (ruído ao carregar), Gerador (liga painéis/portas, zumbido), Extintor (propulsão, −15% valor/s), Torradeira (luz/atordoa, barulhenta) e Buzina de Caminhão (atrai Fiscal) funcionam em rede; piscina de spawn gera 6–10 itens/noite com 1–3 destaques de uso duplo e maioria de sucata comum 15–45 (média ~35/item conferida em teste). Ferramentas/peças de reparo e um-item-por-vez são o M2.16 (condicional a E4); a piscina não pode estourar a média ao incluí-las.
   - Arquivos: `scenes/objects/loot/` (`night_pool.gd`, `item_use.gd` e um script para cada item que faz algo), seis `ItemData` novos em `data/items/`, `scenes/world/power_door.tscn` e a espuma em `scenes/vfx/vfx_foam_jet.tscn`.
@@ -367,12 +368,41 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
   - Arquivos: carga que desliza pro lado baixo e desequilibra (segurar com a mão estabiliza ocupando a mão; amarrar com corda gasta tempo), integridade frágil em solavanco reaproveitando M2.6/M2.12, pontos de atolamento legíveis (letreiro/árvore/prateleira) com empurrar/puxar a vassoura a pé host-autoridade, guincho ancorado de ângulo para desentalar e — **só se o P2 provou a falta** — segundo guincho traseiro em 4P com remoto/âncora como objetos (continua corda falsa com mola, nunca cadeia segmentada). Depende de M2.9 (mãos/resgate), M2.12 (Monitor CRT como caso de teste) e M2.14 (eixo descoberto enquanto alguém segura carga/empurra).
   - Pronto quando: carga pesada sem segurador/amarrada muda o vetor que os eixos precisam produzir (sentido no controle, não só visual), desentalar em sessão 3–4P leva 1–3 min com plano verbalizado pelo grupo e é relatado como situação, não bug; resgate de caído continua sendo a opção barata, agora custando coordenação (peso do resgatado puxa o eixo do guincheiro).
 - [ ] **M2.18 — Vento telegrafado em produção + ritmo da travessia/pousos (condicional a E6 no M2.0f)** · branch: `m2/vento-travessia`
-  - Arquivos: rajadas com aviso visual/sonoro 2–3 s antes e direção legível na travessia do M2.11 (compensar exige oposição coordenada; rajada forte pode exigir pousar/ancorar atrás de letreiro), gates diagonais/teto baixo/pouso inclinado como terreno incompatível, pontos de pouso intermediários **se** a decisão E6 alongar a travessia (senão, conserto pousado fica na ilha e isso fica registrado), e ritual de partida falível de ~5 s **apenas** se P0/P1 mostraram apetite por fardo procedural. Depende de M2.11 (travessia) e M2.14; o modificador Ventania do M3.4 reaproveita este sistema em vez de criar outro.
+  - Arquivos: rajadas com aviso visual/sonoro 2–3 s antes e direção legível na travessia do M2.11 (compensar exige oposição coordenada; rajada forte pode exigir pousar/ancorar atrás de letreiro), gates diagonais/teto baixo/pouso inclinado como terreno incompatível, pontos de pouso intermediários **se** a decisão E6 alongar a travessia (senão, conserto pousado fica na ilha e isso fica registrado), e ritual de partida falível de ~5 s **apenas** se P0/P1 mostraram apetite por fardo procedural. Depende de M2.11 (travessia) e M2.14; a Ventania (M3.4b) nasce com as rajadas do M2.11, e este item as amplia em vez de criar outro sistema.
   - Pronto quando: rajada sem telegrafia não existe (teste/registro de aviso antes da força), compensação em sessão registrada gera callout ("rajada da esquerda, segura!") e a duração/estrutura da travessia bate com a decisão E6 sem estourar o relógio da raid registrado no M2.0f.
 
 ---
 
 ## M3 — Variedade e economia
+
+**Ordem (decisão do tcortega, 25/12/2026):** um item começa quando todos os que ele espera estão mergeados na main.
+Itens que não se esperam podem andar juntos.
+
+| Item | Espera | Já na main para ele |
+| --- | --- | --- |
+| M3.1 | ninguém | `module_01_` a `module_10_`: as dez cenas do mercado |
+| M3.5 | ninguém | `prop_shopping_cart`, `trap_spring_mine` e os `loot_` de metal, que o Ímã puxa |
+| M3.2 | M3.1 | `module_01_` a `module_05_`, e `env_` para o cenário |
+| M3.6 | M3.1 | `prop_arcane_horn` e `prop_bait_chicken`, já em uso na buzina e na isca |
+| M3.3 | M3.2 | `module_06_` a `module_10_`, e `env_` para o cenário |
+| M3.7 | M3.2 e M3.6 | `enemy_pigeon` e `enemy_inspector` |
+| M3.9 | M3.2 e M3.5 | `trap_industrial_fan`, `trap_spring_mine` e `trap_conveyor` |
+| M3.8 | M3.3 e M3.6 | `enemy_mannequin` e `enemy_rift_shadow` |
+| M3.10 | M3.3 e M3.9 | `puzzle_weight_plate_door` e `puzzle_launch_seesaw` |
+| M3.4a | M3.3, M3.7 e M3.8 | `prop_lantern`, `loot_cursed_toaster` e os `enemy_` do M3.7 e do M3.8 |
+| M3.11 | M3.4a e M3.7 | `cosmetic_hat_` (5), `cosmetic_beard_` (3) e `prop_radio_fenda` |
+| M2.11 (travessia) | M3.4a e M3.10 | `crossing_wind_ring`, já em uso nos anéis da rota, `crossing_balloon_chest` e `crossing_floating_debris` |
+| M3.4b (Ventania) | M2.11 e M3.4a | nenhum modelo próprio |
+
+Os itens do redesenho do voo ainda abertos (M2.0b a M2.0f e M2.14 a M2.18) continuam esperando as sessões do protótipo e não seguram o M3.
+
+**Arte que já está na main (25/12/2026):** os 77 modelos do Matheus entraram no merge `94be925`.
+A última coluna traz o começo do nome dos arquivos, todos em `assets/models/`.
+Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substituir o trabalho dele.
+
+- **Mercado:** as dez cenas estão em `scenes/world/modules/`, com colisão e `module_connectors`. As de 2 a 10 só têm isso e o modelo: pontos de loot, altares e lugares para ninhos e armadilhas entram no M3.2 (2 a 5) e no M3.3 (6 a 10).
+- **Só o modelo pronto:** os `enemy_`, `trap_`, `puzzle_` e `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. `scenes/enemies/variants/` está vazia, só com o `.gitkeep`.
+- **Chamadas de desenho:** as 669 do M2.12 foram medidas antes destes modelos. Quem conta chamadas mede de novo na main atual. O limite continua 700.
 
 - [ ] **M3.1 — Gerador determinístico por seed + BFS (sem módulos novos)** · branch: `m3/island-generator`
   - Arquivos: `scenes/world/island_generator.gd`, testes de determinismo em `tests/run_tests.gd`
@@ -383,10 +413,15 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
 - [ ] **M3.3 — Módulos do supermercado 6–10** · branch: `m3/modules-batch-2`
   - Arquivos: 5 cenas restantes em `scenes/world/modules/`
   - Pronto quando: os 10 módulos do GDD geram ilhas variadas sem repetir layout em seeds vizinhas.
-- [ ] **M3.4 — Modificadores de rota (`RouteModifierData`)** · branch: `m3/route-modifiers`
-  - Arquivos: `data/modifiers/route_modifier_data.gd`, `.tres` dos modificadores do GDD
+- [ ] **M3.4 — Modificadores de rota (`RouteModifierData`)** *(fatiado em 25/12/2026 em M3.4a e M3.4b, 1 PR cada: dos seis, só a Ventania depende da travessia do M2.11)*
   - Já existem desde o M2.10 os seis `.tres` com nome, descrição e risco, o sorteio e a escolha igual em todos (`RouteChoice`, `docs/CONTRACTS.md` §7.11). Faltam os campos de efeito e quem os aplica.
-  - Pronto quando: os 6 modificadores do GDD §4.2 funcionam com efeito real, não só `.tres` — Apagão (só lanternas/torradeiras), Bandos de Pombos, Fiscal em patrulha reforçada, Loot Frágil Valioso (+50% valor, −50% integridade), Ventania (rajadas na travessia/bordas, reaproveitando o vento telegrafado do M2.18 se aprovado) e Câmara Fria Aberta (mais loot, Manequins ativos) — sorteados 1–2 por noite no Mapa Estelar, iguais em todos os clientes, conforme schema §4.
+  - Vale para as duas fatias: os modificadores do GDD §4.2 funcionam com efeito real, não só `.tres`, sorteados 1–2 por noite no Mapa Estelar, iguais em todos os clientes, conforme schema §4.
+  - [ ] **M3.4a — Cinco modificadores, sem a Ventania** · branch: `m3/route-modifiers`
+    - Arquivos: `data/modifiers/route_modifier_data.gd`, `.tres` dos cinco modificadores
+    - Pronto quando: têm efeito real Apagão (só lanternas/torradeiras), Bandos de Pombos, Fiscal em patrulha reforçada, Loot Frágil Valioso (+50% valor, −50% integridade) e Câmara Fria Aberta (mais loot, Manequins ativos). A Ventania sai do sorteio até o M3.4b, para nenhuma rota prometer o que não faz.
+  - [ ] **M3.4b — Ventania** · branch: `m3/gale`
+    - Arquivos: `data/modifiers/route_modifier_data.gd`, `data/modifiers/gale.tres`
+    - Pronto quando: as rajadas do M2.11 sopram mais fortes na travessia e também nas bordas da ilha, sempre com aviso visual e sonoro antes da força e sem um segundo sistema de vento. A Ventania volta ao sorteio.
 - [ ] **M3.5 — 4ª magia: Ímã Caótico** · branch: `m3/magnet-spell`
   - Arquivos: `data/spells/` (`.tres`), efeito consultando layer `metal_magnetic`
   - Pronto quando: puxa loot metálico, carrinhos e minas num raio de 10m com autoridade do host.
