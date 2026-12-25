@@ -7,7 +7,7 @@ const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
 const SAME_PLACE_M: float = 0.03
 
 ## On the host: the newest report of every game, by peer id. A report has the
-## wizards that game shows, by slot, and how many it saw being put back.
+## wizards that game shows, by slot, how many it saw being put back and how many pants it played.
 var reports: Dictionary[int, Dictionary] = {}
 ## Where this game showed every wizard, one Dictionary by slot per tick.
 var track: Array[Dictionary] = []
@@ -15,6 +15,7 @@ var track: Array[Dictionary] = []
 var _jumps: Dictionary[int, int] = {}
 var _airborne: Dictionary[int, bool] = {}
 var _returns: int = 0
+var _pants: int = 0
 var _arena: GreyboxArena = null
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
@@ -22,6 +23,7 @@ var _arena: GreyboxArena = null
 
 func _ready() -> void:
 	process_physics_priority = 100  # after everything that moves a wizard
+	get_node(^"/root/AudioManager").connect(&"sfx_played", func(id: StringName) -> void: _pants += int(id == &"pant"))
 
 
 func _physics_process(_delta: float) -> void:
@@ -39,7 +41,7 @@ func _physics_process(_delta: float) -> void:
 ## What this game shows right now.
 func _observe() -> Dictionary:
 	track.append(_wizards())
-	return {"wizards": track[-1], "returns": _returns}
+	return {"wizards": track[-1], "returns": _returns, "pants": _pants}
 
 
 func crew() -> WizardCrew:
@@ -199,52 +201,40 @@ func _slot_shown(wizard_body: Node) -> int:
 
 
 func _report(viewer: int) -> Dictionary:
-	return reports.get(_net.peer_at(viewer), {"wizards": {}, "returns": 0})
+	return SyncProbeReports.report(_net, reports, viewer)
 
 
-## What the game of `viewer` shows of the wizard on `slot`.
 func shown(viewer: int, slot: int) -> Dictionary:
-	return (_report(viewer)["wizards"] as Dictionary).get(slot, {})
+	return SyncProbeReports.shown(_net, reports, viewer, slot)
 
 
 func own_place(slot: int) -> Vector3:
-	return shown(slot, slot).get("at", Vector3.INF)
+	return SyncProbeReports.own_place(_net, reports, slot)
 
 
-## Where the host has it.
 func place(slot: int) -> Vector3:
-	return shown(0, slot).get("at", Vector3.INF)
+	return SyncProbeReports.place(_net, reports, slot)
 
 
 func places() -> Array[Vector3]:
-	var found: Array[Vector3] = []
-	found.assign(range(4).map(place))
-	return found
+	return SyncProbeReports.places(_net, reports)
 
 
-## How many games show that wizard right there.
 func seen_at(slot: int, there: Vector3) -> int:
-	return range(4).filter(func(viewer: int) -> bool:
-		return there.distance_to(shown(viewer, slot).get("at", Vector3.INF)) < SAME_PLACE_M).size()
+	return SyncProbeReports.seen_at(_net, reports, slot, there, SAME_PLACE_M)
 
 
-## Everyone stands still and every game agrees on where.
 func at_rest() -> bool:
-	return range(4).all(func(slot: int) -> bool:
-		return count(slot, "still", true) == 4 and seen_at(slot, place(slot)) == 4)
+	return SyncProbeReports.at_rest(_net, reports, SAME_PLACE_M)
 
 
 func count(slot: int, what: String, value: Variant) -> int:
-	return range(4).filter(func(viewer: int) -> bool:
-		return shown(viewer, slot).get(what) == value).size()
+	return SyncProbeReports.count(_net, reports, slot, what, value)
 
 
 func games_showing(wizards: int) -> int:
-	return range(4).filter(func(viewer: int) -> bool:
-		return (_report(viewer)["wizards"] as Dictionary).size() == wizards).size()
+	return SyncProbeReports.games_showing(_net, reports, wizards)
 
 
-## How often a game showed a wizard being put back, all games together.
 func returns() -> int:
-	return range(4).reduce(func(total: int, viewer: int) -> int:
-		return total + int(_report(viewer)["returns"]), 0)
+	return SyncProbeReports.returns(_net, reports)

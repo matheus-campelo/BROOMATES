@@ -12,6 +12,7 @@ const RETICLE_IDLE_COLOR: Color = Color(1.0, 1.0, 1.0, 0.55)
 const RETICLE_ACTIVE_COLOR: Color = Color(1.0, 0.9, 0.45, 0.95)
 const PROMPT_MAIN_COLOR: Color = Color(1.0, 0.98, 0.9, 1.0)
 const DENIED_COLOR: Color = HudFlightWidgets.DENIED_COLOR
+const NEWS_SEC: float = 3.0
 ## Espelha Broom.LandingState via HudFlightWidgets (ordem travada).
 const LANDING_AIRBORNE: int = HudFlightWidgets.LANDING_AIRBORNE
 const LANDING_APPROACH: int = HudFlightWidgets.LANDING_APPROACH
@@ -24,6 +25,7 @@ var _prompt_sub: String = ""
 var _title_label: Label = null
 var _objective_label: Label = null
 var _flight: HudFlightWidgets = HudFlightWidgets.new()
+var _darkness: ColorRect = ColorRect.new()
 
 @onready var _reticle: ColorRect = $RootControl/Reticle
 @onready var _stamina_bar: ProgressBar = $RootControl/StaminaBar
@@ -44,6 +46,12 @@ func _ready() -> void:
 	if root_control == null:
 		return
 	root_control.theme = HudTheme.build()
+	_darkness.name = "Darkness"
+	_darkness.color = Color(0.02, 0.02, 0.05, 0.0)
+	_darkness.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_darkness.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root_control.add_child(_darkness)
+	root_control.move_child(_darkness, 0)
 	_title_label = HudFlightWidgets.make_label("TitleLabel", 34, HudTheme.AMBER)
 	_title_label.text = "BROOMMATES"
 	_title_label.visible = true
@@ -103,6 +111,16 @@ func set_landing_hint(hint: String) -> void:
 
 func on_board_denied(reason: StringName) -> void:
 	_flight.on_board_denied(reason)
+
+
+## What happened to somebody, in the toast of the refusals and not in their colour.
+func show_news(text: String) -> void:
+	_flight.show_toast(text, HudTheme.AMBER, NEWS_SEC)
+
+
+## From 0 to 1, over the world and under the words.
+func set_darkness(amount: float) -> void:
+	_darkness.color.a = amount
 
 
 func set_flight_context(in_flight_context: bool) -> void:

@@ -1,0 +1,23 @@
+# Changelog
+
+## 2026-12-24 — Fase 1: Integração local `m2/base-integrated`
+
+### Objetivo
+Integrar na branch local `m2/base-integrated` (a partir de `main` `73f56c3`, mantendo `main` intacta) as três branches remotas pendentes na ordem definida pelo blueprint técnico:
+1. `origin/inf/leaving-a-match-or-closing-the-game-logs-errors-f5f0` (`b17f291`) — merge `61477a7`
+2. `origin/m2/hub-and-first-island` (M2.3, `97497c4`) — merge `6508ff4`
+3. `origin/m2/fall-and-hands` (M2.9, `155b280`) — merge final desta entrada
+
+### Problemas encontrados e correções
+- **Git LFS ausente na máquina:** instalado `git-lfs/3.8.1` via `winget` (`GitHub.GitLFS`) e inicializado com `git lfs install`; `main` avançada em fast-forward para `73f56c3` com `palette_atlas.png` (3448 bytes, PNG real) e `char_wizard.glb` (1642464 bytes, glTF real). `stash@{0}` anterior (`local-godot-reformat-before-pull`, apenas regravação automática do editor) descartado, mantendo o stash antigo intacto.
+- **Conflito no `.github/workflows/ci.yml` (M2.3):** mantido nome de etapa com `closing + invite checks` e `timeout-minutes: 20`.
+- **Conflito de `ExtResource` em `scenes/main/online_world.tscn` (M2.9):** tanto `hub_island.tscn` quanto `rescue_sync.gd` usavam `id="13"`; `rescue_sync.gd` foi renumerado para `id="18"`.
+- **Conflito em `scenes/main/arena_prompts.gd` (M2.9):** mantido `_item_in_reach` (M2.9) em vez do antigo `_grabbable_near`, preservando `Interactable.near(_p1)` (M2.3).
+- **Conflito em `tests/winch_sync_check.gd` (M2.9):** removida definição local duplicada de `_aim`, já promovida para `BroomGamesCheck`.
+- **Conflito em `docs/CONTRACTS.md` (M2.9):** combinadas referências a §5.3 (tempestade) e §7.6 (queda), `LandingPad` (`landing_pad.tscn`), `return_wizard`, `return_to`, `reach` e `rescues_wizards`.
+- **Teto de 250 linhas efetivas em `scenes/main/greybox_arena.gd` (252) e `tests/sync_probe.gd` (252):**
+  - Extraído `scenes/main/arena_juice_binder.gd` (`ArenaJuiceBinder`, 112 linhas; sem referência cíclica de tipo para `GreyboxArena` e com `release()` no `_exit_tree`), reduzindo `greybox_arena.gd` para 171 linhas.
+  - Extraído `tests/sync_probe_reports.gd` (`SyncProbeReports`, 43 linhas), reduzindo `sync_probe.gd` para 168 linhas.
+- **Erro de parse em `--check-only` (`tests/expedition_check.gd:8`):** `const PILOT: int = 0` duplicava a constante recém-adicionada em `BroomGamesCheck` (M2.9); removida a declaração duplicada em `expedition_check.gd`.
+- **Status em `docs/PROGRESS.md`:** M2.3 e M2.9 mantidos como `[ ]` com nota de integração local em `m2/base-integrated` (sem marcar `[x]` remoto antes do PR/merge).
+- **Observação nos testes:** `perf_check` passou (`PERF SUMMARY static_budget_failures=0`; o primeiro scan regex falhou apenas por CRLF no Windows) e `voice_check` teve falha transitória de buffer (`0.57 -> 0.73`) na execução longa, passando `24 passed, 0 failed` na reexecução isolada.

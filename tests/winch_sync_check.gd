@@ -9,8 +9,6 @@ extends BroomGamesCheck
 
 const GATE_M: float = 0.5
 const ROOF_M: float = 3.4
-const PILOT: int = 0
-const OPERATOR: int = 1
 
 
 func _play() -> void:
@@ -34,11 +32,7 @@ func _the_guest_hooks_a_crate() -> void:
 	await _all_show("seats", [PILOT, -1], "the host steers")
 	_tap(OPERATOR, KEY_E)
 	await _all_show("seats", [PILOT, OPERATOR], "the guest has the altitude and the winch")
-	_press(OPERATOR, KEY_CTRL, true)
-	_press(OPERATOR, KEY_W, true)
-	await _until(func() -> bool: return _probe.all_show("height").min() > 2.6)
-	_press(OPERATOR, KEY_W, false)
-	await _hover()
+	await _take_off()
 	_aim(OPERATOR, Vector3(0.0, 6.0, -10.0))
 	_probe.click.rpc_id(_net.peer_at(OPERATOR))
 	await _all_show("tools", ["fired"], "a shot at nothing flies out in every game")
@@ -147,10 +141,6 @@ func _stands_still() -> bool:
 
 func _horns() -> Array:
 	return _probe.all_show("tools").map(func(heard: Array) -> int: return heard.count("horn"))
-
-
-func _aim(slot: int, there: Vector3) -> void:
-	_probe.look_at.rpc_id(_net.peer_at(slot), there)
 
 
 func _crate(index: int) -> Vector3:

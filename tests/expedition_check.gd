@@ -5,7 +5,6 @@ extends BroomGamesCheck
 ## docs/GDD.md 2.2 for the Arcane Storm that comes with the raid.
 ## Run: godot --headless --path . --script res://tests/expedition_check.gd
 
-const PILOT: int = 0
 const CLIMBER: int = 1
 const LATE: int = 2
 

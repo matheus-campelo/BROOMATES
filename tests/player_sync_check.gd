@@ -3,7 +3,8 @@ extends GamesCheck
 ## all of them go from the menu into the arena.
 ## Intent: docs/PROGRESS.md M1.2 "4 instancias veem os 4 magos se movendo; predicao
 ## so no proprio personagem" and docs/CONTRACTS.md 7 (only the host moves somebody
-## else's wizard; a guest who leaves does not end the session; the host does).
+## else's wizard; a guest who leaves does not end the session; the host does), and
+## M2.9 "estamina/ofegancia", which GDD 3.1 wants friends to hear.
 ## Run: godot --headless --path . --script res://tests/player_sync_check.gd
 
 ## CONTRACTS 12: P1 to P4 side by side, the first two on the edge of the broom's pad.
@@ -11,9 +12,6 @@ const STARTS: Array[Vector3] = [Vector3(-1.1, 0.06, 16.2), Vector3(1.1, 0.06, 16
 		Vector3(-3.3, 0.0, 16.2), Vector3(3.3, 0.0, 16.2)]
 ## A wizard walks 0.52 m in those 100 ms; the reports read here may be 2 ticks old.
 const BUFFERED_M: float = 0.3
-## Straight ahead to the east is the pit. From a wizard's own start the post of the
-## pit's sign can stand in the way.
-const BY_THE_PIT: Vector3 = Vector3(9.0, 0.0, 16.2)
 
 var _probe: SyncProbe = SyncProbe.new()
 
@@ -31,9 +29,9 @@ func _play() -> void:
 	await _each_wizard_walks_in_every_game()
 	await _one_press_is_one_jump_everywhere()
 	await _poses_are_seen_everywhere()
+	await _who_ran_too_long_pants_everywhere()
 	await _own_wizard_does_not_wait_for_the_host()
 	await _nobody_moves_another_wizard()
-	await _a_fall_comes_back_everywhere()
 	await _a_wizard_inside_another_does_not_push_it()
 	await _a_refusal_buys_no_distance()
 	await _guests_leave_and_arrive()
@@ -103,6 +101,24 @@ func _poses_are_seen_everywhere() -> void:
 	_equal(_probe.count(2, "tumbled", false), 4, "and so is getting up")
 
 
+func _who_ran_too_long_pants_everywhere() -> void:
+	_equal(_pants_heard(), [0, 0, 0, 0], "nobody is out of breath yet")
+	_press(1, KEY_SHIFT, true)
+	for way: Key in [KEY_S, KEY_W, KEY_S, KEY_W]:  # 3 s of it, and back where it began
+		_press(1, way, true)
+		await _wait(0.75)
+		_press(1, way, false)
+	_press(1, KEY_SHIFT, false)
+	await _until(func() -> bool: return _pants_heard().min() > 0)
+	_equal(_pants_heard().min() > 0, true, "every game hears a guest pant who sprinted for 3 s")
+	await _until(_probe.at_rest)
+
+
+## In each game.
+func _pants_heard() -> Array:
+	return _probe.reports.values().map(func(report: Dictionary) -> int: return report["pants"])
+
+
 func _own_wizard_does_not_wait_for_the_host() -> void:
 	var told: Array[float] = []
 	_probe.walked_alone.connect(func(first: float, own: float, other: float) -> void:
@@ -135,18 +151,6 @@ func _nobody_moves_another_wizard() -> void:
 		await _until(func() -> bool: return _probe.returns() == returns + 4)
 		_equal([_probe.returns() - returns, _probe.seen_at(3, before[3])], [4, 4],
 				"a guest that says it is %s is sent back in every game" % claim)
-
-
-func _a_fall_comes_back_everywhere() -> void:
-	_probe.stand_at.rpc_id(_net.peer_at(3), BY_THE_PIT)
-	await _until(func() -> bool: return _probe.seen_at(3, BY_THE_PIT) == 4)
-	var returns: int = _probe.returns()
-	_press(3, KEY_D, true)
-	await _until(func() -> bool: return _probe.place(3).y < -1.0)
-	_press(3, KEY_D, false)
-	await _until(func() -> bool: return _probe.returns() == returns + 4 and _probe.at_rest())
-	_equal([_probe.returns() - returns, _nearest_start_m(_probe.own_place(3)) < SyncProbe.SAME_PLACE_M, _probe.seen_at(3, _probe.own_place(3))],
-			[4, true, 4], "a guest that fell is back at a start in every game, once")
 
 
 func _a_wizard_inside_another_does_not_push_it() -> void:
@@ -183,7 +187,3 @@ func _guests_leave_and_arrive() -> void:
 
 func _press(slot: int, key: Key, down: bool) -> void:
 	_probe.press.rpc_id(_net.peer_at(slot), key, down)
-
-
-func _nearest_start_m(place: Vector3) -> float:
-	return STARTS.map(func(start: Vector3) -> float: return place.distance_to(start)).min()

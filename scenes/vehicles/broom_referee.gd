@@ -55,7 +55,7 @@ func _board(wizard: CharacterBody3D) -> StringName:
 	if not _broom.is_anchored() or wizard.global_position.distance_to(
 			_broom.global_position) > BOARD_REACH_M:
 		return &"no_anchored_broom_in_range"
-	if CarryHands.of(wizard).is_holding():
+	if CarryHands.of(wizard).is_busy():
 		return &"hands_full"
 	return &"" if _broom.claim_seat(wizard) >= 0 else &"seat_occupied"
 

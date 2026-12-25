@@ -8,9 +8,6 @@ extends Node
 ##       '- Screen (FittedLayer) > Hud (VoiceHud), Panel (VoicePanel)
 ## After WizardPlayer: pause_menu has to reach the panel before the wizard's camera.
 
-## Nothing to stand on is below this: a wizard on foot there is falling into the abyss.
-@export var abyss_y: float = -1.0
-
 @onready var _voice: ProximityVoice = get_node(^"/root/Voice")
 @onready var _crew: WizardCrew = $"../WizardCrew"
 @onready var _wizard: WizardPlayer = $"../WizardPlayer"
@@ -31,7 +28,8 @@ func _exit_tree() -> void:
 
 func _process(_delta: float) -> void:
 	_voice.microphone.held = _input.voice_ptt_held
-	_voice.microphone.falling = _wizard.global_position.y < abyss_y and not _wizard.is_seated()
+	_voice.microphone.falling = (_wizard.global_position.y < GreyboxArena.ABYSS_Y
+			and not _wizard.is_seated())
 	_shake.loudness = _voice.microphone.sent_level()
 	for peer_id: int in _voice.voices:
 		var wizard: RemoteWizard = _crew.wizard_of(peer_id) as RemoteWizard

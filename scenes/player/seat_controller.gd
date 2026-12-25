@@ -94,7 +94,7 @@ func get_disembark_block_reason() -> StringName:
 func get_board_block_reason() -> StringName:
 	if is_seated():
 		return &"already_seated"
-	if _hands != null and _hands.is_holding():
+	if _hands != null and _hands.is_busy():
 		return &"hands_full"
 	var candidate: Broom = _find_boardable_broom()
 	if candidate == null:

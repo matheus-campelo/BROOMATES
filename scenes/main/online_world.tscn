@@ -17,6 +17,7 @@
 [ext_resource type="Resource" path="res://data/routes/parking_lot.tres" id="15"]
 [ext_resource type="PackedScene" path="res://scenes/world/modules/module_01_parking_lot.tscn" id="16"]
 [ext_resource type="Script" path="res://scenes/world/expedition.gd" id="17"]
+[ext_resource type="Script" path="res://scenes/player/rescue_sync.gd" id="18"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -58,6 +59,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, -2.58, 3.2)
 [node name="TestRing3" parent="GreyboxArena/TestRings" index="2"]
 transform = Transform3D(0.764842, -0.644218, 0, 0, 0, 1, -0.644218, -0.764842, 0, -5, 5.8, -15.5)
 
+[node name="Label3D" parent="GreyboxArena/SignAbyss" index="3"]
+text = "ABISMO
+guincho grátis
+resgate pago"
+
 [node name="WizardCrew" type="Node" parent="."]
 script = ExtResource("3")
 
@@ -89,6 +95,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -13, 0.56, -2.8)
 
 [node name="CrateSync" type="Node" parent="."]
 script = ExtResource("10")
+
+[node name="RescueSync" type="Node" parent="."]
+script = ExtResource("18")
 
 [node name="ArenaVoice" parent="." instance=ExtResource("6")]
 

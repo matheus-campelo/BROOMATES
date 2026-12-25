@@ -11,6 +11,7 @@
 [ext_resource type="Script" path="res://scenes/player/interaction_arbiter.gd" id="9_arbiter"]
 [ext_resource type="Script" path="res://scenes/player/wizard_cosmetics.gd" id="10_cosmetics"]
 [ext_resource type="PackedScene" path="res://scenes/player/wizard_name_label.tscn" id="11_label"]
+[ext_resource type="PackedScene" path="res://scenes/player/hat_parachute.tscn" id="12_chute"]
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_body"]
 radius = 0.35
@@ -157,5 +158,10 @@ script = ExtResource("8_input")
 [node name="InteractionArbiter" type="Node" parent="."]
 script = ExtResource("9_arbiter")
 
+[node name="HookPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, 0)
+
 [node name="WizardCosmetics" type="Node" parent="."]
 script = ExtResource("10_cosmetics")
+
+[node name="HatParachute" parent="." instance=ExtResource("12_chute")]

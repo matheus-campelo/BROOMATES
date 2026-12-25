@@ -20,6 +20,14 @@ func setup(owner: Node3D, grab_area: Area3D, collision: CarryCollision,
 	_can_reattach_cb = can_reattach_slot
 
 
+## A loose one, or the free end of a heavy one that somebody carries alone.
+static func can_be_taken(body: RigidBody3D) -> bool:
+	if body.is_in_group(&"grabbable"):
+		return true
+	var carrier: CarryHands = CarryHands.on(body) if bool(body.get_meta(&"heavy", false)) else null
+	return carrier != null and not carrier.is_shared()
+
+
 func closest_cosmetic(chest_position: Vector3) -> DetachedProp:
 	var best: DetachedProp = null
 	var best_dist_sq: float = INF
@@ -45,10 +53,8 @@ func closest_grabbable(chest_position: Vector3) -> RigidBody3D:
 	forward.y = 0.0
 	forward = forward.normalized()
 	for body: Node3D in _grab_area.get_overlapping_bodies():
-		if not body.is_in_group(&"grabbable"):
-			continue
 		var rb: RigidBody3D = body as RigidBody3D
-		if rb == null:
+		if rb == null or not can_be_taken(rb):
 			continue
 		var to_item: Vector3 = rb.global_position - _owner.global_position
 		to_item.y = 0.0
