@@ -4,7 +4,7 @@ import bpy
 import bmesh
 from mathutils import Vector, Euler
 
-WORKSPACE = r"C:\Users\mathe\Desktop\BROOMATES"
+WORKSPACE = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 PALETTE_PATH = os.path.join(WORKSPACE, "assets", "materials", "palette_atlas.png")
 MODELS_DIR = os.path.join(WORKSPACE, "assets", "models")
 MAX_SINGLE_MESH_TRIS = 4200

@@ -22,8 +22,8 @@ O que precisar ser explicado é falha do jogo: anote.
 O jogo escreve cada conexão da Steam no próprio registro, uma linha quando ela abre, outra a cada 10 s e outra se ela acaba:
 
 ```text
-Steam 20:14:05: Ana (76561198000000001) pelo relay gru, ping 23 ms, chega 100%
-Steam 20:31:40: Ana (76561198000000001) acabou (1000): ...
+Steam 20:14:05: Ana (7656119XXXXXXXXXX) pelo relay gru, ping 23 ms, chega 100%
+Steam 20:31:40: Ana (7656119XXXXXXXXXX) acabou (1000): ...
 ```
 
 - `pelo relay` e o código do lugar: a conexão passa pela Valve, como tem de ser. `SEM RELAY` é falha.
@@ -54,7 +54,7 @@ Anote ao lado de cada passo o que aconteceu, com a hora.
    - Anote: o código do relay de cada par.
 5. [ ] **Partida de 20 minutos.** Os 4 embarcam e voam juntos, sem ninguém sair.
    - Deve acontecer: ninguém cai, o jogo não fecha sozinho, e a vassoura não dá saltos.
-   - Anote: o ping e a perda de cada par, inclusive entre dois convidados. O p95 do ping com uma pessoa sai do registro, pelo SteamID dela: `grep 76561198000000001 godot.log | grep -oP 'ping \K\d+' | sort -n | awk '{v[NR]=$1} END {print v[int(NR*0.95+0.5)]}'`.
+   - Anote: o ping e a perda de cada par, inclusive entre dois convidados. O p95 do ping com uma pessoa sai do registro, pelo SteamID dela: `grep 7656119XXXXXXXXXX godot.log | grep -oP 'ping \K\d+' | sort -n | awk '{v[NR]=$1} END {print v[int(NR*0.95+0.5)]}'`.
 6. [ ] **Voz.** Na mesma partida, dois convidados conversam a 2 m, a 10 m e a 25 m um do outro. Depois cada um experimenta o mudo, segurar para falar e o volume de um amigo (Esc abre os ajustes).
    - Deve acontecer: dá para entender a 2 m e a 10 m, a voz fica fraca a 25 m, e ninguém fala por cima do outro por causa do atraso.
    - Anote: as frases que não deram para entender e o ping do par naquela hora. Entre casas não há relógio comum para medir a voz, então estime o atraso: 200 ms mais metade do ping, o que bate com as duas medidas do M1.5 (`CONTRACTS.md` §7.4). O limite é 300 ms.

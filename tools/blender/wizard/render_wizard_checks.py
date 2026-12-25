@@ -3,9 +3,9 @@ import math
 import mathutils
 import os
 
-ROOT = r"c:\Users\mathe\Desktop\BROOMATES"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 GLB_PATH = os.path.join(ROOT, "assets", "models", "char_wizard.glb")
-BRAIN = r"C:\Users\mathe\.gemini\antigravity\brain\d21b69e3-f022-459d-8c1e-afcf40ad816d"
+PREVIEW_DIR = os.path.join(ROOT, "builds", "previews")
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 bpy.ops.import_scene.gltf(filepath=GLB_PATH)
@@ -56,7 +56,7 @@ scene.camera = cam
 # 1. Back view
 cam.location = (-1.8, -3.5, 1.15)
 cam.rotation_euler = (mathutils.Vector((0, 0, 1.0)) - cam.location).to_track_quat('-Z', 'Y').to_euler()
-scene.render.filepath = os.path.join(BRAIN, "refined_wizard_back.png")
+scene.render.filepath = os.path.join(PREVIEW_DIR, "refined_wizard_back.png")
 bpy.ops.render.render(write_still=True)
 
 # 2. Front close-up grid: render 4 expressions (Basis, blink, mouth_o, effort_grimace)
@@ -72,5 +72,5 @@ for expr in ["Basis", "blink", "mouth_o", "effort_grimace"]:
             if k.name != "Basis":
                 k.value = 1.0 if k.name == expr else 0.0
     bpy.context.view_layer.update()
-    scene.render.filepath = os.path.join(BRAIN, f"expr_{expr}.png")
+    scene.render.filepath = os.path.join(PREVIEW_DIR, f"expr_{expr}.png")
     bpy.ops.render.render(write_still=True)

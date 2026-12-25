@@ -4,7 +4,7 @@ import math
 import mathutils
 import os
 
-ROOT = r"c:\Users\mathe\Desktop\BROOMATES"
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 PALETTE_PATH = os.path.join(ROOT, "assets", "materials", "palette_atlas.png")
 OUT_DIR = os.path.join(ROOT, "assets", "models")
 

@@ -1,9 +1,12 @@
 import bpy
 import math
 import mathutils
+import os
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-bpy.ops.import_scene.gltf(filepath=r"c:\Users\mathe\Desktop\BROOMATES\assets\models\char_wizard.glb")
+bpy.ops.import_scene.gltf(filepath=os.path.join(ROOT, "assets", "models", "char_wizard.glb"))
 
 print("=== TRI COUNT TOTAL ===")
 total_tris = 0
@@ -66,5 +69,5 @@ cam_obj.location = (1.6, 4.2, 1.25)
 direction = mathutils.Vector((0.0, 0.0, 1.0)) - cam_obj.location
 cam_obj.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
 
-scene.render.filepath = r"C:\Users\mathe\.gemini\antigravity\brain\d21b69e3-f022-459d-8c1e-afcf40ad816d\orig_wizard_full.png"
+scene.render.filepath = os.path.join(ROOT, "builds", "previews", "orig_wizard_full.png")
 bpy.ops.render.render(write_still=True)
