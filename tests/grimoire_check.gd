@@ -13,7 +13,6 @@ const LATE: int = 2
 const LIT: SpellAltar.State = SpellAltar.State.LIT
 const COPYING: SpellAltar.State = SpellAltar.State.COPYING
 const DARK: SpellAltar.State = SpellAltar.State.DARK
-const FALL_NONE: RescueSync.Fall = RescueSync.Fall.NONE
 ## Under the training pit, a metre from its northern edge.
 const UNDER_THE_PIT: Vector3 = Vector3(12.5, -11.0, 11.0)
 ## Under the yard's floor: over the pit, a broom that stays on its pad would only swing the
@@ -147,7 +146,9 @@ func _a_changed_game_writes_nothing() -> void:
 func _a_fallen_book_floats_until_somebody_has_it() -> void:
 	await _all_show("clock", "", "in hands it needs no rescue")
 	_put(READER, OVER_THE_PIT)
-	await _all_show("falls", [FALL_NONE, RescueSync.Fall.GLIDING, FALL_NONE, FALL_NONE], "who carries it falls")
+	for fall: RescueSync.Fall in [RescueSync.Fall.GLIDING, RescueSync.Fall.LOST]:
+		await _until(func() -> bool: return _probe.each_shows("falls", _falls(fall)))
+	_equal(_probe.all_show("falls"), _in_each_game(_falls(RescueSync.Fall.LOST)), "who carries it falls")
 	await _floats("and leaves it on its balloon in every game, with a minute on the clock")
 	await _held_by(NOBODY, "in nobody's hands")
 	await _take_from(LATE, NORTH_OF_THE_PIT)
@@ -190,6 +191,11 @@ func _floats(text: String) -> void:
 		return clock in ["1:00", "0:59", "0:58"]), true, "%s (%s)" % [text, _probe.all_show("clock")])
 	await _until(func() -> bool: return _book().y > 0.7)
 	_equal(_book().y > 0.7, true, "and comes up to where they are")
+
+
+func _falls(fall: RescueSync.Fall) -> Array:
+	return range(4).map(func(slot: int) -> RescueSync.Fall:
+		return fall if slot == READER else RescueSync.Fall.NONE)
 
 
 func _held_by(slot: int, text: String) -> void:

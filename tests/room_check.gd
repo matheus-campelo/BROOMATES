@@ -132,6 +132,14 @@ static func press_pad(button: JoyButton, down: bool) -> void:
 	Input.parse_input_event(event)
 
 
+## The right one, which casts on foot and is the turbo in seat 1.
+static func press_trigger(value: float) -> void:
+	var event: InputEventJoypadMotion = InputEventJoypadMotion.new()
+	event.axis = JOY_AXIS_TRIGGER_RIGHT
+	event.axis_value = value
+	Input.parse_input_event(event)
+
+
 ## Down and up at once, for menus: the window has handled it when this returns.
 func _push_key(key: Key, unicode: int = 0) -> void:
 	for pressed: bool in [true, false]:
@@ -149,6 +157,11 @@ func _push_pad(button: JoyButton) -> void:
 		event.button_index = button
 		event.pressed = pressed
 		root.push_input(event)
+
+
+func _ticks(count: int) -> void:
+	for tick: int in count:
+		await physics_frame
 
 
 ## Waits on the event, never on a fixed time: the limit only ends a broken run.

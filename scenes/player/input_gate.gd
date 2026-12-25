@@ -47,10 +47,13 @@ const FIELDS: Dictionary[State, Dictionary] = {
 		&"seat_flight_just_pressed": false,
 	},
 	State.TUMBLED: {},
-	# The hands are taken, and the wizard still walks.
+	# The hands are taken, and the legs are not.
 	State.READING: {
 		&"move_vector": Vector2.ZERO,
+		&"sprint_held": false,
 		&"crouch_held": false,
+		&"jump_held": false,
+		&"jump_just_pressed": false,
 		&"inspect_grimoire_held": false,
 		&"inspect_contract_held": false,
 	},
