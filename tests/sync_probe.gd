@@ -219,9 +219,7 @@ func place(slot: int) -> Vector3:
 
 
 func places() -> Array[Vector3]:
-	var found: Array[Vector3] = []
-	found.assign(range(4).map(place))
-	return found
+	return Array(range(4).map(place), TYPE_VECTOR3, &"", null)
 
 
 ## How many games show that wizard right there.
