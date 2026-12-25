@@ -18,8 +18,8 @@ var credential: String
 var _number: TCPServer = TCPServer.new()
 
 
-func _init(path: String = FILE_PATH) -> void:
-	credential = ("%s %d" % [_key(path), _take_number()]).sha256_text()
+func _init(path: String = FILE_PATH, first_port: int = FIRST_PORT) -> void:
+	credential = ("%s %d" % [_key(path), _take_number(first_port)]).sha256_text()
 
 
 static func _key(path: String) -> String:
@@ -33,8 +33,8 @@ static func _key(path: String) -> String:
 	return made
 
 
-func _take_number() -> int:
+func _take_number(first_port: int) -> int:
 	for number: int in MAX_COPIES:
-		if _number.listen(FIRST_PORT + number, "127.0.0.1") == OK:
+		if _number.listen(first_port + number, "127.0.0.1") == OK:
 			return number
 	return OS.get_process_id()

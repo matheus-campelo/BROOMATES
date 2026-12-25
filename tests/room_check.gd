@@ -27,7 +27,9 @@ func _initialize() -> void:
 
 
 ## Another game: its NetworkManager under a multiplayer branch of its own. Two with
-## the same credential are the same player.
+## the same credential are the same player, and one without is a player of its own:
+## the numbers of LocalIdentity are for the whole computer, and once other checks hold
+## them all, every game of this process would be the same player.
 func _new_game(port: int, credential: String = "") -> NetworkManagerNode:
 	_games += 1
 	var branch: Node = Node.new()
@@ -36,7 +38,7 @@ func _new_game(port: int, credential: String = "") -> NetworkManagerNode:
 	set_multiplayer(SceneMultiplayer.new(), branch.get_path())
 	var manager: NetworkManagerNode = NetworkManagerNode.new()
 	manager.name = &"NetworkManager"
-	manager.transport = EnetTransport.new(port, credential)
+	manager.transport = EnetTransport.new(port, str(branch.name) if credential.is_empty() else credential)
 	branch.add_child(manager)
 	return manager
 
