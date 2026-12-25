@@ -182,7 +182,8 @@ func _on_ring_passed(_ring_index: int, body: Node3D) -> void:
 
 func _on_body_returned(body: Node3D, return_point: Vector3) -> void:
 	play_splash_at(return_point + Vector3(0.0, 0.05, 0.0))
-	if _juice != null and not body is RemoteWizard: _juice.add_shake(0.22)
+	# The broom brings its crew back; a hat or an item comes back alone, and nobody feels it.
+	if _juice != null and (body is WizardPlayer or body == _broom): _juice.add_shake(0.22)
 
 func _on_anchor_engaged() -> void:
 	if _broom == null: return
