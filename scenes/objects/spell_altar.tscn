@@ -1,44 +1,21 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/objects/spell_altar.gd" id="1"]
-[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="2"]
-[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="3"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_altar.glb" id="2"]
 [ext_resource type="Material" path="res://assets/materials/emissive_arcane.tres" id="4"]
 [ext_resource type="Material" path="res://assets/materials/glow_arcane.tres" id="5"]
-[ext_resource type="Material" path="res://assets/materials/island_rock.tres" id="6"]
 [ext_resource type="PackedScene" path="res://scenes/vfx/vfx_altar_channel.tscn" id="7"]
 
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_altar"]
 height = 1.1
 radius = 0.6
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_step"]
-top_radius = 0.98
-bottom_radius = 1.08
-height = 0.16
-radial_segments = 8
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_pedestal"]
-top_radius = 0.34
-bottom_radius = 0.5
-height = 0.8
-radial_segments = 16
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_bowl"]
-top_radius = 0.6
-bottom_radius = 0.42
-height = 0.16
-radial_segments = 20
-rings = 1
-
 [sub_resource type="TorusMesh" id="TorusMesh_ring"]
 material = ExtResource("4")
 inner_radius = 0.74
 outer_radius = 0.82
-rings = 32
-ring_segments = 6
+rings = 16
+ring_segments = 4
 
 [sub_resource type="SphereMesh" id="SphereMesh_crystal"]
 material = ExtResource("4")
@@ -52,7 +29,7 @@ material = ExtResource("5")
 top_radius = 0.42
 bottom_radius = 0.3
 height = 5.0
-radial_segments = 20
+radial_segments = 12
 rings = 1
 cap_top = false
 cap_bottom = false
@@ -65,6 +42,8 @@ height = 1.0
 radial_segments = 8
 rings = 1
 
+[sub_resource type="ArrayMesh" id="ArrayMesh_none"]
+
 [node name="SpellAltar" type="StaticBody3D" groups=["spell_altars"]]
 collision_layer = 641
 collision_mask = 0
@@ -74,24 +53,11 @@ script = ExtResource("1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
 shape = SubResource("CylinderShape3D_altar")
 
-[node name="Step" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.08, 0)
-material_override = ExtResource("6")
-visibility_range_end = 90.0
-mesh = SubResource("CylinderMesh_step")
+[node name="Model" parent="." instance=ExtResource("2")]
 
-[node name="Pedestal" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.56, 0)
-material_override = ExtResource("2")
-visibility_range_end = 90.0
-mesh = SubResource("CylinderMesh_pedestal")
-
-[node name="Bowl" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 0)
-material_override = ExtResource("3")
-cast_shadow = 0
-visibility_range_end = 60.0
-mesh = SubResource("CylinderMesh_bowl")
+[node name="rune_glow" parent="Model" index="1"]
+visible = false
+mesh = SubResource("ArrayMesh_none")
 
 [node name="RuneRing" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 0)
@@ -136,3 +102,5 @@ font_size = 48
 outline_size = 14
 
 [node name="AltarChannel" parent="." instance=ExtResource("7")]
+
+[editable path="Model"]

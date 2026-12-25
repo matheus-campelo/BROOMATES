@@ -1,71 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/broom_wood_dark.tres" id="1"]
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_1"]
-radius = 0.085
-height = 0.3
-radial_segments = 16
-rings = 6
-
-[sub_resource type="CapsuleMesh" id="CapsuleMesh_2"]
-radius = 0.062
-height = 0.27
-radial_segments = 16
-rings = 6
-
-[sub_resource type="TorusMesh" id="TorusMesh_3"]
-inner_radius = 0.045
-outer_radius = 0.115
-rings = 22
-ring_segments = 12
-
-[sub_resource type="SphereMesh" id="SphereMesh_4"]
-radius = 0.045
-height = 0.09
-radial_segments = 16
-rings = 12
+[ext_resource type="PackedScene" path="res://assets/models/cosmetic_beard_mustache.glb" id="1"]
 
 [node name="CurledMoustache" type="Node3D"]
 
-[node name="RightRoot" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.20174, -0.94909, -0.24192, 0.97815, 0.20791, 0, 0.0503, -0.23664, 0.9703, 0.13, 0, -0.33)
-material_override = ExtResource("1")
-mesh = SubResource("CapsuleMesh_1")
-
-[node name="RightArm" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.2055, -0.89013, -0.40674, 0.97437, -0.22495, 0, -0.0915, -0.39631, 0.91355, 0.3, -0.015, -0.28)
-material_override = ExtResource("1")
-mesh = SubResource("CapsuleMesh_2")
-
-[node name="RightCurl" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.88295, -0.46947, 0, 0, 0, -1, 0.46947, 0.88295, 0, 0.42, 0.07, -0.225)
-material_override = ExtResource("1")
-mesh = SubResource("TorusMesh_3")
-
-[node name="RightTip" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0.1, -0.24)
-material_override = ExtResource("1")
-cast_shadow = 0
-mesh = SubResource("SphereMesh_4")
-
-[node name="LeftRoot" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.20174, 0.94909, 0.24192, -0.97815, 0.20791, 0, -0.0503, -0.23664, 0.9703, -0.13, 0, -0.33)
-material_override = ExtResource("1")
-mesh = SubResource("CapsuleMesh_1")
-
-[node name="LeftArm" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.2055, 0.89013, 0.40674, -0.97437, -0.22495, 0, 0.0915, -0.39631, 0.91355, -0.3, -0.015, -0.28)
-material_override = ExtResource("1")
-mesh = SubResource("CapsuleMesh_2")
-
-[node name="LeftCurl" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.88295, 0.46947, 0, 0, 0, -1, -0.46947, 0.88295, 0, -0.42, 0.07, -0.225)
-material_override = ExtResource("1")
-mesh = SubResource("TorusMesh_3")
-
-[node name="LeftTip" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0.1, -0.24)
-material_override = ExtResource("1")
-cast_shadow = 0
-mesh = SubResource("SphereMesh_4")
+[node name="Model" parent="." instance=ExtResource("1")]

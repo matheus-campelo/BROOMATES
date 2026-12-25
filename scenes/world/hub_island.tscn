@@ -40,6 +40,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/prop_radio_fenda.glb" id="38"]
 [ext_resource type="PackedScene" path="res://assets/models/prop_wood_signpost.glb" id="39"]
 [ext_resource type="Material" path="res://assets/materials/broom_cream.tres" id="40"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_repair_workbench.glb" id="41"]
+[ext_resource type="PackedScene" path="res://assets/models/env_promo_sign.glb" id="42"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 
@@ -171,6 +173,9 @@ size = Vector3(0.2, 2.6, 0.2)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_14"]
 size = Vector3(3.5, 1.65, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_15"]
+size = Vector3(2.14, 1.99, 1.25)
 
 [node name="HubIsland" type="Node3D"]
 script = ExtResource("1")
@@ -1068,6 +1073,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.06, 1.5)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.55, 1.5)
 shape = SubResource("CylinderShape3D_5")
 
+[node name="RepairWorkbench" parent="Workshop" instance=ExtResource("41")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0.06, 1.55)
+
+[node name="RepairWorkbenchShape" type="CollisionShape3D" parent="Workshop"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.055, 1.55)
+shape = SubResource("BoxShape3D_15")
+
 [node name="Reinforced" parent="Workshop" instance=ExtResource("29")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.06, -0.5)
 broom = ExtResource("30")
@@ -1275,6 +1287,9 @@ collision_mask = 0
 
 [node name="PostVisual" parent="IslandSign" instance=ExtResource("39")]
 transform = Transform3D(1.1, 0, 0, 0, 1.05, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="PromoSign" parent="IslandSign" instance=ExtResource("42")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.45, 0, 0)
 
 [node name="PostShape" type="CollisionShape3D" parent="IslandSign"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 0)

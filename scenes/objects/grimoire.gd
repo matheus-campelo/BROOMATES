@@ -48,6 +48,7 @@ var _is_open: bool = false
 var _turning: Tween = null
 
 @onready var _economy: EconomyManagerNode = get_node(^"/root/EconomyManager")
+@onready var _closed_model: Node3D = $ClosedModel
 @onready var _halves: Node3D = $Halves
 @onready var _left: Node3D = $Halves/Left
 @onready var _left_page: Label3D = $Halves/Left/Page
@@ -55,6 +56,11 @@ var _turning: Tween = null
 @onready var _rescue: Node3D = $Rescue
 @onready var _balloon: Node3D = $Rescue/Balloon
 @onready var _clock: Label3D = $Rescue/Clock
+
+
+func _ready() -> void:
+	_closed_model.visible = true
+	_halves.visible = false
 
 
 func write(book: Array[SpellData]) -> void:
@@ -130,6 +136,9 @@ func _turn_cover() -> void:
 	_is_open = opens
 	if _turning != null:
 		_turning.kill()
+	_closed_model.visible = not opens
+	if opens:
+		_halves.visible = true
 	_left_page.visible = true
 	_right_page.visible = true
 	_turning = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(
@@ -137,5 +146,8 @@ func _turn_cover() -> void:
 	_turning.tween_property(_left, ^"rotation:z", 0.0 if opens else -PI, OPEN_S)
 	_turning.tween_property(_halves, ^"position:x", 0.0 if opens else -HALF_COVER_M, OPEN_S)
 	if not opens:
-		_turning.chain().tween_callback(_left_page.hide)
-		_turning.tween_callback(_right_page.hide)
+		_turning.chain().tween_callback(func() -> void:
+			_left_page.hide()
+			_right_page.hide()
+			_halves.hide()
+			_closed_model.show())

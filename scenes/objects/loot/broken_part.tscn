@@ -1,66 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="1"]
-[ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="2"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_scrap_barcode_scanner.glb" id="1"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_part"]
 size = Vector3(0.6, 0.16, 0.6)
 
-[sub_resource type="TorusMesh" id="TorusMesh_wheel"]
-material = ExtResource("1")
-inner_radius = 0.13
-outer_radius = 0.27
-rings = 24
-ring_segments = 8
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_hub"]
-material = ExtResource("2")
-top_radius = 0.08
-bottom_radius = 0.08
-height = 0.2
-radial_segments = 12
-rings = 1
-
-[sub_resource type="BoxMesh" id="BoxMesh_spoke"]
-material = ExtResource("2")
-size = Vector3(0.34, 0.07, 0.07)
-
-[sub_resource type="BoxMesh" id="BoxMesh_tooth"]
-material = ExtResource("1")
-size = Vector3(0.1, 0.12, 0.11)
-
 [node name="BrokenPart" type="CollisionShape3D"]
 shape = SubResource("BoxShape3D_part")
 
-[node name="Wheel" type="MeshInstance3D" parent="."]
-mesh = SubResource("TorusMesh_wheel")
-
-[node name="Hub" type="MeshInstance3D" parent="."]
-mesh = SubResource("CylinderMesh_hub")
-
-[node name="Spoke" type="MeshInstance3D" parent="."]
-mesh = SubResource("BoxMesh_spoke")
-
-[node name="Tooth" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.27)
-mesh = SubResource("BoxMesh_tooth")
-
-[node name="Tooth2" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.7071, 0, 0.7071, 0, 1, 0, -0.7071, 0, -0.7071, 0.1909, 0, -0.1909)
-mesh = SubResource("BoxMesh_tooth")
-
-[node name="Tooth3" type="MeshInstance3D" parent="."]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, -0.27)
-mesh = SubResource("BoxMesh_tooth")
-
-[node name="Tooth4" type="MeshInstance3D" parent="."]
-transform = Transform3D(-0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, -0.7071, -0.1909, 0, -0.1909)
-mesh = SubResource("BoxMesh_tooth")
-
-[node name="Tooth5" type="MeshInstance3D" parent="."]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -0.27, 0, 0)
-mesh = SubResource("BoxMesh_tooth")
-
-[node name="Tooth6" type="MeshInstance3D" parent="."]
-transform = Transform3D(0.7071, 0, -0.7071, 0, 1, 0, 0.7071, 0, 0.7071, -0.1909, 0, 0.1909)
-mesh = SubResource("BoxMesh_tooth")
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.08, 0)
