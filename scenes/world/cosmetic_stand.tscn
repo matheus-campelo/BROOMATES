@@ -1,0 +1,147 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/cosmetic_stand.gd" id="r1"]
+[ext_resource type="Script" path="res://scenes/world/purchase_point.gd" id="r2"]
+[ext_resource type="Material" path="res://assets/materials/island_wood_dark.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/broom_wood.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="4"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.2
+bottom_radius = 0.25
+height = 0.08
+radial_segments = 28
+rings = 1
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_2"]
+top_radius = 0.045
+bottom_radius = 0.055
+height = 0.68
+radial_segments = 16
+rings = 1
+
+[sub_resource type="SphereMesh" id="SphereMesh_3"]
+radius = 0.075
+height = 0.15
+radial_segments = 18
+rings = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_4"]
+radius = 0.33
+height = 0.66
+radial_segments = 28
+rings = 12
+
+[sub_resource type="SphereMesh" id="SphereMesh_5"]
+radius = 0.06
+height = 0.12
+radial_segments = 16
+rings = 12
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_6"]
+radius = 0.25
+height = 1.4
+
+[sub_resource type="BoxMesh" id="BoxMesh_7"]
+size = Vector3(0.6, 0.29, 0.04)
+
+[sub_resource type="BoxMesh" id="BoxMesh_8"]
+size = Vector3(0.55, 0.24, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_9"]
+size = Vector3(0.9, 1.8, 0.8)
+
+[node name="CosmeticStand" type="StaticBody3D"]
+collision_layer = 513
+collision_mask = 0
+script = ExtResource("r1")
+
+[node name="Foot" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.04, 0)
+material_override = ExtResource("1")
+visibility_range_end = 90.0
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.4, 0)
+material_override = ExtResource("1")
+visibility_range_end = 90.0
+mesh = SubResource("CylinderMesh_2")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.74, 0)
+material_override = ExtResource("2")
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("SphereMesh_3")
+
+[node name="Head" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.91, 0, 0, 0, 1, 0, 0, 0, 0.72, 0, 1.05, 0)
+material_override = ExtResource("3")
+visibility_range_end = 90.0
+mesh = SubResource("SphereMesh_4")
+
+[node name="Nose" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.06, -0.26)
+material_override = ExtResource("3")
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("SphereMesh_5")
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("CylinderShape3D_6")
+
+[node name="HatPlace" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
+
+[node name="BeardPlace" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.94, -0.02)
+
+[node name="Tag" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 0.76604, 0.64279, 0, 0.64279, -0.76604, 0, 0.19, -0.6)
+
+[node name="Plate" type="MeshInstance3D" parent="Tag"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+material_override = ExtResource("2")
+visibility_range_end = 90.0
+mesh = SubResource("BoxMesh_7")
+
+[node name="Face" type="MeshInstance3D" parent="Tag"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.014)
+material_override = ExtResource("4")
+cast_shadow = 0
+visibility_range_end = 90.0
+mesh = SubResource("BoxMesh_8")
+
+[node name="Price" type="Label3D" parent="Tag"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.034)
+cast_shadow = 0
+visibility_range_end = 20.0
+pixel_size = 0.00125
+modulate = Color(1, 0.95, 0.82, 1)
+outline_size = 0
+text = "150"
+font_size = 150
+
+[node name="Mark" type="Label3D" parent="Tag"]
+transform = Transform3D(0.99756, -0.06976, 0, 0.06976, 0.99756, 0, 0, 0, 1, 0, 0, 0.044)
+cast_shadow = 0
+visibility_range_end = 20.0
+pixel_size = 0.00125
+modulate = Color(0.86, 0.24, 0.18, 1)
+outline_modulate = Color(1, 0.95, 0.82, 1)
+outline_size = 20
+text = ""
+font_size = 84
+
+[node name="Point" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, -0.4)
+collision_layer = 128
+collision_mask = 0
+monitoring = false
+script = ExtResource("r2")
+
+[node name="Shape" type="CollisionShape3D" parent="Point"]
+shape = SubResource("BoxShape3D_9")

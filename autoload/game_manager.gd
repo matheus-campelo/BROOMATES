@@ -2,8 +2,8 @@ class_name GameManagerNode
 extends Node
 ## Which night it is and what the group is doing in it (GDD 2.1 and 2.2, CONTRACTS 5.3).
 ## Only the host runs this; whoever calls has already checked who asked. The other
-## computers hear from it the clock of the storm, and which night it is with the group's
-## coins, quota and broom.
+## computers hear from it the clock of the storm, and which night it is with everything
+## that the group has.
 
 signal phase_changed(new_phase: StringName)
 signal night_started(cycle: int, night: int)
@@ -49,7 +49,7 @@ func _ready() -> void:
 	_net.connection_state_changed.connect(func(_state: StringName) -> void: _storm_s = NO_STORM)
 	# After _fit_quota, so that whoever enters hears the quota that counts them.
 	_net.peer_connected_game.connect(_tell_night.unbind(1))
-	_economy.quota_updated.connect(_tell_night.unbind(2))
+	_economy.progress_changed.connect(_tell_night)
 	_fit_quota()
 
 
@@ -139,8 +139,21 @@ func _tell_night() -> void:
 	for slot: int in NetworkManagerNode.MAX_PLAYERS:
 		var guest: int = _net.peer_at(slot)
 		if guest != 0 and guest != NetworkManagerNode.HOST_ID:
+			share_goods.rpc_id(guest, _economy.pages, _economy.equipped,
+					_economy.cosmetics_unlocked)
 			share_night.rpc_id(guest, cycle, night, phase, _economy.balance, _economy.quota,
 					_economy.broom_id)
+
+
+## Host to guest: the pages that the group kept, those that go along tonight, and the
+## hats and beards of the group.
+@rpc("authority", "call_remote", "reliable")
+func share_goods(pages: Dictionary[StringName, int], equipped: Array[StringName],
+		cosmetics: Array[StringName]) -> void:
+	_economy.pages = pages
+	_economy.equipped = equipped
+	_economy.cosmetics_unlocked = cosmetics
+	_economy.progress_changed.emit()
 
 
 ## Host to guest: which night it is, how far from the quota the group is and its broom.

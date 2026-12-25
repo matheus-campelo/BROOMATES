@@ -57,10 +57,13 @@ func _physics_process(delta: float) -> void:
 			_scrap_at_home())
 
 
-## Any player to the host: the next page of the book, or none after the last one.
+## Any player to the host: the next page of the book, or none after the last one. Before
+## the trip there is no book on the counter, and it is the next choice of kept pages.
 @rpc("any_peer", "call_local", "reliable")
 func request_page() -> void:
-	if _may_ask(_counter.page_point):
+	if _may_ask(_counter.page_point, GameManagerNode.PREPARATION):
+		_economy.equip_next_pages()
+	elif _may_ask(_counter.page_point, GameManagerNode.SETTLEMENT):
 		var book: Array[SpellData] = _book_at_home()
 		_torn = _torn + 1 if _torn + 1 < book.size() else SaleCounter.NO_PAGE
 		_is_full = _torn != SaleCounter.NO_PAGE and (_economy.pages.get(book[_torn].id, 0)
@@ -72,7 +75,7 @@ func request_page() -> void:
 ## Any player to the host: sell it all and end the night.
 @rpc("any_peer", "call_local", "reliable")
 func request_sale() -> void:
-	if not _may_ask(_counter.sale_point):
+	if not _may_ask(_counter.sale_point, GameManagerNode.SETTLEMENT):
 		return
 	var book: Array[SpellData] = _book_at_home()
 	var torn: int = _torn if _torn < book.size() else SaleCounter.NO_PAGE
@@ -124,8 +127,8 @@ func _news(total: int, outcome: Outcome) -> String:
 			GameManagerNode.NIGHTS_PER_CYCLE]
 
 
-func _may_ask(point: Interactable) -> bool:
-	return (multiplayer.is_server() and _game.phase == GameManagerNode.SETTLEMENT
+func _may_ask(point: Interactable, phase: StringName) -> bool:
+	return (multiplayer.is_server() and _game.phase == phase
 			and point.is_used_by(_crew.wizard_of(multiplayer.get_remote_sender_id()),
 			RescueSync.LATE_M))
 

@@ -1,0 +1,77 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/arena_pit_indigo.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/arena_promo_red.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="3"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
+top_radius = 0.47
+bottom_radius = 0.47
+height = 0.04
+radial_segments = 32
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_2"]
+inner_radius = 0.44
+outer_radius = 0.5
+rings = 32
+ring_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_3"]
+top_radius = 0.35
+bottom_radius = 0.29
+height = 0.56
+radial_segments = 32
+rings = 1
+
+[sub_resource type="TorusMesh" id="TorusMesh_4"]
+inner_radius = 0.3
+outer_radius = 0.355
+rings = 32
+ring_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
+top_radius = 0.31
+bottom_radius = 0.303
+height = 0.11
+radial_segments = 32
+rings = 1
+
+[sub_resource type="BoxMesh" id="BoxMesh_6"]
+size = Vector3(0.13, 0.13, 0.04)
+
+[node name="TopHat" type="Node3D"]
+
+[node name="Brim" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+material_override = ExtResource("1")
+mesh = SubResource("CylinderMesh_1")
+
+[node name="Edge" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.03, 0)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_2")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
+material_override = ExtResource("1")
+mesh = SubResource("CylinderMesh_3")
+
+[node name="Lid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.585, 0)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("TorusMesh_4")
+
+[node name="Ribbon" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_5")
+
+[node name="Buckle" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, -0.305)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("BoxMesh_6")

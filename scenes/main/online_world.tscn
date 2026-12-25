@@ -34,6 +34,8 @@
 [ext_resource type="Script" path="res://scenes/objects/loot_sync.gd" id="31"]
 [ext_resource type="Script" path="res://scenes/world/night_sale.gd" id="32"]
 [ext_resource type="Script" path="res://scenes/world/broom_shop.gd" id="33"]
+[ext_resource type="Script" path="res://scenes/world/route_choice.gd" id="35"]
+[ext_resource type="Script" path="res://scenes/world/wardrobe.gd" id="36"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -178,6 +180,12 @@ script = ExtResource("32")
 
 [node name="BroomShop" type="Node" parent="."]
 script = ExtResource("33")
+
+[node name="RouteChoice" type="Node" parent="."]
+script = ExtResource("35")
+
+[node name="Wardrobe" type="Node" parent="."]
+script = ExtResource("36")
 
 [node name="SpellSync" type="Node" parent="."]
 script = ExtResource("23")

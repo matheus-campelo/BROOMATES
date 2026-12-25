@@ -16,9 +16,7 @@ const EMBLEM_OFFSET: Vector3 = Vector3(0.0, -0.01, 0.305)
 
 var _model: Node3D = null
 var _skeleton: Skeleton3D = null
-var _meshes: Dictionary = {}
-var _templates: Dictionary = {}
-var _sockets: Dictionary = {}
+var _worn: WornPieces = WornPieces.new()
 var _greybox_tint_materials: Array[StandardMaterial3D] = []
 var _emblem: Node3D = null
 var _variant_meshes: Array[MeshInstance3D] = []
@@ -32,6 +30,7 @@ var _life_rig: WizardLifeRig = null
 
 
 func _ready() -> void:
+	add_child(_worn)
 	_build_model()
 
 
@@ -78,30 +77,23 @@ func play_pickup() -> void:
 
 
 func set_cosmetic_visible(slot: StringName, cosmetic_visible: bool) -> void:
-	var node: Node3D = _meshes.get(slot, null) as Node3D
-	if node != null:
-		node.visible = cosmetic_visible
-	else:
-		push_error("WizardVisual: slot cosmetico '%s' ausente no asset" % slot)
+	_worn.set_shown(slot, cosmetic_visible)
 
 
 func is_cosmetic_visible(slot: StringName) -> bool:
-	var node: Node3D = _meshes.get(slot, null) as Node3D
-	return node != null and node.visible
+	return _worn.is_shown(slot)
 
 
 func get_cosmetic_template(slot: StringName) -> Node3D:
-	return _templates.get(slot, null) as Node3D
+	return _worn.loose_copy(slot)
 
 
 func get_cosmetic_spawn_position(slot: StringName) -> Vector3:
-	if _skeleton != null:
-		var bone_name: String = "HatBone" if slot == SLOT_HAT else "BeardBone"
-		var idx: int = _skeleton.find_bone(bone_name)
-		if idx >= 0:
-			return _skeleton.global_transform * _skeleton.get_bone_global_pose(idx).origin
-	var socket: Node3D = _sockets.get(slot, null) as Node3D
-	return socket.global_position if socket != null else global_position
+	return _worn.place_of(slot)
+
+
+func wear(slot: StringName, cosmetic: CosmeticData) -> void:
+	_worn.wear(slot, cosmetic)
 
 
 func set_color_variant(variant: int) -> void:
@@ -139,20 +131,7 @@ func _build_model() -> void:
 		_model = null
 		_fail_asset("GLB sem Skeleton3D (contrato de rig violado)")
 		return
-	for slot: StringName in [SLOT_HAT, SLOT_BEARD]:
-		var piece: MeshInstance3D = _skeleton.get_node_or_null(
-			String(slot)) as MeshInstance3D
-		if piece == null:
-			push_error("WizardVisual: peca destacavel '%s' ausente no GLB; "
-				% slot + "cosmetico/tombo dessa peca esta quebrado")
-		_meshes[slot] = piece
-		_templates[slot] = _make_detached_template(piece)
-	# Templates ocultos na arvore: fora dela, free() gerava ERROR headless.
-	for template: Node in _templates.values():
-		var wrapper: Node3D = template as Node3D
-		if wrapper != null and wrapper.get_parent() == null:
-			wrapper.visible = false
-			add_child(wrapper)
+	_worn.take_from_model(_skeleton)
 	_build_emblem()
 	_animator.setup(_skeleton, get_path_to(_skeleton))
 	add_child(SquashStretch.new(_model, _animator))
@@ -179,22 +158,6 @@ func _build_emblem() -> void:
 	WizardPalette.set_emblem_variant(_emblem, _variant)
 
 
-func _make_detached_template(mesh_instance: MeshInstance3D) -> Node3D:
-	# Copia nao-skinned da peca real, recentrada na origem p/ o DetachedProp.
-	var wrapper: Node3D = Node3D.new()
-	if mesh_instance == null or mesh_instance.mesh == null:
-		return wrapper
-	var copy: MeshInstance3D = mesh_instance.duplicate() as MeshInstance3D
-	copy.skeleton = NodePath("")
-	copy.skin = null
-	copy.visible = true
-	copy.position = -mesh_instance.mesh.get_aabb().get_center()
-	copy.rotation = Vector3.ZERO
-	copy.scale = Vector3.ONE
-	wrapper.add_child(copy)
-	return wrapper
-
-
 func _collect_variant_targets() -> void:
 	# Uma vez so: trocar de variante depois e so setar overrides (sem
 	# varrer a arvore nem reler materiais a cada troca).
@@ -203,10 +166,8 @@ func _collect_variant_targets() -> void:
 	_variant_bases.clear()
 	_variant_materials.clear()
 	var targets: Array[Node] = _model.find_children("*", "MeshInstance3D", true, false)
-	for template: Node in _templates.values():
-		if template != null:
-			targets.append_array(
-				template.find_children("*", "MeshInstance3D", true, false))
+	for copy: Node in _worn.own_loose_copies():
+		targets.append_array(copy.find_children("*", "MeshInstance3D", true, false))
 	for child: Node in targets:
 		var mesh_instance: MeshInstance3D = child as MeshInstance3D
 		if mesh_instance == null or mesh_instance.mesh == null:
@@ -242,8 +203,6 @@ func _apply_model_variant() -> void:
 
 func _build_greybox() -> void:
 	var built: Dictionary = WizardGreybox.build(self, _variant)
-	_meshes = built["meshes"] as Dictionary
-	_templates = built["templates"] as Dictionary
-	_sockets = built["sockets"] as Dictionary
+	_worn.take_from_greybox(built["meshes"], built["templates"], built["sockets"])
 	_greybox_tint_materials = built["tint_materials"] as Array[StandardMaterial3D]
 	_emblem = built["emblem"] as Node3D

@@ -3,8 +3,8 @@ extends Node
 ## The group's coins, what moves them and what they bought: the night's sale, the torn
 ## page, the brooms, the teleport rescue and the quota (GDD 3.2, 3.3 and 6.2, CONTRACTS
 ## 4.4). Only the host runs this; whoever calls has already checked who asked and in which
-## phase of the night. On the other computers GameManager keeps the coins, the quota, the
-## cycle and the broom equal to the host's.
+## phase of the night. On the other computers GameManager keeps all of it equal to the
+## host's, but for what each one wears.
 
 signal balance_changed(new_balance: int)
 ## paid is how much of the quota the balance covers once the inspection fee is set aside.
@@ -147,14 +147,28 @@ func broom() -> BroomData:
 	return FIRST_BROOM
 
 
-## False without the coins for it, or when it is no better than the one they have. The
-## model goes before the coins, because the coins are what GameManager tells the others by.
+## False without the coins for it, or when it is no better than the one they have.
 func buy_broom(model: BroomData) -> bool:
 	if model.cost > balance or model.cost <= broom().cost:
 		return false
 	broom_id = model.id
 	balance -= model.cost
 	return true
+
+
+## False without the coins for it, or for one that they have or that no coins buy.
+func buy_cosmetic(cosmetic: CosmeticData) -> bool:
+	if cosmetic.cost > balance or has_cosmetic(cosmetic) or not cosmetic.unlock_hint.is_empty():
+		return false
+	unlock_cosmetic(cosmetic.id)
+	balance -= cosmetic.cost
+	return true
+
+
+## What every wizard comes with costs nothing and asks for nothing.
+func has_cosmetic(cosmetic: CosmeticData) -> bool:
+	return (cosmetics_unlocked.has(cosmetic.id)
+			or (cosmetic.cost == 0 and cosmetic.unlock_hint.is_empty()))
 
 
 ## False when the group has no such page to add or no room for it tonight.
@@ -167,8 +181,22 @@ func equip_page(spell_id: StringName) -> bool:
 	return true
 
 
-func unequip_page(spell_id: StringName) -> void:
-	equipped.erase(spell_id)
+## The next choice of pages for the night, when the group has more than fit. With one bit
+## for each page they have, counting goes through every choice.
+func equip_next_pages() -> void:
+	var owned: Array[StringName] = []
+	owned.assign(pages.keys())
+	var choice: int = 0
+	for index: int in owned.size():
+		choice |= int(equipped.has(owned[index])) << index
+	var taken: Array[StringName] = []
+	while true:
+		choice = (choice + 1) % (1 << owned.size())
+		taken = owned.filter(func(spell_id: StringName) -> bool:
+			return choice >> owned.find(spell_id) & 1 == 1)
+		if taken.size() == mini(owned.size(), DATA.max_equipped_pages):
+			break
+	equipped = taken
 	progress_changed.emit()
 
 
@@ -178,8 +206,12 @@ func unlock_cosmetic(cosmetic_id: StringName) -> void:
 		progress_changed.emit()
 
 
+## An empty id is what the wizard comes with.
 func equip_cosmetic(slot: StringName, cosmetic_id: StringName) -> void:
-	cosmetics_equipped[slot] = cosmetic_id
+	if cosmetic_id.is_empty():
+		cosmetics_equipped.erase(slot)
+	else:
+		cosmetics_equipped[slot] = cosmetic_id
 	progress_changed.emit()
 
 

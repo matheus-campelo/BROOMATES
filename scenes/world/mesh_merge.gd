@@ -45,7 +45,8 @@ static func merge(root: Node3D, keep: Array[Node3D] = [], show_m: float = 0.0) -
 
 static func _collect(node: Node, keep: Array[Node3D], looks: Dictionary[BaseMaterial3D, Array]) -> void:
 	for child: Node in node.get_children():
-		if child.get_script() != null or child is Area3D or child in keep \
+		if child.get_script() != null or child is Area3D or child is Viewport \
+				or (child is Node3D and child in keep) \
 				or (child is PhysicsBody3D and not child is StaticBody3D) \
 				or (child is Node3D and not (child as Node3D).visible):
 			continue
