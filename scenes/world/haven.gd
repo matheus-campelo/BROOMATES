@@ -12,6 +12,10 @@ extends Node3D
 @export var points: Node3D
 
 
+func _ready() -> void:
+	MeshMerge.merge(self)
+
+
 func holds(at: Vector3) -> bool:
 	return get_reach().has_point(at)
 

@@ -43,6 +43,12 @@ var _buffer: SnapshotBuffer = SnapshotBuffer.new()
 @onready var _sight: WinchSight = $WinchSight
 
 
+func _ready() -> void:
+	MeshMerge.merge(self, [_rope, _hook, _drum])
+	MeshMerge.merge(_hook)
+	MeshMerge.merge(_drum)
+
+
 func get_state() -> State: return _state
 func get_hook_position() -> Vector3: return _hook.global_position
 func get_muzzle_position() -> Vector3: return _muzzle.global_position

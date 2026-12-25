@@ -90,8 +90,10 @@ func _census_mesh(mi: MeshInstance3D, c: Dictionary, materials: Dictionary) -> v
 	c["mesh_instances"] = int(c["mesh_instances"]) + 1
 	var in_wizard: bool = _is_in_wizard(mi)
 	var mesh_tris: int = 0
+	# A mesh that only casts repeats, for the sun, pieces already counted here.
+	var seen: bool = mi.is_visible_in_tree() and mi.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
 	for s: int in mi.mesh.get_surface_count():
-		if mi.is_visible_in_tree():
+		if seen:
 			c["surfaces_visible"] = int(c["surfaces_visible"]) + 1
 			var surf_tris: int = _surface_tris(mi.mesh, s)
 			mesh_tris += surf_tris

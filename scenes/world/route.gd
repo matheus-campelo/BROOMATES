@@ -38,6 +38,7 @@ func _ready() -> void:
 		_rings.add_child(ring)
 	add_child(_rings)
 	_scatter_scenery()
+	MeshMerge.merge(self)
 
 
 ## A new crossing. Going home, the first ring is the one by the island.

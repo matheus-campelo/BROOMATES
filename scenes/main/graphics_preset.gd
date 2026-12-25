@@ -17,15 +17,25 @@ extends Node3D
 ##
 ## The mood (docs/ART_DIRECTION.md section 3) is chosen the same way, with
 ## `-- --mood=cold` or [member mood], and works in both presets. In the cold
-## storage the sun is off: only lamps light it.
+## storage the sun is off: only lamps light it. In the supermarket the sun is stronger
+## and the shadows darker, so the neons show.
 
 enum Preset { MEDIUM, LOW }
-enum Mood { WARM, COLD }
+enum Mood { WARM, COLD, MARKET }
 
 const ENVIRONMENTS: Dictionary[Mood, Environment] = {
 	Mood.WARM: preload("res://assets/environments/base_world_env.tres"),
 	Mood.COLD: preload("res://assets/environments/cold_storage_env.tres"),
+	Mood.MARKET: preload("res://assets/environments/market_env.tres"),
 }
+const MOOD_ARGS: Dictionary[String, Mood] = {
+	"--mood=cold": Mood.COLD, "--mood=market": Mood.MARKET}
+const OPEN_SKY: ShaderMaterial = preload("res://assets/environments/open_sky.tres")
+
+## All that tells the supermarket's environment from the home island's.
+const MARKET_CHANGES: Array[StringName] = [&"ambient_light_energy", &"glow_intensity",
+	&"fog_light_color", &"adjustment_contrast"]
+const MARKET_SUN: float = 1.35
 
 const MEDIUM_AA: Viewport.ScreenSpaceAA = Viewport.SCREEN_SPACE_AA_SMAA
 const LOW_AA: Viewport.ScreenSpaceAA = Viewport.SCREEN_SPACE_AA_DISABLED
@@ -50,17 +60,24 @@ const MEDIUM_SHADOW_MAX_DISTANCE: float = 60.0
 			apply_preset(preset)
 
 var _applying: bool = false
+## The scene's own, in the light of the home island.
+var _sun_energy: float = 1.0
+
+@onready var _sun: DirectionalLight3D = get_node_or_null(^"Sun") as DirectionalLight3D
 
 
 func _ready() -> void:
+	if _sun != null:
+		_sun_energy = _sun.light_energy
 	for arg: String in OS.get_cmdline_user_args():
 		if arg == "--preset=low":
 			preset = Preset.LOW
 		elif arg == "--preset=medium":
 			preset = Preset.MEDIUM
-		elif arg == "--mood=cold":
-			mood = Mood.COLD
+		elif MOOD_ARGS.has(arg):
+			mood = MOOD_ARGS[arg]
 	apply_preset(preset)
+	MeshMerge.merge(self)
 
 
 func is_low() -> bool:
@@ -82,15 +99,15 @@ func apply_preset(value: Preset) -> void:
 			environment = _open_the_sky(environment)
 		world_environment.environment = _low(environment) if low else environment
 
-	var sun: DirectionalLight3D = get_node_or_null(^"Sun") as DirectionalLight3D
-	if sun != null:
+	if _sun != null:
 		# Sombra direcional e o custo fixo mais caro da arena greybox;
 		# no LOW ela desliga inteira (sem PSSM "baratinho" escondido).
-		sun.shadow_enabled = not low
-		sun.visible = mood == Mood.WARM
+		_sun.shadow_enabled = not low
+		_sun.visible = mood != Mood.COLD
+		_sun.light_energy = _sun_energy * (MARKET_SUN if mood == Mood.MARKET else 1.0)
 		if not low:
-			sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-			sun.directional_shadow_max_distance = MEDIUM_SHADOW_MAX_DISTANCE
+			_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+			_sun.directional_shadow_max_distance = MEDIUM_SHADOW_MAX_DISTANCE
 
 	var viewport: Viewport = get_viewport()
 	if viewport != null:
@@ -111,17 +128,22 @@ func _low(environment: Environment) -> Environment:
 	return low
 
 
+## The light between the home island (0) and the supermarket (1), for who is on the way.
+## Only under the open sky, whose environment is this scene's own copy.
+func blend_market(amount: float) -> void:
+	var environment: Environment = ($WorldEnvironment as WorldEnvironment).environment
+	for change: StringName in MARKET_CHANGES:
+		environment.set(change, lerp(ENVIRONMENTS[Mood.WARM].get(change),
+				ENVIRONMENTS[Mood.MARKET].get(change), amount))
+	_sun.light_energy = _sun_energy * lerpf(1.0, MARKET_SUN, amount)
+
+
 ## The arena's environment hides the sky behind its fog, and that sky has a brown
 ## ground where here there is only more air.
 func _open_the_sky(environment: Environment) -> Environment:
 	var air: Environment = environment.duplicate_deep(
 			Resource.DEEP_DUPLICATE_ALL) as Environment
-	var sky: ProceduralSkyMaterial = air.sky.sky_material as ProceduralSkyMaterial
-	sky.sky_top_color = Color(0.06, 0.42, 0.82)
-	sky.sky_horizon_color = Color(1.0, 0.78, 0.45)
-	sky.sky_curve = 0.12
-	sky.ground_horizon_color = sky.sky_horizon_color
-	sky.ground_bottom_color = Color(0.96, 0.60, 0.42)
+	air.sky.sky_material = OPEN_SKY
 	air.fog_density = haze
 	air.fog_sky_affect = 0.0
 	air.volumetric_fog_enabled = false

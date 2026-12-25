@@ -1,0 +1,129 @@
+class_name MeshMergeTests
+extends RefCounted
+## What drawing the still pieces together may never change. Called by tests/run_tests.gd.
+## Intent: docs/PROGRESS.md M2.7e (fewer draw calls without touching colliders or
+## module_connectors) and docs/CONTRACTS.md 10 (the budget of draw calls).
+
+const HOME: PackedScene = preload("res://scenes/world/hub_island.tscn")
+const WOOD: BaseMaterial3D = preload("res://assets/materials/island_wood.tres")
+const LEAF: BaseMaterial3D = preload("res://assets/materials/island_leaf.tres")
+const PORTAL: ShaderMaterial = preload("res://assets/materials/arena_barrel.tres")
+const OFF: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+const ONLY_SHADOW: GeometryInstance3D.ShadowCastingSetting = \
+		GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+const NEAR_M: float = 0.001
+## The corner of a turned box, without its bevel.
+const ROUND_M: float = 0.1
+
+var _equal: Callable
+
+
+## The arguments of equal are (actual, expected, label).
+func run(tree: SceneTree, equal: Callable) -> void:
+	_equal = equal
+	_test_home(tree)
+	_test_what_stays()
+	_test_box()
+
+
+func _test_home(tree: SceneTree) -> void:
+	var before: Node3D = HOME.instantiate() as Node3D  # outside the tree it merges nothing
+	var home: Node3D = HOME.instantiate() as Node3D
+	tree.root.add_child(home)
+	_equal.call(_places(home, "CollisionObject3D"), _places(before, "CollisionObject3D"),
+			"Every collider of the home island stays where it was")
+	_equal.call(_places(home, "CollisionShape3D"), _places(before, "CollisionShape3D"),
+			"And so does its shape")
+	_equal.call(_places(home, "Marker3D"), _places(before, "Marker3D"), "And every marker")
+	var was: AABB = _bounds(before)
+	var fills: AABB = _bounds(home)
+	_equal.call([was.position.distance_to(fills.position) < ROUND_M, was.end.distance_to(fills.end) < ROUND_M],
+			[true, true], "The merged island fills the same space: %s, before %s" % [fills, was])
+	var pieces: int = before.find_children("*", "MeshInstance3D", true, false).size()
+	var drawn: int = home.find_children("*", "MeshInstance3D", true, false).size()
+	_equal.call(drawn * 10 < pieces, true, "%d pieces are drawn as %d" % [pieces, drawn])
+	home.free()
+	before.free()
+
+
+func _test_what_stays() -> void:
+	var root: Node3D = Node3D.new()
+	_piece(root, WOOD, Vector3.ZERO)
+	_piece(root, LEAF, Vector3(2.0, 0.0, 0.0))
+	_piece(root, LEAF, Vector3(9.0, 0.0, 0.0)).cast_shadow = OFF
+	var shaded: MeshInstance3D = _piece(root, PORTAL, Vector3(0.0, 5.0, 0.0))
+	var kept: MeshInstance3D = _piece(root, WOOD, Vector3(0.0, 6.0, 0.0))
+	var hidden: MeshInstance3D = _piece(root, WOOD, Vector3(0.0, 7.0, 0.0))
+	hidden.visible = false
+	var thrown: RigidBody3D = RigidBody3D.new()
+	root.add_child(thrown)
+	var carried: MeshInstance3D = _piece(thrown, WOOD, Vector3.ZERO)
+	var scripted: Haven = Haven.new()
+	root.add_child(scripted)
+	var its_own: MeshInstance3D = _piece(scripted, WOOD, Vector3.ZERO)
+	MeshMerge.merge(root, [kept])
+	_equal.call([shaded, kept, hidden, carried, its_own].all(is_instance_valid), true,
+			"What moves, changes, hides or has a shader keeps a mesh of its own")
+	var merged: Array[MeshInstance3D] = []
+	for child: Node in root.get_children():
+		if child is MeshInstance3D and not child in [shaded, kept, hidden]:
+			merged.append(child as MeshInstance3D)
+	# An empty material slot holds a typed null, which does not equal a plain one.
+	_equal.call(merged.map(func(mesh: MeshInstance3D) -> Array:
+		return [mesh.material_override if mesh.material_override != null else null, mesh.cast_shadow]),
+			[[WOOD, OFF], [LEAF, OFF], [null, ONLY_SHADOW]],
+			"One mesh for each material and one for the shadows of all")
+	_equal.call(merged[1].get_aabb().end.x, 9.5, "A piece without a shadow is still drawn")
+	_equal.call(merged[2].get_aabb().end.x, 2.5, "And still has no shadow")
+	root.free()
+
+
+## A turned and stretched box keeps its size, and every triangle faces out of it.
+func _test_box() -> void:
+	var root: Node3D = Node3D.new()
+	var box: MeshInstance3D = _piece(root, WOOD, Vector3(1.0, 2.0, 3.0))
+	box.transform.basis = Basis(Vector3.UP, PI / 2.0) * Basis.from_scale(Vector3(4.0, 0.5, 2.0))
+	MeshMerge.merge(root)
+	var mesh: ArrayMesh = (root.get_child(0) as MeshInstance3D).mesh as ArrayMesh
+	var size: Vector3 = mesh.get_aabb().size
+	_equal.call(size.distance_to(Vector3(2.0, 0.5, 4.0)) < NEAR_M, true,
+			"A box with round edges is as big as before: %s" % size)
+	var faces: PackedVector3Array = mesh.get_faces()
+	var inward: int = 0
+	for i: int in range(0, faces.size(), 3):
+		var middle: Vector3 = (faces[i] + faces[i + 1] + faces[i + 2]) / 3.0 - Vector3(1.0, 2.0, 3.0)
+		# Godot draws the side from which the points go clockwise.
+		if (faces[i + 2] - faces[i]).cross(faces[i + 1] - faces[i]).dot(middle) <= 0.0:
+			inward += 1
+	_equal.call([faces.size() / 3, inward], [44, 0], "All its triangles can be seen from outside")
+	root.free()
+
+
+func _piece(parent: Node3D, material: Material, at: Vector3) -> MeshInstance3D:
+	var piece: MeshInstance3D = MeshInstance3D.new()
+	piece.mesh = BoxMesh.new()
+	piece.material_override = material
+	piece.position = at
+	parent.add_child(piece)
+	return piece
+
+
+func _places(root: Node3D, type: String) -> Array:
+	return root.find_children("*", type, true, false).map(func(node: Node) -> Array:
+		return [root.get_path_to(node), _under(root, node as Node3D)])
+
+
+func _bounds(root: Node3D) -> AABB:
+	var all: AABB = AABB()
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		for point: Vector3 in _under(root, node as Node3D) * (node as MeshInstance3D).mesh.get_faces():
+			all = all.expand(point)
+	return all
+
+
+func _under(root: Node3D, node: Node3D) -> Transform3D:
+	var place: Transform3D = Transform3D.IDENTITY
+	while node != root:
+		place = node.transform * place
+		node = node.get_parent_node_3d()
+	return place

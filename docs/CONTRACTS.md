@@ -843,10 +843,20 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - **`acid_puddle.tres`** (poças): só em `PlaneMesh`, de qualquer tamanho, 1 cm acima do piso. O contorno vem da posição no mundo, então cada poça sai diferente com o mesmo material. É só visual: o dano e a colisão são de quem usa.
   - Vidro e ácido brilham (`roughness` 0,25). São as exceções à faixa fosca de 0,70–0,92.
 - **Luz sem malha de luz (M2.4):** `glow_arcane.tres` (o feixe do altar, somado ao fundo) e `glow_beacon.tres` (o farol do Grimório, misturado, senão o céu claro o apaga). Só em `CylinderMesh` sem tampas: some no topo. Nenhum dos dois é iluminado, projeta sombra ou depende do glow.
+- **Peças juntas na carga (`MeshMerge`, M2.7e):** cada peça solta custa uma draw call, e até mais quatro na sombra do sol.
+  `MeshMerge.merge(raiz, exceto)` troca as peças paradas por uma malha para cada material e mais uma, só de sombra, para todas.
+  - A cena continua editada peça por peça. Colisores, `Marker3D` e `module_connectors` não mudam.
+  - Ficam de fora, com tudo o que têm dentro: nó com script, `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com `ShaderMaterial` também, porque vários shaders leem a posição dela.
+  - Peça que um script move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
+  - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.
+  - Já chamam: `Haven` (Ilha-Base e módulos), `Route`, `Broom`, `Winch`, `Phone` e `graphics_preset.gd`. Módulo novo com `Haven` na raiz não precisa de nada.
+  - Conte as draw calls com quatro magos na cena. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
+- **Chão e folhas das ilhas (M2.7e):** `island_grass`, `island_leaf`, `island_leaf_light`, `island_rock`, `island_rock_deep` e `island_asphalt` levam a mancha de `ground_noise.tres` em projeção triplanar de mundo.
 - **Clima e preset (`scenes/main/graphics_preset.gd`):** a cena que usa o script tem `WorldEnvironment` e `Sun` como filhos diretos e troca as duas coisas em separado.
-  - `mood` (`Mood.WARM` ou `Mood.COLD`; `-- --mood=cold`) escolhe o `Environment`: `base_world_env.tres` ou `cold_storage_env.tres`. No frio o sol apaga.
-  - `preset` (`Preset.MEDIUM` ou `Preset.LOW`; `-- --preset=low`) vale nos dois climas. O baixo é calculado do próprio clima, sem arquivo à parte: desliga SSAO, fog volumétrica, glow e a fog comum. No frio a fog comum fica, senão quem usa o preset baixo enxergaria mais longe na câmara fria.
-  - `open_sky` (M2.3) troca o céu e a fog pelos das ilhas no ar, no menu e na partida em rede; `haze` é a densidade dessa fog.
+  - `mood` (`Mood.WARM`, `Mood.MARKET` ou `Mood.COLD`; `-- --mood=market` ou `-- --mood=cold`) escolhe o `Environment`: `base_world_env.tres`, `market_env.tres` ou `cold_storage_env.tres`. No Mercadinho o sol é 1,35 vez mais forte e a sombra mais escura; no frio o sol apaga.
+  - `blend_market(quanto)` (M2.7e) mistura a luz da base (0) com a do Mercadinho (1). Só para cena com `open_sky`. Tudo o que muda entre as duas está em `MARKET_CHANGES`; `tests/graphics_preset_tests.gd` reprova outra diferença entre os dois arquivos.
+  - `preset` (`Preset.MEDIUM` ou `Preset.LOW`; `-- --preset=low`) vale nos três climas. O baixo é calculado do próprio clima, sem arquivo à parte: desliga SSAO, fog volumétrica, glow e a fog comum. No frio a fog comum fica, senão quem usa o preset baixo enxergaria mais longe na câmara fria.
+  - `open_sky` (M2.3) troca o céu e a fog pelos das ilhas no ar, no menu e na partida em rede; `haze` é a densidade dessa fog. O céu é `assets/environments/open_sky.tres`: sol, nuvens e o mar de nuvens. Ele não lê `TIME`, senão a luz ambiente seria refeita a cada quadro.
 - **Import:** arquivos `*.import` e `*.uid` sempre versionados; binários (png/glb/gltf/wav/ogg) via Git LFS (`.gitattributes`). Exceção: `char_wizard.glb` e `char_wizard_atlas_1024_p1.png` (decisão do Matheus, PR #20) e `tests/voice_sample.wav` são arquivos comuns, nomeados no `.gitattributes`.
 - Greybox usa primitivas do Godot com o material base toy; arte final substitui mantendo colisão, layers e conectores idênticos.
 - **Squash & stretch (M2.7d):** só o `WizardModel` muda de escala, no salto e no pouso (`SquashStretch`).
@@ -908,6 +918,9 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 | `Route` | `Route` (`scenes/world/route.gd`), no pouso da base | Põe a ilha onde o `RouteData` diz (§4.5), cria os anéis e espalha pedras e nuvens onde a vassoura não chega. `light_rings(homeward)` recomeça os anéis pelo lado de onde se parte |
 | `Route/Island` | `Haven` | A ilha da noite. Hoje é o módulo 1, o estacionamento |
 | `BookStand` | `scenes/objects/book_stand.tscn`, ao lado do pouso | Onde o Grimório começa cada noite (§7.7) |
+| `MarketLight` | `MarketLight` (`scenes/world/market_light.gd`), depois da rota | Leva a luz da base à do Mercadinho entre 170 e 40 m da ilha, pela câmera de cada tela (§10) |
+| `HubIsland/Dock` e `VillageGreen` | `dock.tscn` e `village_green.tscn` | Só enfeite, sem colisor: deque, postes, cordas e luzes; grama, flores, telhas e hera |
+| `Route/Island/Dressing` | `market_dressing.tscn` | Só enfeite do estacionamento, sem colisor: neons, vitrines, hera, rachaduras, poças e destroços |
 | `Expedition` | `Expedition` (`scenes/world/expedition.gd`), depois da rota | A viagem: chama o `GameManager` (§5.3), traz quem ficou para trás e mostra o relógio |
 
 - **`Haven`:** um lugar onde a vassoura atraca. `reach` é tudo o que fica entre as bordas dele e o ar em volta; `points` tem `SpawnPointP1` a `P4`, `BroomSpawnPoint` e `PropReturnPoint`.

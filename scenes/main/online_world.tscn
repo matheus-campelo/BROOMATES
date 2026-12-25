@@ -25,6 +25,7 @@
 [ext_resource type="Script" path="res://scenes/objects/spells/spell_sync.gd" id="23"]
 [ext_resource type="PackedScene" path="res://scenes/player/aim_ring.tscn" id="24"]
 [ext_resource type="Material" path="res://assets/materials/spell_sight.tres" id="25"]
+[ext_resource type="Script" path="res://scenes/world/market_light.gd" id="26"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -35,6 +36,10 @@ size = Vector3(14.9, 1.6, 0.8)
 [node name="OnlineWorld" instance=ExtResource("1")]
 open_sky = true
 haze = 0.0016
+
+[node name="Sun" parent="." index="1"]
+transform = Transform3D(0.819152, 0.257149, -0.512726, 0, 0.893856, 0.448355, 0.573576, -0.367271, 0.732204, 0, 0, 0)
+light_energy = 1.45
 
 [node name="WizardPlayer" parent="." index="7" instance=ExtResource("2")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 0.1, 16.2)
@@ -125,6 +130,10 @@ script = ExtResource("14")
 data = ExtResource("15")
 
 [node name="Island" parent="Route" instance=ExtResource("16")]
+
+[node name="MarketLight" type="Node" parent="." node_paths=PackedStringArray("island")]
+script = ExtResource("26")
+island = NodePath("../Route/Island")
 
 [node name="Expedition" type="Node" parent="."]
 script = ExtResource("17")

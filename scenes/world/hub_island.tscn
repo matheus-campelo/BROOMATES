@@ -27,6 +27,8 @@
 [ext_resource type="Material" path="res://assets/materials/arena_promo_red.tres" id="25"]
 [ext_resource type="PackedScene" path="res://scenes/world/phone.tscn" id="26"]
 [ext_resource type="Material" path="res://assets/materials/broom_teal.tres" id="27"]
+[ext_resource type="PackedScene" path="res://scenes/world/dock.tscn" id="dock"]
+[ext_resource type="PackedScene" path="res://scenes/world/village_green.tscn" id="green"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 
@@ -74,9 +76,9 @@ top_radius = 4.28571
 
 [sub_resource type="SphereMesh" id="SphereMesh_1"]
 height = 2.0
-radial_segments = 20
+radial_segments = 16
 radius = 1.0
-rings = 10
+rings = 8
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_4"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -1482,3 +1484,7 @@ font_size = 72
 outline_size = 14
 cast_shadow = 0
 visibility_range_end = 40
+
+[node name="Dock" parent="." instance=ExtResource("dock")]
+
+[node name="VillageGreen" parent="." instance=ExtResource("green")]

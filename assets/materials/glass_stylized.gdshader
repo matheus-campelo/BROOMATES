@@ -21,7 +21,9 @@ float streak(float place, float from, float to) {
 }
 
 void fragment() {
-	float edge = pow(1.0 - abs(dot(normalize(NORMAL), VIEW)), 2.5);
+	// Seen straight on, the product may round to more than 1, and pow() of less than
+	// zero is no number: a black dot that the glow turns into a white stain.
+	float edge = pow(max(1.0 - abs(dot(normalize(NORMAL), VIEW)), 0.0), 2.5);
 	float place = fract((across.x + across.y) * 0.9 + 0.3);
 	float shine = streak(place, 0.42, 0.62) + streak(place, 0.67, 0.72);
 	vec3 col = palette(body_tone);

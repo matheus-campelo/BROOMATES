@@ -1,0 +1,2807 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/broom_lamp.tres" id="1"]
+[ext_resource type="Material" path="res://assets/materials/neon_coral.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/neon_mint.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/arena_mint_deep.tres" id="4"]
+[ext_resource type="Material" path="res://assets/materials/arena_pit_indigo.tres" id="5"]
+[ext_resource type="Material" path="res://assets/materials/window_glow.tres" id="6"]
+[ext_resource type="Material" path="res://assets/materials/glass_stylized.tres" id="7"]
+[ext_resource type="Material" path="res://assets/materials/arena_market_yellow.tres" id="8"]
+[ext_resource type="Material" path="res://assets/materials/toy_matte_base.tres" id="9"]
+[ext_resource type="Material" path="res://assets/materials/broom_teal.tres" id="10"]
+[ext_resource type="Material" path="res://assets/materials/arena_promo_red.tres" id="11"]
+[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="12"]
+[ext_resource type="Material" path="res://assets/materials/emissive_arcane.tres" id="13"]
+[ext_resource type="Material" path="res://assets/materials/acid_puddle.tres" id="14"]
+[ext_resource type="Material" path="res://assets/materials/island_leaf.tres" id="15"]
+[ext_resource type="Material" path="res://assets/materials/arena_terracotta.tres" id="16"]
+[ext_resource type="Material" path="res://assets/materials/island_asphalt.tres" id="17"]
+[ext_resource type="Material" path="res://assets/materials/island_rock.tres" id="18"]
+[ext_resource type="Material" path="res://assets/materials/broom_terracotta.tres" id="19"]
+[ext_resource type="Material" path="res://assets/materials/island_wood_dark.tres" id="20"]
+[ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="21"]
+[ext_resource type="PackedScene" path="res://scenes/world/ivy.tscn" id="s1"]
+[ext_resource type="PackedScene" path="res://scenes/world/grass_tuft.tscn" id="s2"]
+
+[sub_resource type="SphereMesh" id="Mesh_1"]
+radius = 1.0
+height = 2.0
+radial_segments = 6
+rings = 2
+
+[sub_resource type="CylinderMesh" id="Mesh_2"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 8
+rings = 0
+
+[sub_resource type="BoxMesh" id="Mesh_3"]
+
+[sub_resource type="CylinderMesh" id="Mesh_4"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 10
+rings = 0
+
+[sub_resource type="QuadMesh" id="Mesh_5"]
+
+[sub_resource type="CylinderMesh" id="Mesh_6"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 14
+rings = 0
+
+[sub_resource type="PlaneMesh" id="Mesh_7"]
+size = Vector2(1, 1)
+
+[sub_resource type="CylinderMesh" id="Mesh_8"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 4
+rings = 0
+
+[sub_resource type="SphereMesh" id="Mesh_9"]
+radius = 1.0
+height = 2.0
+radial_segments = 7
+rings = 2
+
+[sub_resource type="SphereMesh" id="Mesh_10"]
+radius = 1.0
+height = 2.0
+radial_segments = 5
+rings = 2
+
+[sub_resource type="CylinderMesh" id="Mesh_11"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_12"]
+top_radius = 0.1
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 16
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_13"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 6
+rings = 0
+
+[sub_resource type="CylinderMesh" id="Mesh_14"]
+top_radius = 1.0
+bottom_radius = 1.0
+height = 1.0
+radial_segments = 5
+rings = 0
+
+[node name="MarketDressing" type="Node3D"]
+
+[node name="Bulb" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -7.6686, 8.1536, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -7.5569, 10.7112, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -7.1436, 8.1307, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -7.0319, 10.6882, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -6.6186, 8.1078, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -6.5069, 10.6653, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -6.0935, 8.0848, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -5.9819, 10.6424, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -5.5685, 8.0619, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -5.4569, 10.6195, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -5.0435, 8.039, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -4.9318, 10.5966, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -4.5185, 8.0161, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -4.4068, 10.5736, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -3.9935, 7.9931, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb16" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -3.8818, 10.5507, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb17" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -3.4685, 7.9702, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -3.3568, 10.5278, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -2.9434, 7.9473, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb20" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -2.8318, 10.5049, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -2.4184, 7.9244, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb22" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -2.3067, 10.4819, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -1.8934, 7.9014, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb24" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -1.7817, 10.459, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb25" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -1.3684, 7.8785, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb26" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -1.2567, 10.4361, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb27" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -0.8434, 7.8556, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb28" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -0.7317, 10.4132, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb29" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -0.3183, 7.8327, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb30" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -0.2067, 10.3902, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb31" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 0.2067, 7.8098, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb32" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 0.3183, 10.3673, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb33" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 0.7317, 7.7868, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb34" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 0.8434, 10.3444, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb35" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 1.2567, 7.7639, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb36" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 1.3684, 10.3215, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb37" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 1.7817, 7.741, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb38" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 1.8934, 10.2986, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb39" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 2.3067, 7.7181, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb40" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 2.4184, 10.2756, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb41" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 2.8318, 7.6951, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb42" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 2.9434, 10.2527, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb43" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 3.3568, 7.6722, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb44" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 3.4685, 10.2298, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb45" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 3.8818, 7.6493, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb46" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 3.9935, 10.2069, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb47" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 4.4068, 7.6264, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb48" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 4.5185, 10.1839, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb49" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 4.9318, 7.6034, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb50" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 5.0435, 10.161, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb51" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 5.4569, 7.5805, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb52" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 5.5685, 10.1381, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb53" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 5.9819, 7.5576, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb54" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 6.0935, 10.1152, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb55" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 6.5069, 7.5347, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb56" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 6.6186, 10.0922, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb57" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 7.0319, 7.5118, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb58" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 7.1436, 10.0693, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb59" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 7.5569, 7.4888, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb60" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 7.6686, 10.0464, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb61" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -7.6463, 8.6651, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb62" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 7.5793, 8.0003, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb63" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -7.6239, 9.1766, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb64" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 7.6016, 8.5119, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb65" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -7.6016, 9.6881, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb66" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 7.6239, 9.0234, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb67" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, -7.5793, 10.1997, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Bulb68" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.095, 0, 0, 0, 0.095, 0, 0, 0, 0.095, 7.6463, 9.5349, -24.02)
+material_override = ExtResource("1")
+cast_shadow = 0
+mesh = SubResource("Mesh_1")
+
+[node name="Neon" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.002, 14.4862, 0, 0.045, -0.6325, 0, 0, 0, -0.045, -0.0427, 8.1209, -23.86)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Neon2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.002, 14.4862, 0, 0.045, -0.6325, 0, 0, 0, -0.045, 0.0427, 10.0791, -23.86)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Neon3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.045, 0.0855, 0, 0.002, 1.9581, 0, 0, 0, -0.045, -7.2431, 9.4162, -23.86)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Neon4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.045, 0.0855, 0, 0.002, 1.9581, 0, 0, 0, -0.045, 7.2431, 8.7838, -23.86)
+material_override = ExtResource("2")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Neon5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 13.1, 0, 0.06, 0, 0, 0, 0, -0.06, -8.75, 6.55, -23.78)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Clip" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, -15, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Clip2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, -12.8, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Clip3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, -10.6, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Clip4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, -8.4, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Clip5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, -6.2, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Clip6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, -4, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Clip7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, -2.4, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Neon6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 6.8, 0, 0.06, 0, 0, 0, 0, -0.06, 5.6, 6.55, -23.78)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Clip8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, 2.5, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Clip9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, 4.7, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Clip10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, 6.9, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Clip11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, 8.8, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Neon7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 5.4, 0, 0.06, 0, 0, 0, 0, -0.06, 12.6, 6.55, -23.78)
+material_override = ExtResource("3")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Clip12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, 10.2, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Clip13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, 12.4, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Clip14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.09, 0, 0, 0, 0.2, 0, 0, 0, 0.24, 14.6, 6.55, -23.88)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_3")
+
+[node name="Neon8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0189, 1.3, 0.0026, 0.0463, -0.53, -0.0011, 0, 0.08, -0.0499, 9.75, 6.285, -23.74)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_2")
+
+[node name="Pipe" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.11, 0, 0, 0, 3.25, 0, 0, 0, -0.11, -2.06, 5.225, -23.97)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_4")
+
+[node name="Pipe2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.11, 0, 0, 0, 3.25, 0, 0, 0, -0.11, 2.06, 5.225, -23.97)
+material_override = ExtResource("4")
+mesh = SubResource("Mesh_4")
+
+[node name="Light" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 1, -11.2, 2.25, -23.885)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Glass" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 1, -11.2, 2.25, -23.834)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Packet" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2598, 0.0152, 0, -0.011, 0.3597, 0, 0, 0, 0.02, -12.2873, 1.975, -23.872)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, -11.8491, 1.925, -23.872)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, -11.4492, 1.925, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, -10.9998, 1.925, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Bottle" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, -10.4529, 1.935, -23.872)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, -10.4529, 2.125, -23.872)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, -10.0041, 1.925, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2596, -0.021, 0, 0.0151, 0.3594, 0, 0, 0, 0.02, -12.8152, 2.825, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Bottle2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, -12.2889, 2.785, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, -12.2889, 2.975, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Bottle3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, -11.8857, 2.785, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, -11.8857, 2.975, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2593, 0.0269, 0, -0.0194, 0.359, 0, 0, 0, 0.02, -11.4227, 2.825, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, -10.0336, 2.775, -23.872)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Bottle4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, -9.608, 2.785, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, -9.608, 2.975, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Light2" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 1, -6, 2.25, -23.885)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Glass2" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 1, -6, 2.25, -23.834)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Tin6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, -6.6999, 1.925, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Bottle5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, -6.2418, 1.935, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, -6.2418, 2.125, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.26, -0.0045, 0, 0.0033, 0.36, 0, 0, 0, 0.02, -5.2843, 1.975, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, -4.8857, 1.925, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, -4.4086, 1.925, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2593, 0.0268, 0, -0.0193, 0.359, 0, 0, 0, 0.02, -6.7331, 2.825, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.26, -0.0008, 0, 0.0006, 0.36, 0, 0, 0, 0.02, -6.2269, 2.825, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2594, 0.0237, 0, -0.0171, 0.3592, 0, 0, 0, 0.02, -5.7253, 2.825, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, -5.2506, 2.775, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, -4.8834, 2.775, -23.872)
+material_override = ExtResource("12")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, -4.3546, 2.775, -23.872)
+material_override = ExtResource("12")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Light3" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 1, 6, 2.25, -23.885)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Glass3" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 1, 6, 2.25, -23.834)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Bottle6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, 5.3195, 1.935, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, 5.3195, 2.125, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, 6.2649, 1.925, -23.872)
+material_override = ExtResource("12")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.26, -0.0015, 0, 0.0011, 0.36, 0, 0, 0, 0.02, 6.6412, 1.975, -23.872)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2598, 0.0124, 0, -0.009, 0.3598, 0, 0, 0, 0.02, 7.2099, 1.975, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Bottle7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, 7.6637, 1.935, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, 7.6637, 2.125, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2596, 0.019, 0, -0.0137, 0.3595, 0, 0, 0, 0.02, 4.8572, 2.825, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, 5.3783, 2.775, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, 5.789, 2.775, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2592, 0.0286, 0, -0.0206, 0.3589, 0, 0, 0, 0.02, 6.2335, 2.825, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Bottle8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, 6.738, 2.785, -23.872)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, 6.738, 2.975, -23.872)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, 7.1692, 2.775, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Bottle9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, 7.6745, 2.785, -23.872)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, 7.6745, 2.975, -23.872)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Light4" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 1, 11.2, 2.25, -23.885)
+material_override = ExtResource("6")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Glass4" type="MeshInstance3D" parent="."]
+transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 1, 11.2, 2.25, -23.834)
+material_override = ExtResource("7")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="Packet12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2587, 0.0361, 0, -0.0261, 0.3582, 0, 0, 0, 0.02, 9.6037, 1.975, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin16" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, 10.0268, 1.925, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin17" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, 11.3836, 1.925, -23.872)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.26, -0.0058, 0, 0.0042, 0.36, 0, 0, 0, 0.02, 11.8714, 1.975, -23.872)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, 12.3843, 1.925, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, 12.8461, 1.925, -23.872)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Bottle10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, 10.0601, 2.785, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, 10.0601, 2.975, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Packet14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2593, -0.0272, 0, 0.0196, 0.359, 0, 0, 0, 0.02, 10.9364, 2.825, -23.872)
+material_override = ExtResource("10")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tin20" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2, 0, 0, 0, 0.26, 0, 0, 0, 0.02, 11.9296, 2.775, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Bottle11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, 12.3466, 2.785, -23.872)
+material_override = ExtResource("12")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, 12.3466, 2.975, -23.872)
+material_override = ExtResource("12")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Bottle12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.13, 0, 0, 0, 0.28, 0, 0, 0, 0.02, 12.8231, 2.785, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Neck12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.06, 0, 0, 0, 0.12, 0, 0, 0, 0.02, 12.8231, 2.975, -23.872)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -14.205, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -14.205, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -13.395, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -13.395, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -12.585, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -12.585, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -11.775, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance4" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -11.775, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -10.965, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -10.965, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -10.155, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance6" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -10.155, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -9.345, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -9.345, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -8.535, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance8" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -8.535, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -7.725, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -7.725, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -6.915, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -6.915, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -6.105, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -6.105, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -5.295, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -5.295, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -4.485, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -4.485, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -3.675, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -3.675, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -2.865, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -2.865, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop16" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, -2.055, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance16" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, -2.055, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop17" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 1.995, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance17" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 1.995, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 2.805, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 2.805, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 3.615, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 3.615, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop20" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 4.425, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance20" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 4.425, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 5.235, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 5.235, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop22" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 6.045, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance22" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 6.045, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 6.855, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 6.855, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop24" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 7.665, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance24" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 7.665, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop25" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 8.475, 3.85, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance25" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 8.475, 3.99, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop26" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 9.285, 3.95, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance26" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 9.285, 4.09, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop27" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 10.095, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance27" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 10.095, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop28" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 10.905, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance28" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 10.905, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop29" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 11.715, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance29" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 11.715, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop30" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 12.525, 3.9, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance30" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 12.525, 4.04, -22.3)
+material_override = ExtResource("9")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop31" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 13.335, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance31" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 13.335, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Scallop32" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.405, 0, 0, 0, 0, -0.24, 0, 0.06, 0, 14.145, 3.9, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_6")
+
+[node name="Valance32" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.81, 0, 0, 0, 0.28, 0, 0, 0, 0.062, 14.145, 4.04, -22.3)
+material_override = ExtResource("11")
+mesh = SubResource("Mesh_3")
+
+[node name="Ivy" parent="." instance=ExtResource("s1")]
+transform = Transform3D(1.7, 0, 0, 0, 1.7, 0, 0, 0, 1.7, -14.2, 6.86, -23.98)
+
+[node name="Ivy2" parent="." instance=ExtResource("s1")]
+transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, -13.1, 6.86, -23.98)
+
+[node name="Ivy3" parent="." instance=ExtResource("s1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.9, 6.86, -23.98)
+
+[node name="Ivy4" parent="." instance=ExtResource("s1")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 3.3, 6.86, -23.98)
+
+[node name="Ivy5" parent="." instance=ExtResource("s1")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 9.2, 6.86, -23.98)
+
+[node name="Ivy6" parent="." instance=ExtResource("s1")]
+transform = Transform3D(2, 0, 0, 0, 2, 0, 0, 0, 2, 14, 6.86, -23.98)
+
+[node name="Ivy7" parent="." instance=ExtResource("s1")]
+transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 13, 6.86, -23.98)
+
+[node name="Rift" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.9, 0, 0, 0, 0.16, 0, 0, 0, 1, 0, 0.1, -24.63)
+material_override = ExtResource("13")
+cast_shadow = 0
+mesh = SubResource("Mesh_5")
+
+[node name="RiftSpill" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.6, 0, 0, 0, 1, 0, 0, 0, 0.05, 0, 0.625, -23.95)
+material_override = ExtResource("13")
+cast_shadow = 0
+mesh = SubResource("Mesh_7")
+
+[node name="Crack" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0612, 0, 0.5089, 0, 0.012, 0, -0.0191, 0, -1.6286, -6.25, 0.001, 12.2)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0382, 0, -1.0192, 0, 0.012, 0, 0.0318, 0, -1.223, -6.5, 0.001, 10.8)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0431, 0, 0.6111, 0, 0.012, 0, -0.0172, 0, -1.5279, -6.7, 0.001, 9.45)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0417, 0, -0.9162, 0, 0.012, 0, 0.0268, 0, -1.4252, -6.85, 0.001, 8)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0521, 0, 0.3052, 0, 0.012, 0, -0.0092, 0, -1.7295, -7.15, 0.001, 6.45)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tuft" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.6362, 0, -0.3884, 0, 0.7454, 0, 0.3884, 0, 0.6362, -5.9038, 0, 11.4)
+
+[node name="Tuft2" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.7162, 0, 0.2505, 0, 0.7588, 0, -0.2505, 0, 0.7162, -6.337, 0, 8.7)
+
+[node name="Tuft3" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.7264, 0, -0.318, 0, 0.7929, 0, 0.318, 0, 0.7264, -6.9965, 0, 5.6)
+
+[node name="Crack6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0184, 0, 1.4276, 0, 0.012, 0, -0.0429, 0, -0.6118, -5.7, 0.001, 8.4)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack7" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.045, 0, 0.6154, 0, 0.012, 0, -0.027, 0, -1.0257, -4.7, 0.001, 7.6)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tuft4" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.5976, 0, -0.1171, 0, 0.609, 0, 0.1171, 0, -0.5976, -4.9735, 0, 8.1)
+
+[node name="Crack8" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0379, 0, 0.6111, 0, 0.012, 0, -0.0151, 0, -1.5279, 5.1, 0.001, 12.45)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack9" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0497, 0, -0.5101, 0, 0.012, 0, 0.0178, 0, -1.4283, 5.15, 0.001, 11)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack10" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0437, 0, 1.0183, 0, 0.012, 0, -0.0336, 0, -1.3238, 5.4, 0.001, 9.65)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tuft5" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.5295, 0, -0.102, 0, 0.5392, 0, 0.102, 0, 0.5295, 5.3042, 0, 11.7)
+
+[node name="Tuft6" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.5267, 0, -0.584, 0, 0.7864, 0, 0.584, 0, -0.5267, 5.9553, 0, 9)
+
+[node name="Crack11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0324, 0, 1.426, 0, 0.012, 0, -0.0566, 0, 0.8149, -10.7, 0.001, -12.6)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0615, 0, 0.6126, 0, 0.012, 0, -0.0284, 0, 1.3272, -9.7, 0.001, -11.55)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0214, 0, 1.5285, 0, 0.012, 0, -0.0642, 0, 0.5095, -8.65, 0.001, -10.65)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack14" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0349, 0, 0.7142, 0, 0.012, 0, -0.0188, 0, 1.3264, -7.55, 0.001, -9.75)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.011, 0, 1.6295, 0, 0.012, 0, -0.0586, 0, 0.3055, -6.4, 0.001, -8.95)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tuft7" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.1036, 0, 0.6987, 0, 0.7063, 0, -0.6987, 0, -0.1036, -10.0468, 0, -12.2)
+
+[node name="Tuft8" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.5662, 0, -0.5402, 0, 0.7826, 0, 0.5402, 0, -0.5662, -7.8915, 0, -10.4)
+
+[node name="Tuft9" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.6011, 0, 0.266, 0, 0.6573, 0, -0.266, 0, -0.6011, -5.6499, 0, -8.8)
+
+[node name="Crack16" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0685, 0, 0.3059, 0, 0.012, 0, -0.0137, 0, -1.5294, -7.75, 0.001, -11.15)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack17" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0304, 0, 1.1232, 0, 0.012, 0, -0.0371, 0, -0.919, -7.05, 0.001, -12.35)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tuft10" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.5068, 0, 0.4782, 0, 0.6967, 0, -0.4782, 0, 0.5068, -7.6389, 0, -11.9)
+
+[node name="Crack18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0393, 0, -1.2221, 0, 0.012, 0, 0.0428, 0, 1.1203, 11.3, 0.001, -16.45)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0692, 0, 0.2046, 0, 0.012, 0, -0.0107, 0, 1.3297, 10.8, 0.001, -15.25)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack20" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0116, 0, -1.4293, 0, 0.012, 0, 0.0542, 0, -0.3063, 10.2, 0.001, -14.75)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tuft11" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.6262, 0, -0.1351, 0, 0.6406, 0, 0.1351, 0, -0.6262, 10.6537, 0, -15.9)
+
+[node name="Tuft12" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.3625, 0, 0.3927, 0, 0.5344, 0, -0.3927, 0, 0.3625, 9.4297, 0, -14.9)
+
+[node name="Crack21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0239, 0, 1.426, 0, 0.012, 0, -0.0418, 0, 0.8149, 5.9, 0.001, -10.1)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack22" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0508, 0, 0.3063, 0, 0.012, 0, -0.0109, 0, 1.4293, 6.75, 0.001, -9)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0215, 0, 1.4268, 0, 0.012, 0, -0.0429, 0, 0.7134, 7.6, 0.001, -7.95)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack24" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0455, 0, 0.3063, 0, 0.012, 0, -0.0097, 0, 1.4293, 8.45, 0.001, -6.9)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tuft13" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.3556, 0, -0.5623, 0, 0.6654, 0, 0.5623, 0, 0.3556, 6.5176, 0, -9.7)
+
+[node name="Tuft14" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.3942, 0, -0.5452, 0, 0.6728, 0, 0.5452, 0, -0.3942, 8.322, 0, -7.6)
+
+[node name="Crack25" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0289, 0, -1.223, 0, 0.012, 0, 0.0347, 0, 1.0192, 6.3, 0.001, -7.8)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tuft15" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.61, 0, -0.1899, 0, 0.6389, 0, 0.1899, 0, -0.61, 5.7421, 0, -7.3)
+
+[node name="Crack26" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0352, 0, -1.224, 0, 0.012, 0, 0.047, 0, -0.918, 10.2, 0.001, 2.95)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack27" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0538, 0, 0.1021, 0, 0.012, 0, -0.0038, 0, -1.4299, 9.65, 0.001, 1.8)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Crack28" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.027, 0, -1.225, 0, 0.012, 0, 0.0406, 0, -0.8166, 9.1, 0.001, 0.7)
+material_override = ExtResource("5")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tuft16" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.563, 0, -0.0441, 0, 0.5647, 0, 0.0441, 0, -0.563, 9.5485, 0, 2.5)
+
+[node name="Tuft17" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.6757, 0, 0.0505, 0, 0.6776, 0, -0.0505, 0, 0.6757, 8.4766, 0, 0.3)
+
+[node name="Acid" type="MeshInstance3D" parent="."]
+transform = Transform3D(3.3, 0, 0, 0, 1, 0, 0, 0, 2.7, -4.9, 0.022, -11.4)
+material_override = ExtResource("14")
+cast_shadow = 0
+mesh = SubResource("Mesh_7")
+
+[node name="Acid2" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.6, 0, 0, 0, 1, 0, 0, 0, 3.3, 7.4, 0.022, -6.9)
+material_override = ExtResource("14")
+cast_shadow = 0
+mesh = SubResource("Mesh_7")
+
+[node name="Acid3" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.6, 0, 0, 0, 1, 0, 0, 0, 1.9, -11.2, 0.022, -17.6)
+material_override = ExtResource("14")
+cast_shadow = 0
+mesh = SubResource("Mesh_7")
+
+[node name="Acid4" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.4, 0, 0, 0, 1, 0, 0, 0, 2.8, 10.6, 0.022, 2.1)
+material_override = ExtResource("14")
+cast_shadow = 0
+mesh = SubResource("Mesh_7")
+
+[node name="Acid5" type="MeshInstance3D" parent="."]
+transform = Transform3D(2.1, 0, 0, 0, 1, 0, 0, 0, 2.5, -6.4, 0.022, 9.7)
+material_override = ExtResource("14")
+cast_shadow = 0
+mesh = SubResource("Mesh_7")
+
+[node name="Tuft18" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.7324, 0, -0.2723, 0, 0.7814, 0, 0.2723, 0, -0.7324, -15, 0, -23.4076)
+
+[node name="Tuft19" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.3101, 0, 1.055, 0, 1.0997, 0, -1.055, 0, -0.3101, -14.1, 0, -23.523)
+
+[node name="Tuft20" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.489, 0, -0.5125, 0, 0.7084, 0, 0.5125, 0, 0.489, -13.2, 0, -23.5483)
+
+[node name="Tuft21" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.7853, 0, 0.3115, 0, 0.8449, 0, -0.3115, 0, -0.7853, -12.3, 0, -23.5676)
+
+[node name="Tuft22" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.7505, 0, -0.1962, 0, 0.7757, 0, 0.1962, 0, 0.7505, -11.4, 0, -23.5582)
+
+[node name="Tuft23" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.4941, 0, 0.6585, 0, 0.8232, 0, -0.6585, 0, -0.4941, -10.5, 0, -23.5491)
+
+[node name="Tuft24" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.4504, 0, -0.9388, 0, 1.0412, 0, 0.9388, 0, 0.4504, -9.6, 0, -23.4567)
+
+[node name="Tuft25" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.0606, 0, -0.994, 0, 0.9959, 0, 0.994, 0, 0.0606, -8.7, 0, -23.4322)
+
+[node name="Tuft26" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.8436, 0, -0.501, 0, 0.9811, 0, 0.501, 0, 0.8436, -7.8, 0, -23.423)
+
+[node name="Tuft27" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.0671, 0, -0.6785, 0, 0.6818, 0, 0.6785, 0, 0.0671, -6.9, 0, -23.4058)
+
+[node name="Tuft28" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.9797, 0, -0.4758, 0, 1.0892, 0, 0.4758, 0, -0.9797, -6, 0, -23.4804)
+
+[node name="Tuft29" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.8209, 0, -0.6562, 0, 1.0509, 0, 0.6562, 0, -0.8209, -5.1, 0, -23.4233)
+
+[node name="Tuft30" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.1473, 0, -0.8621, 0, 0.8746, 0, 0.8621, 0, -0.1473, 3, 0, -23.4895)
+
+[node name="Tuft31" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.6852, 0, 0.6079, 0, 0.916, 0, -0.6079, 0, -0.6852, 3.95, 0, -23.5019)
+
+[node name="Tuft32" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-1.0411, 0, 0.0029, 0, 1.0411, 0, -0.0029, 0, -1.0411, 4.9, 0, -23.4226)
+
+[node name="Tuft33" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.496, 0, 0.6394, 0, 0.8092, 0, -0.6394, 0, 0.496, 5.85, 0, -23.5432)
+
+[node name="Tuft34" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.629, 0, -0.345, 0, 0.7174, 0, 0.345, 0, 0.629, 6.8, 0, -23.4637)
+
+[node name="Tuft35" parent="." instance=ExtResource("s2")]
+transform = Transform3D(1.0016, 0, -0.2655, 0, 1.0362, 0, 0.2655, 0, 1.0016, 7.75, 0, -23.4113)
+
+[node name="Tuft36" parent="." instance=ExtResource("s2")]
+transform = Transform3D(1.0646, 0, 0.0716, 0, 1.067, 0, -0.0716, 0, 1.0646, 8.7, 0, -23.4947)
+
+[node name="Tuft37" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.782, 0, -0.4279, 0, 0.8914, 0, 0.4279, 0, 0.782, 9.65, 0, -23.467)
+
+[node name="Tuft38" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-1.0977, 0, -0.1208, 0, 1.1043, 0, 0.1208, 0, -1.0977, 10.6, 0, -23.4723)
+
+[node name="Tuft39" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.5295, 0, 0.6592, 0, 0.8455, 0, -0.6592, 0, -0.5295, 11.55, 0, -23.443)
+
+[node name="Tuft40" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.4826, 0, -0.9694, 0, 1.0829, 0, 0.9694, 0, -0.4826, 12.5, 0, -23.5098)
+
+[node name="Tuft41" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.6816, 0, 0.4894, 0, 0.8391, 0, -0.4894, 0, -0.6816, 13.45, 0, -23.5602)
+
+[node name="Tuft42" parent="." instance=ExtResource("s2")]
+transform = Transform3D(1.0278, 0, -0.2333, 0, 1.0539, 0, 0.2333, 0, 1.0278, 14.4, 0, -23.4652)
+
+[node name="Tuft43" parent="." instance=ExtResource("s2")]
+transform = Transform3D(1.112, 0, -0.0271, 0, 1.1123, 0, 0.0271, 0, 1.112, -21.6628, 0.03, -20.0718)
+
+[node name="Stem" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.1839, 0, 0, 0, -0.012, -21.8711, 0.122, -19.0795)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0311, 0.0127, 0.0528, 0, 0.017, -0.0476, -0.0682, -0.0058, -0.0241, -21.8711, 0.2139, -19.0795)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0124, 0.0127, 0.0211, 0, 0.017, -0.019, -0.0273, -0.0058, -0.0096, -21.8607, 0.2278, -19.0843)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2566, 0, 0, 0, -0.012, -21.1003, 0.1583, -18.7072)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0322, -0.0127, -0.0521, 0, 0.0169, -0.0479, 0.0678, 0.006, 0.0247, -21.1003, 0.2866, -18.7072)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0129, -0.0127, -0.0208, 0, 0.0169, -0.0192, 0.0271, 0.006, 0.0099, -21.1107, 0.3004, -18.7022)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.1891, 0, 0, 0, -0.012, -21.8739, 0.1245, -19.0635)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0587, -0.0052, -0.0431, 0, 0.0203, -0.0285, 0.0467, 0.0066, 0.0543, -21.8739, 0.2191, -19.0635)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0235, -0.0052, -0.0173, 0, 0.0203, -0.0114, 0.0187, 0.0066, 0.0217, -21.8782, 0.2357, -19.0582)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2991, 0, 0, 0, -0.012, -21.6449, 0.1796, -19.1453)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0491, -0.0033, -0.0556, 0, 0.0216, -0.0147, 0.0567, -0.0028, -0.0481, -21.6449, 0.3291, -19.1453)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0196, -0.0033, -0.0223, 0, 0.0216, -0.0059, 0.0227, -0.0028, -0.0192, -21.6475, 0.3468, -19.1476)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Tuft44" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.9335, 0, -0.5361, 0, 1.0765, 0, 0.5361, 0, 0.9335, -20.3078, 0.03, -17.7472)
+
+[node name="Tuft45" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.7939, 0, 0.149, 0, 0.8077, 0, -0.149, 0, 0.7939, -21.4132, 0.03, -16.4818)
+
+[node name="Tuft46" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.7473, 0, -0.7845, 0, 1.0835, 0, 0.7845, 0, 0.7473, -20.7905, 0.03, -13.6772)
+
+[node name="Stem5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.1878, 0, 0, 0, -0.012, -22.6584, 0.1239, -13.0139)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0602, -0.0033, -0.0433, 0, 0.0213, -0.0186, 0.0447, -0.0044, -0.0583, -22.6584, 0.2178, -13.0139)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0241, -0.0033, -0.0173, 0, 0.0213, -0.0074, 0.0179, -0.0044, -0.0233, -22.6611, 0.2352, -13.0175)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2287, 0, 0, 0, -0.012, -22.0762, 0.1443, -12.7796)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0734, 0.0017, 0.014, 0, 0.0203, -0.0292, -0.0152, -0.0084, -0.0676, -22.0762, 0.2587, -12.7796)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0294, 0.0017, 0.0056, 0, 0.0203, -0.0117, -0.0061, -0.0084, -0.0271, -22.0747, 0.2752, -12.7864)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem7" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.1801, 0, 0, 0, -0.012, -22.6347, 0.1201, -13.3036)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0055, 0.0069, 0.071, 0, 0.0209, -0.0235, -0.0748, 0.0005, 0.0052, -22.6347, 0.2101, -13.3036)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0022, 0.0069, 0.0284, 0, 0.0209, -0.0094, -0.0299, 0.0005, 0.0021, -22.6291, 0.2272, -13.3032)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem8" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2415, 0, 0, 0, -0.012, -22.1272, 0.1508, -12.7301)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals8" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0437, 0.0071, 0.0559, 0, 0.0202, -0.0299, -0.061, -0.0051, -0.04, -22.1272, 0.2715, -12.7301)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart8" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0175, 0.0071, 0.0224, 0, 0.0202, -0.012, -0.0244, -0.0051, -0.016, -22.1213, 0.288, -12.7343)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Tuft47" parent="." instance=ExtResource("s2")]
+transform = Transform3D(1.1373, 0, 0.3221, 0, 1.182, 0, -0.3221, 0, 1.1373, -20.9161, 0.03, -12.1248)
+
+[node name="Tuft48" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.4913, 0, 0.7677, 0, 0.9114, 0, -0.7677, 0, 0.4913, -20.4528, 0.03, -10.314)
+
+[node name="Tuft49" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.5386, 0, -0.5957, 0, 0.8031, 0, 0.5957, 0, 0.5386, -21.9436, 0.03, -8.3918)
+
+[node name="Stem9" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2842, 0, 0, 0, -0.012, -21.8402, 0.1721, -6.9012)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0744, -0.0006, -0.0094, 0, 0.0215, -0.0156, 0.0096, 0.0045, 0.0727, -21.8402, 0.3142, -6.9012)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0298, -0.0006, -0.0038, 0, 0.0215, -0.0063, 0.0038, 0.0045, 0.0291, -21.8406, 0.3318, -6.8975)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem10" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2158, 0, 0, 0, -0.012, -21.8942, 0.1379, -7.1344)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals10" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0178, -0.004, -0.0716, 0, 0.0216, -0.0139, 0.0728, -0.001, -0.0175, -21.8942, 0.2458, -7.1344)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart10" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0071, -0.004, -0.0286, 0, 0.0216, -0.0056, 0.0291, -0.001, -0.007, -21.8974, 0.2635, -7.1352)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem11" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.1611, 0, 0, 0, -0.012, -21.5439, 0.1105, -6.7796)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0554, -0.0055, -0.0469, 0, 0.0204, -0.028, 0.0505, 0.0061, 0.0514, -21.5439, 0.1911, -6.7796)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0222, -0.0055, -0.0188, 0, 0.0204, -0.0112, 0.0202, 0.0061, 0.0206, -21.5484, 0.2078, -6.7747)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem12" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2164, 0, 0, 0, -0.012, -21.914, 0.1382, -7.0531)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0687, 0.0021, 0.0291, 0, 0.0214, -0.0178, -0.03, 0.0048, 0.0668, -21.914, 0.2464, -7.0531)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart12" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0275, 0.0021, 0.0117, 0, 0.0214, -0.0071, -0.012, 0.0048, 0.0267, -21.9123, 0.2639, -7.0492)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Tuft50" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.8937, 0, 0.3829, 0, 0.9722, 0, -0.3829, 0, -0.8937, -21.3846, 0.03, -6.0396)
+
+[node name="Tuft51" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.0619, 0, 1.2008, 0, 1.2024, 0, -1.2008, 0, 0.0619, -21.0816, 0.03, -4.5697)
+
+[node name="Tuft52" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.2501, 0, -1.0429, 0, 1.0724, 0, 1.0429, 0, 0.2501, -20.6636, 0.03, -2.3644)
+
+[node name="Stem13" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.1936, 0, 0, 0, -0.012, -22.2634, 0.1268, -0.9135)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals13" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0506, 0.0046, 0.0531, 0, 0.0211, -0.0213, -0.0553, -0.0042, -0.0485, -22.2634, 0.2236, -0.9135)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart13" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0202, 0.0046, 0.0212, 0, 0.0211, -0.0085, -0.0221, -0.0042, -0.0194, -22.2596, 0.2409, -0.9169)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem14" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2931, 0, 0, 0, -0.012, -21.6776, 0.1766, -1.0479)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals14" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.075, -0.0002, -0.0022, 0, 0.0211, -0.0217, 0.0023, -0.0064, -0.0718, -21.6776, 0.3231, -1.0479)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart14" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.03, -0.0002, -0.0009, 0, 0.0211, -0.0087, 0.0009, -0.0064, -0.0287, -21.6778, 0.3404, -1.0531)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem15" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2434, 0, 0, 0, -0.012, -21.3885, 0.1517, -1.1791)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals15" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0698, 0.0051, 0.0211, 0, 0.0169, -0.0479, -0.0275, -0.0131, -0.0537, -21.3885, 0.2734, -1.1791)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart15" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0279, 0.0051, 0.0085, 0, 0.0169, -0.0192, -0.011, -0.0131, -0.0215, -21.3843, 0.2873, -1.1898)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem16" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2651, 0, 0, 0, -0.012, -22.0044, 0.1625, -1.0094)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals16" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0328, -0.0044, -0.0658, 0, 0.0215, -0.0165, 0.0674, -0.0021, -0.032, -22.0044, 0.2951, -1.0094)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart16" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0131, -0.0044, -0.0263, 0, 0.0215, -0.0066, 0.027, -0.0021, -0.0128, -22.0079, 0.3127, -1.0111)
+material_override = ExtResource("16")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Tuft53" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.71, 0, 0.9162, 0, 1.1591, 0, -0.9162, 0, 0.71, -22.4415, 0.03, -0.5655)
+
+[node name="Tuft54" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.1876, 0, -1.1319, 0, 1.1473, 0, 1.1319, 0, 0.1876, -20.342, 0.03, 2.2528)
+
+[node name="Tuft55" parent="." instance=ExtResource("s2")]
+transform = Transform3D(1.1334, 0, 0.5167, 0, 1.2457, 0, -0.5167, 0, 1.1334, -20.9484, 0.03, 3.626)
+
+[node name="Stem17" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.187, 0, 0, 0, -0.012, -22.4002, 0.1235, 4.6203)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals17" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0146, -0.0047, -0.0718, 0, 0.0215, -0.0164, 0.0736, -0.0009, -0.0143, -22.4002, 0.217, 4.6203)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart17" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0059, -0.0047, -0.0287, 0, 0.0215, -0.0066, 0.0294, -0.0009, -0.0057, -22.4041, 0.2346, 4.6195)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem18" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2165, 0, 0, 0, -0.012, -22.581, 0.1382, 4.7918)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0631, -0.0065, -0.034, 0, 0.0184, -0.0411, 0.0406, 0.0101, 0.0527, -22.581, 0.2465, 4.7918)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart18" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0252, -0.0065, -0.0136, 0, 0.0184, -0.0164, 0.0162, 0.0101, 0.0211, -22.5864, 0.2615, 4.8001)
+material_override = ExtResource("16")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem19" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2719, 0, 0, 0, -0.012, -22.4262, 0.166, 5.2207)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals19" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0272, -0.0123, -0.0559, 0, 0.0176, -0.045, 0.0699, -0.0048, -0.0217, -22.4262, 0.3019, 5.2207)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart19" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0109, -0.0123, -0.0224, 0, 0.0176, -0.018, 0.028, -0.0048, -0.0087, -22.4362, 0.3163, 5.2167)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem20" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2785, 0, 0, 0, -0.012, -22.5992, 0.1693, 4.8108)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals20" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0449, 0.0085, 0.0526, 0, 0.0193, -0.0362, -0.0601, -0.0064, -0.0393, -22.5992, 0.3085, 4.8108)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart20" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.018, 0.0085, 0.021, 0, 0.0193, -0.0145, -0.024, -0.0064, -0.0157, -22.5923, 0.3243, 4.8056)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Tuft56" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.4006, 0, -0.8166, 0, 0.9096, 0, 0.8166, 0, -0.4006, -21.0585, 0.03, 6.1307)
+
+[node name="Tuft57" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.0444, 0, -1.0144, 0, 1.0154, 0, 1.0144, 0, 0.0444, 21.4331, 0.03, -19.8698)
+
+[node name="Stem21" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2481, 0, 0, 0, -0.012, 21.0725, 0.1541, -19.32)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.07, -0.0036, -0.024, 0, 0.0196, -0.034, 0.0269, 0.0093, 0.0624, 21.0725, 0.2781, -19.32)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart21" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.028, -0.0036, -0.0096, 0, 0.0196, -0.0136, 0.0108, 0.0093, 0.025, 21.0696, 0.2942, -19.3124)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem22" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2209, 0, 0, 0, -0.012, 21.0543, 0.1404, -19.1974)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals22" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0301, -0.007, -0.0644, 0, 0.0206, -0.0262, 0.0687, -0.0031, -0.0282, 21.0543, 0.2509, -19.1974)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart22" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, -0.007, -0.0257, 0, 0.0206, -0.0105, 0.0275, -0.0031, -0.0113, 21.0485, 0.2678, -19.1999)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem23" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2861, 0, 0, 0, -0.012, 21.127, 0.1731, -19.3609)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0531, -0.0072, -0.047, 0, 0.0195, -0.0347, 0.053, 0.0072, 0.0471, 21.127, 0.3161, -19.3609)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0212, -0.0072, -0.0188, 0, 0.0195, -0.0139, 0.0212, 0.0072, 0.0188, 21.1211, 0.3321, -19.355)
+material_override = ExtResource("16")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem24" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2046, 0, 0, 0, -0.012, 21.0483, 0.1323, -19.1041)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals24" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0127, -0.0075, -0.0693, 0, 0.0206, -0.0261, 0.0739, 0.0013, 0.0119, 21.0483, 0.2346, -19.1041)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart24" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0051, -0.0075, -0.0277, 0, 0.0206, -0.0104, 0.0296, 0.0013, 0.0048, 21.0422, 0.2515, -19.1031)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Tuft58" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.2021, 0, 1.0891, 0, 1.1077, 0, -1.0891, 0, 0.2021, 22.383, 0.03, -17.4023)
+
+[node name="Tuft59" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-1.1927, 0, 0.4502, 0, 1.2748, 0, -0.4502, 0, -1.1927, 21.7765, 0.03, -16.1812)
+
+[node name="Tuft60" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.6063, 0, -0.9703, 0, 1.1442, 0, 0.9703, 0, 0.6063, 21.2528, 0.03, -13.9963)
+
+[node name="Stem25" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.1888, 0, 0, 0, -0.012, 21.6192, 0.1244, -13.0196)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals25" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0348, -0.0113, -0.0541, 0, 0.0179, -0.0434, 0.0664, -0.0059, -0.0284, 21.6192, 0.2188, -13.0196)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart25" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0139, -0.0113, -0.0217, 0, 0.0179, -0.0174, 0.0266, -0.0059, -0.0114, 21.61, 0.2335, -13.0244)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem26" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2755, 0, 0, 0, -0.012, 22.1686, 0.1678, -12.5537)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals26" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0699, -0.0021, -0.0263, 0, 0.0212, -0.0197, 0.0272, -0.0054, -0.0674, 22.1686, 0.3055, -12.5537)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart26" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.028, -0.0021, -0.0105, 0, 0.0212, -0.0079, 0.0109, -0.0054, -0.027, 22.1669, 0.3229, -12.5582)
+material_override = ExtResource("16")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem27" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.195, 0, 0, 0, -0.012, 21.7826, 0.1275, -13.2411)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals27" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0698, 0.0028, 0.0256, 0, 0.0206, -0.0266, -0.0273, 0.0073, 0.0653, 21.7826, 0.225, -13.2411)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart27" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0279, 0.0028, 0.0102, 0, 0.0206, -0.0106, -0.0109, 0.0073, 0.0261, 21.7849, 0.2418, -13.2352)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem28" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2561, 0, 0, 0, -0.012, 21.8877, 0.158, -13.1169)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals28" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0747, 0.0008, 0.0058, 0, 0.02, -0.0311, -0.0064, -0.0091, -0.068, 21.8877, 0.2861, -13.1169)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart28" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0299, 0.0008, 0.0023, 0, 0.02, -0.0124, -0.0026, -0.0091, -0.0272, 21.8884, 0.3025, -13.1244)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Tuft61" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.3593, 0, -1.0613, 0, 1.1205, 0, 1.0613, 0, -0.3593, 22.2363, 0.03, -12.4403)
+
+[node name="Tuft62" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.0634, 0, 1.0919, 0, 1.0938, 0, -1.0919, 0, 0.0634, 20.6735, 0.03, -9.7507)
+
+[node name="Tuft63" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.9441, 0, -0.3655, 0, 1.0123, 0, 0.3655, 0, 0.9441, 22.0623, 0.03, -8.4584)
+
+[node name="Stem29" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2775, 0, 0, 0, -0.012, 22.3635, 0.1688, -6.5938)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals29" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0623, 0.0034, 0.0401, 0, 0.0211, -0.0209, -0.0417, -0.0051, -0.0598, 22.3635, 0.3075, -6.5938)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart29" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0249, 0.0034, 0.016, 0, 0.0211, -0.0084, -0.0167, -0.0051, -0.0239, 22.3663, 0.3248, -6.598)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem30" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2854, 0, 0, 0, -0.012, 21.9694, 0.1727, -6.99)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals30" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0249, 0.0048, 0.0688, 0, 0.0214, -0.0173, -0.0707, -0.0017, -0.0242, 21.9694, 0.3154, -6.99)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart30" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.01, 0.0048, 0.0275, 0, 0.0214, -0.0069, -0.0283, -0.0017, -0.0097, 21.9733, 0.3329, -6.9913)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem31" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2256, 0, 0, 0, -0.012, 22.2607, 0.1428, -6.8503)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals31" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0489, 0.0043, 0.0549, 0, 0.0212, -0.0195, -0.0569, -0.0037, -0.0472, 22.2607, 0.2556, -6.8503)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart31" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0196, 0.0043, 0.022, 0, 0.0212, -0.0078, -0.0228, -0.0037, -0.0189, 22.2642, 0.273, -6.8533)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem32" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.228, 0, 0, 0, -0.012, 21.6042, 0.144, -6.9026)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals32" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0013, -0.0075, -0.0705, 0, 0.0207, -0.0256, 0.075, -0.0001, -0.0012, 21.6042, 0.258, -6.9026)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart32" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0005, -0.0075, -0.0282, 0, 0.0207, -0.0102, 0.03, -0.0001, -0.0005, 21.598, 0.2749, -6.9027)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Tuft64" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.8623, 0, -0.2392, 0, 0.8949, 0, 0.2392, 0, -0.8623, 21.6689, 0.03, -6.0789)
+
+[node name="Tuft65" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.7798, 0, -0.8071, 0, 1.1223, 0, 0.8071, 0, -0.7798, 20.3232, 0.03, -3.4965)
+
+[node name="Tuft66" parent="." instance=ExtResource("s2")]
+transform = Transform3D(0.0233, 0, 0.9254, 0, 0.9257, 0, -0.9254, 0, 0.0233, 22.9187, 0.03, -1.8169)
+
+[node name="Stem33" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2775, 0, 0, 0, -0.012, 21.467, 0.1688, -0.9292)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals33" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0215, 0.0057, 0.0692, 0, 0.0212, -0.0201, -0.0718, -0.0017, -0.0207, 21.467, 0.3075, -0.9292)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart33" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0086, 0.0057, 0.0277, 0, 0.0212, -0.0081, -0.0287, -0.0017, -0.0083, 21.4717, 0.3249, -0.9305)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem34" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2464, 0, 0, 0, -0.012, 21.0194, 0.1532, -1.2198)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals34" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0545, 0.0074, 0.0449, 0, 0.0192, -0.0368, -0.0516, -0.0078, -0.0474, 21.0194, 0.2764, -1.2198)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart34" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0218, 0.0074, 0.018, 0, 0.0192, -0.0147, -0.0206, -0.0078, -0.019, 21.0254, 0.292, -1.2262)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem35" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2117, 0, 0, 0, -0.012, 20.8465, 0.1358, -0.7641)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals35" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0367, -0.0057, -0.0625, 0, 0.021, -0.0222, 0.0654, 0.0032, 0.0351, 20.8465, 0.2417, -0.7641)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart35" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0147, -0.0057, -0.025, 0, 0.021, -0.0089, 0.0262, 0.0032, 0.014, 20.8419, 0.2589, -0.7615)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem36" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.3, 0, 0, 0, -0.012, 21.2148, 0.18, -1.4433)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals36" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0616, 0.0025, 0.042, 0, 0.0216, -0.015, -0.0428, -0.0036, -0.0603, 21.2148, 0.33, -1.4433)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart36" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0246, 0.0025, 0.0168, 0, 0.0216, -0.006, -0.0171, -0.0036, -0.0241, 21.2169, 0.3476, -1.4462)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Tuft67" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.8291, 0, -0.4634, 0, 0.9498, 0, 0.4634, 0, -0.8291, 21.6987, 0.03, -0.411)
+
+[node name="Tuft68" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.8262, 0, 0.3081, 0, 0.8818, 0, -0.3081, 0, -0.8262, 20.5247, 0.03, 2.2256)
+
+[node name="Tuft69" parent="." instance=ExtResource("s2")]
+transform = Transform3D(-0.7614, 0, 0.3042, 0, 0.82, 0, -0.3042, 0, -0.7614, 23.0155, 0.03, 3.5076)
+
+[node name="Stem37" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2777, 0, 0, 0, -0.012, 21.1452, 0.1689, 4.9004)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals37" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0461, -0.0096, -0.0493, 0, 0.0183, -0.0415, 0.0592, 0.0075, 0.0384, 21.1452, 0.3077, 4.9004)
+material_override = ExtResource("11")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart37" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0184, -0.0096, -0.0197, 0, 0.0183, -0.0166, 0.0237, 0.0075, 0.0154, 21.1374, 0.3227, 4.9065)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem38" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2595, 0, 0, 0, -0.012, 21.2724, 0.1598, 5.0534)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals38" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.058, -0.0029, -0.0466, 0, 0.0215, -0.0154, 0.0476, 0.0035, 0.0567, 21.2724, 0.2895, 5.0534)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart38" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.0232, -0.0029, -0.0186, 0, 0.0215, -0.0062, 0.019, 0.0035, 0.0227, 21.27, 0.3071, 5.0562)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem39" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.183, 0, 0, 0, -0.012, 21.3738, 0.1215, 4.5896)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals39" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0213, 0.0083, 0.0661, 0, 0.0202, -0.0297, -0.0719, -0.0025, -0.0195, 21.3738, 0.213, 4.5896)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart39" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0085, 0.0083, 0.0264, 0, 0.0202, -0.0119, -0.0288, -0.0025, -0.0078, 21.3806, 0.2296, 4.5876)
+material_override = ExtResource("8")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Stem40" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.012, 0, 0, 0, 0.2323, 0, 0, 0, -0.012, 20.8516, 0.1462, 5.0622)
+material_override = ExtResource("15")
+cast_shadow = 0
+mesh = SubResource("Mesh_8")
+
+[node name="Petals40" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0675, 0.0042, 0.0293, 0, 0.0198, -0.0329, -0.0326, -0.0087, -0.0607, 20.8516, 0.2623, 5.0622)
+material_override = ExtResource("9")
+cast_shadow = 0
+mesh = SubResource("Mesh_9")
+
+[node name="Heart40" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.027, 0.0042, 0.0117, 0, 0.0198, -0.0132, -0.013, -0.0087, -0.0243, 20.855, 0.2785, 5.055)
+material_override = ExtResource("16")
+cast_shadow = 0
+mesh = SubResource("Mesh_10")
+
+[node name="Tuft70" parent="." instance=ExtResource("s2")]
+transform = Transform3D(1.1209, 0, 0.4439, 0, 1.2056, 0, -0.4439, 0, 1.1209, 22.9931, 0.03, 6.1438)
+
+[node name="Rubble" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.2501, -0.0271, -0.0913, -0.0036, 0.1761, -0.0691, 0.1211, -0.0509, -0.1906, 6.3521, 0.0556, 13.1267)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1462, 0.0526, -0.1065, -0.0434, 0.1311, 0.0551, 0.1485, -0.0135, 0.1209, 5.3049, 0.0426, 13.1777)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.1288, 0.0171, -0.1644, 0.0137, 0.1617, 0.0174, 0.2067, 0, -0.1037, 6.4326, 0.0488, 12.8937)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.1933, -0.058, 0.1222, -0.0557, 0.1638, 0.0556, -0.1667, 0.0126, -0.1603, -3.0104, 0.0523, 13.4213)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble5" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1553, 0.0541, -0.1592, -0.0729, 0.1672, 0.0363, 0.2021, 0.0187, 0.1354, 14.0398, 0.053, 12.9235)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.1904, 0.015, -0.053, 0.0101, 0.1326, 0.0308, 0.0693, 0.0219, -0.1502, 1.1079, 0.0406, 13.3382)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble7" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2181, 0.0391, 0.0994, -0.0755, 0.1639, 0.0132, -0.1148, -0.0336, 0.1802, -13.9314, 0.0516, 13.4473)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble8" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0551, -0.05, -0.2544, -0.0867, 0.2095, -0.0473, 0.315, 0.0489, -0.0575, -2.177, 0.0663, 13.4056)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble9" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1373, 0.035, -0.2106, -0.0684, 0.1952, 0.0182, 0.2596, 0.0329, 0.1162, 17.6637, 0.0603, 12.9123)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble10" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.155, 0.0602, 0.1596, -0.08, 0.1672, -0.0411, -0.2038, -0.0199, 0.1375, 16.5612, 0.0536, 13.6525)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble11" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.191, -0.0008, -0.0999, -0.0311, 0.1476, 0.0363, 0.121, 0.0367, -0.1484, -9.4715, 0.0456, 12.8167)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble12" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.175, -0.0232, -0.1277, 0.0102, 0.1541, -0.0492, 0.1631, -0.0345, -0.134, 7.4674, 0.0479, 13.7775)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble13" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0027, 0.0253, -0.2646, 0.0605, 0.2168, 0.0294, 0.3273, -0.0399, -0.0076, 15.0302, 0.0666, 12.9848)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble14" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.2031, 0.0705, 0.1827, 0.0981, 0.2023, -0.0427, -0.2317, 0.0239, -0.1782, 6.4987, 0.0647, 12.935)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1267, -0.016, 0.0746, 0.0334, 0.1037, -0.0043, -0.0902, 0.0159, 0.1031, 7.984, 0.0318, 13.4642)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble16" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0072, -0.049, 0.2691, -0.0125, 0.2241, 0.0586, -0.344, -0.0071, -0.0078, -13.9331, 0.0689, 13.5427)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble17" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.2618, -0.0437, 0.0275, 0.0546, 0.1709, 0.0585, -0.05, -0.0423, 0.2079, 12.1738, 0.0544, 12.9249)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble18" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.1043, -0.0036, -0.196, -0.0653, 0.1715, 0.0177, 0.2363, 0.0458, -0.0817, -11.3303, 0.0533, 13.119)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble19" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1139, -0.0267, -0.187, -0.0833, 0.1573, -0.0649, 0.222, 0.0728, 0.0716, 13.5145, 0.0526, 13.5585)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble20" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1289, 0.0098, -0.1017, -0.0566, 0.1123, -0.0303, 0.1148, 0.0443, 0.0993, -5.6748, 0.0363, 13.352)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble21" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.2433, -0.0418, 0.1609, -0.076, 0.2085, 0.0044, -0.1964, -0.0289, -0.201, -11.4377, 0.0644, 13.5475)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble22" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.1824, 0.0147, -0.1142, -0.0265, 0.1473, 0.0543, 0.142, 0.0463, -0.1365, 12.424, 0.0465, 13.7603)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble23" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.3256, 0.0071, 0.0712, -0.0319, 0.2182, 0.0617, -0.0839, -0.0552, 0.2532, -10.2127, 0.0675, 13.4481)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble24" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.1682, -0.0425, 0.1624, 0.0141, 0.1699, 0.0733, -0.2122, 0.0449, -0.1238, -1.1606, 0.0542, 13.2267)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble25" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.1481, 0.0277, -0.01, -0.0359, 0.0948, 0.0385, 0.0245, -0.0289, 0.1169, -5.9839, 0.0309, 13.3053)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Rubble26" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.207, 0.0066, 0, 0.0098, 0.1361, 0.0274, 0.0017, 0.0228, -0.1635, 6.1551, 0.0415, 13.1007)
+material_override = ExtResource("17")
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.5444, -0.0676, -0.4532, 0.0914, 0.261, -0.1539, 0.5947, 0.0218, 0.4385, -23.8827, -6.1441, 22.1673)
+material_override = ExtResource("18")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift2" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.1603, 0.0416, -0.3734, -0.2113, 0.4077, -0.1584, 0.4345, 0.0871, 0.92, -14.4437, -7.6695, 22.9825)
+material_override = ExtResource("17")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.4831, -0.1841, -0.4164, -0.6214, 0.5133, 0.1093, 0.4357, 0.1052, -1.2614, 20.093, -6.6289, 18.8034)
+material_override = ExtResource("17")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift4" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.5102, -0.3743, -1.1133, 0.9474, 0.6824, -0.4992, 1.5166, -0.0536, 1.4204, 19.0763, -7.5867, 20.0299)
+material_override = ExtResource("18")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift5" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.7107, -0.0361, 0.2045, -0.1307, 0.2501, -0.0366, -0.2449, -0.0288, -0.574, -11.0343, -8.1613, 19.625)
+material_override = ExtResource("17")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift6" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.8578, 0.101, -0.349, 0.3951, 0.3059, -0.1115, 0.3549, -0.0964, -0.7192, -17.8019, -7.179, 18.0169)
+material_override = ExtResource("17")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift7" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.5177, -0.1844, -0.6354, -0.2041, 0.5423, -0.5943, 0.946, -0.1788, -1.1475, -22.8184, -3.0202, 17.4299)
+material_override = ExtResource("18")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift8" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.1195, 0.2287, 1.6163, 0.0919, 0.7547, -0.6557, -2.1317, 0.1526, 0.8206, 19.8181, -7.9508, 18.5541)
+material_override = ExtResource("17")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift9" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.118, -0.0284, 0.2849, -0.2089, 0.3627, -0.3164, -0.3007, -0.1463, -0.8393, -18.3967, -2.6304, 16.3816)
+material_override = ExtResource("17")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.8073, -0.1118, 0.7632, 0.6424, 0.6299, -0.442, -0.7809, 0.2594, 1.4026, -11.9507, -8.7604, 20.8082)
+material_override = ExtResource("18")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift11" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.6968, 0.0976, 0.0565, -0.3005, 0.2291, 0.0935, -0.0189, -0.0451, 0.5974, 19.7852, -4.2591, 21.1399)
+material_override = ExtResource("17")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift12" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.9399, -0.0313, -1.4994, -0.7826, 0.6416, 0.2369, 1.7056, 0.2772, -0.7175, 13.9013, -6.7181, 19.2425)
+material_override = ExtResource("17")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift13" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8407, -0.1111, -0.0552, 0.3386, 0.2792, 0.0635, 0.0346, -0.0331, 0.7207, 20.9439, -6.4831, 22.2077)
+material_override = ExtResource("18")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift14" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1.0536, 0.1483, 0.5279, 0.3741, 0.4144, -0.1926, -0.7025, -0.0017, -0.8944, -9.3861, -6.7516, 18.5075)
+material_override = ExtResource("17")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift15" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.8591, 0.0691, 0.425, -0.0665, 0.3301, -0.2232, -0.5663, 0.0661, 0.6709, -10.4017, -3.4273, 22.1375)
+material_override = ExtResource("17")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Adrift16" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.0113, 0.1158, 1.4396, 0.4104, 0.5848, -0.269, -1.7863, 0.1336, -0.0709, -18.8604, -4.6505, 21.9287)
+material_override = ExtResource("18")
+cast_shadow = 0
+mesh = SubResource("Mesh_3")
+
+[node name="Tank" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.15, 0, 0, 0, 1.9, 0, 0, 0, 1.15, -9.6, 9.3, -28.6)
+material_override = ExtResource("16")
+mesh = SubResource("Mesh_11")
+
+[node name="TankLid" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.3, 0, 0, 0, 0.6, 0, 0, 0, 1.3, -9.6, 10.5, -28.6)
+material_override = ExtResource("19")
+mesh = SubResource("Mesh_12")
+
+[node name="TankLeg" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.09, 0, 0, 0, 0.6, 0, 0, 0, -0.09, -9.0313, 8.1, -28.0374)
+material_override = ExtResource("20")
+mesh = SubResource("Mesh_2")
+
+[node name="TankLeg2" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.09, 0, 0, 0, 0.6, 0, 0, 0, -0.09, -10.1622, 8.1, -28.0308)
+material_override = ExtResource("20")
+mesh = SubResource("Mesh_2")
+
+[node name="TankLeg3" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.09, 0, 0, 0, 0.6, 0, 0, 0, -0.09, -10.1696, 8.1, -29.1617)
+material_override = ExtResource("20")
+mesh = SubResource("Mesh_2")
+
+[node name="TankLeg4" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.09, 0, 0, 0, 0.6, 0, 0, 0, -0.09, -9.0387, 8.1, -29.1701)
+material_override = ExtResource("20")
+mesh = SubResource("Mesh_2")
+
+[node name="Vent" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.5, 0, 0, 0, 0.9, 0, 0, 0, 1.2, -13, 8.25, -26.6)
+material_override = ExtResource("21")
+mesh = SubResource("Mesh_3")
+
+[node name="VentFan" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.36, 0, 0, 0, 0, -0.36, 0, 0.05, 0, -13, 8.25, -25.98)
+material_override = ExtResource("5")
+mesh = SubResource("Mesh_11")
+
+[node name="Antenna" type="MeshInstance3D" parent="."]
+transform = Transform3D(-0.045, 0, 0, 0, 3.8, 0, 0, 0, -0.045, -12.4, 9.7, -29)
+material_override = ExtResource("21")
+mesh = SubResource("Mesh_13")
+
+[node name="Bar" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1.5, 0, 0.03, 0, 0, 0, 0, -0.03, -12.4, 11.4, -29)
+material_override = ExtResource("21")
+mesh = SubResource("Mesh_14")
+
+[node name="Bar2" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1.2, 0, 0.03, 0, 0, 0, 0, -0.03, -12.4, 10.98, -29)
+material_override = ExtResource("21")
+mesh = SubResource("Mesh_14")
+
+[node name="Bar3" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0.9, 0, 0.03, 0, 0, 0, 0, -0.03, -12.4, 10.56, -29)
+material_override = ExtResource("21")
+mesh = SubResource("Mesh_14")
