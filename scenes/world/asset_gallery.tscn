@@ -79,11 +79,17 @@
 [ext_resource type="PackedScene" path="res://assets/models/veh_broom_caravel.glb" id="77_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/veh_broom_reinforced.glb" id="78_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/veh_broom_turbo.glb" id="79_glb"]
+[ext_resource type="Script" path="res://scenes/world/asset_gallery.gd" id="80_script"]
+[ext_resource type="Script" path="res://scenes/main/invite_exit.gd" id="81_invite"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(240, 0.5, 140)
 
 [node name="AssetGallery" type="Node3D"]
+script = ExtResource("80_script")
+
+[node name="InviteExit" type="Node" parent="."]
+script = ExtResource("81_invite")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = ExtResource("1_env")
