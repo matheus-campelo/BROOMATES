@@ -1,10 +1,11 @@
 shader_type spatial;
-render_mode cull_disabled;
+render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 
 // Draws pieces that look different in one call (MeshMerge). Each point of the mesh brings:
 // COLOR.rgb  its color, in sRGB, times the tone of the palette at UV, if UV is on it
 // COLOR.a    1 for no glow, 0 for the strongest, in the color of the point
 // UV2        how rough it is and how much of a metal
+// Lit as the materials it stands for: a shader that names no light mode has no highlight.
 // Both sides, because the models have open shells.
 
 #include "toy.gdshaderinc"
