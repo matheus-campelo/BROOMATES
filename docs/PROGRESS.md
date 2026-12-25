@@ -378,21 +378,31 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
 **Ordem (decisão do tcortega, 25/12/2026):** um item começa quando todos os que ele espera estão mergeados na main.
 Itens que não se esperam podem andar juntos.
 
-| Item | Espera |
-| --- | --- |
-| M3.1 e M3.5 | ninguém |
-| M3.2 e M3.6 | M3.1 |
-| M3.3 | M3.2 |
-| M3.7 | M3.2 e M3.6 |
-| M3.9 | M3.2 e M3.5 |
-| M3.8 | M3.3 e M3.6 |
-| M3.10 | M3.3 e M3.9 |
-| M3.4a | M3.3, M3.7 e M3.8 |
-| M3.11 | M3.4a e M3.7 |
-| M2.11 (travessia) | M3.4a e M3.10 |
-| M3.4b (Ventania) | M2.11 e M3.4a |
+| Item | Espera | Já na main para ele |
+| --- | --- | --- |
+| M3.1 | ninguém | `module_01_` a `module_10_`: as dez cenas do mercado |
+| M3.5 | ninguém | `prop_shopping_cart`, `trap_spring_mine` e os `loot_` de metal, que o Ímã puxa |
+| M3.2 | M3.1 | `module_01_` a `module_05_`, e `env_` para o cenário |
+| M3.6 | M3.1 | `prop_arcane_horn` e `prop_bait_chicken`, já em uso na buzina e na isca |
+| M3.3 | M3.2 | `module_06_` a `module_10_`, e `env_` para o cenário |
+| M3.7 | M3.2 e M3.6 | `enemy_pigeon` e `enemy_inspector` |
+| M3.9 | M3.2 e M3.5 | `trap_industrial_fan`, `trap_spring_mine` e `trap_conveyor` |
+| M3.8 | M3.3 e M3.6 | `enemy_mannequin` e `enemy_rift_shadow` |
+| M3.10 | M3.3 e M3.9 | `puzzle_weight_plate_door` e `puzzle_launch_seesaw` |
+| M3.4a | M3.3, M3.7 e M3.8 | `prop_lantern`, `loot_cursed_toaster` e os `enemy_` do M3.7 e do M3.8 |
+| M3.11 | M3.4a e M3.7 | `cosmetic_hat_` (5), `cosmetic_beard_` (3) e `prop_radio_fenda` |
+| M2.11 (travessia) | M3.4a e M3.10 | `crossing_wind_ring`, já em uso nos anéis da rota, `crossing_balloon_chest` e `crossing_floating_debris` |
+| M3.4b (Ventania) | M2.11 e M3.4a | nenhum modelo próprio |
 
 Os itens do redesenho do voo ainda abertos (M2.0b a M2.0f e M2.14 a M2.18) continuam esperando as sessões do protótipo e não seguram o M3.
+
+**Arte que já está na main (25/12/2026):** os 77 modelos do Matheus entraram no merge `94be925`.
+A última coluna traz o começo do nome dos arquivos, todos em `assets/models/`.
+Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substituir o trabalho dele.
+
+- **Mercado:** as dez cenas estão em `scenes/world/modules/`, com colisão e `module_connectors`. As de 2 a 10 só têm isso e o modelo: pontos de loot, altares e lugares para ninhos e armadilhas entram no M3.2 (2 a 5) e no M3.3 (6 a 10).
+- **Só o modelo pronto:** os `enemy_`, `trap_`, `puzzle_` e `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. `scenes/enemies/variants/` está vazia, só com o `.gitkeep`.
+- **Chamadas de desenho:** as 669 do M2.12 foram medidas antes destes modelos. Quem conta chamadas mede de novo na main atual. O limite continua 700.
 
 - [ ] **M3.1 — Gerador determinístico por seed + BFS (sem módulos novos)** · branch: `m3/island-generator`
   - Arquivos: `scenes/world/island_generator.gd`, testes de determinismo em `tests/run_tests.gd`
