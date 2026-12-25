@@ -103,7 +103,7 @@ Regra: transição de estado cancela ações contínuas do estado anterior (turb
 O que estava segurado na hora de embarcar, desembarcar, trocar de assento ou trocar de voo só volta a valer depois de solto: correr para a vassoura segurando W não a faz subir.
 Quem tomba a pé e se levanta continua andando com a tecla que não soltou.
 O clique que devolve o mouse ao jogo, ao fechar o painel de voz ou depois do Esc, só faz isso: não dispara o guincho nem arremessa.
-O estado do Grimório e do Contrato entra no `InputGate` junto com eles.
+O `InputGate` já inclui `State.INSPECTING` (M2.4): ao erguer Grimório/Contrato, libera `move_vector` (metade da velocidade), `crouch_held`, `inspect_*_held`, olhar, ping e voz, bloqueando grab/arremesso/cast/pulo/sprint até soltar.
 
 ### 2.4 Gamepad (paridade obrigatória)
 
@@ -721,6 +721,18 @@ A roda usa só `ping_wheel` (V / RS), sem ação nova e sem pausar a partida. Em
 
 - **6 fatias (`WorldPing.Kind`):** `HERE` ("Olha aqui!"), `DANGER` ("Perigo!"), `LOOT` ("Loot / Grimório!"), `HELP` ("Ajuda!"), `BROOM` ("Voltar à vassoura!") e `SALUTE` ("Saudação Arcana!").
 - **Legendas (`SubtitleHud`):** faixa inferior central (máx. 3 linhas, fade 3,0 s, `mouse_filter = IGNORE`). Escuta `AudioManager.sfx_played` (sons críticos: `tumble`, `arcane_horn`, `fragile_impact`, `hat_detach`, `beard_detach`, `spell_copy`, `chute_open`, `ping_call`, `pant`, `spring`, `bell`, além de ganchos `inspector_*`/`mannequin_*`), `Voice` (`WizardVoice.is_talking()`) e pings recebidos.
+
+### 7.8 Grimório, Contrato e Altares (M2.4)
+
+Nó `GrimoireSync` (`scenes/objects/grimoire_sync.gd`) em `online_world.tscn`, depois do `RescueSync`. `Grimoire` herda `SharedCrate` dentro de `Crates` (index 2; `CrateSync` replica mãos/cesto/guincho/arremesso). `SpellAltar` fica na layer `1 + 10` (`513`) com `InteractArea` layer `8` e luz sem sombra (`shadow_enabled = false`). `DiegeticReader` (`scenes/player/diegetic_reader.gd`) em `WizardPlayer` ativa zoom de leitura e `InputGate.State.INSPECTING` sem pausar nem abrir menu fullscreen.
+
+| RPC (`GrimoireSync`) | Direção e modo | Parâmetros | Quando | Validação |
+| --- | --- | --- | --- | --- |
+| `request_transcribe` | qualquer jogador→host, o host inclusive, `reliable` | `altar_idx: int`, `active: bool` | Segurando `E` perto de um altar com o Grimório nas mãos | Mago a pé, não tombado, segurando `Grimoire`, altar não gasto, distância ≤2,8 m (cancela se >3,2 m), fase `EXPEDITION` (ou `PREPARATION` solo). Canaliza 3,0 s no host |
+| `share_altar` | host→todos, `reliable` | `altar_idx: int`, `spent: bool`, `ratio: float` | Progresso, cancelamento (`ratio < 0`) ou conclusão (`spent = true`) | Só o host pode chamar |
+| `share_book` | host→todos, `reliable` | `spell_ids: PackedStringArray`, `new_charges: PackedInt32Array` | Conclusão da transcrição, reset da noite e entrada de convidado | Só o host pode chamar |
+| `share_float` | host→todos, `reliable` | `state: int`, `left_s: float` | Queda no abismo (`FLOATING` 60 s em `y = -1.5`, layer `9`), resgate (`NORMAL`) ou expiração (`LOST`; desbloqueia `leaky_bucket` na Noite 1 Ciclo 1) | Só o host pode chamar |
+| `share_contract` | host→todos, `reliable` | `cycle`, `night`, `phase`, `balance`, `quota`, `paid`, `fee` | Início de noite, mudança de fase/saldo/cota e entrada de convidado | Só o host pode chamar |
 
 ## 8. Save e Persistência
 

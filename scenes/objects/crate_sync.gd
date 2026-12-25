@@ -106,7 +106,8 @@ func share_basket(crates: PackedInt32Array, laterals: PackedFloat32Array) -> voi
 ## Host to guest: where the crates are.
 @rpc("authority", "call_remote", "unreliable")
 func share_places(places: Array[PackedByteArray]) -> void:
-	for index: int in places.size():
+	var count: int = mini(places.size(), _crates.size())
+	for index: int in count:
 		_crates[index].receive(places[index], RoomClock.real())
 
 

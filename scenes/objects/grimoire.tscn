@@ -1,0 +1,113 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/objects/grimoire.gd" id="1"]
+[ext_resource type="Material" path="res://assets/materials/broom_leather.tres" id="2"]
+[ext_resource type="Material" path="res://assets/materials/broom_cream.tres" id="3"]
+[ext_resource type="Material" path="res://assets/materials/emissive_arcane.tres" id="4"]
+[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="5"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_book"]
+size = Vector3(0.36, 0.1, 0.46)
+
+[sub_resource type="BoxMesh" id="BoxMesh_closed"]
+size = Vector3(0.36, 0.1, 0.46)
+
+[sub_resource type="BoxMesh" id="BoxMesh_spine"]
+size = Vector3(0.06, 0.11, 0.47)
+
+[sub_resource type="BoxMesh" id="BoxMesh_open"]
+size = Vector3(0.62, 0.06, 0.46)
+
+[sub_resource type="BoxMesh" id="BoxMesh_aura"]
+size = Vector3(0.38, 0.02, 0.48)
+
+[sub_resource type="SphereMesh" id="SphereMesh_balloon"]
+radius = 0.28
+height = 0.56
+radial_segments = 16
+rings = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_cord"]
+top_radius = 0.012
+bottom_radius = 0.012
+height = 1.6
+radial_segments = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
+top_radius = 0.08
+bottom_radius = 0.16
+height = 12.0
+radial_segments = 12
+
+[node name="Grimoire" type="RigidBody3D" groups=["grabbable", "grimoire"]]
+collision_layer = 264
+collision_mask = 111
+mass = 2.0
+angular_damp = 1.5
+script = ExtResource("1")
+metadata/heavy = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape3D_book")
+
+[node name="HookPoint" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 0)
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="ClosedMesh" type="MeshInstance3D" parent="Visual"]
+material_override = ExtResource("2")
+mesh = SubResource("BoxMesh_closed")
+
+[node name="SpineMesh" type="MeshInstance3D" parent="Visual/ClosedMesh"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.16, 0, 0)
+material_override = ExtResource("5")
+mesh = SubResource("BoxMesh_spine")
+
+[node name="OpenMesh" type="MeshInstance3D" parent="Visual"]
+visible = false
+material_override = ExtResource("3")
+mesh = SubResource("BoxMesh_open")
+
+[node name="PagesLabel" type="Label3D" parent="Visual"]
+visible = false
+transform = Transform3D(1, 0, 0, 0, 0.866025, 0.5, 0, -0.5, 0.866025, 0, 0.24, 0)
+billboard = 1
+pixel_size = 0.0025
+modulate = Color(0.98, 0.94, 0.82, 1)
+text = "GRIMORIO"
+font_size = 36
+outline_size = 6
+
+[node name="AuraGlow" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.055, 0)
+material_override = ExtResource("4")
+mesh = SubResource("BoxMesh_aura")
+
+[node name="FloatBeacon" type="Node3D" parent="."]
+visible = false
+
+[node name="BalloonMesh" type="MeshInstance3D" parent="FloatBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.85, 0)
+material_override = ExtResource("4")
+mesh = SubResource("SphereMesh_balloon")
+
+[node name="CordMesh" type="MeshInstance3D" parent="FloatBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0)
+material_override = ExtResource("5")
+mesh = SubResource("CylinderMesh_cord")
+
+[node name="LightBeam" type="MeshInstance3D" parent="FloatBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.0, 0)
+material_override = ExtResource("4")
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_beam")
+
+[node name="TimerLabel" type="Label3D" parent="FloatBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.45, 0)
+billboard = 1
+pixel_size = 0.006
+modulate = Color(0.92, 0.78, 1, 1)
+text = "60s"
+font_size = 48
+outline_size = 8

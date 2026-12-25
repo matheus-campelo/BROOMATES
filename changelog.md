@@ -20,6 +20,30 @@ Implementar roda radial de pings com Saudação Arcana (`ping_wheel` / `V` / `RS
 - **Teto e modularidade:** todos os scripts novos ficaram entre 49 e 244 linhas efetivas (`<=250`), com `.gd.uid` gerados via Godot 4.7.2 `--import --quit`.
 - **Correções da revisão do M2.13:** adicionada supressão pontual `SubtitleHud.suppress_next_sfx(sfx_id)` chamada em `PingSync.share_ping` (evita linha duplicada `"Chamado de aliado"` e falsa legenda `"Buzina Arcana"` na `SALUTE`), e `PingSync._on_ping_chosen` agora usa `_wizard.global_position` para `SALUTE` em vez do raycast de 40 m.
 
+## 2026-12-25 — Fase 2 (Trilha A): M2.4 Grimório, Contrato diegético e Altar de transcrição
+
+### Objetivo
+Implementar o módulo **M2.4** na branch local `m2/track-a` (base `m2/base-integrated` `d26e066`):
+- `Grimoire` (`scenes/objects/grimoire.tscn`/`.gd`, herdando `SharedCrate` dentro de `Crates` em `online_world.tscn` para reaproveitar `CrateSync` sem duplicação), com abertura diegética, sinopse de páginas/sinergia/valor e estado de flutuação com farol (`FloatBeacon`) por 60s.
+- `GuildContract` (`scenes/objects/guild_contract.tscn`/`.gd`) diegético sobre o ombro (sem menu fullscreen e sem pausar).
+- `SpellAltar` (`scenes/objects/spell_altar.tscn`/`.gd`, layers `1 + 10` = `513` p/ `IslandModuleTests`, `InteractArea` layer `8`, `shadow_enabled = false`) e 3 instâncias em `Altars/Altar1..3` de `module_01_parking_lot.tscn`.
+- `DiegeticReader` (`scenes/player/diegetic_reader.gd`) em `wizard_player.tscn` + `InputGate.State.INSPECTING` em `scenes/player/input_gate.gd` (permitindo andar devagar via `inspecting` meta em `wizard_locomotion.gd`).
+- `GrimoireSync` (`scenes/objects/grimoire_sync.gd`) + `GrimoireFloat` (`scenes/objects/grimoire_float.gd`) + `GrimoireTranscribe` (`scenes/objects/grimoire_transcribe.gd`) host-autoridade: transcrição 3,0s, cancelamento/bloqueio de altar gasto, flutuação 60s (`LOST` + `leaky_bucket` na Noite 1 Ciclo 1), reset de noite e replicação de contrato.
+- Guard `manages_grimoire` em `greybox_arena.gd` e bounds check em `crate_sync.gd` (`share_places`).
+- Novo teste `tests/grimoire_contract_check.gd` e adição ao `.github/workflows/ci.yml`.
+- Documentação atualizada em `docs/CONTRACTS.md` (§2.3 e §7.8) e `docs/PROGRESS.md` (M2.4 como local, sem `[x]` falso de remoto).
+
+### Problemas encontrados e correções
+- **Teto de 250 linhas em `scenes/objects/grimoire_sync.gd` (272 linhas):** extraída a máquina de flutuação/farol para `scenes/objects/grimoire_float.gd` (`GrimoireFloat`, 45 linhas) e a máquina de transcrição para `scenes/objects/grimoire_transcribe.gd` (`GrimoireTranscribe`, 55 linhas), reduzindo `grimoire_sync.gd` para 228 linhas efetivas.
+- **`IslandModuleTests` exige layer `1 + 10` (`513`) em todo `StaticBody3D` de módulo:** `SpellAltar` criado com `collision_layer = 513` e `AltarLight.shadow_enabled = false`.
+- **Terceiro item em `Crates` (`Grimoire`):** `tests/crate_sync_check.gd` e `tests/rescue_sync_check.gd` atualizados para o array de 3 itens (`[slot, NOBODY, NOBODY]` / `[80, 100, 100]`).
+- **Transição `ON_FOOT <-> INSPECTING` no `InputGate`:** preservados `inspect_*_held` e `move_vector` ao entrar/sair de leitura para não silenciar o próprio botão que abriu o livro/contrato.
+- **RPC para convidado desconectado/fora da arena (`grimoire_sync.gd`):** substituído `.rpc(...)` por envio local + `_live_guests()` (filtrando `_crew.get_guests()` por `multiplayer.get_peers()` e `OFFLINE`), eliminando `Node not found` antes do load e `Attempt to call RPC with unknown peer ID` durante disconnect/`leave_room()`.
+- **Revisão M2.4 (`InteractionArbiter` + guincho + null-safety):** `DiegeticReader.can_start_transcribe()` impede que segurar `E` perto de um altar largue o Grimório; `GrimoireSync._tick_float()`/`GrimoireFloat.tick()` reconhecem `_winch.get_load() == _grimoire` e descongelam (`freeze = false`) no resgate pelo guincho; guard `if _grimoire != null:` estendido a `_send_book` em `reset_for_night()`. Cobertos em `tests/grimoire_contract_check.gd` junto ao bloqueio de ações em `InputGate.State.INSPECTING`.
+- **Primeiro `--import --quit` no worktree novo:** crash transitório `ThemeOwner::_owner_context_changed` (signal 11) antes do primeiro scan; reexecução gerou `.godot/` e `.uid` normalmente.
+
+## 2026-12-24 — Fase 1: Integração local `m2/base-integrated`
+
 ## 2026-12-24 — Fase 1: Integração local `m2/base-integrated`
 
 ### Objetivo

@@ -75,13 +75,13 @@ func _two_carry_what_three_want() -> void:
 	await _tap(2, KEY_E)
 	await _until(func() -> bool: return _probe.shown_by(0, "helpers")[WinchProbe.PAD] != NOBODY)
 	var helper: int = _probe.shown_by(0, "helpers")[WinchProbe.PAD]
-	await _all_show("helpers", [helper, NOBODY], "two more at once: one of them has its other end, in every game")
+	await _all_show("helpers", [helper, NOBODY, NOBODY], "two more at once: one of them has its other end, in every game")
 	_equal(helper in [1, 2], true, "one of the two who asked")
 	await _shows(3 - helper, "denied", "Outro aprendiz pegou a caixa primeiro")
 	var together: float = await _slowest_of([0, helper], KEY_W)
-	await _all_show("helpers", [helper, NOBODY], "walking side by side neither lets go")
+	await _all_show("helpers", [helper, NOBODY, NOBODY], "walking side by side neither lets go")
 	await _tap(helper, KEY_E)
-	await _all_show("helpers", [NOBODY, NOBODY], "the helper lets go of its end")
+	await _all_show("helpers", [NOBODY, NOBODY, NOBODY], "the helper lets go of its end")
 	await _held_by(0, "and the host still has it")
 	await _tap(0, KEY_E)
 	await _held_by(NOBODY, "put down again")
@@ -175,7 +175,7 @@ func _a_changed_game_gets_nothing() -> void:
 	_probe.cheat_at_crates.rpc_id(_net.peer_at(2), _net.peer_at(1))
 	await _wait(0.6)
 	_equal([_probe.all_show("holders"), _probe.all_show("basket")],
-			[_in_each_game([NOBODY, NOBODY]), _in_each_game([])], "forged messages give nobody a crate")
+			[_in_each_game([NOBODY, NOBODY, NOBODY]), _in_each_game([])], "forged messages give nobody a crate")
 	_equal(_off_the_host(places) < SyncProbe.SAME_PLACE_M, true, "nor move one")
 	# There is a ramp between them, which may stop it.
 	_probe.stand_at.rpc_id(_net.peer_at(3), Vector3(_crate().x - 2.5, 0.1, _crate().z))
@@ -201,7 +201,7 @@ func _who_leaves_drops_it() -> void:
 
 
 func _held_by(slot: int, text: String) -> void:
-	await _all_show("holders", [slot, NOBODY], text)
+	await _all_show("holders", [slot, NOBODY, NOBODY], text)
 
 
 func _is_in_one_place(when: String) -> void:

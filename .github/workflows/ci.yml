@@ -202,6 +202,7 @@ jobs:
             "tests/rescue_sync_check.gd|^RESCUE SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/comms_check.gd|^COMMS SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/vfx_m27d_check.gd|^VFX M27D SUMMARY: [1-9][0-9]* passed, 0 failed" \
+            "tests/grimoire_contract_check.gd|^GRIMOIRE SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/voice_check.gd|^VOICE SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/voice_echo_check.gd|^VOICE ECHO SUMMARY: [1-9][0-9]* passed, 0 failed" \
             "tests/lobby_voice_check.gd|^LOBBY VOICE SUMMARY: [1-9][0-9]* passed, 0 failed" \

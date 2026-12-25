@@ -134,6 +134,9 @@ func _arbitrate_unified_interact() -> void:
 	if partner != null and not _hands.is_busy():
 		_help_up(partner)
 		return
+	var reader: DiegeticReader = _wizard.get_node_or_null(^"DiegeticReader") as DiegeticReader
+	if reader != null and reader.can_start_transcribe():
+		return
 	if _hands.try_grab_or_release():
 		return
 	var thing: Interactable = Interactable.near(_wizard)
