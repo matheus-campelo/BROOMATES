@@ -33,21 +33,30 @@ var asker_slot: int = -1
 ## The slot of whoever this player is waiting for, or -1.
 var asked_slot: int = -1
 var bait_out: bool = false
+## What a falling player reads instead of everything else. RescueSync writes it.
+var fall_lines: PackedStringArray = ["", ""]
 
 var _seat: SeatController = null
+var _arbiter: InteractionArbiter = null
 
 
-func setup(tree: SceneTree, p1: CharacterBody3D, p2: CharacterBody3D,
+func setup(p1: CharacterBody3D, p2: CharacterBody3D,
 		broom: Node3D) -> void:
-	super(tree, p1, p2, broom)
+	super(p1, p2, broom)
 	_seat = SeatController.of(p1)
+	_arbiter = p1.get_node(^"InteractionArbiter") as InteractionArbiter
 	(p1.get_node(^"PlayerHud") as PlayerHud).set_landing_hint("")
 
 
 func _main_text(anchored: bool) -> String:
+	if not fall_lines[0].is_empty():
+		return fall_lines[0]
 	if _flag(_p1, &"is_tumbled"):
 		return ""
 	if not _seat.is_seated():
+		var friend: RemoteWizard = _arbiter.assist_target() as RemoteWizard
+		if friend != null and not CarryHands.of(_p1).is_busy():
+			return "[E] Ajudar %s a levantar" % friend.title()
 		return _on_foot_text(anchored)
 	var words: PackedStringArray = ["[E] desembarcar"] if anchored else []
 	var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
@@ -67,7 +76,7 @@ func _sub_text(_anchored: bool) -> String:
 	if asked_slot >= 0:
 		return "Esperando o Aprendiz %d trocar de lugar" % (asked_slot + 1)
 	if not _seat.is_seated():
-		return ""
+		return fall_lines[1]
 	var words: PackedStringArray = []
 	if _is_line_full():
 		var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())

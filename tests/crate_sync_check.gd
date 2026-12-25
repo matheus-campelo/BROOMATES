@@ -1,9 +1,10 @@
 extends BroomGamesCheck
 ## Three players and then a fourth pass the shared crate around: in hands, thrown,
-## in the broom's basket, dropped by who falls over or leaves.
+## in the broom's basket, between two of them, dropped by who falls over or leaves.
 ## Intent: docs/PROGRESS.md M1.4 "a caixa compartilhada e vista igual por todos os
-## clientes (host-autoridade, interpolacao)", docs/CONTRACTS.md 7 (only the host
-## decides; its gate for M1 allows 0.5 m between two games), and docs/PROGRESS.md M2.7c
+## clientes (host-autoridade, interpolacao)" and M2.9 "carregamento compartilhado por 2
+## restaura velocidade/estabilidade", docs/CONTRACTS.md 7 (only the host decides; its
+## gate for M1 allows 0.5 m between two games), and docs/PROGRESS.md M2.7c
 ## "faiscas em impacto fragil >4 m/s", which every game shows without a message for it.
 ## Run: godot --headless --path . --script res://tests/crate_sync_check.gd
 
@@ -11,13 +12,16 @@ const GATE_M: float = 0.5
 ## A heavy one is carried 1.25 m in front of the chest.
 const ARMS_M: float = 1.4
 const NOBODY: int = -1
+## How far a prompt that forgets where the hands point would still offer a crate.
+const NEAR_M: float = 1.9
+const HELP_TEXT: String = "[E] Ajudar a carregar"
 
 
 func _play() -> void:
 	await _enter_with(3)
 	await _a_guest_picks_it_up()
 	await _the_throw_lands_in_one_place()
-	await _only_one_of_two_gets_it()
+	await _two_carry_what_three_want()
 	await _it_goes_in_the_basket()
 	await _enter_with(4)
 	await _who_enters_later_sees_it_there()
@@ -63,21 +67,66 @@ func _the_throw_lands_in_one_place() -> void:
 			_in_each_game(true), "every game shows the sparks where it hit (%s)" % [first])
 
 
-func _only_one_of_two_gets_it() -> void:
-	for slot: int in [1, 2]:
+## GDD 3.3: two hands and slow, and carried by two it gets its speed back.
+func _two_carry_what_three_want() -> void:
+	for slot: int in 3:
 		await _walk_to(slot, _crate(), 1.2, 1.7)
+	await _tap(0, KEY_E)
+	await _held_by(0, "the host has it")
+	await _the_screen_offers_what_e_does()
 	_tap(1, KEY_E)
 	await _tap(2, KEY_E)
-	await _until(func() -> bool: return _probe.shown_by(0, "holders")[WinchProbe.PAD] != NOBODY)
-	var winner: int = _probe.shown_by(0, "holders")[WinchProbe.PAD]
-	await _held_by(winner, "two at once: one of them has it")
-	_equal(winner in [1, 2], true, "one of the two who asked")
-	await _shows(3 - winner, "denied", "Outro aprendiz pegou a caixa primeiro")
-	if winner == 2:
-		await _tap(2, KEY_E)
-		await _held_by(NOBODY, "put down again")
-		await _tap(1, KEY_E)
-	await _held_by(1, "the first one has it")
+	await _until(func() -> bool: return _probe.shown_by(0, "helpers")[WinchProbe.PAD] != NOBODY)
+	var helper: int = _probe.shown_by(0, "helpers")[WinchProbe.PAD]
+	await _all_show("helpers", [helper, NOBODY], "two more at once: one of them has its other end, in every game")
+	_equal(helper in [1, 2], true, "one of the two who asked")
+	await _shows(3 - helper, "denied", "Outro aprendiz pegou a caixa primeiro")
+	var together: float = await _slowest_of([0, helper], KEY_W)
+	await _all_show("helpers", [helper, NOBODY], "walking side by side neither lets go")
+	await _tap(helper, KEY_E)
+	await _all_show("helpers", [NOBODY, NOBODY], "the helper lets go of its end")
+	await _held_by(0, "and the host still has it")
+	await _tap(0, KEY_E)
+	await _held_by(NOBODY, "put down again")
+	await _walk_to(1, _crate(), 1.2, 1.7)
+	await _tap(1, KEY_E)
+	await _held_by(1, "a guest has it")
+	var alone: float = await _slowest_of([1], KEY_S)
+	_equal(together > alone * 1.25, true,
+			"two walk faster with it than one alone (%.1f and %.1f m/s)" % [together, alone])
+
+
+## A prompt that measured only the distance, up to NEAR_M, offered it to a back turned on
+## the crate, and E then answered that there was no broom near.
+func _the_screen_offers_what_e_does() -> void:
+	await _shows(1, "prompt", HELP_TEXT)
+	var side: Vector3 = _probe.own_place(1) - _crate()
+	var away: Key = KEY_D if side.x > 0.0 else KEY_A
+	_press(1, away, true)
+	await _until(func() -> bool: return HELP_TEXT not in str(_probe.shown_by(1, "prompt")))
+	var off_m: float = _probe.own_place(1).distance_to(_crate())
+	_press(1, away, false)
+	_equal(off_m < NEAR_M, true,
+			"with the back to it (%.1f m) the screen no longer offers it" % off_m)
+	await _walk_to(1, _crate(), 1.2, 1.5)
+	await _shows(1, "prompt", HELP_TEXT)
+
+
+## How fast the slowest of them walks there on its own screen, once on its way
+## and before the next wall.
+func _slowest_of(walkers: Array, key: Key) -> float:
+	for slot: int in walkers:
+		_press(slot, key, true)
+	await _wait(0.3)
+	var from: Array = walkers.map(_probe.own_place)
+	var since: int = Time.get_ticks_msec()
+	await _wait(0.7)
+	var metres: Array = range(walkers.size()).map(func(index: int) -> float:
+		return _probe.own_place(walkers[index]).distance_to(from[index]))
+	var seconds: float = (Time.get_ticks_msec() - since) / 1000.0
+	for slot: int in walkers:
+		_press(slot, key, false)
+	return metres.min() / seconds
 
 
 func _it_goes_in_the_basket() -> void:

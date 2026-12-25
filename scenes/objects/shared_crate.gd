@@ -13,9 +13,10 @@ signal placed(at: Vector3)
 ## 1/s: how fast one that was let go slides over to where the host has it.
 const SETTLE_RATE: float = 10.0
 
-## Peer id of whoever has it in hands, 0 for nobody, and how fast it left the last
-## hands. CrateSync keeps both.
+## Peer id of whoever has it in hands and of who has its other end, 0 for nobody, and
+## how fast it left the last hands. CrateSync keeps all three.
 var holder: int = 0
+var helper: int = 0
 var launch: Vector3 = Vector3.ZERO
 ## Host only: how many times it was put somewhere.
 var teleports: int = 0
@@ -30,12 +31,16 @@ func follow_host() -> void:
 	_mirror = BodyMirror.new(self)
 
 
+## The flags of a crate are its integrity in percent.
 func to_bytes(time: float) -> PackedByteArray:
-	return BodyMirror.snapshot_of(self, time, 0, teleports).to_bytes()
+	return BodyMirror.snapshot_of(self, time, roundi(ItemWorth.integrity_of(self) * 100.0),
+			teleports).to_bytes()
 
 
 func receive(bytes: PackedByteArray, now: float) -> void:
-	_mirror.receive(BodySnapshot.from_bytes(bytes), now)
+	var snapshot: BodySnapshot = BodySnapshot.from_bytes(bytes)
+	if _mirror.receive(snapshot, now):
+		ItemWorth.set_integrity(self, snapshot.flags / 100.0)
 
 
 ## is_kept while hands or the basket of this computer hold it: they place it then.

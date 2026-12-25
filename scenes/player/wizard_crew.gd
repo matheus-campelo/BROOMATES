@@ -139,7 +139,7 @@ func request_move(move: PackedByteArray) -> void:
 		return
 	var remote: RemoteWizard = wizard_of(guest) as RemoteWizard
 	var now: float = RoomClock.real()
-	if remote.is_seated():
+	if remote.is_carried():
 		referee.carry(claim, remote.global_position, now)
 		remote.receive(claim, now)
 		_fresh[guest] = move

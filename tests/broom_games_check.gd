@@ -9,6 +9,9 @@ extends GamesCheck
 const SMOOTH_M: float = 0.1
 ## m/s, for what is lost in rounding positions.
 const SAME_SPEED: float = 0.01
+## The slots, and so the seats, of whoever flies: the operator has altitude and winch.
+const PILOT: int = 0
+const OPERATOR: int = 1
 
 var _probe: WinchProbe = WinchProbe.new()
 
@@ -24,6 +27,26 @@ func _enter_with(players: int) -> void:
 	if current_scene.scene_file_path != SyncProbe.ONLINE_PATH:
 		current_scene.call(&"_depart")
 	await _until(func() -> bool: return _probe.games_showing(players) == players, ARENA_SEC)
+
+
+## Up into a hover, with the brake on.
+func _take_off() -> void:
+	_press(OPERATOR, KEY_CTRL, true)
+	_press(OPERATOR, KEY_W, true)
+	await _until(func() -> bool: return _probe.all_show("height").min() > 2.6)
+	_press(OPERATOR, KEY_W, false)
+	await _hover()
+
+
+## A second without moving first: the host lets nobody go more than 12 m at once.
+func _stand(slot: int, there: Vector3) -> void:
+	await _wait(1.0)
+	_probe.stand_at.rpc_id(_net.peer_at(slot), there)
+	await _until(func() -> bool: return _probe.place(slot).distance_to(there) < 0.5)
+
+
+func _aim(slot: int, there: Vector3) -> void:
+	_probe.look_at.rpc_id(_net.peer_at(slot), there)
 
 
 ## Down until the ground is near, then in short taps: faster is a hard landing.

@@ -6,6 +6,10 @@ extends RefCounted
 ## peso nas maos, estamina). O mago dono do estado chama process_active
 ## no tick; tombo por queda volta como pedido via trigger_tumble.
 
+const SHARED_TURN: float = 0.3
+## Whoever helps carry catches up with the one who leads, who walks as fast otherwise.
+const HELPER_SPEED: float = 1.2
+
 var _wizard: WizardPlayer = null
 var _input: PlayerInput = null
 var _posture: WizardPosture = null
@@ -40,7 +44,7 @@ func process_active(delta: float) -> void:
 		_ledge_cooldown = maxf(0.0, _ledge_cooldown - delta)
 	var was_on_floor: bool = _wizard.is_on_floor()
 	var move_dir: Vector3 = _get_move_direction()
-	var hold_weight: PlayerHands.HoldWeight = _hands.get_hold_weight()
+	var hold_weight: PlayerHands.HoldWeight = _hands.get_burden()
 	_posture.update(delta, _input.crouch_held)
 	var speed: float = _wizard.walk_speed
 	var jump_mult: float = 1.0
@@ -61,6 +65,8 @@ func process_active(delta: float) -> void:
 			* (0.88 if hold_weight == PlayerHands.HoldWeight.LIGHT else 1.0)
 	elif _posture.is_crouching():
 		speed = _wizard.crouch_speed
+	if _hands.is_helping():
+		speed *= HELPER_SPEED
 	var accel_t: float = clampf(
 		(14.0 if _wizard.is_on_floor() else 6.0) * delta, 0.0, 1.0)
 	_wizard.velocity.x = lerpf(_wizard.velocity.x, move_dir.x * speed, accel_t)
@@ -71,8 +77,8 @@ func process_active(delta: float) -> void:
 	elif _input.try_consume_jump():
 		_wizard.velocity.y = _wizard.jump_velocity * jump_mult
 	elif not _wizard.is_on_floor():
-		_wizard.velocity.y -= _wizard.gravity * delta
-		_last_air_vy = minf(_last_air_vy, _wizard.velocity.y)
+		_wizard.fall(delta)
+		_last_air_vy = _wizard.velocity.y
 	_wizard.move_and_slide()
 	if not was_on_floor and _wizard.is_on_floor():
 		var impact_speed: float = -_last_air_vy
@@ -86,10 +92,21 @@ func process_active(delta: float) -> void:
 			return
 	elif _wizard.is_on_floor():
 		_last_air_vy = 0.0
-	if move_dir.length_squared() > 0.01:
-		var target_angle: float = atan2(-move_dir.x, -move_dir.z)
-		_visual_root.rotation.y = lerp_angle(_visual_root.rotation.y,
-			target_angle, clampf(_wizard.turn_speed * delta, 0.0, 1.0))
+	_turn(delta, move_dir)
+
+
+## Towards where the wizard goes, or towards the end of the load that they help with.
+## A load on two pairs of hands swings slowly, or the helper would lose hold of it.
+func _turn(delta: float, move_dir: Vector3) -> void:
+	var facing: Vector3 = move_dir
+	if _hands.is_helping():
+		facing = _hands.get_helped_body().global_position - _wizard.global_position
+		facing.y = 0.0
+	if facing.length_squared() <= 0.01:
+		return
+	var turn_speed: float = _wizard.turn_speed * (SHARED_TURN if _hands.is_shared() else 1.0)
+	_visual_root.rotation.y = lerp_angle(_visual_root.rotation.y,
+		atan2(-facing.x, -facing.z), clampf(turn_speed * delta, 0.0, 1.0))
 
 
 ## Direcao na base da camera (compartilhada no P2) COM magnitude
