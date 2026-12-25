@@ -23,6 +23,8 @@ const QUIETEST: float = 0.2
 const STRONGEST: float = 1.6
 ## Seeds this far apart give takes of one sound that do not resemble each other.
 const TAKE_SEED_GAP: int = 7919
+## The longest that the game waits for its sounds to end. They took up to 0.1 s.
+const LAST_SOUNDS_SEC: float = 0.5
 
 var _recipes: Dictionary[StringName, SfxRecipeData] = {}
 var _streams: Dictionary[StringName, AudioStream] = {}
@@ -42,6 +44,29 @@ func _ready() -> void:
 		_voices.append(voice)
 	_mix.name = "AudioMix"
 	add_child(_mix)
+	get_tree().auto_accept_quit = false
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		_close_game()
+
+
+## Godot 4.7.2 lets go of a sound some frames after it stops. One that still plays when the
+## game ends is left behind, and a friend's voice then outlives two-voip, which mixes it.
+func _close_game() -> void:
+	get_tree().paused = true  # or something would start another sound
+	var ending: Array[WeakRef] = []
+	for kind: String in ["AudioStreamPlayer", "AudioStreamPlayer3D"]:
+		for player: Node in get_tree().root.find_children("*", kind, true, false):
+			if player.call(&"has_stream_playback"):  # `playing` is false in a paused game
+				ending.append(weakref(player.call(&"get_stream_playback")))
+				player.call(&"stop")
+	var limit: SceneTreeTimer = get_tree().create_timer(LAST_SOUNDS_SEC)
+	while limit.time_left > 0.0 and ending.any(func(sound: WeakRef) -> bool:
+			return sound.get_ref() != null):
+		await get_tree().process_frame
+	get_tree().quit()
 
 
 ## Plays it at that place in the world. False when the bank has no such sound.

@@ -83,9 +83,11 @@ func tumble() -> void:
 	wizard().trigger_tumble(Vector3(0.0, 3.0, 1.0), 1.2, true)
 
 
+## What Godot does when the player closes the window.
 @rpc("authority", "call_remote", "reliable")
 func close_game() -> void:
-	get_tree().quit()
+	get_tree().root.propagate_notification(NOTIFICATION_WM_CLOSE_REQUEST)
+	get_tree().root.close_requested.emit()
 
 
 ## Dies without a goodbye, as in a crash.
