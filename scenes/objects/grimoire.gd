@@ -8,7 +8,8 @@ extends SharedCrate
 ##       and grimoire)
 ##       |- CollisionShape3D, HookPoint (Marker3D), Halo (MeshInstance3D)
 ##       |- Halves (Node3D) > Left and Right (Node3D, hinged at the spine), each with
-##       |  Cover, Paper (MeshInstance3D) and Page (Label3D)
+##       |  Cover, Paper (MeshInstance3D), Corners (MultiMeshInstance3D) and Page (Label3D);
+##       |  on the Left, Emblem and EmblemRing (MeshInstance3D)
 ##       '- Rescue (Node3D) > Balloon, Knot, Rope, Beacon (MeshInstance3D),
 ##          Lamp (OmniLight3D), Clock (Label3D)
 

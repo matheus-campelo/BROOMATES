@@ -48,7 +48,7 @@ scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 | `hat_bounce` | chapéu ou barba (mais grave) bate no chão | feltro abafado com um leve elástico |
 | `fragile_impact` | sem evento ainda (M2.6) | vidro que trinca, quatro tinidos |
 | `spring` | sem evento ainda (M3.9) | "boing" exagerado que balança |
-| `spell_copy` | sem evento ainda (M2.4) | seis notas que sobem com riscos de pena, nos 3 s da canalização |
+| `spell_copy` | altar copiando a magia; para se a cópia for interrompida | seis notas que sobem com riscos de pena, nos 3 s da canalização |
 
 Também existem `bell` (campainha do P2), `ui_click`/`ui_denied`/`ui_confirm`
 (bus `UI`, via `play_ui`; negação de embarque e superaquecimento do turbo

@@ -1,6 +1,6 @@
 class_name GrimoireSync
 extends Node
-## What the group's grimoire has copied, and its rescue after a fall (CONTRACTS 7.6). Only
+## What the group's grimoire has copied, and its rescue after a fall (CONTRACTS 7.7). Only
 ## the host measures both, and tells the others in one message. Who holds the book and
 ## where it is belong to CrateSync.
 ##
