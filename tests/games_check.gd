@@ -52,10 +52,13 @@ func _play_as_guest() -> void:
 ## slot is the same player's. Booting a whole game is the same slow load as the arena,
 ## so it gets the same wait instead of the default.
 func _open_game(slot: int) -> void:
-	_pids.append(OS.create_process(OS.get_executable_path(), ["--headless", "--path",
-			ProjectSettings.globalize_path("res://"), "--script",
-			(get_script() as Script).resource_path, "--", "guest", str(_port), "player %d" % slot]))
+	_pids.append(OS.create_process(OS.get_executable_path(), _arguments_of(slot)))
 	await _until(func() -> bool: return _net.peer_at(slot) != 0, ARENA_SEC)
+
+
+func _arguments_of(slot: int) -> PackedStringArray:
+	return ["--headless", "--path", ProjectSettings.globalize_path("res://"), "--script",
+			(get_script() as Script).resource_path, "--", "guest", str(_port), "player %d" % slot]
 
 
 func _close_room() -> void:

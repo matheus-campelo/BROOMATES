@@ -33,6 +33,7 @@ Steam 20:31:40: Ana (76561198000000001) acabou (1000): ...
 Cada pessoa vê as conexões dela com o anfitrião e com cada um dos outros.
 No fim, cada um manda a pasta `logs`, cujo caminho está no `LEIA-ME.txt`.
 O jogo guarda os últimos 50 registros, um por vez que foi aberto.
+Num registro do Linux, os erros com `tree_exited` são inofensivos: aparecem quando alguém sai de uma sala (`CONTRACTS.md` §5.1).
 
 ## No dia
 
