@@ -19,24 +19,31 @@ jobs:
     timeout-minutes: 35
 
     steps:
-      - name: Checkout repository
+      - &checkout
+        name: Checkout repository
         uses: actions/checkout@v4
-        with:
-          lfs: true
 
-      - name: Cache Godot 4.7.2 and its export templates
+      # Every job downloads these and GitHub meters it, so the pictures of docs/ stay out.
+      - &large-files
+        name: Download the large files the game uses
+        run: git lfs pull --exclude="docs/"
+
+      - &godot-cache
+        name: Cache Godot 4.7.2 and its export templates
         uses: actions/cache@v4
         with:
           path: /tmp/godot-4.7.2
           key: godot-4.7.2-stable-${{ hashFiles('tools/build/fetch_godot.sh') }}
 
-      - name: Download Godot 4.7.2-stable (Linux) and its export templates
+      - &godot
+        name: Download Godot 4.7.2-stable (Linux) and its export templates
         run: tools/build/fetch_godot.sh /tmp/godot-4.7.2
 
       # GLB ausente/ponteiro LFS = FAIL ruidoso aqui, antes de qualquer
       # suite: sem o modelo real, os asserts de esqueleto/animacao nao
       # podem passar via fallback greybox (ver tests/wizard_visual_tests.gd).
-      - name: Verify wizard GLB is the real LFS model
+      - &wizard-model
+        name: Verify wizard GLB is the real LFS model
         run: |
           glb=assets/models/char_wizard.glb
           if [ ! -f "$glb" ]; then
@@ -50,7 +57,8 @@ jobs:
             exit 1
           fi
 
-      - name: Import project & validate scene/resource integrity
+      - &import
+        name: Import project & validate scene/resource integrity
         timeout-minutes: 10
         run: |
           set -o pipefail
@@ -124,139 +132,49 @@ jobs:
           done
           exit "$failed"
 
-      # Cada suite: exit code + grep de SCRIPT ERROR/FAIL + marcador de
-      # resumo obrigatorio. Erro de runtime que nao derruba o processo
-      # nao passa mais despercebido; hang vira FAIL pelo timeout do step.
-      - name: Run unit/contract tests (run_tests)
-        timeout-minutes: 10
-        run: |
-          set -o pipefail
-          /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
-            --headless --path . --script res://tests/run_tests.gd \
-            2>&1 | tee /tmp/run_tests.log
-          grep -E "^SUMMARY: [1-9][0-9]* passed, 0 failed" /tmp/run_tests.log
-          if grep -E "^(SCRIPT ERROR:|FAIL:|ERROR: FAIL:)" /tmp/run_tests.log; then
-            echo "::error::run_tests reported failures/script errors."
-            exit 1
-          fi
+      - name: Upload logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-build-logs
+          path: |
+            /tmp/*.log
+            builds/work/*.log
+          if-no-files-found: ignore
+          retention-days: 7
 
-      - name: Run animation, controls + carry checks
-        timeout-minutes: 10
-        run: |
-          failed=0
-          for suite in anim_arm_check anim_breath_check anim_secondary_check anim_correcoes_check controls_camera_check carry_anchor_check; do
-            echo "== tests/${suite}.gd"
-            set -o pipefail
-            /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
-              --headless --path . --script "res://tests/${suite}.gd" \
-              2>&1 | tee "/tmp/${suite}.log" || failed=1
-            if grep -E "^(SCRIPT ERROR:|FAIL:|ERROR: FAIL:)" "/tmp/${suite}.log"; then
-              echo "::error file=tests/${suite}.gd::Check reported failures/script errors."
-              failed=1
-            fi
-            if ! grep -qE "(SUMMARY: [1-9][0-9]* passed, 0 failed|^CARRY_ANCHOR: PASS)" "/tmp/${suite}.log"; then
-              echo "::error file=tests/${suite}.gd::Missing green summary marker."
-              failed=1
-            fi
-          done
-          exit "$failed"
+  # The list of suites and how each is judged are in tests/run_suites.sh. Every part runs
+  # to its end, even when a suite or another part fails, so one run names all that is broken.
+  game-suites:
+    name: Game suites (part ${{ matrix.part }} of ${{ strategy.job-total }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
 
-      # Broom feel + P2 arquitetura (Onda 3), objetivo/cargo/verbos P2
-      # (suites antes orfas, agora no CI) e audio/VFX/perf (Onda 2): asserts deterministicos
-      # (sintese com seed fixa; orcamentos de particulas). O perf so
-      # trava orcamento ESTATICO (tris/superficies/luzes com sombra):
-      # tempo de frame e impresso p/ comparacao, nunca assertado --
-      # runner compartilhado nao mede GPU/CPU de forma estavel, e
-      # fps/VRAM/draw calls reais seguem N/D headless (CONTRACTS 11).
-      - name: Run broom feel, P2, objective, cargo, audio, VFX, perf, juice, rooms, rejoin, save, menu, player sync, grimoire, night sale, spells, voice, closing + invite checks
+    steps:
+      - *checkout
+      - *large-files
+      - *godot-cache
+      - *godot
+      - *wizard-model
+      - *import
+
+      - name: Run this part of the game suites
         timeout-minutes: 25
-        run: |
-          failed=0
-          for spec in \
-            "tests/broom_feel_check.gd|^SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/p2_verbs_seat_check.gd|^P2_VERBS_SEAT: PASS" \
-            "scenes/audio/audio_sfx_check.gd|^SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "scenes/vfx/vfx_headless_check.gd|^VFX SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/perf_check.gd|^PERF SUMMARY static_budget_failures=0$" \
-            "tests/juice_integration_check.gd|^JUICE SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/comic_failure_objective_check.gd|^SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/onda3_cargo_check.gd|^ONDA3_CARGO: PASS" \
-            "tests/onda3_p2_verbs_check.gd|^ONDA3_P2_VERBS: PASS" \
-            "tests/network_manager_check.gd|^NETWORK SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/rejoin_check.gd|^REJOIN SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/save_check.gd|^SAVE SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/menu_lobby_check.gd|^MENU SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/snapshot_buffer_check.gd|^SNAPSHOT BUFFER SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/player_sync_check.gd|^PLAYER SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/broom_rules_check.gd|^BROOM RULES SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/input_states_check.gd|^INPUT STATES SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/broom_sync_check.gd|^BROOM SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/broom_pulls_check.gd|^BROOM PULLS SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/flight_modes_check.gd|^FLIGHT MODES SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/broom_crew_check.gd|^BROOM CREW SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/training_check.gd|^TRAINING SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/expedition_check.gd|^EXPEDITION SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/winch_rules_check.gd|^WINCH RULES SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/winch_sync_check.gd|^WINCH SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/crate_sync_check.gd|^CRATE SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/rescue_sync_check.gd|^RESCUE SYNC SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/grimoire_check.gd|^GRIMOIRE SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/night_sale_check.gd|^NIGHT SALE SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/signals_check.gd|^SIGNALS SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/spells_check.gd|^SPELLS SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/voice_check.gd|^VOICE SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/voice_echo_check.gd|^VOICE ECHO SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/lobby_voice_check.gd|^LOBBY VOICE SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/close_check.gd|^CLOSE SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/steam_invite_check.gd|^INVITE SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/steam_guests_check.gd|^GUESTS SUMMARY: [1-9][0-9]* passed, 0 failed" \
-            "tests/steam_route_log_check.gd|^STEAM LOG SUMMARY: [1-9][0-9]* passed, 0 failed"; do
-            script="${spec%%|*}"
-            marker="${spec#*|}"
-            log="/tmp/$(basename "${script}" .gd).log"
-            echo "== ${script}"
-            set -o pipefail
-            /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
-              --headless --path . --script "res://${script}" \
-              2>&1 | tee "$log" || failed=1
-            if grep -E "^(SCRIPT ERROR:|FAIL:|ERROR: FAIL:)|PERF verdict FAIL" "$log"; then
-              echo "::error file=${script}::Check reported failures/script errors."
-              failed=1
-            fi
-            # Scripts that name each other can keep every resource they use.
-            if grep -E "^ERROR: .*(still in use|leaked) at exit" "$log"; then
-              echo "::error file=${script}::Resources still in use at exit."
-              failed=1
-            fi
-            if ! grep -qE "$marker" "$log"; then
-              echo "::error file=${script}::Missing green summary marker."
-              failed=1
-            fi
-          done
-          exit "$failed"
-
-      # Loop E2E completo via input real: step proprio, timeout proprio,
-      # SEM retry (retry esconderia flake real de fisica).
-      - name: Run M0 loop E2E simulation
-        timeout-minutes: 15
-        run: |
-          set -o pipefail
-          /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
-            --headless --path . --script res://tests/m0_loop_simulation.gd \
-            2>&1 | tee /tmp/m0_loop_simulation.log
-          grep -E "^LOOP SUMMARY: [1-9][0-9]* passed, 0 failed" /tmp/m0_loop_simulation.log
-          if grep -E "^(SCRIPT ERROR:|FAIL:|ERROR: FAIL:)" /tmp/m0_loop_simulation.log; then
-            echo "::error::M0 loop E2E reported failures/script errors."
-            exit 1
-          fi
+        env:
+          GODOT: /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64
+        run: tests/run_suites.sh ${{ strategy.job-index }} ${{ strategy.job-total }}
 
       - name: Upload test logs on failure
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: godot-test-logs
+          name: godot-test-logs-${{ matrix.part }}
           path: |
             /tmp/*.log
-            builds/work/*.log
+            builds/suites/*.log
           if-no-files-found: ignore
           retention-days: 7
