@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/shared_crate.tscn" id="9"]
 [ext_resource type="Script" path="res://scenes/objects/crate_sync.gd" id="10"]
 [ext_resource type="PackedScene" path="res://scenes/main/flight_sign.tscn" id="11"]
+[ext_resource type="PackedScene" path="res://scenes/main/local_training.tscn" id="37"]
 [ext_resource type="PackedScene" path="res://scenes/main/low_ceiling.tscn" id="12"]
 [ext_resource type="PackedScene" path="res://scenes/world/hub_island.tscn" id="13"]
 [ext_resource type="Script" path="res://scenes/world/route.gd" id="14"]
@@ -187,3 +188,6 @@ script = ExtResource("23")
 
 [node name="SpellSight" parent="SpellSync" instance=ExtResource("24")]
 material = ExtResource("25")
+
+[node name="LocalTraining" parent="." instance=ExtResource("37")]
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 5.8, 0, 12.6)

@@ -25,6 +25,7 @@ const MESH_TRIANGLES: int = 5000  # the budget of a prop (docs/CONTRACTS.md sect
 ## Tamanho do grupo = lugares (2-4, GDD 3.2; 1 no Treino Livre, 3.6); layout vem do BroomData.
 @export_range(1, 4) var group_size: int = 2
 var flight: BroomData.Flight = BroomData.Flight.CLASSIC
+var allow_solo_flights: bool = false
 var _crew_count: int = 0
 var _cargo_kg: float = 0.0
 var _cargo_lateral_m: float = 0.0
@@ -94,13 +95,13 @@ func get_cargo() -> BroomCargo: return _cargo
 func get_winch() -> Winch: return _winch
 func get_crane() -> BroomCrane: return _crane
 func get_horn() -> ArcaneHorn: return _horn
-## Muda o tamanho do grupo (lobby): layout novo do BroomData. Never in flight with
-## people aboard: a new layout gives their seats other jobs. Only a pair flies otherwise.
+## Muda o tamanho do grupo (lobby); so dupla troca voo salvo allow_solo_flights.
 func set_group_size(size: int, how: BroomData.Flight = flight) -> bool:
 	if _crew.occupants().size() > (size if _anchored else 0):
 		return false
 	group_size = clampi(size, 1, 4)
-	flight = how if group_size == 2 else BroomData.Flight.CLASSIC
+	var can_switch: bool = group_size == 2 or (allow_solo_flights and group_size == 1)
+	flight = how if can_switch else BroomData.Flight.CLASSIC
 	_crew.configure(data.seat_layout(group_size, flight))
 	BroomCrew.place_seats(self)
 	_seat_crew()

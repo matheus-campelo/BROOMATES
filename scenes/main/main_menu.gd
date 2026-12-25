@@ -18,7 +18,6 @@ extends Node3D
 ## match_started and follow it into the arena.
 
 const LOBBY_SCENE: PackedScene = preload("res://scenes/main/lobby.tscn")
-const TRAINING_PATH: String = "res://scenes/main/game_world.tscn"
 const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
 ## Long enough to see everyone thrown into the sky.
 const DEPARTURE_SEC: float = 0.75
@@ -56,7 +55,7 @@ func _ready() -> void:
 	_enter.pressed.connect(_enter_or_cancel)
 	_address.text_submitted.connect(func(_text: String) -> void: _enter_or_cancel())
 	_address.gui_input.connect(_on_field_input)
-	_training.pressed.connect(_leave_for.bind(TRAINING_PATH))
+	_training.pressed.connect(_start_training)
 	# After the click, which is one of the sounds that have to end.
 	_quit.pressed.connect(get_tree().root.propagate_notification.bind(
 			NOTIFICATION_WM_CLOSE_REQUEST), CONNECT_DEFERRED)
@@ -103,7 +102,7 @@ func _fit_window() -> void:
 
 func _on_state_changed(state: StringName) -> void:
 	# Loading an arena leaves the menu out of the tree for a moment, still listening.
-	if state == NetworkManagerNode.CONNECTING or not is_inside_tree():
+	if state == NetworkManagerNode.CONNECTING or _net.local_training or not is_inside_tree():
 		return
 	_status.say("")
 	if _lobby != null:
@@ -217,6 +216,11 @@ func _set_joining(joining: bool) -> void:
 		_focus_first()
 	elif _join_row.visible:
 		_address.grab_focus()
+
+
+func _start_training() -> void:
+	_net.start_local_training()
+	_leave_for(ONLINE_PATH)
 
 
 func _depart() -> void:

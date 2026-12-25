@@ -94,10 +94,11 @@ func _use_horn(wizard: CharacterBody3D) -> StringName:
 
 ## The next of the three flights, for everybody aboard.
 func _change_flight() -> StringName:
-	if _broom.group_size != 2:
+	var can_switch: bool = _broom.group_size == 2 or (_broom.allow_solo_flights and _broom.group_size == 1)
+	if not can_switch:
 		return &"flight_for_pairs"
 	var next: int = (_broom.flight + 1) % BroomData.Flight.size()
-	if not _broom.is_anchored() or not _broom.set_group_size(2, next as BroomData.Flight):
+	if not _broom.is_anchored() or not _broom.set_group_size(_broom.group_size, next as BroomData.Flight):
 		return &"flight_in_the_air"
 	return &""
 
