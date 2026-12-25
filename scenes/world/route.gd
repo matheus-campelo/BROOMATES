@@ -6,7 +6,9 @@ extends Node3D
 ##
 ## Tree: OnlineWorld > Route (Node3D, on the pad at home)
 ##       |- Island (Haven: the first module, whose origin is its own pad)
+##       |- GeneratedModules (IslandBuilder: modules 02-10 connected via BFS)
 ##       |- Rings (RingSequence, made here) > Ring1..N (route_ring.tscn)
+##       |- GalleryPortal (only when NetworkManager.local_training is true)
 ##       '- Rocks and clouds (sky_rock.tscn and menu_cloud.tscn, made here)
 
 ## RingSequence listens to its parent.
@@ -15,6 +17,8 @@ signal ring_passed(ring_index: int, body: Node3D)
 const RING_SCENE: PackedScene = preload("res://scenes/world/route_ring.tscn")
 const ROCK_SCENE: PackedScene = preload("res://scenes/world/sky_rock.tscn")
 const CLOUD_SCENE: PackedScene = preload("res://scenes/main/menu_cloud.tscn")
+const GALLERY_PORTAL_SCENE: PackedScene = preload("res://scenes/world/gallery_portal.tscn")
+const GALLERY_PORTAL_OFFSET: Vector3 = Vector3(-6.2, 0.0, 2.2)
 const SCENERY_EVERY_M: float = 24.0
 ## Nothing up here can be hit, so it stays where no broom goes: outside the reach of
 ## the trip, or far below it.
@@ -23,13 +27,25 @@ const BELOW_M: float = 26.0
 
 @export var data: RouteData
 
+var island_builder: IslandBuilder = null
 var _rings: RingSequence = RingSequence.new()
 
 @onready var island: Haven = $Island
+@onready var _net: Node = get_node_or_null(^"/root/NetworkManager")
 
 
 func _ready() -> void:
 	island.position = data.island_offset()
+	island_builder = IslandBuilder.new()
+	island_builder.name = &"GeneratedModules"
+	add_child(island_builder)
+	var world_seed: int = int(_net.get(&"world_seed")) if _net != null else 0
+	island_builder.build(island, world_seed)
+	if IslandBuilder.is_local_training(_net):
+		var portal: Node3D = GALLERY_PORTAL_SCENE.instantiate() as Node3D
+		portal.name = &"GalleryPortal"
+		portal.position = GALLERY_PORTAL_OFFSET
+		add_child(portal)
 	_rings.name = &"Rings"
 	for offset: Vector3 in data.ring_offsets():
 		var ring: Area3D = RING_SCENE.instantiate() as Area3D
