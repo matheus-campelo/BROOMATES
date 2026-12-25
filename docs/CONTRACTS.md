@@ -553,6 +553,8 @@ O áudio é o do two-voip v7.0.2 com os ajustes da §7.1: Opus mono a 48 kHz, qu
 - **Volume de cada amigo (M1.7):** fica salvo pela identidade estável (§7) e vale nas próximas sessões, seja qual for a ordem de entrada. De perto também: 50 % são 6 dB a menos, e 200 % são 6 dB a mais. O mudo do próprio microfone vale até fechar o jogo, em todas as salas e partidas.
 - **Eco (M2.20):** o corte de eco do two-voip fica sempre ligado, para quem joga com caixa de som. Ele compara o microfone com o som do jogo, lido por um `AudioEffectCapture` que o two-voip põe no fim do bus `Master`: som que não passe por ali volta como eco.
 - **O som da caixa não pode chegar atrasado ao corte:** 20 a 40 ms já bastam para o eco voltar em alguns PCs. O atraso cresce quando o som da caixa falha ou quando o relógio dela corre mais que o do microfone, e o two-voip não o recupera. Por isso, uma vez por segundo, `VoiceMicrophone` descarta o que sobrou.
+- **O corte precisa aquecer antes de alguém falar:** um corte novo trata como eco tudo o que a caixa toca, até o ambiente, e leva junto as primeiras palavras do jogador. Ele só para depois de 6 s de som sem eco nenhum. Por isso `VoiceMicrophone` lhe dá 10 s de som ao abrir o jogo, e de novo quando o aparelho muda de taxa. Custa uns 70 ms. O microfone desse aquecimento leva um chiado fraco: com silêncio puro, o corte tiraria mais de quem fala junto com o amigo.
+- **O som do jogo nunca é igual dos dois lados:** o corte recomeça do zero quando o som passa de mono para estéreo, e outra vez depois de 5 min em mono. O `AudioEffectPanner` do bus `Master` deixa os lados 0,02 % diferentes, o que ninguém ouve. Sem ele, a perda volta para quem espera na sala.
 - **Saída 5.1 ou 7.1:** o corte não funciona, porque o Godot grava todos os pares de canais no mesmo `AudioEffectCapture`, um depois do outro. O eco volta como antes, e a voz não piora.
 
 Medido em 24/12/2026, da entrada do microfone de um jogo à saída do alto-falante do outro (limite: 300 ms).
@@ -582,6 +584,18 @@ São três frases do amigo por PC, e depois frases de quem está com a caixa:
 | Palavras de quem está com a caixa, falando sozinho | 83 a 94 % | 83 a 89 % |
 | Palavras de quem está com a caixa, com os dois falando juntos | 72 a 89 % | **17 a 89 %** |
 
+Desde o aquecimento do corte, nos mesmos quatro PCs, com oito jogos de cada versão medidos no mesmo dia:
+
+| | Sem o aquecimento | Com o aquecimento |
+| --- | --- | --- |
+| Tempo em que o amigo se ouve de volta enquanto fala | 0 a 26 %, média de 7 % | 0 a 18 %, média de 3 % |
+| Palavras dele reconhecidas nesse retorno | nenhuma em 23 das 24 frases | nenhuma nas 24 frases |
+| Maior atraso, até a caixa ou até o amigo | 275 ms | 259 ms |
+| Palavras de quem está com a caixa, com os dois falando juntos | 61 a 94 %, média de 80 % | **33 a 100 %, média de 71 %** |
+
+O aquecimento tem dois custos, só com caixa aberta: a última linha da tabela, e mais eco nos primeiros 5 s de um amigo que fala logo ao entrar.
+Nas gravações de 24 PCs, o tempo com som voltando nesses 5 s subiu de 24 para 31 % (média), e depois deles caiu de 15 para 11 %.
+
 Com fone, o corte não mudou nem as palavras nem o atraso.
 Nas gravações de 24 PCs reais, passadas pelo mesmo microfone do jogo, o tempo com som voltando caiu de 90 % para 8 % (mediana); no pior PC, de 100 % para 49 %.
 Com o relógio da caixa correndo mais que o do microfone, acelerado para caber em 90 s, o amigo voltava a se ouvir em até 57 % do tempo sem o descarte, e em até 9 % com ele.
@@ -603,8 +617,7 @@ Na sala (M2.21), com o corte de eco ligado, três jogos no mesmo PC Linux, por E
 | A mesma frase dita por cada um dos três | -15,4 a -16,8 dB em quem ouve |
 | Atraso até o host e até o outro cliente | 196 a 222 ms e 245 a 261 ms, uma medida por frase |
 | Alguém fala enquanto a arena abre | O microfone não é reaberto, e a frase perde de 0,20 a 0,24 s, enquanto o jogo carrega |
-| Primeira frase (5,2 s) de quem ainda ouviu pouco os amigos | O corte de eco tira de 0,3 a 0,8 s, em falhas curtas, e a primeira palavra pode sumir. Sem o corte, nada se perde |
-| Depois de ouvir duas frases dos amigos | Nada se perde |
+| Primeira frase de quem ainda ouviu pouco os amigos: sete jogos de dois, na sala e na partida, sem perda de pacotes | Nada se perde. Sem o aquecimento do corte de eco, sumiam de 0,04 a 0,26 s em cada um |
 
 A perda é o tempo em que o jogo para para carregar, então depende do PC: desenhando sem placa de vídeo, a pausa foi de 2,9 s.
 Com a pausa alongada de propósito para 0,9 e 2,2 s, o atraso voltou a 0,2 s logo na frase seguinte.
@@ -676,7 +689,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Esqueleto unificado dos magos (15–18 ossos, `BoneAttachment3D`):** sockets fixos `HatBone`, `BeardBone`, `HandR`, `HandL`, `HeadBone` (alinhado ao `HeadAnchor` de LOS do Manequim).
 - **Orçamento:** props ≤5k triângulos, módulo de ilha ≤60k, personagem ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92, `metallic` ~0; **≤2 luzes dinâmicas com sombra por módulo**, **≤700 draw calls/vista**, **≤1,5 GB VRAM** (1080p Preset Médio).
 - **Áudio:** até o passe final (M4.7), todo SFX é receita sintetizada em `data/audio/sfx_bank.tres` (§5.2), sem arquivo de áudio. Arquivo que entrar vai em OGG para `assets/audio/` (`sfx_*`, `amb_*`), normalizado a −16 LUFS integrado para SFX de gameplay. Sons importantes têm legenda (acessibilidade, GDD §7).
-- **Audio Bus Layout (`assets/audio/default_bus_layout.tres`):** `Master` ← `SFX`, `Ambience`, `Music`, `Voice`, `UI`, com um limitador no `Master` (teto de −1 dBFS). Registrado em `project.godot` (`[audio] buses/default_bus_layout`) e definido só ali.
+- **Audio Bus Layout (`assets/audio/default_bus_layout.tres`):** `Master` ← `SFX`, `Ambience`, `Music`, `Voice`, `UI`, com um limitador no `Master` (teto de −1 dBFS) e, antes dele, o `AudioEffectPanner` de que o corte de eco precisa (§7.4). Registrado em `project.godot` (`[audio] buses/default_bus_layout`) e definido só ali.
 - **Paleta (M2.7a):** as cores do cenário vêm de `assets/materials/palette_atlas.png`, e um tom é um ponto UV dele (tabela na [`docs/ART_DIRECTION.md`](ART_DIRECTION.md) §2). O mesmo ponto vale nos três usos:
   - **`toy_matte_base.tres`**, o material base: `uv1_scale` 0 e o ponto em `uv1_offset`. Outra cor é outro material com outro ponto. Num GLB com UVs próprias sobre o atlas, `uv1_scale` 1 e `uv1_offset` 0, com cada ilha de UV dentro de meia faixa (16 px de altura) centrada no ponto.
   - **`triplanar_noise.tres`**, para superfícies grandes sem desenho: o mesmo ponto, mais a mancha sutil de `toy_noise.tres` (`FastNoiseLite`) em projeção triplanar de mundo.
