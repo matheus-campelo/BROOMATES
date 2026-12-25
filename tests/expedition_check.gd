@@ -13,6 +13,8 @@ const LATE: int = 2
 ## From the middle of the pad of the island, towards home.
 const BY_THE_EDGE: Vector3 = Vector3(-3.3, 0.1, 6.0)
 const OFF_THE_EDGE: Vector3 = Vector3(-3.3, 0.1, 16.0)
+## The number of a room whose first market is short and some of the next ones are longer.
+const ROOM: int = 4
 
 var _game: GameManagerNode
 var _route: Route
@@ -27,6 +29,7 @@ func _new_probe() -> WinchProbe:
 
 func _play() -> void:
 	_game = root.get_node(^"GameManager") as GameManagerNode
+	_net.world_seed = ROOM
 	await _enter_with(2)
 	_route = current_scene.get_node(^"Route") as Route
 	_route.ring_passed.connect(func(_index: int, _broom: Node3D) -> void: _lit.append(_next_ring()))
