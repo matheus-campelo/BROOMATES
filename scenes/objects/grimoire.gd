@@ -79,9 +79,13 @@ func write(book: Array[SpellData]) -> void:
 			_economy.sale_value(book)]
 
 
-## A lost book has none.
+## In the order copied. A lost book has none.
+func get_pages() -> Array[SpellData]:
+	return _book if visible else []
+
+
 func copies_of(spell: SpellData) -> int:
-	return _book.count(spell) if visible else 0
+	return get_pages().count(spell)
 
 
 ## SAFE, LOST or the seconds left to rescue it.

@@ -152,8 +152,10 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `spell_altars` | `spell_altar.tscn` | `GrimoireSync` (§7.7), `CrewPrompts`, gerador de ilha |
 | `module_connectors` | `Marker3D` de encaixe nos módulos de ilha | `island_generator.gd` (BFS e snap) |
 | `interactable` | `Interactable` (§12.1), na layer 8: o que um mago a pé usa com E ou X | `InteractionArbiter`, `ArenaPrompts` |
+| `loot_spots` | `Marker3D` na ilha, um para cada `LootItem` | `LootSync` (§7.10) |
+| `broom_stands` | `broom_stand.tscn` | `BroomShop` (§7.10) |
 
-**Metas de item agarrável (contrato):** no `RigidBody3D` do grupo `grabbable`, `heavy: bool` (default `false`; na cena, `metadata/heavy = true`) decide peso nas mãos/animação (`PlayerHands`) e valor base no cesto; `score_value: int` opcional vence o base (pesada 150 / leve 50); `integrity: float`, de 0 a 1 (default 1), multiplica o valor. Quem lê e escreve valor e integridade é o `ItemWorth` (`scenes/objects/item_worth.gd`): `points_of`, `integrity_of`, `set_integrity`. Quem spawna loot (M2.6) seta as metas; ausência = leve, 50 e inteiro, nunca erro.
+**Metas de item agarrável (contrato):** no `RigidBody3D` do grupo `grabbable`, `heavy: bool` (default `false`; na cena, `metadata/heavy = true`) decide peso nas mãos/animação (`PlayerHands`) e valor base no cesto; `score_value: int` opcional vence o base (pesada 150 / leve 50); `integrity: float`, de 0 a 1 (default 1), multiplica o valor. Quem lê e escreve valor e integridade é o `ItemWorth` (`scenes/objects/item_worth.gd`): `points_of`, `integrity_of`, `set_integrity`. O `LootItem` (§7.10) escreve as três a partir do `ItemData`; ausência = leve, 50 e inteiro, nunca erro.
 
 ---
 
@@ -165,7 +167,8 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | --- | --- | --- |
 | `SpellData` | `data/spells/` | `id: StringName`, `display_name: String`, `theme: StringName` (`&"everyday"` \| `&"post_apoc"`), `base_value: int`, `cooldown: float`, `max_charges: int`, `noise_radius: float`, `scene_effect: PackedScene` |
 | `ItemData` | `data/items/` | `id: StringName`, `display_name: String`, `base_value: int`, `weight_kg: float`, `requires_two_hands: bool`, `is_metal: bool`, `is_scrap: bool`, `impact_damage_speed: float`, `noise_on_carry: float`, `noise_on_break: float`, `mesh_scene: PackedScene` |
-| `BroomData` | `data/brooms/` | `id: StringName`, `display_name: String`, `cost: int`, `cargo_slots: int`, `max_speed: float`, `stability: float`, `wind_resistance: float`, `winch_strength: float`, `cruise_speed: float`, `vertical_speed: float`, `yaw_rate_deg: float`, `base_mass_kg: float`, `crew_member_mass_kg: float`, `lift_accel: float`, `forward_accel: float`, `turbo_drain_per_s: float`, `turbo_regen_per_s: float`, `turbo_recover_charge: float`, `turbo_yaw_factor: float`, `impact_wobble_speed: float`, `hat_detach_impact_speed: float`, `beard_detach_impact_speed: float`, `hat_wind_speed: float`, `hat_wind_time_s: float`, `hard_landing_speed: float`, `hard_landing_tumble_s: float`, `shield_time_s: float`, `shield_cooldown_s: float`, `bait_throw_speed: float`, `bait_life_s: float`, `horn_cooldown_s: float`, `cargo_spill_speed: float`, `seats_solo: Array[BroomSeatData]` (Treino Livre, um assento só), `seats_group_2/3/4: Array[BroomSeatData]`, `seats_diagonal`/`seats_split: Array[BroomSeatData]` (dupla nos outros dois voos, §4.4) |
+| `BroomData` | `data/brooms/` | `id: StringName`, `display_name: String`, `cost: int`, `cargo_slots: int`, `max_speed: float`, `stability: float`, `wind_resistance: float`, `winch_strength: float`, `cruise_speed: float`, `vertical_speed: float`, `yaw_rate_deg: float`, `base_mass_kg: float`, `crew_member_mass_kg: float`, `lift_accel: float`, `forward_accel: float`, `turbo_drain_per_s: float`, `turbo_regen_per_s: float`, `turbo_recover_charge: float`, `turbo_yaw_factor: float`, `impact_wobble_speed: float`, `hat_detach_impact_speed: float`, `beard_detach_impact_speed: float`, `hat_wind_speed: float`, `hat_wind_time_s: float`, `hard_landing_speed: float`, `hard_landing_tumble_s: float`, `shield_time_s: float`, `shield_cooldown_s: float`, `bait_throw_speed: float`, `bait_life_s: float`, `horn_cooldown_s: float`, `cargo_spill_speed: float`, `winch_aim_cos: float` (cosseno do ângulo da mira do guincho, §4.2), `kit: PackedScene` (as peças postas na vassoura simples para virar esta), `pitch: String` (o que a oficina escreve dela) |
+| `CrewSeats` | `data/brooms/crew_seats.tres` | `solo: Array[BroomSeatData]` (Treino Livre, um assento só), `group_2`, `group_3`, `group_4`, `diagonal`/`split` (dupla nos outros dois voos, §4.4). Um arquivo só para todos os modelos, porque upgrade nunca muda quem pode jogar (GDD §3.2) |
 | `CosmeticData` | `data/cosmetics/` | `id: StringName`, `display_name: String`, `slot: StringName` (`&"hat"` \| `&"beard"`), `cost: int`, `unlock_hint: String`, `mesh_scene: PackedScene` |
 | `EconomyData` | `data/economy/` | `quota_2_players`, `quota_3_players`, `quota_4_players`, `inspection_fee`, `rescue_cost`, `copy_worth_percent` (todos `PackedInt32Array`), `pure_edition: float`, `anomalous_fusion: float`, `max_page_charges: int`, `max_equipped_pages: int` (§4.4) |
 | `RouteData` | `data/routes/` | `distance_m: float`, `climb_m: float`, `ring_count: int`, `ring_margin_m: float`, `ring_swing_m: float`, `ring_lift_m: float`, `raid_s: float` (§4.5) |
@@ -174,9 +177,13 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 
 No `SpellData`, `cooldown` é o descanso de quem lançou, em segundos; `max_charges`, o teto de cargas do grupo por noite; `noise_radius`, o raio em metros do pulso que o Fiscal vai ouvir (M3.6); e `scene_effect`, a cena do efeito (§7.9).
 
+No `ItemData`, `base_value` são as moedas de um inteiro; `impact_damage_speed`, os m/s que ele aguenta; `noise_on_carry` e `noise_on_break`, os raios em metros que o Fiscal vai ouvir (M3.6); `is_metal`, o que o Ímã Caótico puxa (M3.5); e `mesh_scene`, uma `CollisionShape3D` com as malhas dentro, para a forma e o desenho andarem juntos.
+No `CosmeticData`, `unlock_hint` é a conquista de um que não se compra, e `mesh_scene` fica vazia até o M3.11.
+No `BroomData`, `wind_resistance` ainda não muda nada: as rajadas chegam com a travessia do M2.11.
+
 ### 4.1 Vassoura (`broom.tscn`, M0.3) — sinais e API
 
-`Broom` (`RigidBody3D`, grupo `broom`, layer 3, mask 1/2/3/4/6/7) com os marcadores `Seat1` a `Seat4` (`broom_seat.tscn`) e `CargoAnchor`, o escudo `BroomShield`, o guincho `Winch`, o `BroomCrane` e a `ArcaneHorn` (§4.2). Sinais: `crew_changed()` (alguém entrou, saiu ou trocou de lugar), `anchor_engaged()`, `anchor_released()`, `cargo_changed(total_cargo_kg: float)`, `landing_state_changed(state: LandingState)` (`AIRBORNE`/`APPROACH`/`READY_TO_ANCHOR`/`ANCHORED`), `turbo_state_changed(charge: float, active: bool, overheated: bool)` (emitido em degraus de carga/estado, não por tick), `impact_wobble(impact_speed: float)`. API: `is_anchored()`, `get_cargo_kg()`, `set_cargo(kg: float, lateral_m: float)` (peso lateral entorta para o lado pesado), `set_crew_count(count: int)` (cada mago soma `crew_member_mass_kg` à massa; **não** libera input — input é por assento ocupado), `break_anchor()` (eventos/inimigos quebram a âncora; nunca há botão de âncora: a vassoura ancora sozinha devagar e a até 0,9 m do chão ou, sem ninguém acordado a bordo, quando fica 1 s parada sobre qualquer coisa que não seja um mago), `get_total_mass_kg()`, `get_landing_state()`/`is_landing_ready()`/`get_anchor_progress()`/`get_ground_clearance_m()` (`-1` sem chão no raio), `get_turbo_charge()`/`is_turbo_active()`/`is_turbo_overheated()`/`is_wobbling()`, `get_propulsion_state()` (`&"anchored"`/`&"empty_sink"`/`&"braking"`/`&"turbo"`/`&"drift"`), `apply_impact_wobble(impact_speed: float) -> bool`, `set_input_override(yaw, turbo, alt, brake)`/`clear_input_override()` (testes automatizados, mesma trava por assento), `claim_seat(occupant, preferred_index = -1)`/`release_seat(occupant)`/`swap_seats(a, b)`/`set_crew(occupants)`/`get_crew()`/`get_shield()`/`get_cargo()`/`get_winch()`/`get_crane()`/`get_horn()`/`get_seat_marker(i)`/`get_crew_count()`/`is_seat_occupied(index)`/`is_braking()`, `get_seat_count()`/`has_free_seat()`/`get_seat_definition(i)`/`set_group_size(1..4, voo)` (vazia, ou ancorada e com lugar para todos os que estão a bordo; com 1, o assento do Treino Livre vira, sobe, acelera, freia e dispara o guincho; só a dupla fica com um voo que não seja o `CLASSIC`), `flight: BroomData.Flight` (§4.4). **A lista da tripulação é a verdade:** quem senta, sai ou troca muda o `BroomCrew`, e o `SeatController` de cada mago segue `crew_changed`. **Assentos como dado:** layouts de grupo 1/2/3/4 (`BroomSeatData`: papel/eixo/verbo/marker/offset; o eixo `yaw_altitude` é o de quem voa só) vivem no `BroomData` (`seats_solo` e `seats_group_2/3/4` no `.tres`, tabela GDD §3.2); `group_size` da vassoura escolhe o layout, os assentos que o grupo não usa ficam escondidos, e o `BroomCrew` agrega eixo/verbo pelo layout lendo o snapshot `seat_*` do ocupante. Campos de tuning do turbo/impacto vivem no `BroomData` (§4): `turbo_drain_per_s`, `turbo_regen_per_s` (dobro ancorada), `turbo_recover_charge` (histerese do superaquecimento), `turbo_yaw_factor`, `impact_wobble_speed`. Embarque (`scenes/player/seat_controller.gd`, executor; quem decide é o `InteractionArbiter` pelo snapshot): perto da vassoura ancorada ocupa o assento amarrado (`preferred_seat_index` = perfil local), fica preso ao assento por um `SeatAnchor` (`RemoteTransform3D` filho do assento) e ignora a layer do casco, desliga locomoção/mãos do mago (estado `SEATED`; A/D e Shift viram yaw/turbo) e a câmera, filha do mago, segue a vassoura; desembarque só com a vassoura ancorada. Segurando item não embarca (`board_denied(&"hands_full")`). Ordem por `process_physics_priority`: `PlayerInput` `−10` → `InteractionArbiter` `−5` → mago `0` → mãos `2` → assento `3` → arena/prompts `11`. Sinais do `SeatController`: `boarded(seat_index: int)`, `disembarked()`, `seat_changed(seat_index: int)` e `settled()` (começou a escorregar para outro assento; encaixou), `asked(act: Act)` (em rede, o pedido ao host, §7.3), `board_denied(reason: StringName)` (motivos de `get_board_block_reason()`: `&"already_seated"`/`&"hands_full"`/`&"no_anchored_broom_in_range"`/`&"seat_occupied"`), `disembark_denied(reason: StringName)` (`&"not_seated"`/`&"broom_not_anchored"`, ver `get_disembark_block_reason()`). **Integração M0:** o P2 a pé embarca pelo próprio Enter (`p2_interact`) no alcance, no Seat2 amarrado. Na cena integrada a vassoura nasce instanciada no `BroomSpawnPoint` da arena e o `WizardPlayerP2` usa `color_variant=1`. Massa total = casco + tripulação + carga. Só a carga reduz subida, aceleração e guinada (efeito de peso, GDD §3.2): quatro magos voam como dois.
+`Broom` (`RigidBody3D`, grupo `broom`, layer 3, mask 1/2/3/4/6/7) com os marcadores `Seat1` a `Seat4` (`broom_seat.tscn`) e `CargoAnchor`, o escudo `BroomShield`, o guincho `Winch`, o `BroomCrane` e a `ArcaneHorn` (§4.2). Sinais: `crew_changed()` (alguém entrou, saiu ou trocou de lugar), `anchor_engaged()`, `anchor_released()`, `cargo_changed(total_cargo_kg: float)`, `landing_state_changed(state: LandingState)` (`AIRBORNE`/`APPROACH`/`READY_TO_ANCHOR`/`ANCHORED`), `turbo_state_changed(charge: float, active: bool, overheated: bool)` (emitido em degraus de carga/estado, não por tick), `impact_wobble(impact_speed: float)`. API: `is_anchored()`, `get_cargo_kg()`, `set_cargo(kg: float, lateral_m: float)` (peso lateral entorta para o lado pesado), `set_crew_count(count: int)` (cada mago soma `crew_member_mass_kg` à massa; **não** libera input — input é por assento ocupado), `break_anchor()` (eventos/inimigos quebram a âncora; nunca há botão de âncora: a vassoura ancora sozinha devagar e a até 0,9 m do chão ou, sem ninguém acordado a bordo, quando fica 1 s parada sobre qualquer coisa que não seja um mago), `get_total_mass_kg()`, `get_landing_state()`/`is_landing_ready()`/`get_anchor_progress()`/`get_ground_clearance_m()` (`-1` sem chão no raio), `get_turbo_charge()`/`is_turbo_active()`/`is_turbo_overheated()`/`is_wobbling()`, `get_propulsion_state()` (`&"anchored"`/`&"empty_sink"`/`&"braking"`/`&"turbo"`/`&"drift"`), `apply_impact_wobble(impact_speed: float) -> bool`, `set_input_override(yaw, turbo, alt, brake)`/`clear_input_override()` (testes automatizados, mesma trava por assento), `claim_seat(occupant, preferred_index = -1)`/`release_seat(occupant)`/`swap_seats(a, b)`/`set_crew(occupants)`/`get_crew()`/`get_shield()`/`get_cargo()`/`get_winch()`/`get_crane()`/`get_horn()`/`get_seat_marker(i)`/`get_crew_count()`/`is_seat_occupied(index)`/`is_braking()`, `get_seat_count()`/`has_free_seat()`/`get_seat_definition(i)`/`set_group_size(1..4, voo)` (vazia, ou ancorada e com lugar para todos os que estão a bordo; com 1, o assento do Treino Livre vira, sobe, acelera, freia e dispara o guincho; só a dupla fica com um voo que não seja o `CLASSIC`), `flight: BroomData.Flight` (§4.4). **A lista da tripulação é a verdade:** quem senta, sai ou troca muda o `BroomCrew`, e o `SeatController` de cada mago segue `crew_changed`. **Assentos como dado:** layouts de grupo 1/2/3/4 (`BroomSeatData`: papel/eixo/verbo/marker/offset; o eixo `yaw_altitude` é o de quem voa só) vivem no `CrewSeats` que todos os modelos usam (`data/brooms/crew_seats.tres`, tabela GDD §3.2); `group_size` da vassoura escolhe o layout, os assentos que o grupo não usa ficam escondidos, e o `BroomCrew` agrega eixo/verbo pelo layout lendo o snapshot `seat_*` do ocupante. Campos de tuning do turbo/impacto vivem no `BroomData` (§4): `turbo_drain_per_s`, `turbo_regen_per_s` (dobro ancorada), `turbo_recover_charge` (histerese do superaquecimento), `turbo_yaw_factor`, `impact_wobble_speed`. Embarque (`scenes/player/seat_controller.gd`, executor; quem decide é o `InteractionArbiter` pelo snapshot): perto da vassoura ancorada ocupa o assento amarrado (`preferred_seat_index` = perfil local), fica preso ao assento por um `SeatAnchor` (`RemoteTransform3D` filho do assento) e ignora a layer do casco, desliga locomoção/mãos do mago (estado `SEATED`; A/D e Shift viram yaw/turbo) e a câmera, filha do mago, segue a vassoura; desembarque só com a vassoura ancorada. Segurando item não embarca (`board_denied(&"hands_full")`). Ordem por `process_physics_priority`: `PlayerInput` `−10` → `InteractionArbiter` `−5` → mago `0` → mãos `2` → assento `3` → arena/prompts `11`. Sinais do `SeatController`: `boarded(seat_index: int)`, `disembarked()`, `seat_changed(seat_index: int)` e `settled()` (começou a escorregar para outro assento; encaixou), `asked(act: Act)` (em rede, o pedido ao host, §7.3), `board_denied(reason: StringName)` (motivos de `get_board_block_reason()`: `&"already_seated"`/`&"hands_full"`/`&"no_anchored_broom_in_range"`/`&"seat_occupied"`), `disembark_denied(reason: StringName)` (`&"not_seated"`/`&"broom_not_anchored"`, ver `get_disembark_block_reason()`). **Integração M0:** o P2 a pé embarca pelo próprio Enter (`p2_interact`) no alcance, no Seat2 amarrado. Na cena integrada a vassoura nasce instanciada no `BroomSpawnPoint` da arena e o `WizardPlayerP2` usa `color_variant=1`. Massa total = casco + tripulação + carga. Só a carga reduz subida, aceleração e guinada (efeito de peso, GDD §3.2): quatro magos voam como dois.
 
 ### 4.2 Guincho, Modo Guindaste e Buzina Arcana (M1.4)
 
@@ -190,7 +197,7 @@ Três filhos da vassoura, simulados só no host; nos clientes eles mostram o que
 
 - **A corda é uma mola só, nunca uma cadeia de corpos:** `WinchSpring` puxa o nariz da vassoura e o alvo um contra o outro, nunca empurra, e recolhe a 3 m/s até 1,7 m. O desenho é um cilindro esticado do nariz ao gancho.
 - **Alcance:** 14 m do nariz da vassoura, sem parede nem outra carga até o anel ou, com o anel dentro do chão ou da parede, até o meio do alvo: uma caixa caída sobre o próprio anel também engata. O gancho voa para o mesmo ponto que a mira achou livre (`WinchAim.way_to`). A carga que foge mais 4 m além disso escapa.
-- **Mira:** `WinchAim.pick` serve ao marcador na tela do operador e à resposta do host, então o que acende é o que engata: o alvo mais perto do centro da câmera, até 20° dele. Sem alvo, o gancho voa para onde o jogador olha e volta.
+- **Mira:** `WinchAim.pick` serve ao marcador na tela do operador e à resposta do host, então o que acende é o que engata: o alvo mais perto do centro da câmera, até 20° dele, ou até 32° com o guincho magnético da Vassoura Turbinada (`BroomData.winch_aim_cos`). Sem alvo, o gancho voa para onde o jogador olha e volta.
 - **Alvo fixo** (`StaticBody3D`): quem vem é a vassoura.
 - **Mago** (`CharacterBody3D`): sem mola. A corda encurta 4 m/s e o traz; com uma quina entre o nariz e os pés dele, ele sobe reto até passar dela. O `HookPoint` é o paraquedas, a 3,4 m do pé. O resto é da §7.6.
 - **Peso:** a parte da carga pendurada que a corda sustenta entra na conta do voo, como a do cesto. A vassoura a sustenta sem descer: o que a carga tira é subida, aceleração e guinada.
@@ -203,7 +210,7 @@ Decisões do tcortega sobre o que o GDD deixa em aberto.
 Os números são hipótese até a telemetria do M3.11, que pode recalibrá-los.
 
 - **Valor base das magias:** `SpellData.base_value` é 70 em todas, inclusive no Ímã Caótico do M3.5. Três cópias iguais rendem 70 × (100% + 60% + 40%) × 1,65 = 231, mais que as 210 de três magias diferentes, como o GDD §0.2 item 5 pede.
-- **Equipamentos à venda:** nenhum no M2. A loja vende vassouras e os cosméticos abaixo.
+- **Equipamentos à venda:** nenhum no M2. A loja vende vassouras (M2.6, §7.10) e os cosméticos abaixo, que são dados em `data/cosmetics/` à espera de quem os venda (M2.10) e das malhas (M3.11).
 - **Terminais da Ilha-Base (M2.10):** repartição pública da Guilda. Balcão de madeira, Mapa Estelar e cota em telas de tubo gordinhas com números legíveis de longe, balança e carimbo no balcão, espelho de pé com os chapéus ao lado.
 - **Chapéus e barbas** (os do GDD §6.3): os cinco comprados somam 430 moedas.
 
@@ -230,8 +237,11 @@ O que o GDD não diz e o M2.1 decidiu:
 - **Resgate sem saldo:** nunca é recusado. O saldo fica negativo e a próxima venda paga a dívida.
 - **Cópias:** cada cópia guarda o valor da ordem em que foi transcrita. Arrancar a primeira não promove a segunda.
 - **Sinergia:** quando o livro forma os dois combos, vale o maior. A soma é arredondada para a moeda mais próxima.
-- **Página repetida com 2 cargas:** a carga não passa de 2, então arrancá-la de novo só custa. Quem mostra a escolha (M2.6 e M2.10) avisa.
+- **Página repetida com 2 cargas:** a carga não passa de 2, então arrancá-la de novo só custa. A tela da página avisa (§7.10).
 - **Cota não paga:** saldo, ciclo e noite voltam ao começo, e a vassoura volta a ser a de aprendiz (M2.2). As páginas arrancadas ficam, porque o GDD §3.3 as chama de desbloqueio permanente, e os cosméticos também (GDD §2.1).
+- **Dano (M2.6):** cada m/s acima do que o item aguenta tira 10% da integridade. Uma queda de 1,6 m custa uns 11%.
+- **Vassoura nova (M2.6):** paga o preço cheio, sem nada de volta pela antiga, e nunca é pior do que a que o grupo já tem. A cota não reserva moedas: a segunda pergunta da compra diz quanto sobra e quanto a cota pede.
+- **Página arrancada (M2.6):** já vai equipada na noite seguinte, se couber nas duas. Trocar as equipadas é do M2.10.
 
 ---
 
@@ -322,7 +332,7 @@ Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`
 | `caption_heard(caption, at)` | Sai quando `play_at` toca um som cuja receita tem `caption`. A `CaptionList` escreve no canto da tela (§7.8) |
 
 - **Os sons são receitas:** `data/audio/sfx_bank.tres`, sintetizadas uma vez quando o jogo abre. Som novo é uma receita nova ali, sem código.
-- **Legenda (M2.13):** é o campo `caption` da receita, em português e curto. Só tem legenda o que o jogador precisa saber: hoje "Tombo", "Buzina", "Carga caiu" e "Algo quebrou" (que espera a quebra do M2.6). O som do Fiscal (M3.7) ganha a dele preenchendo o campo, sem código.
+- **Legenda (M2.13):** é o campo `caption` da receita, em português e curto. Só tem legenda o que o jogador precisa saber: hoje "Tombo", "Buzina", "Carga caiu" e "Algo quebrou". O som do Fiscal (M3.7) ganha a dele preenchendo o campo, sem código.
 - **Quem ouve a arena:** o `AudioDirector` de cada arena liga os sinais do jogo aos sons e não toca nada sozinho. Som nunca trafega na rede: cada computador toca o que vê acontecer.
 - **Sem corte e sem *clipping*:** são 32 vozes, e o `Master` tem um limitador em −1 dBFS. O `audio_sfx_check.gd` confere os dois com os 17 sons de quatro magos arremessados de uma vez, ouvidos a 1 m.
 - **Fechar o jogo:** a janela e o botão "Sair" passam pelo mesmo lugar, a notificação `NOTIFICATION_WM_CLOSE_REQUEST`. O `AudioManager` pausa o jogo, para todos os sons, espera o Godot soltar cada um (até 0,1 s nas medidas, 0,5 s no máximo) e só então chama `quit()`. Quem criar outro jeito de fechar propaga essa notificação a partir da raiz e nunca chama `quit()` direto: no Godot 4.7.2, som que ainda toca no fim fica para trás com o aviso `ObjectDB instances were leaked at exit`, e a voz de um amigo fica nas mãos do motor depois de o two-voip já ter saído da memória. A correção sai no 4.9 ([PR #122742](https://github.com/godotengine/godot/pull/122742)). Quem guarda o playback de um player, como a voz (§7.4), solta-o nessa mesma notificação. O `tests/close_check.gd` confere os dois jeitos em jogos de verdade.
@@ -330,7 +340,7 @@ Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`
 ### 5.3 `GameManager` e `EconomyManager` (M2.1)
 
 Só o host decide com os dois.
-Nos clientes eles repetem o que o host conta: o relógio da tempestade, a noite, o saldo e a cota.
+Nos clientes eles repetem o que o host conta: o relógio da tempestade, a noite, o saldo, a cota e a vassoura.
 É deles que o Contrato (§7.7) e as telas que vierem leem, em qualquer computador.
 Quem chama já conferiu quem pediu e a distância (§7).
 Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os testes rodam vários jogos num processo só.
@@ -342,13 +352,14 @@ Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os
 | `start_night(cycle, night)` | Põe o grupo em casa, antes daquela noite. É por aqui que o save (M2.2) retoma |
 | `call_storm(seconds)` | Começa o relógio da raid. Só na expedição e uma vez por noite: pousar na ilha de novo devolve `false` e não dá mais tempo |
 | `tell_storm(guest)` | Conta o relógio a quem entrou no meio da raid |
+| `stamps`, `stamps_given()` | Os carimbos da última noite vendida, dois números para cada `NightStamps.Award`: o lugar de quem ganhou (-1 = ninguém) e quanto. Vazio antes da primeira venda. Quem os traz é a `NightSale` (§7.10), e quem os mostra é o verso do Contrato (§7.7) |
 
 | RPC (`GameManager`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
 | `share_storm` | host→todos, o host inclusive, `reliable` | `seconds_left: int` | Uma vez por segundo com a tempestade a caminho | Só o host pode chamar. Vira `storm_timer_updated` em cada computador, e em 0 também `storm_expired`, uma vez |
-| `share_night` | host→quem já está na sala, `reliable` | `new_cycle: int`, `new_night: int`, `new_phase: StringName`, `balance: int`, `quota: int` | A cada mudança de fase, de saldo ou de cota, e quando alguém entra na sala, no meio da noite inclusive | Só o host pode chamar. O cliente passa a ter os mesmos valores e emite os mesmos `phase_changed` e `quota_updated`. `night_started` continua só do host. O save do cliente não muda (§5.4) |
+| `share_night` | host→quem já está na sala, `reliable` | `new_cycle: int`, `new_night: int`, `new_phase: StringName`, `balance: int`, `quota: int`, `broom_id: StringName` | A cada mudança de fase, de saldo ou de cota, e quando alguém entra na sala, no meio da noite inclusive | Só o host pode chamar. O cliente passa a ter os mesmos valores e emite os mesmos `phase_changed` e `quota_updated`. `night_started` continua só do host. O save do cliente não muda (§5.4) |
 
-- **Quem chama:** a `Expedition` (§12.1), quando a vassoura sai da base, pousa na ilha e volta. Ela também chama `end_night()` logo depois de `come_home()`, até a apuração do M2.6 entrar no meio.
+- **Quem chama:** a `Expedition` (§12.1), quando a vassoura sai da base, pousa na ilha e volta. Quem chama `end_night()` é a `NightSale` (§7.10), quando o grupo fecha a venda.
 - **Fim do relógio:** mudar de fase, recomeçar a noite ou sair da sala o apaga. Depois do 0 ainda não acontece nada além do aviso: a Sombra de Fenda é do M3.8.
 
 - **`end_night()`** solta o lugar de quem não voltou e abre a próxima noite. Depois da terceira, fecha o ciclo: cota paga abre o ciclo seguinte, cota não paga volta ao ciclo 1, noite 1.
@@ -359,9 +370,10 @@ Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os
 | `balance`, `quota`, `quota_covered()`, `inspection_fee()`, `rescue_cost()` | Saldo e preços do ciclo. `quota_covered()` é o `paid` de `quota_updated`: quanto da cota o saldo cobre, já separada a taxa |
 | `sale_value(book, torn = -1)`, `tear_cost(book, torn)` | Quanto o livro rende, e quanto a venda perde se o grupo guardar a página daquela posição |
 | `page_values(book)`, `synergy_of(book)` | As duas partes da conta, para a Balança mostrar |
-| `sell_book(book, torn = -1)`, `pay_rescue()` | Mexem no saldo; a venda também guarda a página arrancada |
+| `sell_book(book, torn = -1)`, `sell_loot(coins)`, `pay_rescue()` | Mexem no saldo; a venda do livro também guarda a página arrancada |
 | `pages`, `equipped`, `equip_page(id)`, `unequip_page(id)` | Cargas por noite de cada página guardada, e as que vão na próxima noite |
-| `broom_id` | A vassoura do grupo, pelo `id` do `BroomData`. Começa em `&"apprentice_broom"`. Quem vende (M2.10) desconta do saldo e troca o valor |
+| `broom_id` | A vassoura do grupo, pelo `id` do `BroomData`. Começa em `&"apprentice_broom"` |
+| `BROOMS`, `broom()`, `buy_broom(model)` | Os quatro modelos do GDD §3.2, do pior ao melhor; o que o grupo tem; e a compra, que devolve `false` sem moedas ou quando o modelo não é melhor |
 | `cosmetics_unlocked`, `unlock_cosmetic(id)` | Chapéus e barbas comprados ou conquistados. Os que já vêm com o mago (§4.3) não aparecem na lista |
 | `cosmetics_equipped`, `equip_cosmetic(slot, id)` | O que está em uso em `&"hat"` e `&"beard"`. `slot` que não está ali usa o que vem com o mago |
 | `progress_changed()` | Algo que o save guarda mudou. Quem criar um campo novo do save emite este sinal ao mudá-lo |
@@ -419,7 +431,7 @@ Regras de RPC:
 
 - Cliente **nunca** chama RPC que altere estado do mundo diretamente: envia intenção (`request_*`, ex.: `request_hands`, `request_act`, `request_cast(spell, aim)`) e o host valida distância, posse, cooldown e fase da noite antes de executar e replicar o resultado (`*_applied` / sincronização de propriedade).
 - Todo RPC novo entra nesta seção no mesmo PR: nome, direção (cliente→host ou host→todos), parâmetros tipados e validação do host.
-- RPCs do `NetworkManager` (só o host pode chamar; confiáveis, menos a `close_room`); as dos magos estão na §7.2, as da vassoura na §7.3, as da voz na §7.4, as das caixas na §7.5, as da queda na §7.6, a do Grimório na §7.7, as das magias na §7.9 e as da noite e da tempestade na §5.3:
+- RPCs do `NetworkManager` (só o host pode chamar; confiáveis, menos a `close_room`); as dos magos estão na §7.2, as da vassoura na §7.3, as da voz na §7.4, as das caixas na §7.5, as da queda na §7.6, as do Grimório na §7.7, as das magias na §7.9, as da venda e da oficina na §7.10 e as da noite e da tempestade na §5.3:
 
   | RPC | Direção | Parâmetros | Quando |
   | --- | --- | --- | --- |
@@ -678,7 +690,7 @@ A lista de aparelhos, segurar para falar, o mudo e um aparelho salvo que não ex
 ### 7.5 Caixas em rede (M1.4)
 
 Nó `CrateSync` (`scenes/objects/crate_sync.gd`) em `online_world.tscn`, depois da vassoura; as caixas são os filhos de `Crates` (`scenes/objects/shared_crate.tscn`), e o número de cada uma é a ordem delas ali.
-Só o host move caixas. O loot do M2.6 entra pelo mesmo caminho.
+Só o host move caixas. O loot (§7.10) vai pelo mesmo caminho.
 
 | RPC (`CrateSync`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
@@ -694,7 +706,7 @@ Só o host move caixas. O loot do M2.6 entra pelo mesmo caminho.
 - **Quem tomba ou sai da sala** larga a caixa ali mesmo.
 - **Mago posto em outro lugar** (o host o devolve, ou a vassoura atraca em outra ilha) leva junto o que tem nas mãos.
 - **Batida acima de 4 m/s (M2.7c):** as faíscas não passam pela rede.
-  Cada computador acha a batida na velocidade da caixa que mostra (`scenes/vfx/fragile_hits.gd`), e isso é só visual: o dano do M2.6 é decisão do host, não destas faíscas.
+  Cada computador acha a batida na velocidade da caixa que mostra (`scenes/vfx/fragile_hits.gd`), e isso é só visual: o dano ao loot é decisão do host (§7.10), não destas faíscas.
 - **Nada se perde:** caixa, chapéu ou barba que passa do limite da arena volta ao `PropReturnPoint`. O Grimório é a exceção (§7.7).
 - **Embarcar com a caixa na mão não dá:** guarde no cesto, com E perto da vassoura, ou solte antes.
 
@@ -739,14 +751,15 @@ Só o host mede as cópias e o relógio.
 | RPC (`GrimoireSync`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
 | `share_book` | host→cliente, `reliable` | `copied: PackedInt32Array` (altares já copiados, na ordem), `copying: int` (o altar que está sendo copiado, -1 = nenhum), `drift_s: float` (segundos para o resgate, -1 = a salvo, 0 = perdido) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
+| `share_bucket` | host→cliente, `reliable` | nenhum | O livro se perdeu na noite 1 do ciclo 1, e o grupo ainda não tinha o Balde furado | Só o host pode chamar. Cada computador põe `&"leaky_bucket"` em `cosmetics_unlocked` e avisa no HUD |
 
 - **Altar pelo número:** a ordem do grupo `spell_altars` na árvore, igual em todos os computadores. O gerador do M3 precisa manter essa ordem.
 - **Copiar não tem pedido:** ficar 3 s com o livro nas mãos a até 2,6 m de um altar aceso. O host já sabe quem tem o livro e onde está, então não há intenção para forjar. Sair de perto, soltar o livro ou cair recomeça a conta.
 - **Um por altar por noite:** copiado, o altar apaga em todos os computadores até a próxima noite, mesmo que o livro se perca.
 - **Livro (`Grimoire`):** `write(book)` põe nas páginas as magias, as cargas que ainda restam (§7.9) e quanto a Guilda paga, com as contas do `EconomyManager` (§5.3). Ele abre para quem o lê e enquanto copia.
 - **Queda:** fora da arena, o livro não volta ao `PropReturnPoint`: o `GreyboxArena` emite `grimoire_fell`, e ele fica preso a um balão, com um farol e um relógio de 60 s, na altura de quem está na borda. A mão de alguém, o gancho do guincho ou a Troca de Lugar (§7.9) é o resgate. Quem cai com ele na mão continua com ele no paraquedas, e só o resgate pago o deixa para trás (§7.6). Depois disso ele some até a próxima noite.
-- **Noite nova:** o livro volta em branco ao `BookStand`, ao lado do pouso da base, saindo de onde estiver, e todos os altares acendem. Hoje isso acontece assim que o grupo atraca em casa, porque a venda só entra no M2.6, entre `come_home()` e `end_night()`.
-- **Contrato (`guild_contract.tscn`):** cada mago tem o seu, filho do `HandsController`. Não é item de pegar: é uma folha que desenrola nas mãos enquanto a tecla está apertada, com a noite, o ciclo, a cota, as moedas e a taxa que este computador ouviu do host (§5.3).
+- **Noite nova:** o livro volta em branco ao `BookStand`, ao lado do pouso da base, saindo de onde estiver, e todos os altares acendem. Isso é quando a venda fecha (§7.10): até lá, as magias copiadas ficam nele.
+- **Contrato (`guild_contract.tscn`):** cada mago tem o seu, filho do `HandsController`. Não é item de pegar: é uma folha que desenrola nas mãos enquanto a tecla está apertada, com a noite, o ciclo, a cota, as moedas e a taxa que este computador ouviu do host (§5.3). Depois da primeira venda, abrir de novo mostra o verso, com os carimbos da noite, e a próxima vez a frente outra vez.
 - **Recusas e avisos no HUD:** `&"book_taken"`, `&"book_adrift"`, `&"book_lost"`, `&"contract_hands_full"`.
 
 `tests/grimoire_check.gd` joga tudo isso com três jogos no mesmo PC.
@@ -798,6 +811,33 @@ Os números são hipótese até a telemetria do M3.11, como os da §4.3.
 
 `tests/spells_check.gd` joga tudo isso com três jogos no mesmo PC.
 
+### 7.10 Loot, venda da noite e oficina (M2.6)
+
+Três nós de `online_world.tscn`: o `LootSync` (`scenes/objects/loot_sync.gd`), a `NightSale` (`scenes/world/night_sale.gd`) e a `BroomShop` (`scenes/world/broom_shop.gd`).
+Só o host mede dano, vende e soma. Os outros pedem e mostram.
+
+| RPC | Direção e modo | Parâmetros | Quando | Validação |
+| --- | --- | --- | --- | --- |
+| `NightSale.request_page` | qualquer jogador→host, o host inclusive, `reliable` | nenhum | E ou X no guichê 1: a próxima página do livro, e nenhuma depois da última | A noite está na apuração e o mago de quem enviou está no guichê (2,4 m, com folga para o atraso) |
+| `NightSale.request_sale` | qualquer jogador→host, o host inclusive, `reliable` | nenhum | O segundo E ou X no guichê 2 | A mesma, no guichê 2 |
+| `NightSale.share_page` | host→cliente, `reliable` | `torn: int` (posição no livro, -1 = nenhuma), `is_full: bool` (a página dessa magia já tem 2 cargas) | A cada escolha e quando alguém entra na arena | Só o host pode chamar |
+| `NightSale.share_sale` | host→cliente, `reliable` | `total: int` (moedas da venda), `outcome: NightSale.Outcome` (`NIGHT`, `QUOTA_PAID`, `QUOTA_MISSED`), `stamps: PackedInt32Array` (§5.3) | A venda fechou, depois do `share_night` da noite nova | Só o host pode chamar |
+| `BroomShop.request_broom` | qualquer jogador→host, o host inclusive, `reliable` | `id: StringName` | O segundo E ou X num estande | O estande existe, o mago está nele, há moedas e o modelo é melhor que o do grupo |
+| `BroomShop.share_purchase` | host→cliente, `reliable` | `id: StringName` | A compra foi feita | Só o host pode chamar. Só o carimbo, o som e, para quem não está diante do estande, o aviso: a vassoura em si vem no `share_night` |
+
+- **`LootItem`** (`scenes/objects/loot_item.tscn`): uma caixa da §7.5 com um `ItemData`. Mão, cesto, guincho e magias servem para ele sem código próprio. Um item novo é um `.tres` e uma cena com a forma.
+- **Sucata:** Lata vencida 15, Peça quebrada 25, Bateria de carro 35 e Engradado de garrafas 45, que pede as duas mãos. São sete por noite, cada uma em um `loot_spots`; a noite nova as devolve inteiras, vendidas ou não.
+- **Dano:** o host acha a batida com o `FragileHits`, o mesmo das faíscas, e muda a integridade, que já viaja com a posição (§7.5). Cada computador vê o valor cair, mostra as moedas perdidas no lugar e toca o som com a legenda "Algo quebrou". Na mão e no cesto nada quebra.
+- **O que é vendido:** o livro e a sucata que estão no `reach` da base, no chão, na mão ou no cesto. O que ficou na ilha não conta, e o livro no balão também não.
+- **Balcão (`SaleCounter`):** as duas telas têm o que este computador ouviu do host. Fora da apuração, a de venda mostra a cota, as moedas e a noite.
+- **Página:** a tela mostra quanto a venda perde sem aquela cópia e quanto o livro rende sem ela, antes de alguém confirmar.
+- **Duas vezes para valer:** `ConfirmPoint` é um `Interactable` que na primeira vez só troca as palavras e na segunda, em até 5 s, emite `confirmed`.
+- **Ninguém sai com a venda aberta:** a vassoura volta ao pouso e o HUD diz por quê (`sale_open`).
+- **Carimbos (`NightStamps`):** "Mão de Alface", para quem segurou por último o que mais perdeu moedas em batidas; "Calvo de Guerra", para quem mais perdeu chapéu ou barba; "Passageiro Clandestino", para quem menos usou os controles, com pelo menos 20 s de voo e outro a bordo para comparar. Empate fica com o lugar mais baixo. Sem ninguém, a folha diz "Nada consta".
+- **Vassoura:** todos os computadores trocam o `BroomData` e o `kit` da mesma vassoura quando `broom_id` muda, também depois de abrir um save ou de perder a cota. Quem está a bordo continua no lugar.
+
+`tests/night_sale_check.gd` joga tudo isso com três jogos no mesmo PC, e o `tests/expedition_check.gd` fecha a noite depois da viagem.
+
 ## 8. Save e Persistência
 
 - Um save local por instalação em `user://save.json`, escrito só pelo host/dono da progressão do grupo; clientes não escrevem economia.
@@ -844,12 +884,12 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - Vidro e ácido brilham (`roughness` 0,25). São as exceções à faixa fosca de 0,70–0,92.
 - **Luz sem malha de luz (M2.4):** `glow_arcane.tres` (o feixe do altar, somado ao fundo) e `glow_beacon.tres` (o farol do Grimório, misturado, senão o céu claro o apaga). Só em `CylinderMesh` sem tampas: some no topo. Nenhum dos dois é iluminado, projeta sombra ou depende do glow.
 - **Peças juntas na carga (`MeshMerge`, M2.7e):** cada peça solta custa uma draw call, e até mais quatro na sombra do sol.
-  `MeshMerge.merge(raiz, exceto)` troca as peças paradas por uma malha para cada material e mais uma, só de sombra, para todas.
+  `MeshMerge.merge(raiz, exceto, alcance)` troca as peças paradas por uma malha para cada material e mais uma, só de sombra, para todas. Com `alcance`, em metros, elas somem de mais longe que isso.
   - A cena continua editada peça por peça. Colisores, `Marker3D` e `module_connectors` não mudam.
   - Ficam de fora, com tudo o que têm dentro: nó com script, `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com `ShaderMaterial` também, porque vários shaders leem a posição dela.
   - Peça que um script move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
   - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.
-  - Já chamam: `Haven` (Ilha-Base e módulos), `Route`, `Broom`, `Winch`, `Phone` e `graphics_preset.gd`. Módulo novo com `Haven` na raiz não precisa de nada.
+  - Já chamam: `Haven` (Ilha-Base e módulos), `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`. Módulo novo com `Haven` na raiz não precisa de nada.
   - Conte as draw calls com quatro magos na cena. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
 - **Chão e folhas das ilhas (M2.7e):** `island_grass`, `island_leaf`, `island_leaf_light`, `island_rock`, `island_rock_deep` e `island_asphalt` levam a mancha de `ground_noise.tres` em projeção triplanar de mundo.
 - **Clima e preset (`scenes/main/graphics_preset.gd`):** a cena que usa o script tem `WorldEnvironment` e `Sun` como filhos diretos e troca as duas coisas em separado.
@@ -914,14 +954,14 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 
 | Nó | Tipo | Contrato |
 | :--- | :--- | :--- |
-| `HubIsland` | `Haven` (`scenes/world/hub_island.tscn`) | O gramado em volta do pátio e a vila: a repartição da Guilda, onde entram os terminais do M2.10, o orelhão e a oficina, vazia à espera da bancada de conserto (M2.15), se o M2.0f a aprovar |
+| `HubIsland` | `Haven` (`scenes/world/hub_island.tscn`) | O gramado em volta do pátio e a vila: a repartição da Guilda, com o balcão da venda (§7.10) e lugar para os outros terminais do M2.10, o orelhão e a oficina, com as três vassouras à venda. A bancada de conserto (M2.15) entra ao lado delas, se o M2.0f a aprovar |
 | `Route` | `Route` (`scenes/world/route.gd`), no pouso da base | Põe a ilha onde o `RouteData` diz (§4.5), cria os anéis e espalha pedras e nuvens onde a vassoura não chega. `light_rings(homeward)` recomeça os anéis pelo lado de onde se parte |
-| `Route/Island` | `Haven` | A ilha da noite. Hoje é o módulo 1, o estacionamento |
+| `Route/Island` | `Haven` | A ilha da noite. Hoje é o módulo 1, o estacionamento, com sete `loot_spots` |
 | `BookStand` | `scenes/objects/book_stand.tscn`, ao lado do pouso | Onde o Grimório começa cada noite (§7.7) |
 | `MarketLight` | `MarketLight` (`scenes/world/market_light.gd`), depois da rota | Leva a luz da base à do Mercadinho entre 170 e 40 m da ilha, pela câmera de cada tela (§10) |
 | `HubIsland/Dock` e `VillageGreen` | `dock.tscn` e `village_green.tscn` | Só enfeite, sem colisor: deque, postes, cordas e luzes; grama, flores, telhas e hera |
 | `Route/Island/Dressing` | `market_dressing.tscn` | Só enfeite do estacionamento, sem colisor: neons, vitrines, hera, rachaduras, poças e destroços |
-| `Expedition` | `Expedition` (`scenes/world/expedition.gd`), depois da rota | A viagem: chama o `GameManager` (§5.3), traz quem ficou para trás e mostra o relógio |
+| `Expedition` | `Expedition` (`scenes/world/expedition.gd`), depois da rota | A viagem: chama o `GameManager` (§5.3), traz quem ficou para trás e mostra o relógio e o que falta fazer em casa |
 
 - **`Haven`:** um lugar onde a vassoura atraca. `reach` é tudo o que fica entre as bordas dele e o ar em volta; `points` tem `SpawnPointP1` a `P4`, `BroomSpawnPoint` e `PropReturnPoint`.
 - **Módulo de ilha:** a origem é o centro do pouso, no chão. Sólido opaco fica nas layers 1 e 10, e pelo menos um `Marker3D` está em `module_connectors`. `tests/island_module_tests.gd` confere isso e o orçamento da §10 em todo `scenes/world/modules/*.tscn`. Os altares são filhos do módulo, cada um com a sua `spell`; o estacionamento tem cinco: dois de Troca de Lugar, dois de Empurrão Telecinético e um de Levitação Instável.
@@ -929,7 +969,7 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 - **A noite começa** quando a vassoura sai do `reach` da base e acaba quando ela atraca na ilha e depois em casa. Dar meia-volta não gasta a noite.
 - **Sozinho não há expedição:** a vassoura volta ao pouso da base e o HUD diz por quê (`expedition_needs_crew`). Quem ficou sozinho no meio da noite pode continuar.
 - **Treino Livre:** o host sozinho na sala aperta "Treino livre" e joga na mesma cena, com o assento único da §4.1. As caixas e o poste do pátio são os alvos do guincho, e cair não custa nada (§7.6).
-- **`Interactable`** (`scenes/world/interactable.gd`): `Area3D` que diz para que serve (`words`, com a tecla) e emite `used(wizard)` só na tela de quem usou, a até 2,4 m. No E, vem depois do item e antes da vassoura.
+- **`Interactable`** (`scenes/world/interactable.gd`): `Area3D` que diz para que serve (`words`, com a tecla) e emite `used(wizard)` só na tela de quem usou, a até 2,4 m. No E, vem depois do item e antes da vassoura, menos com `comes_first`: aí vem antes de tudo, com as mãos cheias também, como o balcão durante a venda.
 - **Orelhão (`phone.tscn`):** convida amigos da Steam ou mostra o endereço da sala. Quem entra por ele cai na partida em andamento.
 
 ---

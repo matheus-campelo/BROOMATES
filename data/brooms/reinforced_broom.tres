@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="BroomData" format=3]
+
+[ext_resource type="Script" path="res://data/brooms/broom_data.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/kits/reinforced_kit.tscn" id="2"]
+
+[resource]
+script = ExtResource("1")
+id = &"reinforced_broom"
+display_name = "Vassoura Reforçada"
+cost = 500
+cargo_slots = 3
+max_speed = 12.0
+stability = 0.75
+wind_resistance = 0.45
+winch_strength = 1.3
+pitch = "3 no cesto, mais firme,
+mais veloz, guincho forte"
+kit = ExtResource("2")

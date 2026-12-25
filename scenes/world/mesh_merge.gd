@@ -23,18 +23,21 @@ const FLUSH_M: float = 12.0
 static var _box_triangles: PackedInt32Array = _join_corners()
 
 
-static func merge(root: Node3D, keep: Array[Node3D] = []) -> void:
+## Nothing under root is drawn from farther than show_m; 0 draws it from anywhere.
+static func merge(root: Node3D, keep: Array[Node3D] = [], show_m: float = 0.0) -> void:
 	var looks: Dictionary[BaseMaterial3D, Array] = {}
 	_collect(root, keep, looks)
 	var shapes: Dictionary[PrimitiveMesh, Array] = {}
 	var casters: Array = []
 	for material: BaseMaterial3D in looks:
-		_add(root, looks[material], shapes, material, GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
+		_add(root, looks[material], shapes, material,
+				GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, show_m)
 		casters += looks[material].filter(func(piece: MeshInstance3D) -> bool:
 			return piece.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF)
 	# A shadow has no color, so all of them fit in one more mesh that only casts.
 	if not casters.is_empty():
-		_add(root, casters, shapes, null, GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY)
+		_add(root, casters, shapes, null,
+				GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, show_m)
 	for material: BaseMaterial3D in looks:
 		for piece: MeshInstance3D in looks[material]:
 			piece.free()
@@ -56,11 +59,13 @@ static func _collect(node: Node, keep: Array[Node3D], looks: Dictionary[BaseMate
 
 
 static func _add(root: Node3D, pieces: Array, shapes: Dictionary[PrimitiveMesh, Array],
-		material: Material, casting: GeometryInstance3D.ShadowCastingSetting) -> void:
+		material: Material, casting: GeometryInstance3D.ShadowCastingSetting,
+		show_m: float) -> void:
 	var merged: MeshInstance3D = MeshInstance3D.new()
 	merged.mesh = _one_mesh(root, pieces, shapes)
 	merged.material_override = material
 	merged.cast_shadow = casting
+	merged.visibility_range_end = show_m
 	root.add_child(merged)
 
 

@@ -39,7 +39,6 @@ var _last_velocity: Vector3 = Vector3.ZERO
 var _turbo_signal_bucket: int = -1
 var _peak_descent: float = 0.0  # pico recente: solver amortece o contato
 @onready var _ground_ray: RayCast3D = $GroundRay
-@onready var _cargo_mesh: MeshInstance3D = $Visual/CargoMesh
 @onready var _anchor_mesh: MeshInstance3D = $Visual/AnchorMesh
 @onready var _shield: BroomShield = $BroomShield
 @onready var _cargo: BroomCargo = $BroomCargo
@@ -56,7 +55,7 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 4
 	body_entered.connect(_on_body_entered)
-	MeshMerge.merge($Visual, [_cargo_mesh, _anchor_mesh])
+	MeshMerge.merge($Visual, [_anchor_mesh])
 	_apply_mass()
 	_refresh_visuals()
 func is_anchored() -> bool: return _anchored
@@ -244,7 +243,6 @@ func _on_body_entered(body: Node) -> void:
 func _apply_mass() -> void: mass = get_total_mass_kg()
 func _refresh_visuals() -> void:
 	if not is_node_ready(): return
-	_cargo_mesh.visible = _cargo_kg > 0.5
 	_anchor_mesh.visible = _anchored or is_landing_ready()
 	var pulse: float = 1.15 + 0.2 * sin(Time.get_ticks_msec() * 0.006) if is_landing_ready() else 1.0
 	_anchor_mesh.scale = Vector3.ONE * pulse

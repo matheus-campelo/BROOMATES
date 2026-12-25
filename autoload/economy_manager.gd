@@ -1,10 +1,10 @@
 class_name EconomyManagerNode
 extends Node
-## The group's coins, what moves them and what they bought: the sale of the grimoire, the
-## torn page, the teleport rescue and the quota (GDD 3.3 and 6.2, CONTRACTS 4.4). Only the
-## host runs this; whoever calls has already checked who asked and in which phase of the
-## night. On the other computers GameManager keeps the coins, the quota and the cycle equal
-## to the host's.
+## The group's coins, what moves them and what they bought: the night's sale, the torn
+## page, the brooms, the teleport rescue and the quota (GDD 3.2, 3.3 and 6.2, CONTRACTS
+## 4.4). Only the host runs this; whoever calls has already checked who asked and in which
+## phase of the night. On the other computers GameManager keeps the coins, the quota, the
+## cycle and the broom equal to the host's.
 
 signal balance_changed(new_balance: int)
 ## paid is how much of the quota the balance covers once the inspection fee is set aside.
@@ -16,6 +16,11 @@ signal progress_changed
 
 const DATA: EconomyData = preload("res://data/economy/economy.tres")
 const FIRST_BROOM: BroomData = preload("res://data/brooms/apprentice_broom.tres")
+## Each one better than those before it.
+const BROOMS: Array[BroomData] = [FIRST_BROOM,
+		preload("res://data/brooms/reinforced_broom.tres"),
+		preload("res://data/brooms/caravel_broom.tres"),
+		preload("res://data/brooms/turbo_broom.tres")]
 
 ## Below zero while the group owes a rescue.
 var balance: int = 0:
@@ -128,6 +133,28 @@ func sell_book(book: Array[SpellData], torn: int = -1) -> void:
 		pages[spell_id] = mini(pages.get(spell_id, 0) + 1, DATA.max_page_charges)
 		torn_page_saved.emit(spell_id)
 		progress_changed.emit()
+
+
+func sell_loot(coins: int) -> void:
+	balance += coins
+
+
+## The model that the group flies; a save from another version may name one that is gone.
+func broom() -> BroomData:
+	for model: BroomData in BROOMS:
+		if model.id == broom_id:
+			return model
+	return FIRST_BROOM
+
+
+## False without the coins for it, or when it is no better than the one they have. The
+## model goes before the coins, because the coins are what GameManager tells the others by.
+func buy_broom(model: BroomData) -> bool:
+	if model.cost > balance or model.cost <= broom().cost:
+		return false
+	broom_id = model.id
+	balance -= model.cost
+	return true
 
 
 ## False when the group has no such page to add or no room for it tonight.

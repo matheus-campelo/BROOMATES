@@ -1,9 +1,10 @@
 extends BroomGamesCheck
-## Two players fly the trip of the night: out to the island and back.
+## Two players fly the trip of the night, out to the island and back, and close it.
 ## Intent: docs/PROGRESS.md M2.3 "grupo spawna na Ilha-Base, voa ate a ilha, pousa com
 ## ancora automatica e volta; travessia de 45-60s com aneis de corrente", and
-## docs/GDD.md 2.2 for the Arcane Storm that comes with the raid. M2.9 for whoever falls
-## on the way: "ou reaparece na vassoura".
+## docs/GDD.md 2.2 for the Arcane Storm that comes with the raid and for the sale that
+## closes the night at home. M2.9 for whoever falls on the way: "ou reaparece na
+## vassoura".
 ## Run: godot --headless --path . --script res://tests/expedition_check.gd
 
 const CLIMBER: int = OPERATOR
@@ -19,6 +20,10 @@ var _phases: Array[StringName] = []
 var _lit: Array[int] = []
 
 
+func _new_probe() -> WinchProbe:
+	return SaleProbe.new()
+
+
 func _play() -> void:
 	_game = root.get_node(^"GameManager") as GameManagerNode
 	await _enter_with(2)
@@ -30,6 +35,7 @@ func _play() -> void:
 	await _the_storm_is_on_its_way()
 	await _a_third_finds_them_at_the_island()
 	await _they_come_home()
+	await _the_night_ends_at_the_counter()
 	await _close_room()
 	_finish("EXPEDITION")
 
@@ -87,9 +93,31 @@ func _they_come_home() -> void:
 	_equal(_lit, [4, 3, 2, 1, 0, -1], "the same rings lead them back")
 	await _until(func() -> bool: return _all_in(home))
 	_equal(_all_in(home), true, "everybody is at home, the one who stayed behind too")
-	_equal([_phases.slice(1), _game.night], [[GameManagerNode.SETTLEMENT, GameManagerNode.PREPARATION], 2],
-			"and the next night waits for them")
-	await _all_show("objective", "", "with no storm in it")
+	_equal([_phases.slice(1), _game.night], [[GameManagerNode.SETTLEMENT], 1],
+			"and the night waits for them to close its sale")
+	await _all_show("objective", "Fechem a venda no balcão da Guilda", "which every game asks for")
+
+
+## GDD 3.6: in a flight this level the pilot turns and speeds up, while the climber seldom
+## has anything to do.
+func _the_night_ends_at_the_counter() -> void:
+	await _fly([_pad() + Vector3(0.0, 9.0, -49.0)], PILOT, CLIMBER)
+	_press(CLIMBER, KEY_CTRL, false)
+	for slot: int in [PILOT, CLIMBER, LATE]:
+		await _shows(slot, "denied", "Fechem a venda no balcão da Guilda antes de sair")
+	_equal([_game.phase, _game.night], [GameManagerNode.SETTLEMENT, 1], "nobody leaves before that")
+	var counter: SaleCounter = (_probe as SaleProbe).desk()
+	await _tap(LATE, KEY_E)
+	await _all_show("seats", [PILOT, CLIMBER, NOBODY], "the passenger gets off")
+	await _put_at(LATE, counter.sale_point)
+	await _shows(LATE, "prompt", "[E] Fechar a venda e a noite · 0 moedas")
+	await _press_twice(LATE)
+	await _all_show("objective", "", "and closes it")
+	_equal([_game.phase, _game.night], [GameManagerNode.PREPARATION, 2], "the next night waits for them")
+	_press(LATE, KEY_G, true)
+	for slot: int in [PILOT, CLIMBER, LATE]:
+		await _shows(slot, "stamps", "PASSAGEIRO CLANDESTINO · Aprendiz 2")
+	_press(LATE, KEY_G, false)
 
 
 ## Over the rings, and down on the pad there. Returns how long the broom was in the air.

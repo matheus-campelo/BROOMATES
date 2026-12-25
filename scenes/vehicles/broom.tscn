@@ -2,8 +2,8 @@
 ; do mago - cabo curvo com farol, assentos-sela c/ encosto, cesto com
 ; ripas, feixe de palha que abre p/ tras, estrela-eco e flamula.
 ; Materiais compartilhados em assets/materials/broom_*.tres.
-; Contrato: CargoMesh/AnchorMesh sao os toggles do broom.gd; frente -Z.
-[gd_scene load_steps=72 format=3]
+; Contrato: AnchorMesh e o toggle do broom.gd; frente -Z.
+[gd_scene format=3]
 
 [ext_resource type="Script" path="res://scenes/vehicles/broom.gd" id="1_broom"]
 [ext_resource type="Script" path="res://scenes/vehicles/broom_cargo.gd" id="16_cargo"]
@@ -15,7 +15,6 @@
 [ext_resource type="Resource" path="res://assets/materials/broom_leather.tres" id="7_leather"]
 [ext_resource type="Resource" path="res://assets/materials/broom_teal.tres" id="8_teal"]
 [ext_resource type="Resource" path="res://assets/materials/broom_wicker.tres" id="11_wicker"]
-[ext_resource type="Resource" path="res://assets/materials/broom_crate.tres" id="12_crate"]
 [ext_resource type="Resource" path="res://assets/materials/broom_gold.tres" id="13_gold"]
 [ext_resource type="Resource" path="res://assets/materials/broom_metal.tres" id="14_metal"]
 [ext_resource type="Resource" path="res://assets/materials/broom_lamp.tres" id="15_lamp"]
@@ -161,15 +160,6 @@ inner_radius = 0.34
 outer_radius = 0.385
 rings = 28
 ring_segments = 12
-
-[sub_resource type="BoxMesh" id="BoxMesh_42"]
-size = Vector3(0.54, 0.54, 0.54)
-
-[sub_resource type="BoxMesh" id="BoxMesh_43"]
-size = Vector3(0.58, 0.1, 0.58)
-
-[sub_resource type="BoxMesh" id="BoxMesh_44"]
-size = Vector3(0.58, 0.12, 0.03)
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_45"]
 top_radius = 0.38
@@ -426,22 +416,6 @@ mesh = SubResource("BoxMesh_40")
 transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0.1, 1.08)
 material_override = ExtResource("7_leather")
 mesh = SubResource("TorusMesh_41")
-
-[node name="CargoMesh" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.24, 1.08)
-visible = false
-material_override = ExtResource("12_crate")
-mesh = SubResource("BoxMesh_42")
-
-[node name="CargoPlankMesh" type="MeshInstance3D" parent="Visual/CargoMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
-material_override = ExtResource("4_wood_dark")
-mesh = SubResource("BoxMesh_43")
-
-[node name="CargoCrossMesh" type="MeshInstance3D" parent="Visual/CargoMesh"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.285)
-material_override = ExtResource("4_wood_dark")
-mesh = SubResource("BoxMesh_44")
 
 [node name="BristlesMesh" type="MeshInstance3D" parent="Visual"]
 transform = Transform3D(-1.3, 0, 0, 0, 0.03997, 0.9992, 0, 0.81934, -0.03277, 0, 0.02, 1.68)

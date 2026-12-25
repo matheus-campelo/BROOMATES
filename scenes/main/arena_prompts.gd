@@ -46,7 +46,7 @@ func _main_text(anchored: bool) -> String:
 func _on_foot_text(anchored: bool) -> String:
 	var at_broom: bool = anchored and _near_broom(_p1)
 	if _holding(_p1) and at_broom and not _cargo_full():
-		return "[E] Guardar no cesto (+%d pts)" % _held_value(_p1)
+		return "[E] Guardar no cesto (%s)" % _worth_text(_p1)
 	if _holding(_p1):
 		return "[F] Arremessar (segure p/ força) · [E] Soltar" \
 			+ (" (cesto cheio)" if at_broom else "")
@@ -56,7 +56,7 @@ func _on_foot_text(anchored: bool) -> String:
 	if item != null:
 		return "[E] Ajudar a carregar" if _is_carried(item) else "[E] Pegar"
 	if at_broom and _cargo_count() > 0:
-		return "[E] Embarcar · [F] Tirar caixa do cesto"
+		return "[E] Embarcar · [F] Tirar %s do cesto" % _top_of_basket()
 	if at_broom:
 		return "[E] Embarcar na vassoura"
 	var thing: Interactable = Interactable.near(_p1)
@@ -79,7 +79,7 @@ func _sub_text(anchored: bool) -> String:
 			if _p2.global_position.distance_to(_p1.global_position) <= 2.4 \
 			else "P2: corra até o P1 · [Enter] ajuda a levantar"
 	if _holding(_p2) and at_broom and not _cargo_full():
-		return "P2: [,] guardar no cesto (+%d pts) · [M] arremessar" % _held_value(_p2)
+		return "P2: [,] guardar no cesto (%s) · [M] arremessar" % _worth_text(_p2)
 	if _holding(_p2):
 		return "P2: [M] arremessar (segure p/ força) · [,] soltar · [.] agachar"
 	if CarryHands.of(_p2).is_helping():
@@ -88,7 +88,7 @@ func _sub_text(anchored: bool) -> String:
 	if _is_carried(item):
 		return "P2: [,] ajudar a carregar"
 	if at_broom and _cargo_count() > 0:
-		return "P2: [Enter] embarcar · [,] tirar caixa do cesto"
+		return "P2: [Enter] embarcar · [,] tirar %s do cesto" % _top_of_basket()
 	if at_broom:
 		return "P2: [Enter] embarcar · [,] pegar · [.] agachar"
 	if item != null:
@@ -111,5 +111,13 @@ func _item_in_reach(wizard: CharacterBody3D) -> RigidBody3D:
 	return (CarryHands.of(wizard) as PlayerHands).get_item_in_reach()
 func _is_carried(item: RigidBody3D) -> bool:
 	return item != null and not item.is_in_group(&"grabbable")
-func _held_value(wizard: CharacterBody3D) -> int:
-	return ItemWorth.points_of(CarryHands.of(wizard).get_held_body())
+func _worth_text(wizard: CharacterBody3D) -> String:
+	var held: RigidBody3D = CarryHands.of(wizard).get_held_body()
+	return ("%d moedas" if held is LootItem else "+%d pts") % ItemWorth.points_of(held)
+## What a hand at the basket would take out.
+func _top_of_basket() -> String:
+	return _name_of((_broom.get_node(^"BroomCargo") as BroomCargo).get_items()[-1].body)
+func _name_of(body: RigidBody3D) -> String:
+	if body is LootItem:
+		return (body as LootItem).data.display_name
+	return "Grimório" if body is Grimoire else "caixa"

@@ -12,9 +12,19 @@ const REACH_M: float = 2.4
 ## As the prompt shows it, key and all.
 @export var words: String
 
+## Its key works with full hands too, before putting down or picking up what is there.
+var comes_first: bool = false
+
 
 func _ready() -> void:
 	add_to_group(GROUP)
+
+
+## Whether whoever asks the host for it is there, late_m more for a guest's wizard, which
+## the host sees where it was a moment ago.
+func is_used_by(wizard: Node3D, late_m: float) -> bool:
+	return (wizard != null
+			and wizard.global_position.distance_to(global_position) <= REACH_M + late_m)
 
 
 ## The closest one within a wizard's reach, or null.

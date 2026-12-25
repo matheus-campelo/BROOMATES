@@ -29,6 +29,11 @@
 [ext_resource type="Material" path="res://assets/materials/broom_teal.tres" id="27"]
 [ext_resource type="PackedScene" path="res://scenes/world/dock.tscn" id="dock"]
 [ext_resource type="PackedScene" path="res://scenes/world/village_green.tscn" id="green"]
+[ext_resource type="PackedScene" path="res://scenes/world/sale_counter.tscn" id="28"]
+[ext_resource type="PackedScene" path="res://scenes/world/broom_stand.tscn" id="29"]
+[ext_resource type="Resource" path="res://data/brooms/reinforced_broom.tres" id="30"]
+[ext_resource type="Resource" path="res://data/brooms/caravel_broom.tres" id="31"]
+[ext_resource type="Resource" path="res://data/brooms/turbo_broom.tres" id="32"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 
@@ -905,98 +910,6 @@ mesh = SubResource("BoxMesh_1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.47, -1.8)
 shape = SubResource("BoxShape3D_7")
 
-[node name="Shutter" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(2.2, 0, 0, 0, 1.25, 0, 0, 0, 0.1, -3.2, 1.85, -1.74)
-material_override = ExtResource("17")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
-[node name="Slat" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(2.2, 0, 0, 0, 0.05, 0, 0, 0, 0.06, -3.2, 1.45, -1.8)
-material_override = ExtResource("18")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
-[node name="Slat2" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(2.2, 0, 0, 0, 0.05, 0, 0, 0, 0.06, -3.2, 1.72, -1.8)
-material_override = ExtResource("18")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
-[node name="Slat3" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(2.2, 0, 0, 0, 0.05, 0, 0, 0, 0.06, -3.2, 1.99, -1.8)
-material_override = ExtResource("18")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
-[node name="Slat4" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(2.2, 0, 0, 0, 0.05, 0, 0, 0, 0.06, -3.2, 2.26, -1.8)
-material_override = ExtResource("18")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
-[node name="Plate" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(0.95, 0, 0, 0, 0.34, 0, 0, 0, 0.06, -3.2, 2.72, -1.76)
-material_override = ExtResource("19")
-visibility_range_end = 45
-mesh = SubResource("BoxMesh_1")
-
-[node name="Number" type="Label3D" parent="Office"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.2, 2.72, -1.8)
-pixel_size = 0.00236
-modulate = Color(0.2, 0.14, 0.12, 1)
-text = "GUICHÊ 1"
-font_size = 72
-outline_size = 0
-cast_shadow = 0
-visibility_range_end = 35
-
-[node name="Shutter2" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(2.2, 0, 0, 0, 1.25, 0, 0, 0, 0.1, 0, 1.85, -1.74)
-material_override = ExtResource("17")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
-[node name="Slat5" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(2.2, 0, 0, 0, 0.05, 0, 0, 0, 0.06, 0, 1.45, -1.8)
-material_override = ExtResource("18")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
-[node name="Slat6" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(2.2, 0, 0, 0, 0.05, 0, 0, 0, 0.06, 0, 1.72, -1.8)
-material_override = ExtResource("18")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
-[node name="Slat7" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(2.2, 0, 0, 0, 0.05, 0, 0, 0, 0.06, 0, 1.99, -1.8)
-material_override = ExtResource("18")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
-[node name="Slat8" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(2.2, 0, 0, 0, 0.05, 0, 0, 0, 0.06, 0, 2.26, -1.8)
-material_override = ExtResource("18")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
-[node name="Plate2" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(0.95, 0, 0, 0, 0.34, 0, 0, 0, 0.06, 0, 2.72, -1.76)
-material_override = ExtResource("19")
-visibility_range_end = 45
-mesh = SubResource("BoxMesh_1")
-
-[node name="Number2" type="Label3D" parent="Office"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 2.72, -1.8)
-pixel_size = 0.00236
-modulate = Color(0.2, 0.14, 0.12, 1)
-text = "GUICHÊ 2"
-font_size = 72
-outline_size = 0
-cast_shadow = 0
-visibility_range_end = 35
-
 [node name="Shutter3" type="MeshInstance3D" parent="Office"]
 transform = Transform3D(2.2, 0, 0, 0, 1.25, 0, 0, 0, 0.1, 3.2, 1.85, -1.74)
 material_override = ExtResource("17")
@@ -1075,39 +988,6 @@ outline_size = 14
 cast_shadow = 0
 visibility_range_end = 35
 
-[node name="Note" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(0.9471, 0.04843, 0, -0.07421, 0.61811, 0, 0, 0, 0.03, -3.2, 1.9, -1.86)
-material_override = ExtResource("6")
-visibility_range_end = 45
-mesh = SubResource("BoxMesh_1")
-
-[node name="NoteText" type="Label3D" parent="Office"]
-transform = Transform3D(-0.99694, 0.07811, 0, 0.07811, 0.99694, 0, 0, 0, -1, -3.2, 1.9, -1.885)
-pixel_size = 0.00208
-modulate = Color(0.2, 0.14, 0.12, 1)
-text = "ALMOÇO"
-font_size = 72
-outline_size = 0
-cast_shadow = 0
-visibility_range_end = 35
-
-[node name="Note2" type="MeshInstance3D" parent="Office"]
-transform = Transform3D(0.95, 0, 0, 0, 0.62, 0, 0, 0, 0.03, 0, 1.9, -1.86)
-material_override = ExtResource("6")
-visibility_range_end = 45
-mesh = SubResource("BoxMesh_1")
-
-[node name="NoteText2" type="Label3D" parent="Office"]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 1.9, -1.885)
-pixel_size = 0.00208
-modulate = Color(0.2, 0.14, 0.12, 1)
-text = "VOLTE COM
-TRÊS VIAS"
-font_size = 72
-outline_size = 0
-cast_shadow = 0
-visibility_range_end = 35
-
 [node name="Note3" type="MeshInstance3D" parent="Office"]
 transform = Transform3D(0.9471, -0.04843, 0, 0.07421, 0.61811, 0, 0, 0, 0.03, 3.2, 1.9, -1.86)
 material_override = ExtResource("6")
@@ -1124,6 +1004,8 @@ font_size = 72
 outline_size = 0
 cast_shadow = 0
 visibility_range_end = 35
+
+[node name="SaleCounter" parent="Office" instance=ExtResource("28")]
 
 [node name="Workshop" type="StaticBody3D" parent="."]
 transform = Transform3D(0.88295, 0, -0.46947, 0, 1, 0, 0.46947, 0, 0.88295, 14.5, 0, 32.5)
@@ -1180,32 +1062,19 @@ transform = Transform3D(6.2, 0, 0, 0, 0.08, 0, 0, 0, 5, 0, 0.02, 0)
 material_override = ExtResource("21")
 mesh = SubResource("BoxMesh_1")
 
-[node name="Tape" type="MeshInstance3D" parent="Workshop"]
-transform = Transform3D(5.8, 0, 0, 0, 0.16, 0, 0, 0, 0.03, 0, 0.75, -2.42)
-material_override = ExtResource("22")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
-[node name="Tape2" type="MeshInstance3D" parent="Workshop"]
-transform = Transform3D(5.8, 0, 0, 0, 0.16, 0, 0, 0, 0.03, 0, 1.15, -2.42)
-material_override = ExtResource("22")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
-
 [node name="Board" type="MeshInstance3D" parent="Workshop"]
-transform = Transform3D(2.89603, 0.05495, 0, -0.15177, 1.04856, 0, 0, 0, 0.08, 0, 1.75, -2.5)
+transform = Transform3D(4.2, 0, 0, 0, 0.78, 0, 0, 0, 0.08, 0, 3.32, -2.5)
 material_override = ExtResource("16")
 visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="BoardText" type="Label3D" parent="Workshop"]
-transform = Transform3D(-0.99863, 0.05234, 0, 0.05234, 0.99863, 0, 0, 0, -1, 0, 1.75, -2.56)
-pixel_size = 0.00278
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.32, -2.56)
+pixel_size = 0.0035
 modulate = Color(1, 0.98, 0.9, 1)
 outline_modulate = Color(0.12, 0.1, 0.18, 1)
 text = "OFICINA DE VASSOURAS
-obra parada: verba em análise
-desde a Turma 41"
+reaberta: a verba saiu"
 font_size = 72
 outline_size = 14
 cast_shadow = 0
@@ -1230,6 +1099,18 @@ mesh = SubResource("CylinderMesh_6")
 [node name="BarrelShape" type="CollisionShape3D" parent="Workshop"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 0.55, 1.5)
 shape = SubResource("CylinderShape3D_5")
+
+[node name="Reinforced" parent="Workshop" instance=ExtResource("29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.05, 0.06, -0.5)
+broom = ExtResource("30")
+
+[node name="Caravel" parent="Workshop" instance=ExtResource("29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.5)
+broom = ExtResource("31")
+
+[node name="Turbo" parent="Workshop" instance=ExtResource("29")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.05, 0.06, -0.5)
+broom = ExtResource("32")
 
 [node name="NoticeBoard" type="StaticBody3D" parent="."]
 transform = Transform3D(0.84805, 0, 0.52992, 0, 1, 0, -0.52992, 0, 0.84805, 7.6, 0, 24.4)

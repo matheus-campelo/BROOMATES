@@ -156,7 +156,7 @@ func refresh_inputs(delta: float) -> void:
 		var input: PlayerInput = _occupant_input(occupant) as PlayerInput
 		if input != null:
 			input.poll_if_stale(delta)
-	_holding_over = _holding_over.filter(_is_holding_on)
+	_holding_over = _holding_over.filter(is_steering)
 	var hands: Array[InputSnapshot] = []
 	for seat: int in _seats.size():
 		hands.append(_input_at(seat) if _is_manned(seat) else null)
@@ -220,7 +220,7 @@ func _read(seat: int, field: StringName) -> Variant:
 	return input.get(field) if input != null else 0.0
 
 
-func _is_holding_on(occupant: Node) -> bool:
+func is_steering(occupant: Node) -> bool:
 	var input: InputSnapshot = _occupant_input(occupant) if is_instance_valid(occupant) else null
 	return input != null and (input.seat_yaw_axis != 0.0 or input.seat_alt_axis != 0.0
 			or input.seat_turbo_held or input.seat_brake_held)

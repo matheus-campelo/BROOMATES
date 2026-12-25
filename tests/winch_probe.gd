@@ -1,9 +1,9 @@
 class_name WinchProbe
 extends BroomProbe
 ## BroomProbe for the checks of the winch and the crates: also tells what each game
-## shows of the hook, the crane, the horn, whoever falls, every crate and the sparks where
-## one hits hard, and measures on the host whether they all show a crate in the same
-## place. A guest sees everything a tenth of a second late (CONTRACTS 7.1), so what
+## shows of the hook, the crane, the horn, whoever falls, the arena's crates and the sparks
+## where one hits hard, and measures on the host whether they all show a crate in the same
+## place. The loot of the island has a check of its own (night_sale_check). A guest sees everything a tenth of a second late (CONTRACTS 7.1), so what
 ## counts for a loose crate is how far it is from the way the host's crate just came, and
 ## for a held one whose hands it is in. In a guest's game it also reads the speed of the
 ## broom and the loose crates again after the physics step, which must leave the host's.
@@ -60,7 +60,8 @@ func _observe() -> Dictionary:
 				# The director puts it in its place right after adding it.
 				(func() -> void: _sparks.append((effect as Node3D).global_position)).call_deferred())
 	var crates: Array[SharedCrate] = []
-	crates.assign(shown.get_node(^"../Crates").get_children())
+	crates.assign(shown.get_node(^"../Crates").get_children().filter(
+			func(one: Node) -> bool: return not one is LootItem))
 	report.merge({
 		"crates": crates.map(func(one: SharedCrate) -> Vector3: return one.global_position),
 		"holders": crates.map(_holder_shown),
@@ -192,8 +193,9 @@ func cheat_at_crates(victim: int) -> void:
 		crates.request_hands.rpc_id(host, PlayerHands.Act.GRAB, index, Vector3.FORWARD, 0.0)
 	for act: SeatController.Act in [SeatController.Act.WINCH, SeatController.Act.CRANE, SeatController.Act.HORN]:
 		sync().request_act.rpc_id(host, act, Vector3.DOWN)
-	var elsewhere: PackedByteArray = _far_from_now().to_bytes()
-	var places: Array[PackedByteArray] = [elsewhere, elsewhere, elsewhere]
+	var places: Array[PackedByteArray] = []
+	places.resize(crates.get_node(^"../Crates").get_child_count())
+	places.fill(_far_from_now().to_bytes())
 	crates.share_places.rpc_id(victim, places)
 	crates.share_holder.rpc_id(victim, PAD, _me(), 0, Vector3.UP)
 	crates.share_basket.rpc_id(victim, PackedInt32Array([SHOP]), PackedFloat32Array([0.0]))
