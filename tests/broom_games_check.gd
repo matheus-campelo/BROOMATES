@@ -7,6 +7,8 @@ extends GamesCheck
 ## The gate of M1 allows 0.5 m. At full speed a broom that only jumps from one packet
 ## to the next moves 0.15 m too far in a tick, so a smooth one must stay below that.
 const SMOOTH_M: float = 0.1
+## m/s, for what is lost in rounding positions.
+const SAME_SPEED: float = 0.01
 
 var _probe: WinchProbe = WinchProbe.new()
 
@@ -89,6 +91,13 @@ func _flies_smoothly(how: String, seconds: float) -> void:
 	_equal([correction_m < SMOOTH_M, off_seat_m < 0.01], [true, true],
 			"%s nothing jumps and nobody is off the seat (%.3f and %.4f m, now at %.1f m/s)" % [
 			how, correction_m, off_seat_m, _probe.broom().linear_velocity.length()])
+
+
+## Over the whole check so far: the camera and the seats read it before BroomSync runs.
+func _reads_the_hosts_speed() -> void:
+	var misread: float = _probe.all_show("misread").max()
+	_equal(misread < SAME_SPEED, true,
+			"at any point of a tick a guest reads the host's speed (%.3f m/s off at worst)" % misread)
 
 
 func _hover() -> void:

@@ -26,6 +26,7 @@ func _play() -> void:
 	await _nothing_is_lost_over_the_edge()
 	await _a_changed_game_gets_nothing()
 	await _who_leaves_drops_it()
+	_reads_the_hosts_speed()
 	await _close_room()
 	_finish("CRATE SYNC")
 
