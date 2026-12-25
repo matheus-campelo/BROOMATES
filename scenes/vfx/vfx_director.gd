@@ -225,10 +225,9 @@ func _poll_wizard(entry: Dictionary) -> void:
 		fall = 0.0
 	entry["fall"] = fall
 	entry["was_floor"] = on_floor
-	var dust: DustPuff = entry.get("dust") as DustPuff
-	if dust != null:
-		var flat_speed: float = Vector2(vel.x, vel.z).length()
-		dust.set_running(on_floor and flat_speed >= run_dust_min_speed, vel)
+	var flat_speed: float = Vector2(vel.x, vel.z).length()
+	(entry["dust"] as DustPuff).set_running(
+			on_floor and flat_speed >= run_dust_min_speed, vel)
 
 ## Rastro/speedlines/FOV seguem a velocidade real: turbo ligado com
 ## vassoura lenta = pouco efeito; deriva rapida = speedlines sem turbo.
