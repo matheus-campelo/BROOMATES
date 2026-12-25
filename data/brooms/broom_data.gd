@@ -68,6 +68,8 @@ enum Flight { CLASSIC, DIAGONAL, SPLIT }
 ## somebody is out of the seat holding it.
 @export var cargo_spill_speed: float = 6.0
 
+## The one seat of the free training (GDD 3.6), which does the pair's whole job.
+@export var seats_solo: Array[BroomSeatData] = []
 ## Layouts de assentos por tamanho de grupo (GDD 3.2, dado no .tres):
 ## lugares = grupo (2-4), nunca upgrade. Vazio = tabela padrao abaixo.
 @export var seats_group_2: Array[BroomSeatData] = []
@@ -78,13 +80,15 @@ enum Flight { CLASSIC, DIAGONAL, SPLIT }
 @export var seats_split: Array[BroomSeatData] = []
 
 
-## Assentos p/ o grupo (clamp 2-4). Layout do .tres se completo,
+## Assentos p/ o grupo (clamp 1-4). Layout do .tres se completo,
 ## senao a tabela do GDD construida aqui (fallback de dado ausente).
 func seat_layout(group_size: int, flight: Flight = Flight.CLASSIC) -> Array[BroomSeatData]:
-	var size: int = clampi(group_size, 2, 4)
+	var size: int = clampi(group_size, 1, 4)
 	var authored: Array[BroomSeatData] = seats_group_2
 	if flight != Flight.CLASSIC:
 		authored = seats_diagonal if flight == Flight.DIAGONAL else seats_split
+	elif size == 1:
+		authored = seats_solo
 	elif size == 3:
 		authored = seats_group_3
 	elif size == 4:
@@ -96,7 +100,10 @@ func seat_layout(group_size: int, flight: Flight = Flight.CLASSIC) -> Array[Broo
 
 func _default_layout(size: int) -> Array[BroomSeatData]:
 	var layout: Array[BroomSeatData] = []
-	if size == 2:
+	if size == 1:
+		layout.append(BroomSeatData.new(&"pilot", &"yaw_altitude",
+			&"turbo_brake_winch", &"Seat1", Vector3(0.0, 0.07, -0.55)))
+	elif size == 2:
 		layout.append(BroomSeatData.new(&"direction", &"yaw", &"turbo",
 			&"Seat1", Vector3(0.0, 0.07, -0.55)))
 		layout.append(BroomSeatData.new(&"altitude", &"altitude",

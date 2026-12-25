@@ -6,7 +6,7 @@ extends Node
 ##
 ## Tree: ArenaVoice (arena_voice.tscn, in online_world.tscn)
 ##       '- Screen (FittedLayer) > Hud (VoiceHud), Panel (VoicePanel)
-## Last in the arena: pause_menu has to reach the panel before the wizard's camera.
+## After WizardPlayer: pause_menu has to reach the panel before the wizard's camera.
 
 ## Nothing to stand on is below this: a wizard on foot there is falling into the abyss.
 @export var abyss_y: float = -1.0
@@ -21,8 +21,8 @@ extends Node
 
 
 func _ready() -> void:
-	_panel.toggled.connect(_on_panel_toggled)
-	_panel.clicked_outside.connect(func() -> void: _input.gate.skip_click(_input))
+	_panel.player = _input
+	_panel.toggled.connect(func(opened: bool) -> void: _hud.show_talkers(not opened))
 
 
 func _exit_tree() -> void:
@@ -55,11 +55,3 @@ func _speak_as(wizard: RemoteWizard, voice: WizardVoice) -> void:
 			wizard.global_position.distance_to(_wizard.global_position))
 	wizard.shake(voice.level())
 	wizard.show_talking(voice.is_talking())
-
-
-## The match goes on behind the panel, so the wizard only stops listening to the controls.
-func _on_panel_toggled(opened: bool) -> void:
-	_hud.show_talkers(not opened)
-	_input.set_local_enabled(not opened)
-	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if opened else Input.MOUSE_MODE_CAPTURED

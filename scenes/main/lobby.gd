@@ -8,15 +8,13 @@ extends Node3D
 ##       |- Pads > Pad1..Pad4 (LobbyPad)
 ##       '- Screen (CanvasLayer)
 ##            |- Hud (Control)
-##            |    Room (VBoxContainer: Caption, AddressButton, OtherAddress),
-##            |    Invites (InviteList), VoiceButton (JuicyButton) > Chip (VoiceChip),
+##            |    Room (RoomAddress), Invites (InviteList), VoiceButton (JuicyButton) > Chip (VoiceChip),
 ##            |    LeaveButton, StartButton
 ##            '- VoicePanel (takes the place of Hud while it is open)
 ## Hears NetworkManager.peer_connected_game and peer_disconnected_game.
 
 signal start_pressed
 
-const MIN_PLAYERS: int = 2
 const LAUNCH_GAP_SEC: float = 0.09
 const ARRIVAL_GAP_SEC: float = 0.22
 const FIRST_ARRIVAL_SEC: float = 0.75
@@ -27,13 +25,10 @@ var audio: AudioManagerNode
 ## Who was already in the room drops in one by one, once the camera is close.
 var _opening: bool = true
 var _pad_of: Dictionary[int, LobbyPad] = {}
-var _address: String = ""
 
 @onready var _pads: Node3D = $Pads
 @onready var _hud: Control = $Screen/Hud
-@onready var _room: VBoxContainer = $Screen/Hud/Room
-@onready var _address_button: JuicyButton = $Screen/Hud/Room/AddressButton
-@onready var _other_address: Label = $Screen/Hud/Room/OtherAddress
+@onready var _room: RoomAddress = $Screen/Hud/Room
 @onready var _invites: InviteList = $Screen/Hud/Invites
 @onready var _leave: JuicyButton = $Screen/Hud/LeaveButton
 @onready var _start: JuicyButton = $Screen/Hud/StartButton
@@ -49,10 +44,8 @@ func _ready() -> void:
 	_leave.pressed.connect(net.leave_room)
 	_start.pressed.connect(start_pressed.emit)
 	_start.visible = net.state == NetworkManagerNode.HOSTING
-	_start.set_usable(false)
-	_address_button.pressed.connect(_copy_address)
 	_set_up_voice()
-	for button: JuicyButton in [_address_button, _leave, _voice_button, _start]:
+	for button: JuicyButton in [_leave, _voice_button, _start]:
 		button.sound_through(audio)
 	for pad: LobbyPad in _pads.get_children():
 		pad.landed.connect(_on_landed)
@@ -125,22 +118,7 @@ func _show_way_in() -> void:
 	if _invites.visible:
 		_invites.open(net, audio)
 	elif _room.visible:
-		_show_addresses()
-
-
-func _show_addresses() -> void:
-	var addresses: PackedStringArray = net.transport.room_addresses()
-	_address = addresses[0] if not addresses.is_empty() else "127.0.0.1"
-	_address_button.text = _address
-	_other_address.visible = addresses.size() > 1
-	if _other_address.visible:
-		_other_address.text = "ou %s" % addresses[1]
-	_address_button.grab_focus()
-
-
-func _copy_address() -> void:
-	DisplayServer.clipboard_set(_address)
-	_address_button.answer("Copiado")
+		_room.open(net, audio)
 
 
 func _on_peer_connected(peer_id: int) -> void:
@@ -149,12 +127,17 @@ func _on_peer_connected(peer_id: int) -> void:
 	_pad_of[peer_id] = pad
 	pad.welcome(peer_id == multiplayer.get_unique_id(),
 			FIRST_ARRIVAL_SEC + slot * ARRIVAL_GAP_SEC if _opening else 0.0)
-	_start.set_usable(_pad_of.size() >= MIN_PLAYERS)
+	_name_start()
 
 
 func _on_peer_disconnected(peer_id: int) -> void:
 	_throw(peer_id)
-	_start.set_usable(_pad_of.size() >= MIN_PLAYERS)
+	_name_start()
+
+
+## Alone, what starts is the free training of the home island (GDD 3.6).
+func _name_start() -> void:
+	_start.text = "Começar" if _pad_of.size() >= Expedition.MIN_CREW else "Treino livre"
 
 
 func _throw(peer_id: int) -> void:

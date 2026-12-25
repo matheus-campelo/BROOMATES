@@ -57,6 +57,9 @@ func _on_foot_text(anchored: bool) -> String:
 		return "[E] Embarcar na vassoura"
 	if _grabbable_near(_p1):
 		return "[E] Pegar"
+	var thing: Interactable = Interactable.near(_p1)
+	if thing != null:
+		return thing.words
 	if not _has_boarded_once:
 		return "Chegue perto da vassoura e aperte [E] p/ embarcar"
 	return ""

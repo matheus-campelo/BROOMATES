@@ -1,10 +1,14 @@
 class_name GameManagerNode
 extends Node
 ## Which night it is and what the group is doing in it (GDD 2.1 and 2.2, CONTRACTS 5.3).
-## Only the host runs this; whoever calls has already checked who asked.
+## Only the host runs this; whoever calls has already checked who asked. The storm is
+## the exception: every computer hears its clock from the host.
 
 signal phase_changed(new_phase: StringName)
 signal night_started(cycle: int, night: int)
+## Once a second while the storm is on its way.
+signal storm_timer_updated(seconds_left: float)
+signal storm_expired
 
 const NIGHTS_PER_CYCLE: int = 3
 
@@ -14,10 +18,13 @@ const PREPARATION: StringName = &"preparation"
 const EXPEDITION: StringName = &"expedition"
 ## Back home, selling what came along.
 const SETTLEMENT: StringName = &"settlement"
+const NO_STORM: float = -1.0
 
 var cycle: int = 1
 var night: int = 1
 var phase: StringName = PREPARATION
+## Host only: seconds until the storm arrives, 0 once it is here.
+var _storm_s: float = NO_STORM
 
 ## Beside this node, not under /root: the checks run several games in one process.
 @onready var _net: NetworkManagerNode = get_node(^"../NetworkManager")
@@ -28,7 +35,17 @@ func _ready() -> void:
 	_net.peer_connected_game.connect(_fit_quota.unbind(1))
 	_net.peer_disconnected_game.connect(_fit_quota.unbind(1))
 	_net.match_started.connect(_on_match_started)
+	_net.connection_state_changed.connect(func(_state: StringName) -> void: _storm_s = NO_STORM)
 	_fit_quota()
+
+
+func _physics_process(delta: float) -> void:
+	if _storm_s <= 0.0:
+		return
+	var shown_s: int = ceili(_storm_s)
+	_storm_s = maxf(_storm_s - delta, 0.0)
+	if ceili(_storm_s) != shown_s:
+		share_storm.rpc(ceili(_storm_s))
 
 
 ## Whatever was going on, the group is home and this night is ahead of it.
@@ -48,6 +65,22 @@ func depart() -> bool:
 
 func come_home() -> bool:
 	return _go(EXPEDITION, SETTLEMENT)
+
+
+## The raid starts and the Arcane Storm is on its way (GDD 2.2). One is enough: landing
+## on the island again does not buy more time.
+func call_storm(seconds: float) -> bool:
+	if phase != EXPEDITION or _storm_s != NO_STORM:
+		return false
+	_storm_s = seconds
+	share_storm.rpc(ceili(_storm_s))
+	return true
+
+
+## Whoever enters in the middle of the raid hears the clock too.
+func tell_storm(guest: int) -> void:
+	if _storm_s != NO_STORM:
+		share_storm.rpc_id(guest, ceili(_storm_s))
 
 
 func end_night() -> bool:
@@ -76,6 +109,14 @@ func _fit_quota() -> void:
 				func(slot: int) -> bool: return _net.peer_at(slot) != 0).size())
 
 
+## Host to everyone, the host too: the clock that the whole group reads.
+@rpc("authority", "call_local", "reliable")
+func share_storm(seconds_left: int) -> void:
+	storm_timer_updated.emit(float(seconds_left))
+	if seconds_left == 0:
+		storm_expired.emit()
+
+
 func _go(from: StringName, to: StringName) -> bool:
 	if phase != from:
 		return false
@@ -85,4 +126,5 @@ func _go(from: StringName, to: StringName) -> bool:
 
 func _set_phase(new_phase: StringName) -> void:
 	phase = new_phase
+	_storm_s = NO_STORM
 	phase_changed.emit(phase)
