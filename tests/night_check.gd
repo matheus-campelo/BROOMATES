@@ -69,12 +69,16 @@ static func stolen_from(wizard: Node3D, nest: Vector3) -> Array[StringName]:
 		return piece != null and piece.global_position.distance_to(nest) < IN_THE_NEST_M)
 
 
-## Up there with the pigeon, and facing the piece. Where it is then may have changed.
-static func climb_to(arena: GreyboxArena, wizard: WizardPlayer, nest: Vector3, slot: StringName) -> void:
+## Up there with the pigeon that sits on it, and facing the piece.
+static func climb_to(check: RoomCheck, wizard: WizardPlayer, thief: Pigeon, slot: StringName) -> void:
+	var there: Vector3 = thief.post + ON_THE_EDGE
+	(check.current_scene.get_node(^"GreyboxArena") as GreyboxArena).place_wizard(wizard, there)
+	await check._ticks(3)  # until then it is still on the floor it comes from
+	await check._until(func() -> bool: return wizard.is_on_floor() and thief.velocity.is_zero_approx())
 	var piece: Vector3 = (wizard.get_node(^"WizardCosmetics") as WizardCosmetics).loose_piece(slot).global_position
-	var there: Vector3 = nest + ON_THE_EDGE
-	arena.place_wizard(wizard, there)
+	there = wizard.global_position
 	wizard.facing_yaw = atan2(there.x - piece.x, there.z - piece.z)
+	await check._ticks(3)
 
 
 func _hasten(is_hasty: bool) -> void:

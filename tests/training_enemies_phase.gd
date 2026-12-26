@@ -68,7 +68,7 @@ func steal_from(p2: WizardPlayer) -> void:
 	var worn: WizardCosmetics = p2.get_node(^"WizardCosmetics") as WizardCosmetics
 	for slot: StringName in PigeonClaws.SLOTS:
 		worn.recover(slot)
-	_enemies.add(EnemySync.Kind.PIGEON, nest)
+	var thief: Pigeon = _enemies.add(EnemySync.Kind.PIGEON, nest) as Pigeon
 	_arena.place_wizard(p2, NightCheck.floor_before(nest, _enemies))
 	SpellEffect.knock_over(p2, Vector3.UP)
 	await _check._until(func() -> bool:
@@ -76,8 +76,7 @@ func steal_from(p2: WizardPlayer) -> void:
 	var stolen: Array[StringName] = NightCheck.stolen_from(p2, nest)
 	_check._equal(stolen.size(), 1, "a pigeon has the hat or the beard of P2 in its nest")
 	if not stolen.is_empty():
-		NightCheck.climb_to(_arena, p2, nest, stolen[0])
-		await _check._until(p2.is_on_floor)
+		await NightCheck.climb_to(_check, p2, thief, stolen[0])
 		RoomCheck.press_key(KEY_COMMA, true)
 		await _check._until(func() -> bool: return NightCheck.stolen_from(p2, nest).is_empty())
 		RoomCheck.press_key(KEY_COMMA, false)

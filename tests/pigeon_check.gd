@@ -136,9 +136,7 @@ func _it_steals_a_hat_and_a_wizard_takes_it_back() -> void:
 	_equal(stolen.size(), 1, "it takes the hat or the beard of whoever fell over to its nest")
 	if stolen.is_empty():
 		return
-	climb_to(_arena, _wizard, _pigeon.post, stolen[0])
-	await _until(_wizard.is_on_floor)
-	await _ticks(LOOKS_TICKS)
+	await climb_to(self, _wizard, _pigeon, stolen[0])
 	press_key(KEY_E, true)
 	await _until(func() -> bool: return not worn.is_detached(stolen[0]))
 	press_key(KEY_E, false)
