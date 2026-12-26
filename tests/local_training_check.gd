@@ -8,6 +8,8 @@ extends TrainingGamesCheck
 ## Run: godot --headless --path . --script res://tests/local_training_check.gd
 
 const IN_THE_PIT: Vector3 = Vector3(14.0, -1.2, 16.2)
+const CLIMB_M: float = 6.0
+const VIEW_REACH_M: float = 8.0
 
 
 func _run() -> void:
@@ -113,6 +115,7 @@ func _local_duo_cycle() -> void:
 	var p2_label: Label3D = p2.get_node(^"NameLabel") as Label3D
 	_equal([p2.local_player_index, p2.owns_presentation, p2_cam.current, p2_label.text],
 			[1, false, false, "Aprendiz 2"], "P2 spawned with secondary input and no camera takeover")
+	_view_is_on_p1("on foot as P2 joins")
 	_equal([_crew.wizard_at(1), _crew.slot_of(p2)], [p2, 1], "WizardCrew maps P2 to slot 1")
 	_place(_p1, _broom.global_position + Vector3(-1.0, 0.1, 0.8))
 	_place(p2, _broom.global_position + Vector3(1.0, 0.1, 0.8))
@@ -129,6 +132,7 @@ func _local_duo_cycle() -> void:
 			[p2_before, p1_before], "1-key SWAP exchanges P1 and P2 seats directly")
 	await _until(func() -> bool:
 		return not SeatController.of(_p1).is_sliding() and not SeatController.of(p2).is_sliding())
+	await _fly_up_and_back()
 	_broom_sync.act_for(_p1, SeatController.Act.LEAVE, Vector3.FORWARD)
 	_broom_sync.act_for(p2, SeatController.Act.LEAVE, Vector3.FORWARD)
 	await _until(func() -> bool: return _broom.get_crew().count() == 0)
@@ -158,6 +162,26 @@ func _local_duo_cycle() -> void:
 	await _wait(0.2)
 	_equal([_crew.wizard_at(1), _broom.group_size, Node.get_orphan_node_ids().size() - orphans_before],
 			[null, 1, 0], "despawning P2 via gamepad X returns to 1P with zero leaks")
+
+
+## By the keys, as the pair would: after the swap, P1 is the one who lifts the broom.
+func _fly_up_and_back() -> void:
+	var pad: Vector3 = _broom.global_position
+	press_key(KEY_W, true)
+	await _until(func() -> bool: return _broom.global_position.y > pad.y + CLIMB_M)
+	press_key(KEY_W, false)
+	_equal(_broom.global_position.y > pad.y + CLIMB_M, true, "the pair lifts the broom by the keys")
+	_view_is_on_p1("in flight with P2")
+	_arena.place_body(_broom, pad)
+	_broom.engage_anchor()
+	await _ticks(3)
+
+
+func _view_is_on_p1(when: String) -> void:
+	var view: Camera3D = root.get_camera_3d()
+	var away: float = view.global_position.distance_to(_p1.global_position)
+	_equal([_p1.is_ancestor_of(view), away < VIEW_REACH_M], [true, true],
+			"the view is P1's %s: %s, %.1f m away" % [when, current_scene.get_path_to(view), away])
 
 
 func _return_to_menu() -> void:
