@@ -20,8 +20,34 @@ const STILL_M: float = 0.15
 const LATE_SHARE: float = 0.08
 ## The origin of a mine is its middle, and of the others their foot.
 const SAME_PLACE_M: float = 0.3
+## Whatever a game shows this close to where it was put has arrived there.
+const ARRIVED_M: float = 1.0
 
 var _shown: TrapsProbe
+
+
+## How far each thing went from there along that way at the most, in each game, since that
+## game showed it there. A hat can roll out of a door and off the island, and then the game
+## puts it back at the start.
+class Trail:
+	var _from: Vector3
+	var _way: Vector3
+	var _most_m: Dictionary[String, float] = {}
+
+	func _init(from: Vector3, trap: Node3D) -> void:
+		_from = from
+		_way = -trap.global_basis.z
+
+	func see(thing: String, at: Vector3) -> void:
+		if _most_m.has(thing) or at.distance_to(_from) < ARRIVED_M:
+			_most_m[thing] = maxf(_most_m.get(thing, 0.0), (at - _from).dot(_way))
+
+	func most_m() -> float:
+		return _most_m.values().max() if not _most_m.is_empty() else 0.0
+
+	## Nothing, until all of them have been there.
+	func least_m(things: int) -> float:
+		return _most_m.values().min() if _most_m.size() >= things else 0.0
 
 
 func _new_probe() -> WinchProbe:
@@ -102,13 +128,14 @@ func _the_mine_throws_who_steps_on_it() -> void:
 			"whoever steps on the mine falls over and loses the hat in every game")
 	await _all_show("springs", 1, "and every game plays the spring, once")
 	var tops: Array[float] = [0.0, 0.0]
+	var flight: Trail = Trail.new(there, mine)
 	await _until(func() -> bool:
 		for viewer: int in 2:
 			tops[viewer] = maxf(tops[viewer], _probe.shown(viewer, GUEST)["at"].y - start.y)
+		_see_the_guest(flight)
 		return _probe.count(GUEST, "tumbled", false) == 2)
-	var gone_m: float = _wizard_gone_m(there, way).min()
-	_equal([tops.min() > ARC_M, gone_m > MOVED_M], [true, true],
-			"in an arc over the mine (%.1f m up, %.1f m away)" % [tops.min(), gone_m])
+	_equal([tops.min() > ARC_M, flight.least_m(2) > MOVED_M], [true, true],
+			"in an arc over the mine (%.1f m up, %.1f m away)" % [tops.min(), flight.least_m(2)])
 	_equal(mine.global_position.distance_to(there) < SAME_PLACE_M, true, "the mine stays where the night put it")
 	_equal([_probe.count(GUEST, "tumbled", false), _shown.shown_by(GUEST, "falls")[GUEST]],
 			[2, RescueSync.Fall.NONE], "and whoever flew gets up again alone, still on the island")
@@ -120,11 +147,9 @@ func _the_mine_throws_what_falls_on_it() -> void:
 	await _until_all_do(mine, "SET")
 	var over: Vector3 = mine.global_position + Vector3.UP
 	_lay_things(over)
-	await _until_all_do(mine, "SPRUNG")
-	var way: Vector3 = -mine.global_basis.z
-	await _until(func() -> bool: return _things_gone_m(over, way).min() > MOVED_M)
-	_equal(_things_gone_m(over, way).min() > MOVED_M, true,
-			"the mine throws loot and hats the same way in every game")
+	var flight: Trail = Trail.new(over, mine)
+	await _until(func() -> bool: return _see_the_things(flight) > MOVED_M)
+	_equal(_see_the_things(flight) > MOVED_M, true, "the mine throws loot and hats the same way in every game")
 
 
 func _the_conveyor_carries() -> void:
@@ -134,9 +159,9 @@ func _the_conveyor_carries() -> void:
 	_equal(_shown.all_show("traps_do")[GUEST][_index(belt)], "runs", "a conveyor is heard from afar")
 	_put(GUEST, stand)
 	_lay_things(drop)
-	var least_m: Callable = func() -> float:
-		var way: Vector3 = -belt.global_basis.z
-		return (_wizard_gone_m(stand, way) + _things_gone_m(drop, way)).min()
+	var ride: Trail = Trail.new(stand, belt)
+	var rides: Trail = Trail.new(drop, belt)
+	var least_m: Callable = func() -> float: return minf(_see_the_guest(ride), _see_the_things(rides))
 	await _until(func() -> bool: return least_m.call() > MOVED_M)
 	_equal(least_m.call() > MOVED_M, true,
 			"it carries whoever stands still, loot and hats in every game (%.1f m)" % least_m.call())
@@ -144,7 +169,6 @@ func _the_conveyor_carries() -> void:
 
 func _the_fan_warns_and_then_blows() -> void:
 	var fan: Node3D = _first_trap(IndustrialFan)
-	var way: Vector3 = -fan.global_basis.z
 	var stand: Vector3 = fan.global_transform * Vector3(0.3, 0.05, -1.4)
 	var drop: Vector3 = fan.global_transform * Vector3(-0.4, 0.4, -1.6)
 	await _until_all_do(fan, "blows")
@@ -152,6 +176,9 @@ func _the_fan_warns_and_then_blows() -> void:
 	_put(GUEST, stand)
 	_lay_things(drop)
 	await _until_all_do(fan, "hums")
+	var blown: Trail = Trail.new(stand, fan)
+	var blown_things: Trail = Trail.new(drop, fan)
+	var least_m: float = 0.0
 	var early_m: float = 0.0
 	var has_blown: bool = false
 	var apart: int = 0
@@ -159,15 +186,15 @@ func _the_fan_warns_and_then_blows() -> void:
 	while _shown.shown_by(GUEST, "traps_do")[_index(fan)] != "rests" and ticks < 600:
 		var doing: Array = _shown.all_show("traps_do").map(func(traps: Array) -> String: return traps[_index(fan)])
 		has_blown = has_blown or "blows" in doing
+		least_m = minf(_see_the_guest(blown), _see_the_things(blown_things))
 		if not has_blown:
-			early_m = maxf(early_m, (_wizard_gone_m(stand, way) + _things_gone_m(drop, way)).max())
+			early_m = maxf(blown.most_m(), blown_things.most_m())
 		apart += int(doing[0] != doing[1])
 		ticks += 1
 		await physics_frame
 	_equal(early_m < STILL_M, true, "the fan hums before it blows, and nothing moves yet (%.2f m)" % early_m)
 	_equal(apart < ticks * LATE_SHARE, true, "every game shows it blow at the same time (%d of %d ticks apart)"
 			% [apart, ticks])
-	var least_m: float = (_wizard_gone_m(stand, way) + _things_gone_m(drop, way)).min()
 	_equal(least_m > MOVED_M, true, "and it blows a wizard, loot and hats away in every game (%.1f m)" % least_m)
 
 
@@ -177,23 +204,23 @@ func _lay_things(there: Vector3) -> void:
 	(_probe as BookProbe).put_aside_hats_and_beards.rpc(there)
 
 
-## In each game, how far the guest went from there along that way.
-func _wizard_gone_m(from: Vector3, way: Vector3) -> Array[float]:
-	var gone: Array[float] = []
+## How far the guest has gone in both games.
+func _see_the_guest(trail: Trail) -> float:
 	for viewer: int in 2:
-		gone.append((_probe.shown(viewer, GUEST)["at"] - from).dot(way))
-	return gone
+		trail.see("wizard %d" % viewer, _probe.shown(viewer, GUEST)["at"])
+	return trail.least_m(2)
 
 
-## In each game, how far the loot and the hat that went least did. No hat went nowhere.
-func _things_gone_m(from: Vector3, way: Vector3) -> Array[float]:
-	var gone: Array[float] = []
+## How far the loot and the hats have all gone in both games. No hat went nowhere.
+func _see_the_things(trail: Trail) -> float:
+	var things: int = 0
 	for viewer: int in 2:
-		var loose: Array = _shown.shown_by(viewer, "loose")
-		var hats: Array = loose.map(func(at: Vector3) -> float: return (at - from).dot(way))
-		gone.append(0.0 if hats.is_empty() else hats.min())
-		gone.append((_shown.shown_by(viewer, "loot_at")[0] - from).dot(way))
-	return gone
+		var hats: Array = _shown.shown_by(viewer, "loose")
+		trail.see("loot %d" % viewer, _shown.shown_by(viewer, "loot_at")[0])
+		for index: int in hats.size():
+			trail.see("hat %d %d" % [viewer, index], hats[index])
+		things += 1 + maxi(hats.size(), 1)
+	return trail.least_m(things)
 
 
 func _until_all_do(trap: Node3D, doing: String) -> void:
