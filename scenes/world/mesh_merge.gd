@@ -76,19 +76,29 @@ static func merge(root: Node3D, keep: Array[Node3D] = [], show_m: float = 0.0,
 ## The same for a model that bones bend, whose pieces all hang on the same ones and have only
 ## what PAINT can show: one mesh that still bends, and casts its own shadow.
 static func merge_bent(skeleton: Skeleton3D, show_m: float) -> void:
-	var pieces: Array[Piece] = []
-	for node: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", false, false):
-		for surface: int in node.mesh.get_surface_count():
-			pieces.append(Piece.new(node, surface))
-	var skin: Skin = pieces[0].node.skin
-	_add(skeleton, _one_mesh(skeleton, pieces, {}, true), PAINT,
-			GeometryInstance3D.SHADOW_CASTING_SETTING_ON, show_m)
-	var bent: MeshInstance3D = skeleton.get_child(-1) as MeshInstance3D
-	bent.skin = skin
+	var parts: Array[MeshInstance3D] = []
+	parts.assign(skeleton.find_children("*", "MeshInstance3D", false, false))
+	add_bent(skeleton, parts, GeometryInstance3D.SHADOW_CASTING_SETTING_ON, show_m)
+	for part: MeshInstance3D in parts:
+		part.free()
+
+
+## The parts must share a skin. Another copy of the same model can reuse the mesh,
+## but each instance must bind to its own skeleton.
+static func add_bent(skeleton: Skeleton3D, parts: Array[MeshInstance3D],
+		casting: GeometryInstance3D.ShadowCastingSetting, show_m: float,
+		shared: ArrayMesh = null) -> MeshInstance3D:
+	if shared == null:
+		var pieces: Array[Piece] = []
+		for part: MeshInstance3D in parts:
+			for surface: int in part.mesh.get_surface_count():
+				pieces.append(Piece.new(part, surface))
+		var painted: bool = casting != GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+		shared = _one_mesh(skeleton, pieces, {}, painted)
+	var bent: MeshInstance3D = _add(skeleton, shared, PAINT, casting, show_m)
+	bent.skin = parts[0].skin
 	bent.skeleton = ^".."
-	for piece: Piece in pieces:
-		if is_instance_valid(piece.node):
-			piece.node.free()
+	return bent
 
 
 static func _collect(node: Node, keep: Array[Node3D], looks: Dictionary[Material, Array]) -> void:
@@ -145,13 +155,14 @@ static func _read(piece: Piece, shapes: Dictionary[Mesh, Dictionary]) -> Array:
 
 
 static func _add(root: Node3D, mesh: ArrayMesh, material: Material,
-		casting: GeometryInstance3D.ShadowCastingSetting, show_m: float) -> void:
+		casting: GeometryInstance3D.ShadowCastingSetting, show_m: float) -> MeshInstance3D:
 	var merged: MeshInstance3D = MeshInstance3D.new()
 	merged.mesh = mesh
 	merged.material_override = material
 	merged.cast_shadow = casting
 	merged.visibility_range_end = show_m
 	root.add_child(merged)
+	return merged
 
 
 static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[Mesh, Dictionary],

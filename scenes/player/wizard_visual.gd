@@ -17,6 +17,9 @@ const INSIDE: Array[String] = ["belly", "eyes", "nose_mouth"]
 # Costas do manto (AABB do robe: z max ~0.29, peito em y~0.82).
 const EMBLEM_OFFSET: Vector3 = Vector3(0.0, -0.01, 0.305)
 
+## Every wizard uses the same model. Read its geometry back only once, not on each join.
+static var _body_shadow: ArrayMesh
+
 var _model: Node3D = null
 var _skeleton: Skeleton3D = null
 var _greybox_tint_materials: Array[StandardMaterial3D] = []
@@ -138,6 +141,7 @@ func _build_model() -> void:
 	_worn.take_from_model(_skeleton)
 	for part: String in INSIDE:
 		(_skeleton.get_node(part) as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_build_body_shadow()
 	_build_emblem()
 	_animator.setup(_skeleton, get_path_to(_skeleton))
 	add_child(SquashStretch.new(_model, _animator))
@@ -146,6 +150,24 @@ func _build_model() -> void:
 	_life_rig.setup(_skeleton, float(get_instance_id() % 628) / 100.0)
 	if _variant != 0:
 		_apply_model_variant()
+
+
+## Keep the atlas and its variants on the visible parts. Only their shadows can share a
+## surface, and only where bones alone move them: the face morphs and the hat and beard fly off.
+func _build_body_shadow() -> void:
+	var body: Array[MeshInstance3D] = []
+	for part: MeshInstance3D in _skeleton.find_children("*", "MeshInstance3D", false, false):
+		if part.name in WornPieces.BONES or part.get_blend_shape_count() > 0 \
+				or part.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			continue
+		body.append(part)
+		part.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	if body.is_empty():
+		return
+	var shadow: MeshInstance3D = MeshMerge.add_bent(_skeleton, body,
+			GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY, 0.0, _body_shadow)
+	shadow.name = &"BodyShadow"
+	_body_shadow = shadow.mesh as ArrayMesh
 
 
 func _build_emblem() -> void:
