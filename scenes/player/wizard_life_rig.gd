@@ -103,10 +103,10 @@ func feed(delta: float, body_position: Vector3, body_yaw: float, speed: float,
 		_breath.feed_motion(_velocity, _yaw_rate, feed_speed, grounded,
 			hold_weight, seated, tumbled)
 	if _secondary != null:
-		_secondary.feed_motion(_velocity, _yaw_rate, feed_speed, grounded,
+		_secondary.feed_motion(delta, _velocity, _yaw_rate, feed_speed, grounded,
 			hold_weight, seated, tumbled, gait_phase)
 	if _arms != null:
-		_arms.feed_motion(_velocity, _yaw_rate, feed_speed, grounded,
+		_arms.feed_motion(delta, _velocity, _yaw_rate, feed_speed, grounded,
 			hold_weight, seated, tumbled, gait_phase)
 
 func _teardown_modifiers() -> void:

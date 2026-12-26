@@ -55,12 +55,13 @@ func reset() -> void:
 
 
 ## `gait_phase` >= 0: fase real do clip (rad). `crouching` so alimenta
-## o fallback de frequencia quando nao ha animator.
-func feed_motion(velocity: Vector3, yaw_rate: float, speed: float,
+## o fallback de frequencia quando nao ha animator. `delta`: tempo desde o
+## feed anterior.
+func feed_motion(delta: float, velocity: Vector3, yaw_rate: float, speed: float,
 		grounded: bool, hold_weight: int, seated: bool, tumbled: bool,
 		gait_phase: float = -1.0, crouching: bool = false) -> void:
-	_solver.feed_motion(velocity, yaw_rate, speed, grounded, hold_weight,
-			seated, tumbled, gait_phase, crouching)
+	_solver.feed_motion(delta, _skeleton, velocity, yaw_rate, speed, grounded,
+			hold_weight, seated, tumbled, gait_phase, crouching)
 
 
 func _process_modification() -> void:
@@ -72,7 +73,7 @@ func _process_modification() -> void:
 
 
 func _step(delta: float) -> void:
-	_out_deg = _solver.step(delta, _skeleton, influence)
+	_out_deg = _solver.step(delta, influence)
 
 
 func _apply() -> void:

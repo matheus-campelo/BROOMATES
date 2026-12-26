@@ -43,9 +43,8 @@ var _crouching: bool = false
 # Simulacao.
 var _time: float = 0.0
 var _phase_locked: bool = false
-var _accel_local: Vector3 = Vector3.ZERO
-var _prev_vel_local: Vector3 = Vector3.ZERO
-var _has_prev_vel: bool = false
+## Ataque rapido e decaimento lento: a parada empurra ~0,2 s e overshoota na volta.
+var _accel: WizardFeedAccel = WizardFeedAccel.new(28.0, 40.0, 5.5)
 var _yaw_smooth: float = 0.0
 var _air_w: float = 0.0
 var _seated_w: float = 0.0
@@ -61,9 +60,7 @@ func reset() -> void:
 	arms = [ArmState.new(), ArmState.new()]
 	phase = 0.0
 	_phase_locked = false
-	_accel_local = Vector3.ZERO
-	_prev_vel_local = Vector3.ZERO
-	_has_prev_vel = false
+	_accel.reset()
 	_yaw_smooth = 0.0
 	_air_w = 0.0
 	_seated_w = 0.0
@@ -71,11 +68,17 @@ func reset() -> void:
 	_prev_feed_speed = 0.0
 
 ## `gait_phase` >= 0: fase real do clip (rad). `crouching` so alimenta
-## o fallback de frequencia quando nao ha animator.
-func feed_motion(velocity: Vector3, yaw_rate: float, speed: float,
+## o fallback de frequencia quando nao ha animator. `delta`: tempo desde o
+## feed anterior.
+func feed_motion(delta: float, skeleton: Skeleton3D, velocity: Vector3, yaw_rate: float, speed: float,
 		grounded: bool, hold_weight: int, seated: bool, tumbled: bool,
 		gait_phase: float = -1.0, crouching: bool = false) -> void:
 	_velocity = velocity
+	# Local (enxerga strafe/knockback); fora da arvore nao ha giro a desfazer.
+	var turn: Basis = Basis.IDENTITY
+	if skeleton != null and skeleton.is_inside_tree():
+		turn = skeleton.global_transform.basis.orthonormalized().inverse()
+	_accel.add(delta, turn * velocity)
 	_yaw_rate = yaw_rate
 	_speed = speed
 	_grounded = grounded
@@ -93,13 +96,11 @@ func feed_motion(velocity: Vector3, yaw_rate: float, speed: float,
 
 ## Avanca a simulacao e retorna os graus por osso (6, ordem do
 ## WizardArmModifier.BONE_NAMES), ja escalados pela influencia.
-func step(delta: float, skeleton: Skeleton3D,
-		influence: float) -> Array[Vector3]:
+func step(delta: float, influence: float) -> Array[Vector3]:
 	if delta <= 0.0 or _data == null:
 		return _out_deg
 	_time += delta
 	var t: float = _time + _phase_offset
-	_update_accel(delta, skeleton)
 	_yaw_smooth = lerpf(_yaw_smooth, _yaw_rate, 1.0 - exp(-12.0 * delta))
 	_air_w = _approach(_air_w,
 			1.0 if (not _grounded and not _seated and not _tumbled) else 0.0,
@@ -119,22 +120,6 @@ func step(delta: float, skeleton: Skeleton3D,
 		_step_arm(side, delta, t, move_w, run_w, global_w)
 	return _out_deg
 
-## Aceleracao local (enxerga strafe/knockback); ataque rapido e
-## decaimento lento: a parada empurra ~0,2 s e overshoota na volta.
-func _update_accel(delta: float, skeleton: Skeleton3D) -> void:
-	var vel_local: Vector3 = _velocity
-	if skeleton != null and skeleton.is_inside_tree():
-		vel_local = skeleton.global_transform.basis.orthonormalized() \
-				.inverse() * _velocity
-	if not _has_prev_vel:
-		_prev_vel_local = vel_local
-		_has_prev_vel = true
-	var raw: Vector3 = (vel_local - _prev_vel_local) / delta
-	_prev_vel_local = vel_local
-	raw = raw.clamp(Vector3(-28.0, -28.0, -28.0), Vector3(28.0, 28.0, 28.0))
-	var rate: float = 40.0 if raw.length() > _accel_local.length() else 5.5
-	_accel_local = _accel_local.lerp(raw, 1.0 - exp(-rate * delta))
-
 func _step_arm(side: int, delta: float, t: float, move_w: float,
 		run_w: float, global_w: float) -> void:
 	var arm: ArmState = arms[side]
@@ -148,13 +133,14 @@ func _step_arm(side: int, delta: float, t: float, move_w: float,
 	var firm: float = arm.firm
 	var free_boost: float = 1.35 if (_hold_weight == 1 and side == 1) else 1.0
 	var follow: float = _data.arm_follow_deg
+	var accel: Vector3 = _accel.value()
 	# Acelerar p/ frente (accel z<0): braco p/ tras; parar: p/ frente.
-	var pitch_target: float = clampf(_accel_local.z * follow / 6.0,
+	var pitch_target: float = clampf(accel.z * follow / 6.0,
 			-follow * 1.8, follow * 1.8)
 	pitch_target += _air_w * clampf(-_velocity.y * 1.6, -10.0, 16.0)
 	pitch_target *= 1.0 - 0.75 * firm
 	var roll_target: float = clampf(_yaw_smooth * follow / 2.5
-			- _accel_local.x * 0.8, -follow * 1.5, follow * 1.5)
+			- accel.x * 0.8, -follow * 1.5, follow * 1.5)
 	roll_target = roll_target * (1.0 - 0.7 * firm) \
 			+ SIDE_SIGN[side] * 16.0 * _air_w
 	# Damping 0,58x: subamortecido p/ follow-through passar do zero.

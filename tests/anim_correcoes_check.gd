@@ -136,7 +136,7 @@ func _test_elbow_phase_measured() -> void:
 	var phase_total: float = 0.0
 	var prev_phase: float = 0.0
 	for frame: int in 360:  # 6 s andando a 5,2 m/s (fallback de fase)
-		modifier.feed_motion(Vector3(0.0, 0.0, -5.2), 0.0, 5.2, true, 0, false, false)
+		modifier.feed_motion(DT, Vector3(0.0, 0.0, -5.2), 0.0, 5.2, true, 0, false, false)
 		for i: int in bones.size():
 			skeleton.set_bone_pose_rotation(i, Quaternion.IDENTITY)
 		modifier.call(&"_step", DT)
@@ -163,7 +163,7 @@ func _test_elbow_phase_measured() -> void:
 	var elbows: Array[float] = []
 	for phase: float in [PI * 0.5, PI * 1.5]:
 		for frame: int in 30:
-			modifier.feed_motion(Vector3(0.0, 0.0, -5.2), 0.0, 5.2, true,
+			modifier.feed_motion(DT, Vector3(0.0, 0.0, -5.2), 0.0, 5.2, true,
 				0, false, false, phase)
 			for i: int in bones.size():
 				skeleton.set_bone_pose_rotation(i, Quaternion.IDENTITY)
@@ -177,7 +177,7 @@ func _test_elbow_phase_measured() -> void:
 	# Teto de saida do lag sob abuso (yaw + velocidade alternando).
 	for frame: int in 300:
 		var v: Vector3 = Vector3(0.0, 0.0, -20.0 if frame % 2 == 0 else 20.0)
-		modifier.feed_motion(v, 20.0, 20.0, true, 0, false, false)
+		modifier.feed_motion(DT, v, 20.0, 20.0, true, 0, false, false)
 		modifier.call(&"_step", DT)
 	var arms: Array = modifier.get(&"_arms")
 	var lag: float = absf(float(arms[0].get(&"lag_pitch")))
@@ -203,7 +203,7 @@ func _test_max_deg_output_cap() -> void:
 			skeleton.set_bone_pose_rotation(i, Quaternion.IDENTITY)
 		var v: Vector3 = Vector3(8.0 if frame % 40 < 20 else -8.0,
 			-8.0 if frame % 60 < 30 else 4.0, -16.0)
-		modifier.feed_motion(v, 6.0 if frame % 80 < 40 else -6.0, 16.0,
+		modifier.feed_motion(DT, v, 6.0 if frame % 80 < 40 else -6.0, 16.0,
 			false, 0, true, false)
 		modifier.call(&"_advance", DT)
 		var hat_q: Quaternion = skeleton.get_bone_pose_rotation(5)
@@ -220,7 +220,7 @@ func _test_max_deg_output_cap() -> void:
 	_check(beard_max_seen <= 15.01, "beard_max_deg limita a saida (overshoot incluso)")
 	_check(hat_max_seen > 10.0, "spring ainda usa a faixa (nao travado)")
 	# Bob travado na fase do clip.
-	modifier.feed_motion(Vector3(0.0, 0.0, -5.2), 0.0, 5.2, true, 0,
+	modifier.feed_motion(DT, Vector3(0.0, 0.0, -5.2), 0.0, 5.2, true, 0,
 		false, false, 1.0)
 	modifier.call(&"_advance", DT)
 	_check(is_equal_approx(float(modifier.get(&"_gait_phase")), 2.0),

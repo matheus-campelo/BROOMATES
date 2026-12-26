@@ -20,10 +20,11 @@
 *.wav filter=lfs diff=lfs merge=lfs -text
 *.ogg filter=lfs diff=lfs merge=lfs -text
 
-# Committed as plain files. As LFS paths, a fresh clone lists both as modified.
+# Committed as plain files. As LFS paths, a fresh clone lists them as modified.
 assets/models/char_wizard.glb binary -filter
 assets/models/char_wizard_atlas_1024_p1.png binary -filter
 tests/voice_sample.wav binary -filter
+tests/room_typing.wav binary -filter
 
 # Third-party code stays byte for byte what its author published.
 addons/** -text

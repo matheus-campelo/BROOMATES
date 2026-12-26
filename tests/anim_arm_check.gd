@@ -26,6 +26,7 @@ func _run() -> void:
 	_test_yaw_lag()
 	_test_heavy_tremor_and_firm()
 	_test_seated_and_tumbled()
+	_test_same_swing_at_any_frame_rate()
 	_free_rig()
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failures])
 	print("ARM CHECK: %s (%d falhas)" % ["OK" if _failures == 0 else "FALHOU", _failures])
@@ -62,7 +63,7 @@ func _make_rig() -> void:
 
 func _frame(velocity: Vector3, yaw_rate: float, speed: float, grounded: bool,
 		hold_weight: int, seated: bool, tumbled: bool) -> void:
-	_modifier.feed_motion(velocity, yaw_rate, speed, grounded, hold_weight, seated, tumbled)
+	_modifier.feed_motion(DT, velocity, yaw_rate, speed, grounded, hold_weight, seated, tumbled)
 	for i: int in BONES.size():
 		_skeleton.set_bone_pose_rotation(i, Quaternion.IDENTITY)
 	_modifier.call(&"_step", DT)
@@ -177,3 +178,25 @@ func _test_seated_and_tumbled() -> void:
 		and seated_elbow > 6.0 and seated_elbow < 16.0,
 		"sentado: aditivo contido sobre a pose do cabo (pitch/cotovelo)")
 	_check(absf(tumbled_pitch) < 3.0 and tumbled_elbow < 3.0, "tombado solta (minimo)")
+
+
+## Issue 77: the wizard moves 60 times a second and the springs run once per drawn frame.
+func _test_same_swing_at_any_frame_rate() -> void:
+	var peaks: Array[float] = []
+	for fps: int in [60, 120, 144]:
+		_make_rig()
+		var peak: float = 0.0
+		var ticks: int = 0
+		for frame: int in fps:
+			while ticks * fps <= frame * 60:
+				ticks += 1
+				# From the speed of a crouched walk to a stop in a tenth of a second.
+				var velocity: Vector3 = Vector3(0.0, 0.0, -2.8 * maxf(1.0 - ticks / 6.0, 0.0))
+				_modifier.feed_motion(DT, velocity, 0.0, 0.0, true, 0, false, false)
+			_modifier._step(1.0 / fps)
+			peak = maxf(peak, _modifier._arms[0].lag_pitch)
+		peaks.append(peak)
+	print("a walk stops, at 60, 120 and 144 fps: arm ", peaks)
+	_check(peaks[0] > 3.0, "the arm swings on when a walk stops")
+	_check(absf(peaks[1] / peaks[0] - 1.0) < 0.05 and absf(peaks[2] / peaks[0] - 1.0) < 0.05,
+		"the arm swings the same at 60, 120 and 144 fps")
