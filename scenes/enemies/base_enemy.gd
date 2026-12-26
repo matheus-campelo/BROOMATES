@@ -50,9 +50,8 @@ var _pace: float = 0.0
 var _stunned_s: float = 0.0
 var _afloat_s: float = 0.0
 var _teleports: int = 0
-## Until the end of the tick, whoever it traded places with is still in its way, and so are the
-## rooms of the last night when it is new.
-var _was_put: bool = true
+## Until the end of its first tick, the rooms of the last night are still in its way.
+var _is_new: bool = true
 var _detour: EnemyDetour = EnemyDetour.new()
 ## Only on a guest's computer.
 var _buffer: SnapshotBuffer = SnapshotBuffer.new()
@@ -66,8 +65,8 @@ func height() -> float:
 
 
 func _physics_process(delta: float) -> void:
-	if _was_put:
-		_was_put = false
+	if _is_new:
+		_is_new = false
 		return
 	_state_s += delta
 	_stunned_s -= delta
@@ -189,13 +188,10 @@ func float_up(speed: float, seconds: float) -> void:
 
 ## Somewhere else at once, and standing.
 func put(place: Vector3) -> void:
-	global_position = place
-	velocity = Vector3.ZERO
+	BodyJump.to(self, place)
 	_stunned_s = 0.0
 	_afloat_s = 0.0
 	_teleports = (_teleports + 1) % 256
-	_was_put = true
-	reset_physics_interpolation()
 	_enter(State.IDLE)
 
 

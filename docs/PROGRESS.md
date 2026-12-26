@@ -551,6 +551,8 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     A vista da Ilha-Base, com as dez peças e os quatro carrinhos no pátio de pouso, já dava 754 antes deste item, acima dos 656 medidos no M3.7: os quatro magos custam 278 delas.
   - Corrigido no caminho: um ventilador da câmara fria soprava por cima do primeiro lugar do manequim. O lugar saiu da frente dele, e `tests/island_module_tests.gd` agora confere os três.
     Um inimigo novo dava o primeiro passo com as salas da noite anterior ainda no lugar, e uma parede velha chegou a empurrá-lo 66 cm. Agora ele espera um tique.
+    Quem mudava de lugar de uma vez arremessava o loot em que encostava. Metade das Trocas de Lugar jogava a caixa a 2 m, e uma em treze a mandava para fora da ilha. A Sombra faria o mesmo com o loot embaixo de quem ela pega.
+    `BodyJump` agora põe magos e inimigos no lugar novo sem isso, e `tests/body_jump_tests.gd` confere.
   - **Ficou para depois:** a velocidade da Sombra e a pausa dela depois de pegar alguém são hipótese, até a telemetria do M3.11.
 - [x] **M3.9 — 3 armadilhas (Ventilador, Mina de Mola, Esteira)** · branch: `m3/traps`
   - Arquivos: em `scenes/traps/`, `industrial_fan.tscn`, `spring_mine.tscn`, `conveyor.tscn` e `trap_sync.gd` (sorteia e sincroniza); o vento em `scenes/vfx/vfx_fan_gust.tscn`; a esteira que corre em `assets/materials/trap_conveyor_belt.tres`; testes `tests/traps_check.gd` no CI e `tests/free_room.gd`, que acha onde há espaço em um módulo

@@ -868,6 +868,8 @@ Uma magia nova entra com um `.tres`, uma cena e uma linha na lista. `why_nothing
 - **Fogo amigo:** sempre ligado, sem confirmação.
 - **Inimigos (M3.6):** são alvo como um mago.
   O Empurrão e o carrinho puxado pelo Ímã os derrubam pelo `knocked_s` deles, a Troca de Lugar os troca com quem lançou, e a Levitação os deixa 6 s sem ação.
+- **Mudar de lugar de uma vez:** magos e inimigos só por `BodyJump.to` (`scenes/main/body_jump.gd`), que `place_wizard` e `BaseEnemy.put` já usam.
+  Mudar a posição direto faz a física tratar o corpo como se ele corresse até lá em um tique, e o loot que ele toca sai voando.
 - **Ruído:** quem lança é ouvido a `noise_radius` metros (§5.5).
 
 | Magia | Alcance | `cooldown` | `max_charges` | `noise_radius` | O que faz |
