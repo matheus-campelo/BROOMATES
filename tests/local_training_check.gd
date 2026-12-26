@@ -71,6 +71,7 @@ func _solo_expedition_cycle() -> void:
 		await _a_room_works_for(_p1, "P1", room)
 	await _cold_storage_is_dark_and_silent()
 	await _the_traps_work_for(_p1, "P1")
+	await _the_puzzles_work_for(_p1, "P1 alone")
 	var loot_item: LootItem = _loot.loot[0]
 	_arena.place_body(_book, _hub.global_position + Vector3(1.0, 0.5, 0.0))
 	_arena.place_body(loot_item, _hub.global_position + Vector3(-1.0, 0.5, 0.0))
@@ -160,6 +161,7 @@ func _local_duo_cycle() -> void:
 	for room: StringName in P2_ROOMS:
 		await _a_room_works_for(p2, "P2", room)
 	await _the_traps_work_for(p2, "P2")
+	await _the_puzzles_work_for(p2, "P2 with P1", _p1)
 	await _moor_at_home()
 	_place(p2, IN_THE_PIT)
 	await _until(func() -> bool: return _rescue.fall_of(1) == RescueSync.Fall.GLIDING)

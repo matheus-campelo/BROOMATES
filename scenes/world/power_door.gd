@@ -6,23 +6,18 @@ extends Node3D
 ## nothing about it travels.
 ##
 ## Tree: PowerDoor (Node3D, power_door.tscn; its front is +Z)
-##       |- Shutter (AnimatableBody3D, layer world_static > CollisionShape3D, meshes, Note)
+##       |- Shutter (layers world_static and vision_occluder > CollisionShape3D, meshes, Note)
 ##       |- Panel (Node3D > meshes, Bulb), Walls (StaticBody3D)
 ##       '- LockedSpot (Marker3D, group locked_spots)
 
 const REACH_M: float = 8.0
-const OPEN_M: float = 3.3
-const SPEED: float = 2.4
 
 @export var bulb_on: Material
 ## Under the shutter and everything behind it, from here.
 @export var inside: AABB
 
-var _goal_m: float = 0.0
-
-@onready var _shutter: AnimatableBody3D = $Shutter
+@onready var _shutter: Shutter = $Shutter
 @onready var _bulb: MeshInstance3D = $Panel/Bulb
-@onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 
 
 func _ready() -> void:
@@ -35,15 +30,11 @@ func _physics_process(delta: float) -> void:
 			func(motor: Node) -> bool:
 				return global_position.distance_to((motor as Node3D).global_position) <= REACH_M)
 	_bulb.material_override = bulb_on if is_powered else null
-	var goal_m: float = OPEN_M if is_powered or _is_anybody_inside() else 0.0
-	if goal_m != _goal_m:
-		_goal_m = goal_m
-		_audio.play_at(&"shutter", global_position + Vector3.UP * 2.0)
-	_shutter.position.y = move_toward(_shutter.position.y, goal_m, SPEED * delta)
+	_shutter.move(is_powered or _is_anybody_inside(), delta)
 
 
 func is_open() -> bool:
-	return _shutter.position.y >= OPEN_M
+	return _shutter.is_up()
 
 
 func _is_anybody_inside() -> bool:

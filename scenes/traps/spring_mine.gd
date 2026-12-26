@@ -9,7 +9,7 @@ extends SharedCrate
 ##       |- CollisionShape3D
 ##       |- Visual (trap_spring_mine.glb) > MineBase, MineSpring and Plate (Node3D, where the
 ##       |  MinePad of the model goes)
-##       '- Trigger (Area3D, sees the layers 2 to 6) > CollisionShape3D
+##       '- Trigger (WeightPad, sees the layers 2 to 6) > CollisionShape3D
 
 signal sprung
 
@@ -20,8 +20,6 @@ const SPRUNG_S: float = 4.0
 ## m/s, for a wizard: over a shelf's foot but not over the shelf, and gone before the spring
 ## is set again.
 const TOSS: Vector3 = Vector3(0.0, 9.0, -5.0)
-## Loose things fall at 9.8 m/s2 and wizards at 18: this gives both the same arc.
-const LOOSE_SHARE: float = 0.74
 const SPRING_TOP_M: float = 0.37
 const PRESSED_STRETCH: float = 0.7
 const SPRUNG_STRETCH: float = 2.8
@@ -41,7 +39,7 @@ var _stretch: float = 1.0:
 
 @onready var _spring: MeshInstance3D = $Visual/MineSpring
 @onready var _plate: Node3D = $Visual/Plate
-@onready var _trigger: Area3D = $Trigger
+@onready var _trigger: WeightPad = $Trigger
 
 
 func _ready() -> void:
@@ -61,7 +59,7 @@ func _physics_process(delta: float) -> void:
 		_left_s = SPRUNG_S
 	elif state == State.SPRUNG:
 		_go_to(State.SET)
-	elif not _on_top().is_empty():
+	elif not _trigger.on_top().is_empty():
 		_go_to(State.PRESSED)
 		_left_s = PRESS_S
 
@@ -93,15 +91,5 @@ func _go_to(next: State) -> void:
 
 
 func _throw() -> void:
-	var toss: Vector3 = global_basis * TOSS
-	for body: Node3D in _on_top():
-		if body is RigidBody3D and (body is DetachedProp or multiplayer.is_server()):
-			(body as RigidBody3D).linear_velocity = toss * LOOSE_SHARE
-		elif body.is_in_group(&"players") and multiplayer.is_server():
-			SpellEffect.knock_over(body as CharacterBody3D, toss)
-
-
-## Whatever is held or moored stays where it is.
-func _on_top() -> Array[Node3D]:
-	return _trigger.get_overlapping_bodies().filter(func(body: Node3D) -> bool:
-		return not (body is RigidBody3D and (body as RigidBody3D).freeze))
+	for body: Node3D in _trigger.on_top():
+		WeightPad.fling(body, global_basis * TOSS)

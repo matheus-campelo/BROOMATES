@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/traps/launch_seesaw.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/puzzle_launch_seesaw.glb" id="2"]
+[ext_resource type="Script" path="res://scenes/traps/weight_pad.gd" id="3"]
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_base"]
+points = PackedVector3Array(-0.72, 0, -0.58, 0.72, 0, -0.58, -0.72, 0, 0.58, 0.72, 0, 0.58, -0.72, 0.6, -0.15, 0.72, 0.6, -0.15, -0.72, 0.6, 0.15, 0.72, 0.6, 0.15)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_plank"]
+points = PackedVector3Array(-0.55, 0.015, -1.6, 0.55, 0.015, -1.6, -0.55, 0.165, -1.6, 0.55, 0.165, -1.6, -0.55, 0.015, 1.6, 0.55, 0.015, 1.6, -0.55, 0.165, 1.6, 0.55, 0.165, 1.6, -0.55, 0.015, -1.95, 0.55, 0.015, -1.95, -0.55, 0.015, 1.95, 0.55, 0.015, 1.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_high"]
+size = Vector3(0.8, 0.6, 0.95)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_low"]
+size = Vector3(1, 0.8, 1.6)
+
+[node name="LaunchSeesaw" type="Node3D"]
+script = ExtResource("1")
+
+[node name="Visual" parent="." instance=ExtResource("2")]
+
+[node name="Board" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.52, 0)
+
+[node name="Base" type="StaticBody3D" parent="."]
+collision_layer = 513
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Base"]
+shape = SubResource("ConvexPolygonShape3D_base")
+
+[node name="Plank" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.96587, -0.259014, 0, 0.259014, 0.96587, 0, 0.52, 0)
+collision_layer = 64
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plank"]
+shape = SubResource("ConvexPolygonShape3D_plank")
+
+[node name="High" type="Area3D" parent="Plank"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -1.4)
+collision_layer = 64
+collision_mask = 10
+monitorable = false
+script = ExtResource("3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plank/High"]
+shape = SubResource("BoxShape3D_high")
+
+[node name="Low" type="Area3D" parent="Plank"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 1.15)
+collision_layer = 64
+collision_mask = 26
+monitorable = false
+script = ExtResource("3")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Plank/Low"]
+shape = SubResource("BoxShape3D_low")

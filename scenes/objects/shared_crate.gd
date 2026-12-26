@@ -92,11 +92,12 @@ func advance(now: float, delta: float, is_kept: bool) -> void:
 
 
 ## Guests only: solid to whoever walks into it or stands on it, but never to somebody it
-## slides into. It is shown late: moving along with this computer's wizard, on a conveyor for
-## one, it would push them from behind while on the host they push it.
+## slides into or who is thrown. It is shown late: moving along with this computer's wizard,
+## on a conveyor for one, it would push them from behind while on the host they push it, and
+## whoever flies would run into what they just let go of.
 func give_way_to(wizard: WizardPlayer) -> void:
-	if (Vector2(linear_velocity.x, linear_velocity.z).length() > SLIDE_SPEED
-			and wizard.global_position.y < global_position.y):
+	var is_sliding: bool = Vector2(linear_velocity.x, linear_velocity.z).length() > SLIDE_SPEED
+	if (is_sliding or wizard.is_tumbled()) and wizard.global_position.y < global_position.y:
 		add_collision_exception_with(wizard)
 	else:
 		remove_collision_exception_with(wizard)

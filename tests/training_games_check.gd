@@ -2,8 +2,8 @@
 class_name TrainingGamesCheck
 extends MenuCheck
 ## Base of the check of "Treino no mesmo PC": into it from the menu, to the island and back,
-## and what a room of the market has to give, and its traps do, to whichever of the two
-## wizards is in it.
+## and what a room of the market has to give, and its traps and puzzles do, to whichever of
+## the two wizards is in it.
 
 const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
 const MENU_PATH: String = "res://scenes/main/main_menu.tscn"
@@ -13,6 +13,7 @@ const M3_3_ROOMS: Array[StringName] = [&"Module06ColdStorage", &"Module07Stockro
 const P1_ROOMS: Array[StringName] = [&"Module02Entrance"] + M3_3_ROOMS
 const P2_ROOMS: Array[StringName] = [&"Module05AisleC"] + M3_3_ROOMS
 const TRAP_MOVES_M: float = 2.0
+const BY_THE_ALTAR_M: float = 2.0
 
 var _net: NetworkManagerNode
 var _game: GameManagerNode
@@ -104,6 +105,45 @@ func _the_traps_work_for(wizard: WizardPlayer, who: String) -> void:
 	await _until(func() -> bool: return not wizard.is_tumbled())
 	await _is_moved_by(get_nodes_in_group(&"conveyors")[0], wizard, Vector3(0.0, 0.4, 1.3), who)
 	await _is_moved_by(get_nodes_in_group(&"fans")[0], wizard, Vector3(0.0, 0.05, -1.4), who)
+
+
+## With a friend for the other plate and the other end, or alone with a crate for them.
+func _the_puzzles_work_for(wizard: WizardPlayer, who: String, friend: WizardPlayer = null) -> void:
+	var door: WeightPlateDoor = current_scene.get_node(^"PuzzleSync/WeightPlateDoor") as WeightPlateDoor
+	var seesaw: Node3D = current_scene.get_node(^"PuzzleSync/LaunchSeesaw") as Node3D
+	var crate: SharedCrate = current_scene.get_node(^"Crates/PadCrate") as SharedCrate
+	_place(wizard, door.global_transform * Vector3(-0.95, 0.15, -1.95))
+	if friend != null:
+		_place(friend, door.global_transform * Vector3(0.95, 0.15, -1.95))
+	else:
+		_arena.place_body(crate, door.global_transform * Vector3(0.95, 0.6, -1.95))
+	await _until(door.is_open)
+	_equal(door.is_open(), true, "%s opens the door of the plates" % who)
+	if friend != null:
+		_place(wizard, seesaw.global_transform * Vector3(0.0, 0.6, 1.3))
+		await _ticks(3)
+		await _until(wizard.is_on_floor)
+		_place(friend, seesaw.global_transform * Vector3(0.0, 1.7, -1.4))
+	else:
+		await _throw_onto(seesaw, wizard, crate)
+	await _until(wizard.is_tumbled)
+	await _until(func() -> bool: return not wizard.is_tumbled())
+	var altar: Node3D = current_scene.get_node(^"PuzzleSync/HighAltar") as Node3D
+	var off_m: float = wizard.global_position.distance_to(altar.global_position)
+	_equal(off_m < BY_THE_ALTAR_M, true, "the seesaw throws %s to the high altar (%.1f m from it)" % [who, off_m])
+
+
+## Walks onto the low end with it, and throws it over to the high one.
+func _throw_onto(seesaw: Node3D, wizard: WizardPlayer, crate: SharedCrate) -> void:
+	_place(wizard, seesaw.global_transform * Vector3(0.0, 0.05, 2.6))
+	_arena.place_body(crate, seesaw.global_transform * Vector3(0.0, 0.6, 3.6))
+	await _ticks(3)
+	_crate_sync.hands_for(wizard, PlayerHands.Act.GRAB, _crate_sync.index_of(crate), Vector3.FORWARD, 0.0)
+	press_key(KEY_W, true)
+	await _until(func() -> bool: return seesaw.to_local(wizard.global_position).z < 1.6)
+	press_key(KEY_W, false)
+	await _wait(0.3)
+	_crate_sync.hands_for(wizard, PlayerHands.Act.THROW, -1, -seesaw.global_basis.z, 0.5)
 
 
 func _is_moved_by(trap: Node3D, wizard: WizardPlayer, there: Vector3, who: String) -> void:

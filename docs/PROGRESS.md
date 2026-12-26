@@ -443,7 +443,7 @@ A última coluna traz o começo do nome dos arquivos, todos em `assets/models/`.
 Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substituir o trabalho dele.
 
 - **Mercado:** as dez cenas estão em `scenes/world/modules/`, com colisão e `module_connectors`. O M3.2 completou as de 1 a 5 e o M3.3 as de 6 a 10, com os colisores que faltavam, loot, altares e lugares para o que vem depois.
-- **Só o modelo pronto:** os `enemy_`, `puzzle_` e `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. Os `trap_` entraram no jogo no M3.9. `scenes/enemies/variants/` está vazia, só com o `.gitkeep`.
+- **Só o modelo pronto:** os `enemy_` e `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. Os `trap_` entraram no jogo no M3.9 e os `puzzle_` no M3.10. `scenes/enemies/variants/` está vazia, só com o `.gitkeep`.
 - **Chamadas de desenho:** os modelos levaram a vista mais pesada da Ilha-Base de 669 para 1.229, e o M3.1 a trouxe para 667. Quem conta chamadas mede de novo na main atual. O limite continua 700.
 
 - [x] **M3.1 — Gerador determinístico por seed + BFS (sem módulos novos)** · branch: `m3/island-generator`
@@ -523,9 +523,19 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     As armadilhas somem a 60 m. O estacionamento não ganhou nenhum triângulo, porque elas entram no mundo e não na cena do módulo.
   - Corrigido no caminho: na partida em rede, o loot que corria junto empurrava o convidado até mais de 10 m além da esteira. Agora ela larga todo mundo no fim dela, como no host.
   - **Ficou para depois:** a prensa no fim da esteira, do GDD §5.2. Hoje a esteira leva para o meio do módulo.
-- [ ] **M3.10 — 2 puzzles cooperativos do MVP (GDD §4.4)** · branch: `m3/coop-puzzles`
-  - Arquivos: `scenes/traps/weight_plate_door.tscn` (placas de peso + porta temporizada), `scenes/traps/launch_seesaw.tscn` (gangorra de lançamento)
+- [x] **M3.10 — 2 puzzles cooperativos do MVP (GDD §4.4)** · branch: `m3/coop-puzzles`
+  - Arquivos: em `scenes/traps/`, `weight_plate_door.tscn` (placas de peso + porta temporizada), `launch_seesaw.tscn` (gangorra de lançamento), `weight_pad.gd` (o que pesa) e `puzzle_sync.gd` (põe no lugar e sincroniza); a folha que sobe em `scenes/world/shutter.gd`; testes `tests/puzzles_check.gd` no CI e `tests/puzzles_probe.gd`
   - Pronto quando: placas respondem a magos e a loot pesado empilhado, porta fecha no timer sincronizado pelo host; gangorra arremessa o colega até o altar elevado com física do host e leitura cômica (sem dano letal).
+  - Resultado: dois jogadores agora abrem o que um só não abre. O escritório do cofre fica atrás de uma porta com duas placas de peso na frente.
+    Cada placa desce com um mago, uma peça pesada ou várias leves empilhadas. Quando alguém sai, a porta apita e fecha em 4 s, e lá dentro outra placa abre para sair.
+    Nos caixas, quem fica na ponta baixa da gangorra voa pelo teto rasgado quando o amigo pula na ponta alta. Cai de cara ao lado do altar elevado, sem o chapéu e com o livro por perto.
+    Esse altar é o décimo segundo e ensina o Ímã Caótico.
+    Ninguém morre, ninguém fica preso, e nada disso pede o Modo Guindaste. Tudo funciona também no treino do mesmo PC, com um e com dois jogadores.
+    Contratos em `docs/CONTRACTS.md` §1, §3, §5.2, §7.5, §7.7, §7.12 e §7.14.
+  - Mudou de lugar: a primeira armadilha dos três corredores e as duas dos caixas, que alcançariam quem está nas placas ou na gangorra.
+  - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos em casa, num PC sem placa de vídeo: 668 na Ilha-Base (eram 668) e 557 na ilha gerada (eram 547), na mesma seed. O limite é 700. A porta e a gangorra somem a 60 m.
+  - Corrigido no caminho: na partida em rede, quem voava com algo nas mãos batia nele no ar, porque o convidado vê as caixas um pouco atrasadas. Agora o mago tombado passa por elas.
+  - **Ficou para depois:** os inimigos não pesam nas placas nem são arremessados (M3.7 e M3.8). Com doze altares um livro cheio rende 924 moedas, contra 878 com onze, e quem confere esse número é a telemetria do M3.11.
 - [ ] **M3.11 — Customização chapéu/barba + telemetria de economia + Expedição Diária (seed)** · branch: `m3/cosmetics-and-telemetry`
   - Arquivos: `data/cosmetics/cosmetic_data.gd`, registro local de métricas de sessão (sem envio externo)
   - Pronto quando: cosméticos persistem no save (§8), voam no tombo e podem ser roubados; telemetria local registra receita/noite **separando duplas/trios/quartetos** para recalibração da cota v3.2 (meta 65–75% de aprovação no Ciclo 1); **Expedição Diária da A.R.C.A.** com seed global por data UTC no Mapa Estelar (placar Steam é item separado/opcional no M4, não bloqueia). Rádio Fenda FM + post-its do Barnabé como camada diegética barata (GDD §1.2.1).

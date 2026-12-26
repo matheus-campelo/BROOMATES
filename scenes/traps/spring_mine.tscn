@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/traps/spring_mine.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/trap_spring_mine.glb" id="2"]
+[ext_resource type="Script" path="res://scenes/traps/weight_pad.gd" id="3"]
 
 [sub_resource type="PhysicsMaterial" id="PhysicsMaterial_mine"]
 friction = 0.8
@@ -43,6 +44,7 @@ visibility_range_end = 60.0
 collision_layer = 64
 collision_mask = 62
 monitorable = false
+script = ExtResource("3")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Trigger"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)

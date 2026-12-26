@@ -36,6 +36,11 @@
 [ext_resource type="Script" path="res://scenes/world/wardrobe.gd" id="36"]
 [ext_resource type="PackedScene" path="res://scenes/traps/spring_mine.tscn" id="38"]
 [ext_resource type="Script" path="res://scenes/traps/trap_sync.gd" id="39"]
+[ext_resource type="Script" path="res://scenes/traps/puzzle_sync.gd" id="40"]
+[ext_resource type="PackedScene" path="res://scenes/traps/weight_plate_door.tscn" id="41"]
+[ext_resource type="PackedScene" path="res://scenes/traps/launch_seesaw.tscn" id="42"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="43"]
+[ext_resource type="Resource" path="res://data/spells/chaotic_magnet.tres" id="44"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -189,6 +194,16 @@ island = NodePath("../Route/Island")
 
 [node name="Expedition" type="Node" parent="."]
 script = ExtResource("17")
+
+[node name="PuzzleSync" type="Node3D" parent="."]
+script = ExtResource("40")
+
+[node name="WeightPlateDoor" parent="PuzzleSync" instance=ExtResource("41")]
+
+[node name="LaunchSeesaw" parent="PuzzleSync" instance=ExtResource("42")]
+
+[node name="HighAltar" parent="PuzzleSync" instance=ExtResource("43")]
+spell = ExtResource("44")
 
 [node name="GrimoireSync" type="Node" parent="."]
 script = ExtResource("21")
