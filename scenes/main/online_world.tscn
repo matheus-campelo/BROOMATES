@@ -157,6 +157,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.99, 14.2)
 
 [node name="Mine4" parent="Crates" instance=ExtResource("38")]
 
+[node name="Mine5" parent="Crates" instance=ExtResource("38")]
+
+[node name="Mine6" parent="Crates" instance=ExtResource("38")]
+
+[node name="Mine7" parent="Crates" instance=ExtResource("38")]
+
 [node name="CrateSync" type="Node" parent="."]
 script = ExtResource("10")
 

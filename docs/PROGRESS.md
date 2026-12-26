@@ -513,15 +513,15 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
 - [x] **M3.9 — 3 armadilhas (Ventilador, Mina de Mola, Esteira)** · branch: `m3/traps`
   - Arquivos: em `scenes/traps/`, `industrial_fan.tscn`, `spring_mine.tscn`, `conveyor.tscn` e `trap_sync.gd` (sorteia e sincroniza); o vento em `scenes/vfx/vfx_fan_gust.tscn`; a esteira que corre em `assets/materials/trap_conveyor_belt.tres`; teste `tests/traps_check.gd` no CI
   - Pronto quando: cada armadilha afeta magos, chapéus e loot conforme matriz de colisão §1, sincronizada pelo host.
-  - Resultado: andar pelo mercado agora tem risco. Cada noite a seed espalha quatro minas, três ventiladores e três esteiras pelos dez lugares dos módulos 1 a 5.
+  - Resultado: andar pelo mercado agora tem risco. Cada noite a seed espalha sete minas, sete ventiladores e seis esteiras pelos vinte lugares dos dez módulos.
     O ventilador pisca e acelera antes de soprar magos, loot e chapéus. A mina desce com o peso, dispara com o som de mola e faz o mago voar por cima dela. A esteira só se vence correndo.
     Nenhuma mata nem joga alguém no céu, e todas funcionam também no treino do mesmo PC, com um e com dois jogadores.
     O Ímã Caótico puxa as minas, que disparam embaixo de quem as chamou.
+    Dois pontos de loot, um na câmara fria e um no escritório do cofre, saíram da frente das armadilhas.
     Contratos em `docs/CONTRACTS.md` §1, §3, §7.5 e §7.13.
-  - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos em casa, num PC sem placa de vídeo: 666 na Ilha-Base, como antes deste item, e 527 na ilha gerada com os três ventiladores soprando, que na mesma seed tinha 484. O limite é 700.
+  - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos em casa, num PC sem placa de vídeo: 668 na Ilha-Base, como antes deste item, e 577 na ilha gerada com os sete ventiladores soprando, que na mesma seed tinha 504. O limite é 700.
     As armadilhas somem a 60 m. O estacionamento não ganhou nenhum triângulo, porque elas entram no mundo e não na cena do módulo.
-  - **Ficou para depois:** as armadilhas dos módulos 6 a 10, que aparecem quando o M3.3 puser os lugares delas.
-    A prensa no fim da esteira, do GDD §5.2, não existe: ela leva para o meio do módulo.
+  - **Ficou para depois:** a prensa no fim da esteira, do GDD §5.2. Hoje a esteira leva para o meio do módulo.
 - [ ] **M3.10 — 2 puzzles cooperativos do MVP (GDD §4.4)** · branch: `m3/coop-puzzles`
   - Arquivos: `scenes/traps/weight_plate_door.tscn` (placas de peso + porta temporizada), `scenes/traps/launch_seesaw.tscn` (gangorra de lançamento)
   - Pronto quando: placas respondem a magos e a loot pesado empilhado, porta fecha no timer sincronizado pelo host; gangorra arremessa o colega até o altar elevado com física do host e leitura cômica (sem dano letal).

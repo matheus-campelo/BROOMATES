@@ -717,7 +717,7 @@ A lista de aparelhos, segurar para falar, o mudo e um aparelho salvo que não ex
 Nó `CrateSync` (`scenes/objects/crate_sync.gd`) em `online_world.tscn`, depois da vassoura; as caixas são os filhos de `Crates` (`scenes/objects/shared_crate.tscn`), e o número de cada uma é a ordem delas ali.
 Só o host move caixas. O loot (§7.10) vai pelo mesmo caminho.
 Os quatro carrinhos (`scenes/world/shopping_cart.tscn`) também: são caixas pesadas de metal, que a mão, o cesto, o guincho e as magias pegam. Não valem moedas, e a cada noite voltam para as vagas deles na ilha.
-As quatro minas de mola (§7.13) vão pelo mesmo caminho, mas nem a mão, nem o cesto, nem o guincho as pega.
+As sete minas de mola (§7.13) vão pelo mesmo caminho, mas nem a mão, nem o cesto, nem o guincho as pega.
 
 | RPC (`CrateSync`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
@@ -953,7 +953,7 @@ Cada computador monta a ilha sozinho e chega à mesma, porque só a seed da sala
 ### 7.13 Armadilhas (M3.9)
 
 O nó `TrapSync` (`scenes/traps/trap_sync.gd`), em `online_world.tscn`, põe uma armadilha em cada `trap_spots` a cada noite.
-Quatro são minas, e o resto se divide entre ventiladores e esteiras: hoje, com dez lugares, são 4, 3 e 3.
+Sete são minas, e o resto se divide entre ventiladores e esteiras: hoje, com vinte lugares, são 7, 7 e 6.
 Um `trap_spots` posto em outro módulo ganha a armadilha dele sem mudar o código.
 A ordem sai da seed da noite (§7.12), então todo computador põe a mesma armadilha no mesmo lugar.
 
@@ -1033,7 +1033,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - Peça que um script ou um `RemoteTransform3D` move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
   - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.
   - Já chamam: `Haven` (Ilha-Base e estacionamento), `IslandBuilder` (os outros nove módulos), `GreyboxArena`, `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`, desde o M2.12 as partes que se mexem nos itens de uso e a `PowerDoor`, desde o M3.1 `SharedCrate`, `StarMap` e os assentos da vassoura (`BroomCrew.place_seats()`), e desde o M3.9 as três armadilhas. Módulo novo não precisa de nada.
-  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.9 a vista mais pesada deu 666 na Ilha-Base, com os quatro carrinhos em casa, e 527 na ilha gerada, com os três ventiladores soprando (limite 700), contadas num PC sem placa de vídeo. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
+  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.9 a vista mais pesada deu 668 na Ilha-Base, com os quatro carrinhos em casa, e 577 na ilha gerada, com os sete ventiladores soprando (limite 700), contadas num PC sem placa de vídeo. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
 - **Chão e folhas das ilhas (M2.7e):** `island_grass`, `island_leaf`, `island_leaf_light`, `island_rock`, `island_rock_deep` e `island_asphalt` levam a mancha de `ground_noise.tres` em projeção triplanar de mundo.
 - **Clima e preset (`scenes/main/graphics_preset.gd`):** a cena que usa o script tem `WorldEnvironment` e `Sun` como filhos diretos e troca as duas coisas em separado.
   - `mood` (`Mood.WARM`, `Mood.MARKET` ou `Mood.COLD`; `-- --mood=market` ou `-- --mood=cold`) escolhe o `Environment`: `base_world_env.tres`, `market_env.tres` ou `cold_storage_env.tres`. No Mercadinho o sol é 1,35 vez mais forte e a sombra mais escura; no frio o sol apaga.

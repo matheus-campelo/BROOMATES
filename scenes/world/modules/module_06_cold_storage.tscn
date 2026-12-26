@@ -299,7 +299,7 @@ spell = ExtResource("3_spell")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.46, 5.6)
 
 [node name="LootSpot2" type="Marker3D" parent="Loot" groups=["loot_spots"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.46, -4.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.46, -4.6)
 
 [node name="LootSpot3" type="Marker3D" parent="Loot" groups=["loot_spots"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.46, 4.4)
