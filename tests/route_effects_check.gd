@@ -115,7 +115,7 @@ func _flocks_and_an_open_cold_room() -> void:
 	_pick([&"pigeon_flocks", &"open_cold_room"])
 	await _are_out_there([2, 1, 1], "a night like any other has two pigeons, an inspector and a mannequin")
 	var before: int = _pieces().size()
-	var places_left: int = _cold_spots().size() - _pieces().filter(func(item: LootItem) -> bool:
+	var in_the_cold: int = _pieces().filter(func(item: LootItem) -> bool:
 		return _is_in_the_cold(item.global_position)).size()
 	_game.depart()
 	await _are_out_there([5, 1, 3], "flocks are five pigeons, and the open cold room wakes three mannequins")
@@ -125,8 +125,8 @@ func _flocks_and_an_open_cold_room() -> void:
 	# On a guest a piece shows before it has slid to its place.
 	var added: Callable = func() -> Array:
 		return _probe.all_show("loot_at").map(func(places: Array) -> Array:
-			return [places.size() - before, places.slice(before).filter(_is_in_the_cold).size()])
-	var expected: Array = _in_each_game([3, mini(3, places_left)])
+			return [places.size() - before, places.filter(_is_in_the_cold).size() - in_the_cold])
+	var expected: Array = _in_each_game([3, mini(3, _cold_spots().size() - in_the_cold)])
 	await _until(func() -> bool: return added.call() == expected)
 	_equal(added.call(), expected, "there are three more pieces of loot, in the cold room while it has a place")
 

@@ -29,6 +29,13 @@ func _lay_out(names: Array[StringName]) -> void:
 	_sync().lay_out(night)
 
 
+## Those first, and the same blank for every other piece there may be: the loot of a longer
+## night and the chests of the way (SkyChests).
+func _and_the_rest(first: Array, blank: Variant) -> Array:
+	return range(_loot.size()).map(func(index: int) -> Variant:
+		return first[index] if index < first.size() else blank)
+
+
 func _lay(index: int, there: Vector3) -> void:
 	_arena.place_body(_loot[index], there)
 

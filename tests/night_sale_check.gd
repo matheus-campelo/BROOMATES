@@ -15,7 +15,7 @@ const LATE: int = 2
 ## The same every night, so that the coins below are known.
 const SCRAP: Array[StringName] = [&"expired_can", &"broken_part", &"broken_part", &"car_battery",
 		&"car_battery", &"bottle_crate", &"bottle_crate"]
-const WHOLE: Array = [15, 25, 25, 35, 35, 45, 45, 0, 0, 0, 0, 0, 0]
+const WHOLE: Array = [15, 25, 25, 35, 35, 45, 45]
 const CAN: int = 0
 const BOTTLES: int = 5
 const APPRENTICE: Array = [&"apprentice_broom", ""]
@@ -52,7 +52,7 @@ func _play() -> void:
 
 
 func _the_loot_waits_on_the_island() -> void:
-	await _all_show("loot", WHOLE, "scrap is worth 15 to 45 coins in every game")
+	await _all_show("loot", _and_the_rest(WHOLE, 0), "scrap is worth 15 to 45 coins in every game")
 	await _until(_is_laid_out)
 	_equal(_is_laid_out(), true, "each piece at a place of its own on the island")
 
@@ -67,14 +67,15 @@ func _a_fall_costs_coins() -> void:
 	await _tap(SELLER, KEY_E)
 	await _end_of_walk(SELLER)
 	await _comes_to_rest(_loot[CAN])
-	_equal([_loot[CAN].holder, _probe.all_show("loot")], [0, _in_each_game(WHOLE)],
+	_equal([_loot[CAN].holder, _probe.all_show("loot")], [0, _in_each_game(_and_the_rest(WHOLE, 0))],
 			"a can put down on the way loses nothing")
 	await _take(SELLER, BOTTLES, YARD + Vector3(0.0, 0.0, 1.3), "Arremessar")
 	await _tap(SELLER, KEY_E)
 	await _shows(SELLER, "prompt", "[E] Pegar Engradado")
 	_lay(BOTTLES, LYING + Vector3.UP * 0.7)
 	await _wait(1.0)
-	_equal([_probe.all_show("loot"), _probe.all_show("losses")], [_in_each_game(WHOLE), _in_each_game([])],
+	_equal([_probe.all_show("loot"), _probe.all_show("losses")],
+			[_in_each_game(_and_the_rest(WHOLE, 0)), _in_each_game([])],
 			"put down, or fallen from 0.7 m, it is as good as new")
 	_lay(BOTTLES, LYING + Vector3.UP * 1.4)
 	await _until(func() -> bool: return _loot[BOTTLES].worth() < WHOLE[BOTTLES])

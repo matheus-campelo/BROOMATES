@@ -10,7 +10,7 @@ enum { HOST, USER, LATE }
 enum { HORN, TOASTER, JET, GENERATOR, REGISTER, MONITOR }
 const NAMES: Array[StringName] = [&"truck_horn", &"cursed_toaster", &"arcane_extinguisher",
 		&"portable_generator", &"golden_register", &"golden_monitor"]
-const WHOLE: Array = [40, 70, 90, 220, 260, 320, 0, 0, 0, 0, 0, 0, 0]
+const WHOLE: Array = [40, 70, 90, 220, 260, 320]
 ## In the open south of the yard, with room to the north. The host has a place of its own
 ## there: two wizards put on one spot push each other up.
 const YARD: Vector3 = Vector3(6.0, 0.05, 17.0)
@@ -164,7 +164,7 @@ func _the_generator_opens_the_shop() -> void:
 
 func _who_enters_later_finds_it_running() -> void:
 	await _enter_with(3)
-	await _all_show("kinds", NAMES + [&"", &"", &"", &"", &"", &"", &""], "who enters later has the same items")
+	await _all_show("kinds", _and_the_rest(NAMES, &""), "who enters later has the same items")
 	await _all_show("loot", _with(JET, 0), "as worn as they are")
 	await _all_show("carriers", _nobody([USER]), "the generator in the same hands")
 	await _all_show("signs", ["hum"], "running")
@@ -236,14 +236,14 @@ func _what_was_on_leaves_nothing_behind() -> void:
 
 
 func _with(index: int, coins: int) -> Array:
-	var worth: Array = WHOLE.duplicate()
+	var worth: Array = _and_the_rest(WHOLE, 0)
 	worth[index] = coins
 	return worth
 
 
-## Whose hands each of the ten slots is in, when only those two may be in any.
+## Whose hands each piece is in, when only those two may be in any.
 func _nobody(generator: Array[int] = [], monitor: Array[int] = []) -> Array:
-	var carriers: Array = range(WHOLE.size()).map(func(_index: int) -> Array[int]: return [] as Array[int])
+	var carriers: Array = _and_the_rest([], [] as Array[int])
 	carriers[GENERATOR] = generator
 	carriers[MONITOR] = monitor
 	return carriers
