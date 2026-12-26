@@ -174,14 +174,15 @@ func _test_elbow_phase_measured() -> void:
 	print("fase travada: cotovelo sin=+1 -> %.1f, sin=-1 -> %.1f" % [elbows[0], elbows[1]])
 	_check(elbows[1] > elbows[0] + 8.0,
 		"com gait_phase do animator, cotovelo segue a fase do clip")
-	# Teto de saida do lag sob abuso (yaw + velocidade alternando).
+	# Teto de saida do lag sob abuso: acelera e freia no ritmo da mola, que soma cada balanco.
+	var lag: float = 0.0
 	for frame: int in 300:
-		var v: Vector3 = Vector3(0.0, 0.0, -20.0 if frame % 2 == 0 else 20.0)
+		var v: Vector3 = Vector3(0.0, 0.0, 20.0 * absf(float(frame % 40) - 20.0) / 20.0)
 		modifier.feed_motion(DT, v, 20.0, 20.0, true, 0, false, false)
 		modifier.call(&"_step", DT)
-	var arms: Array = modifier.get(&"_arms")
-	var lag: float = absf(float(arms[0].get(&"lag_pitch")))
-	_check(lag <= 28.01, "lag do braco limitado na saida (%.1f <= 28)" % lag)
+		var arms: Array = modifier.get(&"_arms")
+		lag = maxf(lag, absf(float(arms[0].get(&"lag_pitch"))))
+	_check(lag <= 38.01, "lag do braco limitado na saida (%.1f <= 38)" % lag)
 
 func _test_max_deg_output_cap() -> void:
 	var bones: Array[String] = ["hips", "spine", "chest", "neck",

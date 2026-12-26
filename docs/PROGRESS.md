@@ -524,9 +524,10 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
   - [x] **M4.1a — Modelo + rig 15–18 ossos + pesos** · branch: `m4/art-wizards-rig` *(antecipado p/ o M0.5 por decisão do Matheus em 23/12/2026; GLB na main pelo PR #20)*
     - Arquivos: `assets/models/char_wizard.glb` (IA/modelo gratuito modificado por IA; proveniência em `docs/DEPENDENCIES.md`), `BoneAttachment3D` (`HatBone`/`BeardBone`/`HandR`/`HandL`/`HeadBone`)
     - Pronto quando: personagem dentro do orçamento (`docs/CONTRACTS.md` §10), deformação sem colapso em agachar/carregar/tombo, sockets estáveis sem *drift*.
-  - [ ] **M4.1b — Animações base** · branch: `m4/art-wizards-anim` *(base procedural entregue no M0.5; aqui ficam refinamento, tombo/fala expressivos e transições sem pops)*
-    - Arquivos: animações de locomoção/salto/agachar/carregar/tombo (geradas/retargetadas por IA)
-    - Pronto quando: tombo e fala (RMS) expressivos em clipe; transições sem pops visíveis a 1080p.
+  - [x] **M4.1b — Animações base** · branch: `inf/comic-wizard-motion-i81` *(antecipado para o M3 a pedido do Matheus na issue #81, em 25/12/2026; a base procedural é do M0.5)*
+    - Arquivos: `scenes/player/wizard_animations.gd` e `wizard_animations_extra.gd` (as poses), `wizard_secondary_modifier.gd` (a inclinação do corpo), `scenes/vfx/squash_stretch.gd` (o quique do passo), `data/animation/wizard_life.tres`; testes `tests/anim_wobble_check.gd` e `tests/anim_lean_check.gd` no CI
+    - Pronto quando: braços soltos e dobrados parado, andando, correndo, pulando, caindo e carregando; ginga cômica que se lê em clipe mudo a 1080p, sem tremer e sem soltar o item das mãos; tombo e fala (RMS) expressivos em clipe; transições sem pops visíveis a 1080p.
+    - Resultado: os braços caem ao lado do corpo com o cotovelo dobrado, onde antes ficavam abertos e esticados. O mago ginga como um pato, quica a cada passo, se inclina na largada, na freada e na curva, joga as mãos para cima no pulo, gira os braços na queda e esperneia no tombo. O pé que está no chão agora vai para trás, e antes escorregava para a frente. No pouso os braços caem depois do corpo, sem salto. Com caixa pesada só o quadril ginga. Na fala, chapéu e barba já tremiam com a voz desde o M1.5, e isso não mudou. Os sockets e os braços das poses de carregar não mudaram.
   - [ ] **M4.1c — Expressões + cosméticos** · branch: `m4/art-wizards-cosmetics`
     - Arquivos: expressões (piscar, boca "O" em tombo/queda, esforço em item pesado), 5 chapéus e 3 barbas do GDD §6.3, 4 cores de poncho
     - Pronto quando: 4 cores legíveis (mais silhueta de chapéu para daltonismo), chapéu/barba desprendem e reencaixam sem *drift*.

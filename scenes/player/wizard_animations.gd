@@ -17,7 +17,7 @@ extends RefCounted
 ## amp>70 graus ou 7-8 passos/s (ilegivel). Teto: amp<=64, cadencia
 ## <=6,9/s no sprint; escala LINEAR na velocidade => razao constante:
 ## walk 1,36 | run 1,32 | carry leve 1,33 | pesado 1,25 | crouch 1,33
-## (antes 1,84-2,79; residuo ~1,3 = preco da leitura toy, robe mascara).
+## (antes 1,84-2,79; residuo ~1,3 = preco da leitura toy).
 ## Ciclo/escala vivem SO aqui; animator/arm/secondary leem daqui ou da
 ## fase real do clip (WizardAnimator.gait_phase), nunca de copia local.
 
@@ -33,6 +33,10 @@ const RUN_DESIGN_SPEED: float = 8.2
 const CROUCH_DESIGN_SPEED: float = 2.8
 const RUN_ENTER_SPEED: float = 6.4
 const LEG_LEN_M: float = 0.50
+## The model rests with its arms 40 degrees away from the body. This much of it lets them hang.
+const ARM_HANG_DEG: float = 26.0
+## The knee bends the most while its foot swings forward, so the other foot, on the floor, goes back.
+const KNEE_PHASE: float = 3.3
 const CROUCH_LEG_LEN_M: float = 0.38
 # Marcha por animacao: ciclo s | amp coxa graus | design m/s | ref escala | teto escala.
 const GAIT_CYCLE: Dictionary = {&"walk": 0.46, &"run": 0.36, &"carry_light_walk": 0.48,
@@ -99,19 +103,19 @@ static func build_library(skeleton: Skeleton3D, skeleton_path: NodePath) -> Anim
 	_add(lib, skeleton, skeleton_path, &"idle", 2.6, true, _idle_keys(ARM_FREE))
 	_add(lib, skeleton, skeleton_path, &"carry_light_idle", 2.6, true, _idle_keys(ARM_LIGHT))
 	_add(lib, skeleton, skeleton_path, &"carry_heavy_idle", 2.6, true, _idle_keys(ARM_HEAVY))
-	# [nome, amp, shin, braco, lean, bob, hips_y, arm_mode, crouch_coxa, crouch_canela]
+	# [nome, amp, shin, braco, lean, bob, hips_y, waddle, arm_mode, crouch_coxa, crouch_canela]
 	var gaits: Array = [
-		[&"walk", 48.0, 52.0, 38.0, -7.0, 0.026, -0.015, ARM_FREE, 0.0, 0.0],
-		[&"run", 64.0, 78.0, 54.0, -14.0, 0.05, -0.03, ARM_FREE, 0.0, 0.0],
-		[&"carry_light_walk", 46.0, 48.0, 26.0, -5.0, 0.02, -0.02, ARM_LIGHT, 0.0, 0.0],
-		[&"carry_heavy_walk", 42.0, 44.0, 0.0, 5.0, 0.016, -0.045, ARM_HEAVY, 0.0, 0.0],
-		[&"crouch_walk", 36.0, 38.0, 18.0, -22.0, 0.012, -0.27, ARM_FREE, 62.0, -78.0],
-		[&"crouch_carry_light_walk", 36.0, 38.0, 18.0, -20.0, 0.012, -0.27, ARM_LIGHT, 62.0, -78.0],
-		[&"crouch_carry_heavy_walk", 32.0, 34.0, 0.0, -12.0, 0.01, -0.29, ARM_HEAVY, 62.0, -78.0]]
+		[&"walk", 48.0, 56.0, 34.0, -7.0, 0.06, 0.03, 10.0, ARM_FREE, 0.0, 0.0],
+		[&"run", 64.0, 84.0, 46.0, -14.0, 0.065, 0.015, 7.0, ARM_FREE, 0.0, 0.0],
+		[&"carry_light_walk", 46.0, 52.0, 26.0, -5.0, 0.05, 0.02, 7.0, ARM_LIGHT, 0.0, 0.0],
+		[&"carry_heavy_walk", 42.0, 48.0, 0.0, 5.0, 0.05, 0.0, 8.0, ARM_HEAVY, 0.0, 0.0],
+		[&"crouch_walk", 36.0, 38.0, 18.0, -22.0, 0.03, -0.26, 8.0, ARM_FREE, 62.0, -78.0],
+		[&"crouch_carry_light_walk", 36.0, 38.0, 18.0, -20.0, 0.03, -0.26, 7.0, ARM_LIGHT, 62.0, -78.0],
+		[&"crouch_carry_heavy_walk", 32.0, 34.0, 0.0, -12.0, 0.025, -0.28, 7.0, ARM_HEAVY, 62.0, -78.0]]
 	for g: Array in gaits:
 		var cycle: float = gait_cycle(g[0] as StringName)
 		_add(lib, skeleton, skeleton_path, g[0] as StringName, cycle, true,
-			_gait_keys(cycle, g[1], g[2], g[3], g[4], g[5], g[6], g[7], g[8], g[9]))
+			_gait_keys(cycle, g[1], g[2], g[3], g[4], g[5], g[6], g[7], g[8], g[9], g[10]))
 	_add(lib, skeleton, skeleton_path, &"crouch_idle", 2.2, true, Extra.crouch_idle_keys({}))
 	_add(lib, skeleton, skeleton_path, &"crouch_carry_light_idle", 2.2, true,
 		Extra.crouch_idle_keys(_arm_pose_dict(ARM_LIGHT)))
@@ -187,39 +191,51 @@ static func _arm_pose(pose: Dictionary, arm_mode: int) -> void:
 ## Idle = pose media estatica; vida e do breath modifier (cabecalho).
 static func _idle_keys(arm_mode: int) -> Array:
 	var pose: Dictionary = {"chest": Vector3(-2.0, 0.0, 0.0), "HeadBone": Vector3(1.0, 0.0, 0.0),
-		"upper_arm_r": Vector3(0.0, 0.0, 3.0), "upper_arm_l": Vector3(0.0, 0.0, -3.0),
-		"forearm_r": Vector3(8.0, 0.0, 0.0), "forearm_l": Vector3(8.0, 0.0, 0.0)}
+		"hand_r": Vector3(8.0, 0.0, 0.0), "hand_l": Vector3(8.0, 0.0, 0.0)}
+	pose.merge(Extra.arms(-4.0, -ARM_HANG_DEG, 20.0))
 	_arm_pose(pose, arm_mode)
 	if arm_mode == ARM_HEAVY:
 		pose["chest"] = Vector3(4.0, 0.0, 0.0)
 		pose["hips_pos"] = Vector3(0.0, -0.035, 0.0)
 	return [[0.0, pose], [2.6, pose.duplicate()]]
 
+## The body tips over the foot that carries it and drops at each contact; the arms, the
+## head and the hat come after it. With something in the hands the shoulders stay level.
 static func _gait_keys(cycle: float, thigh_amp: float, shin_amp: float, arm_amp: float,
-		lean: float, bob: float, hips_y: float, arm_mode: int,
+		lean: float, bob: float, hips_y: float, waddle: float, arm_mode: int,
 		crouch_thigh: float, crouch_shin: float) -> Array:
 	var keys: Array = []
+	var free: bool = arm_mode == ARM_FREE
 	for i: int in 9:
-		var phase: float = float(i) / 8.0
-		var s: float = sin(TAU * phase)
-		var knee_r: float = crouch_shin - shin_amp * (0.5 - 0.5 * cos(TAU * phase - 1.0))
-		var knee_l: float = crouch_shin - shin_amp * (0.5 - 0.5 * cos(TAU * phase - 1.0 - PI))
+		var turn: float = TAU * float(i) / 8.0
+		var s: float = sin(turn)
+		var tip: float = waddle * cos(turn)  # > 0: over the left foot, while the right one passes
+		var late_tip: float = waddle * cos(turn - 0.9)
+		var knee_r: float = crouch_shin - shin_amp * (0.5 - 0.5 * cos(turn - KNEE_PHASE))
+		var knee_l: float = crouch_shin - shin_amp * (0.5 + 0.5 * cos(turn - KNEE_PHASE))
 		var thigh_r: float = crouch_thigh + thigh_amp * s
 		var thigh_l: float = crouch_thigh - thigh_amp * s
+		var swing: float = -sin(turn - 0.3)
+		var late_swing: float = -sin(turn - 1.0)
 		var pose: Dictionary = {
-			"hips": Vector3(0.0, 7.0 * s, 3.0 * s), "chest": Vector3(lean, -8.0 * s, 0.0),
-			"spine": Vector3(lean * 0.5, -4.0 * s, 0.0), "HeadBone": Vector3(-lean * 0.7, 4.0 * s, 0.0),
-			"HatBone": Vector3(2.0 * sin(TAU * phase - 0.7), 0.0, 1.5 * s),
-			"BeardBone": Vector3(3.0 * sin(TAU * phase - 1.0), 0.0, 0.0),
-			"thigh_r": Vector3(thigh_r, 0.0, 2.0), "thigh_l": Vector3(thigh_l, 0.0, -2.0),
+			"hips": Vector3(0.0, 9.0 * s, tip),
+			"spine": Vector3(lean * 0.5, -5.0 * s, 0.2 * late_tip if free else 0.0),
+			"chest": Vector3(lean, -11.0 * s, -0.3 * late_tip if free else -tip),
+			"HeadBone": Vector3(-lean * 0.7, 6.0 * s, -0.5 * late_tip if free else 0.0),
+			"HatBone": Vector3(2.0 * sin(turn - 0.7), 0.0, -0.5 * waddle * cos(turn - 1.4)),
+			"BeardBone": Vector3(3.0 * sin(turn - 1.0), 0.0, -0.8 * late_tip),
+			"thigh_r": Vector3(thigh_r, -8.0, 3.0 - 0.6 * tip), "thigh_l": Vector3(thigh_l, 8.0, -3.0 - 0.6 * tip),
 			"shin_r": Vector3(knee_r, 0.0, 0.0), "shin_l": Vector3(knee_l, 0.0, 0.0),
-			"foot_r": Vector3(-(thigh_r + knee_r) * 0.5, 0.0, 0.0),
-			"foot_l": Vector3(-(thigh_l + knee_l) * 0.5, 0.0, 0.0),
-			"upper_arm_r": Vector3(-arm_amp * s, 0.0, 0.0),
-			"upper_arm_l": Vector3(arm_amp * s, 0.0, 0.0),
-			"forearm_r": Vector3(16.0 + 10.0 * maxf(0.0, -s), 0.0, 0.0),
-			"forearm_l": Vector3(16.0 + 10.0 * maxf(0.0, s), 0.0, 0.0),
-			"hips_pos": Vector3(0.0, hips_y - bob * (0.5 + 0.5 * cos(2.0 * TAU * phase)), 0.0)}
+			"foot_r": Vector3(-(thigh_r + knee_r) * 0.6, 0.0, 0.0),
+			"foot_l": Vector3(-(thigh_l + knee_l) * 0.6, 0.0, 0.0),
+			"upper_arm_r": Vector3(arm_amp * swing, 0.0, -ARM_HANG_DEG - late_tip),
+			"upper_arm_l": Vector3(-arm_amp * swing, 0.0, ARM_HANG_DEG - late_tip),
+			"forearm_r": Extra.elbow(16.0 + 10.0 * late_swing, 1.0),
+			"forearm_l": Extra.elbow(16.0 - 10.0 * late_swing, -1.0),
+			"hand_r": Vector3(8.0 + 14.0 * late_swing, 0.0, 0.0),
+			"hand_l": Vector3(8.0 - 14.0 * late_swing, 0.0, 0.0),
+			"hips_pos": Vector3(-0.0045 * tip if free else 0.0,
+				hips_y - bob * (0.5 - 0.5 * cos(2.0 * turn)), 0.0)}
 		_arm_pose(pose, arm_mode)
-		keys.append([phase * cycle, pose])
+		keys.append([cycle * float(i) / 8.0, pose])
 	return keys

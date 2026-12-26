@@ -196,7 +196,7 @@ func _step_arm(side: int, delta: float, t: float, move_w: float,
 	var grip: float = 6.0 * (1.0 - firm) + 8.0 * firm + 4.0 * _seated_w
 	var base: int = side * 3
 	_out_deg[base] = Vector3(upper_pitch, upper_yaw, upper_roll) * global_w
-	_out_deg[base + 1] = Vector3(elbow, 0.0, 0.0) * global_w
+	_out_deg[base + 1] = WizardAnimationsExtra.elbow(elbow, SIDE_SIGN[side] * (1.0 - firm)) * global_w
 	_out_deg[base + 2] = Vector3(arm.hand_pitch + grip, 0.0,
 			arm.hand_roll) * global_w
 

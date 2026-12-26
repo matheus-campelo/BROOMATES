@@ -12,7 +12,7 @@ extends Node
 ## Arvore (criada em codigo pelo WizardVisual quando ha modelo):
 ##   Skeleton3D
 ##   |- WizardBreathModifier (idle vivo)
-##   |- WizardSecondaryModifier (springs chapeu/barba/manto)
+##   |- WizardSecondaryModifier (springs chapeu/barba/inclinacao)
 ##   `- WizardArmModifier (cotovelo/lag/follow-through)
 ##
 ## Setup e idempotente (duplo nao duplica modifiers; troca de skeleton

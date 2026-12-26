@@ -1,7 +1,7 @@
 class_name WizardFeedAccel
 extends RefCounted
 ## How hard the wizard's body speeds up or stops, smoothed, for the springs of the hat,
-## the beard, the robe and the arms.
+## the beard, the lean and the arms.
 ##
 ## It takes each velocity once, with the time since the one before, and not once per drawn
 ## frame: the body moves 60 times a second, so at 120 fps the same change would come as
