@@ -529,7 +529,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     Tudo funciona também no treino do mesmo PC, com um e com dois jogadores.
     Contratos em `docs/CONTRACTS.md` §1, §3, §4, §5.2, §7.13, §7.14, §7.15 e §10.
   - Mudou de lugar: o ninho baixo do mezanino do depósito saiu, porque a laje de cima não deixa o pombo pousar ali. O módulo ficou com o do telhado.
-  - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos em casa, num PC sem placa de vídeo: DRAWS
+  - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos em casa, num PC sem placa de vídeo: 656 na Ilha-Base (eram 656) e 563 na ilha gerada (eram 563), na seed 7. Com os dois pombos e o Fiscal postos na frente da câmera nessa mesma vista, 569. O limite é 700. Cada inimigo é uma malha só e some a 60 m, como os ninhos.
   - **Ficou para depois:** os ninhos dos telhados, que ninguém alcança a pé, ficam vazios.
     Em algumas noites um ventilador ou uma esteira fecha uma sala para quem anda, e o Fiscal não entra nela. Já era assim no M3.6.
     Arrancar palha da vassoura e danificar o coração de éter esperam a decisão da E3 (M2.15).
