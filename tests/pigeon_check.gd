@@ -10,10 +10,7 @@ const PIGEON: EnemySync.Kind = EnemySync.Kind.PIGEON
 const PUSH: int = 0
 ## In the aisles, 2.05 m up.
 const NEST: NodePath = ^"Module05AisleC/Nests/NestSpot1"
-const AT_HOME_M: float = 1.2
 const OPEN_LOT: Vector3 = Vector3(0.0, 0.1, 6.0)
-## How far before it, for one metre from the nest to the free floor beside it.
-const OUT: float = 2.6
 ## Over its feet, which the edge of the shelf covers.
 const HEAD_M: float = 1.5
 const RAID_SEC: float = 60.0
@@ -82,8 +79,7 @@ func _every_nest_is_in_reach() -> void:
 	var thieves: Array[Pigeon] = []
 	for index: int in nests.size():
 		var nest: Vector3 = (nests[index] as Node3D).global_position
-		_look_at_nest(nest)
-		_arena.place_body(_loot.loot[index], _below + Vector3.UP * 0.4)
+		_arena.place_body(_loot.loot[index], floor_before(nest, _enemies) + Vector3.UP * 0.4)
 		_loot.loot[index].last_holder = 1
 		thieves.append(_enemies.add(PIGEON, nest) as Pigeon)
 	await _until(func() -> bool: return thieves.all(_sits_on_loot), RAID_SEC)
@@ -96,13 +92,7 @@ func _every_nest_is_in_reach() -> void:
 func _sits_on_loot(thief: Pigeon) -> bool:
 	return thief.global_position.distance_to(thief.post) < 0.3 and _loot.loot.any(
 			func(piece: LootItem) -> bool: return (piece.is_in_group(LootItem.GRABBABLE)
-			and piece.global_position.distance_to(thief.post) < AT_HOME_M))
-
-
-func _look_at_nest(nest: Vector3) -> void:
-	var air: FlightPath = _enemies.get_node(^"Air") as FlightPath
-	var out: Vector3 = (air.floor_by(nest) - nest) * Vector3(1.0, 0.0, 1.0)
-	_below = air.floor_by(nest + out * OUT)
+			and piece.global_position.distance_to(thief.post) < IN_THE_NEST_M))
 
 
 ## A battery does not glitter, and what nobody had in hands yet is safe.
@@ -110,7 +100,7 @@ func _it_wants_what_glitters_and_was_held() -> void:
 	_loot.lay_out([load("res://data/items/expired_can.tres") as ItemData,
 			load("res://data/items/car_battery.tres") as ItemData])
 	var nest: Vector3 = (_route.island_builder.get_node(NEST) as Node3D).global_position
-	_look_at_nest(nest)
+	_below = floor_before(nest, _enemies)
 	_pigeon = _enemies.add(PIGEON, nest) as Pigeon
 	_pigeon.data = _pigeon.data.duplicate() as EnemyData
 	_pigeon.data.idle_s = INF
@@ -122,7 +112,7 @@ func _it_wants_what_glitters_and_was_held() -> void:
 	_arena.place_body(_loot.loot[1], _lot(OPEN_LOT))
 	_arena.place_wizard(_wizard, _below)
 	await _ticks(10)
-	_hand_over(_loot.loot[0])
+	hand_over(_arena, _wizard, _loot.loot[0])
 	await _ticks(LOOKS_TICKS)
 	_equal(_pigeon.state, BaseEnemy.State.IDLE, "and it takes nothing out of anybody's hands")
 	CarryHands.of(_wizard).force_drop()
@@ -140,18 +130,13 @@ func _it_steals_a_hat_and_a_wizard_takes_it_back() -> void:
 	_arena.place_wizard(_wizard, _below)
 	SpellEffect.knock_over(_wizard, Vector3.UP)
 	var worn: WizardCosmetics = _wizard.get_node(^"WizardCosmetics") as WizardCosmetics
-	var in_nest: Callable = func() -> Array:
-		return PigeonClaws.SLOTS.filter(func(slot: StringName) -> bool:
-			var piece: DetachedProp = worn.loose_piece(slot)
-			return piece != null and piece.global_position.distance_to(_pigeon.post) < AT_HOME_M)
-	await _until(func() -> bool: return in_nest.call().size() == 1 and not _wizard.is_tumbled())
-	var stolen: Array = in_nest.call()
+	await _until(func() -> bool:
+		return stolen_from(_wizard, _pigeon.post).size() == 1 and not _wizard.is_tumbled())
+	var stolen: Array[StringName] = stolen_from(_wizard, _pigeon.post)
 	_equal(stolen.size(), 1, "it takes the hat or the beard of whoever fell over to its nest")
 	if stolen.is_empty():
 		return
-	var piece: Vector3 = worn.loose_piece(stolen[0]).global_position
-	_arena.place_wizard(_wizard, _pigeon.post + Vector3(0.0, 0.6, 0.6))
-	_wizard.facing_yaw = atan2(_wizard.global_position.x - piece.x, _wizard.global_position.z - piece.z)
+	climb_to(_arena, _wizard, _pigeon.post, stolen[0])
 	await _until(_wizard.is_on_floor)
 	await _ticks(LOOKS_TICKS)
 	press_key(KEY_E, true)
@@ -188,7 +173,7 @@ func _push_it() -> void:
 func _throw_at_it() -> void:
 	_arena.place_wizard(_wizard, _below)
 	await _ticks(LOOKS_TICKS)
-	_hand_over(_loot.loot[1])
+	hand_over(_arena, _wizard, _loot.loot[1])
 	await _ticks(LOOKS_TICKS)
 	(current_scene.get_node(^"CrateSync") as CrateSync).hands_for(_wizard, PlayerHands.Act.THROW,
 			-1, _aim_from(Winch.eye_of(_wizard)), 1.0)

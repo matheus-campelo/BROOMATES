@@ -11,6 +11,10 @@ const ROOM: int = 7
 ## slow computer gets as many ticks for it as a fast one.
 const HASTE: int = 4
 const HASTY_STEPS: int = 32
+## How far before a nest, for one metre from it to the free floor beside its shelf.
+const OUT: float = 2.6
+const IN_THE_NEST_M: float = 1.2
+const ON_THE_EDGE: Vector3 = Vector3(0.0, 0.6, 0.6)
 
 var _noise: NoiseSystemNode
 var _game: GameManagerNode
@@ -44,20 +48,33 @@ func _close_island(suite: String) -> void:
 	_finish(suite)
 
 
-## What is loose on the island stays there once the broom is moored at it.
-func _moor_at_the_island() -> void:
-	_arena.place_body(_broom, _broom.global_position + Vector3(0.0, 9.0, -49.0))
-	_broom.break_anchor()
-	await _until(func() -> bool: return _game.phase == GameManagerNode.EXPEDITION)
-	_arena.place_body(_broom, _route.island.global_position + Vector3(0.0, 0.7, 0.0))
-	_broom.engage_anchor()
-
-
-## Into the wizard's hands, from right before them.
-func _hand_over(goods: SharedCrate) -> void:
-	var hands: CarryHands = CarryHands.of(_wizard)
-	_arena.place_body(goods, hands.global_transform * Vector3(0.0, 0.6, -1.0))
+## Into their hands, from right before them.
+static func hand_over(arena: GreyboxArena, wizard: WizardPlayer, goods: SharedCrate) -> void:
+	var hands: CarryHands = CarryHands.of(wizard)
+	arena.place_body(goods, hands.global_transform * Vector3(0.0, 0.6, -1.0))
 	hands.grab_body(goods)
+
+
+## The free floor beside the shelf that the nest is on.
+static func floor_before(nest: Vector3, enemies: EnemySync) -> Vector3:
+	var air: FlightPath = enemies.get_node(^"Air") as FlightPath
+	return air.floor_by(nest + (air.floor_by(nest) - nest) * Vector3(OUT, 0.0, OUT))
+
+
+## Which of the wizard's hat and beard lie in that nest.
+static func stolen_from(wizard: Node3D, nest: Vector3) -> Array[StringName]:
+	var worn: WizardCosmetics = wizard.get_node(^"WizardCosmetics") as WizardCosmetics
+	return PigeonClaws.SLOTS.filter(func(slot: StringName) -> bool:
+		var piece: DetachedProp = worn.loose_piece(slot)
+		return piece != null and piece.global_position.distance_to(nest) < IN_THE_NEST_M)
+
+
+## Up there with the pigeon, and facing the piece. Where it is then may have changed.
+static func climb_to(arena: GreyboxArena, wizard: WizardPlayer, nest: Vector3, slot: StringName) -> void:
+	var piece: Vector3 = (wizard.get_node(^"WizardCosmetics") as WizardCosmetics).loose_piece(slot).global_position
+	var there: Vector3 = nest + ON_THE_EDGE
+	arena.place_wizard(wizard, there)
+	wizard.facing_yaw = atan2(there.x - piece.x, there.z - piece.z)
 
 
 func _hasten(is_hasty: bool) -> void:

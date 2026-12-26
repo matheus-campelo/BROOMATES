@@ -66,7 +66,7 @@ func _he_stamps(goods: SharedCrate, what: String) -> void:
 	_equal([_wizard.is_tumbled(), CarryHands.of(_wizard).get_held_body()], [true, null],
 			"and stamps them: they fall over and their hands are empty")
 	await _until(func() -> bool: return not _wizard.is_tumbled())
-	_hand_over(goods)
+	hand_over(_arena, _wizard, goods)
 	await _ticks(LOOKS_TICKS)
 	_equal([_inspector.state == CHASE, _wizard.is_tumbled()], [false, false],
 			"then he fills in the form while they pick it up again")
@@ -122,7 +122,7 @@ func _face_each_other(goods: SharedCrate, there: Vector3) -> void:
 	_arena.place_wizard(_wizard, _lot(there))
 	await _ticks(10)
 	if goods != null:
-		_hand_over(goods)
+		hand_over(_arena, _wizard, goods)
 	_inspector.put(_lot(POST))
 	_inspector.rotation = Vector3.ZERO
 	_inspector._form_s = 0.0

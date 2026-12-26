@@ -2,14 +2,18 @@ class_name TrainingEnemiesPhase
 extends RefCounted
 ## The part of local_training_check about the noises and the enemies: alone, one on the
 ## island goes to whoever copies a spell there. With two players it hears the second one
-## run, and what the two of them carry and cast works on it.
+## run, and what the two of them carry and cast works on it. The inspector stamps whoever of
+## them has the grimoire, and a pigeon steals from the second one, who takes it back.
 ## Intent: issue #80 (the training on one PC can be played from start to end, by one and by
-## two players, as M3 grows), docs/GDD.md 5.1 for the noises, 3.4 for the spells and 3.5 for
-## the toaster.
+## two players, as M3 grows), docs/GDD.md 5.1 for the noises, the pigeon and the inspector,
+## 3.4 for the spells and 3.5 for the toaster.
 
 ## In the open south of the parking lot.
 const POST: Vector3 = Vector3(4.0, 0.05, 2.0)
 const FROM_AN_ALTAR: Vector3 = Vector3(0.0, 0.1, 8.0)
+const SEEN_M: float = 6.0
+const NEST: NodePath = ^"Route/GeneratedModules/Module05AisleC/Nests/NestSpot1"
+const RAID_SEC: float = 20.0
 const BESIDE_M: float = 1.0
 const JUMP_M: float = 0.7
 const PUSH: int = 0
@@ -44,6 +48,42 @@ func comes_to(altar: SpellAltar) -> void:
 
 func is_gone() -> void:
 	_check._equal(_check.get_nodes_in_group(BaseEnemy.GROUP), [], "and is gone on the next night")
+
+
+func stamps(wizard: WizardPlayer, who: String) -> void:
+	_arena.place_wizard(wizard, _lot(POST + Vector3.FORWARD * SEEN_M))
+	await _check._ticks(10)
+	NightCheck.hand_over(_arena, wizard, _world.get_node(^"Crates/Grimoire") as Grimoire)
+	_enemies.add(EnemySync.Kind.INSPECTOR, _lot(POST))
+	await _check._until(wizard.is_tumbled)
+	_check._equal([wizard.is_tumbled(), CarryHands.of(wizard).get_held_body()], [true, null],
+			"the inspector stamps %s for the grimoire, who falls over with empty hands" % who)
+	_enemies.clear()
+	await _check._until(func() -> bool: return not wizard.is_tumbled())
+
+
+## With the keys of the second player.
+func steal_from(p2: WizardPlayer) -> void:
+	var nest: Vector3 = (_world.get_node(NEST) as Node3D).global_position
+	var worn: WizardCosmetics = p2.get_node(^"WizardCosmetics") as WizardCosmetics
+	for slot: StringName in PigeonClaws.SLOTS:
+		worn.recover(slot)
+	_enemies.add(EnemySync.Kind.PIGEON, nest)
+	_arena.place_wizard(p2, NightCheck.floor_before(nest, _enemies))
+	SpellEffect.knock_over(p2, Vector3.UP)
+	await _check._until(func() -> bool:
+		return not NightCheck.stolen_from(p2, nest).is_empty() and not p2.is_tumbled(), RAID_SEC)
+	var stolen: Array[StringName] = NightCheck.stolen_from(p2, nest)
+	_check._equal(stolen.size(), 1, "a pigeon has the hat or the beard of P2 in its nest")
+	if not stolen.is_empty():
+		NightCheck.climb_to(_arena, p2, nest, stolen[0])
+		await _check._until(p2.is_on_floor)
+		RoomCheck.press_key(KEY_COMMA, true)
+		await _check._until(func() -> bool: return NightCheck.stolen_from(p2, nest).is_empty())
+		RoomCheck.press_key(KEY_COMMA, false)
+		_check._equal(worn.is_detached(stolen[0]), false,
+				"and P2 climbs up and takes it back with their own key")
+	_enemies.clear()
 
 
 func play_with_two(p1: WizardPlayer, p2: WizardPlayer) -> void:

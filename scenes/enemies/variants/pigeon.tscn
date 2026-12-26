@@ -28,7 +28,7 @@ script = ExtResource("4")
 
 [node name="Model" parent="Visual" index="0" instance=ExtResource("5")]
 
-[node name="Claws" type="Marker3D" parent="." index="3"]
+[node name="Claws" type="Marker3D" parent="." index="3" groups=["pigeon_claws"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.35, 0)
 script = ExtResource("6")
 

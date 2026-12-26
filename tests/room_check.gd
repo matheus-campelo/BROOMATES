@@ -174,6 +174,19 @@ func _push_pad(button: JoyButton) -> void:
 		root.push_input(event)
 
 
+## In the online world: past the edge of home, so that the trip begins, and then at the
+## island, where what is loose stays from now on.
+func _moor_at_the_island() -> void:
+	var arena: GreyboxArena = current_scene.get_node(^"GreyboxArena") as GreyboxArena
+	var broom: Broom = current_scene.get_node(^"Broom") as Broom
+	var game: GameManagerNode = root.get_node(^"GameManager") as GameManagerNode
+	arena.place_body(broom, (current_scene.get_node(^"HubIsland") as Node3D).global_position + Vector3(0.0, 9.0, -49.0))
+	broom.break_anchor()
+	await _until(func() -> bool: return game.phase == GameManagerNode.EXPEDITION)
+	arena.place_body(broom, (current_scene.get_node(^"Route") as Route).island.global_position + Vector3(0.0, 0.7, 0.0))
+	broom.engage_anchor()
+
+
 func _ticks(count: int) -> void:
 	for tick: int in count:
 		await physics_frame
