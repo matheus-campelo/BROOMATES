@@ -28,7 +28,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 
 | Entidade | Layer(s) | Mask (colide/detecta) | Observações |
 | --- | --- | --- | --- |
-| Mundo estático | `1` *(+ `10` se opaco)* | — | Paredes e prateleiras bloqueiam LOS do Manequim. Disciplina cobrável: módulo de ilha (M3.2/M3.3) só está pronto com geometria opaca também na layer `10` e teste de LOS do M3.8 passando — contrato sem teste vira decoração |
+| Mundo estático | `1` *(+ `10` se opaco)* | — | Paredes e prateleiras bloqueiam LOS do Manequim. Vidro ou gelo sólido fica num corpo só dele, sem a `10`, como o `Ice` da câmara fria. Disciplina cobrável: módulo de ilha (M3.2/M3.3) só está pronto com geometria opaca também na layer `10` e teste de LOS do M3.8 passando — contrato sem teste vira decoração |
 | Mago (`wizard_player`) | `2` *(+ `9` com o paraquedas aberto)* | `1, 2, 3, 4, 6, 7, 8` | Empurra/sofre impacto de outros magos e inimigos |
 | Vassoura (`broom`) | `3` | `1, 2, 3, 4, 6, 7` | Passageiros travados no assento ignoram colisão com o próprio casco |
 | Loot físico (`loot_item`) | `4` *(+ `11` se metálico, `9` se rebocável)* | `1, 2, 3, 4, 6, 7` | Dano por impacto acima de 4 m/s |
@@ -155,6 +155,11 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `loot_spots` | `Marker3D` na ilha, cada um o lugar de uma peça; há mais lugares do que peças | `LootSync` (§7.10) |
 | `trap_spots` | `Marker3D` no chão dos módulos, com 1,7 × 4 m livres ao longo do `-Z` dele e 2,4 m de altura no meio | As armadilhas do M3.9 |
 | `nest_spots` | `Marker3D` nos módulos, a pelo menos 2 m do chão, com algo sólido embaixo e espaço para um pombo sentado (1,7 × 1,7 × 1,6 m) | O ninho do Pombo Mutante (M3.7) |
+| `mannequin_spots` | `Marker3D` no chão da câmara fria, com o `-Z` virado para uma porta e 1,2 × 1,2 × 2 m livres | O Manequim de Vitrine (M3.8) |
+| `seesaw_spots` | `Marker3D` no chão das caixas, embaixo do teto rasgado, com 1,44 × 3,8 m livres ao longo do `-Z` dele e o céu aberto em cima | A gangorra do M3.10 |
+| `high_altar_spots` | `Marker3D` no teto das caixas, a 4,86 m do chão, com lugar para um altar. Da gangorra até ele, por cima, não há nada sólido | O altar elevado do M3.10 |
+| `plate_door_spots` | `Marker3D` na única porta do escritório do cofre, com o `-Z` para fora e 3,56 × 3,28 × 0,7 m livres | A porta das placas de peso (M3.10). As placas ficam no módulo vizinho, e todo módulo tem 1,7 × 2,6 m livres na frente da porta norte |
+| `cold_rooms` | A raiz do módulo da câmara fria | `MarketLight` (§10) |
 | `locked_spots` | `Marker3D` atrás de cada `power_door.tscn` | `LootSync` (§7.10) |
 | `carts` | `shopping_cart.tscn` | `LootSync` (§7.10) |
 | `cart_spots` | `Marker3D` na ilha, um para cada carrinho, já virado para onde ele fica | `LootSync` (§7.10) |
@@ -295,7 +300,7 @@ A primeira é `data/routes/parking_lot.tres`.
 | `NetworkManager` | `res://autoload/network_manager.gd` | ENet (LAN dev) / Steam P2P (externo), lobby host/join, RPCs e seed | `peer_connected_game(peer_id: int)`, `peer_disconnected_game(peer_id: int)`, `seed_synced(world_seed: int)`, `connection_state_changed(state: StringName)`, `match_started()` |
 | `EconomyManager` | `res://autoload/economy_manager.gd` | Sinergias do Grimório, página arrancada (teto 2 equipadas), saldo e upgrades | `balance_changed(new_balance: int)`, `quota_updated(paid: int, target: int)`, `torn_page_saved(spell_id: StringName)`, `cycle_quota_result(success: bool)`, `progress_changed()` |
 | `NoiseSystem` | `res://autoload/noise_system.gd` | Pulsos de ruído com raio por fonte (buzina 25m, quebra 15m, registradora 12m, torradeira/transcrição 10m, corrida 6m) | `noise_emitted(origin: Vector3, radius: float, source_tag: StringName)` |
-| `AudioManager` | `res://autoload/audio_manager.gd` | Todo som do jogo: pool de SFX 3D, sons de tela, ambiência e música; troca de ambiência por módulo quando houver módulos | `sfx_played(sfx_id: StringName)`, `caption_heard(caption: String, at: Vector3)`, `ambience_changed(zone_id: StringName)` (com os módulos, no M3) |
+| `AudioManager` | `res://autoload/audio_manager.gd` | Todo som do jogo: pool de SFX 3D, sons de tela, ambiência e música; troca de ambiência por módulo quando houver módulos | `sfx_played(sfx_id: StringName)`, `caption_heard(caption: String, at: Vector3)`, `ambience_changed(zone_id: StringName)`, que sai a cada `set_zone(zone_id)`. A `cold_storage` cala a música (M3.3) |
 | `Voice` | `res://scenes/voice/proximity_voice.tscn` | Voz dos jogadores da sala, do lobby ao fim da partida (§7.4); registrado no M2.21 | `voice_added(voice: WizardVoice)` |
 | `SaveManager` | `res://autoload/save_manager.gd` | Progresso do grupo entre uma abertura do jogo e a outra (§5.4 e §8); só o host escreve | `save_loaded(version: int)`, `save_written()`, `save_recovered(from_backup: bool)` |
 
@@ -336,6 +341,8 @@ Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`
 | `play_ui(sfx_id, intensity = 1.0, pitch = 1.0) -> bool` | Toca só para quem está neste computador, no bus `UI` |
 | `player_on(sfx_id, owner) -> AudioStreamPlayer3D` | Um player próprio, filho de `owner`, para som que acompanha algo ou pode ser cortado no meio (o turbo e a transcrição de 3 s). Quem pediu toca e para |
 | `set_excitement(value)` | De 0 a 1: a música sobe com o voo |
+| `set_zone(zone_id)` | Onde está quem joga. Nas de `SILENT_ZONES`, hoje só a `cold_storage`, a música some em 1,5 s e fica a ambiência. Vazio é o resto do jogo |
+| `ambience_changed(zone_id)` | Sai a cada `set_zone` |
 | `sfx_played(sfx_id)` | Sai a cada som tocado por `play_at` e `play_ui` |
 | `caption_heard(caption, at)` | Sai quando `play_at` toca um som cuja receita tem `caption`. A `CaptionList` escreve no canto da tela (§7.8) |
 
@@ -910,6 +917,8 @@ Cada computador monta a ilha sozinho e chega à mesma, porque só a seed da sala
   Quem entra no meio da noite recebe os dois e monta a mesma ilha.
 - **Seed que não serve:** se a BFS não chega aos dez módulos, vale o número seguinte.
   De 2.000 números, 1.873 serviram de primeira, 117 no seguinte e 10 no outro.
+  Dois números seguidos podem então dar a mesma ilha, mas nem a sala nem a noite seguinte usa um número seguido, porque `seed_of_night` os espalha.
+  Entre 3.000 seeds de sala vizinhas e entre noites vizinhas de 999 salas, nenhuma ilha se repetiu.
   Depois de 32 tentativas, que nenhum número precisou, vale o `CANONICAL_LAYOUT`.
 - **Grade:** cada módulo ocupa uma célula de 16 × 16 m, com a origem no centro, no chão, e nunca gira.
   Cada conector fica no meio de um lado, e é a posição dele que diz para onde a porta dá.
@@ -921,15 +930,16 @@ Cada computador monta a ilha sozinho e chega à mesma, porque só a seed da sala
 - **Extremidade (GDD §4.2):** o escritório do cofre tem uma porta só, então é sempre um fim de caminho.
 - **Porta que sobra** fica aberta para o céu ou para a parede do vizinho.
   Quem cai por ela volta como em qualquer borda (§7.6).
-- **Loot e altares (M3.2):** o estacionamento tem dez `loot_spots` e dois altares, e cada módulo de 2 a 5 tem quatro pontos e um altar.
-  A noite sorteia as peças entre os 26 pontos, então o grupo precisa entrar no mercado para achar tudo.
-  Os altares são seis: dois de Troca de Lugar, dois de Empurrão Telecinético, um de Levitação Instável e um de Ímã Caótico.
+- **Loot e altares (M3.2):** o estacionamento tem dez `loot_spots` e dois altares, e cada módulo de 2 a 10 tem quatro pontos e um altar.
+  A noite sorteia as peças entre os 46 pontos, então o grupo precisa entrar no mercado para achar tudo.
+  Os altares são onze: três de Troca de Lugar, três de Empurrão Telecinético, três de Levitação Instável e dois de Ímã Caótico.
+  O `+Z` de cada altar dá para o chão livre de onde se copia.
   Um `loot_spots` ou um altar posto em outro módulo entra no sorteio e na contagem sem mudar o gerador.
-- **Lugares para o que vem depois:** cada módulo de 1 a 5 tem dois `trap_spots` e dois `nest_spots` (§3).
-- **O que se vê é sólido (M3.2):** nos módulos de 1 a 5, prateleiras, balcões, caixas, tetos e dutos seguram quem pisa neles.
+- **Lugares para o que vem depois:** cada módulo tem dois `trap_spots` e dois `nest_spots`.
+  A câmara fria tem três `mannequin_spots`, as caixas têm o `seesaw_spots` e o `high_altar_spots`, e o escritório tem o `plate_door_spots` (§3).
+- **O que se vê é sólido (M3.2 e M3.3):** nos dez módulos, prateleiras, balcões, caixas, tetos e dutos seguram quem pisa neles.
   `tests/solid_as_seen.gd` compara, de cima do teto e de baixo dele, a altura do que é desenhado com a do que é sólido, e reprova diferença de 40 cm ou mais em um pedaço de 50 × 50 cm.
   Ficam de fora o `Dressing`, as copas das árvores e o que flutua sobre os altares.
-  Os módulos de 6 a 10 entram nessa conta no M3.3.
 - **Sempre a pé:** `tests/island_module_tests.gd` anda com a cápsula do mago de uma porta do módulo até as outras, os `loot_spots` e os altares.
   Nada ali pode pedir o Modo Guindaste, que o `DIAGONAL` e o `SPLIT` não têm (§4.4).
 - **Testes:** `tests/island_builder_tests.gd` monta 100 seeds, anda de porta em porta e leva a cápsula do pouso até os nove módulos.
@@ -972,7 +982,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Paleta (M2.7a):** as cores do cenário vêm de `assets/materials/palette_atlas.png`, e um tom é um ponto UV dele (tabela na [`docs/ART_DIRECTION.md`](ART_DIRECTION.md) §2). O mesmo ponto vale nos três usos:
   - **`toy_matte_base.tres`**, o material base: `uv1_scale` 0 e o ponto em `uv1_offset`. Outra cor é outro material com outro ponto. Num GLB com UVs próprias sobre o atlas, `uv1_scale` 1 e `uv1_offset` 0, com cada ilha de UV dentro de meia faixa (16 px de altura) centrada no ponto.
   - **`triplanar_noise.tres`**, para superfícies grandes sem desenho: o mesmo ponto, mais a mancha sutil de `toy_noise.tres` (`FastNoiseLite`) em projeção triplanar de mundo.
-  - **`triplanar_palette.tres`** (M3.2), a mesma mancha para um GLB que já traz as UVs dele sobre o atlas: pisos, paredes e tetos dos módulos 2 a 5, em `surface_material_override` na cena.
+  - **`triplanar_palette.tres`** (M3.2), a mesma mancha para um GLB que já traz as UVs dele sobre o atlas: pisos, paredes e tetos dos módulos 2 a 10, em `surface_material_override` na cena.
   - **Shaders de cenário:** `#include "toy.gdshaderinc"` e `palette(ponto)`, com os pontos em parâmetros `*_tone` no `.tres`.
   - `tests/palette_tests.gd` reprova um ponto fora da faixa chapada até o 3º mipmap (o pior caso a 25 m em 1080p) e `roughness` fora de 0,70–0,92 nos materiais foscos.
 - **Materiais especiais (M2.7b):** os três leem a cor do atlas pelo mesmo ponto da paleta e continuam legíveis no preset baixo, sem glow.
@@ -987,15 +997,16 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - **Modelo pintado com a paleta (M3.1)** entra na mesma malha: a textura do GLB tem de ser igual ao `palette_atlas.png`, e a emissão, se houver, no próprio tom e de até 4. Assim quase todos os modelos do mercado custam uma chamada por módulo. `PlainPaint` (`scenes/world/plain_paint.gd`) decide o que serve.
   - A cena continua editada peça por peça. Colisores, `Marker3D` e `module_connectors` não mudam.
   - Ficam de fora, com tudo o que têm dentro: nó com script, `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com ossos ou com `ShaderMaterial` também, porque vários shaders leem a posição dela. A exceção é o `glass_stylized.tres` (M3.2), que só lê para onde a face aponta: os vidros de um módulo viram uma malha.
-  - Vidro junto some a mais de 120 m (`GLASS_SHOW_M`), quando não há outro `alcance`. Da Ilha-Base, a 320 m, ninguém o distingue, e ele custaria uma chamada por módulo. As poças de ácido somem a 90 m.
+  - Vidro junto some a mais de 120 m (`GLASS_SHOW_M`), quando não há outro `alcance`. Da Ilha-Base, a 320 m, ninguém o distingue, e ele custaria uma chamada por módulo. As poças de ácido e os altares somem a 90 m.
   - Peça que um script ou um `RemoteTransform3D` move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
   - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.
   - Já chamam: `Haven` (Ilha-Base e estacionamento), `IslandBuilder` (os outros nove módulos), `GreyboxArena`, `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`, desde o M2.12 as partes que se mexem nos itens de uso e a `PowerDoor`, e desde o M3.1 `SharedCrate`, `StarMap` e os assentos da vassoura (`BroomCrew.place_seats()`). Módulo novo não precisa de nada.
-  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.2 a vista mais pesada deu 654 na Ilha-Base e 483 na ilha gerada (limite 700), contadas num PC sem placa de vídeo. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
+  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.3 a vista mais pesada deu 656 na Ilha-Base e 502 na ilha gerada (limite 700), contadas num PC sem placa de vídeo. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
 - **Chão e folhas das ilhas (M2.7e):** `island_grass`, `island_leaf`, `island_leaf_light`, `island_rock`, `island_rock_deep` e `island_asphalt` levam a mancha de `ground_noise.tres` em projeção triplanar de mundo.
 - **Clima e preset (`scenes/main/graphics_preset.gd`):** a cena que usa o script tem `WorldEnvironment` e `Sun` como filhos diretos e troca as duas coisas em separado.
   - `mood` (`Mood.WARM`, `Mood.MARKET` ou `Mood.COLD`; `-- --mood=market` ou `-- --mood=cold`) escolhe o `Environment`: `base_world_env.tres`, `market_env.tres` ou `cold_storage_env.tres`. No Mercadinho o sol é 1,35 vez mais forte e a sombra mais escura; no frio o sol apaga.
   - `blend_market(quanto)` (M2.7e) mistura a luz da base (0) com a do Mercadinho (1). Só para cena com `open_sky`. Tudo o que muda entre as duas está em `MARKET_CHANGES`; `tests/graphics_preset_tests.gd` reprova outra diferença entre os dois arquivos.
+  - **Câmara fria (M3.3):** quando a câmera de quem joga está dentro de um nó do grupo `cold_rooms`, o `MarketLight` põe a cena em `Mood.COLD`, e na saída volta à luz do Mercadinho. O corte acontece no vão da porta, e a imagem começa escura e clareia em 0,7 s (`dim()`). O sinal `cold_changed` cala a música (§5).
   - `preset` (`Preset.MEDIUM` ou `Preset.LOW`; `-- --preset=low`) vale nos três climas. O baixo é calculado do próprio clima, sem arquivo à parte: desliga SSAO, fog volumétrica, glow e a fog comum. No frio a fog comum fica, senão quem usa o preset baixo enxergaria mais longe na câmara fria.
   - `open_sky` (M2.3) troca o céu e a fog pelos das ilhas no ar, no menu e na partida em rede; `haze` é a densidade dessa fog. O céu é `assets/environments/open_sky.tres`: sol, nuvens e o mar de nuvens. Ele não lê `TIME`, senão a luz ambiente seria refeita a cada quadro.
 - **Import:** arquivos `*.import` e `*.uid` sempre versionados; binários (png/glb/gltf/wav/ogg) via Git LFS (`.gitattributes`). Exceção: `char_wizard.glb` e `char_wizard_atlas_1024_p1.png` (decisão do Matheus, PR #20), `tests/voice_sample.wav` e `tests/room_typing.wav` são arquivos comuns, nomeados no `.gitattributes`.

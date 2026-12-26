@@ -3,8 +3,9 @@ extends RefCounted
 ## What the island of a night must be, whatever its number, read from where the scenes
 ## stand and never from the plan of the layout. Called by tests/run_tests.gd.
 ## Intent: docs/PROGRESS.md M3.1 (100 seeds without a disconnected island, the same island
-## from the same seed, a seed that fails moves on by itself) and docs/GDD.md 4.2 (all ten
-## modules, a vault at an end, a search from the landing).
+## from the same seed, a seed that fails moves on by itself), M3.3 (neighbouring seeds do not
+## repeat a layout) and docs/GDD.md 4.2 (all ten modules, a vault at an end, a search from
+## the landing).
 
 const LOT: PackedScene = preload("res://scenes/world/modules/module_01_parking_lot.tscn")
 const DATA: RouteData = preload("res://data/routes/parking_lot.tres")
@@ -40,6 +41,8 @@ func run(tree: SceneTree, equal: Callable) -> void:
 			found["overlap"].append(world_seed)
 		if not _is_inside(route.island, places[world_seed]):
 			found["outside"].append(world_seed)
+	_equal.call(range(1, SEEDS).filter(func(world_seed: int) -> bool:
+		return places[world_seed] == places[world_seed + 1]), [], "Neighbouring seeds never have the same island")
 	_equal.call(found["cut off"], [], "%d seeds: every module is reached from the entrance, door to door" % SEEDS)
 	_equal.call(found["overlap"], [], "No module in the place of another one, nor of the parking lot")
 	_equal.call(found["office"], [], "The vault of the office is at an end of the island")

@@ -442,9 +442,7 @@ Os itens do redesenho do voo ainda abertos (M2.0b a M2.0g e M2.14 a M2.19) conti
 A última coluna traz o começo do nome dos arquivos, todos em `assets/models/`.
 Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substituir o trabalho dele.
 
-- **Mercado:** as dez cenas estão em `scenes/world/modules/`, com colisão e `module_connectors`. O M3.2 completou as de 1 a 5. As de 6 a 10 só têm isso e o modelo: pontos de loot, altares e lugares para ninhos e armadilhas entram no M3.3.
-  Nelas só o piso, as paredes e as vergas das portas são sólidos: o mago atravessa prateleiras, caixas e balcões, e nada segura quem pousa no teto.
-  Os colisores que faltam entram no mesmo item.
+- **Mercado:** as dez cenas estão em `scenes/world/modules/`, com colisão e `module_connectors`. O M3.2 completou as de 1 a 5 e o M3.3 as de 6 a 10, com os colisores que faltavam, loot, altares e lugares para o que vem depois.
 - **Só o modelo pronto:** os `enemy_`, `trap_`, `puzzle_` e `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. `scenes/enemies/variants/` está vazia, só com o `.gitkeep`.
 - **Chamadas de desenho:** os modelos levaram a vista mais pesada da Ilha-Base de 669 para 1.229, e o M3.1 a trouxe para 667. Quem conta chamadas mede de novo na main atual. O limite continua 700.
 
@@ -460,7 +458,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     O `MeshMerge` passou a juntar também os modelos pintados com a paleta, com a mesma aparência.
     Agora são 667 na Ilha-Base e 494 na ilha gerada, com quatro magos vestidos e a carga da noite, contadas num PC sem placa de vídeo.
     Em troca, os modelos juntos não trocam mais de detalhe com a distância, e a cena desenha mais triângulos: de 932 mil para 1,69 milhão por quadro na Ilha-Base, e de 833 mil para 1,35 milhão na ilha.
-  - **Ficou para depois:** loot e altares dentro dos módulos, e os colisores que faltam (M3.2, já feito, e M3.3).
+  - **Ficou para depois:** loot e altares dentro dos módulos, e os colisores que faltam (M3.2 e M3.3, já feitos).
     As portas que sobram dão para o céu.
 - [x] **M3.2 — Módulos do supermercado 1–5** · branch: `m3/modules-batch-1`
   - Arquivos: 5 cenas em `scenes/world/modules/` com conectores `Marker3D` no grupo `module_connectors`; `assets/materials/triplanar_palette.tres`; testes em `tests/island_module_tests.gd` e `tests/solid_as_seen.gd`
@@ -474,11 +472,21 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
   - Chamadas de desenho, com quatro magos vestidos e a carga da noite, num PC sem placa de vídeo: 654 na Ilha-Base (eram 667) e 483 na ilha gerada, como antes deste item na mesma seed. O limite é 700.
   - Corrigido no caminho: no treino do mesmo PC, o segundo jogador segurava o Grimório ao lado de um altar e nada era copiado.
     No estacionamento, um poste invisível segurava o mago.
-  - **Ficou para depois:** loot, altares, lugares e colisores dos módulos 6 a 10 (M3.3).
+  - **Ficou para depois:** loot, altares, lugares e colisores dos módulos 6 a 10 (M3.3, já feito).
     No corredor C, a aba leste do teto passa quase 1 m da parede, como já era no modelo.
-- [ ] **M3.3 — Módulos do supermercado 6–10** · branch: `m3/modules-batch-2`
-  - Arquivos: 5 cenas restantes em `scenes/world/modules/`
+- [x] **M3.3 — Módulos do supermercado 6–10** · branch: `m3/modules-batch-2`
+  - Arquivos: 5 cenas restantes em `scenes/world/modules/`; a luz da câmara fria em `scenes/world/market_light.gd` e `scenes/main/graphics_preset.gd`; testes em `tests/island_module_tests.gd`, `tests/island_builder_tests.gd` e `tests/graphics_preset_tests.gd`
   - Pronto quando: os 10 módulos do GDD geram ilhas variadas sem repetir layout em seeds vizinhas.
+  - Resultado: o mercado inteiro vale a visita. Câmara fria, estoque, caixas, escritório do cofre e doca têm loot e um altar cada um, e dá para subir nas estantes, na passarela do estoque, nos caixas, no cofre e nos tetos.
+    A câmara fria é a zona de susto: quem entra vê o escuro azul do `cold_storage_env`, sem sol e com uma lâmpada fraca no meio, e a música para. Fora dela tudo volta, e cada tela segue quem está olhando.
+    Já há lugar para o que vem depois: três para os manequins (M3.8), a gangorra embaixo do teto rasgado dos caixas com o altar elevado em cima, e a porta das placas de peso no escritório (M3.10).
+    Os modelos e a disposição do Matheus continuam os mesmos.
+    Nenhuma ilha se repete entre salas de seeds vizinhas nem de uma noite para a outra: o gerador do M3.1 já fazia isso, e agora um teste cobra.
+    Tudo vale também no treino do mesmo PC, com um e com dois jogadores.
+    Contratos em `docs/CONTRACTS.md` §1, §3, §5.2, §7.12 e §10.
+  - Chamadas de desenho, com quatro magos vestidos e a carga da noite, num PC sem placa de vídeo: 656 na Ilha-Base (eram 657) e 502 na ilha gerada (eram 493), na mesma seed. O limite é 700. Os altares não são mais desenhados a mais de 90 m.
+  - **Ficou para depois:** com onze altares, um livro cheio rende 878 moedas, contra 601 com seis, e quem confere esse número é a telemetria do M3.11.
+    As lanternas que iluminam a câmara fria entram no M3.4a.
 - [ ] **M3.4 — Modificadores de rota (`RouteModifierData`)** *(fatiado em 25/12/2026 em M3.4a e M3.4b, 1 PR cada: dos seis, só a Ventania depende da travessia do M2.11)*
   - Já existem desde o M2.10 os seis `.tres` com nome, descrição e risco, o sorteio e a escolha igual em todos (`RouteChoice`, `docs/CONTRACTS.md` §7.11). Faltam os campos de efeito e quem os aplica.
   - Vale para as duas fatias: os modificadores do GDD §4.2 funcionam com efeito real, não só `.tres`, sorteados 1–2 por noite no Mapa Estelar, iguais em todos os clientes, conforme schema §4.

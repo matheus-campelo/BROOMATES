@@ -26,9 +26,7 @@ static func unlike(tree: SceneTree, path: String) -> Array:
 	# The Haven would make one mesh of all the pieces, and which is which would be lost.
 	module.set_script(null)
 	tree.root.add_child(module)
-	var faces: PackedVector3Array = []
-	for node: Node in module.find_children("*", "MeshInstance3D", true, false):
-		faces.append_array(_opaque_faces(node as MeshInstance3D))
+	var faces: PackedVector3Array = faces_of(module, func(paint: Material) -> bool: return not is_glass(paint))
 	var seen: StaticBody3D = StaticBody3D.new()
 	seen.collision_layer = SEEN
 	var shape: CollisionShape3D = CollisionShape3D.new()
@@ -99,14 +97,20 @@ static func _has_near(tops: Dictionary[Vector2i, float], at: Vector2i, height_m:
 	return false
 
 
-static func _opaque_faces(piece: MeshInstance3D) -> PackedVector3Array:
+## The corners of the triangles painted with the materials that is_wanted accepts.
+static func faces_of(module: Node3D, is_wanted: Callable) -> PackedVector3Array:
 	var faces: PackedVector3Array = []
-	for surface: int in piece.mesh.get_surface_count():
-		var paint: Material = piece.get_active_material(surface)
-		if paint == GLASS or (paint is BaseMaterial3D
-				and (paint as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED):
-			continue
-		var arrays: Array = piece.mesh.surface_get_arrays(surface)
-		for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
-			faces.append(piece.global_transform * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)[index])
+	for node: Node in module.find_children("*", "MeshInstance3D", true, false):
+		var piece: MeshInstance3D = node as MeshInstance3D
+		for surface: int in piece.mesh.get_surface_count():
+			if not is_wanted.call(piece.get_active_material(surface)):
+				continue
+			var arrays: Array = piece.mesh.surface_get_arrays(surface)
+			for index: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
+				faces.append(piece.global_transform * (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array)[index])
 	return faces
+
+
+static func is_glass(paint: Material) -> bool:
+	return paint == GLASS or (paint is BaseMaterial3D
+			and (paint as BaseMaterial3D).transparency != BaseMaterial3D.TRANSPARENCY_DISABLED)

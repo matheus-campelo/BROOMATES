@@ -60,7 +60,7 @@ func _the_carts_wait_in_the_lot(text: String) -> void:
 func _the_altar_teaches_it() -> void:
 	var altars: Array[Node] = _altars.filter(func(altar: Node) -> bool:
 		return (altar as SpellAltar).spell.display_name == MAGNET)
-	_equal(altars.size(), 1, "one altar of the island has the magnet")
+	_equal(altars.is_empty(), false, "an altar of the island has the magnet")
 	CarryHands.of(_probe.crew().wizard_at(CASTER)).grab_body(_probe.crate(WinchProbe.BOOK))
 	_put_beside_altar(CASTER, _altars.find(altars[0]))
 	await _all_show("page", MAGNET + "\n1 carga · 70 moedas", "copied, it is worth what the others are")

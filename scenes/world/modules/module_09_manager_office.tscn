@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/module_09_manager_office.glb" id="1_glb"]
+[ext_resource type="Material" path="res://assets/materials/triplanar_palette.tres" id="m_triplanar_palette"]
+[ext_resource type="Material" path="res://assets/materials/glass_stylized.tres" id="m_glass_stylized"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="2_altar"]
+[ext_resource type="Resource" path="res://data/spells/swap.tres" id="3_spell"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(16, 0.4, 16)
@@ -13,6 +17,82 @@ size = Vector3(6, 4.6, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lintel"]
 size = Vector3(4, 1.1, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof"]
+size = Vector3(16, 0.36, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_parapet_long"]
+size = Vector3(16.16, 0.26, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_parapet_short"]
+size = Vector3(0.44, 0.26, 15.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_beam"]
+size = Vector3(0.3, 0.3, 15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hood"]
+size = Vector3(4.7, 0.34, 0.86)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cabinet"]
+size = Vector3(0.96, 1.7, 1.16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_drawer"]
+size = Vector3(0.46, 0.42, 0.98)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_desk"]
+size = Vector3(2.85, 0.97, 1.48)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_desk_screen"]
+size = Vector3(0.62, 0.54, 0.54)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chair_seat"]
+size = Vector3(0.78, 0.64, 0.72)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chair_back"]
+size = Vector3(0.76, 0.93, 0.27)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_plant"]
+height = 1.6
+radius = 0.44
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pedestal_step"]
+size = Vector3(1.8, 0.28, 1.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pedestal"]
+size = Vector3(1.42, 0.39, 1.42)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_safe"]
+size = Vector3(2.4, 2.7, 1.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crown_eaves"]
+size = Vector3(16.6, 0.3, 16.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crown_low"]
+size = Vector3(14.4, 0.95, 14.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_crown_high"]
+size = Vector3(11.2, 0.36, 11.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lantern_base"]
+size = Vector3(3.4, 0.32, 3.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lantern"]
+size = Vector3(2.9, 0.7, 2.9)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lantern_roof"]
+size = Vector3(3.6, 0.28, 3.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_lantern_top"]
+size = Vector3(2.4, 0.34, 2.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chimney"]
+size = Vector3(1.36, 1.3, 1.36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chimney_cap"]
+size = Vector3(1.55, 0.22, 1.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_unit"]
+size = Vector3(0.64, 0.65, 1.04)
 
 [node name="Module09ManagerOffice" type="Node3D"]
 
@@ -50,5 +130,244 @@ shape = SubResource("BoxShape3D_wall_half")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, 7.75)
 shape = SubResource("BoxShape3D_lintel")
 
+[node name="RoofShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.68, 0)
+shape = SubResource("BoxShape3D_roof")
+
+[node name="ParapetNorthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.98, -7.78)
+shape = SubResource("BoxShape3D_parapet_long")
+
+[node name="ParapetSouthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.98, 7.78)
+shape = SubResource("BoxShape3D_parapet_long")
+
+[node name="ParapetWestShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.78, 4.98, 0)
+shape = SubResource("BoxShape3D_parapet_short")
+
+[node name="ParapetEastShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.78, 4.98, 0)
+shape = SubResource("BoxShape3D_parapet_short")
+
+[node name="BeamWestShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.35, 0)
+shape = SubResource("BoxShape3D_beam")
+
+[node name="BeamEastShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.35, 0)
+shape = SubResource("BoxShape3D_beam")
+
+[node name="HoodSouthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 8.17)
+shape = SubResource("BoxShape3D_hood")
+
+[node name="CabinetWest1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0.85, 3.2)
+shape = SubResource("BoxShape3D_cabinet")
+
+[node name="DrawerWest1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.25, 3.2)
+shape = SubResource("BoxShape3D_drawer")
+
+[node name="CabinetWest2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0.85, 1.6)
+shape = SubResource("BoxShape3D_cabinet")
+
+[node name="DrawerWest2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.05, 1.25, 1.6)
+shape = SubResource("BoxShape3D_drawer")
+
+[node name="CabinetWest3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0.85, 0)
+shape = SubResource("BoxShape3D_cabinet")
+
+[node name="DrawerWest3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.25, 0)
+shape = SubResource("BoxShape3D_drawer")
+
+[node name="CabinetWest4Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0.85, -2.4)
+shape = SubResource("BoxShape3D_cabinet")
+
+[node name="DrawerWest4Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.05, 1.25, -2.4)
+shape = SubResource("BoxShape3D_drawer")
+
+[node name="CabinetWest5Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.7, 0.85, -4)
+shape = SubResource("BoxShape3D_cabinet")
+
+[node name="DrawerWest5Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 1.25, -4)
+shape = SubResource("BoxShape3D_drawer")
+
+[node name="CabinetEast1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0.85, 3.2)
+shape = SubResource("BoxShape3D_cabinet")
+
+[node name="DrawerEast1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 1.25, 3.2)
+shape = SubResource("BoxShape3D_drawer")
+
+[node name="CabinetEast2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0.85, 1.6)
+shape = SubResource("BoxShape3D_cabinet")
+
+[node name="DrawerEast2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.05, 1.25, 1.6)
+shape = SubResource("BoxShape3D_drawer")
+
+[node name="CabinetEast3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0.85, 0)
+shape = SubResource("BoxShape3D_cabinet")
+
+[node name="DrawerEast3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 1.25, 0)
+shape = SubResource("BoxShape3D_drawer")
+
+[node name="CabinetEast4Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0.85, -2.4)
+shape = SubResource("BoxShape3D_cabinet")
+
+[node name="DrawerEast4Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.05, 1.25, -2.4)
+shape = SubResource("BoxShape3D_drawer")
+
+[node name="CabinetEast5Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.7, 0.85, -4)
+shape = SubResource("BoxShape3D_cabinet")
+
+[node name="DrawerEast5Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 1.25, -4)
+shape = SubResource("BoxShape3D_drawer")
+
+[node name="DeskShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0.98481, 0, -0.17365, 0, 1, 0, 0.17365, 0, 0.98481, -2.3, 0.485, -4.2)
+shape = SubResource("BoxShape3D_desk")
+
+[node name="DeskScreenShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0.99756, 0, 0.06976, 0, 1, 0, -0.06976, 0, 0.99756, -2.95, 1.24, -4.35)
+shape = SubResource("BoxShape3D_desk_screen")
+
+[node name="ChairSeatShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.3, 0.32, -5.35)
+shape = SubResource("BoxShape3D_chair_seat")
+
+[node name="ChairBackShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -2.15, 1.05, -5.68)
+shape = SubResource("BoxShape3D_chair_back")
+
+[node name="PlantShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.2, 0.8, -6.2)
+shape = SubResource("CylinderShape3D_plant")
+
+[node name="PedestalStepShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.14, 0.6)
+shape = SubResource("BoxShape3D_pedestal_step")
+
+[node name="PedestalShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.475, 0.6)
+shape = SubResource("BoxShape3D_pedestal")
+
+[node name="SafeShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 1.35, -6.15)
+shape = SubResource("BoxShape3D_safe")
+
+[node name="CrownEavesShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.95, 0)
+shape = SubResource("BoxShape3D_crown_eaves")
+
+[node name="CrownLowShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.555, 0)
+shape = SubResource("BoxShape3D_crown_low")
+
+[node name="CrownHighShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.15, 0)
+shape = SubResource("BoxShape3D_crown_high")
+
+[node name="LanternBaseShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.45, 0)
+shape = SubResource("BoxShape3D_lantern_base")
+
+[node name="LanternShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.95, 0)
+shape = SubResource("BoxShape3D_lantern")
+
+[node name="LanternRoofShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.42, 0)
+shape = SubResource("BoxShape3D_lantern_roof")
+
+[node name="LanternTopShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.72, 0)
+shape = SubResource("BoxShape3D_lantern_top")
+
+[node name="ChimneyShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 6.5, -4.8)
+shape = SubResource("BoxShape3D_chimney")
+
+[node name="ChimneyCapShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 7.2, -4.8)
+shape = SubResource("BoxShape3D_chimney_cap")
+
+[node name="WallUnitShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 2.205, 0)
+shape = SubResource("BoxShape3D_wall_unit")
+
 [node name="Connector_South" type="Marker3D" parent="." groups=["module_connectors"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
+
+[node name="Altars" type="Node3D" parent="."]
+
+[node name="Altar" parent="Altars" instance=ExtResource("2_altar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.67, 0.6)
+spell = ExtResource("3_spell")
+
+[node name="Loot" type="Node3D" parent="."]
+
+[node name="LootSpot1" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0.46, -4)
+
+[node name="LootSpot2" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.46, -6.2)
+
+[node name="LootSpot3" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 0.46, 6.2)
+
+[node name="LootSpot4" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.8, 0.46, 5.8)
+
+[node name="Traps" type="Node3D" parent="."]
+
+[node name="TrapSpot1" type="Marker3D" parent="Traps" groups=["trap_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 0, 3.4)
+
+[node name="TrapSpot2" type="Marker3D" parent="Traps" groups=["trap_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0, 2.2)
+
+[node name="Nests" type="Node3D" parent="."]
+
+[node name="NestSpot1" type="Marker3D" parent="Nests" groups=["nest_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.95, 2.7, -6.15)
+
+[node name="NestSpot2" type="Marker3D" parent="Nests" groups=["nest_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.6, 6.33, 3.6)
+
+[node name="Puzzles" type="Node3D" parent="."]
+
+[node name="PlateDoorSpot1" type="Marker3D" parent="Puzzles" groups=["plate_door_spots"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 7.75)
+
+[node name="Exterior_Windows_glass" parent="Visual" index="8"]
+surface_material_override/0 = ExtResource("m_glass_stylized")
+
+[node name="Structure_Floor_matte" parent="Visual" index="20"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
+
+[node name="Structure_Roof_matte" parent="Visual" index="21"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
+
+[node name="Structure_Walls_matte" parent="Visual" index="22"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
+
+[editable path="Visual"]

@@ -3,13 +3,15 @@ extends RefCounted
 ## The low preset turns off what costs most, in every mood (AGENTS.md section 5),
 ## and the test scene switches to the cold storage (docs/PROGRESS.md, M2.7b). Whoever
 ## nears the supermarket sees it in a light of its own (M2.7e, docs/ART_DIRECTION.md 3),
-## which goes on through the modules behind the landing (M3.1).
+## which goes on through the modules behind the landing (M3.1). Inside the cold storage they
+## are in its dark, without the sun and without the music (M3.3).
 
 const Look: GDScript = preload("res://scenes/main/graphics_preset.gd")
 const TEST_SCENE: PackedScene = preload("res://scenes/vehicles/broom_test.tscn")
 const COLD: Environment = preload("res://assets/environments/cold_storage_env.tres")
 const WARM: Environment = preload("res://assets/environments/base_world_env.tres")
 const MARKET: Environment = preload("res://assets/environments/market_env.tres")
+const COLD_ROOM: PackedScene = preload("res://scenes/world/modules/module_06_cold_storage.tscn")
 
 var _check: Callable
 
@@ -21,6 +23,7 @@ func run(arena: Node3D, check: Callable) -> void:
 	arena.add_sibling(scene)
 	_test_moods(scene)
 	_test_way_to_market(scene)
+	_test_cold_room(scene)
 	scene.free()
 	_test_market_changes()
 
@@ -91,6 +94,43 @@ func _test_way_to_market(scene: Node3D) -> void:
 	_check.call(is_equal_approx(WARM.ambient_light_energy, 0.6), true, "The home island's own light is left as it was")
 	if before != null:
 		before.make_current()
+
+
+## Through the south doorway of the room, which stands turned, and back out of it.
+func _test_cold_room(scene: Node3D) -> void:
+	var room: Node3D = COLD_ROOM.instantiate() as Node3D
+	scene.add_child(room)
+	room.position = Vector3(0.0, 0.0, -80.0)
+	room.rotation.y = PI * 0.5
+	var light: MarketLight = scene.find_children("*", "MarketLight", true, false)[0] as MarketLight
+	var crossed: Array[bool] = []
+	light.cold_changed.connect(crossed.append)
+	var before: Camera3D = scene.get_viewport().get_camera_3d()
+	var camera: Camera3D = Camera3D.new()
+	scene.add_child(camera)
+	camera.make_current()
+	for preset: int in [Look.Preset.MEDIUM, Look.Preset.LOW]:
+		scene.call(&"apply_preset", preset)
+		crossed.clear()
+		for stop: Array in [[9.0, false], [7.75, false], [7.0, true], [7.75, true], [8.5, false]]:
+			camera.global_position = room.to_global(Vector3(0.0, 2.0, stop[0]))
+			light._process(0.1)
+			light._process(MarketLight.ADAPT_SEC)
+			_check_light_there(scene, stop[1], "%.2f m from the middle of the cold room, preset %d" % [stop[0], preset])
+		_check.call(crossed, [true, false], "One change on the way in and one on the way out")
+	camera.global_position = room.to_global(Vector3(0.0, 6.0, 0.0))
+	light._process(0.1)
+	_check_light_there(scene, false, "On the roof of the cold room")
+	if before != null:
+		before.make_current()
+
+
+func _check_light_there(scene: Node3D, is_cold: bool, where: String) -> void:
+	var environment: Environment = _environment(scene)
+	var like: Environment = COLD if is_cold else MARKET
+	_check.call([(scene.get_node(^"Sun") as Node3D).visible, environment.background_mode,
+			environment.tonemap_exposure, is_equal_approx(environment.ambient_light_energy, like.ambient_light_energy)],
+			[not is_cold, like.background_mode, 1.0, true], where)
 
 
 ## The way there only changes what is in MARKET_CHANGES, so nothing else may differ.

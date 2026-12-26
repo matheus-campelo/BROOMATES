@@ -10,9 +10,12 @@ extends Node
 
 const MIX_RATE: int = 22050
 const UI_POOL_SIZE: int = 4
+const MUSIC_FADE_SEC: float = 1.5
 
 ## From 0, calm, to 1, flying at full speed: the music rises with it, never on top.
 var excitement: float = 0.0
+## Where the music stops, and only the ambience and the sounds of the world go on.
+var has_music: bool = true
 
 var _ui_pool: Array[AudioStreamPlayer] = []
 var _next_ui: int = 0
@@ -21,6 +24,7 @@ var _music: AudioStreamPlayer = null
 ## Follows excitement a little behind, so that leaving an arena in flight is no jump.
 var _shown_excitement: float = 0.0
 var _fade: float = 0.0
+var _music_left: float = 1.0
 
 
 func _ready() -> void:
@@ -61,7 +65,8 @@ func _process(delta: float) -> void:
 	_shown_excitement = move_toward(_shown_excitement, excitement, delta * 2.0)
 	var fade_db: float = linear_to_db(maxf(_fade, 0.001))
 	_ambience.volume_db = -27.0 + 3.0 * _shown_excitement + fade_db
-	_music.volume_db = -24.0 + 6.0 * _shown_excitement + fade_db
+	_music_left = move_toward(_music_left, 1.0 if has_music else 0.0, delta / MUSIC_FADE_SEC)
+	_music.volume_db = -24.0 + 6.0 * _shown_excitement + fade_db + linear_to_db(maxf(_music_left, 0.001))
 	_music.pitch_scale = 1.0 + 0.03 * _shown_excitement
 
 

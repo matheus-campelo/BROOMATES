@@ -1,6 +1,10 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/module_06_cold_storage.glb" id="1_glb"]
+[ext_resource type="Material" path="res://assets/materials/triplanar_palette.tres" id="m_triplanar_palette"]
+[ext_resource type="Material" path="res://assets/materials/glass_stylized.tres" id="m_glass_stylized"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="2_altar"]
+[ext_resource type="Resource" path="res://data/spells/unstable_levitation.tres" id="3_spell"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(16, 0.4, 16)
@@ -14,7 +18,79 @@ size = Vector3(6, 4.6, 0.5)
 [sub_resource type="BoxShape3D" id="BoxShape3D_lintel"]
 size = Vector3(4, 1.1, 0.5)
 
-[node name="Module06ColdStorage" type="Node3D"]
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof"]
+size = Vector3(16, 0.36, 16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_parapet_long"]
+size = Vector3(16.16, 0.26, 0.44)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_parapet_short"]
+size = Vector3(0.44, 0.26, 15.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_beam"]
+size = Vector3(0.3, 0.3, 15)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hood"]
+size = Vector3(4.7, 0.34, 0.86)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rack_west_shelf"]
+size = Vector3(1, 0.08, 4.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rack_south_west_shelf"]
+size = Vector3(1, 0.08, 3.2)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rack_north_shelf"]
+size = Vector3(4.8, 0.08, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rack_north_east_shelf"]
+size = Vector3(3.4, 0.08, 1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_freezer_door"]
+size = Vector3(0.22, 3.25, 1.85)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_chiller"]
+size = Vector3(4.2, 1, 1.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iced_crate"]
+size = Vector3(0.7, 0.89, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iced_crate_2"]
+size = Vector3(0.64, 0.73, 0.65)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_iced_crate_3"]
+size = Vector3(0.74, 0.82, 0.73)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof_chiller"]
+size = Vector3(3.7, 1.39, 2.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof_pipe"]
+size = Vector3(3.2, 0.3, 0.3)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_roof_tank"]
+height = 1.66
+radius = 1.03
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ice_1"]
+height = 1.4
+radius = 0.87
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ice_2"]
+height = 1.15
+radius = 0.74
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ice_3"]
+height = 1.3
+radius = 0.84
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ice_4"]
+height = 1.15
+radius = 0.56
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ice_5"]
+height = 1.3
+radius = 0.66
+
+[node name="Module06ColdStorage" type="Node3D" groups=["cold_rooms"]]
 
 [node name="Visual" parent="." instance=ExtResource("1_glb")]
 
@@ -58,8 +134,236 @@ shape = SubResource("BoxShape3D_wall_half")
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.75, 4.05, 0)
 shape = SubResource("BoxShape3D_lintel")
 
+[node name="RoofShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.68, 0)
+shape = SubResource("BoxShape3D_roof")
+
+[node name="ParapetNorthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.98, -7.78)
+shape = SubResource("BoxShape3D_parapet_long")
+
+[node name="ParapetSouthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.98, 7.78)
+shape = SubResource("BoxShape3D_parapet_long")
+
+[node name="ParapetWestShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.78, 4.98, 0)
+shape = SubResource("BoxShape3D_parapet_short")
+
+[node name="ParapetEastShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.78, 4.98, 0)
+shape = SubResource("BoxShape3D_parapet_short")
+
+[node name="BeamWestShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 4.35, 0)
+shape = SubResource("BoxShape3D_beam")
+
+[node name="BeamEastShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.35, 0)
+shape = SubResource("BoxShape3D_beam")
+
+[node name="HoodSouthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 8.17)
+shape = SubResource("BoxShape3D_hood")
+
+[node name="HoodEastShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.17, 3.78, 0)
+shape = SubResource("BoxShape3D_hood")
+
+[node name="RackWestShelf1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.35, -0.5)
+shape = SubResource("BoxShape3D_rack_west_shelf")
+
+[node name="RackWestShelf2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 1.35, -0.5)
+shape = SubResource("BoxShape3D_rack_west_shelf")
+
+[node name="RackWestShelf3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 2.35, -0.5)
+shape = SubResource("BoxShape3D_rack_west_shelf")
+
+[node name="RackSouthWestShelf1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 0.35, 4.6)
+shape = SubResource("BoxShape3D_rack_south_west_shelf")
+
+[node name="RackSouthWestShelf2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 1.35, 4.6)
+shape = SubResource("BoxShape3D_rack_south_west_shelf")
+
+[node name="RackSouthWestShelf3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 2.35, 4.6)
+shape = SubResource("BoxShape3D_rack_south_west_shelf")
+
+[node name="RackNorthShelf1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.35, -6.3)
+shape = SubResource("BoxShape3D_rack_north_shelf")
+
+[node name="RackNorthShelf2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.35, -6.3)
+shape = SubResource("BoxShape3D_rack_north_shelf")
+
+[node name="RackNorthShelf3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.35, -6.3)
+shape = SubResource("BoxShape3D_rack_north_shelf")
+
+[node name="RackNorthEastShelf1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 0.35, -6.3)
+shape = SubResource("BoxShape3D_rack_north_east_shelf")
+
+[node name="RackNorthEastShelf2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 1.35, -6.3)
+shape = SubResource("BoxShape3D_rack_north_east_shelf")
+
+[node name="RackNorthEastShelf3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.8, 2.35, -6.3)
+shape = SubResource("BoxShape3D_rack_north_east_shelf")
+
+[node name="FreezerDoorSouthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -2.47, 1.65, 6.36)
+shape = SubResource("BoxShape3D_freezer_door")
+
+[node name="FreezerDoorEastShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0.34202, 0, -0.93969, 0, 1, 0, 0.93969, 0, 0.34202, 6.36, 1.65, -1.83)
+shape = SubResource("BoxShape3D_freezer_door")
+
+[node name="ChillerShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.65, -6)
+shape = SubResource("BoxShape3D_chiller")
+
+[node name="IcedCrate1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.6, 0.7, -3.2)
+shape = SubResource("BoxShape3D_iced_crate")
+
+[node name="IcedCrate2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0.91355, 0, 0.40674, 0, 1, 0, -0.40674, 0, 0.91355, -3.8, 0.57, 1.2)
+shape = SubResource("BoxShape3D_iced_crate_2")
+
+[node name="IcedCrate3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0.74314, 0, -0.66913, 0, 1, 0, 0.66913, 0, 0.74314, 2.2, 0.63, -3.6)
+shape = SubResource("BoxShape3D_iced_crate_3")
+
+[node name="RoofChillerWestShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.4, 5.505, -2.6)
+shape = SubResource("BoxShape3D_roof_chiller")
+
+[node name="RoofChillerEastShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.8, 5.505, -3.2)
+shape = SubResource("BoxShape3D_roof_chiller")
+
+[node name="RoofPipeShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 5.35, -2.9)
+shape = SubResource("BoxShape3D_roof_pipe")
+
+[node name="RoofTankShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 5.65, 3.2)
+shape = SubResource("CylinderShape3D_roof_tank")
+
+[node name="Ice" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="Ice1Shape" type="CollisionShape3D" parent="Ice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.58, 0.7, -3.18)
+shape = SubResource("CylinderShape3D_ice_1")
+
+[node name="Ice2Shape" type="CollisionShape3D" parent="Ice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.82, 0.575, 1.19)
+shape = SubResource("CylinderShape3D_ice_2")
+
+[node name="Ice3Shape" type="CollisionShape3D" parent="Ice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.22, 0.65, -3.59)
+shape = SubResource("CylinderShape3D_ice_3")
+
+[node name="Ice4Shape" type="CollisionShape3D" parent="Ice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.92, 0.575, -4.2)
+shape = SubResource("CylinderShape3D_ice_4")
+
+[node name="Ice5Shape" type="CollisionShape3D" parent="Ice"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.19, 0.65, -8.02)
+shape = SubResource("CylinderShape3D_ice_5")
+
 [node name="Connector_South" type="Marker3D" parent="." groups=["module_connectors"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 
 [node name="Connector_East" type="Marker3D" parent="." groups=["module_connectors"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0)
+
+[node name="Altars" type="Node3D" parent="."]
+
+[node name="Altar" parent="Altars" instance=ExtResource("2_altar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, -5.4)
+spell = ExtResource("3_spell")
+
+[node name="Loot" type="Node3D" parent="."]
+
+[node name="LootSpot1" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.46, 5.6)
+
+[node name="LootSpot2" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 0.46, -4.6)
+
+[node name="LootSpot3" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.46, 4.4)
+
+[node name="LootSpot4" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 0.46, -4.7)
+
+[node name="Traps" type="Node3D" parent="."]
+
+[node name="TrapSpot1" type="Marker3D" parent="Traps" groups=["trap_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.2, 0, 3.2)
+
+[node name="TrapSpot2" type="Marker3D" parent="Traps" groups=["trap_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.2, 0, 0.6)
+
+[node name="Nests" type="Node3D" parent="."]
+
+[node name="NestSpot1" type="Marker3D" parent="Nests" groups=["nest_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.3, 2.39, -0.5)
+
+[node name="NestSpot2" type="Marker3D" parent="Nests" groups=["nest_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 4.86, 4.8)
+
+[node name="Mannequins" type="Node3D" parent="."]
+
+[node name="MannequinSpot1" type="Marker3D" parent="Mannequins" groups=["mannequin_spots"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.8, 0, -2.6)
+
+[node name="MannequinSpot2" type="Marker3D" parent="Mannequins" groups=["mannequin_spots"]]
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, -4.6, 0, -0.7)
+
+[node name="MannequinSpot3" type="Marker3D" parent="Mannequins" groups=["mannequin_spots"]]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.6, 0, -3.4)
+
+[node name="Lamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+light_color = Color(0.6, 0.86, 1, 1)
+light_energy = 1.1
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+omni_range = 7.5
+
+[node name="Exterior_Ice_glass" parent="Visual" index="4"]
+surface_material_override/0 = ExtResource("m_glass_stylized")
+
+[node name="Exterior_Pipes_glass" parent="Visual" index="6"]
+surface_material_override/0 = ExtResource("m_glass_stylized")
+
+[node name="Freezer_Doors_glass" parent="Visual" index="8"]
+surface_material_override/0 = ExtResource("m_glass_stylized")
+
+[node name="Frozen_Ice_glass" parent="Visual" index="11"]
+surface_material_override/0 = ExtResource("m_glass_stylized")
+
+[node name="Strip_Curtains_glass" parent="Visual" index="21"]
+surface_material_override/0 = ExtResource("m_glass_stylized")
+
+[node name="Structure_Floor_matte" parent="Visual" index="23"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
+
+[node name="Structure_Roof_matte" parent="Visual" index="24"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
+
+[node name="Structure_Walls_matte" parent="Visual" index="25"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
+
+[editable path="Visual"]

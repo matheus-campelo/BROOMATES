@@ -112,7 +112,8 @@ func _test_route_builds_modules_without_moving_power_door() -> void:
 	var shadow_lights: int = 0
 	for child: Node in route.island_builder.find_children("*", "StaticBody3D", true, false):
 		var body: StaticBody3D = child as StaticBody3D
-		if (body.collision_layer & 513) != 513:
+		# What is see-through is IslandModuleTests' to judge.
+		if (body.collision_layer & 513) != 513 and body.name != &"Ice":
 			bad_layers.append(String(route.island_builder.get_path_to(body)))
 	for child: Node in route.island_builder.find_children("*", "Light3D", true, false):
 		if (child as Light3D).shadow_enabled:

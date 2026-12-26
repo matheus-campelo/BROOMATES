@@ -12,6 +12,8 @@ const EDGE_OF_THE_PIT: Vector3 = Vector3(12.5, 0.05, 9.4)
 const NORTH_OF_THE_EDGE: Vector3 = Vector3(12.5, 0.05, 6.4)
 ## A jump without magic is 6.2 m/s against 18 m/s²: a metre.
 const JUMP_M: float = 1.07
+## At how many altars the guest copies each spell. The island may have more of them.
+const COPIES: Dictionary[String, int] = {SWAP: 2, PUSH: 2, FLOAT: 1, MAGNET: 1}
 
 
 func _play() -> void:
@@ -44,16 +46,21 @@ func _without_a_charge_nothing_is_cast() -> void:
 func _each_copy_and_each_page_is_a_charge() -> void:
 	await _take_from(CASTER, _pedestal() + Vector3(0.0, 0.1, 2.5))
 	await _held_by(CASTER, "the guest takes the book")
+	var copied: Array[String] = []
 	for altar: int in _altars.size():
+		var spell: String = (_altars[altar] as SpellAltar).spell.display_name
+		if copied.count(spell) == COPIES[spell]:
+			continue
+		copied.append(spell)
 		_put_beside_altar(CASTER, altar)
 		await _until(func() -> bool: return _state_of(altar) == DARK)
-	await _has_left(CASTER, SWAP, 2, "the first spell copied is in hand, and two altars had it")
+	await _has_left(CASTER, SWAP, 2, "the first spell copied is in hand, with a charge from each altar")
 	await _tap(CASTER, KEY_R)
-	await _has_left(CASTER, FLOAT, 1, "R brings the next one, which one altar had")
+	await _has_left(CASTER, FLOAT, 1, "R brings the next one, copied once")
 	await _tap(CASTER, KEY_R)
-	await _has_left(CASTER, MAGNET, 1, "then the fourth, which one had too")
+	await _has_left(CASTER, MAGNET, 1, "then the fourth, copied once too")
 	await _tap(CASTER, KEY_R)
-	await _has_left(CASTER, PUSH, 2, "and the last, which two had")
+	await _has_left(CASTER, PUSH, 2, "and the last, copied twice")
 	await _tap(CASTER, KEY_Q)
 	await _tap(CASTER, KEY_Q)
 	_economy.pages = {&"swap": 2, &"unstable_levitation": 2, &"telekinetic_push": 2}
