@@ -247,6 +247,7 @@ REQUIRED_SUBNODES: dict[str, tuple[str, ...]] = {
     "prop_street_phone": ("Body", "Hood", "Handset"),
     "prop_altar": ("rune_glow",),
     "trap_industrial_fan": ("Blades",),
+    "crossing_balloon_chest": ("Chest", "Balloon"),
 }
 
 

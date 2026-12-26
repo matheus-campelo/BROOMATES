@@ -159,15 +159,9 @@ func told_walk_ended() -> void:
 	walk_ended = true
 
 
-## Turns the camera of that game to a place, as its mouse would.
 @rpc("authority", "call_local", "reliable")
 func look_at(place_there: Vector3) -> void:
-	var rig: ThirdPersonCamera = wizard().get_node(^"CameraRig") as ThirdPersonCamera
-	var camera: Camera3D = get_viewport().get_camera_3d()
-	var now: Vector3 = -camera.global_basis.z
-	var wanted: Vector3 = (place_there - Winch.eye_of(wizard())).normalized()
-	rig.apply_look_delta(angle_difference(atan2(-now.x, -now.z), atan2(-wanted.x, -wanted.z)),
-			asin(wanted.y) - asin(now.y))
+	RoomCheck.look_from(wizard(), place_there)
 
 
 @rpc("authority", "call_local", "reliable")

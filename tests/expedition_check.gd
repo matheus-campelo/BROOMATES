@@ -107,10 +107,14 @@ func _they_come_home() -> void:
 ## GDD 3.6: in a flight this level the pilot turns and speeds up, while the climber seldom
 ## has anything to do.
 func _the_night_ends_at_the_counter() -> void:
-	await _fly([_pad() + Vector3(0.0, 9.0, -49.0)], PILOT, CLIMBER)
+	await _fly([_pad() + Vector3(0.0, 9.0, -30.0)], PILOT, CLIMBER)
 	_press(CLIMBER, KEY_CTRL, false)
+	_press(PILOT, KEY_W, true)
 	for slot: int in [PILOT, CLIMBER, LATE]:
 		await _shows(slot, "denied", "Fechem a venda no balcão da Guilda antes de sair")
+	_press(PILOT, KEY_W, false)
+	# Without the brake it drifts off the island, which begins the trip of the next night.
+	_press(CLIMBER, KEY_CTRL, true)
 	_equal([_game.phase, _game.night], [GameManagerNode.SETTLEMENT, 1], "nobody leaves before that")
 	var counter: SaleCounter = (_probe as SaleProbe).desk()
 	await _tap(LATE, KEY_E)

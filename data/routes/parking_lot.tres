@@ -4,10 +4,29 @@
 
 [resource]
 script = ExtResource("1")
-distance_m = 320.0
+distance_m = 330.0
 climb_m = 6.0
 ring_count = 5
 ring_margin_m = 50.0
 ring_swing_m = 9.0
 ring_lift_m = 9.0
+ring_align_deg = 25.0
+ring_push = 5.0
+ring_push_s = 1.2
+debris_per_leg = 3
+debris_near_m = 5.0
+debris_far_m = 9.0
+debris_smallest = 1.4
+debris_largest = 2.0
+debris_turn_deg_s = 16.0
+chest_count = 2
+chest_aside_m = 9.0
+gust_count = 3
+gust_aside_m = 13.0
+gust_reach_m = 26.0
+gust_width_m = 16.0
+gust_push = 6.0
+gust_rest_s = 3.0
+gust_warn_s = 2.0
+gust_blow_s = 2.5
 raid_s = 480.0

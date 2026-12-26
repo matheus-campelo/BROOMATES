@@ -42,6 +42,7 @@ func _run_all() -> void:
 	MeshMergeTests.new().run(self, _assert_equal)
 	MeshBendTests.new().run(self, _assert_equal)
 	RouteChoiceTests.run(_assert_equal)
+	CrossingLayoutTests.run(_assert_equal)
 	CosmeticsTests.run(self, _assert_equal)
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failures])
 	quit(0 if _failures == 0 else 1)

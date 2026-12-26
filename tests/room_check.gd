@@ -164,6 +164,15 @@ static func press_trigger(value: float) -> void:
 	tilt_pad(JOY_AXIS_TRIGGER_RIGHT, value)
 
 
+## Turns the camera of the wizard of this game to a place, as its mouse would.
+static func look_from(wizard: WizardPlayer, there: Vector3) -> void:
+	var rig: ThirdPersonCamera = wizard.get_node(^"CameraRig") as ThirdPersonCamera
+	var now: Vector3 = -wizard.get_viewport().get_camera_3d().global_basis.z
+	var wanted: Vector3 = (there - Winch.eye_of(wizard)).normalized()
+	rig.apply_look_delta(angle_difference(atan2(-now.x, -now.z), atan2(-wanted.x, -wanted.z)),
+			asin(wanted.y) - asin(now.y))
+
+
 ## Down and up at once, for menus: the window has handled it when this returns.
 func _push_key(key: Key, unicode: int = 0) -> void:
 	for pressed: bool in [true, false]:

@@ -4,7 +4,8 @@ extends RefCounted
 ## the rest scrap. The odds here and the spawn_weight of each item keep the average piece
 ## near 35 coins, which the quotas count on (GDD 6.2).
 
-## An item travels between computers as its place in this list.
+## An item travels between computers as its place in this list. One without spawn_weight is
+## never drawn: something else brings it, as SkyChests does the balloon chest.
 const KINDS: Array[ItemData] = [
 	preload("res://data/items/expired_can.tres"),
 	preload("res://data/items/broken_part.tres"),
@@ -16,6 +17,7 @@ const KINDS: Array[ItemData] = [
 	preload("res://data/items/portable_generator.tres"),
 	preload("res://data/items/golden_register.tres"),
 	preload("res://data/items/golden_monitor.tres"),
+	preload("res://data/items/balloon_chest.tres"),
 ]
 const FEWEST: int = 6
 const MOST: int = 10

@@ -55,6 +55,12 @@ func _ready() -> void:
 		ring.position = offset
 		ring.body_entered.connect(_on_ring_entered.bind(_rings.get_child_count()))
 		_rings.add_child(ring)
+		# Out of its Area3D, which MeshMerge leaves alone, the frame joins the rocks and clouds.
+		var frame: Node3D = ring.get_node(^"Visual") as Node3D
+		ring.remove_child(frame)
+		frame.owner = null
+		frame.position = offset
+		add_child(frame)
 	add_child(_rings)
 	_scatter_scenery()
 	MeshMerge.merge(self)
