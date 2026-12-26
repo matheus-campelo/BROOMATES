@@ -24,9 +24,12 @@ const SEATS: CrewSeats = preload("res://data/brooms/crew_seats.tres")
 ## camera looks over the wizard's shoulder and not from its eyes, so a tight one would
 ## miss; a magnetic winch takes a wider one.
 @export var winch_aim_cos: float = 0.94
-## Deriva lenta sem turbo (m/s, GDD 3.2 "deriva lenta"): nao e cruzeiro
-## forcado; andar de verdade e o turbo do Assento 1, parar e o freio do 2.
-@export var cruise_speed: float = 1.5
+## Deriva lenta de maos soltas (m/s, GDD 3.2), devagar o bastante para ancorar sozinha.
+@export var drift_speed: float = 1.5
+## With the throttle all the way and no turbo. Like max_speed this is what the engine aims
+## at (m/s); the damping of the body holds the broom at 89% of it, so the slowest broom
+## must aim above 5.9 to outrun a wizard who walks (5.2).
+@export var cruise_speed: float = 7.0
 ## Custo do turbo: fracao da carga gasta por segundo (1.0 = carga cheia).
 @export var turbo_drain_per_s: float = 0.2
 ## Recarga do turbo por segundo sem segurar o botao (dobro ancorada).

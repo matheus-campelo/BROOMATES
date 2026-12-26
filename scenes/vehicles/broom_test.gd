@@ -48,5 +48,5 @@ func _on_anchor_changed() -> void:
 func _update_label() -> void:
 	var state: String = "ANCORADA (segure Seta Cima p/ decolar)" if _broom.is_anchored() else "VOANDO"
 	_label.text = "M0.3 Vassoura compartilhada - %s
-E embarca/desembarca (ancorada) | P1 A/D+Shift | P2 Setas+Enter freio
+E embarca/desembarca (ancorada) | P1 A/D+W+Shift | P2 Setas+Enter freio
 Pouse devagar: a ancora engata sozinha." % state

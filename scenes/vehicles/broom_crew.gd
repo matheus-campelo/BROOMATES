@@ -2,10 +2,10 @@ class_name BroomCrew
 extends RefCounted
 ## Assentos e trava de input da vassoura (Onda 3 arquitetura): o layout
 ## vem como DADO do BroomData (grupo 2-4, papel/eixo/verbo por assento)
-## e o input de voo vem do snapshot seat_* do OCUPANTE (InputSnapshot), nunca de Input.*
-## direto — assento vazio = eixo/verbo mortos, e e isto que impede a vassoura vazia de
-## decolar com tecla a pe. Assento amarrado: claim com preferred so ocupa AQUELE assento
-## (P2 primeiro nao rouba o Assento 1). Override de testes passa pela mesma trava.
+## e o input de voo vem das maos do OCUPANTE (SeatHands) — assento vazio = eixo/verbo
+## mortos, e e isto que impede a vassoura vazia de decolar com tecla a pe. Assento
+## amarrado: claim com preferred so ocupa AQUELE assento (P2 primeiro nao rouba o
+## Assento 1).
 
 const MAX_SEATS: int = 4
 
@@ -17,8 +17,7 @@ var _arriving: Array[Node] = []
 ## until they let go of everything.
 var _holding_over: Array[Node] = []
 var _pulls: BroomPulls = BroomPulls.new()
-## A test's hands, by field of InputSnapshot, which go through the same seats.
-var _override: Dictionary[StringName, Variant] = {}
+var _hands: SeatHands = SeatHands.new()
 
 
 ## Puts the seats of the broom's group size where the data says, hides the others
@@ -153,28 +152,18 @@ func is_awake(index: int) -> bool:
 ## PlayerInput filho); mago de verdade ja amostrou na prioridade -10.
 func refresh_inputs(delta: float) -> void:
 	for occupant: Node in occupants():
-		var input: PlayerInput = _occupant_input(occupant) as PlayerInput
+		var input: PlayerInput = SeatHands.of(occupant) as PlayerInput
 		if input != null:
 			input.poll_if_stale(delta)
-	_holding_over = _holding_over.filter(is_steering)
+	_holding_over = _holding_over.filter(SeatHands.is_steering)
 	var hands: Array[InputSnapshot] = []
 	for seat: int in _seats.size():
-		hands.append(_input_at(seat) if _is_manned(seat) else null)
+		hands.append(SeatHands.of(_seats[seat]) if _is_manned(seat) else null)
 	_pulls.update(delta, hands)
 
 
-func set_input_override(yaw_axis: float, turbo: bool, alt_axis: float,
-		brake: bool = false) -> void:
-	_override = {
-		&"seat_yaw_axis": clampf(yaw_axis, -1.0, 1.0),
-		&"seat_turbo_held": turbo,
-		&"seat_alt_axis": clampf(alt_axis, -1.0, 1.0),
-		&"seat_brake_held": brake,
-	}
-
-
-func clear_input_override() -> void:
-	_override.clear()
+func get_hands() -> SeatHands:
+	return _hands
 
 
 func get_pulls() -> BroomPulls:
@@ -182,19 +171,29 @@ func get_pulls() -> BroomPulls:
 
 
 func read_yaw_axis() -> float:
-	return _pulls.yaw_axis() if _pulls.is_on() else float(_read(_seat_driving(&"yaw"), &"seat_yaw_axis"))
+	return _pulls.yaw_axis() if _pulls.is_on() else _read(&"yaw")
 
 
 func read_alt_axis() -> float:
-	return _pulls.alt_axis() if _pulls.is_on() else float(_read(_seat_driving(&"altitude"), &"seat_alt_axis"))
+	return _pulls.alt_axis() if _pulls.is_on() else _read(&"altitude")
+
+
+## From 0, drifting, to 1, the fastest without turbo. Whoever trains alone climbs with the
+## key of the throttle, so that broom speeds up by itself, away from the ground.
+func read_throttle(is_high: bool) -> float:
+	if _pulls.is_on():
+		return _pulls.throttle()
+	if _layout.any(func(seat: BroomSeatData) -> bool: return seat.commands(&"throttle")):
+		return maxf(_read(&"throttle"), 0.0)
+	return float(is_high and count() > 0)
 
 
 func read_turbo_requested() -> bool:
-	return _pulls.gives_turbo() if _pulls.is_on() else bool(_read(_seat_with(&"turbo"), &"seat_turbo_held"))
+	return _pulls.gives_turbo() if _pulls.is_on() else _read(&"turbo") > 0.0
 
 
 func read_brake() -> bool:
-	return _pulls.is_held() if _pulls.is_on() else bool(_read(_seat_with(&"brake"), &"seat_brake_held"))
+	return _pulls.is_held() if _pulls.is_on() else _read(&"brake") > 0.0
 
 
 ## Whether somebody in that seat has this verb right now.
@@ -204,7 +203,7 @@ func can_use(occupant: Node, verb_name: StringName) -> bool:
 
 
 func is_driven(axis_name: StringName) -> bool:
-	return _seat_driving(axis_name) >= 0
+	return _seat_for(axis_name) >= 0
 
 
 func _is_manned(index: int) -> bool:
@@ -212,39 +211,14 @@ func _is_manned(index: int) -> bool:
 			and not _holding_over.has(_seats[index]))
 
 
-## What the hands in that seat do, or nothing for the seat -1.
-func _read(seat: int, field: StringName) -> Variant:
-	var input: InputSnapshot = _input_at(seat)
-	if seat >= 0 and _override.has(field):
-		return _override[field]
-	return input.get(field) if input != null else 0.0
+## What the rider in charge of that control asks for, or nothing without one.
+func _read(control: StringName) -> float:
+	var seat: int = _seat_for(control)
+	return _hands.read(_seats[seat], control) if seat >= 0 else 0.0
 
 
-func is_steering(occupant: Node) -> bool:
-	var input: InputSnapshot = _occupant_input(occupant) if is_instance_valid(occupant) else null
-	return input != null and (input.seat_yaw_axis != 0.0 or input.seat_alt_axis != 0.0
-			or input.seat_turbo_held or input.seat_brake_held)
-
-
-func _input_at(index: int) -> InputSnapshot:
-	return _occupant_input(occupant_of(index))
-
-
-func _occupant_input(occupant: Node) -> InputSnapshot:
-	if occupant == null:
-		return null
-	return occupant.get_node_or_null(^"PlayerInput") as InputSnapshot
-
-
-func _seat_driving(axis_name: StringName) -> int:
+func _seat_for(control: StringName) -> int:
 	for i: int in _seats.size():
-		if _is_manned(i) and _layout[i].drives_axis(axis_name):
-			return i
-	return -1
-
-
-func _seat_with(verb_name: StringName) -> int:
-	for i: int in _seats.size():
-		if _is_manned(i) and _layout[i].has_verb(verb_name):
+		if _is_manned(i) and _layout[i].commands(control):
 			return i
 	return -1

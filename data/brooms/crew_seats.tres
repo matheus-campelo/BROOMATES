@@ -14,7 +14,7 @@ local_offset = Vector3(0, 0.07, -0.55)
 [sub_resource type="Resource" id="Seat_g2_1"]
 script = ExtResource("2_seat")
 role = &"direction"
-axis = &"yaw"
+axis = &"yaw_throttle"
 verb = &"turbo"
 marker_name = &"Seat1"
 local_offset = Vector3(0, 0.07, -0.55)
@@ -30,7 +30,7 @@ local_offset = Vector3(0, 0.07, 0.5)
 [sub_resource type="Resource" id="Seat_g3_1"]
 script = ExtResource("2_seat")
 role = &"direction"
-axis = &"yaw"
+axis = &"yaw_throttle"
 verb = &"turbo"
 marker_name = &"Seat1"
 local_offset = Vector3(0, 0.07, -0.9)
@@ -62,7 +62,7 @@ local_offset = Vector3(0, 0.07, -1.2)
 [sub_resource type="Resource" id="Seat_g4_2"]
 script = ExtResource("2_seat")
 role = &"propulsion"
-axis = &"none"
+axis = &"throttle"
 verb = &"turbo_brake"
 marker_name = &"Seat2"
 local_offset = Vector3(0, 0.07, -0.4)

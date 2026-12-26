@@ -8,9 +8,6 @@ const TURBO_SCENE: PackedScene = preload("res://scenes/vfx/vfx_broom_turbo.tscn"
 const RING_SCENE: PackedScene = preload("res://scenes/vfx/ring_glow.tscn")
 const FRAGILE_SCENE: PackedScene = preload("res://scenes/vfx/vfx_fragile_impact.tscn")
 const SPLASH_SCENE: PackedScene = preload("res://scenes/vfx/abyss_return_splash.tscn")
-## Cruzeiro da vassoura (BroomData.cruise_speed): abaixo, ratio 0.
-const CRUISE_SPEED: float = 1.5
-const FALLBACK_MAX_SPEED: float = 10.0
 ## A hit up to here shakes the camera in full: aboard, it is this far from the broom.
 const SHAKE_NEAR_M: float = 8.0
 const SHAKE_REACH_M: float = 20.0
@@ -104,10 +101,9 @@ func set_turbo(active: bool, ratio: float = 1.0) -> void:
 	if _juice != null:
 		_juice.set_fov_boost(ratio * _tuning().turbo_fov_deg if active else 0.0)
 
-## Velocidade (m/s) -> ratio 0..1 entre cruzeiro e maxima da vassoura.
-static func speed_ratio_for(speed: float, max_speed: float) -> float:
-	return clampf((speed - CRUISE_SPEED) / maxf(max_speed - CRUISE_SPEED, 0.1),
-			0.0, 1.0)
+## Velocidade (m/s) -> ratio 0..1 entre a deriva e a maxima da vassoura.
+static func speed_ratio_for(speed: float, data: BroomData) -> float:
+	return clampf(inverse_lerp(data.drift_speed, data.max_speed, speed), 0.0, 1.0)
 
 ## Hitstop curto: congela o tempo por ~45ms reais (timer ignora o
 ## time_scale) e restaura o anterior. Nao empilha nem estende.
@@ -230,21 +226,22 @@ func _poll_wizard(entry: Dictionary) -> void:
 	(entry["dust"] as DustPuff).set_running(
 			on_floor and flat_speed >= run_dust_min_speed, vel)
 
-## Rastro/speedlines/FOV seguem a velocidade real: turbo ligado com
-## vassoura lenta = pouco efeito; deriva rapida = speedlines sem turbo.
+## Rastro/speedlines/FOV seguem a velocidade real: turbo ligado com vassoura lenta =
+## pouco efeito. The lines outlast the turbo, but wait for a speed that the throttle alone
+## never reaches, so that at cruise nothing looks like turbo.
 func _poll_broom_speed(delta: float) -> void:
 	if _broom == null or not is_instance_valid(_broom) or _turbo == null:
 		return
 	var velocity: Variant = _broom.get("linear_velocity")
-	if not (velocity is Vector3) or not _broom.has_method(&"is_turbo_active"):
+	var data: BroomData = _broom.get("data") as BroomData
+	if not (velocity is Vector3) or data == null or not _broom.has_method(&"is_turbo_active"):
 		return
 	var speed: float = (velocity as Vector3).length()
 	# The ground has already stopped the broom by the time it anchors.
 	_sink_speed = maxf(_sink_speed * exp(-4.0 * delta), -(velocity as Vector3).y)
-	var data: BroomData = _broom.get("data") as BroomData
-	var ratio: float = speed_ratio_for(speed, data.max_speed if data != null else FALLBACK_MAX_SPEED)
+	var ratio: float = speed_ratio_for(speed, data)
 	var active: bool = bool(_broom.call(&"is_turbo_active"))
 	_turbo.set_turbo(active, ratio)
-	_turbo.set_speed_ratio(ratio)
+	_turbo.set_speed_ratio(ratio if speed > data.cruise_speed else 0.0)
 	if _juice != null:
 		_juice.set_fov_boost(ratio * _tuning().turbo_fov_deg if active else 0.0)

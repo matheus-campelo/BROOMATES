@@ -54,9 +54,8 @@ func _they_board() -> void:
 
 
 func _they_cross_to_the_island() -> void:
-	var seconds: float = await _cross(_ring_places(), _route.island)
+	await _cross(_ring_places(), _route.island, true)
 	_equal(_lit, [0, 1, 2, 3, 4, -1], "one ring after the other leads them there")
-	_equal(seconds >= 45.0 and seconds <= 60.0, true, "the crossing takes 45 to 60 s (%.1f)" % seconds)
 	_equal([_phases, _all_in(_route.island)], [[GameManagerNode.EXPEDITION], true],
 			"the night has begun and both are on the island")
 	await _all_show("market", _market_of_the_host(), "which is the same one in both games")
@@ -96,7 +95,7 @@ func _they_come_home() -> void:
 	var home: Haven = current_scene.get_node(^"HubIsland") as Haven
 	var places: Array[Vector3] = _ring_places()
 	places.reverse()
-	await _cross(places, home)
+	await _cross(places, home, false)
 	_equal(_lit, [4, 3, 2, 1, 0, -1], "the same rings lead them back")
 	await _until(func() -> bool: return _all_in(home))
 	_equal(_all_in(home), true, "everybody is at home, the one who stayed behind too")
@@ -142,19 +141,22 @@ func _nobody_is_brought_back_from_the_market() -> void:
 	_equal(cut_short, [], "on each of the next ten nights, whoever is in the market may stay")
 
 
-## Over the rings, and down on the pad there. Returns how long the broom was in the air.
-func _cross(rings: Array[Vector3], there: Haven) -> float:
+## Over the rings, and down on the pad there, timed from one anchor to the other.
+func _cross(rings: Array[Vector3], there: Haven, with_turbo: bool) -> void:
 	var ticks: Array[int] = [0, 0]
 	var broom: Broom = _probe.broom()
 	_lit = [_next_ring()]
 	broom.anchor_released.connect(func() -> void: ticks[0] = Engine.get_physics_frames(), CONNECT_ONE_SHOT)
 	broom.anchor_engaged.connect(func() -> void: ticks[1] = Engine.get_physics_frames(), CONNECT_ONE_SHOT)
 	var pad: Vector3 = _route.global_position if there != _route.island else there.global_position
-	await _fly(rings + ([pad + Vector3.UP * 3.0] as Array[Vector3]), PILOT, CLIMBER, 90.0)
+	await _fly(rings + ([pad + Vector3.UP * 3.0] as Array[Vector3]), PILOT, CLIMBER, 90.0,
+			with_turbo)
 	await _land(CLIMBER)
 	_press(CLIMBER, KEY_CTRL, false)
 	_equal(there.holds(broom.global_position), true, "the broom anchors by itself on the pad there")
-	return float(ticks[1] - ticks[0]) / Engine.physics_ticks_per_second
+	var seconds: float = float(ticks[1] - ticks[0]) / Engine.physics_ticks_per_second
+	_equal(seconds >= 45.0 and seconds <= 60.0, true, "the crossing takes 45 to 60 s %s the turbo (%.1f)" % [
+			"with" if with_turbo else "without", seconds])
 
 
 func _next_ring() -> int:

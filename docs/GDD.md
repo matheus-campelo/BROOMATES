@@ -149,6 +149,8 @@ Veículo físico (`RigidBody3D`, autoridade no host) com estética de gambiarra 
 - **Lugares = tamanho do grupo (2–4)**, sempre. Assentos são marcadores dinâmicos; upgrade muda estabilidade, carga, velocidade e resistência a vento — nunca quem pode jogar.
 - **Cada assento = responsabilidade contínua + 1 verbo ativo.** Os eixos de voo ficam com 2–3 assentos; em grupos de 3–4, o assento restante é o **operador tático** (guincho, escudo, isca, carga) — mirar o guincho e gerenciar a carga é trabalho contínuo, não passageiro. Dividir o voo em 4 eixos minúsculos dilui o controle sem adicionar comédia.
 - **Auto-estabilização:** sem input, a vassoura se autonivela e mantém altitude com deriva lenta. Inputs conflitantes geram balanço cômico, não espiral.
+- **Acelerador:** segurar voa mais rápido do que andar a pé, sem gastar turbo; soltar volta para a deriva lenta, que ancora sozinha perto do chão. O freio vence o acelerador, e o turbo continua sendo o fôlego curto por cima dele. Assento do acelerador vazio só deriva.
+- **Sozinho (Treino Livre, §3.6):** a tecla do acelerador já é a de subir, então a vassoura acelera sozinha longe do chão e volta para a deriva perto dele.
 - **Peso importa:** carga pesada de um lado entorta a vassoura e balança o cesto visivelmente.
 - **Troca de assento em voo:** permitida, com encaixe magnético no assento. Fora do assento, o jogador sofre a inércia — e pode segurar carga escorregando ou empurrar colega.
 - **Queda recuperável:** quem cai abre o **chapéu-paraquedas** (queda lenta por 6s), pode agarrar a corda do guincho e ser içado, ou reaparece na vassoura após 8s ao custo do resgate por teleporte (**60 moedas no Ciclo 1, escalando por ciclo: 60/75/90/110** — ver §6.2; descontadas da apuração se o grupo não tiver saldo) e do item que segurava, que cai no mundo com −20% de integridade e continua recuperável. Durante o paraquedas, o caído pode pingar para o grupo (sem estado de morte/Chapéu-Espírito: a queda já é curta e recuperável). Ser içado pelo guincho não custa nada: o preço é do teleporte, não da queda — resgatar o amigo é sempre a opção barata.
@@ -160,9 +162,9 @@ Veículo físico (`RigidBody3D`, autoridade no host) com estética de gambiarra 
 
 | Grupo | Assento 1 | Assento 2 | Assento 3 | Assento 4 |
 | --- | --- | --- | --- | --- |
-| **2** | Direção (yaw/roll) + **Turbo** | Altitude + **Guincho** | — | — |
-| **3** | Direção + **Turbo** | Altitude + **Freio/Âncora** | Operador tático: **Guincho + Escudo** frontal | — |
-| **4** | Direção + **Buzina Arcana** (espanta pombos, distrai o Fiscal) | Propulsão/Turbo + **Freio** | Altitude + **Escudo** | Operador tático: **Guincho + Isca** arremessável e suporte do Grimório |
+| **2** | Direção (yaw/roll) + Acelerador + **Turbo** | Altitude + **Guincho** | — | — |
+| **3** | Direção + Acelerador + **Turbo** | Altitude + **Freio/Âncora** | Operador tático: **Guincho + Escudo** frontal | — |
+| **4** | Direção + **Buzina Arcana** (espanta pombos, distrai o Fiscal) | Acelerador/Turbo + **Freio** | Altitude + **Escudo** | Operador tático: **Guincho + Isca** arremessável e suporte do Grimório |
 
 **Modelos (upgrade = performance, não lugares):**
 

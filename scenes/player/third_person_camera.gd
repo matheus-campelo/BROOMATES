@@ -158,7 +158,7 @@ func set_mode(mode: Mode) -> void:
 	if is_new_view and _is_flying(): recenter_to_heading()
 func get_mode() -> Mode: return _mode
 
-## 0 = cruzeiro/parado, 1 = turbo: escala FOV/comprimento do modo FLIGHT.
+## 0 = parado, 1 = a vassoura mais rapida no turbo: escala FOV/comprimento do modo FLIGHT.
 func set_flight_speed_factor(factor: float) -> void:
 	_flight_speed_factor = clampf(factor, 0.0, 1.0)
 

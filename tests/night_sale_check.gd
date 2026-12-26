@@ -58,12 +58,15 @@ func _the_loot_waits_on_the_island() -> void:
 
 
 ## GDD 3.3: more than 4 m/s, which is a fall of 0.82 m. Hands hold a can higher than that.
+## The can lands about 4 m into the walk, which ends before that: whoever walks on into it
+## kicks it at more than 4 m/s.
 func _a_fall_costs_coins() -> void:
 	await _take(SELLER, CAN, YARD, "Arremessar")
-	_probe.walk_to.rpc_id(_net.peer_at(SELLER), YARD + Vector3(0.0, 0.0, -5.0), 1.0, 1.0)
+	_probe.walk_to.rpc_id(_net.peer_at(SELLER), YARD + Vector3(0.0, 0.0, -3.5), 1.0, 1.0)
 	await _until(func() -> bool: return _probe.place(SELLER).z < YARD.z - 1.0)
 	await _tap(SELLER, KEY_E)
 	await _probe.arrived
+	await _comes_to_rest(_loot[CAN])
 	_equal([_loot[CAN].holder, _probe.all_show("loot")], [0, _in_each_game(WHOLE)],
 			"a can put down on the way loses nothing")
 	await _take(SELLER, BOTTLES, YARD + Vector3(0.0, 0.0, 1.3), "Arremessar")

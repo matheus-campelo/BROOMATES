@@ -10,6 +10,8 @@ const AXIS_TEXT: Dictionary[StringName, String] = {
 	&"yaw": "[A/D] direção",
 	&"altitude": "[W/S] altitude",
 	&"yaw_altitude": "[A/D] direção · [W/S] altitude",
+	&"yaw_throttle": "[A/D] direção · [W] acelerar",
+	&"throttle": "[W] acelerar",
 	&"nw_se": "[W/A] sobe à esquerda · [S/D] desce à direita",
 	&"ne_sw": "[W/D] sobe à direita · [S/A] desce à esquerda",
 	&"up_left": "[W] sobe · [A] esquerda",
@@ -68,7 +70,9 @@ func _main_text(anchored: bool) -> String:
 	var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
 	if AXIS_TEXT.has(seat.axis):
 		words.append(AXIS_TEXT[seat.axis])
-	if not _is_line_full():
+	if HOLD_TEXT.has(seat.axis) and not anchored:
+		words.append(HOLD_TEXT[seat.axis])
+	if not _is_line_full(seat):
 		words.append_array(_verb_words(seat))
 	if seat.drives_axis(&"yaw") and not anchored:
 		words.append("[Espaço] soltar" if (_broom as Broom).get_crane().is_on()
@@ -129,20 +133,17 @@ func _sub_text(_anchored: bool) -> String:
 				and page == RaisedPage.Page.NONE else "")
 	stamps_line = ""
 	var words: PackedStringArray = []
-	if _is_line_full():
-		var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
-		if HOLD_TEXT.has(seat.axis):
-			words.append(HOLD_TEXT[seat.axis])
+	var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
+	if _is_line_full(seat):
 		words.append_array(_verb_words(seat))
 	if (_broom as Broom).group_size > 1:
 		words.append("[R] trocar de lugar")
 	return " · ".join(words)
 
 
-## The pulls and the solo broom's two axes take the whole first line, so the verbs
-## move to the second.
-func _is_line_full() -> bool:
-	return _is_pulling() or (_broom as Broom).group_size == 1
+## Two ways to steer take the whole first line, so the verbs move to the second.
+func _is_line_full(seat: BroomSeatData) -> bool:
+	return " · " in str(AXIS_TEXT.get(seat.axis, ""))
 
 
 func _is_pulling() -> bool:
@@ -159,7 +160,7 @@ func _verb_words(seat: BroomSeatData) -> PackedStringArray:
 
 func _verb_text(verb: StringName) -> String:
 	if verb == &"turbo" and _is_pulling():
-		return "[Shift] turbo juntos"
+		return "[Shift] acelerar, juntos turbo"
 	if verb == &"bait" and bait_out:
 		return "isca solta"
 	if verb == &"winch" and (_broom as Broom).get_winch().get_state() == Winch.State.CAUGHT:

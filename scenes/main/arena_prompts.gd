@@ -46,7 +46,7 @@ func _main_text(anchored: bool) -> String:
 		return _on_foot_text(anchored)
 	if anchored and not _flag(_p2, &"is_seated"):
 		return "[E] Desembarcar · aguardando P2 — P2 [Enter] embarca"
-	return "[E] Desembarcar" if anchored else "P1: [A/D] direção · [Shift] turbo"
+	return "[E] Desembarcar" if anchored else "P1: [A/D] direção · [W] acelerar · [Shift] turbo"
 func _on_foot_text(anchored: bool) -> String:
 	var at_broom: bool = anchored and _near_broom(_p1)
 	var use: String = _use_words()

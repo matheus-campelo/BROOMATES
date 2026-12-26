@@ -19,7 +19,7 @@ const CLEAN: float = 0.15
 ## A hand pushed further than this is doing something, even if the sum is nothing.
 const FIRM: float = 0.5
 ## Share of the climbing speed at which a broom that nobody pulls comes down. Slow
-## enough to anchor by itself: with the cruise it must stay below BroomLanding's speed.
+## enough to anchor by itself: with the drift it must stay below BroomLanding's speed.
 const SINK: float = 0.11
 const SWAY_RAD: float = 0.07
 const SWAY_RAD_PER_S: float = 2.6
@@ -27,6 +27,7 @@ const SWAY_RAD_PER_S: float = 2.6
 var _layout: Array[BroomSeatData] = []
 var _hands: PackedVector2Array = []
 var _all_want_turbo: bool = false
+var _any_wants_speed: bool = false
 var _held_s: float = 0.0
 
 
@@ -35,6 +36,7 @@ func start(layout: Array[BroomSeatData]) -> void:
 	_hands.clear()
 	_hands.resize(layout.size() if is_on() else 0)
 	_all_want_turbo = false
+	_any_wants_speed = false
 
 
 ## Whether the seats of this layout pull at all.
@@ -51,8 +53,10 @@ func update(delta: float, inputs: Array[InputSnapshot]) -> void:
 		_hands[seat] = _hands[seat].move_toward(hand, delta / RAMP_S)
 	var riders: Array[InputSnapshot] = inputs.filter(
 			func(input: InputSnapshot) -> bool: return input != null)
-	_all_want_turbo = not riders.is_empty() and riders.all(
-			func(input: InputSnapshot) -> bool: return input.seat_turbo_held)
+	var on_the_turbo: int = riders.filter(
+			func(input: InputSnapshot) -> bool: return input.seat_turbo_held).size()
+	_any_wants_speed = on_the_turbo > 0
+	_all_want_turbo = _any_wants_speed and on_the_turbo == riders.size()
 	_held_s = _held_s + delta if is_held() else 0.0
 
 
@@ -91,6 +95,11 @@ func is_held() -> bool:
 ## Everybody asks for it and the broom goes one straight way, or straight ahead.
 func gives_turbo() -> bool:
 	return _all_want_turbo and is_clean() and not is_held()
+
+
+## W and S pull here, so the key of the turbo speeds the broom up for whoever holds it alone.
+func throttle() -> float:
+	return float(_any_wants_speed)
 
 
 func is_clean() -> bool:

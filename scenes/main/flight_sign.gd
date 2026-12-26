@@ -10,7 +10,7 @@ extends StaticBody3D
 ##           BackLabel, HintLabel
 
 const SENTENCES: Dictionary[BroomData.Flight, Array] = {
-	BroomData.Flight.CLASSIC: ["Quem vai na frente\nvira e dá o turbo.", "Quem vai atrás\nsobe, desce e freia."],
+	BroomData.Flight.CLASSIC: ["Quem vai na frente vira,\nacelera e dá o turbo.", "Quem vai atrás\nsobe, desce e freia."],
 	BroomData.Flight.DIAGONAL: ["Quem vai na frente sobe à\nesquerda e desce à direita.",
 			"Quem vai atrás sobe à\ndireita e desce à esquerda."],
 	BroomData.Flight.SPLIT: ["Quem vai na frente\nsobe e vira à esquerda.", "Quem vai atrás\ndesce e vira à direita."],
