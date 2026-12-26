@@ -83,7 +83,7 @@ func play_tumble(duration: float) -> void:
 	_lock_anim = &"tumble"
 	_lock_timer = duration
 	_land_timer = 0.0
-	_play(&"tumble", 0.1, 1.6 / maxf(duration, 0.1))
+	_play(&"tumble", 0.18, 1.6 / maxf(duration, 0.1))
 
 func play_pickup() -> void:
 	# Sentado no cabo nao recolhe: nao rouba a pose do sit_idle.
@@ -176,7 +176,7 @@ func _try_start_land(just_landed: bool, impact: float, crouching: bool,
 	if horizontal_speed >= RUN_ENTER_SPEED:
 		duration *= 0.7  # pouso correndo flui p/ o run, sem travar
 	_land_timer = duration
-	_play(anim_name, 0.05, (0.38 if hard else 0.28) / duration)
+	_play(anim_name, _blend_for(_current, anim_name), (0.38 if hard else 0.28) / duration)
 	return true
 
 func _pick(speed: float, grounded: bool, vy: float, crouching: bool,
@@ -199,14 +199,14 @@ func _pick(speed: float, grounded: bool, vy: float, crouching: bool,
 		return &"run"
 	return &"walk" if moving else &"idle"
 
-## Matriz de blends (s) por familia: pulo/pouso entram rapido (resposta),
+## Matriz de blends (s) por familia: o pulo entra rapido (resposta), o pouso da tempo aos bracos,
 ## start/stop/crouch/sentado tem settle mais longo.
 func _blend_for(from_anim: StringName, to_anim: StringName) -> float:
 	if from_anim == to_anim or from_anim == &"": return BLEND_DEFAULT
 	var from_fam: StringName = _family(from_anim)
 	var to_fam: StringName = _family(to_anim)
 	if String(to_anim).begins_with("jump"): return 0.07
-	if to_fam == &"land": return 0.05
+	if to_fam == &"land": return 0.1
 	if from_fam == &"land": return 0.16
 	if to_fam == &"sit" or from_fam == &"sit": return 0.35 if to_fam == &"sit" else 0.3
 	if from_fam == &"air" and to_fam == &"air": return 0.22

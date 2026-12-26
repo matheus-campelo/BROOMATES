@@ -2,8 +2,8 @@ class_name WizardSecondaryModifier
 extends SkeletonModifier3D
 ## Movimento secundario aditivo do mago: ponta do chapeu + estrela pendurada
 ## (mesh 100% HatBone, alavanca ~0,8 m a partir da cabeca) e barba
-## (100% BeardBone) balancam com atraso e overshoot; barra do manto/bolsa
-## nao tem osso proprio, entao o lag entra contido via spine + roll do hips.
+## (100% BeardBone) balancam com atraso e overshoot. O corpo inteiro se inclina
+## p/ onde acelera (arranque, freada, curva) e passa do ponto ao voltar.
 ##
 ## Springs angulares subamortecidos (pitch+roll, em graus nos eixos do
 ## modelo, frente -Z) dirigidos por aceleracao do corpo, yaw_rate, vento
@@ -22,6 +22,9 @@ const BEARD: int = 1
 const SPINE: int = 2
 const HIPS: int = 3
 const MAX_SUBSTEP: float = 1.0 / 120.0
+## The box in the hands and the broom under him do not lean with him: this much is what they forgive.
+const LEAN_CARRYING: float = 0.3
+const LEAN_SEATED: float = 0.13
 
 var _skeleton: Skeleton3D = null
 var _data: WizardLifeData = null
@@ -34,11 +37,11 @@ var _hat_ang: Vector2 = Vector2.ZERO
 var _hat_vel: Vector2 = Vector2.ZERO
 var _beard_ang: Vector2 = Vector2.ZERO
 var _beard_vel: Vector2 = Vector2.ZERO
-var _robe_ang: Vector2 = Vector2.ZERO
-var _robe_vel: Vector2 = Vector2.ZERO
+var _lean_ang: Vector2 = Vector2.ZERO
+var _lean_vel: Vector2 = Vector2.ZERO
 var _hat_target: Vector2 = Vector2.ZERO
 var _beard_target: Vector2 = Vector2.ZERO
-var _robe_target: Vector2 = Vector2.ZERO
+var _lean_target: Vector2 = Vector2.ZERO
 # Feed de movimento (mundo) e derivados locais suavizados.
 var _velocity: Vector3 = Vector3.ZERO
 var _accel: WizardFeedAccel = WizardFeedAccel.new(30.0, 16.0, 16.0)
@@ -73,8 +76,8 @@ func setup(skeleton: Skeleton3D, data: WizardLifeData, phase_offset: float) -> v
 func reset() -> void:
 	_hat_ang = Vector2.ZERO; _hat_vel = Vector2.ZERO
 	_beard_ang = Vector2.ZERO; _beard_vel = Vector2.ZERO
-	_robe_ang = Vector2.ZERO; _robe_vel = Vector2.ZERO
-	_hat_target = Vector2.ZERO; _beard_target = Vector2.ZERO; _robe_target = Vector2.ZERO
+	_lean_ang = Vector2.ZERO; _lean_vel = Vector2.ZERO
+	_hat_target = Vector2.ZERO; _beard_target = Vector2.ZERO; _lean_target = Vector2.ZERO
 	_accel.reset()
 	_velocity = Vector3.ZERO; _vel_local = Vector3.ZERO
 	_yaw_rate = 0.0; _speed = 0.0; _gait_phase = 0.0; _phase_locked = false
@@ -125,14 +128,12 @@ func _advance(delta: float) -> void:
 		var beard: Array[Vector2] = _step_spring(_beard_ang, _beard_vel, _beard_target,
 			_data.beard_spring_stiffness, _data.beard_spring_damping, step, _data.beard_max_deg)
 		_beard_ang = beard[0]; _beard_vel = beard[1]
-		var robe: Array[Vector2] = _step_spring(_robe_ang, _robe_vel, _robe_target,
-			_data.robe_spring_stiffness, _data.robe_spring_damping, step, _data.robe_lag_deg)
-		_robe_ang = robe[0]; _robe_vel = robe[1]
+		var lean: Array[Vector2] = _step_spring(_lean_ang, _lean_vel, _lean_target,
+			_data.lean_spring_stiffness, _data.lean_spring_damping, step, _data.lean_max_deg)
+		_lean_ang = lean[0]; _lean_vel = lean[1]
 	_apply(HAT, _hat_ang * influence)
 	_apply(BEARD, _beard_ang * influence)
-	if _data.robe_lag_deg > 0.01 and influence > 0.001:
-		_apply(SPINE, Vector2(_robe_ang.x, _robe_ang.y * 0.6) * influence)
-		_apply(HIPS, Vector2(0.0, _robe_ang.y * 0.5) * influence)
+	_apply_lean(_lean_ang * influence)
 
 func _to_local() -> Basis:
 	return _skeleton.global_transform.basis.orthonormalized().inverse()
@@ -187,10 +188,14 @@ func _compute_targets() -> void:
 		+ sway * 0.9 * sin(_time * 1.31 + _phase_offset * 1.7 + 0.8)
 	_hat_target = _clamp_angle(Vector2(hat_pitch, hat_roll), _data.hat_max_deg)
 	_beard_target = _clamp_angle(Vector2(beard_pitch, beard_roll), _data.beard_max_deg)
-	var robe_max: float = _data.robe_lag_deg
-	_robe_target = Vector2(
-		clampf(-accel.z * 0.30 + wind * 0.12, -robe_max, robe_max),
-		clampf(accel.x * 0.30 - _yaw_rate * 1.2, -robe_max, robe_max))
+	var lean_gain: float = _data.lean_gain_deg
+	if _tumbled:
+		lean_gain = 0.0
+	elif _seated:
+		lean_gain *= LEAN_SEATED
+	elif _hold_weight > 0:
+		lean_gain *= LEAN_CARRYING
+	_lean_target = _clamp_angle(Vector2(accel.z, -accel.x) * lean_gain, _data.lean_max_deg)
 
 ## Spring semi-implicito subamortecido com teto de SAIDA: estado
 ## clampado por eixo em max_deg e velocidade p/ fora zerada no teto
@@ -221,3 +226,13 @@ func _apply(slot: int, ang_deg: Vector2) -> void:
 		* Quaternion(_axis_z[slot], deg_to_rad(ang_deg.y))
 	_skeleton.set_bone_pose_rotation(idx,
 		_skeleton.get_bone_pose_rotation(idx) * delta_q)
+
+## Half from the floor, so that the feet stay where they are, and half from the waist.
+func _apply_lean(ang_deg: Vector2) -> void:
+	if _bone_idx[HIPS] < 0:
+		return
+	var half: Vector2 = ang_deg * 0.5
+	var tip: Basis = Basis.from_euler(Vector3(deg_to_rad(half.x), 0.0, deg_to_rad(half.y)))
+	_skeleton.set_bone_global_pose(_bone_idx[HIPS],
+		Transform3D(tip) * _skeleton.get_bone_global_pose(_bone_idx[HIPS]))
+	_apply(SPINE, half)

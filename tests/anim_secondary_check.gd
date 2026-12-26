@@ -1,6 +1,6 @@
 extends SceneTree
 ## Check numerico do WizardSecondaryModifier: skeleton sintetico, feed
-## roteirizado e leitura do angulo global de HatBone/BeardBone.
+## roteirizado e leitura do angulo de HatBone/BeardBone em relacao a cabeca.
 ## Rodar: godot --headless --path . -s tests/anim_secondary_check.gd
 ## Pitch chapeu X+ = ponta p/ tras; pitch barba X+ = ponta p/ frente;
 ## roll chapeu Z+ = ponta p/ esquerda; roll barba Z+ = ponta p/ direita.
@@ -53,17 +53,19 @@ func _fresh_modifier() -> void:
 	_modifier.setup(_skeleton, WizardLifeData.new(), 0.0)
 
 func _step(velocity: Vector3, yaw_rate: float, grounded: bool,
-		seated: bool) -> Vector4:
+		seated: bool, hold_weight: int = 0) -> Vector4:
 	# Pose zerada a cada frame, como o AnimationPlayer faz antes do modifier.
 	for i: int in BONES.size():
 		_skeleton.set_bone_pose_rotation(i,
 			_skeleton.get_bone_rest(i).basis.get_rotation_quaternion())
 	var speed: float = Vector2(velocity.x, velocity.z).length()
-	_modifier.feed_motion(DT, velocity, yaw_rate, speed, grounded, 0, seated, false)
+	_modifier.feed_motion(DT, velocity, yaw_rate, speed, grounded, hold_weight, seated, false)
 	_modifier._advance(DT)
 	_skeleton.force_update_all_bone_transforms()
-	var hat_up: Vector3 = _skeleton.get_bone_global_pose(_hat_idx).basis * Vector3.UP
-	var beard_down: Vector3 = _skeleton.get_bone_global_pose(_beard_idx).basis \
+	# From the head: the body under it leans too.
+	var head: Basis = _skeleton.get_bone_global_pose(_skeleton.find_bone("HeadBone")).basis.inverse()
+	var hat_up: Vector3 = head * _skeleton.get_bone_global_pose(_hat_idx).basis * Vector3.UP
+	var beard_down: Vector3 = head * _skeleton.get_bone_global_pose(_beard_idx).basis \
 		* Vector3.DOWN
 	return Vector4(
 		rad_to_deg(atan2(hat_up.z, hat_up.y)),
