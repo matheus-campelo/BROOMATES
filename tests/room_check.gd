@@ -20,12 +20,15 @@ var _failed: int = 0
 var _games: int = 0
 ## What the signals of each _logged_game said, in order.
 var _logs: Dictionary[NetworkManagerNode, Array] = {}
+var _routes: NightRoutes = NightRoutes.new()
 
 
 func _initialize() -> void:
 	if not _has_night_enemies():
 		for data: EnemyData in NIGHTLY:
 			data.per_night = 0
+	if not _has_route_effects():
+		_routes.calm()
 	_run.call_deferred()
 
 
@@ -34,6 +37,12 @@ func _initialize() -> void:
 
 ## They would steal the hats, and stamp and throw the wizards, that other checks are about.
 func _has_night_enemies() -> bool:
+	return false
+
+
+## Every night is on some route, drawn at random, which would change its loot, its enemies and
+## its light under the checks that are about something else.
+func _has_route_effects() -> bool:
 	return false
 
 

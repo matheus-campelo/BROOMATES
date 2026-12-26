@@ -30,12 +30,14 @@ loop_sfx = &"toaster_buzz"
 
 [node name="Slice" type="MeshInstance3D" parent="Use/Toast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, -0.06)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_12")
 surface_material_override/0 = ExtResource("9")
 visibility_range_end = 60.0
 
 [node name="Slice2" type="MeshInstance3D" parent="Use/Toast"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.06, 0.06)
+cast_shadow = 0
 mesh = SubResource("BoxMesh_12")
 surface_material_override/0 = ExtResource("9")
 visibility_range_end = 60.0

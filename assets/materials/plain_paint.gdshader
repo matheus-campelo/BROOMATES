@@ -7,10 +7,13 @@ render_mode diffuse_burley, specular_schlick_ggx, cull_disabled;
 // UV2        how rough it is and how much of a metal
 // Lit as the materials it stands for: a shader that names no light mode has no highlight.
 // Both sides, because the models have open shells.
+// power is of each mesh: without any, what glows is as dark as the rest (Blackout).
 
 #include "toy.gdshaderinc"
 
 const float MOST_GLOW = 4.0;
+
+instance uniform float power : hint_range(0.0, 1.0) = 1.0;
 
 void vertex() {
 	COLOR.rgb = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)),
@@ -25,5 +28,5 @@ void fragment() {
 	ALBEDO = tone;
 	ROUGHNESS = UV2.x;
 	METALLIC = UV2.y;
-	EMISSION = tone * (1.0 - COLOR.a) * MOST_GLOW;
+	EMISSION = tone * (1.0 - COLOR.a) * MOST_GLOW * power;
 }

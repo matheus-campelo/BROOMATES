@@ -10,6 +10,7 @@ extends TrainingGamesCheck
 const IN_THE_PIT: Vector3 = Vector3(14.0, -1.2, 16.2)
 const CLIMB_M: float = 6.0
 const VIEW_REACH_M: float = 8.0
+const RISKY: Array[StringName] = [&"fragile_loot", &"blackout"]
 
 var _enemies: TrainingEnemiesPhase
 
@@ -81,6 +82,7 @@ func _solo_expedition_cycle() -> void:
 	await _the_traps_work_for(_p1, "P1")
 	await _the_puzzles_work_for(_p1, "P1 alone")
 	await _enemies.the_shadow_catches(_p1, "P1")
+	await _the_route_works_for([_p1], "P1 alone has")
 	var loot_item: LootItem = _loot.loot[0]
 	_arena.place_body(_book, _hub.global_position + Vector3(1.0, 0.5, 0.0))
 	_arena.place_body(loot_item, _hub.global_position + Vector3(-1.0, 0.5, 0.0))
@@ -108,6 +110,26 @@ func _cold_storage_is_dark_and_silent() -> void:
 		_place(_p1, (_route.get_node("GeneratedModules/" + room) as Node3D).global_position)
 		await _until(func() -> bool: return sun.visible != is_cold and (music.volume_db < -80.0) == is_cold)
 		_equal([sun.visible, music.volume_db < -80.0], [not is_cold, is_cold], "sun and silence in %s" % room)
+
+
+## A blackout with fragile loot, and then a night like any other again.
+func _the_route_works_for(wizards: Array[WizardPlayer], who: String) -> void:
+	var lanterns: Callable = func() -> Array:
+		return wizards.map(func(wizard: WizardPlayer) -> int:
+			return wizard.find_children("LentLantern", "", true, false).size())
+	var choice: RouteChoice = current_scene.get_node(^"RouteChoice") as RouteChoice
+	var piece: LootItem = _loot.loot[0]
+	var usual: int = piece.worth()
+	_routes.wake()
+	NightRoutes.pick(choice, _game.cycle, RISKY)
+	await _ticks(3)
+	_equal([lanterns.call(), piece.worth() > usual], [wizards.map(func(_wizard: WizardPlayer) -> int: return 1), true],
+			"%s a lantern in a blackout, and dearer loot" % who)
+	_routes.calm()
+	NightRoutes.pick(choice, _game.cycle, RISKY)
+	await _ticks(3)
+	_equal([lanterns.call(), piece.worth()], [wizards.map(func(_wizard: WizardPlayer) -> int: return 0), usual],
+			"%s none on any other night" % who)
 
 
 func _hub_terminals_work() -> void:
@@ -176,6 +198,7 @@ func _local_duo_cycle() -> void:
 	await _enemies.stamps(p2, "P2")
 	await _enemies.steal_from(p2)
 	await _enemies.the_shadow_catches(p2, "P2")
+	await _the_route_works_for([_p1, p2], "P1 and P2 have")
 	await _moor_at_home()
 	_place(p2, IN_THE_PIT)
 	await _until(func() -> bool: return _rescue.fall_of(1) == RescueSync.Fall.GLIDING)

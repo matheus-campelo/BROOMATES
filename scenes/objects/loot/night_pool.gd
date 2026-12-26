@@ -38,6 +38,16 @@ static func draw(dice: RandomNumberGenerator) -> Array[ItemData]:
 	return pieces
 
 
+## What a route adds to those pieces: a highlight that they do not have yet, and scrap.
+static func more(count: int, there: Array[ItemData], dice: RandomNumberGenerator) -> Array[ItemData]:
+	var pieces: Array[ItemData] = []
+	while pieces.size() < count:
+		var is_first: bool = pieces.is_empty()
+		pieces.append(_pick(KINDS.filter(func(kind: ItemData) -> bool:
+			return kind.is_scrap != is_first and (kind.is_scrap or not kind in there)), dice))
+	return pieces
+
+
 static func _pick(kinds: Array[ItemData], dice: RandomNumberGenerator) -> ItemData:
 	return kinds[dice.rand_weighted(PackedFloat32Array(kinds.map(
 			func(kind: ItemData) -> float: return kind.spawn_weight)))]

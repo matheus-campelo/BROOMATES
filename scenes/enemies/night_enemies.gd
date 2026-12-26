@@ -2,28 +2,34 @@ class_name NightEnemies
 extends Node3D
 ## Who waits on the island of the night (GDD 5.1, CONTRACTS 7.15). Every computer deals the
 ## nests of the pigeons to the same places, out of the number that also joins the island, and
-## the host puts the enemies there, where EnemySync has them. When the raid clock ends, it lets
-## the Rift Shadow in too.
+## the host puts the enemies there, where EnemySync has them. More of them come when the broom
+## leaves on a route that has them (RouteChoice), and the Rift Shadow when the raid clock ends.
 ##
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- GreyboxArena; WizardCrew
 ##       |- Route > GeneratedModules > Marker3D in the groups nest_spots and mannequin_spots, and
 ##       |  SpellAltar
-##       |- EnemySync
+##       |- RouteChoice; EnemySync
 ##       '- NightEnemies (Node3D, after all of them) > pigeon_nest.tscn, one for each pigeon
 
 const NEST: PackedScene = preload("res://scenes/enemies/variants/pigeon_nest.tscn")
 const PIGEON: EnemyData = preload("res://data/enemies/pigeon.tres")
 const INSPECTOR: EnemyData = preload("res://data/enemies/inspector.tres")
 const MANNEQUIN: EnemyData = preload("res://data/enemies/mannequin.tres")
+const NIGHTLY: Dictionary[EnemySync.Kind, EnemyData] = {EnemySync.Kind.PIGEON: PIGEON,
+		EnemySync.Kind.INSPECTOR: INSPECTOR, EnemySync.Kind.MANNEQUIN: MANNEQUIN}
 ## Over the floor of its room. A push from the floor gets there, and whoever climbs on
 ## something. The other places for a nest are on the roofs, where only the broom gets to.
 const HIGHEST_NEST_M: float = 3.0
 const BEFORE_AN_ALTAR: Vector3 = Vector3(0.0, 0.05, 1.8)
 const CAUGHT_MPS: float = 3.0
 
+## Host only: how many of each this night has already had.
+var _called: Dictionary[EnemySync.Kind, int] = {}
+
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
 @onready var _crew: WizardCrew = $"../WizardCrew"
+@onready var _routes: RouteChoice = $"../RouteChoice"
 @onready var _enemies: EnemySync = $"../EnemySync"
 @onready var _builder: IslandBuilder = ($"../Route" as Route).island_builder
 
@@ -31,16 +37,27 @@ const CAUGHT_MPS: float = 3.0
 func _ready() -> void:
 	var game: GameManagerNode = get_node(^"/root/GameManager") as GameManagerNode
 	_deal_nests()
-	# After Route, which moves the places by then, and before night_started.
-	game.phase_changed.connect(_deal_nests.unbind(1))
+	# RouteChoice tells of every phase after Route has moved the places, and before night_started.
+	_routes.tonight_changed.connect(_deal_nests)
 	if multiplayer.is_server():
-		game.night_started.connect(_call_in.unbind(2))  # after EnemySync has sent the last ones off
+		_routes.tonight_changed.connect(_call_in)
+		game.night_started.connect(_begin.unbind(2))  # after EnemySync has sent the last ones off
 		game.storm_expired.connect(_let_shadow_in)
-		_call_in()
+		_begin()
+
+
+func _count_of(kind: EnemySync.Kind) -> int:
+	var more: Dictionary[EnemySync.Kind, int] = {
+		EnemySync.Kind.PIGEON: _routes.tonight.pigeon_flock_bonus,
+		EnemySync.Kind.INSPECTOR: _routes.tonight.extra_inspectors,
+		EnemySync.Kind.MANNEQUIN: _routes.tonight.extra_mannequins}
+	return NIGHTLY[kind].per_night + more[kind]
 
 
 func _deal_nests() -> void:
-	while get_child_count() < PIGEON.per_night:
+	while get_child_count() > _count_of(EnemySync.Kind.PIGEON):
+		get_child(-1).free()
+	while get_child_count() < _count_of(EnemySync.Kind.PIGEON):
 		var nest: Node3D = NEST.instantiate() as Node3D
 		MeshMerge.merge(nest, [], EnemyVisual.SHOW_M)
 		add_child(nest)
@@ -50,16 +67,28 @@ func _deal_nests() -> void:
 		(get_child(index) as Node3D).global_transform = spots[index].global_transform
 
 
+func _begin() -> void:
+	_called.clear()
+	_call_in()
+
+
+## Whoever is missing, each in a place of its own.
 func _call_in() -> void:
-	for nest: Node in get_children():
-		_enemies.add(EnemySync.Kind.PIGEON, (nest as Node3D).global_position)
-	var altars: Array[Node3D] = _spots_of(INSPECTOR)
-	for index: int in INSPECTOR.per_night:
-		_enemies.add(EnemySync.Kind.INSPECTOR, altars[index].global_transform * BEFORE_AN_ALTAR)
-	var windows: Array[Node3D] = _spots_of(MANNEQUIN)
-	for index: int in MANNEQUIN.per_night:
-		_enemies.add(EnemySync.Kind.MANNEQUIN, windows[index].global_position).rotation.y = \
-				windows[index].global_rotation.y
+	for kind: EnemySync.Kind in NIGHTLY:
+		var spots: Array[Node3D] = _spots_of(NIGHTLY[kind])
+		for index: int in range(_called.get(kind, 0), _count_of(kind)):
+			_put(kind, index, spots)
+		_called[kind] = maxi(_called.get(kind, 0), _count_of(kind))
+
+
+func _put(kind: EnemySync.Kind, index: int, spots: Array[Node3D]) -> void:
+	match kind:
+		EnemySync.Kind.PIGEON:
+			_enemies.add(kind, (get_child(index) as Node3D).global_position)
+		EnemySync.Kind.INSPECTOR:
+			_enemies.add(kind, spots[index].global_transform * BEFORE_AN_ALTAR)
+		EnemySync.Kind.MANNEQUIN:
+			_enemies.add(kind, spots[index].global_position).rotation.y = spots[index].global_rotation.y
 
 
 ## In the module that is farthest from whoever is nearest to it.

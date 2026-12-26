@@ -21,6 +21,9 @@ const ADAPT_SEC: float = 0.7
 
 @export var island: Node3D
 
+## How it is out there tonight: MARKET, or BLACKOUT when Blackout says so.
+var mood: Look.Mood = Look.Mood.MARKET
+
 var _is_cold: bool = false
 var _adapted: float = 1.0
 
@@ -43,7 +46,7 @@ func _process(delta: float) -> void:
 	if not is_cold:
 		var from: Vector3 = camera.global_position - island.global_position
 		from.z = maxf(from.z, 0.0)  # behind the landing the market goes on, in the same light
-		_world.call(&"blend_market", smoothstep(FAR_M, NEAR_M, from.length()))
+		_world.call(&"blend_market", smoothstep(FAR_M, NEAR_M, from.length()), mood)
 
 
 func _is_in_the_cold(eye: Vector3) -> bool:

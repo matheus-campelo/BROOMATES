@@ -1,17 +1,20 @@
 class_name LootSync
 extends Node
 ## The loot of the night (GDD 3.3, 3.5): each night the host draws what there is, whole and
-## somewhere else on the island, and every computer shows what a hit cost. Who holds an
-## item and where it is belong to CrateSync, and what it is travels there too (CONTRACTS
-## 7.5). The shopping carts are not loot, but each night they too are back in their places.
+## somewhere else on the island, and every computer shows what a hit cost. When the broom
+## leaves, the route may change their price and add pieces in the cold room (RouteChoice). Who
+## holds an item and where it is belong to CrateSync, and what it is travels there too
+## (CONTRACTS 7.5). The shopping carts are not loot, but each night they too are back in their
+## places.
 ##
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- GreyboxArena, VfxDirector
-##       |- Crates > LootItem, as many as NightPool.MOST, and shopping_cart.tscn in the
-##       |  group carts; CrateSync
+##       |- Crates > LootItem, as many as NightPool.MOST and a route may lay out, and
+##       |  shopping_cart.tscn in the group carts; CrateSync
 ##       |- Route > Island > Marker3D in the group loot_spots, one for each LootItem, and one
 ##       |  in the group locked_spots behind each PowerDoor; cart_spots, one for each cart
-##       '- LootSync (Node, after all of them)
+##       |- RouteChoice, which is ready later
+##       '- LootSync (Node, after all the others)
 
 ## Host only: whoever is this close hears this item. It goes on to NoiseSystem.
 signal noise_emitted(origin: Vector3, radius: float, source_tag: StringName)
@@ -20,6 +23,7 @@ signal stun_emitted(origin: Vector3, radius: float, seconds: float)
 
 const SPOTS: StringName = &"loot_spots"
 const LOCKED_SPOTS: StringName = &"locked_spots"
+const COLD_ROOMS: StringName = &"cold_rooms"
 const CARTS: StringName = &"carts"
 const CART_SPOTS: StringName = &"cart_spots"
 const GENERATOR: ItemData = preload("res://data/items/portable_generator.tres")
@@ -28,11 +32,15 @@ const LOST_VALUE: PackedScene = preload("res://scenes/vfx/lost_value.tscn")
 var loot: Array[LootItem] = []
 
 var _dice: RandomNumberGenerator = RandomNumberGenerator.new()
+## Host only: the spots that this night has left, and how many pieces the route added.
+var _free_spots: Array[Node] = []
+var _added: int = 0
 
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
 @onready var _vfx: VfxDirector = $"../VfxDirector"
 @onready var _crates: CrateSync = $"../CrateSync"
+@onready var _routes: RouteChoice = $"../RouteChoice"
 
 
 func _ready() -> void:
@@ -40,6 +48,7 @@ func _ready() -> void:
 			func(crate: Node) -> bool: return crate is LootItem))
 	for item: LootItem in loot:
 		item.chipped.connect(_show_loss.bind(item))
+	_routes.tonight_changed.connect(_follow_route)
 	if multiplayer.is_server():
 		noise_emitted.connect((get_node(^"/root/NoiseSystem") as NoiseSystemNode).emit_noise)
 		for item: LootItem in loot:
@@ -61,16 +70,45 @@ func _lay_out() -> void:
 func lay_out(pieces: Array[ItemData]) -> void:
 	var spots: Array[Node] = get_tree().get_nodes_in_group(SPOTS)
 	spots.shuffle()
+	_free_spots = spots.slice(pieces.size())
+	_added = 0
 	var locked: int = _find_locked(pieces)
 	for index: int in loot.size():
 		var item: LootItem = loot[index]
-		_crates.take_back(item)
-		item.mend()
-		item.dress(pieces[index] if index < pieces.size() else null)
-		if item.data != null:
-			var spot: Node = (get_tree().get_first_node_in_group(LOCKED_SPOTS)
-					if index == locked else spots[index])
-			_arena.place_body(item, (spot as Node3D).global_position)
+		var spot: Node = (get_tree().get_first_node_in_group(LOCKED_SPOTS)
+				if index == locked else spots[index])
+		_lay(item, pieces[index] if index < pieces.size() else null, spot)
+
+
+func _lay(item: LootItem, piece: ItemData, spot: Node) -> void:
+	_crates.take_back(item)
+	item.mend()
+	item.dress(piece)
+	if piece != null:
+		_arena.place_body(item, (spot as Node3D).global_position)
+
+
+func _follow_route() -> void:
+	for item: LootItem in loot:
+		item.route = _routes.tonight
+	if multiplayer.is_server() and _added < _routes.tonight.extra_loot:
+		_add(_routes.tonight.extra_loot - _added)
+
+
+## In the cold room, or somewhere else once its spots are taken. Not a generator: the night's
+## best piece is already behind the door that it opens, or there is nothing there.
+func _add(count: int) -> void:
+	var rooms: Array[Node] = get_tree().get_nodes_in_group(COLD_ROOMS)
+	var is_cold: Callable = func(spot: Node) -> bool:
+		return rooms.any(func(room: Node) -> bool: return room.is_ancestor_of(spot))
+	var spots: Array[Node] = _free_spots.filter(is_cold)
+	spots.append_array(_free_spots.filter(func(spot: Node) -> bool: return not is_cold.call(spot)))
+	var there: Array[ItemData] = [GENERATOR]
+	there.append_array(loot.map(func(item: LootItem) -> ItemData: return item.data))
+	var bare: Array[LootItem] = loot.filter(func(item: LootItem) -> bool: return item.data == null)
+	for piece: ItemData in NightPool.more(count, there, _dice):
+		_lay(bare.pop_back(), piece, spots.pop_front())
+	_added += count
 
 
 func _park_carts() -> void:

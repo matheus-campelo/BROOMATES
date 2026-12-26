@@ -25,6 +25,8 @@ const BOWL_M: float = 1.1
 const BEAM_M: float = 5.0
 const GLOW_IDLE: float = 1.4
 const GLOW_FULL: float = 7.0
+## The sun's shadow costs up to four draw calls for each altar, seen or not.
+const SHADOW_M: float = 30.0
 
 @export var spell: SpellData
 
@@ -47,6 +49,12 @@ var _age: float = 0.0
 
 
 func _ready() -> void:
+	var pedestal: MeshInstance3D = $Model/AltarPedestal
+	var shadow: MeshInstance3D = pedestal.duplicate() as MeshInstance3D
+	shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+	shadow.visibility_range_end = SHADOW_M
+	pedestal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	pedestal.add_sibling(shadow)
 	_show_lit()
 
 
@@ -106,7 +114,6 @@ func _show_lit() -> void:
 	_crystal.rotation = Vector3.ZERO
 	_crystal.material_override = null
 	_ring.material_override = null
-	_glow.visible = true
 	_words.modulate.a = 1.0
 	_words.text = "%s\n%s" % [spell.display_name, spell.theme_name()]
 
@@ -133,4 +140,3 @@ func _go_dark(just_copied: bool) -> void:
 		_audio.play_at(&"ring_success", _crystal.global_position)
 		_glow.light_energy = GLOW_FULL * 2.0
 	fall.tween_property(_glow, ^"light_energy", 0.0, 0.6)
-	fall.chain().tween_callback(_glow.hide)

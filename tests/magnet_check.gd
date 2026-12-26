@@ -81,7 +81,8 @@ func _the_metal_around_comes_and_nothing_else() -> void:
 	await _until(func() -> bool: return _probe.own_place(CASTER).distance_to(_lot(HERE)) < SAME_PLACE_M)
 	await _every_game_has_them_whole("six pieces lie around")
 	CarryHands.of(_probe.wizard()).grab_body(_loot[HORN])
-	await _all_show("carriers", [[], [], [], [], [], [HOST], [], [], [], []], "the host holds a horn")
+	var held: Array = _loot.map(func(item: LootItem) -> Array: return [HOST] if item == _loot[HORN] else [])
+	await _all_show("carriers", held, "the host holds a horn")
 	await _wait(1.0)
 	await _cast()
 	var came: Callable = func() -> Array:
@@ -95,8 +96,7 @@ func _the_metal_around_comes_and_nothing_else() -> void:
 	_equal([BOTTLES, REGISTER].map(func(index: int) -> bool:
 		return _loot[index].global_position.distance_to(_lot(PLACES[index])) < SAME_PLACE_M), [true, true],
 			"what is not metal, or lies farther, stays")
-	_equal(_probe.all_show("carriers"), _in_each_game([[], [], [], [], [], [HOST], [], [], [], []]),
-			"and so does what a friend has in hands")
+	_equal(_probe.all_show("carriers"), _in_each_game(held), "and so does what a friend has in hands")
 	await _every_game_has_them_whole("and nothing broke on the way")
 	await _has_left(2)
 

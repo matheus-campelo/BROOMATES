@@ -45,6 +45,7 @@
 [ext_resource type="Script" path="res://scenes/enemies/enemy_sync.gd" id="46"]
 [ext_resource type="Script" path="res://scenes/enemies/night_enemies.gd" id="47"]
 [ext_resource type="Script" path="res://scenes/enemies/variants/flight_path.gd" id="48"]
+[ext_resource type="Script" path="res://scenes/world/blackout.gd" id="49"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -169,6 +170,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.99, 14.2)
 
 [node name="Loot10" parent="Crates" instance=ExtResource("34")]
 
+[node name="Loot11" parent="Crates" instance=ExtResource("34")]
+
+[node name="Loot12" parent="Crates" instance=ExtResource("34")]
+
+[node name="Loot13" parent="Crates" instance=ExtResource("34")]
+
 [node name="Cart1" parent="Crates" instance=ExtResource("27")]
 
 [node name="Cart2" parent="Crates" instance=ExtResource("27")]
@@ -245,6 +252,9 @@ script = ExtResource("33")
 
 [node name="RouteChoice" type="Node" parent="."]
 script = ExtResource("35")
+
+[node name="Blackout" type="Node" parent="."]
+script = ExtResource("49")
 
 [node name="Wardrobe" type="Node" parent="."]
 script = ExtResource("36")

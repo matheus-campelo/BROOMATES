@@ -15,7 +15,7 @@ const LATE: int = 2
 ## The same every night, so that the coins below are known.
 const SCRAP: Array[StringName] = [&"expired_can", &"broken_part", &"broken_part", &"car_battery",
 		&"car_battery", &"bottle_crate", &"bottle_crate"]
-const WHOLE: Array = [15, 25, 25, 35, 35, 45, 45, 0, 0, 0]
+const WHOLE: Array = [15, 25, 25, 35, 35, 45, 45, 0, 0, 0, 0, 0, 0]
 const CAN: int = 0
 const BOTTLES: int = 5
 const APPRENTICE: Array = [&"apprentice_broom", ""]

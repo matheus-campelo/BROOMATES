@@ -48,10 +48,11 @@ O atlas é desenhado por `tools/palette/make_palette_atlas.gd`: para mudar uma c
 | **Mood A — Ilha-Base & Travessia** | `base_world_env.tres` (AgX, SSAO curto, céu procedural quente, fog dourada separando ilhas) | `DirectionalLight3D` quente `#FFF1D6` + sombras nítidas | Fim de tarde acolhedor; brilho no farol da vassoura e baús de balão |
 | **Mood B — Supermercado** | `market_env.tres` (mesmo tonemap AgX, contraste mais alto entre sol e sombra) | Luz solar filtrada pelo teto rasgado + neons *emissive* (sem abusar de `OmniLight3D`) | Corredores legíveis, sujeira estilizada, leitura clara de armadilhas e loot |
 | **Mood C — Câmara Fria (terror)** | `cold_storage_env.tres` (escuridão azul-fria, fog densa curta) | Quase sem luz ambiente; lanternas, Torradeira Amaldiçoada e farol da vassoura guiam a visão | Estranhamento imediato pro Manequim; trilha zerada e foco em áudio espacial |
+| **Mood B no Apagão** (M3.4a) | `blackout_env.tres` (o céu do Mood B quase sem luz, ambiente azul-noite bem fraco) | Sem sol e sem neon; a lanterna âmbar de cada mago, as lanternas do estacionamento e a Torradeira | A silhueta das prateleiras ainda se lê contra o fundo; fora da luz de alguém, perigo |
 
 - **Regra dura de luzes:** teto de luzes dinâmicas com sombra por módulo em [`docs/CONTRACTS.md`](CONTRACTS.md) §10 (meta de performance idem). Use *emission* + *glow* contido para placas, botões, neons e indicadores.
 - **Preset gráfico baixo:** desliga **SSAO** e **fog volumétrica**, preservando AgX, a cor do clima (quente ou fria) e a leitura das silhuetas.
-- **Ver os climas:** `scenes/vehicles/broom_test.tscn` tem os materiais especiais em props de teste e abre em qualquer clima e preset (`-- --mood=cold --preset=low`). Na partida em rede, o Mood A vira B no fim da travessia, e quem entra na câmara fria vê o Mood C e deixa de ouvir a música.
+- **Ver os climas:** `scenes/vehicles/broom_test.tscn` tem os materiais especiais em props de teste e abre em qualquer clima e preset (`-- --mood=cold --preset=low`). Na partida em rede, o Mood A vira B no fim da travessia, aceso ou no Apagão conforme a rota, e quem entra na câmara fria vê o Mood C e deixa de ouvir a música.
 
 ### Golden Corner: as 3 imagens de referência (M2.7e)
 

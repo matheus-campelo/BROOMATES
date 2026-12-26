@@ -365,7 +365,7 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
   - Arquivos: em `scenes/world/`, `star_map.tscn` e `route_choice.gd` (rotas), `mirror_corner.tscn`, `standing_mirror.tscn`, `cosmetic_stand.tscn` e `wardrobe.gd` (chapéus e barbas); `data/modifiers/`; as peças em `scenes/player/cosmetics/` e quem as veste em `scenes/player/worn_pieces.gd`; testes `tests/hub_terminals_check.gd` e `tests/route_choice_tests.gd` no CI
   - Pronto quando: grupo escolhe 1 de 3 rotas no Mapa Estelar (modificadores/risco legíveis, mesma escolha em todos), Terminal da Guilda + Balança Arcana diegéticos visíveis a todos (cota, sinergia, custo da página arrancada antes de confirmar) e Espelho equipa chapéu/barba; nenhum menu em tela cheia durante a ação. Visual de repartição pública, aprovado em `docs/CONTRACTS.md` §4.3.
   - Resultado: a repartição ganhou o guichê 3, uma tela com três estrelas, uma para cada rota, o risco de cada uma e o que a escolhida traz. Qualquer um troca a rota até a vassoura sair, e a escolha é a mesma em todos os computadores. A cota, a sinergia e o custo da página arrancada já estavam nos guichês 1 e 2 desde o M2.6, e agora o guichê 1 também troca as páginas da próxima noite. Ao lado, um espelho de pé reflete o mago de frente, entre seis chapéus e barbas: dois toques compram para o grupo, um veste ou tira, e a peça voa no tombo como a de sempre. Contratos em `docs/CONTRACTS.md` §7.10 e §7.11.
-  - **Ficou para depois:** o efeito de cada modificador na noite, que por enquanto só aparece no mapa (M3.4); guardar de uma sessão para outra o que cada convidado usa (M3.11); os modelos finais das peças (M4.1c).
+  - **Ficou para depois:** o efeito de cada modificador na noite (cinco feitos no M3.4a, a Ventania no M3.4b); guardar de uma sessão para outra o que cada convidado usa (M3.11); os modelos finais das peças (M4.1c).
 - [x] **M2.22 — Acelerador da vassoura, separado do turbo (GDD §3.2)** · branch: `inf/broom-throttle-i78` *(pedido do Matheus na issue #78, plano aprovado em 25/12/2026)*
   - Arquivos: `data/brooms/` (`drift_speed`, `cruise_speed` e o eixo do acelerador em `crew_seats.tres`), `scenes/vehicles/seat_hands.gd`, `broom_crew.gd`, `broom_flight.gd` e `broom_pulls.gd`, `data/routes/parking_lot.tres`; teste `tests/broom_throttle_check.gd` no CI
   - Pronto quando: segurar o acelerador voa mais rápido do que andar, sem gastar turbo, nas quatro vassouras; soltar volta para a deriva e ancora sozinha; só o assento do acelerador manda nele; a travessia leva de 45 a 60 s com e sem turbo; nada no cruzeiro parece turbo; e tudo vale igual no gamepad.
@@ -486,13 +486,24 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     Contratos em `docs/CONTRACTS.md` §1, §3, §5.2, §7.12 e §10.
   - Chamadas de desenho, com quatro magos vestidos e a carga da noite, num PC sem placa de vídeo: 656 na Ilha-Base (eram 657) e 502 na ilha gerada (eram 493), na mesma seed. O limite é 700. Os altares não são mais desenhados a mais de 90 m.
   - **Ficou para depois:** com onze altares, um livro cheio rende 878 moedas, contra 601 com seis, e quem confere esse número é a telemetria do M3.11.
-    As lanternas que iluminam a câmara fria entram no M3.4a.
+    As lanternas que iluminam a câmara fria (feitas no M3.4a).
 - [ ] **M3.4 — Modificadores de rota (`RouteModifierData`)** *(fatiado em 25/12/2026 em M3.4a e M3.4b, 1 PR cada: dos seis, só a Ventania depende da travessia do M2.11)*
-  - Já existem desde o M2.10 os seis `.tres` com nome, descrição e risco, o sorteio e a escolha igual em todos (`RouteChoice`, `docs/CONTRACTS.md` §7.11). Faltam os campos de efeito e quem os aplica.
+  - Já existem desde o M2.10 os seis `.tres` com nome, descrição e risco, o sorteio e a escolha igual em todos (`RouteChoice`, `docs/CONTRACTS.md` §7.11). Desde o M3.4a, cinco já mudam a noite.
   - Vale para as duas fatias: os modificadores do GDD §4.2 funcionam com efeito real, não só `.tres`, sorteados 1–2 por noite no Mapa Estelar, iguais em todos os clientes, conforme schema §4.
-  - [ ] **M3.4a — Cinco modificadores, sem a Ventania** · branch: `m3/route-modifiers`
-    - Arquivos: `data/modifiers/route_modifier_data.gd`, `.tres` dos cinco modificadores
+  - [x] **M3.4a — Cinco modificadores, sem a Ventania** · branch: `m3/route-modifiers`
+    - Arquivos: `data/modifiers/route_modifier_data.gd` e os `.tres` dos cinco modificadores; `scenes/world/blackout.gd`, `scenes/player/lent_lantern.tscn` e `assets/environments/blackout_env.tres`; quem aplica o resto são `RouteChoice`, `NightEnemies`, `LootSync` e `LootItem`; testes `tests/route_effects_check.gd` no CI, `tests/night_routes.gd` (as rotas nos testes) e o treino em `tests/local_training_check.gd`
     - Pronto quando: têm efeito real Apagão (só lanternas/torradeiras), Bandos de Pombos, Fiscal em patrulha reforçada, Loot Frágil Valioso (+50% valor, −50% integridade) e Câmara Fria Aberta (mais loot, Manequins ativos). A Ventania sai do sorteio até o M3.4b, para nenhuma rota prometer o que não faz.
+    - Resultado: a rota escolhida no Mapa Estelar agora muda a noite, igual em todos os computadores, da saída da vassoura até a noite seguinte.
+      No Apagão a ilha fica no escuro e cada mago recebe da Guilda uma lanterna de graça, presa ao cinto, porque a loja não vende equipamento.
+      Com os Bandos são cinco pombos em vez de dois. Com a patrulha reforçada, três Fiscais em vez de um. Na Câmara Fria Aberta, três peças a mais dentro dela e três Manequins em vez de um.
+      No Loot Frágil Valioso cada peça vale metade a mais, e a mesma pancada tira o dobro da integridade.
+      Quem entra no meio da noite encontra tudo igual, e tudo vale também no treino do mesmo PC, com um e com dois jogadores.
+      Contratos em `docs/CONTRACTS.md` §3, §4, §7.10, §7.11, §7.15 e §10.
+    - Chamadas de desenho, com quatro magos vestidos e a carga da noite, num PC sem placa de vídeo: 699 na ilha gerada com os dez inimigos da pior rota lado a lado (eram 651 com os de sempre). O limite é 700.
+      Na Ilha-Base, com os quatro carrinhos ao lado do loot, a conta já dava 754, acima do limite. Agora dá 748 num Apagão e 760 com as 13 peças da Câmara Fria Aberta.
+      Para caber, a sombra dos altares some a 30 m, e a lanterna emprestada e as partes miúdas do loot não fazem sombra.
+    - **Ficou para depois:** a Ventania (M3.4b). Os números dos inimigos e das peças a mais são hipóteses, e quem os confere é a telemetria do M3.11.
+      A lanterna emprestada não atrasa a Sombra de Fenda, de propósito: com uma em cada cinto, a Sombra não assustaria ninguém nessa rota.
   - [ ] **M3.4b — Ventania** · branch: `m3/gale`
     - Arquivos: `data/modifiers/route_modifier_data.gd`, `data/modifiers/gale.tres`
     - Pronto quando: as rajadas do M2.11 sopram mais fortes na travessia e também nas bordas da ilha, sempre com aviso visual e sonoro antes da força e sem um segundo sistema de vento. A Ventania volta ao sorteio.

@@ -7,3 +7,4 @@ script = ExtResource("1")
 id = &"pigeon_flocks"
 display_name = "Bandos de Pombos"
 description = "mais pombos pelo caminho"
+pigeon_flock_bonus = 3
