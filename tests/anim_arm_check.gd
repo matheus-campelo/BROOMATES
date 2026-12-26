@@ -63,7 +63,7 @@ func _make_rig() -> void:
 
 func _frame(velocity: Vector3, yaw_rate: float, speed: float, grounded: bool,
 		hold_weight: int, seated: bool, tumbled: bool) -> void:
-	_modifier.feed_motion(velocity, yaw_rate, speed, grounded, hold_weight, seated, tumbled)
+	_modifier.feed_motion(DT, velocity, yaw_rate, speed, grounded, hold_weight, seated, tumbled)
 	for i: int in BONES.size():
 		_skeleton.set_bone_pose_rotation(i, Quaternion.IDENTITY)
 	_modifier.call(&"_step", DT)
@@ -192,7 +192,7 @@ func _test_same_swing_at_any_frame_rate() -> void:
 				ticks += 1
 				# From the speed of a crouched walk to a stop in a tenth of a second.
 				var velocity: Vector3 = Vector3(0.0, 0.0, -2.8 * maxf(1.0 - ticks / 6.0, 0.0))
-				_modifier.feed_motion(velocity, 0.0, 0.0, true, 0, false, false)
+				_modifier.feed_motion(DT, velocity, 0.0, 0.0, true, 0, false, false)
 			_modifier._step(1.0 / fps)
 			peak = maxf(peak, _modifier._arms[0].lag_pitch)
 		peaks.append(peak)

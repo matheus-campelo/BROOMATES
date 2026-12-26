@@ -59,7 +59,7 @@ func _step(velocity: Vector3, yaw_rate: float, grounded: bool,
 		_skeleton.set_bone_pose_rotation(i,
 			_skeleton.get_bone_rest(i).basis.get_rotation_quaternion())
 	var speed: float = Vector2(velocity.x, velocity.z).length()
-	_modifier.feed_motion(velocity, yaw_rate, speed, grounded, 0, seated, false)
+	_modifier.feed_motion(DT, velocity, yaw_rate, speed, grounded, 0, seated, false)
 	_modifier._advance(DT)
 	_skeleton.force_update_all_bone_transforms()
 	var hat_up: Vector3 = _skeleton.get_bone_global_pose(_hat_idx).basis * Vector3.UP
@@ -197,7 +197,7 @@ func _test_same_swing_at_any_frame_rate() -> void:
 				ticks += 1
 				# To the speed of a crouched walk in a tenth of a second.
 				var velocity: Vector3 = Vector3(0.0, 0.0, -2.8 * minf(ticks / 6.0, 1.0))
-				_modifier.feed_motion(velocity, 0.0, 0.0, true, 0, false, false)
+				_modifier.feed_motion(DT, velocity, 0.0, 0.0, true, 0, false, false)
 			_modifier._advance(1.0 / fps)
 			hat = maxf(hat, _modifier._hat_ang.x)
 			beard = minf(beard, _modifier._beard_ang.x)

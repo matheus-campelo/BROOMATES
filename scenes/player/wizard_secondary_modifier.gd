@@ -21,8 +21,6 @@ const HAT: int = 0
 const BEARD: int = 1
 const SPINE: int = 2
 const HIPS: int = 3
-const ACCEL_CLAMP: float = 30.0  # m/s2 por eixo; pouso/teleporte nao explode
-const ACCEL_SMOOTH_RATE: float = 16.0
 const MAX_SUBSTEP: float = 1.0 / 120.0
 
 var _skeleton: Skeleton3D = null
@@ -43,9 +41,7 @@ var _beard_target: Vector2 = Vector2.ZERO
 var _robe_target: Vector2 = Vector2.ZERO
 # Feed de movimento (mundo) e derivados locais suavizados.
 var _velocity: Vector3 = Vector3.ZERO
-var _prev_velocity: Vector3 = Vector3.ZERO
-var _has_prev_velocity: bool = false
-var _accel_local: Vector3 = Vector3.ZERO
+var _accel: WizardFeedAccel = WizardFeedAccel.new(30.0, 16.0, 16.0)
 var _vel_local: Vector3 = Vector3.ZERO
 var _yaw_rate: float = 0.0
 var _speed: float = 0.0
@@ -79,21 +75,20 @@ func reset() -> void:
 	_beard_ang = Vector2.ZERO; _beard_vel = Vector2.ZERO
 	_robe_ang = Vector2.ZERO; _robe_vel = Vector2.ZERO
 	_hat_target = Vector2.ZERO; _beard_target = Vector2.ZERO; _robe_target = Vector2.ZERO
-	_velocity = Vector3.ZERO; _prev_velocity = Vector3.ZERO
-	_has_prev_velocity = false
-	_accel_local = Vector3.ZERO; _vel_local = Vector3.ZERO
+	_accel.reset()
+	_velocity = Vector3.ZERO; _vel_local = Vector3.ZERO
 	_yaw_rate = 0.0; _speed = 0.0; _gait_phase = 0.0; _phase_locked = false
 
-func feed_motion(velocity: Vector3, yaw_rate: float, speed: float, grounded: bool,
+## `delta`: tempo desde o feed anterior.
+func feed_motion(delta: float, velocity: Vector3, yaw_rate: float, speed: float, grounded: bool,
 		hold_weight: int, seated: bool, tumbled: bool, gait_phase: float = -1.0) -> void:
 	# Fase real do clip manda no bob (2 bobs por ciclo de marcha).
 	_phase_locked = gait_phase >= 0.0
 	if _phase_locked:
 		_gait_phase = 2.0 * gait_phase
 	_velocity = velocity
-	if not _has_prev_velocity:
-		_prev_velocity = velocity
-		_has_prev_velocity = true
+	if _skeleton != null:
+		_accel.add(delta, velocity, _to_local())
 	_yaw_rate = yaw_rate
 	_speed = speed
 	_grounded = grounded
@@ -117,7 +112,7 @@ func _advance(delta: float) -> void:
 	if delta <= 0.0:
 		return
 	var frame_delta: float = minf(delta, 0.1)
-	_update_drive(frame_delta)
+	_vel_local = _to_local() * _velocity
 	var steps: int = clampi(int(ceil(frame_delta / MAX_SUBSTEP)), 1, 12)
 	var step: float = frame_delta / float(steps)
 	for i: int in steps:
@@ -139,17 +134,8 @@ func _advance(delta: float) -> void:
 		_apply(SPINE, Vector2(_robe_ang.x, _robe_ang.y * 0.6) * influence)
 		_apply(HIPS, Vector2(0.0, _robe_ang.y * 0.5) * influence)
 
-func _update_drive(delta: float) -> void:
-	# Aceleracao derivada do feed, p/ espaco local do skeleton, suavizada.
-	var basis_inv: Basis = _skeleton.global_transform.basis.orthonormalized().inverse()
-	_vel_local = basis_inv * _velocity
-	var raw_accel: Vector3 = (_velocity - _prev_velocity) / delta
-	_prev_velocity = _velocity
-	raw_accel.x = clampf(raw_accel.x, -ACCEL_CLAMP, ACCEL_CLAMP)
-	raw_accel.y = clampf(raw_accel.y, -ACCEL_CLAMP, ACCEL_CLAMP)
-	raw_accel.z = clampf(raw_accel.z, -ACCEL_CLAMP, ACCEL_CLAMP)
-	var weight: float = 1.0 - exp(-delta * ACCEL_SMOOTH_RATE)
-	_accel_local = _accel_local.lerp(basis_inv * raw_accel, weight)
+func _to_local() -> Basis:
+	return _skeleton.global_transform.basis.orthonormalized().inverse()
 
 func _advance_gait(delta: float) -> void:
 	if _phase_locked:
@@ -159,7 +145,7 @@ func _advance_gait(delta: float) -> void:
 			* WizardAnimations.stride_freq_hz(_speed, _hold_weight)
 
 func _compute_targets() -> void:
-	var accel: Vector3 = _accel_local
+	var accel: Vector3 = _accel.value()
 	var forward_speed: float = -_vel_local.z
 	var wind_factor: float = 1.0 if _seated else (0.7 if not _grounded else 0.25)
 	var wind: float = clampf(forward_speed, -4.0, 16.0) * wind_factor
