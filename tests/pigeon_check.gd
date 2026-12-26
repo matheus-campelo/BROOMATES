@@ -10,6 +10,7 @@ const PIGEON: EnemySync.Kind = EnemySync.Kind.PIGEON
 const PUSH: int = 0
 ## In the aisles, 2.05 m up.
 const NEST: NodePath = ^"Module05AisleC/Nests/NestSpot1"
+const OTHER_ROOM: NodePath = ^"Module03AisleA/Nests/NestSpot1"
 const OPEN_LOT: Vector3 = Vector3(0.0, 0.1, 6.0)
 ## Over its feet, which the edge of the shelf covers.
 const HEAD_M: float = 1.5
@@ -33,6 +34,8 @@ func _run() -> void:
 	_hasten(true)
 	await _every_nest_is_in_reach()
 	await _it_wants_what_glitters_and_was_held()
+	await _another_leaves_it_that()
+	await _from_another_room_it_finds_home()
 	await _it_steals_a_hat_and_a_wizard_takes_it_back()
 	for way: Callable in [_push_it, _throw_at_it, _blow_the_horn, _wind_up_the_hen]:
 		await _it_has_the_can_in_the_nest()
@@ -55,10 +58,18 @@ func _every_night_has_two_and_an_inspector() -> void:
 		_equal(here.filter(func(enemy: Node) -> bool: return enemy is Inspector).all(
 				func(inspector: Node3D) -> bool: return _is_beside(inspector, SpellAltar.GROUP, 2.5)),
 				true, "and the inspector by an altar")
-		nights.append(str(here.map(func(enemy: Node3D) -> Vector3: return enemy.global_position.round())))
-	_equal(nights[0] != nights[1] and nights[1] != nights[2], true, "in other places every night")
+		nights.append(str(pigeons.map(_room_of)))
+	_equal(nights[0] != nights[1] and nights[1] != nights[2], true, "in other rooms every night: %s" % ", ".join(nights))
 	_game.start_night(1, 1)
 	_enemies.clear()
+
+
+func _room_of(pigeon: Node3D) -> StringName:
+	var spots: Array[Node] = get_nodes_in_group(&"nest_spots")
+	spots.sort_custom(func(one: Node3D, other: Node3D) -> bool:
+		return (one.global_position.distance_to(pigeon.global_position)
+				< other.global_position.distance_to(pigeon.global_position)))
+	return spots[0].owner.name
 
 
 func _is_beside(enemy: Node3D, group: StringName, near_m: float) -> bool:
@@ -120,6 +131,25 @@ func _it_wants_what_glitters_and_was_held() -> void:
 	_equal(_has_the_can(), true, "but the can that somebody put down it takes to its nest")
 
 
+## Right before the nest, where it sees the can.
+func _another_leaves_it_that() -> void:
+	_arena.place_wizard(_wizard, _lot(OPEN_LOT))
+	var other: Pigeon = _enemies.add(PIGEON, _below) as Pigeon
+	await _ticks(LOOKS_TICKS)
+	_equal([other.state, _has_the_can()], [BaseEnemy.State.IDLE, true], "and another pigeon leaves it that")
+	_enemies._remove(_enemies.number_of(other))
+
+
+func _from_another_room_it_finds_home() -> void:
+	var there: Vector3 = floor_before(
+			(_route.island_builder.get_node(OTHER_ROOM) as Node3D).global_position, _enemies)
+	_pigeon.put(there + Vector3.UP)
+	_pigeon._rest_s = 0.0
+	_arena.place_body(_loot.loot[0], there + Vector3.UP * 0.4)
+	await _until(_has_the_can, RAID_SEC)
+	_equal(_has_the_can(), true, "from another room it brings the can through the doors to its nest")
+
+
 func _has_the_can() -> bool:
 	return _pigeon.state == BaseEnemy.State.ATTACK and _sits_on_loot(_pigeon)
 
@@ -129,6 +159,7 @@ func _it_steals_a_hat_and_a_wizard_takes_it_back() -> void:
 	_pigeon.put(_pigeon.post)
 	_arena.place_wizard(_wizard, _below)
 	SpellEffect.knock_over(_wizard, Vector3.UP)
+	lay_down(_arena, _wizard, _below)
 	var worn: WizardCosmetics = _wizard.get_node(^"WizardCosmetics") as WizardCosmetics
 	await _until(func() -> bool:
 		return stolen_from(_wizard, _pigeon.post).size() == 1 and not _wizard.is_tumbled())

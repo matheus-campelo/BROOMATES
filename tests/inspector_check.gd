@@ -49,13 +49,13 @@ func _run() -> void:
 func _he_leaves_the_honest_alone() -> void:
 	await _face_each_other(null, AHEAD)
 	await _ticks(LOOKS_TICKS)
-	_equal(_inspector.state == CHASE, false, "he does not go after empty hands")
+	_equal(_is_after_somebody(), false, "he does not go after empty hands")
 	await _face_each_other(_goods[1], AHEAD)
 	await _ticks(LOOKS_TICKS)
-	_equal(_inspector.state == CHASE, false, "nor after a can that is worth little")
+	_equal(_is_after_somebody(), false, "nor after a can that is worth little")
 	await _face_each_other(_book, BEHIND)
 	await _ticks(LOOKS_TICKS)
-	_equal(_inspector.state == CHASE, false, "nor after the grimoire behind his back")
+	_equal(_is_after_somebody(), false, "nor after the grimoire behind his back")
 
 
 func _he_stamps(goods: SharedCrate, what: String) -> void:
@@ -68,7 +68,7 @@ func _he_stamps(goods: SharedCrate, what: String) -> void:
 	await _until(func() -> bool: return not _wizard.is_tumbled())
 	hand_over(_arena, _wizard, goods)
 	await _ticks(LOOKS_TICKS)
-	_equal([_inspector.state == CHASE, _wizard.is_tumbled()], [false, false],
+	_equal([_is_after_somebody(), _wizard.is_tumbled()], [false, false],
 			"then he fills in the form while they pick it up again")
 
 
@@ -114,6 +114,10 @@ func _traps_and_plates_work_on_him() -> void:
 	_arena.place_wizard(_wizard, door.global_transform * Vector3(0.95, 0.15, -1.95))
 	await _until(door.is_open)
 	_equal(door.is_open(), true, "and with him on a plate and a wizard on the other it opens")
+
+
+func _is_after_somebody() -> bool:
+	return _inspector.state in [CHASE, BaseEnemy.State.ATTACK]
 
 
 ## The wizard with that in hands, and the inspector at his post, who has seen nothing yet.

@@ -69,8 +69,10 @@ func steal_from(p2: WizardPlayer) -> void:
 	for slot: StringName in PigeonClaws.SLOTS:
 		worn.recover(slot)
 	var thief: Pigeon = _enemies.add(EnemySync.Kind.PIGEON, nest) as Pigeon
-	_arena.place_wizard(p2, NightCheck.floor_before(nest, _enemies))
+	var below: Vector3 = NightCheck.floor_before(nest, _enemies)
+	_arena.place_wizard(p2, below)
 	SpellEffect.knock_over(p2, Vector3.UP)
+	NightCheck.lay_down(_arena, p2, below)
 	await _check._until(func() -> bool:
 		return not NightCheck.stolen_from(p2, nest).is_empty() and not p2.is_tumbled(), RAID_SEC)
 	var stolen: Array[StringName] = NightCheck.stolen_from(p2, nest)

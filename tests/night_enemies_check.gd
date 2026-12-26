@@ -57,7 +57,8 @@ func _both_games_have_the_same_night() -> void:
 	await _all_show("nests", nests, "in the same places in both games")
 
 
-## Each game throws the hat its own way, and still both see it end up in the nest.
+## Each game throws the hat its own way, and still both see it end up in the nest: only where the
+## host's own lies matters to the pigeon.
 func _a_pigeon_steals_from_the_guest() -> void:
 	var pigeon: BaseEnemy = _shown.enemies().enemy_at(PIGEON)
 	pigeon.post = (_route.get_node(NEST) as Node3D).global_position
@@ -66,6 +67,9 @@ func _a_pigeon_steals_from_the_guest() -> void:
 	_put(GUEST, below)
 	await _until(func() -> bool: return _probe.own_place(GUEST).distance_to(below) < 0.5)
 	_probe.tumble.rpc_id(_net.peer_at(GUEST))
+	var guest: RemoteWizard = _probe.crew().wizard_at(GUEST) as RemoteWizard
+	await _until(guest.is_tumbled)
+	NightCheck.lay_down(_arena, guest, below)
 	await _until(func() -> bool: return not _stolen().is_empty(), RAID_SEC)
 	_equal(_stolen().size(), 1, "a pigeon takes one of what flew off the guest, the same in both games")
 	await _until(func() -> bool:

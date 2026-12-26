@@ -61,6 +61,15 @@ static func floor_before(nest: Vector3, enemies: EnemySync) -> Vector3:
 	return air.floor_by(nest + (air.floor_by(nest) - nest) * Vector3(OUT, 0.0, OUT))
 
 
+## Their hat and beard, once off, onto that floor. Each flies off its own way, and under a shelf
+## no pigeon sees it.
+static func lay_down(arena: GreyboxArena, wizard: Node3D, there: Vector3) -> void:
+	for slot: StringName in PigeonClaws.SLOTS:
+		var piece: DetachedProp = (wizard.get_node(^"WizardCosmetics") as WizardCosmetics).loose_piece(slot)
+		if piece != null:
+			arena.place_body(piece, there + Vector3.UP * 0.5)
+
+
 ## Which of the wizard's hat and beard lie in that nest.
 static func stolen_from(wizard: Node3D, nest: Vector3) -> Array[StringName]:
 	var worn: WizardCosmetics = wizard.get_node(^"WizardCosmetics") as WizardCosmetics
