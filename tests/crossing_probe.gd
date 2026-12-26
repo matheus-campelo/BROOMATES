@@ -1,8 +1,8 @@
 class_name CrossingProbe
 extends SaleProbe
-## SaleProbe for crossing_check: also tells where each game shows the broom, the debris, the
-## clouds and the chests on their balloons, what the clouds are doing, and which captions
-## it heard.
+## SaleProbe for the checks with clouds that blow: also tells where each game shows the broom,
+## the debris, the clouds on the way and at the edges of the island and the chests on their
+## balloons, what the clouds are doing, and which captions it heard.
 
 const RESTS: String = "rests"
 const WARNS: String = "draws breath"
@@ -25,6 +25,19 @@ func gusts() -> Array[Node]:
 	return crossing().find_children("*", "Gust", false, false)
 
 
+## Those of the gale, around the island.
+func edge_gusts() -> Array[Node]:
+	return crossing().get_node(^"EdgeGusts").get_children()
+
+
+## What each game shows that cloud doing.
+func each_shows_doing(gust: Gust) -> Array:
+	var on_the_way: int = gusts().find(gust)
+	var index: int = on_the_way if on_the_way >= 0 else edge_gusts().find(gust)
+	return all_show("gusts_do" if on_the_way >= 0 else "edges_do").map(
+			func(doing: Array) -> String: return doing[index] if index < doing.size() else "")
+
+
 ## The chests that hang on the way, after all the loot of the island.
 func chests() -> Array[LootItem]:
 	return loot().filter(func(item: LootItem) -> bool: return item.is_in_group(SkyChests.GROUP))
@@ -37,6 +50,8 @@ func _observe() -> Dictionary:
 		"broom_at": broom().global_position,
 		"gusts_at": gusts().map(func(gust: Node3D) -> Vector3: return gust.global_position),
 		"gusts_do": gusts().map(_shown_doing),
+		"edges_at": edge_gusts().map(func(gust: Node3D) -> Vector3: return gust.global_position),
+		"edges_do": edge_gusts().map(_shown_doing),
 		# Their bodies: without a screen, a MultiMesh answers no place.
 		"debris_at": debris.map(func(piece: Node3D) -> Vector3: return piece.global_position),
 		"chests_at": chests().map(func(chest: LootItem) -> Vector3: return chest.global_position),

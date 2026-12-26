@@ -2,8 +2,7 @@ class_name IndustrialFan
 extends StaticBody3D
 ## Blows whatever is in front of it away (GDD 5.2), in a cycle that everybody can read: it
 ## rests, warns with its lamp and the rising hum of its blades, and blows. TrapSync says what
-## time it is. A wall in between shelters. Each computer pushes its own wizards and every hat
-## it shows, and the host the rest (CONTRACTS 7.13).
+## time it is. A wall in between shelters, and WindPush says who moves what (CONTRACTS 7.13).
 ##
 ## Tree: IndustrialFan (StaticBody3D, layers world_static, trap_hazard and vision_occluder;
 ##       it blows along -Z)
@@ -68,15 +67,4 @@ func _blow(body: Node3D) -> void:
 	var way: Vector3 = -global_basis.z
 	var away_m: float = way.dot(body.global_position - _mouth.global_position)
 	var push: Vector3 = way * lerpf(NEAR_PUSH, FAR_PUSH, clampf(away_m / REACH_M, 0.0, 1.0))
-	if not WinchAim.is_free(get_world_3d(), _mouth.global_position, AimRing.middle_of(body),
-			body as PhysicsBody3D, WinchAim.WALL_LAYER_BIT):
-		return
-	var wizard: WizardPlayer = body as WizardPlayer
-	var enemy: BaseEnemy = body as BaseEnemy
-	var loose: RigidBody3D = body as RigidBody3D
-	if wizard != null:
-		wizard.air.push += push
-	elif enemy != null:
-		enemy.push += push
-	elif loose != null and not loose.freeze and (body is DetachedProp or multiplayer.is_server()):
-		loose.apply_central_force(push * loose.mass)
+	WindPush.blow(body, push, _mouth.global_position)

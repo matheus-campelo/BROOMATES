@@ -8,3 +8,5 @@ id = &"gale"
 display_name = "Ventania"
 description = "rajadas na travessia e nas bordas"
 tier_min = 2
+gust_strength_mult = 1.5
+edge_gusts = 3

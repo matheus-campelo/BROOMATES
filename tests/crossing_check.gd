@@ -1,4 +1,4 @@
-extends LootGamesCheck
+extends GustGamesCheck
 ## Two players on the way to the island, then a third who enters late, and all see the same: a
 ## ring pushes them, debris rocks them, clouds blow them aside, the winch takes a balloon chest.
 ## Intent: docs/PROGRESS.md M2.11 ("anéis de corrente que impulsionam quem alinha, destroços
@@ -19,29 +19,14 @@ const RUN_M: float = 8.0
 const PUSHED: float = 1.5
 const ALIKE: float = 0.5
 const TO_DEBRIS_M: float = 9.0
-## The whole breath is 2 s: what is left of it for a guest that hears of it late.
-const BREATH_TICKS: int = 90
-const STILL_M: float = 0.3
-const BLOWN_M: float = 2.0
-const STEADY_RAD: float = 0.1
 const TO_CHEST_M: float = 7.0
 ## It bobs 0.25 m to each side of its place.
 const ON_ITS_BALLOON_M: float = 0.6
-const WARNING: String = "Rajada chegando"
-
-var _shown: CrossingProbe
-var _route: Route
-
-
-func _new_probe() -> WinchProbe:
-	_shown = CrossingProbe.new()
-	return _shown
 
 
 func _play() -> void:
 	_net.world_seed = ROOM
 	await _enter_with(2)
-	_route = current_scene.get_node(^"Route") as Route
 	await _is_the_same_everywhere("the first night")
 	_tap(PILOT, KEY_E)
 	await _all_show("seats", [PILOT, NOBODY], "the pilot in front")
@@ -125,12 +110,6 @@ func _a_push_stays_behind() -> void:
 	_equal(_shown.shown_by(PILOT, "rushes"), false, "whoever is brought back home leaves the push behind")
 
 
-## Until then the guest still shows the broom where it was, and looks around from there.
-func _see_the_broom_near(there: Vector3, within_m: float = RUN_M * 0.5) -> void:
-	await _until(func() -> bool: return _shown.all_show("broom_at").all(
-			func(at: Vector3) -> bool: return at.distance_to(there) < within_m))
-
-
 ## In the air there, already as fast as the pilot's key makes it.
 func _set_off(there: Vector3, way: Vector3) -> void:
 	_arena.place_body(_probe.broom(), there, Basis.looking_at(way))
@@ -139,54 +118,13 @@ func _set_off(there: Vector3, way: Vector3) -> void:
 
 func _a_gust_is_announced_and_then_blows() -> void:
 	var usual: BroomData = _probe.broom().data
-	var light_m: float = await _blown_aside("a simple broom")
+	var gust: Gust = _shown.gusts()[0] as Gust
+	var light_m: float = await _blown_aside("a simple broom", gust)
 	_equal(light_m > BLOWN_M, true, "then the wind takes it along in every game (%.1f m)" % light_m)
 	_probe.broom().data = load("res://data/brooms/caravel_broom.tres") as BroomData
-	var heavy_m: float = await _blown_aside("one that resists the wind")
+	var heavy_m: float = await _blown_aside("one that resists the wind", gust)
 	_equal(heavy_m < light_m * 0.5, true, "which is moved much less (%.1f m)" % heavy_m)
 	_probe.broom().data = usual
-
-
-## Hovers with the brake on where the first cloud blows, for one whole turn of it.
-func _blown_aside(what: String) -> float:
-	var gust: Node3D = _shown.gusts()[0] as Node3D
-	var way: Vector3 = -gust.global_basis.z
-	await _until(func() -> bool: return _does(CrossingProbe.BLOWS) == 2)
-	await _until(func() -> bool: return _does(CrossingProbe.RESTS) == 2)
-	var middle: Vector3 = gust.global_position + way * _route.data.gust_aside_m
-	_arena.place_body(_probe.broom(), middle)
-	await _all_show("captions", _shown.shown_by(PILOT, "captions"), "both heard the same clouds until now")
-	var heard: int = _heard()
-	var heading: float = _probe.broom().global_rotation.y
-	await _until(func() -> bool: return _does(CrossingProbe.WARNS) > 0)
-	var breath: int = 0
-	var early_m: float = 0.0
-	while _does(CrossingProbe.BLOWS) == 0 and breath < 600:
-		breath += 1
-		early_m = maxf(early_m, _farthest(middle, way))
-		await physics_frame
-	_equal([breath > BREATH_TICKS, _heard() > heard, early_m < STILL_M], [true, true, true],
-			"%s: every game shows and hears the cloud draw breath before any force (%d ticks, %.2f m)"
-			% [what, breath, early_m])
-	await _until(func() -> bool: return _does(CrossingProbe.RESTS) == 2)
-	_equal(absf(angle_difference(heading, _probe.broom().global_rotation.y)) < STEADY_RAD, true,
-			"and it never turns the broom for them")
-	await _see_the_broom_near(_probe.broom().global_position, STILL_M)
-	return _shown.all_show("broom_at").map(func(at: Vector3) -> float: return (at - middle).dot(way)).min()
-
-
-func _farthest(from: Vector3, way: Vector3) -> float:
-	return _shown.all_show("broom_at").map(func(at: Vector3) -> float: return absf((at - from).dot(way))).max()
-
-
-## How many games show the first cloud doing that.
-func _does(what: String) -> int:
-	return _shown.all_show("gusts_do").filter(func(doing: Array) -> bool: return doing[0] == what).size()
-
-
-## The fewest warnings that any game heard.
-func _heard() -> int:
-	return _shown.all_show("captions").map(func(captions: Array) -> int: return captions.count(WARNING)).min()
 
 
 func _the_winch_takes_a_chest() -> void:

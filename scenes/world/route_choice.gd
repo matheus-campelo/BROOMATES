@@ -16,10 +16,10 @@ signal tonight_changed
 const ROUTES: int = 3
 const LIGHT: int = 1
 const HEAVY: int = 2
-## Not the gale: until it blows, no route may promise it (docs/PROGRESS.md, M3.4b).
 const MODIFIERS: Array[RouteModifierData] = [
 	preload("res://data/modifiers/pigeon_flocks.tres"),
 	preload("res://data/modifiers/fragile_loot.tres"),
+	preload("res://data/modifiers/gale.tres"),
 	preload("res://data/modifiers/blackout.tres"),
 	preload("res://data/modifiers/extra_inspectors.tres"),
 	preload("res://data/modifiers/open_cold_room.tres"),

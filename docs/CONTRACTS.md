@@ -171,6 +171,7 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `sky_chests` | Os `LootItem` da arena que penduram de balões na travessia, depois de todos os outros | `SkyChests` (§4.5) |
 | `fans` e `conveyors` | `industrial_fan.tscn` e `conveyor.tscn` | Os testes |
 | `nest_spots` | `Marker3D` nos módulos, a pelo menos 2 m do chão, com algo sólido embaixo e espaço para um pombo sentado (1,7 × 1,7 × 1,6 m) | `NightEnemies` (§7.15), só os que ficam a até 3 m do chão |
+| `gust_spots` | `Marker3D` na borda do estacionamento, a 3 m do chão, com o `-Z` para dentro da ilha. À frente, chão em toda a largura e em todo o alcance da rajada; `gust_aside_m` atrás, só o abismo | `EdgeGusts` (§7.11), que põe as nuvens da Ventania em três deles |
 | `mannequin_spots` | `Marker3D` no chão da câmara fria, com o `-Z` virado para uma porta e 1,2 × 1,2 × 2 m livres, onde nenhuma armadilha alcança | `NightEnemies`, que põe o Manequim de Vitrine em um deles (§7.15) |
 | `seesaw_spots` | `Marker3D` no chão das caixas, embaixo do teto rasgado, com 1,44 × 3,8 m livres ao longo do `-Z` dele e o céu aberto em cima | `PuzzleSync` (§7.14) |
 | `high_altar_spots` | `Marker3D` no teto das caixas, a 4,86 m do chão, com lugar para um altar. Da gangorra até ele, por cima, não há nada sólido | `PuzzleSync` (§7.14) |
@@ -200,7 +201,7 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | `CosmeticData` | `data/cosmetics/` | `id: StringName`, `display_name: String`, `slot: StringName` (`&"hat"` \| `&"beard"`), `cost: int`, `unlock_hint: String`, `mesh_scene: PackedScene` |
 | `EconomyData` | `data/economy/` | `quota_2_players`, `quota_3_players`, `quota_4_players`, `inspection_fee`, `rescue_cost`, `copy_worth_percent` (todos `PackedInt32Array`), `pure_edition: float`, `anomalous_fusion: float`, `max_page_charges: int`, `max_equipped_pages: int` (§4.4) |
 | `RouteData` | `data/routes/` | `distance_m: float`, `climb_m: float`, `ring_count: int`, `ring_margin_m: float`, `ring_swing_m: float`, `ring_lift_m: float`, `ring_align_deg: float`, `ring_push: float`, `ring_push_s: float`, `debris_per_leg: int`, `debris_near_m: float`, `debris_far_m: float`, `debris_smallest: float`, `debris_largest: float`, `debris_turn_deg_s: float`, `chest_count: int`, `chest_aside_m: float`, `gust_count: int`, `gust_aside_m: float`, `gust_reach_m: float`, `gust_width_m: float`, `gust_push: float`, `gust_rest_s: float`, `gust_warn_s: float`, `gust_blow_s: float`, `raid_s: float` (§4.5) |
-| `RouteModifierData` | `data/modifiers/` | `id: StringName`, `display_name: String`, `description: String`, `risk: int` (1 ou 2), `tier_min: int` (o ciclo a partir do qual ele aparece) (§7.11). Os efeitos, que no valor padrão não mudam nada: `loot_value_mult: float`, `loot_integrity_mult: float`, `extra_loot: int`, `pigeon_flock_bonus: int`, `extra_inspectors: int`, `extra_mannequins: int`, `blackout_enabled: bool`. No M3.4b, com a Ventania: `gust_strength_mult: float` |
+| `RouteModifierData` | `data/modifiers/` | `id: StringName`, `display_name: String`, `description: String`, `risk: int` (1 ou 2), `tier_min: int` (o ciclo a partir do qual ele aparece) (§7.11). Os efeitos, que no valor padrão não mudam nada: `loot_value_mult: float`, `loot_integrity_mult: float`, `extra_loot: int`, `pigeon_flock_bonus: int`, `extra_inspectors: int`, `extra_mannequins: int`, `blackout_enabled: bool`, `gust_strength_mult: float`, `edge_gusts: int` |
 | `NoiseData` | `data/noise/noise.tres` | `horn_m: float`, `bait_m: float`, `copying_m: float`, `sprint_m: float`, `sprint_from_mps: float`, `repeat_s: float` (§5.5) |
 | `EnemyData` | `data/enemies/` | `per_night: int`, `spots: StringName`, `sight_m: float`, `sight_deg: float`, `patrol_mps: float`, `hurry_mps: float`, `patrol_m: float`, `idle_s: float`, `give_up_s: float`, `knocked_s: float`, `is_small: bool` (§7.15) |
 | `SignalData` | `data/signals/` | `title: String`, `icon: Texture2D`, `marks_place: bool` (vale para o lugar que o jogador olha, e não para o mago), `pitch: float` (o som de aviso, mais grave ou mais agudo), `greets: bool` (faz a saudação) (§7.8) |
@@ -315,13 +316,14 @@ Distâncias, forças e tempos ficam todos no `RouteData`.
 | --- | --- | --- |
 | Anel (`Route`, `ring_*`) | Aceso, e um vento atrás da vassoura quando empurra | Quem o cruza a até `ring_align_deg` da reta, na ida ou na volta, ganha `ring_push` m/s² por `ring_push_s`. Torto, só acende o próximo |
 | Destroços (`DebrisField`, `debris_*`) | `debris_per_leg` por trecho, girando devagar | São sólidos: batida balança a vassoura e, mais rápida, custa chapéu e barba (`BroomImpact`, §4.1) |
-| Rajada (`Gust`, `gust_*`) | Uma nuvem de cara emburrada ao lado do trecho. Por `gust_warn_s` ela incha com a legenda "Rajada chegando" e os primeiros riscos mostram por onde o vento vai | Sopra atravessado por `gust_blow_s` e descansa `gust_rest_s`. A força é `gust_push × (1 − wind_resistance)`, em m/s² |
+| Rajada (`Gust`, `gust_*`) | Uma nuvem de cara emburrada ao lado do trecho. Por `gust_warn_s` ela incha com a legenda "Rajada chegando" e os primeiros riscos mostram por onde o vento vai | Sopra atravessado por `gust_blow_s` e descansa `gust_rest_s`. A força é `gust_push × strength × (1 − wind_resistance)`, em m/s². `strength` é 1, menos na Ventania (§7.11) |
 | Baú de balão (`SkyChests`, `chest_*`) | Um baú pendurado de um balão | O guincho o solta, e o balão estoura. Daí em diante é loot como outro qualquer (§7.10). Se cair no caminho, volta a pender de um balão |
 
 - **Controles nunca mudam:** só o host empurra, sempre por fora (`apply_central_force`), e nada vira a vassoura nem troca o que uma tecla faz. A força é por massa, então o empurrão é o mesmo com dois, três ou quatro a bordo. Ancorada, a vassoura não sente nada.
 - **O mesmo relógio:** as rajadas e os destroços usam a hora do `TrapSync` (`beat_s`, §7.13).
 - **Pelo menos um baú fica fora do vento**, para quem quiser pescar com calma.
-- **`Gust` serve fora da travessia:** quem tem uma diz a hora (`run`) e pergunta o vento de um lugar (`wind_at`). É dela que a Ventania (M3.4b) e o M2.18 partem.
+- **`Gust` serve fora da travessia:** quem tem uma diz a hora (`run`) e pergunta o vento de um lugar (`wind_at`). É a mesma que a Ventania põe nas bordas da ilha (§7.11), e é dela que o M2.18 parte.
+- **`Gust.strength`:** multiplica a força, e a nuvem cresce e os riscos correm junto, para quem olha saber antes que ela sopra mais.
 
 `tests/crossing_check.gd` joga a travessia com dois jogos no mesmo PC e um terceiro que entra depois, `tests/crossing_layout_tests.gd` confere os sorteios de 300 noites, e `tests/local_training_check.gd` pesca um baú no treino, com um e com dois jogadores.
 
@@ -977,6 +979,7 @@ Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E o
 | --- | --- | --- | --- |
 | Bandos de Pombos | 1 | Cinco pombos em vez de dois, cada um com o seu ninho | `NightEnemies` (§7.15) |
 | Loot Frágil Valioso | 1 | Cada peça vale 1,5 vez, em moedas inteiras, e cada pancada tira o dobro da integridade | `LootItem`; a pancada em `ItemWorth.wear()` |
+| Ventania (desde o ciclo 2) | 1 | Toda rajada da travessia sopra 1,5 vez mais forte (`gust_strength_mult`), e três nuvens iguais sopram nas bordas da ilha (`edge_gusts`) | `Crossing` (§4.5) e `EdgeGusts` (`scenes/world/edge_gusts.gd`) |
 | Apagão | 2 | Só lanternas e torradeiras iluminam a ilha, e cada mago tem uma lanterna | `Blackout` (`scenes/world/blackout.gd`) |
 | Fiscal em patrulha reforçada | 2 | Três Fiscais em vez de um | `NightEnemies` |
 | Câmara Fria Aberta (desde o ciclo 2) | 2 | Três peças a mais, um destaque e duas sucatas, nos lugares livres da câmara fria e, se faltar, em outros; três Manequins em vez de um | `LootSync` e `NightEnemies` |
@@ -986,7 +989,13 @@ Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E o
   A Guilda empresta uma lanterna a cada mago (`lent_lantern.tscn`), porque a loja não vende equipamento.
   Ela fica presa ao cinto, então não ocupa as mãos, não cai no tombo e não se perde, e volta para a Guilda no começo da noite seguinte.
   Ela ilumina, mas não atrasa a Sombra de Fenda: não está em `warding_lights`, senão a Sombra não assustaria ninguém nessa rota.
-- **Ventania:** o `gale.tres` existe, mas fica fora do sorteio até o M3.4b, para nenhuma rota prometer o que não faz.
+- **Ventania:** é a rajada da travessia, com o mesmo `Gust`, o mesmo `RouteData` e o mesmo aviso de 2 s, visto e ouvido, antes de qualquer força.
+  As nuvens da ilha ficam sobre o abismo e sopram para dentro, então o vento nunca joga ninguém da borda.
+  A seed da noite escolhe três dos seis `gust_spots`, iguais em todos os computadores.
+  Elas sopram uma de cada vez, em rodízio pelo relógio do `TrapSync`: os ventos não se somam, e quem ouve o aviso procura uma nuvem só.
+  Uma parede no caminho do vento abriga, e quem move cada coisa é o mesmo das armadilhas (§7.13).
+  A vassoura sente a borda como sente a travessia, menos o que o `wind_resistance` segura, e ancorada não sente nada.
+  Nenhum controle muda, e nada vira a vassoura.
 - **Modificador novo:** um `.tres` em `data/modifiers/`, uma linha em `RouteChoice.MODIFIERS` e, se o efeito é novo, um campo em `RouteModifierData` e a conta dele em `joined()`. Cada risco precisa de dois ou mais já no ciclo 1.
 - **Testes:** `RoomCheck` zera os efeitos, porque toda noite tem uma rota sorteada. O teste que trata deles responde `true` em `_has_route_effects()`.
 - **Chapéus e barbas:** a compra é do grupo, sai do saldo e quem comprou já sai usando. Depois, cada mago usa o que quiser, e dois podem usar o mesmo. Usar de novo o que está na cabeça devolve o que o mago trouxe.
@@ -994,7 +1003,7 @@ Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E o
 - **Peça (`WornPieces`):** fica nos ossos `HatBone` e `BeardBone` e voa no tombo como a do modelo. Vestir pelo espelho traz de volta a que estava no chão. Ao lado dela, E ou X a põe de volta, e a dica na tela diz isso.
 - **Espelho (`StandingMirror`):** uma segunda câmera desenha o reflexo só com alguém a menos de 7,5 m e o vidro à vista.
 
-`tests/hub_terminals_check.gd` joga tudo isso com três jogos no mesmo PC, e as regras do sorteio estão em `tests/route_choice_tests.gd`.
+`tests/hub_terminals_check.gd` joga tudo isso com três jogos no mesmo PC, e as regras do sorteio estão em `tests/route_choice_tests.gd`. A Ventania tem o seu, `tests/gale_check.gd`, com dois jogos e um terceiro que entra depois.
 
 ### 7.12 Ilha da noite por seed (M3.1)
 
@@ -1054,6 +1063,7 @@ A ordem sai da seed da noite (§7.12), então todo computador põe a mesma armad
 
 - **Nunca mata:** toda armadilha aponta o `-Z` para o meio do módulo (`TrapSync.into_the_room()`), então nenhuma joga alguém por uma porta que dá para o céu.
 - **Quem move o quê:** cada computador move os próprios magos e todo chapéu ou barba solta que mostra, e o host move o resto.
+  O vento do ventilador e o das nuvens da Ventania (§7.11) passam pelo mesmo `WindPush.blow()` (`scenes/world/wind_push.gd`), que também pergunta se uma parede abriga.
   Um inimigo também: a mina o derruba e o vento o leva.
   Só o host decide quando a mina dispara. O estado dela vai no `share_places` (§7.5), e o tombo do mago vai como o das magias (§7.2).
 - **Pisar na mina por trás:** ela deixa de ser sólida quando o prato desce e volta quase 1 s depois do disparo, para o mago voar por cima dela.
@@ -1278,7 +1288,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
     At 1080p Medium, sweep the camera from `(0, 2.6, 12)` in 45° steps and include the headings between −45° and 0°.
     Count the whole frame, including shadows and the HUD, with `Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in Forward+, not the headless surface count.
   - Já chamam: `Haven` (Ilha-Base e estacionamento), `IslandBuilder` (os outros nove módulos), `GreyboxArena`, `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`, desde o M2.12 as partes que se mexem nos itens de uso e a `PowerDoor`, desde o M3.1 `SharedCrate`, `StarMap` e os assentos da vassoura (`BroomCrew.place_seats()`), desde o M3.9 as três armadilhas e desde o M3.10 a porta das placas e a gangorra. Módulo novo não precisa de nada.
-  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.9 a vista mais pesada deu 668 na Ilha-Base, com os quatro carrinhos em casa, e 577 na ilha gerada, com os sete ventiladores soprando (limite 700), contadas num PC sem placa de vídeo. Com a porta das placas e a gangorra do M3.10, 668 e 557, na seed 77. No M3.7, com os dois pombos e o Fiscal à vista, 656 e 569, na seed 7. No M3.8, com o Manequim e a Sombra também à vista, 672 na ilha, na seed 77. No M3.4a, na seed 77, 699 na ilha com os dez inimigos da pior rota lado a lado. Em casa, com os quatro carrinhos ao lado do loot, a conta já dava 754 antes dele, acima do limite, e deu 748 num Apagão e 760 com as 13 peças da Câmara Fria Aberta. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
+  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.9 a vista mais pesada deu 668 na Ilha-Base, com os quatro carrinhos em casa, e 577 na ilha gerada, com os sete ventiladores soprando (limite 700), contadas num PC sem placa de vídeo. Com a porta das placas e a gangorra do M3.10, 668 e 557, na seed 77. No M3.7, com os dois pombos e o Fiscal à vista, 656 e 569, na seed 7. No M3.8, com o Manequim e a Sombra também à vista, 672 na ilha, na seed 77. No M3.4a, na seed 77, 699 na ilha com os dez inimigos da pior rota lado a lado. Em casa, com os quatro carrinhos ao lado do loot, a conta já dava 754 antes dele, acima do limite, e deu 748 num Apagão e 760 com as 13 peças da Câmara Fria Aberta. No M3.4b, na seed 77, 665 em casa, com ou sem a Ventania, e na ilha 594 na pior rota (eram 603) e 595 na pior com a Ventania, porque as nuvens das rajadas não fazem mais sombra. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
 - **Chão e folhas das ilhas (M2.7e):** `island_grass`, `island_leaf`, `island_leaf_light`, `island_rock`, `island_rock_deep` e `island_asphalt` levam a mancha de `ground_noise.tres` em projeção triplanar de mundo.
 - **Clima e preset (`scenes/main/graphics_preset.gd`):** a cena que usa o script tem `WorldEnvironment` e `Sun` como filhos diretos e troca as duas coisas em separado.
   - `mood` (`Mood.WARM`, `Mood.MARKET`, `Mood.BLACKOUT` ou `Mood.COLD`; `-- --mood=market`, `blackout` ou `cold`) escolhe o `Environment`: `base_world_env.tres`, `market_env.tres`, `blackout_env.tres` ou `cold_storage_env.tres`. No Mercadinho o sol é 1,35 vez mais forte e a sombra mais escura; no Apagão (§7.11) e no frio o sol apaga.
@@ -1348,7 +1358,7 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 | :--- | :--- | :--- |
 | `HubIsland` | `Haven` (`scenes/world/hub_island.tscn`) | O gramado em volta do pátio e a vila: a repartição da Guilda, com o balcão da venda (§7.10) e o Mapa Estelar, o canto do espelho com os chapéus e barbas (§7.11), o orelhão e a oficina, com as três vassouras à venda. A bancada de conserto (M2.15) entra ao lado delas, se o M2.0f a aprovar |
 | `Route` | `Route` (`scenes/world/route.gd`), no pouso da base | Põe a ilha onde o `RouteData` diz (§4.5), cria os anéis e espalha pedras e nuvens onde a vassoura não chega. `light_rings(homeward)` recomeça os anéis pelo lado de onde se parte |
-| `Crossing` | `Crossing` (`scenes/world/crossing.gd`), depois da rota e do `TrapSync` | O que acontece no caminho: o empurrão dos anéis, as rajadas, os destroços (`DebrisField`) e os baús de balão (`SkyChests`) (§4.5) |
+| `Crossing` | `Crossing` (`scenes/world/crossing.gd`), depois da rota e do `TrapSync` | O que acontece no caminho: o empurrão dos anéis, as rajadas, os destroços (`DebrisField`) e os baús de balão (`SkyChests`) (§4.5). Na Ventania, também as nuvens das bordas da ilha (`EdgeGusts`, §7.11) |
 | `Route/Island` | `Haven` | A ilha da noite, a partir do módulo 1: o estacionamento, com o pouso, dez `loot_spots`, dois altares, quatro `cart_spots` e uma loja fechada, a `PowerDoor` |
 | `Route/GeneratedModules` | `IslandBuilder` | A passarela e os outros nove módulos, montados atrás do estacionamento pela seed da noite (§7.12) |
 | `PowerDoor` | `scenes/world/power_door.tscn`, dentro do módulo | Uma porta de enrolar sem energia, com um `locked_spots` atrás dela. Sobe com um gerador ligado a até 8 m e desce quando ele para, mas nunca com um mago dentro. Cada computador decide sozinho pelo que já vê, e nada dela trafega |
