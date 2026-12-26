@@ -23,6 +23,10 @@ extends Resource
 @export var extra_mannequins: int = 0
 ## Only lanterns and toasters light the island, and the Guild lends each wizard a lantern.
 @export var blackout_enabled: bool = false
+## Of the push of every gust, on the way and at the edges.
+@export var gust_strength_mult: float = 1.0
+## How many clouds blow at the edges of the island.
+@export var edge_gusts: int = 0
 
 
 static func risk_of(modifiers: Array) -> int:
@@ -41,4 +45,6 @@ static func joined(modifiers: Array) -> RouteModifierData:
 		all.extra_inspectors += modifier.extra_inspectors
 		all.extra_mannequins += modifier.extra_mannequins
 		all.blackout_enabled = all.blackout_enabled or modifier.blackout_enabled
+		all.gust_strength_mult *= modifier.gust_strength_mult
+		all.edge_gusts += modifier.edge_gusts
 	return all

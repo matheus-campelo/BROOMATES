@@ -24,6 +24,9 @@ const LEAN_M: float = 1.4
 
 @export var data: RouteData
 
+## Of the wind of an ordinary night. More of it, and the cloud is larger and its streaks run
+## faster, so that whoever looks knows before it blows.
+var strength: float = 1.0
 var phase: Phase = Phase.REST
 
 var _wind: FanGust = FanGust.new()
@@ -34,6 +37,9 @@ var _wind: FanGust = FanGust.new()
 
 
 func _ready() -> void:
+	for piece: Node in _cloud.find_children("*", "MeshInstance3D", true, false):
+		# Its shadow would fall into the abyss, where nobody sees it.
+		(piece as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	MeshMerge.merge(_cloud, [_mouth], SHOW_M)
 	MeshMerge.merge(_mouth, [], SHOW_M)
 	_wind.name = &"FanGust"
@@ -54,7 +60,7 @@ func run(time_s: float) -> void:
 	if now != phase:
 		phase = now
 		_wind.set_blowing(phase != Phase.REST, HINT_SHARE if phase == Phase.WARN else 1.0,
-				HINT_SPEED if phase == Phase.WARN else 1.0)
+				HINT_SPEED if phase == Phase.WARN else strength)
 		if phase != Phase.REST:
 			_sound(&"gust_breath" if phase == Phase.WARN else &"gust_blow")
 	_puff(at_s)
@@ -66,7 +72,7 @@ func wind_at(place: Vector3) -> Vector3:
 	if (phase != Phase.BLOW or there.z > 0.0 or there.z < -data.gust_reach_m
 			or Vector2(there.x, there.y).length() > data.gust_width_m * 0.5):
 		return Vector3.ZERO
-	return -global_basis.z * data.gust_push
+	return -global_basis.z * data.gust_push * strength
 
 
 ## The cloud swells and leans back with its breath, and empties itself forwards.
@@ -82,7 +88,7 @@ func _puff(at_s: float) -> void:
 		var out: float = minf(blown * 8.0, 1.0)
 		size = FULL.lerp(EMPTY, out).lerp(Vector3.ONE, smoothstep(0.6, 1.0, blown))
 		lean = lerpf(LEAN_M, -LEAN_M, out) * (1.0 - smoothstep(0.6, 1.0, blown))
-	_cloud.scale = size
+	_cloud.scale = size * sqrt(strength)
 	_cloud.position.z = lean
 	_cloud.rotation.z = 0.05 * sin(at_s * 42.0) * breath * float(phase == Phase.WARN)
 	_mouth.scale = Vector3.ONE * lerpf(0.45, 1.0, minf(blown * 8.0, 1.0)

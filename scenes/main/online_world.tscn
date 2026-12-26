@@ -49,6 +49,7 @@
 [ext_resource type="Script" path="res://scenes/world/crossing.gd" id="50"]
 [ext_resource type="Script" path="res://scenes/world/debris_field.gd" id="51"]
 [ext_resource type="Script" path="res://scenes/world/sky_chests.gd" id="52"]
+[ext_resource type="Script" path="res://scenes/world/edge_gusts.gd" id="53"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -259,6 +260,9 @@ script = ExtResource("51")
 
 [node name="SkyChests" type="Node" parent="Crossing"]
 script = ExtResource("52")
+
+[node name="EdgeGusts" type="Node3D" parent="Crossing"]
+script = ExtResource("53")
 
 [node name="NightSale" type="Node" parent="."]
 script = ExtResource("32")

@@ -6,11 +6,10 @@ extends RefCounted
 ## works the routes out of the same number.
 
 const NIGHTS: int = 300
-## The cold room waits for the second cycle (docs/CONTRACTS.md 4), and the gale for the wind it
-## promises (7.11).
+## The cold room and the gale wait for the second cycle (docs/CONTRACTS.md 7.11).
 const FIRST_CYCLE: Array = [&"blackout", &"extra_inspectors", &"fragile_loot", &"pigeon_flocks"]
-const LATER: Array = [&"blackout", &"extra_inspectors", &"fragile_loot", &"open_cold_room",
-		&"pigeon_flocks"]
+const LATER: Array = [&"blackout", &"extra_inspectors", &"fragile_loot", &"gale",
+		&"open_cold_room", &"pigeon_flocks"]
 
 
 static func run(equal: Callable) -> void:

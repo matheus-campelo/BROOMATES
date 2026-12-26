@@ -9,9 +9,10 @@ extends Node3D
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- Broom, VfxDirector
 ##       |- Route > Rings; TrapSync, whose clock this shares; LootSync
-##       '- Crossing (Node3D, after all of them, over the Route)
-##          |- DebrisField, SkyChests
-##          '- Gust, gust_count of them, made here
+##       |- Crossing (Node3D, after all of them, over the Route)
+##       |  |- DebrisField, SkyChests, EdgeGusts
+##       |  '- Gust, gust_count of them, made here
+##       '- RouteChoice, whose gale blows harder and also at the edges of the island
 
 const GUST: PackedScene = preload("res://scenes/world/gust.tscn")
 ## The tail wind of a ring: how far behind the broom it begins, and how loud it is.
@@ -37,6 +38,8 @@ var _tail_wind: FanGust = FanGust.new()
 @onready var _traps: TrapSync = $"../TrapSync"
 @onready var _debris: DebrisField = $DebrisField
 @onready var _chests: SkyChests = $SkyChests
+@onready var _edges: EdgeGusts = $EdgeGusts
+@onready var _routes: RouteChoice = $"../RouteChoice"
 
 
 func _ready() -> void:
@@ -52,6 +55,8 @@ func _ready() -> void:
 	_route.ring_passed.connect(_on_ring_passed)
 	_game.phase_changed.connect(_lay.unbind(1))
 	_lay()
+	_routes.tonight_changed.connect(_follow_route)
+	_follow_route()
 	if multiplayer.is_server():
 		# After LootSync, which has emptied the last night's chests by then.
 		_game.night_started.connect(_hang_chests.unbind(2))
@@ -65,6 +70,7 @@ func _physics_process(delta: float) -> void:
 	for index: int in _gusts.size():
 		_gusts[index].run(_traps.beat_s
 				+ _route.data.gust_cycle_s() * index / _gusts.size())
+	_edges.run(_traps.beat_s)
 	_push_left_s = maxf(_push_left_s - delta, 0.0)
 	if _broom.is_anchored() or _push_from.distance_to(_broom.global_position) > PUSH_ENDS_M:
 		_push_left_s = 0.0
@@ -79,7 +85,7 @@ func _physics_process(delta: float) -> void:
 ## m/s2: the wind of every cloud, less what this broom resists, and the ring's push.
 func _accel() -> Vector3:
 	var wind: Vector3 = Vector3.ZERO
-	for gust: Gust in _gusts:
+	for gust: Gust in _gusts + _edges.gusts:
 		wind += gust.wind_at(_broom.global_position)
 	wind *= 1.0 - _broom.data.wind_resistance
 	return wind + _push_way * _route.data.ring_push * float(_push_left_s > 0.0)
@@ -107,6 +113,12 @@ func _lay() -> void:
 	_debris.lay(_layout.debris, _layout.sizes)
 	for index: int in _gusts.size():
 		_gusts[index].transform = _layout.gusts[index]
+
+
+func _follow_route() -> void:
+	for gust: Gust in _gusts:
+		gust.strength = _routes.tonight.gust_strength_mult
+	_edges.lay(_route.data, _routes.tonight, _route.island_builder.base_seed)
 
 
 func _hang_chests() -> void:
