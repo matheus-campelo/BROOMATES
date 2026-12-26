@@ -960,7 +960,7 @@ visibility_range_end = 35
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.6, 1.97, -1.9)
 
 [node name="PostIt" parent="Office" instance=ExtResource("43")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.62, 2.7, -1.71)
+transform = Transform3D(-1.25, 0, 0, 0, 1.25, 0, 0, 0, -1.25, 1.62, 2.82, -1.71)
 words = "três magias do mesmo
 tema valem muito mais.
 duas duplas, um pouco.
