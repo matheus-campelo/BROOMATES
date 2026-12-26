@@ -629,7 +629,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
   - Resultado: o chapéu e a barba de cada convidado continuam nele na sessão seguinte, guardados no save do host pela identidade do jogador. Continuam voando no tombo e sendo roubados pelo pombo.
     O save antigo abre inteiro, e um estragado cai no backup.
     A cada venda o host ganha uma linha em `user://economy_log.csv`, com quantos jogavam, o que livro e loot renderam, a cota e se havia baú-balão. O jogo não envia nem lê o arquivo, e nele não há nome de ninguém.
-    A quarta estrela do Mapa Estelar é a Expedição Diária: no mesmo dia UTC todos os grupos têm a mesma ilha, com o mesmo loot, as mesmas armadilhas, os mesmos inimigos e a mesma rota.
+    A quarta estrela do Mapa Estelar é a Expedição Diária: no mesmo dia UTC todos os grupos têm a mesma travessia e a mesma ilha, com o mesmo loot, as mesmas armadilhas, os mesmos inimigos e a mesma rota.
     A Rádio Fenda FM tem uma placa em casa e outra no estacionamento, e anuncia os modificadores da rota na saída e o fechamento a 60 s do fim, com legenda. O Barnabé deixou três post-its: na balança da venda, na câmara fria e nos caixas.
     Tudo vale também no treino do mesmo PC, com um e com dois jogadores. Só o registro fica de fora dele.
     Contratos em `docs/CONTRACTS.md` §3, §4, §5.2, §5.3, §7.8, §7.10, §7.11, §7.12, §7.15, §7.16, §8 e §8.1.

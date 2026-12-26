@@ -8,7 +8,7 @@ extends Node
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- GreyboxArena, Broom > Winch
 ##       |- Crates > LootItem in the group sky_chests, after all the others; CrateSync
-##       |- LootSync, which empties every LootItem as a night begins
+##       |- LootSync, which empties every LootItem as the island changes
 ##       '- Crossing > SkyChests (this)
 
 const GROUP: StringName = &"sky_chests"
@@ -34,7 +34,7 @@ func _ready() -> void:
 		_arena.body_returned.connect(_on_body_returned)
 
 
-## All of them, on new balloons. The last night's are in LootSync's hands until then.
+## All of them, on new balloons. The last island's are in LootSync's hands until then.
 func hang(spots: Array[Vector3]) -> void:
 	_spots = spots
 	_hanging.clear()

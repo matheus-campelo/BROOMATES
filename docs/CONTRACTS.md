@@ -408,7 +408,7 @@ Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os
 | `nights` | Quantas noites a partida já começou. Ao contrário de `night`, nunca volta atrás, nem quando o grupo perde o ciclo. Com a seed, decide a ilha (§7.12) |
 | `daily` | O dia UTC, contado desde 1970, da Expedição Diária que o grupo escolheu; 0 na ilha do próprio grupo. Volta a 0 a cada noite nova |
 | `visit(day)` | Troca a ilha da mesma noite: a da Expedição Diária daquele dia ou, com 0, de novo a do grupo. Só na preparação. Livro, magias, rotas e `nights` ficam como estão |
-| `island_changed` | Só no host: há outra ilha para preencher, em toda noite nova e a cada `visit`, e no host ela já está de pé. Um convidado pode ainda não ter a dele. Quem põe peças, carrinhos e inimigos escuta este sinal |
+| `island_changed` | Só no host: há outra ilha para preencher, em toda noite nova e a cada `visit`, e no host ela já está de pé. Um convidado pode ainda não ter a dele. Quem põe peças, carrinhos, baús de balão e inimigos escuta este sinal |
 | `count_players()` | Quantos estão ligados à sala, até quem ainda carrega a partida. Decide a cota na primeira noite e é o que o registro da renda anota (§8.1) |
 | `depart()`, `come_home()`, `end_night()` | Um passo da noite cada um, nessa ordem. Fora da vez devolvem `false` e nada muda |
 | `start_night(cycle, night)` | Põe o grupo em casa, antes daquela noite. É por aqui que o save (M2.2) retoma |
@@ -980,7 +980,7 @@ Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E o
 - **As três rotas:** `RouteChoice.routes_of(draw, cycle)` dá as mesmas em todos os computadores. Os modificadores valem 1 ou 2 de risco, e o risco da rota é a soma: a primeira tem um de 1, a segunda um de 2, a terceira um de cada. Nenhum aparece em duas rotas.
 - **Escolha do grupo:** uma só, de quem mexer por último, até a vassoura sair. Sem ninguém mexer, vale a de menor risco.
 - **Expedição Diária da A.R.C.A. (M3.11):** a quarta estrela do mapa.
-  No mesmo dia UTC, todo grupo do mundo encontra a mesma ilha, as mesmas peças, armadilhas e inimigos nos mesmos lugares, e a mesma rota.
+  No mesmo dia UTC, todo grupo do mundo encontra a mesma travessia (§4.5), a mesma ilha, as mesmas peças, armadilhas e inimigos nos mesmos lugares, e a mesma rota.
   Tudo sai de `IslandLayout.seed_of_day(day)`, sem servidor e sem salvar nada.
   O risco muda com o dia, de 1 a 3, e os modificadores são sempre os do ciclo 1, para o ciclo do grupo não mudar a rota.
   O dia é o do relógio do host, então um convidado com o relógio errado voa a mesma.
@@ -1302,7 +1302,7 @@ Uma linha por noite vendida, colunas separadas por `;`, na ordem de `EconomyLog.
 | `balance` | O saldo logo depois da venda, antes de a cota ser cobrada |
 | `fee`, `quota` | A Taxa de Vistoria e a cota do ciclo |
 | `outcome` | `night`, ou na terceira noite `quota_paid` ou `quota_missed` |
-| `balloon_chests` | Quantos itens `balloon_chest` havia no loot da noite quando a vassoura saiu. Zero até o M2.11: as noites com eles rendem mais e não se misturam com as outras |
+| `balloon_chests` | Quantos baús de balão (§4.5) havia quando a vassoura saiu, pescados ou não. As noites com eles podem render mais e não se misturam com as que não têm |
 
 - **Só jogo de verdade:** o treino no mesmo PC não grava, e um script de `SceneTree` só grava se escolher outro `EconomyLog.path`.
 - **Disco recusou:** a venda segue e o log do jogo ganha um aviso. Se o disco enche no meio da linha, o pedaço dela sai do arquivo, para não estragar a da noite seguinte.

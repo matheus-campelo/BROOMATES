@@ -39,7 +39,7 @@ func _play() -> void:
 	await _enter_with(2)
 	await _two_keep_a_page()
 	await _open_game(THIRD)
-	await _three_on_the_daily_with_chests()
+	await _three_on_the_daily()
 	await _one_of_three_drops_out()
 	await _enter_with(4)
 	await _four_pay_the_quota()
@@ -60,27 +60,23 @@ func _two_keep_a_page() -> void:
 	for page: int in 3:
 		await _tap(HOST, KEY_E)
 		await _wait(0.2)
-	await _sells("2;1;1;%s;0;3;1;140;50;190;190;0;900;night;0" % _names(
+	await _sells("2;1;1;%s;0;3;1;140;50;190;190;0;900;night;2" % _names(
 			RouteChoice.routes_of(DRAW, 1)[BOTH]), "a pair, its route, the page it kept and what it earned")
 
 
 ## The chests are gone when they come home, but they were there to be found. The third is in the
 ## room when the broom leaves, still loading the match.
-func _three_on_the_daily_with_chests() -> void:
+func _three_on_the_daily() -> void:
 	var day: int = RouteChoice.today()
 	_game.visit(day)
 	_routes_of_night()._tell(DRAW, RouteChoice.DAILY)
-	# The real item comes with the crossing (M2.11).
-	var chest: ItemData = load("res://data/items/%s.tres" % SCRAP[CAN]).duplicate()
-	chest.id = &"balloon_chest"
-	_sync().lay_out([chest, load("res://data/items/%s.tres" % SCRAP[BATTERY]), chest])
 	_equal((current_scene.get_node(^"WizardCrew") as WizardCrew).get_guests().size(), 1,
 			"the broom leaves before the third is on the island")
 	_game.depart()
 	await _enter_with(3)
 	_come_home_with([BOTTLES])
 	await _sells("3;1;2;%s;1;0;0;0;45;45;235;0;900;night;2" % _names(
-			RouteChoice.daily_route(day)), "three, on a Daily Expedition with two balloon chests")
+			RouteChoice.daily_route(day)), "three, on a Daily Expedition, which has its two balloon chests too")
 
 
 func _one_of_three_drops_out() -> void:
@@ -89,7 +85,7 @@ func _one_of_three_drops_out() -> void:
 	_probe.crash_game.rpc_id(_net.peer_at(THIRD))
 	await _until(func() -> bool: return _net.peer_at(THIRD) == 0, NOTICED_SEC)
 	_come_home_with([])
-	await _sells("3;1;3;%s;0;0;0;0;0;0;235;0;900;quota_missed;0" % _names(
+	await _sells("3;1;3;%s;0;0;0;0;0;0;235;0;900;quota_missed;2" % _names(
 			RouteChoice.routes_of(DRAW, 1)[BOTH]), "still three after one dropped out, and the quota missed")
 
 
@@ -97,10 +93,11 @@ func _four_pay_the_quota() -> void:
 	_game.start_night(1, 3)
 	_economy.balance = 1255
 	_routes_of_night()._tell(DRAW, BOTH)
+	_lay_out([])
 	_game.depart()
 	_come_home_with([BOTTLES])
 	await _sells("4;1;3;%s;0;0;0;0;45;45;1300;0;1300;quota_paid;0" % _names(
-			RouteChoice.routes_of(DRAW, 1)[BOTH]), "four, who paid theirs")
+			RouteChoice.routes_of(DRAW, 1)[BOTH]), "four, who paid theirs on a night without any chest")
 
 
 func _a_disk_that_refuses_stops_nobody() -> void:

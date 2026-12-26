@@ -12,16 +12,14 @@ extends Node
 
 enum Outcome { NIGHT, QUOTA_PAID, QUOTA_MISSED }
 
-## The item over the crossing (docs/PROGRESS.md, M2.11), which would explain a richer night.
-const BALLOON_CHEST: StringName = &"balloon_chest"
-
 const MARKS: Array[String] = ["VENDIDO", "COTA PAGA", "EM DÍVIDA"]
 
 var _torn: int = SaleCounter.NO_PAGE
 var _is_full: bool = false
 ## Host only.
 var _stamps: NightStamps = null
-## Host only, both when the broom left: whoever drops out on the way does not lower the quota.
+## Host only, both when the broom left: whoever drops out on the way does not lower the quota,
+## and the chests over the crossing may explain a richer night.
 var _players: int = 0
 var _chests: int = 0
 
@@ -152,7 +150,7 @@ func _count_who_leaves(phase: StringName) -> void:
 	if phase == GameManagerNode.EXPEDITION:
 		_players = _game.count_players()
 		_chests = _loot.loot.filter(func(item: LootItem) -> bool:
-			return item.data != null and item.data.id == BALLOON_CHEST).size()
+			return item.data == SkyChests.CHEST).size()
 
 
 ## Of EconomyLog.COLUMNS, what the next night changes.
