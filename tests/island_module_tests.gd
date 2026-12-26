@@ -59,7 +59,7 @@ func run(tree: SceneTree, equal: Callable) -> void:
 				"%s: on foot from one way in to all the others, the loot and the altars" % file)
 		equal.call(_empty_groups(module), [], "%s: has loot, an altar, traps and nests" % file)
 		equal.call(_misplaced(module), [], "%s: its traps, its nests and whoever copies at its altar fit where they go" % file)
-		equal.call(_moved_by_traps(module), [], "%s: no trap moves what waits for the group" % file)
+		equal.call(_moved_by_traps(module), [], "%s: no trap moves what waits for the group, nor blows at another trap" % file)
 		equal.call(await _cut_off_by_traps(module), [], "%s: and there is a way around the traps" % file)
 		equal.call(_no_room_for_later(module), [],
 				"%s: mannequins, seesaw, high altar, plates and their door fit where they go" % file)
@@ -204,11 +204,13 @@ func _is_shut_from(altar: Node3D, seesaw: Node3D) -> bool:
 				Transform3D(Basis.IDENTITY, (way[0] + way[1]) * 0.5 - Vector3.UP * length.y * 0.5)))
 
 
-## The places of loot and carts that a trap would empty before anybody comes.
+## The places of loot and carts that a trap would empty before anybody comes, and of another
+## trap: a fan there would blow whoever flies off a mine back onto it.
 func _moved_by_traps(module: Node3D) -> Array:
-	return (_in_group(module, &"loot_spots") + _in_group(module, &"cart_spots")).filter(
-			func(there: Node3D) -> bool: return _in_group(module, &"trap_spots").any(
-					func(spot: Marker3D) -> bool: return TRAP_REACH.has_point(
+	var traps: Array = _in_group(module, &"trap_spots")
+	return (_in_group(module, &"loot_spots") + _in_group(module, &"cart_spots") + traps).filter(
+			func(there: Node3D) -> bool: return traps.any(
+					func(spot: Marker3D) -> bool: return spot != there and TRAP_REACH.has_point(
 							there.global_position * TrapSync.into_the_room(spot)))
 	).map(module.get_path_to)
 

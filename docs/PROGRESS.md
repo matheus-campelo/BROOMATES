@@ -517,7 +517,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     O ventilador pisca e acelera antes de soprar magos, loot e chapéus. A mina desce com o peso, dispara com o som de mola e faz o mago voar por cima dela. A esteira só se vence correndo.
     Nenhuma mata nem joga alguém no céu, e todas funcionam também no treino do mesmo PC, com um e com dois jogadores.
     O Ímã Caótico puxa as minas, que disparam embaixo de quem as chamou.
-    Dois pontos de loot, um na câmara fria e um no escritório do cofre, saíram da frente das armadilhas.
+    Dois pontos de loot, um na câmara fria e um no escritório do cofre, saíram da frente das armadilhas. No depósito, um lugar de armadilha saiu da frente do outro.
     Contratos em `docs/CONTRACTS.md` §1, §3, §7.5 e §7.13.
   - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos em casa, num PC sem placa de vídeo: 668 na Ilha-Base, como antes deste item, e 577 na ilha gerada com os sete ventiladores soprando, que na mesma seed tinha 504. O limite é 700.
     As armadilhas somem a 60 m. O estacionamento não ganhou nenhum triângulo, porque elas entram no mundo e não na cena do módulo.
