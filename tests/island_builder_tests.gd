@@ -99,7 +99,7 @@ func _test_on_foot(tree: SceneTree, route: Route) -> void:
 	await tree.physics_frame
 	var landing: Vector3 = (route.island.get_node(^"SpawnPoints/SpawnPointP1") as Node3D).global_position
 	landing.y = route.island.global_position.y
-	var floor_there: Array[Vector3] = IslandModuleTests.walked_from(route.island, landing)
+	var floor_there: Array[Vector3] = FreeRoom.walked_from(route.island, landing)
 	var unseen: Array = route.island_builder.built_modules.filter(func(module: Node3D) -> bool:
 		return not floor_there.any(func(here: Vector3) -> bool:
 			return here.distance_to(module.global_position) < CELL_M * 0.4)

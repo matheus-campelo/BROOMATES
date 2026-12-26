@@ -511,7 +511,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
   - Arquivos: `scenes/enemies/variants/` (2 cenas)
   - Pronto quando: Manequim congela só por LOS da cabeça do mago (raycast layers 1/6/10, cone ~100°, até 35 m, nunca frustum da câmera), sem LOS move-se rápido com som seco e aplica agarre de susto + arremesso; Sombra de Fenda surge ao zerar o timer, atravessa paredes forçando evacuação e só pode ser atrasada com luz.
 - [x] **M3.9 — 3 armadilhas (Ventilador, Mina de Mola, Esteira)** · branch: `m3/traps`
-  - Arquivos: em `scenes/traps/`, `industrial_fan.tscn`, `spring_mine.tscn`, `conveyor.tscn` e `trap_sync.gd` (sorteia e sincroniza); o vento em `scenes/vfx/vfx_fan_gust.tscn`; a esteira que corre em `assets/materials/trap_conveyor_belt.tres`; teste `tests/traps_check.gd` no CI
+  - Arquivos: em `scenes/traps/`, `industrial_fan.tscn`, `spring_mine.tscn`, `conveyor.tscn` e `trap_sync.gd` (sorteia e sincroniza); o vento em `scenes/vfx/vfx_fan_gust.tscn`; a esteira que corre em `assets/materials/trap_conveyor_belt.tres`; testes `tests/traps_check.gd` no CI e `tests/free_room.gd`, que acha onde há espaço em um módulo
   - Pronto quando: cada armadilha afeta magos, chapéus e loot conforme matriz de colisão §1, sincronizada pelo host.
   - Resultado: andar pelo mercado agora tem risco. Cada noite a seed espalha sete minas, sete ventiladores e seis esteiras pelos vinte lugares dos dez módulos.
     O ventilador pisca e acelera antes de soprar magos, loot e chapéus. A mina desce com o peso, dispara com o som de mola e faz o mago voar por cima dela. A esteira só se vence correndo.
