@@ -19,14 +19,25 @@ static func add(night: Dictionary[String, Variant]) -> void:
 	# As in SaveManager: a check must not write among the nights that somebody played.
 	if path == FILE_PATH and Engine.get_main_loop().get_script() != null:
 		return
-	var is_new: bool = not FileAccess.file_exists(path)
 	var file: FileAccess = FileAccess.open(path,
-			FileAccess.WRITE if is_new else FileAccess.READ_WRITE)
-	if file == null:
+			FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
+	if file == null or not _takes(file, night):
 		push_warning("%s could not be written." % path)
-		return
-	if is_new:
-		file.store_csv_line(COLUMNS, SEPARATOR)
+
+
+static func _takes(file: FileAccess, night: Dictionary[String, Variant]) -> bool:
+	var start: int = file.get_length()
 	file.seek_end()
+	if start == 0:
+		file.store_csv_line(COLUMNS, SEPARATOR)
 	file.store_csv_line(PackedStringArray(Array(COLUMNS).map(
 			func(column: String) -> String: return str(night[column]))), SEPARATOR)
+	# Godot answers that it stored what still waits in memory. A full disk only shows in how long
+	# the file is once it had to be written.
+	var end: int = file.get_position()
+	file.flush()
+	if file.get_length() == end:
+		return true
+	# Half a line would run into the next night's.
+	file.resize(start)
+	return false

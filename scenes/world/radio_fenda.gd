@@ -33,6 +33,7 @@ const MUZAK_DRIFT: float = 0.025
 const DRIFT_HZ: float = 0.35
 
 var _told: Array = []
+var _is_closing: bool = false
 var _announcing: Tween = null
 var _muzak: Array[AudioStreamPlayer3D] = []
 var _time_s: float = 0.0
@@ -48,10 +49,7 @@ func _ready() -> void:
 		_muzak[-1].volume_db = MUZAK_DB
 		_muzak[-1].play()
 	_routes.tonight_changed.connect(_follow_route)
-	_game.storm_timer_updated.connect(func(seconds_left: float) -> void:
-		if int(seconds_left) == CLOSING_S:
-			_show(CLOSING)
-			_announce([CLOSING]))
+	_game.storm_timer_updated.connect(_follow_storm)
 	_follow_route()
 
 
@@ -64,13 +62,25 @@ func _process(delta: float) -> void:
 func _follow_route() -> void:
 	if _game.phase != GameManagerNode.EXPEDITION:
 		_told = []
+		_is_closing = false
 		_show(DAILY if _game.daily > 0 else AT_HOME[_game.nights % AT_HOME.size()])
 	elif _told != _routes.flown:
 		_told = _routes.flown
 		var words: Array = _told.map(func(modifier: RouteModifierData) -> String:
 			return modifier.announcement)
-		_show("\n".join(words))
+		if not _is_closing:
+			_show("\n".join(words))
 		_announce(words)
+
+
+## Whoever enters in the last minute finds the closing on the board like everybody, but the 60
+## seconds of the announcement are gone.
+func _follow_storm(seconds_left: float) -> void:
+	_is_closing = seconds_left <= CLOSING_S
+	if _is_closing:
+		_show(CLOSING)
+	if int(seconds_left) == CLOSING_S:
+		_announce([CLOSING])
 
 
 func _show(words: String) -> void:

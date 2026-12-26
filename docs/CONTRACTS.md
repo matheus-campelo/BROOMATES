@@ -409,7 +409,8 @@ Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os
 | `nights` | Quantas noites a partida já começou. Ao contrário de `night`, nunca volta atrás, nem quando o grupo perde o ciclo. Com a seed, decide a ilha (§7.12) |
 | `daily` | O dia UTC, contado desde 1970, da Expedição Diária que o grupo escolheu; 0 na ilha do próprio grupo. Volta a 0 a cada noite nova |
 | `visit(day)` | Troca a ilha da mesma noite: a da Expedição Diária daquele dia ou, com 0, de novo a do grupo. Só na preparação. Livro, magias, rotas e `nights` ficam como estão |
-| `island_changed` | Só no host: há outra ilha para preencher, em toda noite nova e a cada `visit`. Quem põe peças, carrinhos e inimigos escuta este sinal |
+| `island_changed` | Só no host: há outra ilha para preencher, em toda noite nova e a cada `visit`, e no host ela já está de pé. Um convidado pode ainda não ter a dele. Quem põe peças, carrinhos e inimigos escuta este sinal |
+| `count_players()` | Quantos estão ligados à sala, até quem ainda carrega a partida. Decide a cota na primeira noite e é o que o registro da renda anota (§8.1) |
 | `depart()`, `come_home()`, `end_night()` | Um passo da noite cada um, nessa ordem. Fora da vez devolvem `false` e nada muda |
 | `start_night(cycle, night)` | Põe o grupo em casa, antes daquela noite. É por aqui que o save (M2.2) retoma |
 | `call_storm(seconds)` | Começa o relógio da raid. Só na expedição e uma vez por noite: pousar na ilha de novo devolve `false` e não dá mais tempo |
@@ -935,7 +936,7 @@ Só o host mede dano, vende e soma. Os outros pedem e mostram.
 | `BroomShop.share_purchase` | host→cliente, `reliable` | `id: StringName` | A compra foi feita | Só o host pode chamar. Só o carimbo, o som e, para quem não está diante do estande, o aviso: a vassoura em si vem no `share_night` |
 
 - **`LootItem`** (`scenes/objects/loot_item.tscn`): uma caixa da §7.5 com um `ItemData`. Mão, cesto, guincho e magias servem para ele sem código próprio. Um item novo é um `.tres` e uma cena com a forma.
-- **Piscina da noite (M2.12):** a cada noite o host sorteia com o `NightPool` (`scenes/objects/loot/night_pool.gd`) de 6 a 10 peças, das quais 1 a 3 são destaques, sem repetir. Os `LootItem` da ilha são sempre 13, três deles para o que a rota acrescenta (§7.11), e mais dois são os baús de balão da travessia (§4.5), que o sorteio nunca tira; os que sobram ficam vazios, sem forma, sem colisão e fora do grupo `grabbable`. Cada peça começa inteira em um `loot_spots`, e nada da noite anterior continua, vendido ou não. Os carrinhos (§7.5) voltam para os `cart_spots` na mesma hora.
+- **Piscina da noite (M2.12):** a cada noite o host sorteia com o `NightPool` (`scenes/objects/loot/night_pool.gd`) de 6 a 10 peças, das quais 1 a 3 são destaques, sem repetir. Os `LootItem` da ilha são sempre 13, três deles para o que a rota acrescenta (§7.11), e mais dois são os baús de balão da travessia (§4.5), que o sorteio nunca tira; os que sobram ficam vazios, sem forma, sem colisão e fora do grupo `grabbable`. Cada peça começa inteira em um `loot_spots`, e nada da noite anterior continua, vendido ou não. O sorteio sai da seed da ilha (§7.12): voltar da Expedição Diária para a ilha do grupo traz de volta as mesmas peças, nos mesmos lugares. Os carrinhos (§7.5) voltam para os `cart_spots` na mesma hora.
 - **Sucata:** Lata vencida 15, Peça quebrada 25, Bateria de carro 35 e Engradado de garrafas 45, que pede as duas mãos. É sempre mais da metade da noite.
 - **Destaques:** os seis itens de uso da tabela abaixo. A chance de cada quantidade fica em `HIGHLIGHT_ODDS`, e a de cada item, no `spawn_weight`. Com os pesos de hoje a média é de 35 moedas por peça (281 por noite), medida em 200 mil sorteios; `tests/night_pool_tests.gd` reprova fora de 33,5 a 36,5. **Item novo ou peso novo refaz essa conta.**
 - **Atrás da porta:** na noite que tem gerador, a peça mais valiosa fora ele espera no `locked_spots`, dentro da loja que só o gerador abre (§12.1). Sem gerador, nada nasce ali.
@@ -989,6 +990,7 @@ Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E o
 - **Efeitos (M3.4a):** `RouteChoice.tonight` é um `RouteModifierData` com a soma do que os modificadores da rota fazem, igual em todos os computadores e sem RPC próprio: cada um o calcula do mesmo sorteio.
   Vale da saída da vassoura até a noite seguinte; na preparação não muda nada.
   Quem aplica escuta `tonight_changed`, que pode vir repetido, e quem entra no meio recebe tudo com o `share_route`.
+  Até ele chegar não há rota nenhuma, mesmo com a vassoura já na viagem.
   O host decide inimigos e peças; preço, ninhos e luz cada computador aplica sozinho.
 
 | Modificador | Risco | O que muda | Quem aplica |
@@ -1250,7 +1252,7 @@ Nada delas trafega: cada computador as tira do que já sabe.
 - **A placa de cada rádio** mostra o último aviso: em casa, um dos cinco recados da A.R.C.A., um por noite, ou o da Expedição Diária quando o grupo a escolhe; na viagem, os modificadores da rota; no fim, o fechamento.
 - **Anúncios:** na saída da vassoura, o `announcement` de cada modificador da rota (§4), um a cada 6 s; e, com 60 s de tempestade pela frente, o fechamento da loja.
   Cada um toca o ding-dong e a voz de alto-falante para todos, onde estiverem, e vira legenda sem seta (§7.8).
-  Quem entra no meio da viagem ouve os da rota ao chegar.
+  Quem entra no meio da viagem ouve os da rota ao chegar, só depois de o host contar qual é, e no último minuto encontra o fechamento já na placa.
 - **Modificador novo** precisa do seu `announcement`, em duas linhas curtas.
 - **`PostIt`** (`scenes/world/post_it.tscn`): um papel na parede com `words`, assinado pelo Barnabé, Turma 42.
   Há três: em cima da balança da venda (o livro com três magias do mesmo tema), na câmara fria (o Manequim) e nos caixas (a gangorra).
@@ -1268,7 +1270,7 @@ Nada delas trafega: cada computador as tira do que já sabe.
 - **Versão 2 (M3.11):** entrou `cosmetics_of_guests`, o que cada convidado usa.
   O save da versão 1 abre inteiro, com todos os convidados vestidos como vieram, e o arquivo só passa para a versão 2 na próxima gravação, que deixa o antigo como backup.
   Um jogo mais antigo não lê a versão 2: ele abre o backup, se ainda for da versão 1, ou começa do zero.
-  A identidade no save é o resumo SHA-256 da chave do convidado na rede local, ou o Steam ID; a chave nunca sai do computador dele (§7).
+  A identidade no save é a estável do §7, a mesma que os outros clientes recebem. A credencial que a prova não vai para o save.
 - **Limite (M2.2):** o Godot não tem como mandar o disco gravar na hora. Uma queda de energia logo depois de salvar pode estragar o arquivo mais novo, e aí vale o backup.
 - **Fechar no meio da noite:** o save guarda a noite, não a fase. Ao voltar, o grupo está em casa antes daquela noite, com as moedas que tinha ao fechar, como já acontece ao sair da sala (§5.3).
 - Mudança de schema incrementa `version` e traz migração em `SaveFile`, testada com um arquivo de verdade da versão anterior (`tests/save_file_tests.gd`), no mesmo PR.
@@ -1291,7 +1293,7 @@ Uma linha por noite vendida, colunas separadas por `;`, na ordem de `EconomyLog.
 | `day_utc` | A data, `AAAA-MM-DD` em UTC |
 | `version` | A versão do jogo, porque preço e loot mudam entre versões |
 | `room` | A seed da sala: junta as noites de um grupo enquanto a sala existe |
-| `players` | 2, 3 ou 4: quantos estavam na sala quando a vassoura saiu. Quem caiu no caminho conta, porque a cota não baixa por isso |
+| `players` | 2, 3 ou 4: quantos estavam na sala quando a vassoura saiu, até quem ainda carregava a partida, como na conta da cota. Quem caiu no caminho conta, porque a cota não baixa por isso |
 | `cycle`, `night` | O ciclo e a noite, de 1 a 3 |
 | `route` | Os `id` dos modificadores da rota, com `+` entre eles |
 | `daily` | 1 na Expedição Diária |
@@ -1303,9 +1305,12 @@ Uma linha por noite vendida, colunas separadas por `;`, na ordem de `EconomyLog.
 | `balloon_chests` | Quantos baús-balão havia quando a vassoura saiu. Zero até o M2.11: as noites com eles rendem mais e não se misturam com as outras |
 
 - **Só jogo de verdade:** o treino no mesmo PC não grava, e um script de `SceneTree` só grava se escolher outro `EconomyLog.path`.
-- **Disco recusou:** a venda segue e o registro do jogo ganha um aviso.
+- **Disco recusou:** a venda segue e o log do jogo ganha um aviso. Se o disco enche no meio da linha, o pedaço dela sai do arquivo, para não estragar a da noite seguinte.
+  Um arquivo que ficou vazio ganha o cabeçalho na próxima noite.
 - **Como usar:** a meta é 65 a 75% dos grupos pagarem o Ciclo 1, contada separada para 2, 3 e 4 jogadores.
-  É a parte das linhas com `cycle` 1 e `night` 3 em que `outcome` é `quota_paid`.
+  Uma linha com `cycle` 1 e `night` 3 é uma tentativa, não um grupo: quem não paga volta ao Ciclo 1 e deixa outra.
+  O arquivo também não diz quem é o grupo, e `room` muda a cada sala.
+  Por isso cada grupo do playtest conta uma vez só, pela primeira dessas linhas que ele deixou, achada com as anotações das sessões; o percentual é a parte dos grupos em que ela diz `quota_paid`.
   Só se declara um percentual com 20 grupos ou mais (`docs/PROGRESS.md`, "Gates mensuráveis"); antes disso, só a contagem crua.
 
 `tests/economy_log_check.gd` confere as linhas de vendas de verdade com 2, 3 e 4 jogadores.

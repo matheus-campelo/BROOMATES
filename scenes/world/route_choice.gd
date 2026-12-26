@@ -37,7 +37,8 @@ var tonight: RouteModifierData = RouteModifierData.new()
 var _draw: int = 0
 ## The least risk, until somebody wants more.
 var _picked: int = 0
-## The host's, so that a guest whose clock is wrong still sees and flies the same one.
+## The host's, so that a guest whose clock is wrong still sees and flies the same one; 0 until
+## the host has said.
 var _day: int = 0
 
 @onready var _game: GameManagerNode = get_node(^"/root/GameManager")
@@ -122,6 +123,7 @@ func _show() -> void:
 	routes.append(daily_route(_day))
 	var is_open: bool = _game.phase == GameManagerNode.PREPARATION
 	_map.show_routes(routes, _picked, is_open, _day)
-	flown = [] if is_open else routes[_picked]
+	# Whoever enters on the way knows the phase before the route.
+	flown = [] if is_open or _day == 0 else routes[_picked]
 	tonight = RouteModifierData.joined(flown)
 	tonight_changed.emit()

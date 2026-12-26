@@ -23,6 +23,8 @@ const BOTH: int = 2
 var _sale: SaleProbe
 var _path: String = "user://economy_log_check_%d.csv" % OS.get_process_id()
 var _rows: Array[String] = []
+## Of the first row, in case the suite goes past midnight.
+var _first_day: String = Time.get_date_string_from_system(true)
 
 
 func _new_probe() -> WinchProbe:
@@ -32,9 +34,11 @@ func _new_probe() -> WinchProbe:
 
 func _play() -> void:
 	EconomyLog.path = _path
+	# As a full disk leaves it: there, and without the names of its columns.
+	FileAccess.open(_path, FileAccess.WRITE).close()
 	await _enter_with(2)
 	await _two_keep_a_page()
-	await _enter_with(3)
+	await _open_game(THIRD)
 	await _three_on_the_daily_with_a_chest()
 	await _one_of_three_drops_out()
 	await _enter_with(4)
@@ -60,15 +64,19 @@ func _two_keep_a_page() -> void:
 			RouteChoice.routes_of(DRAW, 1)[BOTH]), "a pair, its route, the page it kept and what it earned")
 
 
-## The chest is gone when they come home, but it was there to be found.
+## The chest is gone when they come home, but it was there to be found. The third is in the room
+## when the broom leaves, still loading the match.
 func _three_on_the_daily_with_a_chest() -> void:
 	_game.visit(RouteChoice.today())
 	_routes_of_night()._tell(DRAW, RouteChoice.DAILY)
 	var chest: Node = Node.new()
 	chest.add_to_group(&"balloon_chests")
 	root.add_child(chest)
+	_equal((current_scene.get_node(^"WizardCrew") as WizardCrew).get_guests().size(), 1,
+			"the broom leaves before the third is on the island")
 	_game.depart()
 	chest.free()
+	await _enter_with(3)
 	_come_home_with([BOTTLES])
 	await _sells("3;1;2;%s;1;0;0;0;45;45;235;0;900;night;1" % _names(
 			RouteChoice.daily_route(RouteChoice.today())), "three, on a Daily Expedition with a balloon chest")
@@ -133,9 +141,8 @@ func _written() -> Array[String]:
 	lines.assign(Array(FileAccess.get_file_as_string(_path).split("\n", false)).map(
 			func(line: String) -> String:
 				var day: String = line.get_slice(";", 0)
-				var ago_s: int = (int(Time.get_unix_time_from_system())
-						- Time.get_unix_time_from_datetime_string(day)) if day.length() == 10 else -1
-				return line.replace(day, "today") if ago_s >= 0 and ago_s < 90000 else line))
+				var is_today: bool = day in [_first_day, Time.get_date_string_from_system(true)]
+				return line.replace(day, "today") if is_today else line))
 	return lines
 
 

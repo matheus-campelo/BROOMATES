@@ -38,10 +38,10 @@ var _free_spots: Array[Node] = []
 var _added: int = 0
 
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
-@onready var _game: GameManagerNode = get_node(^"/root/GameManager")
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
 @onready var _vfx: VfxDirector = $"../VfxDirector"
 @onready var _crates: CrateSync = $"../CrateSync"
+@onready var _route: Route = $"../Route"
 @onready var _routes: RouteChoice = $"../RouteChoice"
 
 
@@ -58,16 +58,14 @@ func _ready() -> void:
 				noise_emitted.emit(item.global_position, radius_m, item.data.id))
 			item.stunned.connect(func(radius_m: float, seconds: float) -> void:
 				stun_emitted.emit(item.global_position, radius_m, seconds))
-		_game.island_changed.connect(_lay_out)
+		(get_node(^"/root/GameManager") as GameManagerNode).island_changed.connect(_lay_out)
 		_lay_out()
 
 
-## The Daily Expedition has the same pieces in the same places for everybody.
+## Each island has its own pieces in its own places: those of the Daily Expedition are the same
+## for everybody, and those of the group are still there after a look at it.
 func _lay_out() -> void:
-	if _game.daily > 0:
-		_dice.seed = IslandLayout.seed_of_day(_game.daily)
-	else:
-		_dice.randomize()
+	_dice.seed = _route.island_builder.base_seed
 	lay_out(NightPool.draw(_dice))
 	_park_carts()
 

@@ -150,7 +150,7 @@ func _may_ask(point: Interactable, phase: StringName) -> bool:
 
 func _count_who_leaves(phase: StringName) -> void:
 	if phase == GameManagerNode.EXPEDITION:
-		_players = _crew.get_guests().size() + 1
+		_players = _game.count_players()
 		_chests = get_tree().get_node_count_in_group(BALLOON_CHESTS)
 
 

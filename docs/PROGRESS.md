@@ -641,7 +641,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
   - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos, na seed 77 e num PC sem placa de vídeo: 754 na Ilha-Base, como antes deste item, e 686 na ilha gerada com os dez inimigos da pior rota lado a lado (695 na contagem de antes: a diferença são sombras, não algo que este item tirou).
     Uma legenda do rádio soma 9 enquanto está na tela. O limite é 700: a Ilha-Base já passava dele na main, e isto não põe nenhuma chamada a mais lá.
   - Corrigido no caminho: uma legenda comprida cobria o fim do aviso no pé da tela. As legendas agora ficam acima dele.
-  - **Ficou para depois:** recalibrar a cota, que precisa de 20 grupos de verdade no registro. Os modelos finais de chapéu e barba são do M4.1c.
+  - **Ficou para depois:** recalibrar a cota, que precisa de 20 grupos diferentes, contados como manda o `docs/CONTRACTS.md` §8.1. Os modelos finais de chapéu e barba são do M4.1c.
 - [ ] **GATE M1 (Playtest humano — Go/No-Go):** limiares da tabela "Gates mensuráveis" (4 instâncias, ≥2 NAT reais, 20 min, RTT/perda/VoIP medidos). VoIP espacial funcionando é critério do gate, não opcional; reprovar VoIP troca a implementação, nunca assume Discord.
 - [ ] **GATE M2 (Playtest humano — Go/No-Go):** limiares da tabela "Gates mensuráveis" (2 grupos novos, ciclo completo, 0 ajudas/bloqueios, noite ≤15 min na 2ª tentativa).
 - [ ] **GATE M3 (Playtest humano — Go/No-Go):** limiares da tabela "Gates mensuráveis" (seed determinística 100/100, sessão de 30 min, comédia/susto relatados por ≥2/3 dos grupos; Ciclo 1 em 65–75% só declarado com n ≥ 20 grupos).

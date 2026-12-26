@@ -5,6 +5,17 @@ extends SaleProbe
 
 const SLOTS: Dictionary[StringName, StringName] = {&"hat": &"HatBone", &"beard": &"BeardBone"}
 
+## Every announcement of the radio since the game opened.
+var _heard: Array[String] = []
+
+
+func _ready() -> void:
+	super()
+	(get_node(^"/root/AudioManager") as AudioManagerNode).caption_heard.connect(
+			func(caption: String, at: Vector3) -> void:
+				if not at.is_finite():
+					_heard.append(caption))
+
 
 func star_map() -> StarMap:
 	return get_tree().current_scene.get_node(^"HubIsland/Office/StarMap") as StarMap
@@ -39,6 +50,7 @@ func _observe() -> Dictionary:
 		"map_title": (star_map().get_node(^"Screen/Title") as Label3D).text,
 		"marks": marks,
 		"news": (get_tree().get_nodes_in_group(RadioFenda.RADIOS)[0].get_node(^"News") as Label3D).text,
+		"heard": _heard,
 		"worn": worn,
 		"loose": loose,
 	})

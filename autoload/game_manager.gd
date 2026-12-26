@@ -7,7 +7,8 @@ extends Node
 
 signal phase_changed(new_phase: StringName)
 signal night_started(cycle: int, night: int)
-## Host only: there is another island to lay the night out on. Every computer has it by then.
+## Host only, once phase_changed has put another island up here: time to lay the night out on
+## it. A guest may not have it yet.
 signal island_changed
 ## Once a second while the storm is on its way.
 signal storm_timer_updated(seconds_left: float)
@@ -137,11 +138,16 @@ func _on_match_started() -> void:
 		start_night(cycle, night)
 
 
+## Whoever is still loading the match counts too.
+func count_players() -> int:
+	return range(NetworkManagerNode.MAX_PLAYERS).filter(
+			func(slot: int) -> bool: return _net.peer_at(slot) != 0).size()
+
+
 ## The quota follows the group until it leaves for the first night, then stays.
 func _fit_quota() -> void:
 	if multiplayer.is_server() and night == 1 and phase == PREPARATION:
-		_economy.set_quota_for(range(NetworkManagerNode.MAX_PLAYERS).filter(
-				func(slot: int) -> bool: return _net.peer_at(slot) != 0).size())
+		_economy.set_quota_for(count_players())
 
 
 ## Host to everyone, the host too: the clock that the whole group reads.
