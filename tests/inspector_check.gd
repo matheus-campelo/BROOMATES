@@ -5,7 +5,7 @@ extends NightCheck
 ## Grimório/loot valioso e carimba apreensão: derruba tudo das mãos + tombo", "investiga o
 ## último ruído alto que ouvir quando não está em perseguição", and the hen against him), and
 ## docs/PROGRESS.md M3.7, with what M3.6, M3.9 and M3.10 left for it: a mine throws an enemy, a
-## fan blows it and it weighs on a plate.
+## fan blows it, and it weighs on a plate and on the seesaw.
 ## Run: godot --headless --path . --script res://tests/inspector_check.gd
 
 const IDLE: BaseEnemy.State = BaseEnemy.State.IDLE
@@ -19,6 +19,10 @@ const BEHIND: Vector3 = Vector3(4.0, 0.05, 9.0)
 const HEN: Vector3 = Vector3(10.0, 0.05, 5.0)
 const LOOKS_TICKS: int = 90
 const MOVED_M: float = 1.5
+## The two ends of the seesaw, from it.
+const LOW_END: Vector3 = Vector3(0.0, 0.3, 1.3)
+const HIGH_END: Vector3 = Vector3(0.0, 1.7, -1.4)
+const NEAR_M: float = 3.0
 
 var _inspector: Inspector
 var _book: Grimoire
@@ -114,6 +118,13 @@ func _traps_and_plates_work_on_him() -> void:
 	_arena.place_wizard(_wizard, door.global_transform * Vector3(0.95, 0.15, -1.95))
 	await _until(door.is_open)
 	_equal(door.is_open(), true, "and with him on a plate and a wizard on the other it opens")
+	var seesaw: LaunchSeesaw = current_scene.get_node(^"PuzzleSync/LaunchSeesaw") as LaunchSeesaw
+	_inspector.put(seesaw.global_transform * LOW_END)
+	_arena.place_wizard(_wizard, seesaw.global_transform * HIGH_END)
+	await _until(func() -> bool: return _inspector.state == STUNNED)
+	await _until(func() -> bool: return _inspector.state == IDLE)
+	var off_m: float = _inspector.global_position.distance_to(seesaw.landing)
+	_equal(off_m < NEAR_M, true, "the seesaw throws him up to the high altar (%.1f m from it)" % off_m)
 
 
 func _is_after_somebody() -> bool:

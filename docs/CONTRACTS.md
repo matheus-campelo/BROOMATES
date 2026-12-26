@@ -1130,6 +1130,7 @@ Todo computador põe os ninhos (`pigeon_nest.tscn`) nos mesmos lugares, e só o 
   Inimigos atravessam uns aos outros, senão dois que se cruzam em uma porta ficam presos nela.
 - **Armadilhas:** a mina o arremessa e o derruba, e o vento o leva (`push`, de cada tique, como o de um mago).
   Ele pesa 60 kg nas placas e na gangorra, que o arremessa.
+  No teto das caixas ele não acha caminho para descer.
 - **Queda:** abaixo da altura em que tudo volta, ele reaparece no posto.
 - **Noite nova:** os inimigos da anterior somem.
 - **Treino no mesmo PC (§12.1):** é um host sem convidados, então ruído e inimigos funcionam igual, com um ou com dois jogadores.
