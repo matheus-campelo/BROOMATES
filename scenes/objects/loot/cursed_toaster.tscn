@@ -40,7 +40,7 @@ mesh = SubResource("BoxMesh_12")
 surface_material_override/0 = ExtResource("9")
 visibility_range_end = 60.0
 
-[node name="Light" type="OmniLight3D" parent="Use"]
+[node name="Light" type="OmniLight3D" parent="Use" groups=["warding_lights"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -0.6)
 visible = false
 light_color = Color(1, 0.62, 0.3, 1)

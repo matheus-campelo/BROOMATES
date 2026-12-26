@@ -10,7 +10,7 @@ const NOTICED_SEC: float = 12.0
 const LOCALHOST: String = "127.0.0.1"
 ## The enemies that every night puts on the island.
 const NIGHTLY: Array[EnemyData] = [preload("res://data/enemies/pigeon.tres"),
-		preload("res://data/enemies/inspector.tres")]
+		preload("res://data/enemies/inspector.tres"), preload("res://data/enemies/mannequin.tres")]
 
 ## Free on this computer: with a fixed port, two checks running at the same time
 ## would walk into each other's rooms.
@@ -32,7 +32,7 @@ func _initialize() -> void:
 @abstract func _run() -> void
 
 
-## They would steal the hats and stamp the wizards that other checks are about.
+## They would steal the hats, and stamp and throw the wizards, that other checks are about.
 func _has_night_enemies() -> bool:
 	return false
 

@@ -13,11 +13,13 @@ extends Node
 ##            '- BaseEnemy, one for each enemy
 
 ## An enemy travels with its place in this list, which has the order of Kind.
-enum Kind { PLAIN, PIGEON, INSPECTOR }
+enum Kind { PLAIN, PIGEON, INSPECTOR, MANNEQUIN, RIFT_SHADOW }
 
 const KINDS: Array[PackedScene] = [preload("res://scenes/enemies/base_enemy.tscn"),
 		preload("res://scenes/enemies/variants/pigeon.tscn"),
-		preload("res://scenes/enemies/variants/inspector.tscn")]
+		preload("res://scenes/enemies/variants/inspector.tscn"),
+		preload("res://scenes/enemies/variants/mannequin.tscn"),
+		preload("res://scenes/enemies/variants/rift_shadow.tscn")]
 
 ## By number, which no other enemy of this room ever gets again.
 var _enemies: Dictionary[int, BaseEnemy] = {}
@@ -38,7 +40,7 @@ func _ready() -> void:
 	process_physics_priority = 3  # after WizardCrew has moved the clock on
 	if multiplayer.is_server():
 		($"../LootSync" as LootSync).stun_emitted.connect(_stun_around)
-		(get_node(^"/root/GameManager") as GameManagerNode).night_started.connect(clear.unbind(2))
+		(get_node(^"/root/GameManager") as GameManagerNode).phase_changed.connect(_send_off)
 
 
 func _physics_process(delta: float) -> void:
@@ -63,7 +65,12 @@ func add(kind: int, place: Vector3) -> BaseEnemy:
 	return enemy
 
 
-## Host only: a new night starts without the enemies of the last one.
+## Host only: none of them follows the group home, or waits for the next night.
+func _send_off(phase: StringName) -> void:
+	if phase != GameManagerNode.EXPEDITION:
+		clear()
+
+
 func clear() -> void:
 	for number: int in _enemies.keys():
 		_remove(number)

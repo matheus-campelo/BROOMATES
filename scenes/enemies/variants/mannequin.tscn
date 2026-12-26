@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/enemies/base_enemy.tscn" id="1"]
+[ext_resource type="Script" path="res://scenes/enemies/variants/mannequin.gd" id="2"]
+[ext_resource type="Resource" path="res://data/enemies/mannequin.tres" id="3"]
+[ext_resource type="Script" path="res://scenes/enemies/variants/mannequin_visual.gd" id="4"]
+[ext_resource type="PackedScene" path="res://assets/models/enemy_mannequin.glb" id="5"]
+
+[node name="Mannequin" groups=["mannequins"] instance=ExtResource("1")]
+script = ExtResource("2")
+data = ExtResource("3")
+
+[node name="Visual" parent="." index="1"]
+script = ExtResource("4")
+
+[node name="Model" parent="Visual" index="0" instance=ExtResource("5")]

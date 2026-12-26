@@ -95,7 +95,21 @@ func process_active(delta: float) -> void:
 			return
 	elif _wizard.is_on_floor():
 		_last_air_vy = 0.0
-	_turn(delta, move_dir, is_pushed)
+	_turn(delta, move_dir if sprinting else _keep_looking(move_dir), is_pushed)
+
+
+## Whoever already has a mannequin in sight and keeps the camera on it walks without taking
+## their eyes off it, backwards too (GDD 5.1). The camera alone never does: the head has to be
+## on it first, and it is the head that freezes it.
+func _keep_looking(move_dir: Vector3) -> Vector3:
+	if move_dir.is_zero_approx():
+		return move_dir
+	for mannequin: CharacterBody3D in _wizard.get_tree().get_nodes_in_group(HeadSight.MANNEQUINS):
+		var way: Vector3 = mannequin.global_position - _wizard.global_position
+		if (HeadSight.is_ahead(_rig_of_view().get_forward_flat(), way)
+				and HeadSight.sees(_wizard, mannequin)):
+			return way * Vector3(1.0, 0.0, 1.0)
+	return move_dir
 
 
 ## Towards where the wizard goes, or towards the end of the load that they help with.
@@ -122,16 +136,20 @@ func _get_move_direction() -> Vector3:
 	var input_vec: Vector2 = _input.move_vector
 	if input_vec.length_squared() < 0.0001:
 		return Vector3.ZERO
-	var basis_rig: ThirdPersonCamera = _camera_rig
+	var forward: Vector3 = _rig_of_view().get_forward_flat()
+	var right: Vector3 = forward.cross(Vector3.UP).normalized()
+	return right * input_vec.x + forward * (-input_vec.y)
+
+
+## The camera that this player looks through.
+func _rig_of_view() -> ThirdPersonCamera:
 	var reference: WizardPlayer = _wizard.get_movement_reference()
 	if reference != null:
 		var ref_rig: ThirdPersonCamera = reference.get_node_or_null(
 			^"CameraRig") as ThirdPersonCamera
 		if ref_rig != null:
-			basis_rig = ref_rig
-	var forward: Vector3 = basis_rig.get_forward_flat()
-	var right: Vector3 = forward.cross(Vector3.UP).normalized()
-	return right * input_vec.x + forward * (-input_vec.y)
+			return ref_rig
+	return _camera_rig
 
 
 func _try_ledge_climb(move_dir: Vector3) -> bool:

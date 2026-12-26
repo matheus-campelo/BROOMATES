@@ -313,7 +313,7 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
   - Arquivos: em `scenes/world/`, `hub_island.tscn`, `modules/module_01_parking_lot.tscn` (primeiro módulo manual), `expedition.gd` (a viagem), `route.gd` e `haven.gd` (o caminho e os lugares onde se atraca), `phone.tscn` (o orelhão) e `interactable.gd`; a distância em `data/routes/`; o relógio da tempestade em `autoload/game_manager.gd`; testes `tests/expedition_check.gd` e `tests/training_check.gd` no CI, e `tests/island_module_tests.gd`, que vale para todos os módulos que vierem
   - Pronto quando: grupo spawna na Ilha-Base, voa até a ilha, pousa com âncora automática e volta; travessia de 45–60s com anéis de corrente. Se E3 for aprovada no M2.0f, a Ilha ganha aqui a **bancada de conserto** do M2.15 (cabo só conserta nela). Ilha-Base também é o **Treino Livre solo** (vassoura simplificada de piloto único + alvos de guincho + atalho de convite; expedições seguem co-op 2–4). Lore diegética da A.R.C.A./F.I.E.S. Arcano entra como texto/props baratos aqui e no M3 (GDD §1.2.1).
   - Resultado: a partida em rede agora é uma noite. O grupo nasce na Ilha-Base, atravessa 240 m pelos anéis de corrente, pousa no estacionamento do supermercado com a âncora automática, vê a Tempestade Arcana contar 8 minutos e volta. A travessia levou 51 s de um pouso ao outro, com turbo, em dois jogos no mesmo PC. Quem cai no caminho volta para o último lugar onde a vassoura atracou, e quem entra no meio aparece lá. Sozinho na sala o botão vira "Treino livre": uma vassoura de um lugar só, as caixas do pátio como alvos do guincho e um orelhão que chama amigos. Contratos em `docs/CONTRACTS.md` §4.5, §5.3 e §12.1.
-  - **Ficou para depois:** o grupo fecha a noite no balcão da Guilda (feito no M2.6); depois do 0 a tempestade só avisa (M3.8); mandar noite, saldo e cota aos outros jogadores (feito no M2.4); impulso nos anéis e perigos no caminho (M2.11). A bancada de conserto espera o M2.0f, com o lugar dela guardado na oficina. O treino abre pela sala, e não direto ao abrir o jogo como diz o GDD §3.6, porque é a sala que deixa um amigo entrar pelo orelhão. **Sem turbo** a travessia passa de 160 s. Do alto da vila, a vista mais pesada que achei, são 665 chamadas de desenho (limite 700), contadas num PC sem placa de vídeo; fps em PC de verdade segue com o M4.8.
+  - **Ficou para depois:** o grupo fecha a noite no balcão da Guilda (feito no M2.6); depois do 0 a tempestade só avisa (a Sombra de Fenda veio no M3.8); mandar noite, saldo e cota aos outros jogadores (feito no M2.4); impulso nos anéis e perigos no caminho (M2.11). A bancada de conserto espera o M2.0f, com o lugar dela guardado na oficina. O treino abre pela sala, e não direto ao abrir o jogo como diz o GDD §3.6, porque é a sala que deixa um amigo entrar pelo orelhão. **Sem turbo** a travessia passa de 160 s. Do alto da vila, a vista mais pesada que achei, são 665 chamadas de desenho (limite 700), contadas num PC sem placa de vídeo; fps em PC de verdade segue com o M4.8.
 - [x] **M2.4 — Grimório, Contrato diegético e Altar de transcrição** · branch: `m2/grimoire-contract`
   - Arquivos: em `scenes/objects/`, `grimoire.tscn`, `guild_contract.tscn`, `spell_altar.tscn`, `book_stand.tscn` e `grimoire_sync.gd` (o livro em rede); a noite, o saldo e a cota para todos em `autoload/game_manager.gd`; a leitura em `scenes/player/raised_page.gd` e `input_gate.gd`; cinco altares no estacionamento; teste `tests/grimoire_check.gd` no CI
   - Pronto quando: transcrição canaliza 3s com luz/som, 1 por altar por noite (altar apaga), leitura diegética sem pausar e sem menu em tela cheia; Grimório caído flutua 60s com farol.
@@ -443,7 +443,7 @@ A última coluna traz o começo do nome dos arquivos, todos em `assets/models/`.
 Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substituir o trabalho dele.
 
 - **Mercado:** as dez cenas estão em `scenes/world/modules/`, com colisão e `module_connectors`. O M3.2 completou as de 1 a 5 e o M3.3 as de 6 a 10, com os colisores que faltavam, loot, altares e lugares para o que vem depois.
-- **Só o modelo pronto:** os `enemy_` que faltam e os `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. Os `trap_` entraram no jogo no M3.9, os `puzzle_` no M3.10 e o pombo e o Fiscal no M3.7.
+- **Só o modelo pronto:** os `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. Os `trap_` entraram no jogo no M3.9, os `puzzle_` no M3.10, o pombo e o Fiscal no M3.7, e o Manequim e a Sombra de Fenda no M3.8.
 - **Chamadas de desenho:** os modelos levaram a vista mais pesada da Ilha-Base de 669 para 1.229, e o M3.1 a trouxe para 667. Quem conta chamadas mede de novo na main atual. O limite continua 700.
 
 - [x] **M3.1 — Gerador determinístico por seed + BFS (sem módulos novos)** · branch: `m3/island-generator`
@@ -479,7 +479,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
   - Pronto quando: os 10 módulos do GDD geram ilhas variadas sem repetir layout em seeds vizinhas.
   - Resultado: o mercado inteiro vale a visita. Câmara fria, estoque, caixas, escritório do cofre e doca têm loot e um altar cada um, e dá para subir nas estantes, na passarela do estoque, nos caixas, no cofre e nos tetos.
     A câmara fria é a zona de susto: quem entra vê o escuro azul do `cold_storage_env`, sem sol e com uma lâmpada fraca no meio, e a música para. Fora dela tudo volta, e cada tela segue quem está olhando.
-    Já há lugar para o que vem depois: três para os manequins (M3.8), a gangorra embaixo do teto rasgado dos caixas com o altar elevado em cima, e a porta das placas de peso no escritório (M3.10).
+    Já há lugar para o que vem depois: três para o manequim (em uso desde o M3.8), a gangorra embaixo do teto rasgado dos caixas com o altar elevado em cima, e a porta das placas de peso no escritório (M3.10).
     Os modelos e a disposição do Matheus continuam os mesmos.
     Nenhuma ilha se repete entre salas de seeds vizinhas nem de uma noite para a outra: o gerador do M3.1 já fazia isso, e agora um teste cobra.
     Tudo vale também no treino do mesmo PC, com um e com dois jogadores.
@@ -512,7 +512,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     No treino no mesmo PC funciona igual, sozinho e em dupla.
     Ela contorna ventiladores, esteiras e a gangorra, e só não entra no escritório do cofre, que a porta das placas fecha.
     Contratos em `docs/CONTRACTS.md` §1, §3, §4, §5.5, §7.9 e §7.15.
-  - **Ficou para depois:** os inimigos de cada noite, com o modelo, os sons, a perseguição e o ataque de cada um: o pombo e o Fiscal vieram no M3.7, e o Manequim e a Sombra são do M3.8.
+  - **Ficou para depois:** os inimigos de cada noite, com o modelo, os sons, a perseguição e o ataque de cada um: o pombo e o Fiscal vieram no M3.7, e o Manequim e a Sombra no M3.8.
     A mina que arremessa um inimigo e o vento que o empurra (feitos no M3.7).
     O sino solto e o ruído de conserto esperam a decisão da E3.
     O raio de 15 m da isca não está no GDD: é hipótese, como as velocidades da ronda, até a telemetria do M3.11.
@@ -534,9 +534,26 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     Em algumas noites um ventilador ou uma esteira fecha uma sala para quem anda, e o Fiscal não entra nela. Já era assim no M3.6.
     Arrancar palha da vassoura e danificar o coração de éter esperam a decisão da E3 (M2.15).
     Quantos há por noite, a velocidade e a vista de cada um são hipótese até a telemetria do M3.11.
-- [ ] **M3.8 — Manequim de Vitrine + Sombra de Fenda** · branch: `m3/mannequin-and-shadow`
-  - Arquivos: `scenes/enemies/variants/` (2 cenas)
+- [x] **M3.8 — Manequim de Vitrine + Sombra de Fenda** · branch: `m3/mannequin-and-shadow`
+  - Arquivos: em `scenes/enemies/variants/`, `mannequin.tscn` e `rift_shadow.tscn`; `scenes/enemies/head_sight.gd` (o que um mago vê com os próprios olhos) e `scenes/enemies/enemy_prey.gd` (de quem os dois vão atrás); os números em `data/enemies/mannequin.tres` e `rift_shadow.tres`; testes `tests/mannequin_check.gd` e `tests/rift_shadow_check.gd` no CI, e o treino em `tests/local_training_check.gd`
   - Pronto quando: Manequim congela só por LOS da cabeça do mago (raycast layers 1/6/10, cone ~100°, até 35 m, nunca frustum da câmera), sem LOS move-se rápido com som seco e aplica agarre de susto + arremesso; Sombra de Fenda surge ao zerar o timer, atravessa paredes forçando evacuação e só pode ser atrasada com luz.
+  - Resultado: a câmara fria agora tem um manequim parado a cada noite, em um de três lugares.
+    Enquanto alguém olha para ele, ele não se mexe. Quando ninguém olha, corre com passos secos para trás de quem está mais perto, agarra e arremessa.
+    A câmera não o segura: é a cabeça do mago que precisa estar virada para ele. Quem mantém a câmera nele anda de costas sem o perder de vista, e um amigo que olha faz o manequim largar quem ele agarrou.
+    Quando o relógio da tempestade zera, a Sombra de Fenda sai do módulo mais longe e vem em linha reta, através das paredes, cada vez mais depressa.
+    Quem ela pega cai ao lado da vassoura sem o chapéu e sem o que carregava, e quem já embarcou ela não toca.
+    A luz de uma lanterna ou da Torradeira Amaldiçoada a deixa a um quinto da velocidade, e nada a para. As duas lanternas do estacionamento, que eram só modelo, agora iluminam.
+    O host decide tudo, e quem entra no meio vê o mesmo. No treino no mesmo PC funciona igual, sozinho e em dupla.
+    Contratos em `docs/CONTRACTS.md` §1, §3, §5.2, §5.3, §7.15 e §10.
+  - Chamadas de desenho, com quatro magos vestidos, dez peças de loot e os quatro carrinhos, na seed 77 e num PC sem placa de vídeo: a vista mais pesada da ilha gerada foi de 644 para 646, e a da Ilha-Base não mudou.
+    Com todos os inimigos da noite na frente da câmera, a da ilha foi de 652 para 672. O limite é 700.
+    O Manequim é uma malha só, como o pombo e o Fiscal, e a Sombra é uma malha sem sombra própria.
+    A vista da Ilha-Base, com as dez peças e os quatro carrinhos no pátio de pouso, já dava 754 antes deste item, acima dos 656 medidos no M3.7: os quatro magos custam 278 delas.
+  - Corrigido no caminho: um ventilador da câmara fria soprava por cima do primeiro lugar do manequim. O lugar saiu da frente dele, e `tests/island_module_tests.gd` agora confere os três.
+    Um inimigo novo dava o primeiro passo com as salas da noite anterior ainda no lugar, e uma parede velha chegou a empurrá-lo 66 cm. Agora ele espera um tique.
+    Quem mudava de lugar de uma vez arremessava o loot em que encostava. Metade das Trocas de Lugar jogava a caixa a 2 m, e uma em treze a mandava para fora da ilha. A Sombra faria o mesmo com o loot embaixo de quem ela pega.
+    `BodyJump` agora põe magos e inimigos no lugar novo sem isso, e `tests/body_jump_tests.gd` confere.
+  - **Ficou para depois:** a velocidade da Sombra e a pausa dela depois de pegar alguém são hipótese, até a telemetria do M3.11.
 - [x] **M3.9 — 3 armadilhas (Ventilador, Mina de Mola, Esteira)** · branch: `m3/traps`
   - Arquivos: em `scenes/traps/`, `industrial_fan.tscn`, `spring_mine.tscn`, `conveyor.tscn` e `trap_sync.gd` (sorteia e sincroniza); o vento em `scenes/vfx/vfx_fan_gust.tscn`; a esteira que corre em `assets/materials/trap_conveyor_belt.tres`; testes `tests/traps_check.gd` no CI e `tests/free_room.gd`, que acha onde há espaço em um módulo
   - Pronto quando: cada armadilha afeta magos, chapéus e loot conforme matriz de colisão §1, sincronizada pelo host.

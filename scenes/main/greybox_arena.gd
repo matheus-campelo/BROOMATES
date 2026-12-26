@@ -148,9 +148,7 @@ func return_wizard(wizard: CharacterBody3D) -> void:
 			target += Vector3(1.1, 0.0, 0.0)
 	place_wizard(wizard, target)
 func place_wizard(wizard: CharacterBody3D, target: Vector3) -> void:
-	wizard.global_position = target
-	wizard.velocity = Vector3.ZERO
-	wizard.reset_physics_interpolation()
+	BodyJump.to(wizard, target)
 	_face_toward(wizard, _broom_spawn.global_position)
 	body_returned.emit(wizard, target)
 func _nearest_spawn(from_position: Vector3) -> Vector3:
