@@ -161,10 +161,13 @@ func _boardable_broom_distance() -> float:
 
 
 func _update_interact_hint() -> void:
-	var has_target: bool = false
+	var target: Node3D = null
 	if not is_busy():
-		has_target = get_piece_in_reach() != null or get_item_in_reach() != null \
-			or _boardable_broom_distance() != INF
+		var piece: DetachedProp = get_piece_in_reach()
+		target = piece if piece != null else get_item_in_reach()
+	_targeting.highlight(target)
+	var has_target: bool = target != null or (not is_busy()
+			and _boardable_broom_distance() != INF)
 	if has_target != _had_interact_target:
 		_had_interact_target = has_target
 		interact_target_changed.emit(has_target)

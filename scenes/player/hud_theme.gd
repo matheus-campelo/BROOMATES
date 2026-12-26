@@ -16,10 +16,16 @@ const BAR_BG: Color = Color(0.05, 0.08, 0.10, 0.55)
 const BAR_FILL: Color = Color(0.35, 0.85, 0.80)
 ## Estamina: violeta magico, distinto do teal do turbo (BAR_FILL).
 const STAMINA_FILL: Color = Color(0.62, 0.52, 1.0)
+## Sem Comic Sans/Chalkboard: fallback nao pode destruir a identidade
+## toy. Fonte embutida OFL segue pendente (asset + licenca no repo).
 const DISPLAY_FONTS: Array[String] = [
-	"Fredoka", "Baloo 2", "Comic Sans MS", "Chalkboard SE",
-	"Segoe UI", "Verdana", "Noto Sans", "DejaVu Sans", "Liberation Sans",
+	"Fredoka", "Baloo 2", "Segoe UI", "Verdana",
+	"Noto Sans", "DejaVu Sans", "Liberation Sans",
 ]
+## Placa dos textos criticos (negacao/pouso/turbo/objetivo urgente):
+## alfa 0.92 p/ contraste >= 4.5:1 mesmo sobre o horizonte creme
+## (a placa comum, alfa 0.72, da ~3.3:1 p/ o coral nesse fundo).
+const CRITICAL_PANEL_BG: Color = Color(0.05, 0.10, 0.12, 0.92)
 
 ## Theme variation for the buttons of the main menu and the lobby.
 const BIG_BUTTON: StringName = &"BigButton"
@@ -62,6 +68,12 @@ static func label_panel_style() -> StyleBoxFlat:
 	style.set_content_margin_all(6.0)
 	style.content_margin_left = 14.0
 	style.content_margin_right = 14.0
+	return style
+
+
+static func critical_panel_style() -> StyleBoxFlat:
+	var style: StyleBoxFlat = label_panel_style()
+	style.bg_color = CRITICAL_PANEL_BG
 	return style
 
 
