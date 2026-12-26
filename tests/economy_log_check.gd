@@ -39,7 +39,7 @@ func _play() -> void:
 	await _enter_with(2)
 	await _two_keep_a_page()
 	await _open_game(THIRD)
-	await _three_on_the_daily_with_a_chest()
+	await _three_on_the_daily_with_chests()
 	await _one_of_three_drops_out()
 	await _enter_with(4)
 	await _four_pay_the_quota()
@@ -64,23 +64,23 @@ func _two_keep_a_page() -> void:
 			RouteChoice.routes_of(DRAW, 1)[BOTH]), "a pair, its route, the page it kept and what it earned")
 
 
-## The chest is gone when they come home, but it was there to be found. The third is in the room
-## when the broom leaves, still loading the match.
-func _three_on_the_daily_with_a_chest() -> void:
+## The chests are gone when they come home, but they were there to be found. The third is in the
+## room when the broom leaves, still loading the match.
+func _three_on_the_daily_with_chests() -> void:
 	var day: int = RouteChoice.today()
 	_game.visit(day)
 	_routes_of_night()._tell(DRAW, RouteChoice.DAILY)
-	var chest: Node = Node.new()
-	chest.add_to_group(&"balloon_chests")
-	root.add_child(chest)
+	# The real item comes with the crossing (M2.11).
+	var chest: ItemData = load("res://data/items/%s.tres" % SCRAP[CAN]).duplicate()
+	chest.id = &"balloon_chest"
+	_sync().lay_out([chest, load("res://data/items/%s.tres" % SCRAP[BATTERY]), chest])
 	_equal((current_scene.get_node(^"WizardCrew") as WizardCrew).get_guests().size(), 1,
 			"the broom leaves before the third is on the island")
 	_game.depart()
-	chest.free()
 	await _enter_with(3)
 	_come_home_with([BOTTLES])
-	await _sells("3;1;2;%s;1;0;0;0;45;45;235;0;900;night;1" % _names(
-			RouteChoice.daily_route(day)), "three, on a Daily Expedition with a balloon chest")
+	await _sells("3;1;2;%s;1;0;0;0;45;45;235;0;900;night;2" % _names(
+			RouteChoice.daily_route(day)), "three, on a Daily Expedition with two balloon chests")
 
 
 func _one_of_three_drops_out() -> void:

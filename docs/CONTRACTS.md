@@ -184,7 +184,6 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `broom_stands` | `broom_stand.tscn` | `BroomShop` (§7.10) |
 | `cosmetic_stands` | `cosmetic_stand.tscn` | `Wardrobe` (§7.11) |
 | `radios` | O `Radio` da Ilha-Base e o do estacionamento, cada um com um `Visual` (`Node3D`) e um `News` (`Label3D`) | `RadioFenda` (§7.16) |
-| `balloon_chests` | Os baús-balão da travessia, quando existirem (M2.11). Hoje ninguém está nele | `NightSale`, que anota quantos havia na saída da vassoura (§8.1) |
 
 **Metas de item agarrável (contrato):** no `RigidBody3D` do grupo `grabbable`, `heavy: bool` (default `false`; na cena, `metadata/heavy = true`) decide peso nas mãos/animação (`PlayerHands`) e valor base no cesto; `score_value: int` opcional vence o base (pesada 150 / leve 50); `integrity: float`, de 0 a 1 (default 1), multiplica o valor; `tool: bool` (default `false`) diz que `throw_use` usa o item em vez de arremessar, e quem a escreve é o `LootItem`; `title: String` (default "caixa") é o nome no aviso de pegar do que não é loot. Quem lê e escreve valor e integridade é o `ItemWorth` (`scenes/objects/item_worth.gd`): `points_of`, `integrity_of`, `set_integrity`. O `LootItem` (§7.10) escreve todas a partir do `ItemData`; ausência = leve, 50 e inteiro, nunca erro.
 
@@ -1303,7 +1302,7 @@ Uma linha por noite vendida, colunas separadas por `;`, na ordem de `EconomyLog.
 | `balance` | O saldo logo depois da venda, antes de a cota ser cobrada |
 | `fee`, `quota` | A Taxa de Vistoria e a cota do ciclo |
 | `outcome` | `night`, ou na terceira noite `quota_paid` ou `quota_missed` |
-| `balloon_chests` | Quantos baús-balão havia quando a vassoura saiu. Zero até o M2.11: as noites com eles rendem mais e não se misturam com as outras |
+| `balloon_chests` | Quantos itens `balloon_chest` havia no loot da noite quando a vassoura saiu. Zero até o M2.11: as noites com eles rendem mais e não se misturam com as outras |
 
 - **Só jogo de verdade:** o treino no mesmo PC não grava, e um script de `SceneTree` só grava se escolher outro `EconomyLog.path`.
 - **Disco recusou:** a venda segue e o log do jogo ganha um aviso. Se o disco enche no meio da linha, o pedaço dela sai do arquivo, para não estragar a da noite seguinte.

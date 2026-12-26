@@ -12,8 +12,8 @@ extends Node
 
 enum Outcome { NIGHT, QUOTA_PAID, QUOTA_MISSED }
 
-## The chests of the crossing (docs/PROGRESS.md, M2.11), which would explain a richer night.
-const BALLOON_CHESTS: StringName = &"balloon_chests"
+## The item over the crossing (docs/PROGRESS.md, M2.11), which would explain a richer night.
+const BALLOON_CHEST: StringName = &"balloon_chest"
 
 const MARKS: Array[String] = ["VENDIDO", "COTA PAGA", "EM DÍVIDA"]
 
@@ -151,7 +151,8 @@ func _may_ask(point: Interactable, phase: StringName) -> bool:
 func _count_who_leaves(phase: StringName) -> void:
 	if phase == GameManagerNode.EXPEDITION:
 		_players = _game.count_players()
-		_chests = get_tree().get_node_count_in_group(BALLOON_CHESTS)
+		_chests = _loot.loot.filter(func(item: LootItem) -> bool:
+			return item.data != null and item.data.id == BALLOON_CHEST).size()
 
 
 ## Of EconomyLog.COLUMNS, what the next night changes.
