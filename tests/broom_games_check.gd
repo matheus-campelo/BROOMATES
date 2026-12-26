@@ -14,6 +14,9 @@ const PILOT: int = 0
 const OPERATOR: int = 1
 ## In the "holders" of a report, for a crate that is in no hands.
 const NOBODY: int = -1
+## A walk ends by itself within 30 s, even one that something blocks (WinchProbe.WALK_TICKS
+## each way).
+const WALK_SEC: float = 40.0
 
 var _probe: WinchProbe = _new_probe()
 
@@ -68,15 +71,22 @@ func _aim(slot: int, there: Vector3) -> void:
 	_probe.look_at.rpc_id(_net.peer_at(slot), there)
 
 
-## Down until the ground is near, then in short taps: faster is a hard landing.
+## Down until the ground is near, then in short taps: faster is a hard landing. To be
+## called over free ground: a broom that leans on a crate does not moor.
 func _land(pilot: int) -> void:
 	_press(pilot, KEY_S, true)
 	await _until(func() -> bool: return _probe.broom().get_ground_clearance_m() >= 0.0)
 	_press(pilot, KEY_S, false)
 	await _hover()
-	while not _probe.broom().is_anchored():
+	var broom: Broom = _probe.broom()
+	var limit: int = Time.get_ticks_msec() + int(WAIT_SEC * 1000.0)
+	while not broom.is_anchored() and Time.get_ticks_msec() < limit:
 		await _tap(pilot, KEY_S)
 		await _hover()
+	_equal("moored" if broom.is_anchored() else "%.1f m up, leaning %.0f degrees on %s" % [
+			broom.get_ground_clearance_m(), rad_to_deg(broom.global_basis.y.angle_to(Vector3.UP)),
+			broom.get_colliding_bodies().map(func(body: Node) -> String: return body.name)],
+			"moored", "the broom lands")
 
 
 func _back_to_the_pad() -> void:
@@ -94,7 +104,9 @@ func _pad() -> Vector3:
 ## last one. A guest's keys arrive late, so it lets go of them before the broom is there.
 func _fly(places: Array[Vector3], pilot: int, climber: int, wait_sec: float = 30.0,
 		with_turbo: bool = true) -> void:
-	var held: Array[Array] = []
+	# A flight ends on the brake: held here as well, it is let go of like any other key.
+	var held: Array[Array] = [[climber, KEY_CTRL]]
+	_hold_only(held, [])
 	var limit: int = Time.get_ticks_msec() + int(wait_sec * 1000.0)
 	while Time.get_ticks_msec() < limit:
 		await physics_frame
@@ -163,8 +175,19 @@ func _walk_aboard(slot: int) -> void:
 
 
 func _walk_to(slot: int, there: Vector3, row_m: float, near_m: float) -> void:
+	_start_walk(slot, there, row_m, near_m)
+	await _end_of_walk(slot)
+
+
+func _start_walk(slot: int, there: Vector3, row_m: float, near_m: float) -> void:
+	_probe.walk_ended = false
 	_probe.walk_to.rpc_id(_net.peer_at(slot), there, row_m, near_m)
-	await _probe.arrived
+
+
+## With a limit, because the game of a player who lost the room never says so.
+func _end_of_walk(slot: int) -> void:
+	await _until(func() -> bool: return _probe.walk_ended, WALK_SEC)
+	_equal(_probe.walk_ended, true, "the walk of player %d ends" % [slot + 1])
 
 
 func _all_show(what: String, value: Variant, text: String, wait_sec: float = WAIT_SEC) -> void:

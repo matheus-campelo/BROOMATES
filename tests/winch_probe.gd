@@ -17,11 +17,11 @@ const TRAIL_TICKS: int = 120
 ## Only ends a walk that something blocks.
 const WALK_TICKS: int = 900
 
-signal arrived
-
 ## On the host, in metres, the worst since they were last set to 0.
 var worst_off_path_m: float = 0.0
 var worst_off_hands_m: float = 0.0
+## On the host: the game last told to walk says that its wizard stopped.
+var walk_ended: bool = false
 
 var _trail: Array[Array] = []
 var _hears_tools: bool = false
@@ -142,7 +142,7 @@ func walk_to(there: Vector3, row_m: float, near_m: float) -> void:
 			func() -> bool: return absf(wizard().global_position.z - there.z) < row_m)
 	await _walk(KEY_D if at.x < there.x else KEY_A,
 			func() -> bool: return wizard().global_position.distance_to(there) < near_m)
-	told_arrived.rpc_id(NetworkManagerNode.HOST_ID)
+	told_walk_ended.rpc_id(NetworkManagerNode.HOST_ID)
 
 
 func _walk(key: Key, is_there: Callable) -> void:
@@ -155,8 +155,8 @@ func _walk(key: Key, is_there: Callable) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func told_arrived() -> void:
-	arrived.emit()
+func told_walk_ended() -> void:
+	walk_ended = true
 
 
 ## Turns the camera of that game to a place, as its mouse would.
