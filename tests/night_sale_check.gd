@@ -62,10 +62,10 @@ func _the_loot_waits_on_the_island() -> void:
 ## kicks it at more than 4 m/s.
 func _a_fall_costs_coins() -> void:
 	await _take(SELLER, CAN, YARD, "Arremessar")
-	_probe.walk_to.rpc_id(_net.peer_at(SELLER), YARD + Vector3(0.0, 0.0, -3.5), 1.0, 1.0)
+	_start_walk(SELLER, YARD + Vector3(0.0, 0.0, -3.5), 1.0, 1.0)
 	await _until(func() -> bool: return _probe.place(SELLER).z < YARD.z - 1.0)
 	await _tap(SELLER, KEY_E)
-	await _probe.arrived
+	await _end_of_walk(SELLER)
 	await _comes_to_rest(_loot[CAN])
 	_equal([_loot[CAN].holder, _probe.all_show("loot")], [0, _in_each_game(WHOLE)],
 			"a can put down on the way loses nothing")

@@ -19,7 +19,7 @@ func _play() -> void:
 	await _the_crane_waits_over_the_roof()
 	await _the_crate_comes_out_of_the_roof()
 	await _each_control_has_its_seat()
-	await _land(OPERATOR)
+	await _they_land_clear_of_the_crate()
 	await _back_to_the_pad()
 	await _enter_with(4)
 	await _the_pilot_of_four_has_the_horn()
@@ -118,6 +118,13 @@ func _each_control_has_its_seat() -> void:
 	_tap(PILOT, KEY_H)
 	await _shows(PILOT, "denied", "A buzina é do piloto, com quatro a bordo")
 	_equal([_probe.all_show("hook"), _probe.all_show("crane")], [[0, 0], [false, false]], "and nothing happens")
+
+
+## It lies right below the broom. On it the broom leans, and moors only if it slides off.
+func _they_land_clear_of_the_crate() -> void:
+	await _fly([_pad() + Vector3.UP * 3.0], PILOT, OPERATOR)
+	await _land(OPERATOR)
+	_equal(_probe.broom().global_position.distance_to(_pad()) < 1.5, true, "at home, clear of the crate")
 
 
 func _the_pilot_of_four_has_the_horn() -> void:
