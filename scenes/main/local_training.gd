@@ -76,11 +76,12 @@ func enable_partner() -> WizardPlayer:
 	p2.owns_presentation = false
 	p2.movement_reference_path = NodePath("../WizardPlayer")
 	p2.color_variant = 1
+	# Before it enters the tree: a camera that enters as current takes the view, and giving
+	# it up later hands the view to whichever camera the engine finds, not back to P1's.
+	(p2.get_node(^"CameraRig/SpringArm3D/Camera3D") as Camera3D).current = false
 	get_parent().add_child(p2)
 	p2.global_position = _arena.get_spawn_point(1)
 	p2.platform_floor_layers &= ~RemoteWizard.PLAYER_LAYER_BIT
-	var cam: Camera3D = p2.get_node(^"CameraRig/SpringArm3D/Camera3D") as Camera3D
-	cam.current = false
 	var name_label: Label3D = p2.get_node(^"NameLabel") as Label3D
 	name_label.text = "Aprendiz 2"
 	_crew.set_local_partner(p2)
