@@ -11,6 +11,7 @@ extends VfxEffect
 ## lines; ratio is how fast the broom goes, from drifting to full speed, not the charge.
 ## play(ratio) does both for 0.6 s.
 
+const WIND_LINE: Mesh = preload("res://scenes/vfx/wind_line.tres")
 const TAIL: Vector3 = Vector3(0.0, 0.05, 2.3)
 ## In front of the rider, so that the lines run past from there.
 const LINES_FROM: Vector3 = Vector3(0.0, 0.5, -3.5)
@@ -64,17 +65,7 @@ func _build() -> void:
 	wind.emission_ring_inner_radius = 1.2
 	wind.emission_ring_height = 1.5
 	_speedlines.process_material = wind
-	# Solid: seen from behind the rider, a flat streak would show its edge or stand up.
-	var line: CylinderMesh = CylinderMesh.new()
-	line.top_radius = 0.02
-	line.bottom_radius = 0.02
-	line.height = 1.8
-	line.radial_segments = 4
-	line.rings = 1
-	var white: StandardMaterial3D = _billboard_material(Color.WHITE, 0.0, false)
-	white.billboard_mode = BaseMaterial3D.BILLBOARD_DISABLED
-	line.material = white
-	_speedlines.draw_pass_1 = line
+	_speedlines.draw_pass_1 = WIND_LINE
 	_speedlines.position = LINES_FROM
 	# Up is where the lines are long and where they go: to the back of the broom.
 	_speedlines.rotation.x = PI / 2.0

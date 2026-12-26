@@ -323,7 +323,7 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
   - Arquivos: `data/spells/spell_data.gd` e 3 `.tres`; em `scenes/objects/spells/`, `spell_sync.gd` (cargas e rede), `spell_effect.gd` e uma cena para cada magia; o ar do mago em `scenes/player/wizard_air.gd`; o anel da mira em `scenes/player/aim_ring.tscn`, também do guincho; os efeitos em `scenes/vfx/spell_*.tscn`; teste `tests/spells_check.gd` no CI
   - Pronto quando: cada magia funciona em rede com autoridade do host, cargas/cooldown do GDD §3.4 e fogo amigo físico ativo.
   - Resultado: cada cópia no Grimório vira uma carga do grupo, e quem está a pé lança com o clique direito ou RT e troca de magia com R e Q ou RB e LB. O Empurrão derruba o amigo da borda e o faz largar o que carrega, a Troca de Lugar salva quem cai, resgata o Grimório do balão e rouba o assento da vassoura, e a Levitação deixa um amigo, ou quem lança, flutuar por 6 s. A tela mostra a magia na mão, as cargas e o descanso, e um anel violeta marca o alvo. Contratos em `docs/CONTRACTS.md` §7.9.
-  - **Ficou para depois:** os inimigos e as armadilhas que as magias afetam (M3.6 a M3.9); o pulso de ruído de cada magia, que já tem raio nos dados (M3.6); escolher as páginas equipadas (feito no M2.10); o VFX final (M4.2); o Ímã Caótico (feito no M3.5).
+  - **Ficou para depois:** os inimigos que as magias afetam (M3.6 a M3.8); o pulso de ruído de cada magia, que já tem raio nos dados (M3.6); escolher as páginas equipadas (feito no M2.10); o VFX final (M4.2); o Ímã Caótico (feito no M3.5).
 - [x] **M2.6 — Itens frágeis, sucata comum (15–45) e apuração da noite** · branch: `m2/loot-and-economy`
   - Arquivos: `data/items/`, `scenes/objects/loot_item.tscn` e `loot_sync.gd`; a venda em `scenes/world/night_sale.gd`, `sale_counter.tscn` e `night_stamps.gd`; a oficina em `scenes/world/broom_shop.gd` e `broom_stand.tscn`, com os três modelos em `data/brooms/` e as peças deles em `scenes/vehicles/kits/`; os preços dos cosméticos em `data/cosmetics/`; teste `tests/night_sale_check.gd` no CI
   - Pronto quando: dano por impacto >4 m/s, venda com sinergia (com escolha de cópia na Página Arrancada e custo na Balança), compra de upgrade de vassoura, peças de reparo/custo de bancada do M2.15 como decisão registrada se E3 aprovada, **carimbos burocráticos** de fim de noite no Contrato (GDD §3.6) e entrada no Ciclo 2 sem ajuda do dev.
@@ -355,7 +355,7 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
   - Pronto quando: pool de `AudioStreamPlayer3D` funciona via `AudioManager` sem *clipping* nos playtests do M2/M3; passe final de áudio, reverb por módulo e legendas completas seguem no `M4.7`.
   - Resultado: o `AudioManager` é o único caminho de som, do menu à arena, e a música não corta mais na troca de cena. O `AudioDirector` da arena só escuta os eventos. Os 8 sons são sintetizados pelo próprio projeto, sem arquivo de áudio e sem CC0 de terceiros. Contrato em `docs/CONTRACTS.md` §5.2.
   - Medido no pior caso, quatro magos arremessados juntos: dos 17 sons pedidos, antes 5 eram cortados, agora nenhum. Ouvida a 1 m, a mixagem antes estourava em 0 dBFS; agora para em −1 dBFS.
-  - Ainda sem evento no jogo: a mola (M3.9) já está no banco e soa quando esse módulo a chamar. A transcrição soa desde o M2.4, e o impacto frágil desde o M2.6. Falta ouvir a mixagem com pessoas, nos playtests depois do M3.
+  - A transcrição soa desde o M2.4, o impacto frágil desde o M2.6 e a mola desde o M3.9. Falta ouvir a mixagem com pessoas, nos playtests depois do M3.
 - [x] **M2.9 — Queda recuperável + mãos completas em rede (GDD §3.1/§3.2)** · branch: `m2/fall-and-hands`
   - Pronto quando: quem cai abre chapéu-paraquedas (6s), pode pingar e ser içado pelo guincho de graça, ou reaparece na vassoura em 8s pagando o resgate do ciclo (60/75/90/110) com o item segurado caindo no mundo a −20% de integridade; segurar leve (1 mão) × pesado (2 mãos, salto reduzido), carregamento compartilhado por 2 restaura velocidade/estabilidade, arremesso carregado, aliado puxa o caído cortando o tombo pela metade, estamina/ofegância e escalar borda baixa — tudo host-autoridade.
   - Resultado: na partida em rede quem cai, na base ou na ilha da noite, plana 6 s num paraquedas feito do próprio chapéu, chama os amigos com V ou RS e sobe de graça se o guincho o pegar. Sem guincho, aos 8 s o grupo paga o resgate do ciclo, o mago aparece no assento e o item da mão volta para perto do pouso com 20 % a menos de integridade, que já desconta do valor dele. Sozinho no Treino Livre o resgate é de graça. Dois magos carregam uma caixa pesada no passo de uma leve, E ajuda um amigo tombado a levantar na metade do tempo, e a ofegância de quem corre demais soa no lugar dele para todos. Quem decide é o host. Contratos em `docs/CONTRACTS.md` §3, §4.2, §7.5 e §7.6.
@@ -443,7 +443,7 @@ A última coluna traz o começo do nome dos arquivos, todos em `assets/models/`.
 Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substituir o trabalho dele.
 
 - **Mercado:** as dez cenas estão em `scenes/world/modules/`, com colisão e `module_connectors`. O M3.2 completou as de 1 a 5 e o M3.3 as de 6 a 10, com os colisores que faltavam, loot, altares e lugares para o que vem depois.
-- **Só o modelo pronto:** os `enemy_`, `trap_`, `puzzle_` e `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. `scenes/enemies/variants/` está vazia, só com o `.gitkeep`.
+- **Só o modelo pronto:** os `enemy_`, `puzzle_` e `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. Os `trap_` entraram no jogo no M3.9. `scenes/enemies/variants/` está vazia, só com o `.gitkeep`.
 - **Chamadas de desenho:** os modelos levaram a vista mais pesada da Ilha-Base de 669 para 1.229, e o M3.1 a trouxe para 667. Quem conta chamadas mede de novo na main atual. O limite continua 700.
 
 - [x] **M3.1 — Gerador determinístico por seed + BFS (sem módulos novos)** · branch: `m3/island-generator`
@@ -465,7 +465,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
   - Pronto quando: módulos encaixam no gerador, respeitam layers/grupos de `docs/CONTRACTS.md` e o pipeline de assets (§10).
   - Resultado: agora vale a pena entrar no mercado. A entrada e os três corredores têm loot e um altar cada um, e quatro dos seis altares saíram do estacionamento para lá.
     O que se vê é sólido: dá para subir nas gôndolas, largar loot num balcão e pousar no teto.
-    Cada módulo de 1 a 5 já tem dois lugares para as armadilhas do M3.9 e dois para os ninhos do M3.7. O ninho baixo dos corredores se alcança pulando.
+    Cada módulo de 1 a 5 tem dois lugares para as armadilhas, que o M3.9 preencheu, e dois para os ninhos do M3.7. O ninho baixo dos corredores se alcança pulando.
     Pisos, paredes e tetos ganharam a mancha do `triplanar`, os vidros são os do M2.7, e há ácido no corredor A.
     Os modelos e a disposição do Matheus continuam os mesmos.
     Contratos em `docs/CONTRACTS.md` §3, §7.12 e §10.
@@ -500,7 +500,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
   - Arquivos: `data/spells/chaotic_magnet.tres`; em `scenes/objects/spells/`, `chaotic_magnet.tscn` e `magnet_pull.gd` (a puxada de cada coisa); o efeito em `scenes/vfx/spell_magnet_field.tscn`; o carrinho em `scenes/world/shopping_cart.tscn`; o sexto altar e as vagas dos carrinhos no estacionamento; teste `tests/magnet_check.gd` no CI
   - Pronto quando: puxa loot metálico, carrinhos e minas num raio de 10m com autoridade do host.
   - Resultado: quem lança traz para si todo metal solto a até 10 m, para onde quer que olhe. O loot pousa sem quebrar, a não ser que bata em algo no caminho, e o carrinho vem a 14 m/s e derruba o amigo que estiver no caminho. O que um amigo segura fica com ele, e a loja sem energia continua guardando a peça mais valiosa. O carrinho do Matheus já tinha cena, mas nenhum lugar no jogo: agora são quatro no estacionamento, caixas pesadas que dá para carregar, rebocar e empurrar e que voltam às vagas a cada noite. A magia tem altar, página, cargas e venda como as outras três, com 70 moedas de base. Com o sexto altar o estacionamento passava do orçamento, e os aros da cópia perderam faces que ninguém vê: são 59.030 triângulos (limite 60 mil). Contratos em `docs/CONTRACTS.md` §1, §3, §7.5, §7.9, §7.10 e §12.1.
-  - **Ficou para depois:** as minas nascem no M3.9, e para o Ímã as puxar basta a layer 11; o pulso de ruído de 10 m da magia (M3.6); o que o carrinho faz com inimigos (M3.7 e M3.8). O sexto altar aumenta o que um livro cheio pode render, e quem confere esse número é a telemetria do M3.11.
+  - **Ficou para depois:** as minas, que o Ímã puxa desde o M3.9; o pulso de ruído de 10 m da magia (M3.6); o que o carrinho faz com inimigos (M3.7 e M3.8). O sexto altar aumenta o que um livro cheio pode render, e quem confere esse número é a telemetria do M3.11.
 - [ ] **M3.6 — `NoiseSystem` + `BaseEnemy`** · branch: `m3/noise-and-enemy-base`
   - Arquivos: `autoload/noise_system.gd`, `scenes/enemies/base_enemy.tscn`
   - Pronto quando: pulsos de ruído com os raios do GDD (buzina 25m, quebra 15m, registradora 12m, torradeira/transcrição 10m, corrida 6m) chegam ao grupo `noise_listeners`; teste headless cobre alcance e atenuação. Inclui os pulsos do redesenho se E3 aprovada: sino solto tilintando e ruído de conserto (contrato nasce no M2.15).
@@ -510,9 +510,19 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
 - [ ] **M3.8 — Manequim de Vitrine + Sombra de Fenda** · branch: `m3/mannequin-and-shadow`
   - Arquivos: `scenes/enemies/variants/` (2 cenas)
   - Pronto quando: Manequim congela só por LOS da cabeça do mago (raycast layers 1/6/10, cone ~100°, até 35 m, nunca frustum da câmera), sem LOS move-se rápido com som seco e aplica agarre de susto + arremesso; Sombra de Fenda surge ao zerar o timer, atravessa paredes forçando evacuação e só pode ser atrasada com luz.
-- [ ] **M3.9 — 3 armadilhas (Ventilador, Mina de Mola, Esteira)** · branch: `m3/traps`
-  - Arquivos: `scenes/traps/` (3 cenas)
+- [x] **M3.9 — 3 armadilhas (Ventilador, Mina de Mola, Esteira)** · branch: `m3/traps`
+  - Arquivos: em `scenes/traps/`, `industrial_fan.tscn`, `spring_mine.tscn`, `conveyor.tscn` e `trap_sync.gd` (sorteia e sincroniza); o vento em `scenes/vfx/vfx_fan_gust.tscn`; a esteira que corre em `assets/materials/trap_conveyor_belt.tres`; testes `tests/traps_check.gd` no CI e `tests/free_room.gd`, que acha onde há espaço em um módulo
   - Pronto quando: cada armadilha afeta magos, chapéus e loot conforme matriz de colisão §1, sincronizada pelo host.
+  - Resultado: andar pelo mercado agora tem risco. Cada noite a seed espalha sete minas, sete ventiladores e seis esteiras pelos vinte lugares dos dez módulos.
+    O ventilador pisca e acelera antes de soprar magos, loot e chapéus. A mina desce com o peso, dispara com o som de mola e faz o mago voar por cima dela. A esteira só se vence correndo.
+    Nenhuma mata nem joga alguém no céu, e todas funcionam também no treino do mesmo PC, com um e com dois jogadores.
+    O Ímã Caótico puxa as minas, que disparam embaixo de quem as chamou.
+    Dois pontos de loot, um na câmara fria e um no escritório do cofre, saíram da frente das armadilhas. No depósito, um lugar de armadilha saiu da frente do outro.
+    Contratos em `docs/CONTRACTS.md` §1, §3, §7.5 e §7.13.
+  - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos em casa, num PC sem placa de vídeo: 668 na Ilha-Base, como antes deste item, e 577 na ilha gerada com os sete ventiladores soprando, que na mesma seed tinha 504. O limite é 700.
+    As armadilhas somem a 60 m. O estacionamento não ganhou nenhum triângulo, porque elas entram no mundo e não na cena do módulo.
+  - Corrigido no caminho: na partida em rede, o loot que corria junto empurrava o convidado até mais de 10 m além da esteira. Agora ela larga todo mundo no fim dela, como no host.
+  - **Ficou para depois:** a prensa no fim da esteira, do GDD §5.2. Hoje a esteira leva para o meio do módulo.
 - [ ] **M3.10 — 2 puzzles cooperativos do MVP (GDD §4.4)** · branch: `m3/coop-puzzles`
   - Arquivos: `scenes/traps/weight_plate_door.tscn` (placas de peso + porta temporizada), `scenes/traps/launch_seesaw.tscn` (gangorra de lançamento)
   - Pronto quando: placas respondem a magos e a loot pesado empilhado, porta fecha no timer sincronizado pelo host; gangorra arremessa o colega até o altar elevado com física do host e leitura cômica (sem dano letal).

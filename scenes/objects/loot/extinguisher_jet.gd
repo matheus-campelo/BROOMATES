@@ -29,7 +29,7 @@ func run(delta: float) -> void:
 func _physics_process(_delta: float) -> void:
 	var hands: PlayerHands = CarryHands.on(body) as PlayerHands if is_on else null
 	if hands != null:
-		(hands.get_parent() as WizardPlayer).air.push = hands.aim() * THRUST
+		(hands.get_parent() as WizardPlayer).air.push += hands.aim() * THRUST
 
 
 func _switched() -> void:

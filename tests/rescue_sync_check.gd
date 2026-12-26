@@ -104,7 +104,6 @@ func _friends_hoist_for_free() -> void:
 	await _take_the_crate()
 	for slot: int in [PILOT, OPERATOR]:
 		await _walk_aboard(slot)
-		await _until(func() -> bool: return _probe.shown_by(0, "seats")[slot] == slot)
 	await _take_off()
 	await _fly([OVER_THE_PIT], PILOT, OPERATOR)
 	await _tap(PILOT, KEY_SPACE)

@@ -23,6 +23,7 @@ var _laterals: PackedFloat32Array = []
 @onready var _broom_sync: BroomSync = $"../BroomSync"
 @onready var _cargo: BroomCargo = $"../Broom/BroomCargo"
 @onready var _winch: Winch = $"../Broom/Winch"
+@onready var _wizard: WizardPlayer = $"../WizardPlayer"
 @onready var _hands: PlayerHands = $"../WizardPlayer/HandsController"
 @onready var _camera: Camera3D = $"../WizardPlayer/CameraRig/SpringArm3D/Camera3D"
 
@@ -53,6 +54,7 @@ func _physics_process(delta: float) -> void:
 	_match_hands()
 	for crate: SharedCrate in _crates:
 		crate.advance(_crew.get_clock(), delta, not _is_loose(crate))
+		crate.give_way_to(_wizard)
 
 
 func _on_asked(act: PlayerHands.Act, body: RigidBody3D, charge: float) -> void:

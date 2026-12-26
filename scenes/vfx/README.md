@@ -12,6 +12,7 @@ scenes/vfx/
   vfx_dust_puff.tscn       poeira de pouso (burst) + corrida (contínuo)
   vfx_tumble_stars.tscn    estrelas orbitando a cabeça no tombo (sem partículas)
   vfx_broom_turbo.tscn     fumaça + estrelas do turbo e linhas de vento
+  vfx_fan_gust.tscn        rajada do ventilador industrial, com a linha de vento do turbo
   vfx_altar_channel.tscn   anéis e cristais que sobem o altar durante a cópia
   ring_glow.tscn           aro emissivo pulsante + fagulhas do anel
   vfx_fragile_impact.tscn  faíscas + lascas de madeira + poeira do impacto frágil
@@ -35,7 +36,7 @@ Cada cena é um `Node3D` (CameraJuice é `Node`) cujo script monta os
 emissores em `_ready`; os filhos têm nomes estáveis (`Burst`, `RunTrail`,
 `Star0..N`, `Smoke`, `Stars`, `Speedlines`, `Shards`, `Wave0..N`, `Halo`,
 `Sparks`, `Chips`, `Dust`, `Column`, `GroundRing`, `Rings`, `Streaks`, `Beads`,
-`Ring`, `Motes`).
+`Ring`, `Motes`, `Lines`).
 
 ## API comum (VfxEffect)
 
@@ -47,7 +48,7 @@ emissores em `_ready`; os filhos têm nomes estáveis (`Burst`, `RunTrail`,
 
 Específicos: `DustPuff.set_running(active, velocity)`,
 `BroomTurbo.set_turbo(active, ratio)` (fumaça e estrelas) e
-`set_speed_ratio(ratio)` (linhas de vento), `AltarChannel.set_progress(0..1)`
+`set_speed_ratio(ratio)` (linhas de vento), `FanGust.set_blowing(active)`, `AltarChannel.set_progress(0..1)`
 a cada frame, `RingGlow.set_idle_glow(active)`,
 `FragileImpact.burst_along(normal, intensity)`,
 `TumbleStars.wearer` (o `WizardVisual` cuja cabeça as estrelas seguem),
@@ -75,7 +76,8 @@ O `CameraJuice` só mexe em `h_offset`/`v_offset`/`rotation.z`/`fov` da
 Teto de 48 por emissor (`max_particles_per_effect`, aplicado em
 `scaled_amount`, que também aplica `quality_scale` do preset gráfico):
 poeira 38, turbo 50 (16+16+18), anel 28, impacto frágil 48, splash 40, altar 16,
-estrelas e magias 0 — **220 no total se todos dispararem juntos**. Emissores contínuos usam
+estrelas e magias 0 — **220 no total se todos dispararem juntos**.
+Cada ventilador que sopra soma mais 16. Emissores contínuos usam
 `amount_ratio` proporcional à intensidade/velocidade.
 
 ## Integração por sinais (sem editar gameplay)

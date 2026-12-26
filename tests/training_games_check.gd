@@ -2,7 +2,8 @@
 class_name TrainingGamesCheck
 extends MenuCheck
 ## Base of the check of "Treino no mesmo PC": into it from the menu, to the island and back,
-## and what a room of the market has to give to whichever of the two wizards is in it.
+## and what a room of the market has to give, and its traps do, to whichever of the two
+## wizards is in it.
 
 const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
 const MENU_PATH: String = "res://scenes/main/main_menu.tscn"
@@ -11,6 +12,7 @@ const M3_3_ROOMS: Array[StringName] = [&"Module06ColdStorage", &"Module07Stockro
 		&"Module08Checkouts", &"Module09ManagerOffice", &"Module10LoadingDock"]
 const P1_ROOMS: Array[StringName] = [&"Module02Entrance"] + M3_3_ROOMS
 const P2_ROOMS: Array[StringName] = [&"Module05AisleC"] + M3_3_ROOMS
+const TRAP_MOVES_M: float = 2.0
 
 var _net: NetworkManagerNode
 var _game: GameManagerNode
@@ -91,6 +93,25 @@ func _a_room_works_for(wizard: WizardPlayer, who: String, room: StringName) -> v
 	await _until(wizard.is_on_floor)
 	_equal(absf(wizard.global_position.y - nest.y) < 0.2, true,
 			"%s stands on what is under the nest: %.2v, %.2v" % [where, wizard.global_position, nest])
+
+
+## The mine throws, the conveyor carries and the fan blows each wizard of this computer.
+func _the_traps_work_for(wizard: WizardPlayer, who: String) -> void:
+	var mine: Node3D = get_nodes_in_group(&"mines")[0]
+	_place(wizard, mine.global_position + Vector3.UP)
+	await _until(wizard.is_tumbled)
+	_equal(wizard.is_tumbled(), true, "%s falls over on a mine" % who)
+	await _until(func() -> bool: return not wizard.is_tumbled())
+	await _is_moved_by(get_nodes_in_group(&"conveyors")[0], wizard, Vector3(0.0, 0.4, 1.3), who)
+	await _is_moved_by(get_nodes_in_group(&"fans")[0], wizard, Vector3(0.0, 0.05, -1.4), who)
+
+
+func _is_moved_by(trap: Node3D, wizard: WizardPlayer, there: Vector3, who: String) -> void:
+	_place(wizard, trap.global_transform * there)
+	var is_moved: Callable = func() -> bool:
+		return trap.to_local(wizard.global_position).z < there.z - TRAP_MOVES_M
+	await _until(is_moved, IndustrialFan.CYCLE_S * 2.0)
+	_equal(is_moved.call(), true, "%s stands still and is moved by the %s" % [who, trap.name])
 
 
 func _copy_from(wizard: WizardPlayer, altar: Node3D, where: String) -> void:

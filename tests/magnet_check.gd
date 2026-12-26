@@ -1,7 +1,7 @@
 extends LootGamesCheck
 ## Two players on the island of the night with Ímã Caótico: a guest copies it, brings the
-## metal that lies around, runs the host over with a shopping cart and finds out what it
-## does not reach.
+## metal that lies around, runs the host over with a shopping cart, finds out what it does
+## not reach and calls a mine.
 ## Intent: docs/PROGRESS.md M3.5 "puxa loot metálico, carrinhos e minas num raio de 10m com
 ## autoridade do host", docs/GDD.md 3.4 ("puxa carrinhos, minas e armadilhas metálicas em
 ## alta velocidade", "fogo amigo físico sempre ativo") and 3.5 (only a generator opens the
@@ -43,6 +43,7 @@ func _play() -> void:
 	await _the_metal_around_comes_and_nothing_else()
 	await _a_cart_runs_over_who_is_in_its_way()
 	await _the_shutter_keeps_what_is_behind_it()
+	await _a_mine_comes_and_springs_on_the_caster()
 	_game.start_night(1, 2)
 	await _the_carts_wait_in_the_lot("the next night they are back in their places")
 	await _close_room()
@@ -109,11 +110,7 @@ func _a_cart_runs_over_who_is_in_its_way() -> void:
 		_lay(index, AWAY + Vector3(index * 1.5, 0.0, 0.0))
 	await _wait(1.0)
 	await _cast()
-	var fastest: float = 0.0
-	var limit: int = Time.get_ticks_msec() + int(WAIT_SEC * 1000.0)
-	while _probe.count(HOST, "tumbled", true) < 2 and Time.get_ticks_msec() < limit:
-		await physics_frame
-		fastest = maxf(fastest, cart.linear_velocity.length())
+	var fastest: float = await _fastest_until_falls(HOST, cart)
 	_equal([_probe.count(HOST, "tumbled", true), _probe.count(HOST, "hat", false)], [2, 2],
 			"a cart comes and knocks over the friend in its way in every game")
 	_equal(fastest > HIGH_SPEED, true, "at high speed (%.1f m/s)" % fastest)
@@ -127,8 +124,9 @@ func _the_shutter_keeps_what_is_behind_it() -> void:
 	_lay_out([&"portable_generator", &"golden_register", &"truck_horn"])
 	_lay(0, AWAY)
 	await _every_game_has_them_whole("the best piece waits in the shop")
-	for cart: Node in _shown.carts():
-		_arena.place_body(cart as RigidBody3D, AWAY + Vector3(0.0, 0.5, 3.0 * (cart.get_index() % 4 + 1)))
+	var metal: Array[Node] = _shown.carts() + _shown.mines()
+	for index: int in metal.size():
+		_arena.place_body(metal[index] as RigidBody3D, AWAY + Vector3(-2.0 * (index / 4), 0.5, 3.0 * (index % 4 + 1)))
 	var spot: Vector3 = (_shown.door().get_node(^"LockedSpot") as Node3D).global_position
 	_put(CASTER, _shown.door().global_position + Vector3(0.0, 0.1, 2.5))
 	_put(HOST, _shown.door().global_position + Vector3(2.0, 0.1, 2.5))
@@ -144,6 +142,31 @@ func _the_shutter_keeps_what_is_behind_it() -> void:
 	await _has_left(1)
 
 
+## From 8 m away, with nobody in between.
+func _a_mine_comes_and_springs_on_the_caster() -> void:
+	var mine: RigidBody3D = _shown.mines()[0] as RigidBody3D
+	_put(HOST, _lot(HOSTS_SPOT))
+	_put(CASTER, _lot(HERE))
+	_arena.place_body(mine, _lot(HERE + Vector3(0.0, 0.2, -8.0)))
+	await _until(func() -> bool: return _probe.own_place(CASTER).distance_to(_lot(HERE)) < SAME_PLACE_M)
+	await _wait(1.0)
+	await _cast()
+	var fastest: float = await _fastest_until_falls(CASTER, mine)
+	_equal([_off_m("mines_at", [_lot(HERE)]).max() < BESIDE_M, fastest > HIGH_SPEED], [true, true],
+			"a mine comes in every game at high speed (%.1f m/s)" % fastest)
+	_equal([mine.global_basis.y.is_equal_approx(Vector3.UP), _probe.count(CASTER, "tumbled", true)],
+			[true, 2], "upright, and throws whoever called it")
+
+
+func _fastest_until_falls(slot: int, metal: RigidBody3D) -> float:
+	var fastest: float = 0.0
+	var limit: int = Time.get_ticks_msec() + int(WAIT_SEC * 1000.0)
+	while _probe.count(slot, "tumbled", true) < 2 and Time.get_ticks_msec() < limit:
+		await physics_frame
+		fastest = maxf(fastest, metal.linear_velocity.length())
+	return fastest
+
+
 func _cast() -> void:
 	await _shows(CASTER, "prompt", "[Clique direito] " + MAGNET)
 	_probe.right_click.rpc_id(_net.peer_at(CASTER))
@@ -152,10 +175,6 @@ func _cast() -> void:
 
 func _has_left(charges: int) -> void:
 	await _shows(CASTER, "prompt", "%s ×%d" % [MAGNET, charges])
-
-
-func _lot(there: Vector3) -> Vector3:
-	return (current_scene.get_node(^"Route/Island") as Node3D).to_global(there)
 
 
 ## In each game, how far the farthest of those is from its place.

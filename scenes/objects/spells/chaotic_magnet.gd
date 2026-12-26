@@ -53,7 +53,7 @@ func _physics_process(delta: float) -> void:
 		if not body is LootItem and pull.velocity.length() > KNOCK_SPEED:
 			in_the_way = pull.wizard_ahead(delta)
 		if in_the_way != null and is_on_its_own(in_the_way):
-			_knock_over(in_the_way, pull.velocity + KNOCK_LIFT)
+			knock_over(in_the_way, pull.velocity + KNOCK_LIFT)
 			_pulls.erase(body)
 		elif not pull.run(delta):
 			_pulls.erase(body)

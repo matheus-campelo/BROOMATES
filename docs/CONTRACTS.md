@@ -17,11 +17,11 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | 4 | `grabbable_loot` | Itens físicos coletáveis e o Grimório (`RigidBody3D`) |
 | 5 | `detached_props` | Chapéu e barba soltos no tombo (`RigidBody3D`, `detached_prop.tscn`) |
 | 6 | `enemy` | Pombo Mutante, Fiscal da Guilda, Manequim, Sombra de Fenda |
-| 7 | `trap_hazard` | Áreas/corpos de armadilhas (Ventilador, Mina de Mola, Esteira) |
+| 7 | `trap_hazard` | Áreas/corpos de armadilhas (Ventilador, Mina de Mola, Esteira, §7.13) |
 | 8 | `interactable` | Altares de transcrição, terminais diegéticos, portas, placas de peso |
 | 9 | `winch_target` | Alvos válidos de engate do guincho (baús de balão, âncoras, loot pesado, mago de paraquedas aberto, §7.6). Quem pega um alvo na mão ou guarda no cesto o tira desta layer; o `Marker3D` `HookPoint` do alvo, se houver, é onde o gancho prende |
 | 10 | `vision_occluder` | Geometria opaca usada no raycast de LOS da cabeça do mago (Manequim) |
-| 11 | `metal_magnetic` | Objetos metálicos soltos que o **Ímã Caótico** puxa (§7.9): loot com `is_metal`, carrinhos e, no M3.9, minas. Quem pega um deles na mão ou guarda no cesto o tira desta layer, como na 9 |
+| 11 | `metal_magnetic` | Objetos metálicos soltos que o **Ímã Caótico** puxa (§7.9): loot com `is_metal`, carrinhos e minas. Quem pega um deles na mão ou guarda no cesto o tira desta layer, como na 9 |
 | 12–16 | *(reservado)* | Não utilizar sem atualizar este documento |
 
 ### Matriz de Colisão Recomendada (Collision Mask)
@@ -37,9 +37,11 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | Grimório (`grimoire`) | `4, 9` | `1, 2, 3, 4, 6, 7` | Uma caixa como as outras (§7.7). Perdido, fica sem layer nenhuma até a próxima noite |
 | Poste de amarração (`mooring_post`) | `1, 9` | nenhuma | Alvo fixo: o guincho puxa a vassoura até ele |
 | Altar de transcrição (`spell_altar`) | `1, 8, 10` | nenhuma | Sólido e opaco. Quem procura o altar usa o grupo `spell_altars`, não a física |
-| Chapéu/Barba soltos | `5` | `1` | Quicam apenas no cenário (evita travar mago/vassoura); Pombo detecta via `Area3D` |
+| Chapéu/Barba soltos | `5` | `1` | Quicam apenas no cenário (evita travar mago/vassoura); Pombo e armadilhas detectam via `Area3D`. Os dos outros magos também ficam na `5`, mas só o dono os pega |
 | Inimigos (`BaseEnemy`) | `6` | `1, 2, 3, 4, 6, 7` | Pombo também consulta grupo `detached_cosmetic` |
-| Armadilhas | `7` | `2, 3, 4, 5, 6` | Ventilador afeta magos, chapéus e loot |
+| Ventilador (`industrial_fan`) e Esteira (`conveyor`) | `1, 7, 10` | nenhuma | Sólidos e opacos. A esteira leva o que toca nela |
+| Mina de mola (`spring_mine`) | `7, 11` | `1, 3, 4, 6, 7` | Corpo solto de metal, que só o Ímã Caótico move (§7.13): sem a `2`, nenhum mago a empurra. Sai da `7` enquanto dispara |
+| Vento do ventilador e gatilho da mina | `7` | `2, 3, 4, 5, 6` | Afetam magos, chapéus e loot |
 | Raycast LOS Manequim | *(consulta)* | `1, 6, 10` | Origem na **cabeça do mago** — nunca no frustum da câmera |
 | Raio do Ímã Caótico | *(consulta)* | `11`, e `1` para a parede | Raio de 10 m em volta de quem lança; parede no meio impede |
 | Mira e gancho do guincho | *(consulta)* | `1, 9` | Alcance de 14 m a partir do nariz da vassoura; parede ou outra carga no meio impede |
@@ -153,7 +155,9 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `module_connectors` | `Marker3D` de encaixe nos módulos de ilha | `IslandLayout` (§7.12) |
 | `interactable` | `Interactable` (§12.1), na layer 8: o que um mago a pé usa com E ou X | `InteractionArbiter`, `ArenaPrompts` |
 | `loot_spots` | `Marker3D` na ilha, cada um o lugar de uma peça; há mais lugares do que peças | `LootSync` (§7.10) |
-| `trap_spots` | `Marker3D` no chão dos módulos, com 1,7 × 4 m livres ao longo do `-Z` dele e 2,4 m de altura no meio | As armadilhas do M3.9 |
+| `trap_spots` | `Marker3D` no chão dos módulos, com 1,7 × 4 m livres ao longo do `-Z` dele, 2,4 m de altura no meio e nenhum `loot_spots` ou `cart_spots` até 6,5 m à frente | `TrapSync` (§7.13) |
+| `mines` | `spring_mine.tscn` | `TrapSync` (§7.13) |
+| `fans` e `conveyors` | `industrial_fan.tscn` e `conveyor.tscn` | Os testes |
 | `nest_spots` | `Marker3D` nos módulos, a pelo menos 2 m do chão, com algo sólido embaixo e espaço para um pombo sentado (1,7 × 1,7 × 1,6 m) | O ninho do Pombo Mutante (M3.7) |
 | `mannequin_spots` | `Marker3D` no chão da câmara fria, com o `-Z` virado para uma porta e 1,2 × 1,2 × 2 m livres | O Manequim de Vitrine (M3.8) |
 | `seesaw_spots` | `Marker3D` no chão das caixas, embaixo do teto rasgado, com 1,44 × 3,8 m livres ao longo do `-Z` dele e o céu aberto em cima | A gangorra do M3.10 |
@@ -347,7 +351,7 @@ Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`
 | `caption_heard(caption, at)` | Sai quando `play_at` toca um som cuja receita tem `caption`. A `CaptionList` escreve no canto da tela (§7.8) |
 
 - **Os sons são receitas:** `data/audio/sfx_bank.tres`, sintetizadas uma vez quando o jogo abre. Som novo é uma receita nova ali, sem código.
-- **Legenda (M2.13):** é o campo `caption` da receita, em português e curto. Só tem legenda o que o jogador precisa saber: hoje "Tombo", "Buzina", "Carga caiu", "Algo quebrou", "Buzina de caminhão", "Torradeira" e "Gerador ligado". O som do Fiscal (M3.7) ganha a dele preenchendo o campo, sem código.
+- **Legenda (M2.13):** é o campo `caption` da receita, em português e curto. Só tem legenda o que o jogador precisa saber: hoje "Tombo", "Buzina", "Carga caiu", "Algo quebrou", "Buzina de caminhão", "Torradeira", "Gerador ligado" e "Mina de mola". O som do Fiscal (M3.7) ganha a dele preenchendo o campo, sem código.
 - **Quem ouve a arena:** o `AudioDirector` de cada arena liga os sinais do jogo aos sons e não toca nada sozinho. Som nunca trafega na rede: cada computador toca o que vê acontecer.
 - **Sem corte e sem *clipping*:** são 32 vozes, e o `Master` tem um limitador em −1 dBFS. O `audio_sfx_check.gd` confere os dois com os 17 sons de quatro magos arremessados de uma vez, ouvidos a 1 m.
 - **Fechar o jogo:** a janela e o botão "Sair" passam pelo mesmo lugar, a notificação `NOTIFICATION_WM_CLOSE_REQUEST`. O `AudioManager` pausa o jogo, para todos os sons, espera o Godot soltar cada um (até 0,1 s nas medidas, 0,5 s no máximo) e só então chama `quit()`. Quem criar outro jeito de fechar propaga essa notificação a partir da raiz e nunca chama `quit()` direto: no Godot 4.7.2, som que ainda toca no fim fica para trás com o aviso `ObjectDB instances were leaked at exit`, e a voz de um amigo fica nas mãos do motor depois de o two-voip já ter saído da memória. A correção sai no 4.9 ([PR #122742](https://github.com/godotengine/godot/pull/122742)). Quem guarda o playback de um player, como a voz (§7.4), solta-o nessa mesma notificação. O `tests/close_check.gd` confere os dois jeitos em jogos de verdade.
@@ -442,7 +446,7 @@ Modelo: **host-autoridade** (GDD §8), 2–4 jogadores, sem servidor dedicado, s
 | --- | --- | --- |
 | Vassoura, guincho, Grimório, Contrato, loot, acessórios soltos | Host simula física | Interpolam transform; enviam só input/intenção |
 | Mago do próprio jogador | Cliente prediz locomoção; host valida posição final | Interpolam os outros magos |
-| Inimigos, armadilhas, Sombra de Fenda, timer da noite | Host | Interpolam / exibem |
+| Inimigos, armadilhas (§7.13), Sombra de Fenda, timer da noite | Host | Interpolam / exibem |
 | Economia, cota, apuração, upgrades | Host decide; resultado replicado | Exibem; nunca calculam saldo localmente |
 | Seed da ilha, modificador de rota | Host sorteia e envia o inteiro | Geram localmente (determinístico, BFS, §7.12) |
 
@@ -713,16 +717,18 @@ A lista de aparelhos, segurar para falar, o mudo e um aparelho salvo que não ex
 Nó `CrateSync` (`scenes/objects/crate_sync.gd`) em `online_world.tscn`, depois da vassoura; as caixas são os filhos de `Crates` (`scenes/objects/shared_crate.tscn`), e o número de cada uma é a ordem delas ali.
 Só o host move caixas. O loot (§7.10) vai pelo mesmo caminho.
 Os quatro carrinhos (`scenes/world/shopping_cart.tscn`) também: são caixas pesadas de metal, que a mão, o cesto, o guincho e as magias pegam. Não valem moedas, e a cada noite voltam para as vagas deles na ilha.
+As sete minas de mola (§7.13) vão pelo mesmo caminho, mas nem a mão, nem o cesto, nem o guincho as pega.
 
 | RPC (`CrateSync`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
 | `request_hands` | qualquer jogador→host, o host inclusive, `reliable` | `act: PlayerHands.Act` (`GRAB`, `PUT_DOWN`, `THROW`, `TAKE_OUT`, `USE`, `STOP_USE`), `crate: int` (-1 quando não é pegar), `aim: Vector3` (para onde a câmera olha), `charge: float` (força do arremesso) | O jogador pega, solta, guarda, arremessa ou tira do cesto, ou aperta e solta a tecla de um item de uso (§7.10) | Vale só para as mãos de quem enviou, que não pode estar sentado nem tombado. Usar vale só para o que está nelas, qualquer que seja `crate`. Pegar exige caixa livre, ou pesada na mão de um mago só, a até 4,2 m do peito (com folga para o atraso) e sem parede no meio. Número inválido é ignorado |
 | `share_holder` | host→cliente, `reliable` | `crate: int`, `holder: int` (`peer_id`, 0 = ninguém), `helper: int` (`peer_id` de quem segura a outra ponta, 0 = ninguém), `launch: Vector3` (velocidade com que saiu das últimas mãos) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
 | `share_basket` | host→cliente, `reliable` | `crates: PackedInt32Array` (de baixo para cima), `laterals: PackedFloat32Array` (para que lado cada uma pesa) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
-| `share_places` | host→cliente, `unreliable`, 30 Hz | `places: Array[PackedByteArray]` (`BodySnapshot` de cada caixa; em `flags`, a integridade em porcento nos 7 bits de baixo, o bit 7 para item ligado e, no byte de cima, o tipo do item: o lugar dele em `NightPool.KINDS` mais 1, ou 0 para nenhum) | Sempre | Só o host pode chamar. Pacote atrasado ou com número inválido é ignorado |
+| `share_places` | host→cliente, `unreliable`, 30 Hz | `places: Array[PackedByteArray]` (`BodySnapshot` de cada caixa; em `flags`, a integridade em porcento nos 7 bits de baixo, o bit 7 para item ligado e, no byte de cima, o tipo do item: o lugar dele em `NightPool.KINDS` mais 1, ou 0 para nenhum; numa mina, `flags` é o `SpringMine.State`) | Sempre | Só o host pode chamar. Pacote atrasado ou com número inválido é ignorado |
 
 - **Na mão ou no cesto:** a caixa acompanha o mago ou a vassoura com o mesmo código em todos os computadores (`CarryHands`, `BroomCargo`), então nunca fica para trás deles.
 - **Solta ou no gancho:** nos clientes ela aparece 100 ms atrás, com as regras da §7.1, como a vassoura que a puxa.
+  Quando corre a mais de 1 m/s, ela não empurra o mago local do cliente, como o mago dos outros (§7.2), a não ser quem está em cima dela. Parada, é sólida para todos.
 - **Dois ao mesmo tempo:** fica com quem o host ouviu primeiro; o outro recebe a recusa `&"crate_taken"`. Se a caixa é pesada, o segundo pega a outra ponta e a recusa é do terceiro.
 - **Pesada a dois (M2.9):** a caixa continua na frente de quem a pegou, e os dois andam e pulam como com uma leve. Quem ajuda anda 20 % mais rápido, para não ficar para trás, e olha para a caixa. Ele larga com E, ao tombar, ao sentar ou a mais de 3,2 m dela, e quem a pegou segue sozinho.
 - **Quem tomba ou sai da sala** larga a caixa ali mesmo.
@@ -831,7 +837,7 @@ Os números são hipótese até a telemetria do M3.11, como os da §4.3.
 
 - **Quem flutua:** a locomoção é de cada computador (§7.2), então a Levitação muda o `WizardAir` (`scenes/player/wizard_air.gd`) no jogo do próprio mago quando o `show_cast` chega. O mesmo `WizardAir` cuida da descida de paraquedas (§7.6).
 - **O que o Ímã não puxa:** o que está na mão, no cesto ou no gancho, o que já está a até 1,4 m e o que está atrás de uma parede. Por isso ele não tira a peça de trás da `PowerDoor` fechada (§12.1).
-- **Como ele puxa:** só o host move as coisas, com um `MagnetPull` para cada uma, e os outros jogos as veem pelo `share_places` (§7.5). A puxada acaba quando a coisa chega, fica presa ou depois de 2,5 s. Para ser puxada, uma mina (M3.9) só precisa ser um `RigidBody3D` na layer 11 que o host simula.
+- **Como ele puxa:** só o host move as coisas, com um `MagnetPull` para cada uma, e os outros jogos as veem pelo `share_places` (§7.5). A puxada acaba quando a coisa chega, fica presa ou depois de 2,5 s. A mina de mola (§7.13) vem em pé, a 14 m/s, e dispara embaixo de quem a chamou.
 - **Recusas no HUD:** `&"spell_spent"`, `&"spell_resting"`, `&"spell_no_target"`, `&"spell_no_metal"`.
 
 `tests/spells_check.gd` joga as três primeiras com três jogos no mesmo PC, e `tests/magnet_check.gd`, o Ímã com dois.
@@ -935,7 +941,7 @@ Cada computador monta a ilha sozinho e chega à mesma, porque só a seed da sala
   Os altares são onze: três de Troca de Lugar, três de Empurrão Telecinético, três de Levitação Instável e dois de Ímã Caótico.
   O `+Z` de cada altar dá para o chão livre de onde se copia.
   Um `loot_spots` ou um altar posto em outro módulo entra no sorteio e na contagem sem mudar o gerador.
-- **Lugares para o que vem depois:** cada módulo tem dois `trap_spots` e dois `nest_spots`.
+- **Lugares para o que vem depois:** cada módulo tem dois `trap_spots`, que o `TrapSync` preenche (§7.13), e dois `nest_spots` para o M3.7.
   A câmara fria tem três `mannequin_spots`, as caixas têm o `seesaw_spots` e o `high_altar_spots`, e o escritório tem o `plate_door_spots` (§3).
 - **O que se vê é sólido (M3.2 e M3.3):** nos dez módulos, prateleiras, balcões, caixas, tetos e dutos seguram quem pisa neles.
   `tests/solid_as_seen.gd` compara, de cima do teto e de baixo dele, a altura do que é desenhado com a do que é sólido, e reprova diferença de 40 cm ou mais em um pedaço de 50 × 50 cm.
@@ -944,6 +950,33 @@ Cada computador monta a ilha sozinho e chega à mesma, porque só a seed da sala
   Nada ali pode pedir o Modo Guindaste, que o `DIAGONAL` e o `SPLIT` não têm (§4.4).
 - **Testes:** `tests/island_builder_tests.gd` monta 100 seeds, anda de porta em porta e leva a cápsula do pouso até os nove módulos.
   `tests/expedition_check.gd` compara a ilha do host, de um convidado e de quem entra depois.
+
+### 7.13 Armadilhas (M3.9)
+
+O nó `TrapSync` (`scenes/traps/trap_sync.gd`), em `online_world.tscn`, põe uma armadilha em cada `trap_spots` a cada noite.
+Sete são minas, e o resto se divide entre ventiladores e esteiras: hoje, com vinte lugares, são 7, 7 e 6.
+Um `trap_spots` posto em outro módulo ganha a armadilha dele sem mudar o código.
+A ordem sai da seed da noite (§7.12), então todo computador põe a mesma armadilha no mesmo lugar.
+
+| Armadilha | Como avisa | O que faz |
+| --- | --- | --- |
+| Ventilador (`IndustrialFan`) | Por 1,4 s a lâmpada pisca e as pás aceleram com o zumbido | A cada 7 s sopra por 2,6 s até 6 m à frente, com 18 m/s² na boca e 12 m/s² no fim. Parede no meio abriga |
+| Mina de mola (`SpringMine`) | O prato vermelho fica à vista, e desce por 0,15 s antes de disparar | Lança a 9 m/s para cima e 5 m/s para a frente dela. O mago tomba por 1,4 s, perde o chapéu e solta o que carregava. Arma de novo 4 s depois |
+| Esteira (`Conveyor`) | O motor zumbe e as setas correm para onde ela leva | Leva a 6,5 m/s, sem parar: quem anda (5,2 m/s) não a vence, e quem corre (8,2 m/s) sobe por ela |
+
+- **Nunca mata:** toda armadilha aponta o `-Z` para o meio do módulo (`TrapSync.into_the_room()`), então nenhuma joga alguém por uma porta que dá para o céu.
+- **Quem move o quê:** cada computador move os próprios magos e todo chapéu ou barba solta que mostra, e o host move o resto.
+  Só o host decide quando a mina dispara. O estado dela vai no `share_places` (§7.5), e o tombo do mago vai como o das magias (§7.2).
+- **Pisar na mina por trás:** ela deixa de ser sólida quando o prato desce e volta quase 1 s depois do disparo, para o mago voar por cima dela.
+- **Mina fora do lugar:** ela fica onde o Ímã a largou até a noite seguinte. Se cair da ilha, volta para o lugar dela.
+- **Som:** o vento e o motor são do próprio nó, em laço. A mola toca em todos com a legenda "Mina de mola".
+
+| RPC (`TrapSync`) | Direção e modo | Parâmetros | Quando | Validação |
+| --- | --- | --- | --- | --- |
+| `share_beat` | host→cliente, `reliable` | `beat_s: float` (a hora do ciclo dos ventiladores) | A cada 2 s | Só o host pode chamar |
+
+`tests/traps_check.gd` põe um convidado, uma peça de loot e os chapéus em cada armadilha, com dois jogos no mesmo PC.
+`tests/magnet_check.gd` puxa uma mina, `tests/local_training_check.gd` põe P1 e P2 em cada armadilha no treino, e `tests/island_module_tests.gd` confere que há caminho em volta delas e que nenhuma mexe no loot antes de o grupo chegar.
 
 ## 8. Save e Persistência
 
@@ -1000,8 +1033,8 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - Vidro junto some a mais de 120 m (`GLASS_SHOW_M`), quando não há outro `alcance`. Da Ilha-Base, a 320 m, ninguém o distingue, e ele custaria uma chamada por módulo. As poças de ácido e os altares somem a 90 m.
   - Peça que um script ou um `RemoteTransform3D` move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
   - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.
-  - Já chamam: `Haven` (Ilha-Base e estacionamento), `IslandBuilder` (os outros nove módulos), `GreyboxArena`, `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`, desde o M2.12 as partes que se mexem nos itens de uso e a `PowerDoor`, e desde o M3.1 `SharedCrate`, `StarMap` e os assentos da vassoura (`BroomCrew.place_seats()`). Módulo novo não precisa de nada.
-  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.3 a vista mais pesada deu 656 na Ilha-Base e 502 na ilha gerada (limite 700), contadas num PC sem placa de vídeo. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
+  - Já chamam: `Haven` (Ilha-Base e estacionamento), `IslandBuilder` (os outros nove módulos), `GreyboxArena`, `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`, desde o M2.12 as partes que se mexem nos itens de uso e a `PowerDoor`, desde o M3.1 `SharedCrate`, `StarMap` e os assentos da vassoura (`BroomCrew.place_seats()`), e desde o M3.9 as três armadilhas. Módulo novo não precisa de nada.
+  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.9 a vista mais pesada deu 668 na Ilha-Base, com os quatro carrinhos em casa, e 577 na ilha gerada, com os sete ventiladores soprando (limite 700), contadas num PC sem placa de vídeo. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
 - **Chão e folhas das ilhas (M2.7e):** `island_grass`, `island_leaf`, `island_leaf_light`, `island_rock`, `island_rock_deep` e `island_asphalt` levam a mancha de `ground_noise.tres` em projeção triplanar de mundo.
 - **Clima e preset (`scenes/main/graphics_preset.gd`):** a cena que usa o script tem `WorldEnvironment` e `Sun` como filhos diretos e troca as duas coisas em separado.
   - `mood` (`Mood.WARM`, `Mood.MARKET` ou `Mood.COLD`; `-- --mood=market` ou `-- --mood=cold`) escolhe o `Environment`: `base_world_env.tres`, `market_env.tres` ou `cold_storage_env.tres`. No Mercadinho o sol é 1,35 vez mais forte e a sombra mais escura; no frio o sol apaga.

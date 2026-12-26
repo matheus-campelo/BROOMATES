@@ -21,7 +21,7 @@ const PUSH_SPEED: float = 10.0
 
 ## Set by RescueSync.
 var is_gliding: bool = false
-## m/s2. It lasts one tick, so whatever pushes says so in each of them.
+## m/s2. It lasts one tick, so whatever pushes adds its own in each of them.
 var push: Vector3 = Vector3.ZERO
 
 var _adrift_until: float = 0.0

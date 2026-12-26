@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://assets/materials/arena_conveyor.gdshader" id="1_shader"]
+[ext_resource type="Texture2D" uid="uid://tig4to07cmgc" path="res://assets/materials/palette_atlas.png" id="2_atlas"]
+
+;; The belt of the conveyor trap: it runs at Conveyor.SPEED, its arrows show which way.
+[resource]
+shader = ExtResource("1_shader")
+shader_parameter/palette_atlas = ExtResource("2_atlas")
+shader_parameter/belt_tone = Vector2(0.125, 0.46875)
+shader_parameter/slat_tone = Vector2(0.875, 0.46875)
+shader_parameter/rail_tone = Vector2(0.375, 0.375)
+shader_parameter/scroll_mps = 6.5
+shader_parameter/arrow_share = 1.0
+shader_parameter/half_width = 0.95
+shader_parameter/roughness_value = 0.84

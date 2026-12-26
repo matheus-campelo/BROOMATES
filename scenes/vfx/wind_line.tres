@@ -1,0 +1,16 @@
+[gd_resource type="CylinderMesh" format=3]
+
+;; One line of wind, long along Y, for the speed lines of the broom and the industrial fan.
+;; Solid: a flat streak would show its edge or stand up.
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wind"]
+transparency = 1
+shading_mode = 0
+vertex_color_use_as_albedo = true
+
+[resource]
+material = SubResource("StandardMaterial3D_wind")
+top_radius = 0.02
+bottom_radius = 0.02
+height = 1.8
+radial_segments = 4
+rings = 1

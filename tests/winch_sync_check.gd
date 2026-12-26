@@ -131,7 +131,6 @@ func _the_pilot_of_four_has_the_horn() -> void:
 	await _all_show("seats", [PILOT, OPERATOR, -1, -1], "two more seats on the ground")
 	for slot: int in [2, 3]:
 		await _walk_aboard(slot)
-		await _until(func() -> bool: return _probe.shown_by(0, "seats")[slot] == slot)
 	await _all_show("seats", [0, 1, 2, 3], "four aboard")
 	_tap(2, KEY_H)
 	await _shows(2, "denied", "A buzina é do piloto, com quatro a bordo")
