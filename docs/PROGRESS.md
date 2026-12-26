@@ -379,11 +379,11 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
   - Arquivos: `scenes/objects/loot/` (`night_pool.gd`, `item_use.gd` e um script para cada item que faz algo), seis `ItemData` novos em `data/items/`, `scenes/world/power_door.tscn` e a espuma em `scenes/vfx/vfx_foam_jet.tscn`.
   - Resultado: cada noite sorteia de 6 a 10 peças, com 1 a 3 destaques e o resto sucata, 35 moedas por peça em média. A buzina e a torradeira fazem o barulho do GDD, e a torradeira ilumina por 12 s. O extintor empurra quem o segura e perde 15 % do valor por segundo. O gerador abre a loja fechada do estacionamento, que nas noites dele guarda a peça mais valiosa. A gaveta da registradora bate enquanto alguém anda com ela, e o monitor de 55 kg pede as duas mãos, a ajuda de um amigo ou o guincho, e inclina a vassoura. A tecla é a do arremesso (F, clique ou LT), e o host decide. Contratos em `docs/CONTRACTS.md` §3, §4, §7.5, §7.10 e §12.1.
   - Corrigido no caminho: soltar com E uma peça pequena já tirava moedas dela, porque a altura das mãos sozinha passa dos 4 m/s. Com a sucata em casa, a vista mais pesada da Ilha-Base já pedia 733 chamadas de desenho (limite 700). O `MeshMerge` passou a juntar as cores lisas em uma malha, e a mesma vista pede 669 com dez peças da noite, três delas destaques, e quatro magos vestidos.
-  - **Ficou para depois:** o Fiscal ouvir os ruídos (M3.7; o ruído e a torrada que atordoa, feitos no M3.6). O que falta de arte final dos itens é do M4. Ferramentas de reparo são do M2.16.
+  - **Ficou para depois:** o Fiscal ouvir os ruídos (feito no M3.7; o ruído e a torrada que atordoa, no M3.6). O que falta de arte final dos itens é do M4. Ferramentas de reparo são do M2.16.
 - [x] **M2.13 — Comunicação acessível base: ping wheel, saudação, legendas (GDD §3.6/§7)** · branch: `m2/accessible-comms`
   - Pronto quando: roda de pings/emotes com saudação arcana dentro dela (sem ação nova), legenda de quem fala e de sons críticos (tombo, buzina, Fiscal, quebra) legíveis com mouse e gamepad — quem não pode/não quer falar joga junto. Polimento final segue no M4.6/M4.7.
   - Resultado: segurar V, ou RS no gamepad, abre a roda com oito sinais: Sobe!, Cuidado!, Ali!, Ajuda!, Desce!, Espera!, Beleza! e Saudação. Apontar e soltar envia, e um toque rápido deixa a roda aberta para quem não consegue segurar e apontar. O sinal vira um balão na cor de quem enviou, no lugar apontado ou sobre a cabeça, e fica na borda da tela quando está fora da vista. A saudação levanta o chapéu e toca uma corneta de bolso. Tombo, buzina e carga caída aparecem escritos no canto, com uma seta para o lado do som, e o nome de quem fala ganhou a mesma seta. O chamado de quem cai virou o balão Ajuda!. Contratos em `docs/CONTRACTS.md` §2.4, §4, §5.2 e §7.8.
-  - **Ficou para depois:** a legenda "Algo quebrou" (feito no M2.6); a do Fiscal entra com o som dele, no M3.7. Ligar, desligar e aumentar as legendas é do M4.6.
+  - **Ficou para depois:** a legenda "Algo quebrou" (feito no M2.6); a do Fiscal entrou com o som dele, no M3.7. Ligar, desligar e aumentar as legendas é do M4.6.
 - [x] **M2.20 — Corte de eco da voz para quem joga sem fone** · branch: `m2/voice-echo` *(aprovado em 24/12/2026, completa o M1.5; o número M2.19 veio do PR #38)*
   - Arquivos: `scenes/voice/voice_microphone.tscn`, com o `EchoCancel` do two-voip ligado, `scenes/voice/voice_microphone.gd`, que mantém o corte em dia com a caixa de som, e os números medidos em `docs/CONTRACTS.md` §7.4
   - Pronto quando: com caixa de som aberta, a voz do amigo não volta para ele, com o eco medido antes e depois, e o atraso da voz continua dentro dos 300 ms. Se o corte da biblioteca não bastar, registrar os números e parar: outra biblioteca é decisão à parte.
@@ -443,7 +443,7 @@ A última coluna traz o começo do nome dos arquivos, todos em `assets/models/`.
 Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substituir o trabalho dele.
 
 - **Mercado:** as dez cenas estão em `scenes/world/modules/`, com colisão e `module_connectors`. O M3.2 completou as de 1 a 5 e o M3.3 as de 6 a 10, com os colisores que faltavam, loot, altares e lugares para o que vem depois.
-- **Só o modelo pronto:** os `enemy_` e `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. Os `trap_` entraram no jogo no M3.9 e os `puzzle_` no M3.10. `scenes/enemies/variants/` está vazia, só com o `.gitkeep`.
+- **Só o modelo pronto:** os `enemy_` que faltam e os `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. Os `trap_` entraram no jogo no M3.9, os `puzzle_` no M3.10 e o pombo e o Fiscal no M3.7.
 - **Chamadas de desenho:** os modelos levaram a vista mais pesada da Ilha-Base de 669 para 1.229, e o M3.1 a trouxe para 667. Quem conta chamadas mede de novo na main atual. O limite continua 700.
 
 - [x] **M3.1 — Gerador determinístico por seed + BFS (sem módulos novos)** · branch: `m3/island-generator`
@@ -512,13 +512,28 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     No treino no mesmo PC funciona igual, sozinho e em dupla.
     Ela contorna ventiladores, esteiras e a gangorra, e só não entra no escritório do cofre, que a porta das placas fecha.
     Contratos em `docs/CONTRACTS.md` §1, §3, §4, §5.5, §7.9 e §7.15.
-  - **Ficou para depois:** nenhuma noite cria um inimigo ainda, então quem joga só os vê com o M3.7 e o M3.8, que põem o modelo, os sons, a perseguição e o ataque de cada um.
-    A mina dispara com um inimigo, mas ainda não o arremessa, e o vento não o empurra (M3.7 e M3.8, como nas placas do M3.10).
+  - **Ficou para depois:** os inimigos de cada noite, com o modelo, os sons, a perseguição e o ataque de cada um: o pombo e o Fiscal vieram no M3.7, e o Manequim e a Sombra são do M3.8.
+    A mina que arremessa um inimigo e o vento que o empurra (feitos no M3.7).
     O sino solto e o ruído de conserto esperam a decisão da E3.
     O raio de 15 m da isca não está no GDD: é hipótese, como as velocidades da ronda, até a telemetria do M3.11.
-- [ ] **M3.7 — Pombo Mutante + Fiscal da Guilda** · branch: `m3/pigeon-and-inspector`
-  - Arquivos: `scenes/enemies/variants/` (2 cenas derivadas de `base_enemy.tscn`)
+- [x] **M3.7 — Pombo Mutante + Fiscal da Guilda** · branch: `m3/pigeon-and-inspector`
+  - Arquivos: em `scenes/enemies/variants/`, `pigeon.tscn`, `inspector.tscn` e `pigeon_nest.tscn`; `scenes/enemies/night_enemies.gd` (quem espera na ilha a cada noite); os números em `data/enemies/pigeon.tres` e `data/enemies/inspector.tres`; testes `tests/pigeon_check.gd`, `tests/inspector_check.gd` e `tests/night_enemies_check.gd` no CI, e o treino em `tests/local_training_check.gd`
   - Pronto quando: Pombo dá rasantes em chapéus/barbas soltos e itens brilhantes, rouba e foge para ninho elevado recuperável (Empurrão/arremesso/escalada); Fiscal patrulha, persegue quem carrega Grimório/loot valioso, carimba apreensão (derruba tudo das mãos + tombo; se E3 aprovada, carimbo também danifica o coração de éter e o Pombo pode arrancar palha — M2.15) e reage a ruído via `NoiseSystem` (percepção auditiva formal, não script solto).
+  - Resultado: a ilha agora tem quem atrapalhe. Toda noite há dois pombos e um Fiscal, em lugares diferentes, iguais para todos na sala.
+    O pombo mergulha no chapéu ou na barba de quem tombou e no loot brilhante que alguém largou, e leva para o ninho, em cima de uma prateleira.
+    De lá se tira com o Empurrão, com algo arremessado, com a buzina, com a galinha de corda ou subindo para pegar com a mão.
+    O Fiscal faz a ronda, vai atrás de todo barulho e, se vê alguém com o Grimório ou com uma peça de 60 moedas ou mais, apita e corre atrás.
+    O carimbo faz a pessoa tombar e larga longe o que ela levava. Quem corre escapa, e a galinha o distrai até no meio da perseguição.
+    Os quatro sons têm legenda: "Pombo mergulhando", "Pombo roubou algo", "Apito do Fiscal" e "Carimbo de apreensão".
+    A mina agora arremessa um inimigo, o ventilador o sopra, e ele pesa nas placas e na gangorra.
+    Tudo funciona também no treino do mesmo PC, com um e com dois jogadores.
+    Contratos em `docs/CONTRACTS.md` §1, §3, §4, §5.2, §7.13, §7.14, §7.15 e §10.
+  - Mudou de lugar: o ninho baixo do mezanino do depósito saiu, porque a laje de cima não deixa o pombo pousar ali. O módulo ficou com o do telhado.
+  - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos em casa, num PC sem placa de vídeo: 656 na Ilha-Base (eram 656). Na ilha gerada, 563 na seed 7 (eram 563) e 565 na seed 21 (eram 556). Com os dois pombos e o Fiscal postos na frente da câmera na vista mais pesada, 569 e 565. O limite é 700. Cada inimigo é uma malha só e some a 60 m, como os ninhos.
+  - **Ficou para depois:** os ninhos dos telhados, que ninguém alcança a pé, ficam vazios.
+    Em algumas noites um ventilador ou uma esteira fecha uma sala para quem anda, e o Fiscal não entra nela. Já era assim no M3.6.
+    Arrancar palha da vassoura e danificar o coração de éter esperam a decisão da E3 (M2.15).
+    Quantos há por noite, a velocidade e a vista de cada um são hipótese até a telemetria do M3.11.
 - [ ] **M3.8 — Manequim de Vitrine + Sombra de Fenda** · branch: `m3/mannequin-and-shadow`
   - Arquivos: `scenes/enemies/variants/` (2 cenas)
   - Pronto quando: Manequim congela só por LOS da cabeça do mago (raycast layers 1/6/10, cone ~100°, até 35 m, nunca frustum da câmera), sem LOS move-se rápido com som seco e aplica agarre de susto + arremesso; Sombra de Fenda surge ao zerar o timer, atravessa paredes forçando evacuação e só pode ser atrasada com luz.
@@ -547,7 +562,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
   - Mudou de lugar: a primeira armadilha dos três corredores e as duas dos caixas, que alcançariam quem está nas placas ou na gangorra.
   - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos em casa, num PC sem placa de vídeo: 668 na Ilha-Base (eram 668) e 557 na ilha gerada (eram 547), na mesma seed. O limite é 700. A porta e a gangorra somem a 60 m.
   - Corrigido no caminho: na partida em rede, quem voava com algo nas mãos batia nele no ar, porque o convidado vê as caixas um pouco atrasadas. Agora o mago tombado passa por elas.
-  - **Ficou para depois:** os inimigos não pesam nas placas nem são arremessados (M3.7 e M3.8). Com doze altares um livro cheio rende 924 moedas, contra 878 com onze, e quem confere esse número é a telemetria do M3.11.
+  - **Ficou para depois:** os inimigos pesarem nas placas e serem arremessados (feito no M3.7). Com doze altares um livro cheio rende 924 moedas, contra 878 com onze, e quem confere esse número é a telemetria do M3.11.
 - [ ] **M3.11 — Customização chapéu/barba + telemetria de economia + Expedição Diária (seed)** · branch: `m3/cosmetics-and-telemetry`
   - Arquivos: `data/cosmetics/cosmetic_data.gd`, registro local de métricas de sessão (sem envio externo)
   - Pronto quando: cosméticos persistem no save (§8), voam no tombo e podem ser roubados; telemetria local registra receita/noite **separando duplas/trios/quartetos** para recalibração da cota v3.2 (meta 65–75% de aprovação no Ciclo 1); **Expedição Diária da A.R.C.A.** com seed global por data UTC no Mapa Estelar (placar Steam é item separado/opcional no M4, não bloqueia). Rádio Fenda FM + post-its do Barnabé como camada diegética barata (GDD §1.2.1).

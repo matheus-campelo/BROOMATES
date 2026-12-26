@@ -73,6 +73,24 @@ static func merge(root: Node3D, keep: Array[Node3D] = [], show_m: float = 0.0,
 		node.free()
 
 
+## The same for a model that bones bend, whose pieces all hang on the same ones and have only
+## what PAINT can show: one mesh that still bends, and casts its own shadow.
+static func merge_bent(skeleton: Skeleton3D, show_m: float) -> void:
+	var pieces: Array[Piece] = []
+	for node: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", false, false):
+		for surface: int in node.mesh.get_surface_count():
+			pieces.append(Piece.new(node, surface))
+	var skin: Skin = pieces[0].node.skin
+	_add(skeleton, _one_mesh(skeleton, pieces, {}, true), PAINT,
+			GeometryInstance3D.SHADOW_CASTING_SETTING_ON, show_m)
+	var bent: MeshInstance3D = skeleton.get_child(-1) as MeshInstance3D
+	bent.skin = skin
+	bent.skeleton = ^".."
+	for piece: Piece in pieces:
+		if is_instance_valid(piece.node):
+			piece.node.free()
+
+
 static func _collect(node: Node, keep: Array[Node3D], looks: Dictionary[Material, Array]) -> void:
 	for child: Node in node.get_children():
 		if child.get_script() != null or child is Area3D or child in keep \
@@ -144,6 +162,8 @@ static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[Mesh, Dict
 	var colors: PackedColorArray = []
 	var finishes: PackedVector2Array = []
 	var triangles: PackedInt32Array = []
+	var bones: PackedInt32Array = []
+	var weights: PackedFloat32Array = []
 	for piece: Piece in pieces:
 		var place: Transform3D = _placed_under(root, piece.node)
 		var arrays: Array = _rounded(piece.node.mesh as BoxMesh, place)
@@ -158,6 +178,9 @@ static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[Mesh, Dict
 		normals.append_array(turn * (arrays[Mesh.ARRAY_NORMAL] as PackedVector3Array))
 		for point: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
 			triangles.append(first + point)
+		if piece.node.skin != null:
+			bones.append_array(arrays[Mesh.ARRAY_BONES] as PackedInt32Array)
+			weights.append_array(arrays[Mesh.ARRAY_WEIGHTS] as PackedFloat32Array)
 		var count: int = points.size() - first
 		var paint: BaseMaterial3D = piece.material as BaseMaterial3D
 		if is_painted and paint.albedo_texture == null:
@@ -178,6 +201,9 @@ static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[Mesh, Dict
 	if is_painted:
 		all[Mesh.ARRAY_COLOR] = colors
 		all[Mesh.ARRAY_TEX_UV2] = finishes
+	if not bones.is_empty():
+		all[Mesh.ARRAY_BONES] = bones
+		all[Mesh.ARRAY_WEIGHTS] = weights
 	all[Mesh.ARRAY_INDEX] = triangles
 	var mesh: ArrayMesh = ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, all)

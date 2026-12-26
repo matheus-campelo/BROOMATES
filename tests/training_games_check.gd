@@ -61,14 +61,6 @@ func _enter_training_from_menu() -> void:
 			[true, true, false], "LocalTraining is active and solo expedition is enabled")
 
 
-func _moor_at_the_island() -> void:
-	_arena.place_body(_broom, _hub.global_position + Vector3(0.0, 9.0, -49.0))
-	_broom.break_anchor()
-	await _until(func() -> bool: return _game.phase == GameManagerNode.EXPEDITION)
-	_arena.place_body(_broom, _route.island.global_position + Vector3(0.0, 0.7, 0.0))
-	_broom.engage_anchor()
-
-
 func _moor_at_home() -> void:
 	_arena.place_body(_broom, _hub.points.global_position + Vector3(0.0, 0.7, -2.7))
 	_broom.engage_anchor()

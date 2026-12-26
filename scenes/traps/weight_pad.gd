@@ -6,7 +6,7 @@ extends Area3D
 ##
 ## Tree: WeightPad (Area3D, sees the layers 2 to 6 or fewer) > CollisionShape3D
 
-## A wizard has no mass of its own, and weighs this with or without full hands.
+## A wizard has no mass of its own, and weighs this with or without full hands. An enemy too.
 const WIZARD_KG: float = 60.0
 ## Any wizard and any piece that takes two hands. Lighter ones have to be stacked.
 const HEAVY_KG: float = 30.0
@@ -23,7 +23,7 @@ func on_top() -> Array[Node3D]:
 func is_heavy() -> bool:
 	var kg: float = 0.0
 	for body: Node3D in on_top():
-		if body.is_in_group(&"players"):
+		if body is CharacterBody3D:
 			kg += WIZARD_KG
 		elif body is RigidBody3D:
 			kg += (body as RigidBody3D).mass * BroomCargo.CARGO_KG_PER_MASS
@@ -36,5 +36,5 @@ static func fling(body: Node3D, toss: Vector3) -> void:
 	var is_host: bool = body.multiplayer.is_server()
 	if body is RigidBody3D and (body is DetachedProp or is_host):
 		(body as RigidBody3D).linear_velocity = toss * LOOSE_SHARE
-	elif body.is_in_group(&"players") and is_host:
+	elif body is CharacterBody3D and is_host:
 		SpellEffect.knock_over(body as CharacterBody3D, toss)

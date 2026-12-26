@@ -70,6 +70,7 @@ func _solo_expedition_cycle() -> void:
 	_game.storm_timer_updated.disconnect(conn)
 	var altar: SpellAltar = _first(_route.island, SpellAltar.GROUP) as SpellAltar
 	_enemies = TrainingEnemiesPhase.new(self)
+	await _enemies.stamps(_p1, "P1, alone,")
 	_enemies.waits_near(altar)
 	await _copy_from(_p1, altar, "P1 at the parking lot")
 	await _enemies.comes_to(altar)
@@ -169,6 +170,8 @@ func _local_duo_cycle() -> void:
 		await _a_room_works_for(p2, "P2", room)
 	await _the_traps_work_for(p2, "P2")
 	await _the_puzzles_work_for(p2, "P2 with P1", _p1)
+	await _enemies.stamps(p2, "P2")
+	await _enemies.steal_from(p2)
 	await _moor_at_home()
 	_place(p2, IN_THE_PIT)
 	await _until(func() -> bool: return _rescue.fall_of(1) == RescueSync.Fall.GLIDING)

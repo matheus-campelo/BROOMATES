@@ -42,7 +42,7 @@ shape = SubResource("ConvexPolygonShape3D_plank")
 [node name="High" type="Area3D" parent="Plank"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -1.4)
 collision_layer = 64
-collision_mask = 10
+collision_mask = 42
 monitorable = false
 script = ExtResource("3")
 
@@ -52,7 +52,7 @@ shape = SubResource("BoxShape3D_high")
 [node name="Low" type="Area3D" parent="Plank"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 1.15)
 collision_layer = 64
-collision_mask = 26
+collision_mask = 58
 monitorable = false
 script = ExtResource("3")
 

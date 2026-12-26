@@ -14,7 +14,7 @@ AudioManager (autoload/audio_manager.gd)
 AudioDirector (Node em arena_base.tscn): sinais da arena -> play_at/play_ui
 Broom > TurboLoop: player próprio, pedido com player_on
 
-data/audio/sfx_bank.tres        # 41 receitas (tuning aqui, não no código)
+data/audio/sfx_bank.tres        # as receitas (tuning aqui, não no código)
 data/audio/sfx_recipe_data.gd   # schema da receita
 data/audio/sfx_bank_data.gd     # schema do banco
 scenes/audio/sfx_synth.gd       # receita -> WAV (sweep/wobble/ruído/envelope)
@@ -25,7 +25,7 @@ scenes/audio/audio_turbo_loop.gd # volume/pitch do loop de turbo
 scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 ```
 
-## Sons (41) + camadas
+## Sons + camadas
 
 | id | evento | caráter |
 | --- | --- | --- |
@@ -58,6 +58,9 @@ scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 | `spell_swap` | Troca de Lugar, nos dois lugares | duas notas que sobem tremendo |
 | `spell_float` | Levitação Instável, em quem flutua | quatro notas que sobem devagar |
 | `spell_magnet` | Ímã Caótico, onde ele foi lançado | zumbido grave que sobe tremendo |
+| `pigeon_dive` / `pigeon_steal` | o pombo mergulha / leva algo | arrulho que desce tremendo, com vento / arrulho que sobe com quatro batidas de asa |
+| `inspector_whistle` | o Fiscal viu alguém para perseguir | trinado agudo de apito |
+| `seizure_stamp` | carimbo de apreensão | duas batidas graves e secas |
 
 Também existem `bell` (campainha do P2), `ui_click`/`ui_denied`/`ui_confirm`
 (bus `UI`, via `play_ui`; negação de embarque e superaquecimento do turbo

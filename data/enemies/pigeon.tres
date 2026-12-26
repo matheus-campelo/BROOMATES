@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://data/enemies/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+per_night = 2
+spots = &"nest_spots"
+sight_m = 14.0
+sight_deg = 360.0
+patrol_mps = 4.5
+hurry_mps = 9.0
+patrol_m = 16.0
+idle_s = 4.0
+give_up_s = 40.0
+knocked_s = 2.5
+is_small = true

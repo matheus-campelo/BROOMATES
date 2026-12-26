@@ -30,6 +30,11 @@ func is_detached(slot: StringName) -> bool:
 	return bool(_detached.get(slot, false))
 
 
+## On the floor, in the air or in a pigeon's claws. Null while it is worn.
+func loose_piece(slot: StringName) -> DetachedProp:
+	return _loose[slot] if is_detached(slot) and is_instance_valid(_loose[slot]) else null
+
+
 ## Solta o slot sem tombar (voo duro/colisao sentado). True se soltou.
 func detach(slot: StringName, base_velocity: Vector3 = Vector3.ZERO) -> bool:
 	if is_detached(slot):

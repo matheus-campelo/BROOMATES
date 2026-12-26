@@ -38,12 +38,13 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | Poste de amarração (`mooring_post`) | `1, 9` | nenhuma | Alvo fixo: o guincho puxa a vassoura até ele |
 | Altar de transcrição (`spell_altar`) | `1, 8, 10` | nenhuma | Sólido e opaco. Quem procura o altar usa o grupo `spell_altars`, não a física |
 | Chapéu/Barba soltos | `5` | `1` | Quicam apenas no cenário (evita travar mago/vassoura); Pombo e armadilhas detectam via `Area3D`. Os dos outros magos também ficam na `5`, mas só o dono os pega |
-| Inimigos (`BaseEnemy`) | `6` | `1, 2, 3, 4, 7` | Tira do caminho o loot e as caixas, sem quebrar nada (§7.15). Pombo também consulta grupo `detached_cosmetic` |
+| Inimigos (`BaseEnemy`) | `6` | `1, 2, 3, 4, 7` | Tira do caminho o loot e as caixas, sem quebrar nada (§7.15) |
+| Pombo Mutante (`pigeon`) | `6` | `1, 3, 7` | Voa por cima de magos e loot sem tocar neles. O `Area3D` `Hurt` dele, sem layer e com mask `4`, sente o que é arremessado nele. O que ele rouba acha pelos grupos `detached_cosmetic` e `grabbable`, não pela física |
 | Ventilador (`industrial_fan`) e Esteira (`conveyor`) | `1, 7, 10` | nenhuma | Sólidos e opacos. A esteira leva o que toca nela |
 | Mina de mola (`spring_mine`) | `7, 11` | `1, 3, 4, 6, 7` | Corpo solto de metal, que só o Ímã Caótico move (§7.13): sem a `2`, nenhum mago a empurra. Sai da `7` enquanto dispara |
-| Vento do ventilador e gatilho da mina | `7` | `2, 3, 4, 5, 6` | Afetam magos, chapéus e loot |
-| Placas de peso (`WeightPad`) | `8` | `2, 4` | O que pesa: magos e caixas soltas (§7.14) |
-| Pontas da gangorra (`WeightPad`) | `7` | `2, 4` | A baixa vê também a `5`, porque arremessa os chapéus |
+| Vento do ventilador e gatilho da mina | `7` | `2, 3, 4, 5, 6` | Afetam magos, inimigos, chapéus e loot |
+| Placas de peso (`WeightPad`) | `8` | `2, 4, 6` | O que pesa: magos, inimigos e caixas soltas (§7.14) |
+| Pontas da gangorra (`WeightPad`) | `7` | `2, 4, 6` | A baixa vê também a `5`, porque arremessa os chapéus |
 | Porta das placas (`weight_plate_door`) e porta sem energia (`power_door`) | `1, 10` | nenhuma | As duas folhas são o mesmo `Shutter`. A das placas procura quem está embaixo dela nas layers `2, 3, 4, 6` |
 | Tábua da gangorra (`launch_seesaw`) | `7` | nenhuma | Sai da `7` por 0,1 s quando vira, para não prender quem ela arremessa. O pé dela fica nas layers `1` e `10` |
 | Raycast LOS Manequim | *(consulta)* | `1, 6, 10` | Origem na **cabeça do mago** — nunca no frustum da câmera |
@@ -78,7 +79,7 @@ Nenhuma ação deve ser lida por tecla hardcoded em scripts de gameplay; use sem
 | `broom_action_primary` | Verbo ativo do assento (Escudo ou Isca; o Guincho, no assento 2 da dupla) |
 | `broom_winch` | Dispara o gancho do guincho e solta o que ele segura (assento do guincho) |
 | `broom_crane` | Liga e desliga o Modo Guindaste (assento da direção) |
-| `broom_horn` | Buzina Arcana (Assento 1 em grupo de 4; atrai a 25 m quem ouve, §5.5; espantar pombos vem no M3.7) |
+| `broom_horn` | Buzina Arcana (Assento 1 em grupo de 4; atrai a 25 m quem ouve, §5.5, e espanta os pombos, §7.15) |
 | `broom_seat_swap` | Trocar de assento na vassoura em voo |
 | `broom_flight_mode` | Troca o voo da dupla, com a vassoura ancorada (protótipo do M2.0a, §4.4) |
 | `voice_ptt` | Push-to-talk do VoIP por proximidade (M1) |
@@ -155,15 +156,16 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `detached_cosmetic` | `detached_prop.tscn` (chapéu/barba soltos) | Pombo Mutante, recolha pelo mago |
 | `enemies` | `base_enemy.tscn` e as cenas derivadas dela (§7.15) | Magias, Sombra de Fenda |
 | `noise_listeners` | `base_enemy.tscn` e as cenas derivadas dela, ou qualquer `Node3D` com `hear_noise` (§5.5) | `NoiseSystem` |
-| `enemy_ground` | `Route` (a ilha com os módulos da noite), `TrapSync` e `PuzzleSync` | O chão por onde os inimigos andam (`EnemySync/Ground`, §7.15) |
-| `spell_altars` | `spell_altar.tscn` | `GrimoireSync` (§7.7), `CrewPrompts` |
+| `enemy_ground` | `Route` (a ilha com os módulos da noite), `TrapSync`, `PuzzleSync` e o `NoWayForEnemies` de cada mina | Por onde os inimigos andam e voam (`EnemySync/Ground` e `EnemySync/Air`, §7.15) |
+| `pigeon_claws` | As garras de cada `pigeon.tscn` (`PigeonClaws`) | O pombo, para não roubar o que outro já levou |
+| `spell_altars` | `spell_altar.tscn` | `GrimoireSync` (§7.7), `CrewPrompts`, `NightEnemies` (§7.15) |
 | `module_connectors` | `Marker3D` de encaixe nos módulos de ilha | `IslandLayout` (§7.12) |
 | `interactable` | `Interactable` (§12.1), na layer 8: o que um mago a pé usa com E ou X | `InteractionArbiter`, `ArenaPrompts` |
 | `loot_spots` | `Marker3D` na ilha, cada um o lugar de uma peça; há mais lugares do que peças | `LootSync` (§7.10) |
 | `trap_spots` | `Marker3D` no chão dos módulos, com 1,7 × 4 m livres ao longo do `-Z` dele, 2,4 m de altura no meio e nenhum `loot_spots` ou `cart_spots` até 6,5 m à frente. A armadilha não toca nem sopra as placas e a gangorra (§7.14) | `TrapSync` (§7.13) |
 | `mines` | `spring_mine.tscn` | `TrapSync` (§7.13) |
 | `fans` e `conveyors` | `industrial_fan.tscn` e `conveyor.tscn` | Os testes |
-| `nest_spots` | `Marker3D` nos módulos, a pelo menos 2 m do chão, com algo sólido embaixo e espaço para um pombo sentado (1,7 × 1,7 × 1,6 m) | O ninho do Pombo Mutante (M3.7) |
+| `nest_spots` | `Marker3D` nos módulos, a pelo menos 2 m do chão, com algo sólido embaixo e espaço para um pombo sentado (1,7 × 1,7 × 1,6 m) | `NightEnemies` (§7.15), só os que ficam a até 3 m do chão |
 | `mannequin_spots` | `Marker3D` no chão da câmara fria, com o `-Z` virado para uma porta e 1,2 × 1,2 × 2 m livres | O Manequim de Vitrine (M3.8) |
 | `seesaw_spots` | `Marker3D` no chão das caixas, embaixo do teto rasgado, com 1,44 × 3,8 m livres ao longo do `-Z` dele e o céu aberto em cima | `PuzzleSync` (§7.14) |
 | `high_altar_spots` | `Marker3D` no teto das caixas, a 4,86 m do chão, com lugar para um altar. Da gangorra até ele, por cima, não há nada sólido | `PuzzleSync` (§7.14) |
@@ -187,7 +189,7 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | Classe | Pasta | Campos principais (tipagem estrita) |
 | --- | --- | --- |
 | `SpellData` | `data/spells/` | `id: StringName`, `display_name: String`, `theme: StringName` (`&"everyday"` \| `&"post_apoc"`), `base_value: int`, `cooldown: float`, `max_charges: int`, `noise_radius: float`, `scene_effect: PackedScene` |
-| `ItemData` | `data/items/` | `id: StringName`, `display_name: String`, `base_value: int`, `weight_kg: float`, `requires_two_hands: bool`, `is_metal: bool`, `is_scrap: bool`, `impact_damage_speed: float`, `noise_on_carry: float`, `noise_on_break: float`, `noise_on_use: float`, `spawn_weight: float`, `mesh_scene: PackedScene` |
+| `ItemData` | `data/items/` | `id: StringName`, `display_name: String`, `base_value: int`, `weight_kg: float`, `requires_two_hands: bool`, `is_metal: bool`, `is_scrap: bool`, `is_shiny: bool`, `impact_damage_speed: float`, `noise_on_carry: float`, `noise_on_break: float`, `noise_on_use: float`, `spawn_weight: float`, `mesh_scene: PackedScene` |
 | `BroomData` | `data/brooms/` | `id: StringName`, `display_name: String`, `cost: int`, `cargo_slots: int`, `max_speed: float`, `stability: float`, `wind_resistance: float`, `winch_strength: float`, `drift_speed: float`, `cruise_speed: float`, `vertical_speed: float`, `yaw_rate_deg: float`, `base_mass_kg: float`, `crew_member_mass_kg: float`, `lift_accel: float`, `forward_accel: float`, `turbo_drain_per_s: float`, `turbo_regen_per_s: float`, `turbo_recover_charge: float`, `turbo_yaw_factor: float`, `impact_wobble_speed: float`, `hat_detach_impact_speed: float`, `beard_detach_impact_speed: float`, `hat_wind_speed: float`, `hat_wind_time_s: float`, `hard_landing_speed: float`, `hard_landing_tumble_s: float`, `shield_time_s: float`, `shield_cooldown_s: float`, `bait_throw_speed: float`, `bait_life_s: float`, `horn_cooldown_s: float`, `cargo_spill_speed: float`, `winch_aim_cos: float` (cosseno do ângulo da mira do guincho, §4.2), `kit: PackedScene` (as peças postas na vassoura simples para virar esta), `pitch: String` (o que a oficina escreve dela) |
 | `CrewSeats` | `data/brooms/crew_seats.tres` | `solo: Array[BroomSeatData]` (Treino Livre, um assento só), `group_2`, `group_3`, `group_4`, `diagonal`/`split` (dupla nos outros dois voos, §4.4). Um arquivo só para todos os modelos, porque upgrade nunca muda quem pode jogar (GDD §3.2) |
 | `CosmeticData` | `data/cosmetics/` | `id: StringName`, `display_name: String`, `slot: StringName` (`&"hat"` \| `&"beard"`), `cost: int`, `unlock_hint: String`, `mesh_scene: PackedScene` |
@@ -195,12 +197,12 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | `RouteData` | `data/routes/` | `distance_m: float`, `climb_m: float`, `ring_count: int`, `ring_margin_m: float`, `ring_swing_m: float`, `ring_lift_m: float`, `raid_s: float` (§4.5) |
 | `RouteModifierData` | `data/modifiers/` | `id: StringName`, `display_name: String`, `description: String`, `risk: int` (1 ou 2), `tier_min: int` (o ciclo a partir do qual ele aparece) (§7.11). No M3.4, com os efeitos: `loot_value_mult: float`, `loot_integrity_mult: float`, `gust_strength_mult: float`, `blackout_enabled: bool`, `pigeon_flock_bonus: int`, `extra_inspectors: int` |
 | `NoiseData` | `data/noise/noise.tres` | `horn_m: float`, `bait_m: float`, `copying_m: float`, `sprint_m: float`, `sprint_from_mps: float`, `repeat_s: float` (§5.5) |
-| `EnemyData` | `data/enemies/` | `patrol_mps: float`, `hurry_mps: float`, `patrol_m: float`, `idle_s: float`, `give_up_s: float`, `knocked_s: float`, `is_small: bool` (§7.15) |
+| `EnemyData` | `data/enemies/` | `per_night: int`, `spots: StringName`, `sight_m: float`, `sight_deg: float`, `patrol_mps: float`, `hurry_mps: float`, `patrol_m: float`, `idle_s: float`, `give_up_s: float`, `knocked_s: float`, `is_small: bool` (§7.15) |
 | `SignalData` | `data/signals/` | `title: String`, `icon: Texture2D`, `marks_place: bool` (vale para o lugar que o jogador olha, e não para o mago), `pitch: float` (o som de aviso, mais grave ou mais agudo), `greets: bool` (faz a saudação) (§7.8) |
 
 No `SpellData`, `cooldown` é o descanso de quem lançou, em segundos; `max_charges`, o teto de cargas do grupo por noite; `noise_radius`, o raio em metros do pulso que os inimigos ouvem (§5.5); e `scene_effect`, a cena do efeito (§7.9).
 
-No `ItemData`, `base_value` são as moedas de um inteiro; `impact_damage_speed`, os m/s que ele aguenta; `noise_on_carry`, `noise_on_break` e `noise_on_use`, os raios em metros que os inimigos ouvem (§5.5); `is_scrap`, se é sucata ou destaque da noite, e `spawn_weight`, a chance dele entre os do mesmo tipo (§7.10); `is_metal`, o que o Ímã Caótico puxa (M3.5); e `mesh_scene`, uma `CollisionShape3D` com as malhas dentro, para a forma e o desenho andarem juntos, e um nó `Use` (`ItemUse`) nos que fazem algo.
+No `ItemData`, `base_value` são as moedas de um inteiro; `impact_damage_speed`, os m/s que ele aguenta; `noise_on_carry`, `noise_on_break` e `noise_on_use`, os raios em metros que os inimigos ouvem (§5.5); `is_scrap`, se é sucata ou destaque da noite, e `spawn_weight`, a chance dele entre os do mesmo tipo (§7.10); `is_metal`, o que o Ímã Caótico puxa (M3.5); `is_shiny`, o que o Pombo Mutante rouba (§7.15); e `mesh_scene`, uma `CollisionShape3D` com as malhas dentro, para a forma e o desenho andarem juntos, e um nó `Use` (`ItemUse`) nos que fazem algo.
 No `CosmeticData`, `unlock_hint` é a conquista de um que não se compra, e `mesh_scene`, a peça desenhada em volta do osso dela, fica vazia só nas duas que já vêm no modelo do mago.
 No `BroomData`, `drift_speed` (mãos soltas), `cruise_speed` (acelerador cheio) e `max_speed` (turbo) são o que o motor busca. A vassoura voa a 89 % disso, medido, porque o corpo dela tem amortecimento: por isso `cruise_speed` precisa passar de 5,9 para vencer quem anda a 5,2 m/s.
 No `BroomData`, `wind_resistance` ainda não muda nada: as rajadas chegam com a travessia do M2.11.
@@ -358,7 +360,7 @@ Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`
 | `caption_heard(caption, at)` | Sai quando `play_at` toca um som cuja receita tem `caption`. A `CaptionList` escreve no canto da tela (§7.8) |
 
 - **Os sons são receitas:** `data/audio/sfx_bank.tres`, sintetizadas uma vez quando o jogo abre. Som novo é uma receita nova ali, sem código.
-- **Legenda (M2.13):** é o campo `caption` da receita, em português e curto. Só tem legenda o que o jogador precisa saber: hoje "Tombo", "Buzina", "Carga caiu", "Algo quebrou", "Buzina de caminhão", "Torradeira", "Gerador ligado", "Mina de mola", "Placa de peso", "Porta fechando" e "Gangorra". O som do Fiscal (M3.7) ganha a dele preenchendo o campo, sem código.
+- **Legenda (M2.13):** é o campo `caption` da receita, em português e curto. Só tem legenda o que o jogador precisa saber: hoje "Tombo", "Buzina", "Carga caiu", "Algo quebrou", "Buzina de caminhão", "Torradeira", "Gerador ligado", "Mina de mola", "Placa de peso", "Porta fechando", "Gangorra", "Pombo mergulhando", "Pombo roubou algo", "Apito do Fiscal" e "Carimbo de apreensão". Som novo ganha a dele preenchendo o campo, sem código.
 - **Quem ouve a arena:** o `AudioDirector` de cada arena liga os sinais do jogo aos sons e não toca nada sozinho. Som nunca trafega na rede: cada computador toca o que vê acontecer.
 - **Sem corte e sem *clipping*:** são 32 vozes, e o `Master` tem um limitador em −1 dBFS. O `audio_sfx_check.gd` confere os dois com os 17 sons de quatro magos arremessados de uma vez, ouvidos a 1 m.
 - **Fechar o jogo:** a janela e o botão "Sair" passam pelo mesmo lugar, a notificação `NOTIFICATION_WM_CLOSE_REQUEST`. O `AudioManager` pausa o jogo, para todos os sons, espera o Godot soltar cada um (até 0,1 s nas medidas, 0,5 s no máximo) e só então chama `quit()`. Quem criar outro jeito de fechar propaga essa notificação a partir da raiz e nunca chama `quit()` direto: no Godot 4.7.2, som que ainda toca no fim fica para trás com o aviso `ObjectDB instances were leaked at exit`, e a voz de um amigo fica nas mãos do motor depois de o two-voip já ter saído da memória. A correção sai no 4.9 ([PR #122742](https://github.com/godotengine/godot/pull/122742)). Quem guarda o playback de um player, como a voz (§7.4), solta-o nessa mesma notificação. O `tests/close_check.gd` confere os dois jeitos em jogos de verdade.
@@ -981,7 +983,7 @@ Cada computador monta a ilha sozinho e chega à mesma, porque só a seed da sala
   Os altares são doze, três de cada magia. Um dos três do Ímã Caótico é o elevado, no teto das caixas, e só a gangorra leva até ele (§7.14).
   O `+Z` de cada altar dá para o chão livre de onde se copia.
   Um `loot_spots` ou um altar posto em outro módulo entra no sorteio e na contagem sem mudar o gerador.
-- **Lugares para o que vem depois:** cada módulo tem dois `trap_spots`, que o `TrapSync` preenche (§7.13), e dois `nest_spots` para o M3.7.
+- **Lugares para o que vem depois:** cada módulo tem dois `trap_spots`, que o `TrapSync` preenche (§7.13), e um ou dois `nest_spots`, onde o `NightEnemies` põe os ninhos (§7.15).
   A câmara fria tem três `mannequin_spots` para o M3.8.
   As caixas têm o `seesaw_spots` e o `high_altar_spots`, e o escritório tem o `plate_door_spots`, que o `PuzzleSync` preenche (§7.14).
 - **O que se vê é sólido (M3.2 e M3.3):** nos dez módulos, prateleiras, balcões, caixas, tetos e dutos seguram quem pisa neles.
@@ -1007,6 +1009,7 @@ A ordem sai da seed da noite (§7.12), então todo computador põe a mesma armad
 
 - **Nunca mata:** toda armadilha aponta o `-Z` para o meio do módulo (`TrapSync.into_the_room()`), então nenhuma joga alguém por uma porta que dá para o céu.
 - **Quem move o quê:** cada computador move os próprios magos e todo chapéu ou barba solta que mostra, e o host move o resto.
+  Um inimigo também: a mina o derruba e o vento o leva.
   Só o host decide quando a mina dispara. O estado dela vai no `share_places` (§7.5), e o tombo do mago vai como o das magias (§7.2).
 - **Pisar na mina por trás:** ela deixa de ser sólida quando o prato desce e volta quase 1 s depois do disparo, para o mago voar por cima dela.
 - **Mina fora do lugar:** ela fica onde o Ímã a largou até a noite seguinte. Se cair da ilha, volta para o lugar dela.
@@ -1032,7 +1035,7 @@ Só o host pesa, conta o tempo e arremessa.
 | `LaunchSeesaw` | Peso na ponta alta arremessa quem está na baixa até o altar elevado, com o chapéu voando e o que tiver nas mãos. A tábua volta 1,2 s depois, se a ponta alta estiver livre |
 | Altar elevado | Um `SpellAltar` como os outros, com o Ímã Caótico (§7.7) |
 
-- **Quanto pesa:** o `WeightPad` soma o que está em cima. Um mago vale 60 kg, e cada peça vale o peso que faz no cesto (`weight_kg`, §4).
+- **Quanto pesa:** o `WeightPad` soma o que está em cima. Um mago ou um inimigo vale 60 kg, e cada peça vale o peso que faz no cesto (`weight_kg`, §4).
   Com 30 kg ou mais a placa desce: um mago, uma peça de duas mãos ou leves empilhadas até somar isso.
   O que está nas mãos ou no gancho não conta. O gatilho da mina de mola é o mesmo `WeightPad` (§7.13).
 - **Dois jogadores bastam:** os dois abrem a porta pelas placas e têm 4 s para passar.
@@ -1055,29 +1058,59 @@ Só o host pesa, conta o tempo e arremessa.
 `tests/local_training_check.gd` faz o mesmo no treino com um e com dois jogadores.
 `tests/island_module_tests.gd` confere, em cada módulo, que há lugar para as placas e que nenhuma armadilha as alcança.
 
-### 7.15 Inimigos (M3.6)
+### 7.15 Inimigos (M3.6 e M3.7)
 
 Todo inimigo é uma cena derivada de `base_enemy.tscn` (`BaseEnemy`), com um `EnemyData` próprio.
 O host os move, e cada convidado os mostra pelas fotos que recebe, como as caixas (§7.5).
 O nó `EnemySync` (`scenes/enemies/enemy_sync.gd`), de `online_world.tscn`, cria, manda e tira todos.
-**Nenhuma noite cria um inimigo ainda:** quem os põe na ilha são o M3.7 e o M3.8, com `EnemySync.add(kind, place)`.
+O nó `NightEnemies` (`scenes/enemies/night_enemies.gd`) põe na ilha, a cada noite, dois pombos e um Fiscal, com `EnemySync.add(kind, place)`.
+Os lugares saem da seed da noite (§7.12): os pombos em ninhos, o Fiscal ao lado de um altar, e nenhum no estacionamento, onde o grupo pousa.
+Todo computador põe os ninhos (`pigeon_nest.tscn`) nos mesmos lugares, e só o host cria os inimigos.
 
 | RPC (`EnemySync`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
-| `share_enemies` | host→cliente, `unreliable`, 30 Hz | `time: float`, `places: Dictionary[int, PackedByteArray]` (o `BodySnapshot` de cada inimigo, pelo número dele; em `flags`, o estado nos 3 bits de baixo e, acima deles, a posição da cena em `EnemySync.KINDS`) | Sempre, para quem está na arena | Só o host pode chamar. Foto mais velha que a última é ignorada |
+| `share_enemies` | host→cliente, `unreliable`, 30 Hz | `time: float`, `places: Dictionary[int, PackedByteArray]` (o `BodySnapshot` de cada inimigo, pelo número dele; em `flags`, o estado nos 3 bits de baixo, a posição da cena em `EnemySync.KINDS` nos 4 seguintes e, nos 9 de cima, o que só aquele inimigo tem a dizer) | Sempre, para quem está na arena | Só o host pode chamar. Foto mais velha que a última é ignorada |
 
 - **Quem entra e quem sai:** cada mensagem traz todos os inimigos.
   O convidado cria os que não conhece e tira os que faltam, então quem entra no meio da noite não precisa de outra mensagem.
-- **Um inimigo novo** é uma cena derivada, um `.tres` e uma linha em `EnemySync.KINDS`.
-  Ele sobrescreve `_act()` para o que faz em `CHASE` e `ATTACK`, os dois estados em que a base nunca entra.
+- **Um inimigo novo** é uma cena derivada, um `.tres` e uma linha em `EnemySync.KINDS`, na ordem de `EnemySync.Kind`.
+  Ele sobrescreve `_act()` para o que faz em `CHASE` e `ATTACK`, os dois estados em que a base nunca entra, e `_move()` se não anda no chão.
+  O que mais os convidados precisam saber dele vai por `_flags()` e volta por `_hear_flags()`.
+  A pose é de um `EnemyVisual`, que lê só o estado e a velocidade e desenha o modelo inteiro em uma chamada.
+  Quem procura um tipo de inimigo de dentro da cena dele usa um grupo, não o `class_name`: um script que cita a si mesmo, numa cena que outro script carrega com `preload`, prende todos os recursos do jogo ao fechar.
 
 | Estado | O que faz | Sai quando |
 | --- | --- | --- |
 | `IDLE` | Fica parado | Depois de `idle_s`, para `PATROL` |
 | `PATROL` | Vai a `patrol_mps` até um lugar sorteado a até `patrol_m` do seu posto | Chega ou passa de `give_up_s`, para `IDLE` |
 | `INVESTIGATE` | Vai até o último ruído que ouviu, mais depressa quanto mais alto, de `patrol_mps` a `hurry_mps` | Igual a `PATROL` |
-| `CHASE`, `ATTACK` | De cada inimigo (M3.7 e M3.8). Neles não ouve nada | De cada inimigo |
+| `CHASE`, `ATTACK` | De cada inimigo. Neles não ouve nada, a não ser o que cada um diz abaixo | De cada inimigo |
 | `STUNNED` | Não anda nem ouve | Acaba o tempo e ele está no chão, para `IDLE` |
+
+**Pombo Mutante** (`variants/pigeon.tscn`, `is_small`). O posto dele é o ninho.
+
+- **O que rouba:** chapéu ou barba solta, e loot com `is_shiny` que algum mago já teve nas mãos naquela noite, parado e à vista a até 14 m.
+  O loot em que ninguém tocou fica onde está, senão a ilha estaria saqueada antes de o grupo chegar.
+  Nada sai das mãos nem do cesto de ninguém.
+- **`CHASE`** é o rasante, e **`ATTACK`** é ter algo nas garras: leva para o ninho e fica sentado em cima.
+- **Solta o que tem** com Empurrão ou Levitação, com algo arremessado nele a mais de 4 m/s, com a torrada, com a Buzina Arcana (e foge dela) e com a galinha de corda (e vai até ela).
+  Quem sobe até o ninho pega a peça com a mesma tecla de sempre.
+  Depois disso ele não rouba nada por 6 s, ou 10 s com a buzina.
+- **Nas garras, em rede:** o loot vai com as caixas (§7.5).
+  Cada computador tem a sua cópia do chapéu solto, então os `flags` do pombo dizem só de quem é a peça (1 e 2 são o chapéu e a barba do primeiro mago, 3 e 4 os do segundo), e cada computador prende a sua.
+- **Por onde voa:** `EnemySync/Air` (`FlightPath`) é um segundo mapa de navegação, com 3,4 m livres de altura, e o pombo voa a 2 m do chão dele.
+  Ele sobe ou desce só nas duas pontas do caminho, e vai direto quando nada atrapalha.
+- **Ninhos:** só os `nest_spots` a até 3 m do chão, seis em cada ilha, porque os outros ficam nos telhados, aonde nem o Empurrão nem a escalada chegam.
+
+**Fiscal da Guilda** (`variants/inspector.tscn`).
+
+- **Quem ele persegue:** quem está à vista dele, a até 14 m e num cone de 120°, com o Grimório ou com uma peça de 60 moedas ou mais nas mãos.
+  Sentado na vassoura ninguém é perseguido.
+- **`CHASE`:** corre a 5,8 m/s, mais do que quem anda (5,2) e menos do que quem corre (8,2).
+  Desiste 3 s depois de perder alguém de vista, ou quando a pessoa solta o que tinha, e vai olhar onde a viu.
+- **`ATTACK`:** ergue o carimbo por 0,55 s. Quem ainda está a até 2,1 m com aquilo nas mãos tomba, e o que segurava voa.
+  Depois ele preenche o formulário por 6 s e não persegue ninguém.
+- **Ruído:** vai atrás de qualquer um, como todo inimigo, menos durante a perseguição. Só a galinha de corda o tira dela.
 
 - **Atordoar:** `stun(seconds)`, `knock_over(launch)` e `float_up(speed, seconds)`, só no host.
   De dois tempos vale o mais longo.
@@ -1086,19 +1119,25 @@ O nó `EnemySync` (`scenes/enemies/enemy_sync.gd`), de `online_world.tscn`, cria
   O caminho fica a 50 cm de toda borda e de toda parede: com 1 m, os corredores de 1,5 m entre as prateleiras e três altares ficavam fora do alcance.
   Ele sobe degraus de até 7,5 cm (`agent_max_climb`), como o da rampa da doca: o pé redondo do inimigo não passa de uns 11 cm.
   Para medir isso, o `cell_height` dele e o do mapa (`navigation/3d/default_cell_height`, no `project.godot`) são de 2,5 cm, e os dois mudam juntos.
-  Ventiladores, esteiras e a gangorra ele contorna.
+  Ventiladores, esteiras, minas e a gangorra ele contorna.
   A esteira tem um `NavigationObstacle3D` com 40 cm de folga em cada ponta, porque ela empurra de volta quem encosta na rampa.
+  A mina é um corpo solto, que o cálculo não vê: quem a tira do caminho é o `NoWayForEnemies` dela, um `NavigationObstacle3D` com 65 cm para cada lado.
+  Com ele ou sem ele, há noites em que um ventilador ou uma esteira fecha uma sala para quem anda.
   A porta das placas (§7.14) conta como fechada a noite toda, então nenhum inimigo entra no escritório do cofre.
   O inimigo vira a 40 cm de cada canto, porque com o 1 m padrão do `NavigationAgent3D` ele cortava a quina da passarela pelo vazio.
 - **O que se move não está nesse caminho:** loot, caixas e carrinhos ele empurra para a frente, e um mago ele contorna.
   O que ele empurra não quebra, senão o barulho chamaria de volta quem o fez.
   Inimigos atravessam uns aos outros, senão dois que se cruzam em uma porta ficam presos nela.
-- **Armadilhas:** a mina dispara com ele, mas ainda não o arremessa, e o vento ainda não o empurra (M3.7 e M3.8).
+- **Armadilhas:** a mina o arremessa e o derruba, e o vento o leva (`push`, de cada tique, como o de um mago).
+  Ele pesa 60 kg nas placas e na gangorra, que o arremessa.
+  No teto das caixas ele não acha caminho para descer.
 - **Queda:** abaixo da altura em que tudo volta, ele reaparece no posto.
 - **Noite nova:** os inimigos da anterior somem.
 - **Treino no mesmo PC (§12.1):** é um host sem convidados, então ruído e inimigos funcionam igual, com um ou com dois jogadores.
 
 `tests/enemy_sync_check.gd` joga com três jogos no mesmo PC, `tests/noise_check.gd` manda um inimigo ao altar de cada sala de três noites, com as armadilhas no lugar, e `tests/local_training_check.gd` põe um no treino, sozinho e em dupla.
+`tests/pigeon_check.gd` e `tests/inspector_check.gd` conferem o que cada um faz e tudo o que se pode contra ele, e `tests/night_enemies_check.gd` joga com os dois em rede.
+Nos outros testes as noites não têm inimigos (`RoomCheck._has_night_enemies()`), senão eles roubariam os chapéus e carimbariam os magos de quem testa outra coisa.
 
 ## 8. Save e Persistência
 
@@ -1155,8 +1194,9 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - Vidro junto some a mais de 120 m (`GLASS_SHOW_M`), quando não há outro `alcance`. Da Ilha-Base, a 320 m, ninguém o distingue, e ele custaria uma chamada por módulo. As poças de ácido e os altares somem a 90 m.
   - Peça que um script ou um `RemoteTransform3D` move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
   - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.
+  - **Modelo com ossos (M3.7):** `MeshMerge.merge_bent(esqueleto, alcance)` junta as peças de um `Skeleton3D` em uma malha que ainda dobra e faz a própria sombra. Serve se todas usam os mesmos ossos e só têm cor lisa ou da paleta. O `EnemyVisual` o chama em todo inimigo: o pombo tinha 4 e o Fiscal 10, e cada um custa uma chamada.
   - Já chamam: `Haven` (Ilha-Base e estacionamento), `IslandBuilder` (os outros nove módulos), `GreyboxArena`, `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`, desde o M2.12 as partes que se mexem nos itens de uso e a `PowerDoor`, desde o M3.1 `SharedCrate`, `StarMap` e os assentos da vassoura (`BroomCrew.place_seats()`), desde o M3.9 as três armadilhas e desde o M3.10 a porta das placas e a gangorra. Módulo novo não precisa de nada.
-  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.9 a vista mais pesada deu 668 na Ilha-Base, com os quatro carrinhos em casa, e 577 na ilha gerada, com os sete ventiladores soprando (limite 700), contadas num PC sem placa de vídeo. Com a porta das placas e a gangorra do M3.10, 668 e 557, na seed 77. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
+  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.9 a vista mais pesada deu 668 na Ilha-Base, com os quatro carrinhos em casa, e 577 na ilha gerada, com os sete ventiladores soprando (limite 700), contadas num PC sem placa de vídeo. Com a porta das placas e a gangorra do M3.10, 668 e 557, na seed 77. No M3.7, com os dois pombos e o Fiscal à vista, 656 e 569, na seed 7. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
 - **Chão e folhas das ilhas (M2.7e):** `island_grass`, `island_leaf`, `island_leaf_light`, `island_rock`, `island_rock_deep` e `island_asphalt` levam a mancha de `ground_noise.tres` em projeção triplanar de mundo.
 - **Clima e preset (`scenes/main/graphics_preset.gd`):** a cena que usa o script tem `WorldEnvironment` e `Sun` como filhos diretos e troca as duas coisas em separado.
   - `mood` (`Mood.WARM`, `Mood.MARKET` ou `Mood.COLD`; `-- --mood=market` ou `-- --mood=cold`) escolhe o `Environment`: `base_world_env.tres`, `market_env.tres` ou `cold_storage_env.tres`. No Mercadinho o sol é 1,35 vez mais forte e a sombra mais escura; no frio o sol apaga.

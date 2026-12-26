@@ -10,6 +10,8 @@ extends Resource
 @export var requires_two_hands: bool
 @export var is_metal: bool
 @export var is_scrap: bool
+## The Pombo Mutante steals it.
+@export var is_shiny: bool
 ## A hit above this (m/s) takes some of its integrity.
 @export var impact_damage_speed: float = 4.0
 ## How far enemies hear it, in metres.
