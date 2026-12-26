@@ -14,6 +14,8 @@ extends Node
 signal sfx_played(sfx_id: StringName)
 ## A sound of the world that has words for whoever does not hear it.
 signal caption_heard(caption: String, at: Vector3)
+## Empty when back in the places that have the music of the game.
+signal ambience_changed(zone_id: StringName)
 
 const BANK: SfxBankData = preload("res://data/audio/sfx_bank.tres")
 ## Four wizards thrown off the broom ask for 17 sounds in one frame, and their hats and
@@ -29,6 +31,8 @@ const STRONGEST: float = 1.6
 const TAKE_SEED_GAP: int = 7919
 ## The longest that the game waits for its sounds to end. They took up to 0.1 s.
 const LAST_SOUNDS_SEC: float = 0.5
+## Where the music stops (docs/ART_DIRECTION.md section 3).
+const SILENT_ZONES: Array[StringName] = [&"cold_storage"]
 
 var _recipes: Dictionary[StringName, SfxRecipeData] = {}
 var _streams: Dictionary[StringName, AudioStream] = {}
@@ -112,6 +116,11 @@ func player_on(sfx_id: StringName, owner: Node3D) -> AudioStreamPlayer3D:
 ## From 0, calm, to 1, flying at full speed: the music rises with it.
 func set_excitement(value: float) -> void:
 	_mix.excitement = value
+
+
+func set_zone(zone_id: StringName) -> void:
+	_mix.has_music = not zone_id in SILENT_ZONES
+	ambience_changed.emit(zone_id)
 
 
 func _has(sfx_id: StringName) -> bool:

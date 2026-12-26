@@ -37,6 +37,7 @@ func _physics_process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	_audio.set_excitement(0.0)
+	_audio.set_zone(&"")
 
 
 func bind_world(world: Node) -> void:
@@ -48,6 +49,10 @@ func bind_world(world: Node) -> void:
 			bind_seat(SeatController.of(wizard), wizard)
 	_bind_broom(world.get_node(^"Broom") as Broom)
 	_bind_arena(world.get_node(^"GreyboxArena") as GreyboxArena)
+	var light: MarketLight = world.get_node_or_null(^"MarketLight") as MarketLight
+	if light != null:
+		light.cold_changed.connect(func(is_cold: bool) -> void:
+			_audio.set_zone(&"cold_storage" if is_cold else &""))
 
 
 ## A WizardPlayer or a RemoteWizard: both have the same signals.

@@ -55,6 +55,9 @@ shape = SubResource("CylinderShape3D_altar")
 
 [node name="Model" parent="." instance=ExtResource("2")]
 
+[node name="AltarPedestal" parent="Model" index="0"]
+visibility_range_end = 90.0
+
 [node name="rune_glow" parent="Model" index="1"]
 visible = false
 mesh = SubResource("ArrayMesh_none")

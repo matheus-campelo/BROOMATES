@@ -6,8 +6,11 @@ extends MenuCheck
 
 const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
 const MENU_PATH: String = "res://scenes/main/main_menu.tscn"
-## The rooms of the market where P1 and then P2 play.
-const ROOMS: Array[StringName] = [&"Module02Entrance", &"Module05AisleC"]
+## The rooms of the market where P1 and then P2 play: M3.2 and all that M3.3 finished.
+const M3_3_ROOMS: Array[StringName] = [&"Module06ColdStorage", &"Module07Stockroom",
+		&"Module08Checkouts", &"Module09ManagerOffice", &"Module10LoadingDock"]
+const P1_ROOMS: Array[StringName] = [&"Module02Entrance"] + M3_3_ROOMS
+const P2_ROOMS: Array[StringName] = [&"Module05AisleC"] + M3_3_ROOMS
 
 var _net: NetworkManagerNode
 var _game: GameManagerNode
@@ -92,8 +95,8 @@ func _a_room_works_for(wizard: WizardPlayer, who: String, room: StringName) -> v
 
 func _copy_from(wizard: WizardPlayer, altar: Node3D, where: String) -> void:
 	var copied: int = _book.get_pages().size()
-	_arena.place_body(_book, altar.global_position + Vector3(0.0, 0.4, 1.8))
-	_place(wizard, altar.global_position + Vector3(0.0, 0.1, 1.8))
+	_arena.place_body(_book, altar.global_transform * Vector3(0.0, 0.4, 1.8))
+	_place(wizard, altar.global_transform * Vector3(0.0, 0.1, 1.8))
 	await _ticks(3)
 	_crate_sync.hands_for(wizard, PlayerHands.Act.GRAB, _crate_sync.index_of(_book), Vector3.FORWARD, 0.0)
 	await _until(func() -> bool: return _book.get_pages().size() > copied, 10.0)

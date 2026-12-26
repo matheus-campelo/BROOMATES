@@ -67,7 +67,9 @@ func _solo_expedition_cycle() -> void:
 			"solo mooring on the island starts expedition and Arcane Storm")
 	_game.storm_timer_updated.disconnect(conn)
 	await _copy_from(_p1, _first(_route.island, SpellAltar.GROUP), "P1 at the parking lot")
-	await _a_room_works_for(_p1, "P1", ROOMS[0])
+	for room: StringName in P1_ROOMS:
+		await _a_room_works_for(_p1, "P1", room)
+	await _cold_storage_is_dark_and_silent()
 	var loot_item: LootItem = _loot.loot[0]
 	_arena.place_body(_book, _hub.global_position + Vector3(1.0, 0.5, 0.0))
 	_arena.place_body(loot_item, _hub.global_position + Vector3(-1.0, 0.5, 0.0))
@@ -83,6 +85,17 @@ func _solo_expedition_cycle() -> void:
 	await _until(func() -> bool: return _game.phase == GameManagerNode.PREPARATION)
 	_equal([_economy.balance > before_coins, _game.night], [true, 2],
 			"closing the sale solo pays coins and advances night")
+
+
+## docs/ART_DIRECTION.md section 3, for whoever looks from inside, and only there.
+func _cold_storage_is_dark_and_silent() -> void:
+	var sun: Node3D = current_scene.get_node(^"Sun") as Node3D
+	var music: AudioStreamPlayer = root.get_node(^"AudioManager/AudioMix/MusicLoop") as AudioStreamPlayer
+	for room: StringName in [&"Module06ColdStorage", &"Module02Entrance"]:
+		var is_cold: bool = room == &"Module06ColdStorage"
+		_place(_p1, (_route.get_node("GeneratedModules/" + room) as Node3D).global_position)
+		await _until(func() -> bool: return sun.visible != is_cold and (music.volume_db < -80.0) == is_cold)
+		_equal([sun.visible, music.volume_db < -80.0], [not is_cold, is_cold], "sun and silence in %s" % room)
 
 
 func _hub_terminals_work() -> void:
@@ -143,7 +156,8 @@ func _local_duo_cycle() -> void:
 	_equal(CarryHands.of(p2).get_held_body(), crate, "P2 grabs crate through CrateSync.hands_for")
 	CarryHands.of(p2).put_down()
 	await _moor_at_the_island()
-	await _a_room_works_for(p2, "P2", ROOMS[1])
+	for room: StringName in P2_ROOMS:
+		await _a_room_works_for(p2, "P2", room)
 	await _moor_at_home()
 	_place(p2, IN_THE_PIT)
 	await _until(func() -> bool: return _rescue.fall_of(1) == RescueSync.Fall.GLIDING)

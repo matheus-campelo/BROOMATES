@@ -5,8 +5,8 @@ extends RefCounted
 ## Intent: docs/CONTRACTS.md 1 (solid and opaque means layers 1 and 10, or the Mannequin
 ## sees through it), 3 (where the next module connects) and 10 (the budget of a module),
 ## and docs/GDD.md 4.2 (every part of the island is reached from the landing, on foot).
-## Of a finished module also docs/PROGRESS.md M3.2: shelves, counters and roofs are solid,
-## and there is loot, an altar and room for the traps and the nests of M3.7 and M3.9.
+## Also docs/PROGRESS.md M3.2 and M3.3: shelves, counters and roofs are solid, and there is
+## loot, an altar and room for what comes later: traps, nests, mannequins and puzzles.
 
 const FOLDER: String = "res://scenes/world/modules/"
 const WORLD_STATIC_AND_LOS: int = 1 | 1 << 9
@@ -20,18 +20,26 @@ const STRIDE_M: float = 0.5
 const STEP_M: float = 0.3
 ## Of what a module has to reach on foot: its ways in, its loot and its altars.
 const PLACES: Array[StringName] = [&"module_connectors", &"loot_spots", &"spell_altars"]
-## Still only floor, walls and doors, until M3.3.
-const UNFINISHED: Array[String] = ["module_06_cold_storage.tscn", "module_07_stockroom.tscn",
-		"module_08_checkouts.tscn", "module_09_manager_office.tscn", "module_10_loading_dock.tscn"]
 ## The models of M3.9, lying along the -Z of their place: the fan and the conveyor.
 const TRAPS: Array[Vector3] = [Vector3(1.64, 2.39, 1.02), Vector3(1.61, 0.38, 4.0)]
+## Who copies a spell with the book in hands, and how far in front of the altar.
+const READER: Vector3 = Vector3(1.0, 1.8, 1.0)
+const READER_M: float = 1.8
 ## A giant pigeon that sits down, and how high its nest is at least.
 const PIGEON: Vector3 = Vector3(1.7, 1.6, 1.7)
 const NEST_M: float = 2.0
+## What M3.8 and M3.10 bring, by the place that waits for it: the mannequin with room to
+## turn, the seesaw, an altar with its ring and the door that the plates open.
+const LATER: Dictionary[StringName, Vector3] = {&"mannequin_spots": Vector3(1.2, 2.0, 1.2),
+		&"seesaw_spots": Vector3(1.44, 0.76, 3.8), &"high_altar_spots": Vector3(1.7, 1.9, 1.7),
+		&"plate_door_spots": Vector3(3.56, 3.28, 0.7)}
+## The wizard or the crate that stands on a plate, which reaches this far out of the door.
+const ON_PLATE: Vector3 = Vector3(1.7, 2.0, 2.6)
 
 
 ## The arguments of equal are (actual, expected, label).
 func run(tree: SceneTree, equal: Callable) -> void:
+	var later: Array[StringName] = []
 	for file: String in ResourceLoader.list_directory(FOLDER):
 		var module: Node3D = (load(FOLDER + file) as PackedScene).instantiate() as Node3D
 		tree.root.add_child(module)
@@ -43,18 +51,29 @@ func run(tree: SceneTree, equal: Callable) -> void:
 				[true, true], "%s: within the budget of a module" % file)
 		equal.call(_out_of_reach(module), [],
 				"%s: on foot from one way in to all the others, the loot and the altars" % file)
-		if not file in UNFINISHED:
-			equal.call(_empty_groups(module), [], "%s: has loot, an altar, traps and nests" % file)
-			equal.call(_misplaced(module), [], "%s: its traps and its nests fit where they go" % file)
+		equal.call(_empty_groups(module), [], "%s: has loot, an altar, traps and nests" % file)
+		equal.call(_misplaced(module), [], "%s: its traps, its nests and whoever copies at its altar fit where they go" % file)
+		equal.call(_no_room_for_later(module), [],
+				"%s: mannequins, seesaw, high altar, plates and their door fit where they go" % file)
+		later.append_array(LATER.keys().filter(func(group: StringName) -> bool:
+			return not _in_group(module, group).is_empty()))
 		module.free()
-		if not file in UNFINISHED:
-			equal.call(await SolidAsSeen.unlike(tree, FOLDER + file), [], "%s: what is seen is solid" % file)
+		equal.call(await SolidAsSeen.unlike(tree, FOLDER + file), [], "%s: what is seen is solid" % file)
+	equal.call(LATER.keys().filter(func(group: StringName) -> bool: return later.count(group) != 1), [],
+			"One module waits for the mannequins and one for each puzzle")
 
 
+## The solids that stop a wizard and not the view, where no glass or ice is seen.
 func _see_through(module: Node3D) -> Array:
-	return module.find_children("*", "StaticBody3D", true, false).filter(func(body: Node) -> bool:
-		return (body as StaticBody3D).collision_layer & WORLD_STATIC_AND_LOS != WORLD_STATIC_AND_LOS
-	).map(func(body: Node) -> String: return module.get_path_to(body))
+	var glass: PackedVector3Array = SolidAsSeen.faces_of(module, SolidAsSeen.is_glass)
+	return module.find_children("*", "CollisionShape3D", true, false).filter(func(node: Node) -> bool:
+		var solid: CollisionShape3D = node as CollisionShape3D
+		var body: StaticBody3D = solid.get_parent() as StaticBody3D
+		if body == null or body.collision_layer & WORLD_STATIC_AND_LOS == WORLD_STATIC_AND_LOS:
+			return false
+		var fills: AABB = solid.global_transform * solid.shape.get_debug_mesh().get_aabb()
+		return not Array(glass).any(fills.has_point)
+	).map(func(solid: Node) -> String: return module.get_path_to(solid))
 
 
 func _connectors(module: Node3D) -> int:
@@ -129,7 +148,8 @@ func _in_group(module: Node3D, group: StringName) -> Array:
 		return node.is_in_group(group))
 
 
-## The places where a trap or a pigeon would be inside something, or in the air.
+## The places where a trap, a pigeon or whoever stands in front of an altar would be inside
+## something, or in the air.
 func _misplaced(module: Node3D) -> Array:
 	var walked: Array[Vector3] = walked_from(module,
 			(_in_group(module, PLACES[0])[0] as Node3D).global_position)
@@ -139,19 +159,58 @@ func _misplaced(module: Node3D) -> Array:
 					return here.distance_to(spot.global_position) > STRIDE_M))
 	).map(module.get_path_to) + _in_group(module, &"nest_spots").filter(func(spot: Node3D) -> bool:
 		return not _fits(spot, PIGEON) or spot.position.y < NEST_M
+	).map(module.get_path_to) + _in_group(module, PLACES[2]).filter(func(altar: Node3D) -> bool:
+		return not _is_free(module, READER,
+				altar.global_transform.translated_local(Vector3(0.0, 0.05, READER_M)))
 	).map(module.get_path_to)
+
+
+## The places where something of LATER would be inside something, in the air or, on the
+## floor, away from whoever walks. And the way of whoever the seesaw throws, up and over to
+## the high altar, and the plate on the other side of the door: any room with a way north may
+## have the office there.
+func _no_room_for_later(module: Node3D) -> Array:
+	var walked: Array[Vector3] = walked_from(module,
+			(_in_group(module, PLACES[0])[0] as Node3D).global_position)
+	var wrong: Array = []
+	for group: StringName in LATER:
+		wrong += _in_group(module, group).filter(func(spot: Node3D) -> bool:
+			return not _fits(spot, LATER[group]) or (group != &"high_altar_spots"
+					and walked.all(func(here: Vector3) -> bool:
+						return here.distance_to(spot.global_position) > STRIDE_M)))
+	for seesaw: Node3D in _in_group(module, &"seesaw_spots"):
+		wrong += _in_group(module, &"high_altar_spots").filter(_is_shut_from.bind(seesaw))
+	wrong += _in_group(module, PLACES[0]).filter(func(way: Node3D) -> bool:
+		return way.position.z < -7.0 and not _is_free(module, ON_PLATE,
+				way.global_transform.translated_local(Vector3(0.0, 0.05, ON_PLATE.z * 0.5))))
+	return wrong.map(module.get_path_to)
+
+
+func _is_shut_from(altar: Node3D, seesaw: Node3D) -> bool:
+	var from: Vector3 = seesaw.global_position + Vector3.UP
+	var top: Vector3 = Vector3(from.x, altar.global_position.y + NEST_M, from.z)
+	var over: Vector3 = Vector3(altar.global_position.x, top.y, altar.global_position.z)
+	return [[from, top], [top, over]].any(func(way: Array) -> bool:
+		var length: Vector3 = (way[1] - way[0]).abs()
+		return not _is_free(altar, length + Vector3(0.8, 1.7, 0.8),
+				Transform3D(Basis.IDENTITY, (way[0] + way[1]) * 0.5 - Vector3.UP * length.y * 0.5)))
 
 
 ## On something solid, with nothing solid in the way.
 func _fits(spot: Node3D, size: Vector3) -> bool:
-	var space: PhysicsDirectSpaceState3D = spot.get_world_3d().direct_space_state
+	var foot: Vector3 = spot.global_position
+	return _is_free(spot, size, spot.global_transform.translated_local(Vector3.UP * 0.05)
+			) and not spot.get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(foot + Vector3.UP * 0.05, foot + Vector3.DOWN * 0.15,
+			WORLD_STATIC_AND_LOS)).is_empty()
+
+
+## Nothing solid in a box of that size that stands there.
+func _is_free(near: Node3D, size: Vector3, foot: Transform3D) -> bool:
 	var body: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	var box: BoxShape3D = BoxShape3D.new()
 	box.size = size
 	body.shape = box
-	body.transform = spot.global_transform.translated_local(Vector3.UP * (size.y * 0.5 + 0.05))
+	body.transform = foot.translated_local(Vector3.UP * size.y * 0.5)
 	body.collision_mask = WORLD_STATIC_AND_LOS
-	var foot: Vector3 = spot.global_position
-	return space.intersect_shape(body, 1).is_empty() and not space.intersect_ray(
-			PhysicsRayQueryParameters3D.create(foot + Vector3.UP * 0.05, foot + Vector3.DOWN * 0.15,
-			WORLD_STATIC_AND_LOS)).is_empty()
+	return near.get_world_3d().direct_space_state.intersect_shape(body, 1).is_empty()

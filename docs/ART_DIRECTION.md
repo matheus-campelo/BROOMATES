@@ -51,7 +51,7 @@ O atlas é desenhado por `tools/palette/make_palette_atlas.gd`: para mudar uma c
 
 - **Regra dura de luzes:** teto de luzes dinâmicas com sombra por módulo em [`docs/CONTRACTS.md`](CONTRACTS.md) §10 (meta de performance idem). Use *emission* + *glow* contido para placas, botões, neons e indicadores.
 - **Preset gráfico baixo:** desliga **SSAO** e **fog volumétrica**, preservando AgX, a cor do clima (quente ou fria) e a leitura das silhuetas.
-- **Ver os climas:** `scenes/vehicles/broom_test.tscn` tem os materiais especiais em props de teste e abre em qualquer clima e preset (`-- --mood=cold --preset=low`). Na partida em rede, o Mood A vira B no fim da travessia.
+- **Ver os climas:** `scenes/vehicles/broom_test.tscn` tem os materiais especiais em props de teste e abre em qualquer clima e preset (`-- --mood=cold --preset=low`). Na partida em rede, o Mood A vira B no fim da travessia, e quem entra na câmara fria vê o Mood C e deixa de ouvir a música.
 
 ### Golden Corner: as 3 imagens de referência (M2.7e)
 

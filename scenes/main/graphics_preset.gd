@@ -36,6 +36,8 @@ const OPEN_SKY: ShaderMaterial = preload("res://assets/environments/open_sky.tre
 const MARKET_CHANGES: Array[StringName] = [&"ambient_light_energy", &"glow_intensity",
 	&"fog_light_color", &"adjustment_contrast"]
 const MARKET_SUN: float = 1.35
+## How much of the light is left for eyes that just came into another one.
+const DIMMEST: float = 0.2
 
 const MEDIUM_AA: Viewport.ScreenSpaceAA = Viewport.SCREEN_SPACE_AA_SMAA
 const LOW_AA: Viewport.ScreenSpaceAA = Viewport.SCREEN_SPACE_AA_DISABLED
@@ -60,6 +62,8 @@ const MEDIUM_SHADOW_MAX_DISTANCE: float = 60.0
 			apply_preset(preset)
 
 var _applying: bool = false
+## By mood, preset and sky. Kept, because a new sky takes some frames to give any light.
+var _environments: Dictionary[Array, Environment] = {}
 ## The scene's own, in the light of the home island.
 var _sun_energy: float = 1.0
 
@@ -94,10 +98,7 @@ func apply_preset(value: Preset) -> void:
 	var world_environment: WorldEnvironment = get_node_or_null(
 		^"WorldEnvironment") as WorldEnvironment
 	if world_environment != null:
-		var environment: Environment = ENVIRONMENTS[mood]
-		if open_sky:
-			environment = _open_the_sky(environment)
-		world_environment.environment = _low(environment) if low else environment
+		world_environment.environment = _environment_now()
 
 	if _sun != null:
 		# Sombra direcional e o custo fixo mais caro da arena greybox;
@@ -116,6 +117,16 @@ func apply_preset(value: Preset) -> void:
 		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		viewport.scaling_3d_scale = LOW_SCALE if low else MEDIUM_SCALE
 	_applying = false
+
+
+func _environment_now() -> Environment:
+	var key: Array = [mood, preset, open_sky]
+	if not _environments.has(key):
+		var environment: Environment = ENVIRONMENTS[mood]
+		if open_sky:
+			environment = _open_the_sky(environment)
+		_environments[key] = _low(environment) if is_low() else environment
+	return _environments[key]
 
 
 func _low(environment: Environment) -> Environment:
@@ -138,11 +149,18 @@ func blend_market(amount: float) -> void:
 	_sun.light_energy = _sun_energy * lerpf(1.0, MARKET_SUN, amount)
 
 
+## From 0, eyes used to the light, to 1. Only under the open sky, like blend_market.
+func dim(amount: float) -> void:
+	($WorldEnvironment as WorldEnvironment).environment.tonemap_exposure = lerpf(1.0, DIMMEST, amount)
+
+
 ## The arena's environment hides the sky behind its fog, and that sky has a brown
-## ground where here there is only more air.
+## ground where here there is only more air. No sky is seen from the cold storage.
 func _open_the_sky(environment: Environment) -> Environment:
 	var air: Environment = environment.duplicate_deep(
 			Resource.DEEP_DUPLICATE_ALL) as Environment
+	if mood == Mood.COLD:
+		return air
 	air.sky.sky_material = OPEN_SKY
 	air.fog_density = haze
 	air.fog_sky_affect = 0.0
