@@ -72,7 +72,7 @@ Níveis: pico normalizado por receita (teto 0,89 = -1 dBFS), `volume_db` por
 receita, -3 dB de folga em tudo (`HEADROOM_DB`) e um limitador em -1 dBFS no
 `Master` (`assets/audio/default_bus_layout.tres`).
 
-O amount do turbo é a **velocidade** normalizada (cruzeiro -> máxima), nunca a
+O amount do turbo é a **velocidade** normalizada (deriva -> máxima), nunca a
 carga: turbo preso contra a parede quase não soa.
 
 Legendas: a receita com `caption` também é escrita na tela, com uma seta para o

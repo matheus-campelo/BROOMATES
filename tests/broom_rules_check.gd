@@ -10,10 +10,10 @@ extends BroomYardCheck
 
 ## GDD 3.2. The pair has nobody else for the brake, so seat 2 has that too.
 const SEATS: Dictionary[int, Array] = {
-	1: [["yaw", "turbo", "altitude", "brake", "winch"]],
-	2: [["yaw", "turbo"], ["altitude", "brake", "winch"]],
-	3: [["yaw", "turbo"], ["altitude", "brake"], ["winch", "shield"]],
-	4: [["yaw", "horn"], ["turbo", "brake"], ["altitude", "shield"], ["winch", "bait"]],
+	1: [["yaw", "throttle", "turbo", "altitude", "brake", "winch"]],
+	2: [["yaw", "throttle", "turbo"], ["altitude", "brake", "winch"]],
+	3: [["yaw", "throttle", "turbo"], ["altitude", "brake"], ["winch", "shield"]],
+	4: [["yaw", "horn"], ["throttle", "turbo", "brake"], ["altitude", "shield"], ["winch", "bait"]],
 }
 const SPEED: float = 8.0
 
@@ -99,7 +99,7 @@ func _an_empty_broom_anchors_across_a_prop() -> void:
 	var ridden: Broom = _new_broom()
 	_add_block(ridden.position + under_nose, Vector3.ONE)
 	_fill(ridden, 2)
-	ridden.set_input_override(0.0, false, -0.3, true)  # braking, or it cruises over the block
+	ridden.set_input_override(0.0, false, -0.3, true)  # braking, or it drifts over the block
 	var on_a_head: Broom = _new_broom()
 	var wizard: CharacterBody3D = _add_wizard(on_a_head.position + under_nose)
 	var climbing: Broom = _new_broom()
@@ -235,6 +235,7 @@ func _obeyed(broom: Broom, wizard: Node) -> Array:
 	var crew: BroomCrew = broom.get_crew()
 	var parts: Dictionary[String, bool] = {
 		"yaw": crew.read_yaw_axis() != 0.0,
+		"throttle": crew.read_throttle(true) > 0.0,
 		"turbo": crew.read_turbo_requested(),
 		"altitude": crew.read_alt_axis() != 0.0,
 		"brake": crew.read_brake(),

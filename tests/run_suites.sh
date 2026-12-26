@@ -77,6 +77,7 @@ suites=(
   "tests/world_wire_check.gd|^WORLD WIRE SUMMARY: $green"
   "tests/magnet_check.gd|^MAGNET SUMMARY: $green"
   "tests/hat_steady_check.gd|^HAT STEADY SUMMARY: $green"
+  "tests/broom_throttle_check.gd|^BROOM THROTTLE SUMMARY: $green"
 )
 
 # A suite is green only if it ends well, prints no error of its own and prints its line.

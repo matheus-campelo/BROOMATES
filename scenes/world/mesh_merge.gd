@@ -13,8 +13,8 @@ extends RefCounted
 
 const PAINT: ShaderMaterial = PlainPaint.MATERIAL
 const GLASS: ShaderMaterial = preload("res://assets/materials/glass_stylized.tres")
-## Glass is not told apart from here, and costs a call of its own in every module of the
-## market, which is 240 m from the home island.
+## Glass is not told apart from the home island, which is the route's distance_m away, and
+## costs a call of its own in every module of the market.
 const GLASS_SHOW_M: float = 120.0
 const BEVEL_M: float = 0.05
 ## Of the smallest side, so a thin slat keeps its shape.

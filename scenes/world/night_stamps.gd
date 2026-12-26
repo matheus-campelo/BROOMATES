@@ -76,6 +76,6 @@ func _count_bare(slot: int) -> void:
 ## Seats without an axis work with the shield or the winch.
 func _is_busy(rider: Node) -> bool:
 	var crew: BroomCrew = _broom.get_crew()
-	return (crew.is_steering(rider)
+	return (SeatHands.is_steering(rider)
 			or _broom.get_shield().is_up() and crew.can_use(rider, &"shield")
 			or _broom.get_winch().get_state() != Winch.State.STOWED and crew.can_use(rider, &"winch"))

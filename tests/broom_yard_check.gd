@@ -10,8 +10,10 @@ var _next_place: Vector3 = Vector3(0.0, 20.0, 0.0)
 
 
 ## Far from the others: they are all in the same world.
-func _new_broom() -> Broom:
+func _new_broom(data: BroomData = null) -> Broom:
 	var broom: Broom = BROOM.instantiate() as Broom
+	if data != null:
+		broom.data = data
 	broom.position = _next_place
 	_next_place.x += 40.0
 	root.add_child(broom)
@@ -41,3 +43,15 @@ func _add_block(place: Vector3, size: Vector3) -> StaticBody3D:
 	block.add_child(shape)
 	root.add_child(block)
 	return block
+
+
+func _pace(broom: Broom) -> float:
+	return Vector2(broom.linear_velocity.x, broom.linear_velocity.z).length()
+
+
+## GDD 3.2: flying never loses to a walk, not even without the turbo.
+func _outruns_a_walk(broom: Broom) -> bool:
+	var wizard: WizardPlayer = WizardPlayer.new()
+	var walk_speed: float = wizard.walk_speed
+	wizard.free()
+	return _pace(broom) > walk_speed

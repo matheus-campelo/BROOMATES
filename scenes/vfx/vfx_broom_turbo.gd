@@ -8,7 +8,7 @@ extends VfxEffect
 ##       |- Stars (GPUParticles3D, solid stars that spin)
 ##       '- Speedlines (GPUParticles3D, streaks along the flight)
 ## API: set_turbo(active, ratio) is the smoke and the stars, and set_speed_ratio(ratio) the
-## lines; ratio is how fast the broom goes, from cruise to full speed, not the charge.
+## lines; ratio is how fast the broom goes, from drifting to full speed, not the charge.
 ## play(ratio) does both for 0.6 s.
 
 const TAIL: Vector3 = Vector3(0.0, 0.05, 2.3)

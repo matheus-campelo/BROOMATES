@@ -21,9 +21,9 @@ func _init(broom: Broom, audio: AudioManagerNode) -> void:
 	_full_db = _player.volume_db
 
 
-## From 0 at cruise speed to 1 at the broom's fastest, as VfxDirector shows it.
+## From 0 adrift to 1 at the broom's fastest, as VfxDirector shows it.
 func speed_ratio() -> float:
-	return VfxDirector.speed_ratio_for(_broom.linear_velocity.length(), _broom.data.max_speed)
+	return VfxDirector.speed_ratio_for(_broom.linear_velocity.length(), _broom.data)
 
 
 func advance(delta: float) -> void:

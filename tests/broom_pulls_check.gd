@@ -2,8 +2,8 @@ extends BroomYardCheck
 ## Two riders pull one broom: opposed diagonals and split cardinals, on real physics.
 ## Intent: the headless tests that docs/PROGRESS.md M2.0a lists. Two axes together make
 ## the four straight ways and one alone never does, cancelling hovers without a spiral,
-## harmony gives the turbo and disharmony costs nothing but speed, and changing the
-## flight lets no held key through.
+## harmony gives the turbo and disharmony costs nothing but speed, one alone on the turbo
+## speeds up without spending it, and changing the flight lets no held key through.
 ## Run: godot --headless --path . --script res://tests/broom_pulls_check.gd
 
 const DIAGONAL: BroomData.Flight = BroomData.Flight.DIAGONAL
@@ -34,6 +34,7 @@ func _run() -> void:
 	await _flies("split cardinals", SPLIT, SPLIT_FLIGHTS)
 	await _cancelling_hovers()
 	await _harmony_gives_the_turbo()
+	await _one_alone_on_the_turbo_cruises()
 	await _a_new_flight_waits_for_free_hands()
 	_finish("BROOM PULLS")
 
@@ -90,6 +91,19 @@ func _harmony_gives_the_turbo() -> void:
 			"which costs speed and nothing else")
 
 
+## GDD 3.2: W and S pull here, so the throttle is the key of the turbo, held by either one.
+func _one_alone_on_the_turbo_cruises() -> void:
+	var brooms: Array[Broom] = []
+	for flight: BroomData.Flight in [DIAGONAL, SPLIT]:
+		brooms.append(_new_ridden(flight, NOTHING, NOTHING, [true, false]))
+		brooms.append(_new_ridden(flight, NOTHING, NOTHING, [false, true]))
+	await create_timer(SETTLE_S).timeout
+	_equal(brooms.map(func(broom: Broom) -> Array:
+		return [_outruns_a_walk(broom), broom.get_propulsion_state(), broom.get_turbo_charge()]),
+			[[true, &"cruise", 1.0], [true, &"cruise", 1.0], [true, &"cruise", 1.0], [true, &"cruise", 1.0]],
+			"one alone on the turbo outruns a walk and spends nothing")
+
+
 ## CONTRACTS 2.3: what was held while the controls changed counts once it was let go.
 func _a_new_flight_waits_for_free_hands() -> void:
 	var stayed: Array[bool] = []
@@ -139,7 +153,3 @@ func _hold(broom: Broom, hands: Array[Vector2]) -> void:
 
 func _way(speed: float) -> int:
 	return 0 if absf(speed) < STILL else int(signf(speed))
-
-
-func _pace(broom: Broom) -> float:
-	return Vector2(broom.linear_velocity.x, broom.linear_velocity.z).length()

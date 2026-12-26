@@ -7,7 +7,7 @@ extends RefCounted
 ## (quem conta e imprime e o check principal); sfx/events sao as
 ## listas compartilhadas do log de sinais.
 
-## The turbo's wind at a third of the way from cruise to full speed: the recipe's -14 dB,
+## The turbo's wind at a third of the way from drifting to full speed: the recipe's -14 dB,
 ## the game's 3 dB of headroom and a third of the volume.
 const WIND_AT_THIRD_DB: float = -27.0
 

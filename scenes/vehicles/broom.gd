@@ -17,9 +17,6 @@ signal crew_changed
 enum LandingState { AIRBORNE, APPROACH, READY_TO_ANCHOR, ANCHORED }
 const GRAVITY: float = 9.8
 const GROUND_RAY_LENGTH_M: float = 2.4
-const EMPTY_SINK_SPEED: float = 0.8
-const MAX_BANK_RAD: float = 0.38
-const MAX_CARGO_TILT_RAD: float = 0.32
 const MESH_TRIANGLES: int = 5000  # the budget of a prop (docs/CONTRACTS.md section 10)
 @export var data: BroomData
 ## Tamanho do grupo = lugares (2-4, GDD 3.2; 1 no Treino Livre, 3.6); layout vem do BroomData.
@@ -65,9 +62,8 @@ func get_cargo_kg() -> float: return _cargo_kg
 func get_cargo_lateral_m() -> float: return _cargo_lateral_m
 func get_cargo_score() -> int: return _cargo.get_score()
 func get_cargo_count() -> int: return _cargo.get_count()
-func get_cargo_tilt_rad() -> float:
-	return clampf(-_cargo_kg * _cargo_lateral_m / 240.0,
-			-MAX_CARGO_TILT_RAD, MAX_CARGO_TILT_RAD)
+func get_cargo_tilt_rad() -> float: return _flight.cargo_tilt_rad()
+func get_throttle() -> float: return _crew.read_throttle(get_ground_clearance_m() < 0.0)
 func get_total_mass_kg() -> float:
 	return data.base_mass_kg + float(_crew_count) * data.crew_member_mass_kg + _cargo_kg
 func get_landing_state() -> LandingState: return _landing_state
@@ -113,7 +109,9 @@ func get_propulsion_state() -> StringName:
 		return &"empty_sink"
 	if _crew.read_brake():
 		return &"braking"
-	return &"turbo" if _feel.turbo_active else &"drift"
+	if _feel.turbo_active:
+		return &"turbo"
+	return &"cruise" if get_throttle() > 0.0 else &"drift"
 ## Carga no cesto; lateral_m > 0 = peso para a direita (entorta, GDD 3.2).
 func set_cargo(kg: float, lateral_m: float = 0.0) -> void:
 	_cargo_kg = maxf(kg, 0.0)
@@ -161,9 +159,11 @@ func apply_impact_wobble(impact_speed: float) -> bool:
 	_impact.apply_cosmetic_impact(self, _crew, impact_speed)
 	return true
 ## Override de input p/ testes (mesmos eixos, mesma trava por assento).
-func set_input_override(yaw: float, turbo: bool, alt: float, brake: bool = false) -> void:
-	_crew.set_input_override(yaw, turbo, alt, brake)
-func clear_input_override() -> void: _crew.clear_input_override()
+func set_input_override(yaw: float, turbo: bool, alt: float, brake: bool = false,
+		throttle: float = 0.0) -> void:
+	_crew.get_hands().hold({&"yaw": yaw, &"turbo": float(turbo), &"altitude": alt,
+			&"brake": float(brake), &"throttle": throttle})
+func clear_input_override() -> void: _crew.get_hands().let_go()
 func _physics_process(delta: float) -> void:
 	_crew.refresh_inputs(delta)
 	_feel.update_wobble(delta)
