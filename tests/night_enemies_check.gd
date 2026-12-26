@@ -1,8 +1,9 @@
-extends SpellGamesCheck
+extends EnemyGamesCheck
 ## Two players and the enemies that the night itself puts on the island: both games show the
-## same ones, a pigeon steals from the guest and the inspector stamps the guest.
+## same ones, a pigeon steals from the guest and the inspector stamps the guest. What the
+## mannequin does is in mannequin_check.
 ## Intent: docs/GDD.md 5.1 (what the two of them do, and how to get a hat back out of the
-## nest), 8 ("host simula [...] acessórios soltos, inimigos") and docs/PROGRESS.md M3.7.
+## nest), 8 ("host simula [...] acessórios soltos, inimigos") and docs/PROGRESS.md M3.7 and M3.8.
 ## Run: godot --headless --path . --script res://tests/night_enemies_check.gd
 
 ## The island of the first night of this room.
@@ -10,15 +11,15 @@ const ROOM: int = 7
 const GUEST: int = CASTER
 const PIGEON: int = 1
 const INSPECTOR: int = 3
+const MANNEQUIN: int = 4
 const NEST: NodePath = ^"GeneratedModules/Module05AisleC/Nests/NestSpot1"
 ## In the open south of the parking lot, and what the inspector faces from there.
 const POST: Vector3 = Vector3(4.0, 0.05, 2.0)
 const AHEAD: Vector3 = Vector3(4.0, 0.05, -5.0)
 const RAID_SEC: float = 20.0
+const ALIKE_RAD: float = 0.02
 const SLOTS: Array[StringName] = PigeonClaws.SLOTS
 
-var _shown: EnemyProbe
-var _arena: GreyboxArena
 var _route: Route
 
 
@@ -26,15 +27,9 @@ func _has_night_enemies() -> bool:
 	return true
 
 
-func _new_probe() -> WinchProbe:
-	_shown = EnemyProbe.new()
-	return _shown
-
-
 func _play() -> void:
 	_net.world_seed = ROOM
 	await _enter_with(2)
-	_arena = current_scene.get_node(^"GreyboxArena") as GreyboxArena
 	_route = current_scene.get_node(^"Route") as Route
 	await _both_games_have_the_same_night()
 	await _moor_at_the_island()
@@ -46,7 +41,8 @@ func _play() -> void:
 
 
 func _both_games_have_the_same_night() -> void:
-	var kinds: Dictionary = {1: EnemySync.Kind.PIGEON, 2: EnemySync.Kind.PIGEON, 3: EnemySync.Kind.INSPECTOR}
+	var kinds: Dictionary = {1: EnemySync.Kind.PIGEON, 2: EnemySync.Kind.PIGEON,
+			3: EnemySync.Kind.INSPECTOR, 4: EnemySync.Kind.MANNEQUIN}
 	for number: int in kinds:
 		await _until(func() -> bool:
 			return _shown.all_show_of(number, "kind") == _in_each_game(kinds[number]))
@@ -55,6 +51,12 @@ func _both_games_have_the_same_night() -> void:
 	var nests: Array = _probe.shown_by(HOST, "nests")
 	_equal(nests.size(), 2, "there are two nests")
 	await _all_show("nests", nests, "in the same places in both games")
+	var mannequin: BaseEnemy = _shown.enemies().enemy_at(MANNEQUIN)
+	_equal(get_nodes_in_group(&"mannequin_spots").any(func(spot: Node3D) -> bool:
+		return (spot.global_position.distance_to(mannequin.global_position) < ALIKE_M
+				and absf(angle_difference(spot.global_rotation.y, mannequin.global_rotation.y)) < ALIKE_RAD)),
+			true, "the mannequin stands in one of its places in the cold room, turned as it is")
+	mannequin.set_physics_process(false)  # or it comes for the guest, who looks elsewhere
 
 
 ## Each game throws the hat its own way, and still both see it end up in the nest: only where the
@@ -126,7 +128,3 @@ func _the_inspector_stamps_the_guest() -> void:
 	await _until(func() -> bool: return _probe.count(GUEST, "tumbled", true) == 2)
 	_equal(_probe.count(GUEST, "tumbled", true), 2, "stamped, they fall over in both")
 	await _held_by(NOBODY, "and the grimoire is out of their hands")
-
-
-func _lot(there: Vector3) -> Vector3:
-	return _route.island.to_global(there)

@@ -118,6 +118,6 @@ func _show_storm(seconds_left: float) -> void:
 	if _haven_here() == _hub:
 		return  # the last second told before the landing
 	var whole: int = int(seconds_left)
-	_hud.set_objective("A tempestade chegou. Voltem para a base!" if whole == 0
+	_hud.set_objective("A tempestade chegou. Fujam na vassoura! Só a luz atrasa a Sombra." if whole == 0
 			else "Tempestade Arcana em %d:%02d" % [whole / 60, whole % 60],
 			seconds_left <= URGENT_S)

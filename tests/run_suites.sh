@@ -87,6 +87,8 @@ suites=(
   "tests/pigeon_check.gd|^PIGEON SUMMARY: $green"
   "tests/inspector_check.gd|^INSPECTOR SUMMARY: $green"
   "tests/night_enemies_check.gd|^NIGHT ENEMIES SUMMARY: $green"
+  "tests/mannequin_check.gd|^MANNEQUIN SUMMARY: $green"
+  "tests/rift_shadow_check.gd|^RIFT SHADOW SUMMARY: $green"
 )
 
 # A suite is green only if it ends well, prints no error of its own and prints its line.

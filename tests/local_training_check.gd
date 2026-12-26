@@ -71,6 +71,7 @@ func _solo_expedition_cycle() -> void:
 	var altar: SpellAltar = _first(_route.island, SpellAltar.GROUP) as SpellAltar
 	_enemies = TrainingEnemiesPhase.new(self)
 	await _enemies.stamps(_p1, "P1, alone,")
+	await _enemies.the_mannequin_grabs(_p1)
 	_enemies.waits_near(altar)
 	await _copy_from(_p1, altar, "P1 at the parking lot")
 	await _enemies.comes_to(altar)
@@ -79,6 +80,7 @@ func _solo_expedition_cycle() -> void:
 	await _cold_storage_is_dark_and_silent()
 	await _the_traps_work_for(_p1, "P1")
 	await _the_puzzles_work_for(_p1, "P1 alone")
+	await _enemies.the_shadow_catches(_p1, "P1")
 	var loot_item: LootItem = _loot.loot[0]
 	_arena.place_body(_book, _hub.global_position + Vector3(1.0, 0.5, 0.0))
 	_arena.place_body(loot_item, _hub.global_position + Vector3(-1.0, 0.5, 0.0))
@@ -166,12 +168,14 @@ func _local_duo_cycle() -> void:
 	_equal(CarryHands.of(p2).get_held_body(), crate, "P2 grabs crate through CrateSync.hands_for")
 	CarryHands.of(p2).put_down()
 	await _moor_at_the_island()
+	await _enemies.the_mannequin_is_held_by(p2, _p1)
 	for room: StringName in P2_ROOMS:
 		await _a_room_works_for(p2, "P2", room)
 	await _the_traps_work_for(p2, "P2")
 	await _the_puzzles_work_for(p2, "P2 with P1", _p1)
 	await _enemies.stamps(p2, "P2")
 	await _enemies.steal_from(p2)
+	await _enemies.the_shadow_catches(p2, "P2")
 	await _moor_at_home()
 	_place(p2, IN_THE_PIT)
 	await _until(func() -> bool: return _rescue.fall_of(1) == RescueSync.Fall.GLIDING)

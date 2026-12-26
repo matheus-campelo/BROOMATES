@@ -4,8 +4,9 @@ extends RefCounted
 ## island goes to whoever copies a spell there. With two players it hears the second one
 ## run, and what the two of them carry and cast works on it. The inspector stamps whoever of
 ## them has the grimoire, and a pigeon steals from the second one, who takes it back.
+## The mannequin and the shadow come for whichever of the two it is.
 ## Intent: issue #80 (the training on one PC can be played from start to end, by one and by
-## two players, as M3 grows), docs/GDD.md 5.1 for the noises, the pigeon and the inspector,
+## two players, as M3 grows), docs/GDD.md 5.1 for the noises and each enemy,
 ## 3.4 for the spells and 3.5 for the toaster.
 
 ## In the open south of the parking lot.
@@ -15,7 +16,9 @@ const SEEN_M: float = 6.0
 const NEST: NodePath = ^"Route/GeneratedModules/Module05AisleC/Nests/NestSpot1"
 const RAID_SEC: float = 20.0
 const BESIDE_M: float = 1.0
+const BY_THE_BROOM_M: float = 4.0
 const JUMP_M: float = 0.7
+const STILL_M: float = 0.1
 const PUSH: int = 0
 const SWAP: int = 1
 const STUNNED: BaseEnemy.State = BaseEnemy.State.STUNNED
@@ -32,6 +35,51 @@ func _init(check: RoomCheck) -> void:
 	_world = check.current_scene
 	_arena = _world.get_node(^"GreyboxArena") as GreyboxArena
 	_enemies = _world.get_node(^"EnemySync") as EnemySync
+
+
+func the_mannequin_grabs(wizard: WizardPlayer) -> void:
+	_mannequin_behind(wizard)
+	await _check._until(wizard.is_tumbled, 12.0)
+	_check._equal(wizard.is_tumbled(), true, "alone, the mannequin grabs and throws P1 from behind")
+	_enemies.clear()
+	await _check._until(func() -> bool: return not wizard.is_tumbled())
+
+
+## P1 has their back to it all along.
+func the_mannequin_is_held_by(p2: WizardPlayer, p1: WizardPlayer) -> void:
+	_mannequin_behind(p1)
+	_enemy.data.idle_s = 0.0
+	_arena.place_wizard(p2, _lot(POST + Vector3(5.0, 0.0, 0.0)))
+	p2.facing_yaw = PI * 0.5
+	await _check._ticks(60)
+	var walked_m: float = _enemy.global_position.distance_to(_lot(POST))
+	p2.facing_yaw = -PI * 0.5
+	await _check._until(p1.is_tumbled)
+	_check._equal([walked_m < STILL_M, p1.is_tumbled()], [true, true],
+			"with two, it waits while P2 looks at it and throws P1 when nobody does (%.2f m)" % walked_m)
+	_enemies.clear()
+	await _check._until(func() -> bool: return not p1.is_tumbled())
+
+
+func _mannequin_behind(wizard: WizardPlayer) -> void:
+	_enemy = _enemies.add(EnemySync.Kind.MANNEQUIN, _lot(POST))
+	_enemy.data = _enemy.data.duplicate() as EnemyData
+	_arena.place_wizard(wizard, _lot(POST + Vector3(0.0, 0.0, 4.0)))
+	wizard.facing_yaw = PI
+
+
+## The clock of the raid ends and that wizard is the nearest one.
+func the_shadow_catches(wizard: WizardPlayer, who: String) -> void:
+	(_world.get_node(^"/root/GameManager") as GameManagerNode).set(&"_storm_s", 0.5)
+	var shadows: Callable = func() -> Array[Node]: return _enemies.find_children("*", "RiftShadow", false, false)
+	await _check._until(func() -> bool: return not (shadows.call() as Array[Node]).is_empty())
+	_arena.place_wizard(wizard, _lot(POST))
+	(shadows.call()[0] as Node3D).global_position = _lot(POST + Vector3(0.0, 0.0, 3.0))
+	await _check._until(wizard.is_tumbled)
+	var off_m: float = wizard.global_position.distance_to(_arena.get_broom_spawn_point())
+	_check._equal([wizard.is_tumbled(), off_m < BY_THE_BROOM_M], [true, true],
+			"%s stayed too long, and the shadow leaves them beside the broom (%.1f m)" % [who, off_m])
+	await _check._until(func() -> bool: return not wizard.is_tumbled())
 
 
 func waits_near(altar: SpellAltar) -> void:

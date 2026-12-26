@@ -1,4 +1,4 @@
-extends SpellGamesCheck
+extends EnemyGamesCheck
 ## Two players and then a third with enemies on the island of the night: the host moves
 ## them, every game shows them alike, and a guest casts the four spells at one.
 ## Intent: docs/GDD.md 8 ("host simula vassoura, guincho (mola), Grimório, itens, acessórios
@@ -17,26 +17,15 @@ const STUNNED: BaseEnemy.State = BaseEnemy.State.STUNNED
 const TOASTER: ItemData = preload("res://data/items/cursed_toaster.tres")
 ## A guest sees everything a tenth of a second late, and it hurries at 5 m/s.
 const WALKING_ALIKE_M: float = 1.0
-const ALIKE_M: float = 0.2
 ## On the caster's own computer the enemy is still there for a tenth of a second.
 const BESIDE_M: float = 1.0
 
-var _shown: EnemyProbe
-var _arena: GreyboxArena
-var _enemy: BaseEnemy
-var _number: int
 ## [what, radius] of each spell that was heard.
 var _heard: Array[Array] = []
 
 
-func _new_probe() -> WinchProbe:
-	_shown = EnemyProbe.new()
-	return _shown
-
-
 func _play() -> void:
 	await _enter_with(2)
-	_arena = current_scene.get_node(^"GreyboxArena") as GreyboxArena
 	(root.get_node(^"NoiseSystem") as NoiseSystemNode).noise_emitted.connect(_write_down_spells)
 	_give_every_spell()
 	await _every_game_shows_it()
@@ -186,28 +175,3 @@ func _stand_ready() -> void:
 	await _until(func() -> bool:
 		return _probe.own_place(CASTER).distance_to(_lot(CASTERS_SPOT)) < 0.5)
 	await _aim_at_place(CASTER, _lot(POST) + Vector3.UP * 0.9)
-
-
-func _is(state: BaseEnemy.State, text: String) -> void:
-	await _all_show_of("state", state, text)
-
-
-func _all_show_of(what: String, value: Variant, text: String) -> void:
-	await _until(func() -> bool: return _shown.all_show_of(_number, what) == _in_each_game(value))
-	_equal(_shown.all_show_of(_number, what), _in_each_game(value), text)
-
-
-func _is_at(there: Vector3, text: String) -> void:
-	await _until(func() -> bool: return _farthest_from(there) < ALIKE_M)
-	var off_m: float = _farthest_from(there)
-	_equal(off_m < ALIKE_M, true, "%s (%.2f m)" % [text, off_m])
-
-
-## In the game that shows it farthest from there.
-func _farthest_from(there: Vector3) -> float:
-	return _shown.all_show_of(_number, "at").map(func(at: Variant) -> float:
-		return INF if at == null else (at as Vector3).distance_to(there)).max()
-
-
-func _lot(there: Vector3) -> Vector3:
-	return (current_scene.get_node(^"Route/Island") as Node3D).to_global(there)
