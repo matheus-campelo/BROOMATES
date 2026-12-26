@@ -27,13 +27,15 @@ const READER_M: float = 1.8
 ## A giant pigeon that sits down, and how high its nest is at least.
 const PIGEON: Vector3 = Vector3(1.7, 1.6, 1.7)
 const NEST_M: float = 2.0
-## What M3.8 and M3.10 bring, by the place that waits for it: the mannequin with room to
-## turn, the seesaw, an altar with its ring and the door that the plates open.
+## What waits for a place of its own: the mannequin of M3.8 with room to turn, and from
+## M3.10 the seesaw, an altar with its ring and the door that the plates open.
 const LATER: Dictionary[StringName, Vector3] = {&"mannequin_spots": Vector3(1.2, 2.0, 1.2),
 		&"seesaw_spots": Vector3(1.44, 0.76, 3.8), &"high_altar_spots": Vector3(1.7, 1.9, 1.7),
 		&"plate_door_spots": Vector3(3.56, 3.28, 0.7)}
-## The wizard or the crate that stands on a plate, which reaches this far out of the door.
-const ON_PLATE: Vector3 = Vector3(1.7, 2.0, 2.6)
+## Both plates outside the door and whoever stands on them, from the way in to the office.
+const ON_PLATES: Vector3 = Vector3(3.5, 2.0, 2.5)
+## The seesaw and whoever gets on it from beside.
+const ON_SEESAW: Vector3 = Vector3(2.6, 2.0, 3.8)
 
 
 ## The arguments of equal are (actual, expected, label).
@@ -141,8 +143,7 @@ func _misplaced(module: Node3D) -> Array:
 
 ## The places where something of LATER would be inside something, in the air or, on the
 ## floor, away from whoever walks. And the way of whoever the seesaw throws, up and over to
-## the high altar, and the plate on the other side of the door: any room with a way north may
-## have the office there.
+## the high altar, and the plates on the other side of the door.
 func _no_room_for_later(module: Node3D) -> Array:
 	var walked: Array[Vector3] = FreeRoom.walked_from(module,
 			(_in_group(module, PLACES[0])[0] as Node3D).global_position)
@@ -154,10 +155,15 @@ func _no_room_for_later(module: Node3D) -> Array:
 						return here.distance_to(spot.global_position) > FreeRoom.STRIDE_M)))
 	for seesaw: Node3D in _in_group(module, &"seesaw_spots"):
 		wrong += _in_group(module, &"high_altar_spots").filter(_is_shut_from.bind(seesaw))
-	wrong += _in_group(module, PLACES[0]).filter(func(way: Node3D) -> bool:
-		return way.position.z < -7.0 and not FreeRoom.is_free(module, ON_PLATE,
-				way.global_transform.translated_local(Vector3(0.0, 0.05, ON_PLATE.z * 0.5))))
+	wrong += _ways_to_the_office(module).filter(func(way: Node3D) -> bool:
+		return not FreeRoom.is_free(module, ON_PLATES,
+				way.global_transform.translated_local(Vector3(0.0, 0.05, ON_PLATES.z * 0.5))))
 	return wrong.map(module.get_path_to)
+
+
+## Any room with a way north may have the office there.
+func _ways_to_the_office(module: Node3D) -> Array:
+	return _in_group(module, PLACES[0]).filter(func(way: Node3D) -> bool: return way.position.z < -7.0)
 
 
 func _is_shut_from(altar: Node3D, seesaw: Node3D) -> bool:
@@ -171,14 +177,25 @@ func _is_shut_from(altar: Node3D, seesaw: Node3D) -> bool:
 
 
 ## The places of loot and carts that a trap would empty before anybody comes, and of another
-## trap: a fan there would blow whoever flies off a mine back onto it.
+## trap: a fan there would blow whoever flies off a mine back onto it. And the traps that
+## would move whoever is busy with a puzzle.
 func _moved_by_traps(module: Node3D) -> Array:
 	var traps: Array = _in_group(module, &"trap_spots")
+	var puzzles: Array = _ways_to_the_office(module).map(func(way: Node3D) -> AABB:
+		return way.global_transform * _standing(ON_PLATES, ON_PLATES.z * 0.5))
+	puzzles += _in_group(module, &"seesaw_spots").map(func(seesaw: Node3D) -> AABB:
+		return seesaw.global_transform * _standing(ON_SEESAW, 0.0))
 	return (_in_group(module, &"loot_spots") + _in_group(module, &"cart_spots") + traps).filter(
 			func(there: Node3D) -> bool: return traps.any(
 					func(spot: Marker3D) -> bool: return spot != there and TRAP_REACH.has_point(
 							there.global_position * TrapSync.into_the_room(spot)))
+	).map(module.get_path_to) + traps.filter(func(spot: Marker3D) -> bool:
+		return puzzles.any((TrapSync.into_the_room(spot) * TRAP_REACH).intersects)
 	).map(module.get_path_to)
+
+
+func _standing(size: Vector3, middle_z: float) -> AABB:
+	return AABB(Vector3(-size.x * 0.5, 0.0, middle_z - size.z * 0.5), size)
 
 
 ## What is out of reach on foot with the same trap in every place, for each of them.

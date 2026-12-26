@@ -1,0 +1,234 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/traps/weight_plate_door.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/puzzle_weight_plate_door.glb" id="2"]
+[ext_resource type="Script" path="res://scenes/world/shutter.gd" id="3"]
+[ext_resource type="Script" path="res://scenes/traps/weight_pad.gd" id="4"]
+[ext_resource type="Material" path="res://assets/materials/neon_coral.tres" id="5"]
+[ext_resource type="Material" path="res://assets/materials/broom_lamp.tres" id="6"]
+[ext_resource type="Material" path="res://assets/materials/neon_mint.tres" id="7"]
+[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="8"]
+[ext_resource type="Material" path="res://assets/materials/arena_terracotta.tres" id="9"]
+[ext_resource type="Material" path="res://assets/materials/toy_matte_base.tres" id="10"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_lamp"]
+size = Vector3(0.28, 0.19, 0.76)
+
+[sub_resource type="BoxMesh" id="BoxMesh_side"]
+size = Vector3(0.4, 3.5, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_top"]
+size = Vector3(3.2, 0.32, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_note"]
+size = Vector3(1.66, 0.44, 0.03)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_side"]
+size = Vector3(0.4, 3.5, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_top"]
+size = Vector3(3.2, 0.32, 0.3)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_post"]
+size = Vector3(0.68, 3.28, 0.7)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_header"]
+size = Vector3(2.2, 0.75, 0.7)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_plate"]
+points = PackedVector3Array(-0.78, 0, -0.78, 0.78, 0, -0.78, -0.78, 0, 0.78, 0.78, 0, 0.78, -0.64, 0.1, -0.64, 0.64, 0.1, -0.64, -0.64, 0.1, 0.64, 0.64, 0.1, 0.64)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_leaf"]
+size = Vector3(2.2, 2.5, 0.22)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_doorway"]
+size = Vector3(2.2, 2.2, 0.16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_pad"]
+size = Vector3(0.9, 0.5, 0.9)
+
+[node name="WeightPlateDoor" type="Node3D"]
+script = ExtResource("1")
+lamp_shut = ExtResource("5")
+lamp_closing = ExtResource("6")
+lamp_open = ExtResource("7")
+
+[node name="Door" parent="." instance=ExtResource("2")]
+
+[node name="DoorFrame" parent="Door" index="0"]
+surface_material_override/2 = ExtResource("8")
+
+[node name="WeightPlateBase" parent="Door" index="2"]
+visible = false
+
+[node name="WeightPlatePad" parent="Door" index="3"]
+visible = false
+
+[node name="Plate1" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, 0)
+
+[node name="DoorFrame" parent="Plate1" index="0"]
+visible = false
+
+[node name="DoorLeaf" parent="Plate1" index="1"]
+visible = false
+
+[node name="WeightPlatePad" parent="Plate1" index="3"]
+cast_shadow = 0
+
+[node name="Plate2" parent="." instance=ExtResource("2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0, 0)
+
+[node name="DoorFrame" parent="Plate2" index="0"]
+visible = false
+
+[node name="DoorLeaf" parent="Plate2" index="1"]
+visible = false
+
+[node name="WeightPlatePad" parent="Plate2" index="3"]
+cast_shadow = 0
+
+[node name="Plate3" parent="." instance=ExtResource("2")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0)
+
+[node name="DoorFrame" parent="Plate3" index="0"]
+visible = false
+
+[node name="DoorLeaf" parent="Plate3" index="1"]
+visible = false
+
+[node name="WeightPlatePad" parent="Plate3" index="3"]
+cast_shadow = 0
+
+[node name="Lamp" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 2.84, 0)
+material_override = ExtResource("5")
+cast_shadow = 0
+visibility_range_end = 60.0
+mesh = SubResource("BoxMesh_lamp")
+
+[node name="Frame" type="StaticBody3D" parent="."]
+collision_layer = 513
+collision_mask = 0
+
+[node name="PostLeft" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.44, 1.64, 0)
+shape = SubResource("BoxShape3D_post")
+
+[node name="PostRight" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.44, 1.64, 0)
+shape = SubResource("BoxShape3D_post")
+
+[node name="Header" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.905, 0)
+shape = SubResource("BoxShape3D_header")
+
+[node name="SideLeft" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 1.75, 0)
+mesh = SubResource("BoxMesh_side")
+surface_material_override/0 = ExtResource("9")
+
+[node name="SideLeftShape" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8, 1.75, 0)
+shape = SubResource("BoxShape3D_side")
+
+[node name="SideRight" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.75, 0)
+mesh = SubResource("BoxMesh_side")
+surface_material_override/0 = ExtResource("9")
+
+[node name="SideRightShape" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 1.75, 0)
+shape = SubResource("BoxShape3D_side")
+
+[node name="Top" type="MeshInstance3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.34, 0)
+mesh = SubResource("BoxMesh_top")
+surface_material_override/0 = ExtResource("9")
+
+[node name="TopShape" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.34, 0)
+shape = SubResource("BoxShape3D_top")
+
+[node name="PlateShape1" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, -1.95)
+shape = SubResource("ConvexPolygonShape3D_plate")
+
+[node name="PlateShape2" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0, -1.95)
+shape = SubResource("ConvexPolygonShape3D_plate")
+
+[node name="PlateShape3" type="CollisionShape3D" parent="Frame"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.95)
+shape = SubResource("ConvexPolygonShape3D_plate")
+
+[node name="Leaf" type="AnimatableBody3D" parent="."]
+collision_layer = 513
+collision_mask = 0
+script = ExtResource("3")
+open_m = 2.3
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Leaf"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.28, 0)
+shape = SubResource("BoxShape3D_leaf")
+
+[node name="Note" type="MeshInstance3D" parent="Leaf"]
+transform = Transform3D(-0.99863, 0.05234, 0, 0.05234, 0.99863, 0, 0, 0, -1, 0.05, 1.98, -0.125)
+mesh = SubResource("BoxMesh_note")
+surface_material_override/0 = ExtResource("10")
+
+[node name="NoteText" type="Label3D" parent="Leaf"]
+transform = Transform3D(-0.99863, 0.05234, 0, 0.05234, 0.99863, 0, 0, 0, -1, 0.05, 1.98, -0.145)
+cast_shadow = 0
+visibility_range_end = 30.0
+pixel_size = 0.00235
+modulate = Color(0.2, 0.14, 0.12, 1)
+text = "SÓ EM DUPLA
+(um em cada placa)"
+font_size = 72
+outline_size = 0
+line_spacing = -8.0
+
+[node name="Doorway" type="Area3D" parent="."]
+collision_layer = 0
+collision_mask = 46
+monitorable = false
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Doorway"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+shape = SubResource("BoxShape3D_doorway")
+
+[node name="Pad1" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0.35, -1.95)
+collision_layer = 128
+collision_mask = 10
+monitorable = false
+script = ExtResource("4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pad1"]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Pad2" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.95, 0.35, -1.95)
+collision_layer = 128
+collision_mask = 10
+monitorable = false
+script = ExtResource("4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pad2"]
+shape = SubResource("BoxShape3D_pad")
+
+[node name="Pad3" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 1.95)
+collision_layer = 128
+collision_mask = 10
+monitorable = false
+script = ExtResource("4")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Pad3"]
+shape = SubResource("BoxShape3D_pad")
+
+[editable path="Door"]
+[editable path="Plate1"]
+[editable path="Plate2"]
+[editable path="Plate3"]
