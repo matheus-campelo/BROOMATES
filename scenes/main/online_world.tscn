@@ -46,6 +46,9 @@
 [ext_resource type="Script" path="res://scenes/enemies/night_enemies.gd" id="47"]
 [ext_resource type="Script" path="res://scenes/enemies/variants/flight_path.gd" id="48"]
 [ext_resource type="Script" path="res://scenes/world/blackout.gd" id="49"]
+[ext_resource type="Script" path="res://scenes/world/crossing.gd" id="50"]
+[ext_resource type="Script" path="res://scenes/world/debris_field.gd" id="51"]
+[ext_resource type="Script" path="res://scenes/world/sky_chests.gd" id="52"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -198,6 +201,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.99, 14.2)
 
 [node name="Mine7" parent="Crates" instance=ExtResource("38")]
 
+[node name="SkyChest1" parent="Crates" groups=["sky_chests"] instance=ExtResource("34")]
+
+[node name="SkyChest2" parent="Crates" groups=["sky_chests"] instance=ExtResource("34")]
+
 [node name="CrateSync" type="Node" parent="."]
 script = ExtResource("10")
 
@@ -243,6 +250,15 @@ script = ExtResource("31")
 
 [node name="TrapSync" type="Node3D" parent="." groups=["enemy_ground"]]
 script = ExtResource("39")
+
+[node name="Crossing" type="Node3D" parent="."]
+script = ExtResource("50")
+
+[node name="DebrisField" type="MultiMeshInstance3D" parent="Crossing"]
+script = ExtResource("51")
+
+[node name="SkyChests" type="Node" parent="Crossing"]
+script = ExtResource("52")
 
 [node name="NightSale" type="Node" parent="."]
 script = ExtResource("32")

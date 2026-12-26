@@ -22,8 +22,11 @@ func _physics_process(_delta: float) -> void:
 		_walked_m = 0.0
 		_last_at = Vector3.INF
 		return
-	if _last_at.is_finite():
-		_walked_m += _last_at.distance_to(hands.global_position)
+	var step_m: float = _last_at.distance_to(hands.global_position) if _last_at.is_finite() else 0.0
+	# A longer one is no step: the host put them there (CONTRACTS 7.9), which a guest's
+	# computer can show after they picked the register up.
+	if step_m < RATTLE_EVERY_M:
+		_walked_m += step_m
 	_last_at = hands.global_position
 	if _walked_m >= RATTLE_EVERY_M:
 		_walked_m = 0.0

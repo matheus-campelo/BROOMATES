@@ -90,6 +90,7 @@ suites=(
   "tests/mannequin_check.gd|^MANNEQUIN SUMMARY: $green"
   "tests/rift_shadow_check.gd|^RIFT SHADOW SUMMARY: $green"
   "tests/route_effects_check.gd|^ROUTE EFFECTS SUMMARY: $green"
+  "tests/crossing_check.gd|^CROSSING SUMMARY: $green"
 )
 
 # A suite is green only if it ends well, prints no error of its own and prints its line.

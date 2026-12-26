@@ -2,7 +2,7 @@ class_name TrapSync
 extends Node3D
 ## The traps of the night (GDD 5.2). Every computer deals the same ones to the same places,
 ## out of the number that also joins the island. The host moves the mines with the crates
-## (CONTRACTS 7.5) and tells everybody what time it is for the fans.
+## (CONTRACTS 7.5) and tells everybody what time it is for the fans and the clouds on the way.
 ##
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- GreyboxArena, VfxDirector, WizardCrew
@@ -18,13 +18,15 @@ const MINES: StringName = &"mines"
 const BEAT_TICKS: int = 120
 const SPRING_LOUD: float = 1.6
 
+## What time it is for whatever repeats itself, on every computer: the fans and the clouds of
+## the Crossing.
+var beat_s: float = 0.0
 ## Where each trap is tonight.
 var places: Dictionary[Node3D, Transform3D] = {}
 
 var _traps: Array[Node3D] = []
 var _fans: Array[IndustrialFan] = []
 var _dealt_seed: int = 0
-var _beat_s: float = 0.0
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
@@ -52,9 +54,9 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	if _net.state == NetworkManagerNode.OFFLINE:
 		return
-	_beat_s += delta
+	beat_s += delta
 	for index: int in _fans.size():
-		_fans[index].run(_beat_s + IndustrialFan.CYCLE_S * index / _fans.size(), delta)
+		_fans[index].run(beat_s + IndustrialFan.CYCLE_S * index / _fans.size(), delta)
 	if not multiplayer.is_server():
 		return
 	for trap: Node3D in _traps:
@@ -62,13 +64,13 @@ func _physics_process(delta: float) -> void:
 			_put(trap)
 	if Engine.get_physics_frames() % BEAT_TICKS == 0:
 		for guest: int in _crew.get_guests():
-			share_beat.rpc_id(guest, _beat_s)
+			share_beat.rpc_id(guest, beat_s)
 
 
-## Host to guest: what time it is for the fans.
+## Host to guest: what time it is.
 @rpc("authority", "call_remote", "reliable")
-func share_beat(beat_s: float) -> void:
-	_beat_s = beat_s
+func share_beat(host_beat_s: float) -> void:
+	beat_s = host_beat_s
 
 
 ## Once a night, when the island has other places.

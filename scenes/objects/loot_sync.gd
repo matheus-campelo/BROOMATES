@@ -9,9 +9,10 @@ extends Node
 ##
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- GreyboxArena, VfxDirector
-##       |- Crates > LootItem, as many as NightPool.MOST and a route may lay out, and
-##       |  shopping_cart.tscn in the group carts; CrateSync
-##       |- Route > Island > Marker3D in the group loot_spots, one for each LootItem, and one
+##       |- Crates > LootItem, as many as NightPool.MOST and a route may lay out, then the
+##       |  ones that SkyChests hangs on the way; shopping_cart.tscn in the group carts;
+##       |  CrateSync
+##       |- Route > Island > Marker3D in the group loot_spots, one for each of those, and one
 ##       |  in the group locked_spots behind each PowerDoor; cart_spots, one for each cart
 ##       |- RouteChoice, which is ready later
 ##       '- LootSync (Node, after all the others)
@@ -74,10 +75,11 @@ func lay_out(pieces: Array[ItemData]) -> void:
 	_added = 0
 	var locked: int = _find_locked(pieces)
 	for index: int in loot.size():
-		var item: LootItem = loot[index]
-		var spot: Node = (get_tree().get_first_node_in_group(LOCKED_SPOTS)
+		if index >= pieces.size():
+			_lay(loot[index], null, null)
+			continue
+		_lay(loot[index], pieces[index], get_tree().get_first_node_in_group(LOCKED_SPOTS)
 				if index == locked else spots[index])
-		_lay(item, pieces[index] if index < pieces.size() else null, spot)
 
 
 func _lay(item: LootItem, piece: ItemData, spot: Node) -> void:

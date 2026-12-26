@@ -3,8 +3,8 @@ extends TrainingGamesCheck
 ## Intent: blueprint #104 section 1(f) — menu -> online_world offline host, VOO 1/2/3
 ## solo (K/Back), solo expedition E2E (island/storm/altar+grimoire/loot/return/sale/
 ## StarMap/Wardrobe/BroomShop), 2P local toggle (board/fly/1-key swap/basket/abyss rescue/
-## despawn without leaks) and clean return to main_menu. And docs/PROGRESS.md M3: whatever
-## the market gains is played here too, alone and by two. TrainingEnemiesPhase has the enemies.
+## despawn without leaks) and clean return to main_menu. And docs/PROGRESS.md, alone and by two:
+## what the market gains (M3, TrainingEnemiesPhase) and the way there (TrainingCrossingPhase).
 ## Run: godot --headless --path . --script res://tests/local_training_check.gd
 
 const IN_THE_PIT: Vector3 = Vector3(14.0, -1.2, 16.2)
@@ -64,6 +64,7 @@ func _solo_expedition_cycle() -> void:
 	var storm_seen: Array[bool] = [false]
 	var conn: Callable = func(_s: float) -> void: storm_seen[0] = true
 	_game.storm_timer_updated.connect(conn)
+	var chest: LootItem = await TrainingCrossingPhase.new(self).fish(_p1, "P1 alone")
 	await _moor_at_the_island()
 	await _until(func() -> bool: return storm_seen[0])
 	_equal([_game.phase, storm_seen[0]], [GameManagerNode.EXPEDITION, true],
@@ -89,15 +90,16 @@ func _solo_expedition_cycle() -> void:
 	await _moor_at_home()
 	_equal(_game.phase, GameManagerNode.SETTLEMENT, "returning solo to hub opens SETTLEMENT")
 	var counter: SaleCounter = current_scene.get_node(^"HubIsland/Office/SaleCounter") as SaleCounter
-	var before_coins: int = _economy.balance
+	var paid: int = (_economy.balance + _economy.sale_value(_book.get_pages())
+			+ loot_item.worth() + chest.data.base_value)
 	_place(_p1, counter.sale_point.global_position + Vector3(0.0, -0.8, -0.9))
 	await _wait(0.2)
 	await _tap_key(KEY_E)
 	await _wait(0.15)
 	await _tap_key(KEY_E)
 	await _until(func() -> bool: return _game.phase == GameManagerNode.PREPARATION)
-	_equal([_economy.balance > before_coins, _game.night], [true, 2],
-			"closing the sale solo pays coins and advances night")
+	_equal([_economy.balance, _game.night], [paid, 2],
+			"closing the sale solo pays for the book, the loot and the chest and advances night")
 	_enemies.is_gone()
 
 
@@ -180,6 +182,7 @@ func _local_duo_cycle() -> void:
 	await _until(func() -> bool:
 		return not SeatController.of(_p1).is_sliding() and not SeatController.of(p2).is_sliding())
 	await _fly_up_and_back()
+	await TrainingCrossingPhase.new(self).fish(_p1, "P1, behind P2,")
 	_broom_sync.act_for(_p1, SeatController.Act.LEAVE, Vector3.FORWARD)
 	_broom_sync.act_for(p2, SeatController.Act.LEAVE, Vector3.FORWARD)
 	await _until(func() -> bool: return _broom.get_crew().count() == 0)

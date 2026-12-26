@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/crossing_balloon_chest.glb" id="1"]
+[ext_resource type="Script" path="res://scenes/objects/loot/chest_balloon.gd" id="2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
+size = Vector3(0.76, 0.54, 0.54)
+
+[node name="BalloonChest" type="CollisionShape3D"]
+shape = SubResource("BoxShape3D_1")
+
+[node name="Model" parent="." instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
+
+[node name="Balloon" parent="Model" index="0"]
+visible = false
+
+[node name="Use" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, 0)
+script = ExtResource("2")
+mode = 1
+
+[node name="Model" parent="Use" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.48, 0)
+
+[node name="Chest" parent="Use/Model" index="1"]
+visible = false
+
+[editable path="Model"]
+[editable path="Use/Model"]

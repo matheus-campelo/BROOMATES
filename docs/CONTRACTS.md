@@ -17,7 +17,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | 4 | `grabbable_loot` | Itens físicos coletáveis e o Grimório (`RigidBody3D`) |
 | 5 | `detached_props` | Chapéu e barba soltos no tombo (`RigidBody3D`, `detached_prop.tscn`) |
 | 6 | `enemy` | Pombo Mutante, Fiscal da Guilda, Manequim |
-| 7 | `trap_hazard` | Áreas/corpos de armadilhas (Ventilador, Mina de Mola, Esteira, §7.13) e a tábua da gangorra (§7.14) |
+| 7 | `trap_hazard` | Áreas/corpos de armadilhas (Ventilador, Mina de Mola, Esteira, §7.13), a tábua da gangorra (§7.14) e os destroços da travessia (§4.5) |
 | 8 | `interactable` | Altares de transcrição, terminais diegéticos, portas, placas de peso |
 | 9 | `winch_target` | Alvos válidos de engate do guincho (baús de balão, âncoras, loot pesado, mago de paraquedas aberto, §7.6). Quem pega um alvo na mão ou guarda no cesto o tira desta layer; o `Marker3D` `HookPoint` do alvo, se houver, é onde o gancho prende |
 | 10 | `vision_occluder` | Geometria opaca usada no raycast de LOS da cabeça do mago (Manequim) |
@@ -47,6 +47,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (**v3.2**; v3.1 preservada no 
 | Pontas da gangorra (`WeightPad`) | `7` | `2, 4, 6` | A baixa vê também a `5`, porque arremessa os chapéus |
 | Porta das placas (`weight_plate_door`) e porta sem energia (`power_door`) | `1, 10` | nenhuma | As duas folhas são o mesmo `Shutter`. A das placas procura quem está embaixo dela nas layers `2, 3, 4, 6` |
 | Tábua da gangorra (`launch_seesaw`) | `7` | nenhuma | Sai da `7` por 0,1 s quando vira, para não prender quem ela arremessa. O pé dela fica nas layers `1` e `10` |
+| Destroços da travessia (`DebrisField`) | `7` | nenhuma | `AnimatableBody3D` que giram devagar. A vassoura bate neles como em qualquer parede (§4.1) |
 | Raycast LOS Manequim (`HeadSight`) | *(consulta)* | `1, 6, 10` | Origem na **cabeça do mago** — nunca no frustum da câmera. Param o olhar a `10` e outro inimigo; o que só tem a `1`, como vidro e gelo, ele atravessa (§7.15) |
 | Raio do Ímã Caótico | *(consulta)* | `11`, e `1` para a parede | Raio de 10 m em volta de quem lança; parede no meio impede |
 | Mira e gancho do guincho | *(consulta)* | `1, 9` | Alcance de 14 m a partir do nariz da vassoura; parede ou outra carga no meio impede |
@@ -167,6 +168,7 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `loot_spots` | `Marker3D` na ilha, cada um o lugar de uma peça; há mais lugares do que peças | `LootSync` (§7.10) |
 | `trap_spots` | `Marker3D` no chão dos módulos, com 1,7 × 4 m livres ao longo do `-Z` dele, 2,4 m de altura no meio e nenhum `loot_spots` ou `cart_spots` até 6,5 m à frente. A armadilha não toca nem sopra as placas e a gangorra (§7.14) | `TrapSync` (§7.13) |
 | `mines` | `spring_mine.tscn` | `TrapSync` (§7.13) |
+| `sky_chests` | Os `LootItem` da arena que penduram de balões na travessia, depois de todos os outros | `SkyChests` (§4.5) |
 | `fans` e `conveyors` | `industrial_fan.tscn` e `conveyor.tscn` | Os testes |
 | `nest_spots` | `Marker3D` nos módulos, a pelo menos 2 m do chão, com algo sólido embaixo e espaço para um pombo sentado (1,7 × 1,7 × 1,6 m) | `NightEnemies` (§7.15), só os que ficam a até 3 m do chão |
 | `mannequin_spots` | `Marker3D` no chão da câmara fria, com o `-Z` virado para uma porta e 1,2 × 1,2 × 2 m livres, onde nenhuma armadilha alcança | `NightEnemies`, que põe o Manequim de Vitrine em um deles (§7.15) |
@@ -197,7 +199,7 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | `CrewSeats` | `data/brooms/crew_seats.tres` | `solo: Array[BroomSeatData]` (Treino Livre, um assento só), `group_2`, `group_3`, `group_4`, `diagonal`/`split` (dupla nos outros dois voos, §4.4). Um arquivo só para todos os modelos, porque upgrade nunca muda quem pode jogar (GDD §3.2) |
 | `CosmeticData` | `data/cosmetics/` | `id: StringName`, `display_name: String`, `slot: StringName` (`&"hat"` \| `&"beard"`), `cost: int`, `unlock_hint: String`, `mesh_scene: PackedScene` |
 | `EconomyData` | `data/economy/` | `quota_2_players`, `quota_3_players`, `quota_4_players`, `inspection_fee`, `rescue_cost`, `copy_worth_percent` (todos `PackedInt32Array`), `pure_edition: float`, `anomalous_fusion: float`, `max_page_charges: int`, `max_equipped_pages: int` (§4.4) |
-| `RouteData` | `data/routes/` | `distance_m: float`, `climb_m: float`, `ring_count: int`, `ring_margin_m: float`, `ring_swing_m: float`, `ring_lift_m: float`, `raid_s: float` (§4.5) |
+| `RouteData` | `data/routes/` | `distance_m: float`, `climb_m: float`, `ring_count: int`, `ring_margin_m: float`, `ring_swing_m: float`, `ring_lift_m: float`, `ring_align_deg: float`, `ring_push: float`, `ring_push_s: float`, `debris_per_leg: int`, `debris_near_m: float`, `debris_far_m: float`, `debris_smallest: float`, `debris_largest: float`, `debris_turn_deg_s: float`, `chest_count: int`, `chest_aside_m: float`, `gust_count: int`, `gust_aside_m: float`, `gust_reach_m: float`, `gust_width_m: float`, `gust_push: float`, `gust_rest_s: float`, `gust_warn_s: float`, `gust_blow_s: float`, `raid_s: float` (§4.5) |
 | `RouteModifierData` | `data/modifiers/` | `id: StringName`, `display_name: String`, `description: String`, `risk: int` (1 ou 2), `tier_min: int` (o ciclo a partir do qual ele aparece) (§7.11). Os efeitos, que no valor padrão não mudam nada: `loot_value_mult: float`, `loot_integrity_mult: float`, `extra_loot: int`, `pigeon_flock_bonus: int`, `extra_inspectors: int`, `extra_mannequins: int`, `blackout_enabled: bool`. No M3.4b, com a Ventania: `gust_strength_mult: float` |
 | `NoiseData` | `data/noise/noise.tres` | `horn_m: float`, `bait_m: float`, `copying_m: float`, `sprint_m: float`, `sprint_from_mps: float`, `repeat_s: float` (§5.5) |
 | `EnemyData` | `data/enemies/` | `per_night: int`, `spots: StringName`, `sight_m: float`, `sight_deg: float`, `patrol_mps: float`, `hurry_mps: float`, `patrol_m: float`, `idle_s: float`, `give_up_s: float`, `knocked_s: float`, `is_small: bool` (§7.15) |
@@ -208,7 +210,7 @@ No `SpellData`, `cooldown` é o descanso de quem lançou, em segundos; `max_char
 No `ItemData`, `base_value` são as moedas de um inteiro; `impact_damage_speed`, os m/s que ele aguenta; `noise_on_carry`, `noise_on_break` e `noise_on_use`, os raios em metros que os inimigos ouvem (§5.5); `is_scrap`, se é sucata ou destaque da noite, e `spawn_weight`, a chance dele entre os do mesmo tipo (§7.10); `is_metal`, o que o Ímã Caótico puxa (M3.5); `is_shiny`, o que o Pombo Mutante rouba (§7.15); e `mesh_scene`, uma `CollisionShape3D` com as malhas dentro, para a forma e o desenho andarem juntos, e um nó `Use` (`ItemUse`) nos que fazem algo.
 No `CosmeticData`, `unlock_hint` é a conquista de um que não se compra, e `mesh_scene`, a peça desenhada em volta do osso dela, fica vazia só nas duas que já vêm no modelo do mago.
 No `BroomData`, `drift_speed` (mãos soltas), `cruise_speed` (acelerador cheio) e `max_speed` (turbo) são o que o motor busca. A vassoura voa a 89 % disso, medido, porque o corpo dela tem amortecimento: por isso `cruise_speed` precisa passar de 5,9 para vencer quem anda a 5,2 m/s.
-No `BroomData`, `wind_resistance` ainda não muda nada: as rajadas chegam com a travessia do M2.11.
+No `BroomData`, `wind_resistance` vai de 0 a 1 e é a parte da força das rajadas que a vassoura não sente (§4.5).
 
 ### 4.1 Vassoura (`broom.tscn`, M0.3) — sinais e API
 
@@ -294,15 +296,34 @@ Uma dupla escolhe entre três voos na mesma build, por `BroomData.Flight`.
 - **Trocar:** `broom_flight_mode`, de qualquer um dos dois, com a vassoura ancorada. Quem decide é o host (`Act.FLIGHT`, §7.3). Com três ou quatro na sala, o voo volta ao `CLASSIC`.
 - **Setas (`PullArrows`):** uma por sentido de cada assento, âmbar na frente e verde-água atrás, maiores conforme o puxão. A bola mostra a soma e fica dourada quando os dois puxam no mesmo rumo. Ficam por cima da palha, que esconderia a de baixo.
 
-### 4.5 Rota da noite (M2.3)
+### 4.5 Rota da noite (M2.3) e travessia (M2.11)
 
 `RouteData` diz onde fica a ilha e o que há no caminho.
 A primeira é `data/routes/parking_lot.tres`.
 
-- **Travessia de 45 a 60 s (GDD §2.2):** da decolagem à âncora, com turbo sempre que ele deixa. Com a vassoura de hoje são 320 m em 47 s, medidos por `tests/expedition_check.gd`, que reprova fora da faixa. Outro jeito de voar pede outra `distance_m`, e nada mais muda.
-- **Sem turbo**, só no acelerador, a volta leva 59 s, medidos pelo mesmo teste e na mesma faixa. Sem ninguém no acelerador não há travessia: a vassoura deriva a 1,3 m/s.
+- **Travessia de 45 a 60 s (GDD §2.2):** da decolagem à âncora, com turbo sempre que ele deixa. Com a vassoura de hoje são 330 m em 47 s, medidos por `tests/expedition_check.gd`, que reprova fora da faixa. Outro jeito de voar pede outra `distance_m`, e nada mais muda.
+- **Sem turbo**, só no acelerador, a volta leva 58 s, medidos pelo mesmo teste e na mesma faixa. Sem ninguém no acelerador não há travessia: a vassoura deriva a 1,3 m/s.
 - **Lugares:** o pouso da ilha fica em `(0, climb_m, -distance_m)` a partir do pouso da base. Os anéis vão de `ring_margin_m` depois de um até `ring_margin_m` antes do outro, `ring_lift_m` acima da reta e balançando `ring_swing_m` para os lados. Tudo sai do dado, igual em todos os computadores.
 - **`raid_s`:** da primeira aterrissagem na ilha até a Tempestade Arcana chegar.
+
+O nó `Crossing` (`scenes/world/crossing.gd`), em `online_world.tscn`, põe o que há entre os anéis.
+O `CrossingLayout` sorteia os lugares da seed da noite (§7.12), então todo computador mostra a mesma travessia sem RPC novo.
+Um trecho é o caminho de um anel ao seguinte, e a linha reta entre os dois está sempre livre de destroços.
+Distâncias, forças e tempos ficam todos no `RouteData`.
+
+| O que há | Como se vê | O que faz |
+| --- | --- | --- |
+| Anel (`Route`, `ring_*`) | Aceso, e um vento atrás da vassoura quando empurra | Quem o cruza a até `ring_align_deg` da reta, na ida ou na volta, ganha `ring_push` m/s² por `ring_push_s`. Torto, só acende o próximo |
+| Destroços (`DebrisField`, `debris_*`) | `debris_per_leg` por trecho, girando devagar | São sólidos: batida balança a vassoura e, mais rápida, custa chapéu e barba (`BroomImpact`, §4.1) |
+| Rajada (`Gust`, `gust_*`) | Uma nuvem de cara emburrada ao lado do trecho. Por `gust_warn_s` ela incha com a legenda "Rajada chegando" e os primeiros riscos mostram por onde o vento vai | Sopra atravessado por `gust_blow_s` e descansa `gust_rest_s`. A força é `gust_push × (1 − wind_resistance)`, em m/s² |
+| Baú de balão (`SkyChests`, `chest_*`) | Um baú pendurado de um balão | O guincho o solta, e o balão estoura. Daí em diante é loot como outro qualquer (§7.10). Se cair no caminho, volta a pender de um balão |
+
+- **Controles nunca mudam:** só o host empurra, sempre por fora (`apply_central_force`), e nada vira a vassoura nem troca o que uma tecla faz. A força é por massa, então o empurrão é o mesmo com dois, três ou quatro a bordo. Ancorada, a vassoura não sente nada.
+- **O mesmo relógio:** as rajadas e os destroços usam a hora do `TrapSync` (`beat_s`, §7.13).
+- **Pelo menos um baú fica fora do vento**, para quem quiser pescar com calma.
+- **`Gust` serve fora da travessia:** quem tem uma diz a hora (`run`) e pergunta o vento de um lugar (`wind_at`). É dela que a Ventania (M3.4b) e o M2.18 partem.
+
+`tests/crossing_check.gd` joga a travessia com dois jogos no mesmo PC e um terceiro que entra depois, `tests/crossing_layout_tests.gd` confere os sorteios de 300 noites, e `tests/local_training_check.gd` pesca um baú no treino, com um e com dois jogadores.
 
 ---
 
@@ -363,7 +384,7 @@ Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`
 | `caption_heard(caption, at)` | Sai quando `play_at` toca um som cuja receita tem `caption`. A `CaptionList` escreve no canto da tela (§7.8) |
 
 - **Os sons são receitas:** `data/audio/sfx_bank.tres`, sintetizadas uma vez quando o jogo abre. Som novo é uma receita nova ali, sem código.
-- **Legenda (M2.13):** é o campo `caption` da receita, em português e curto. Só tem legenda o que o jogador precisa saber: hoje "Tombo", "Buzina", "Carga caiu", "Algo quebrou", "Buzina de caminhão", "Torradeira", "Gerador ligado", "Mina de mola", "Placa de peso", "Porta fechando", "Gangorra", "Pombo mergulhando", "Pombo roubou algo", "Apito do Fiscal", "Carimbo de apreensão", "Passo de manequim", "Manequim agarrou alguém" e "Sombra de Fenda". Som novo ganha a dele preenchendo o campo, sem código.
+- **Legenda (M2.13):** é o campo `caption` da receita, em português e curto. Só tem legenda o que o jogador precisa saber: hoje "Tombo", "Buzina", "Carga caiu", "Algo quebrou", "Buzina de caminhão", "Torradeira", "Gerador ligado", "Mina de mola", "Placa de peso", "Porta fechando", "Gangorra", "Rajada chegando", "Pombo mergulhando", "Pombo roubou algo", "Apito do Fiscal", "Carimbo de apreensão", "Passo de manequim", "Manequim agarrou alguém" e "Sombra de Fenda". Som novo ganha a dele preenchendo o campo, sem código.
 - **Quem ouve a arena:** o `AudioDirector` de cada arena liga os sinais do jogo aos sons e não toca nada sozinho. Som nunca trafega na rede: cada computador toca o que vê acontecer.
 - **Sem corte e sem *clipping*:** são 32 vozes, e o `Master` tem um limitador em −1 dBFS. O `audio_sfx_check.gd` confere os dois com os 17 sons de quatro magos arremessados de uma vez, ouvidos a 1 m.
 - **Fechar o jogo:** a janela e o botão "Sair" passam pelo mesmo lugar, a notificação `NOTIFICATION_WM_CLOSE_REQUEST`. O `AudioManager` pausa o jogo, para todos os sons, espera o Godot soltar cada um (até 0,1 s nas medidas, 0,5 s no máximo) e só então chama `quit()`. Quem criar outro jeito de fechar propaga essa notificação a partir da raiz e nunca chama `quit()` direto: no Godot 4.7.2, som que ainda toca no fim fica para trás com o aviso `ObjectDB instances were leaked at exit`, e a voz de um amigo fica nas mãos do motor depois de o two-voip já ter saído da memória. A correção sai no 4.9 ([PR #122742](https://github.com/godotengine/godot/pull/122742)). Quem guarda o playback de um player, como a voz (§7.4), solta-o nessa mesma notificação. O `tests/close_check.gd` confere os dois jeitos em jogos de verdade.
@@ -904,7 +925,7 @@ Só o host mede dano, vende e soma. Os outros pedem e mostram.
 | `BroomShop.share_purchase` | host→cliente, `reliable` | `id: StringName` | A compra foi feita | Só o host pode chamar. Só o carimbo, o som e, para quem não está diante do estande, o aviso: a vassoura em si vem no `share_night` |
 
 - **`LootItem`** (`scenes/objects/loot_item.tscn`): uma caixa da §7.5 com um `ItemData`. Mão, cesto, guincho e magias servem para ele sem código próprio. Um item novo é um `.tres` e uma cena com a forma.
-- **Piscina da noite (M2.12):** a cada noite o host sorteia com o `NightPool` (`scenes/objects/loot/night_pool.gd`) de 6 a 10 peças, das quais 1 a 3 são destaques, sem repetir. Os `LootItem` são sempre 13, três deles para o que a rota acrescenta (§7.11); os que sobram ficam vazios, sem forma, sem colisão e fora do grupo `grabbable`. Cada peça começa inteira em um `loot_spots`, e nada da noite anterior continua, vendido ou não. Os carrinhos (§7.5) voltam para os `cart_spots` na mesma hora.
+- **Piscina da noite (M2.12):** a cada noite o host sorteia com o `NightPool` (`scenes/objects/loot/night_pool.gd`) de 6 a 10 peças, das quais 1 a 3 são destaques, sem repetir. Os `LootItem` da ilha são sempre 13, três deles para o que a rota acrescenta (§7.11), e mais dois são os baús de balão da travessia (§4.5), que o sorteio nunca tira; os que sobram ficam vazios, sem forma, sem colisão e fora do grupo `grabbable`. Cada peça começa inteira em um `loot_spots`, e nada da noite anterior continua, vendido ou não. Os carrinhos (§7.5) voltam para os `cart_spots` na mesma hora.
 - **Sucata:** Lata vencida 15, Peça quebrada 25, Bateria de carro 35 e Engradado de garrafas 45, que pede as duas mãos. É sempre mais da metade da noite.
 - **Destaques:** os seis itens de uso da tabela abaixo. A chance de cada quantidade fica em `HIGHLIGHT_ODDS`, e a de cada item, no `spawn_weight`. Com os pesos de hoje a média é de 35 moedas por peça (281 por noite), medida em 200 mil sorteios; `tests/night_pool_tests.gd` reprova fora de 33,5 a 36,5. **Item novo ou peso novo refaz essa conta.**
 - **Atrás da porta:** na noite que tem gerador, a peça mais valiosa fora ele espera no `locked_spots`, dentro da loja que só o gerador abre (§12.1). Sem gerador, nada nasce ali.
@@ -1041,7 +1062,7 @@ A ordem sai da seed da noite (§7.12), então todo computador põe a mesma armad
 
 | RPC (`TrapSync`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
-| `share_beat` | host→cliente, `reliable` | `beat_s: float` (a hora do ciclo dos ventiladores) | A cada 2 s | Só o host pode chamar |
+| `share_beat` | host→cliente, `reliable` | `beat_s: float` (a hora do ciclo dos ventiladores e da travessia, §4.5) | A cada 2 s | Só o host pode chamar |
 
 `tests/traps_check.gd` põe um convidado, uma peça de loot e os chapéus em cada armadilha, com dois jogos no mesmo PC.
 `tests/magnet_check.gd` puxa uma mina, `tests/local_training_check.gd` põe P1 e P2 em cada armadilha no treino, e `tests/island_module_tests.gd` confere que há caminho em volta delas e que nenhuma mexe no loot antes de o grupo chegar.
@@ -1244,7 +1265,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - **Sem energia (M3.4a):** `power`, por instância no `plain_paint.gdshader`, apaga o que brilha numa malha junta, de 1 (acesa) a 0. Os quatro materiais do estacionamento que brilham em outro tom ficam em malhas próprias, e o `Blackout` as esconde (`WIRED`). Material novo de luminoso entra nessa lista.
   - A cena continua editada peça por peça. Colisores, `Marker3D` e `module_connectors` não mudam.
   - Ficam de fora, com tudo o que têm dentro: nó com script, `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com ossos ou com `ShaderMaterial` também, porque vários shaders leem a posição dela. A exceção é o `glass_stylized.tres` (M3.2), que só lê para onde a face aponta: os vidros de um módulo viram uma malha.
-  - Vidro junto some a mais de 120 m (`GLASS_SHOW_M`), quando não há outro `alcance`. Da Ilha-Base, a 320 m, ninguém o distingue, e ele custaria uma chamada por módulo. As poças de ácido e os altares somem a 90 m, e a sombra de um altar a 30 m.
+  - Vidro junto some a mais de 120 m (`GLASS_SHOW_M`), quando não há outro `alcance`. Da Ilha-Base, a 330 m, ninguém o distingue, e ele custaria uma chamada por módulo. As poças de ácido e os altares somem a 90 m, e a sombra de um altar a 30 m.
   - Peça que um script ou um `RemoteTransform3D` move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
   - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.
   - **Modelo com ossos (M3.7):** `MeshMerge.merge_bent(esqueleto, alcance)` junta as peças de um `Skeleton3D` em uma malha que ainda dobra e faz a própria sombra. Serve se todas usam os mesmos ossos e só têm cor lisa ou da paleta. O `EnemyVisual` o chama em todo inimigo: o pombo tinha 4, o Fiscal 10 e o Manequim 8, e cada um custa uma chamada.
@@ -1253,7 +1274,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
     The wizards share the mesh, not the pose.
     The head keeps its blend shapes and the hat and beard cast independently so their shadows leave with them.
     `tests/mesh_bend_tests.gd` checks the shadow against the running wizard's vertices.
-    For the home pad measurement, use seed 77, four dressed wizards, all four carts and all 13 pieces from the open cold room route.
+    For the home pad measurement, use seed 77, four dressed wizards, all four carts, all 13 pieces from the open cold room route and, since M2.11, the two balloon chests.
     At 1080p Medium, sweep the camera from `(0, 2.6, 12)` in 45° steps and include the headings between −45° and 0°.
     Count the whole frame, including shadows and the HUD, with `Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in Forward+, not the headless surface count.
   - Já chamam: `Haven` (Ilha-Base e estacionamento), `IslandBuilder` (os outros nove módulos), `GreyboxArena`, `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`, desde o M2.12 as partes que se mexem nos itens de uso e a `PowerDoor`, desde o M3.1 `SharedCrate`, `StarMap` e os assentos da vassoura (`BroomCrew.place_seats()`), desde o M3.9 as três armadilhas e desde o M3.10 a porta das placas e a gangorra. Módulo novo não precisa de nada.
@@ -1327,6 +1348,7 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 | :--- | :--- | :--- |
 | `HubIsland` | `Haven` (`scenes/world/hub_island.tscn`) | O gramado em volta do pátio e a vila: a repartição da Guilda, com o balcão da venda (§7.10) e o Mapa Estelar, o canto do espelho com os chapéus e barbas (§7.11), o orelhão e a oficina, com as três vassouras à venda. A bancada de conserto (M2.15) entra ao lado delas, se o M2.0f a aprovar |
 | `Route` | `Route` (`scenes/world/route.gd`), no pouso da base | Põe a ilha onde o `RouteData` diz (§4.5), cria os anéis e espalha pedras e nuvens onde a vassoura não chega. `light_rings(homeward)` recomeça os anéis pelo lado de onde se parte |
+| `Crossing` | `Crossing` (`scenes/world/crossing.gd`), depois da rota e do `TrapSync` | O que acontece no caminho: o empurrão dos anéis, as rajadas, os destroços (`DebrisField`) e os baús de balão (`SkyChests`) (§4.5) |
 | `Route/Island` | `Haven` | A ilha da noite, a partir do módulo 1: o estacionamento, com o pouso, dez `loot_spots`, dois altares, quatro `cart_spots` e uma loja fechada, a `PowerDoor` |
 | `Route/GeneratedModules` | `IslandBuilder` | A passarela e os outros nove módulos, montados atrás do estacionamento pela seed da noite (§7.12) |
 | `PowerDoor` | `scenes/world/power_door.tscn`, dentro do módulo | Uma porta de enrolar sem energia, com um `locked_spots` atrás dela. Sobe com um gerador ligado a até 8 m e desce quando ele para, mas nunca com um mago dentro. Cada computador decide sozinho pelo que já vê, e nada dela trafega |

@@ -7,6 +7,7 @@ from common import (
     MAT_MATTE,
     MAT_METAL,
     ToyBuilder,
+    export_objects_glb,
 )
 
 
@@ -50,8 +51,11 @@ def build_crossing_wind_ring(mats):
 
 
 def build_crossing_balloon_chest(mats):
-    """Baú com argola de gancho + balão listrado gordinho (pivot base Z=0, facing +Y)."""
-    b = ToyBuilder("crossing_balloon_chest")
+    """Baú com argola de gancho + balão listrado gordinho (pivot base Z=0, facing +Y).
+
+    Two objects, because the balloon stays behind when the winch takes the chest.
+    """
+    b = ToyBuilder("Chest")
 
     # Wooden supply chest at base (Z=0..0.58)
     b.add_box((0.72, 0.50, 0.36), "wood_base", pos=(0, 0, 0.18), bevel=0.022)
@@ -72,6 +76,7 @@ def build_crossing_balloon_chest(mats):
     b.add_torus(0.115, 0.028, "gold_light", pos=(0, 0.0, 0.63), rot=(0, 0, 0), major_segs=16, minor_segs=8, mat_idx=MAT_METAL)
     b.add_torus(0.088, 0.024, "gold_light", pos=(0, 0.305, 0.44), rot=(0, math.pi / 2, 0), major_segs=16, minor_segs=8, mat_idx=MAT_METAL)
 
+    balloon = ToyBuilder("Balloon")
     # 4 taut suspension ropes rising from chest corners to harness collar
     for cx in (-0.30, 0.30):
         for cy in (-0.21, 0.21):
@@ -80,10 +85,10 @@ def build_crossing_balloon_chest(mats):
                 (cx * 0.55, cy * 0.55, 0.88),
                 (cx * 0.25, cy * 0.25, 1.22),
             ]
-            b.add_tube_path(rope_pts, 0.015, "cream_dark", segs=6)
+            balloon.add_tube_path(rope_pts, 0.015, "cream_dark", segs=6)
 
     # Harness gathering ring below balloon neck
-    b.add_torus(0.11, 0.022, "wood_dark", pos=(0, 0, 1.24), major_segs=14, minor_segs=6)
+    balloon.add_torus(0.11, 0.022, "wood_dark", pos=(0, 0, 1.24), major_segs=14, minor_segs=6)
 
     # Big plump striped hot-air balloon (Z=1.22..2.54)
     balloon_profile = [
@@ -99,16 +104,17 @@ def build_crossing_balloon_chest(mats):
         (0.12, 2.52),
         (0.01, 2.54),
     ]
-    b.add_striped_lathe(
+    balloon.add_striped_lathe(
         balloon_profile,
         ["promo_red_base", "cream_light"],
         segs=16,
         mat_idx=MAT_MATTE,
     )
-    b.add_torus(0.58, 0.032, "yellow_base", pos=(0, 0, 2.00), major_segs=20, minor_segs=8)
-    b.add_cylinder(0.11, 0.05, "gold_light", pos=(0, 0, 2.54), segs=12, bevel=0.012, mat_idx=MAT_METAL)
+    balloon.add_torus(0.58, 0.032, "yellow_base", pos=(0, 0, 2.00), major_segs=20, minor_segs=8)
+    balloon.add_cylinder(0.11, 0.05, "gold_light", pos=(0, 0, 2.54), segs=12, bevel=0.012, mat_idx=MAT_METAL)
 
-    return b.build_and_export("crossing_balloon_chest.glb", mats)
+    return export_objects_glb(
+        "crossing_balloon_chest.glb", [b.to_object(mats), balloon.to_object(mats)])
 
 
 def build_crossing_floating_debris(mats):
