@@ -8,6 +8,7 @@ const LEVEL_RAD: float = 0.1
 const SLOW_FPS: int = 8
 
 var _heard: Dictionary[StringName, int] = {}
+var _book_solid_in_flight: bool = false
 
 
 func _ready() -> void:
@@ -35,6 +36,10 @@ func slow_down() -> void:
 
 func _observe() -> Dictionary:
 	var report: Dictionary = super()
+	# CONTRACTS 7.5: even one solid tick lets the rising book act as a platform.
+	# Check the physics pair regardless of whether the two paths happen to touch.
+	if wizard().is_tumbled() and wizard() not in crate(BOOK).get_collision_exceptions():
+		_book_solid_in_flight = true
 	var leaf_m: float = (plate_door().get_node(^"Leaf") as Shutter).position.y
 	var tilt: float = (seesaw().get_node(^"Board") as Node3D).rotation.x
 	report.merge({
@@ -46,6 +51,7 @@ func _observe() -> Dictionary:
 		"lamp": _lamp_shown(plate_door()),
 		"seesaw": "level" if absf(tilt) < LEVEL_RAD else "low end down" if tilt > 0.0 else "high end down",
 		"high_altar": high_altar().state,
+		"book_solid_in_flight": _book_solid_in_flight,
 		"heard": _heard,
 	})
 	return report

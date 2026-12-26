@@ -15,7 +15,7 @@ signal placed(at: Vector3)
 const METAL_LAYER_BIT: int = 1 << 10
 ## 1/s: how fast one that was let go slides over to where the host has it.
 const SETTLE_RATE: float = 10.0
-## m/s, along the ground: slower than this it lies there and is solid to everybody.
+## m/s along the ground, below which a crate blocks a walking wizard.
 const SLIDE_SPEED: float = 1.0
 ## Nobody misses one from farther than this, and each costs draw calls.
 const CRATE_SHOW_M: float = 90.0
@@ -91,13 +91,12 @@ func advance(now: float, delta: float, is_kept: bool) -> void:
 		placed.emit(shown.position)
 
 
-## Guests only: solid to whoever walks into it or stands on it, but never to somebody it
-## slides into or who is thrown. It is shown late: moving along with this computer's wizard,
-## on a conveyor for one, it would push them from behind while on the host they push it, and
-## whoever flies would run into what they just let go of.
+## Guests see crates late. On a conveyor a sliding crate would push the wizard from
+## behind, but it still has to support whoever stands on it. During a tumble even
+## contact from above can give the wizard the rising speed of the book they dropped.
 func give_way_to(wizard: WizardPlayer) -> void:
 	var is_sliding: bool = Vector2(linear_velocity.x, linear_velocity.z).length() > SLIDE_SPEED
-	if (is_sliding or wizard.is_tumbled()) and wizard.global_position.y < global_position.y:
+	if wizard.is_tumbled() or (is_sliding and wizard.global_position.y < global_position.y):
 		add_collision_exception_with(wizard)
 	else:
 		remove_collision_exception_with(wizard)
