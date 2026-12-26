@@ -484,7 +484,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     Nenhuma ilha se repete entre salas de seeds vizinhas nem de uma noite para a outra: o gerador do M3.1 já fazia isso, e agora um teste cobra.
     Tudo vale também no treino do mesmo PC, com um e com dois jogadores.
     Contratos em `docs/CONTRACTS.md` §1, §3, §5.2, §7.12 e §10.
-  - Chamadas de desenho, com quatro magos vestidos e a carga da noite, num PC sem placa de vídeo: 655 na Ilha-Base (eram 654) e 499 na ilha gerada (eram 486), na mesma seed. O limite é 700. Os altares não são mais desenhados a mais de 90 m.
+  - Chamadas de desenho, com quatro magos vestidos e a carga da noite, num PC sem placa de vídeo: 656 na Ilha-Base (eram 657) e 502 na ilha gerada (eram 493), na mesma seed. O limite é 700. Os altares não são mais desenhados a mais de 90 m.
   - **Ficou para depois:** com onze altares, um livro cheio rende 878 moedas, contra 601 com seis, e quem confere esse número é a telemetria do M3.11.
     As lanternas que iluminam a câmara fria entram no M3.4a.
 - [ ] **M3.4 — Modificadores de rota (`RouteModifierData`)** *(fatiado em 25/12/2026 em M3.4a e M3.4b, 1 PR cada: dos seis, só a Ventania depende da travessia do M2.11)*
