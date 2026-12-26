@@ -495,7 +495,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     - Pronto quando: têm efeito real Apagão (só lanternas/torradeiras), Bandos de Pombos, Fiscal em patrulha reforçada, Loot Frágil Valioso (+50% valor, −50% integridade) e Câmara Fria Aberta (mais loot, Manequins ativos). A Ventania sai do sorteio até o M3.4b, para nenhuma rota prometer o que não faz.
     - Resultado: a rota escolhida no Mapa Estelar agora muda a noite, igual em todos os computadores, da saída da vassoura até a noite seguinte.
       No Apagão a ilha fica no escuro e cada mago recebe da Guilda uma lanterna de graça, presa ao cinto, porque a loja não vende equipamento.
-      Com os Bandos são cinco pombos em vez de dois. Com a patrulha reforçada, três Fiscais em vez de um. Na Câmara Fria Aberta, três peças a mais dentro dela e três Manequins em vez de um.
+      Com os Bandos são cinco pombos em vez de dois. Com a patrulha reforçada, três Fiscais em vez de um. Na Câmara Fria Aberta, três peças a mais, dentro dela enquanto houver lugar, e três Manequins em vez de um.
       No Loot Frágil Valioso cada peça vale metade a mais, e a mesma pancada tira o dobro da integridade.
       Quem entra no meio da noite encontra tudo igual, e tudo vale também no treino do mesmo PC, com um e com dois jogadores.
       Contratos em `docs/CONTRACTS.md` §3, §4, §7.10, §7.11, §7.15 e §10.

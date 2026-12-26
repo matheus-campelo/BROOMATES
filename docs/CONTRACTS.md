@@ -958,7 +958,7 @@ Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E o
 | Loot Frágil Valioso | 1 | Cada peça vale 1,5 vez, em moedas inteiras, e cada pancada tira o dobro da integridade | `LootItem`; a pancada em `ItemWorth.wear()` |
 | Apagão | 2 | Só lanternas e torradeiras iluminam a ilha, e cada mago tem uma lanterna | `Blackout` (`scenes/world/blackout.gd`) |
 | Fiscal em patrulha reforçada | 2 | Três Fiscais em vez de um | `NightEnemies` |
-| Câmara Fria Aberta (desde o ciclo 2) | 2 | Três peças a mais, um destaque e duas sucatas, na câmara fria; três Manequins em vez de um | `LootSync` e `NightEnemies` |
+| Câmara Fria Aberta (desde o ciclo 2) | 2 | Três peças a mais, um destaque e duas sucatas, nos lugares livres da câmara fria e, se faltar, em outros; três Manequins em vez de um | `LootSync` e `NightEnemies` |
 
 - **Apagão:** na ilha somem o sol, quase todo o céu, a lâmpada da câmara fria, o brilho dos altares, os neons e as vitrines (`Mood.BLACKOUT`, §10).
   Ficam as luzes do grupo `warding_lights`; o farol da vassoura e o sinal do Grimório perdido, que não são da ilha; e o que brilha sem iluminar: cristais, anéis e poças de ácido.
