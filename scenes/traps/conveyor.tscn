@@ -26,3 +26,10 @@ material_override = ExtResource("3")
 cast_shadow = 0
 visibility_range_end = 60.0
 mesh = SubResource("PlaneMesh_belt")
+
+[node name="NoWayForEnemies" type="NavigationObstacle3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+height = 1.0
+vertices = PackedVector3Array(-0.8, 0, -2.4, 0.8, 0, -2.4, 0.8, 0, 2.4, -0.8, 0, 2.4)
+affect_navigation_mesh = true
+avoidance_enabled = false

@@ -6,7 +6,9 @@ extends StaticBody3D
 ##
 ## Tree: Conveyor (StaticBody3D, layers world_static, trap_hazard and vision_occluder)
 ##       |- CollisionShape3D (with a ramp at both ends), Visual (trap_conveyor.glb)
-##       '- Belt (MeshInstance3D, trap_conveyor_belt.tres, over the still belt of the model)
+##       |- Belt (MeshInstance3D, trap_conveyor_belt.tres, over the still belt of the model)
+##       '- NoWayForEnemies (NavigationObstacle3D, longer than the belt, which throws
+##          back whoever touches a ramp)
 
 const SPEED: float = 6.5
 const SHOW_M: float = 60.0

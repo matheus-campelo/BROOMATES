@@ -58,6 +58,7 @@ func dress(new_data: ItemData) -> void:
 		_shape.free()
 	_shape = null
 	_use = null
+	_was_on = false
 	data = new_data
 	visible = data != null
 	collision_layer = _layer if data != null else 0

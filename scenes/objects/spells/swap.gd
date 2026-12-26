@@ -1,6 +1,6 @@
 class_name SwapSpell
 extends SpellEffect
-## Troca de Lugar: the caster and one wizard or crate end up where the other one was. A
+## Troca de Lugar: the caster and one wizard, enemy or crate end up where the other one was. A
 ## friend aboard the broom loses the seat to the caster, and a grimoire that was adrift
 ## is rescued by whoever takes its place over the void.
 
@@ -32,6 +32,10 @@ func act(caster: CharacterBody3D, _aim: Vector3, targets: Array[PhysicsBody3D]) 
 		_arena.place_wizard(caster, to)
 		_arena.place_body(targets[0] as RigidBody3D, from + CRATE_RISE)
 		return to
+	if targets[0] is BaseEnemy:
+		_arena.place_wizard(caster, to)
+		(targets[0] as BaseEnemy).put(from)
+		return to
 	var friend: CharacterBody3D = targets[0] as CharacterBody3D
 	var seat: int = _broom.get_crew().seat_of(friend)
 	if seat < 0:
@@ -47,7 +51,7 @@ func act(caster: CharacterBody3D, _aim: Vector3, targets: Array[PhysicsBody3D]) 
 	return to
 
 
-func show_cast(from: Vector3, to: Vector3, _friend: CharacterBody3D) -> void:
+func show_cast(from: Vector3, to: Vector3, _who: CharacterBody3D) -> void:
 	_audio.play_at(&"spell_swap", from + Vector3.UP)
 	_audio.play_at(&"spell_swap", to + Vector3.UP)
 	(_vfx.spawn(BEADS, from + Vector3.UP) as SpellSwapBeads).cross_to(to + Vector3.UP)
@@ -57,6 +61,9 @@ func show_cast(from: Vector3, to: Vector3, _friend: CharacterBody3D) -> void:
 func _can_trade(caster: CharacterBody3D, body: PhysicsBody3D) -> bool:
 	if body is RigidBody3D:
 		return _has_room(caster, _place_of(body))
+	if body is BaseEnemy:
+		return (_has_room(body as BaseEnemy, caster.global_position)
+				and _has_room(caster, body.global_position))
 	var friend: CharacterBody3D = body as CharacterBody3D
 	if friend.is_in_group(RemoteWizard.ASLEEP) or not _has_room(friend, caster.global_position):
 		return false
@@ -74,14 +81,20 @@ func _place_of(body: PhysicsBody3D) -> Vector3:
 	return body.get_world_3d().direct_space_state.intersect_ray(down).get("position", down.to)
 
 
-func _has_room(wizard: CharacterBody3D, feet: Vector3) -> bool:
+func _has_room(who: CharacterBody3D, feet: Vector3) -> bool:
 	var capsule: CapsuleShape3D = CapsuleShape3D.new()
 	capsule.radius = WIZARD_RADIUS_M
-	capsule.height = WizardPosture.CROUCH_HEIGHT if bool(wizard.call(&"is_crouching")) \
-			else WizardPosture.STAND_HEIGHT
+	capsule.height = _height_of(who)
 	var room: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	room.shape = capsule
 	# Off the floor by as much as the feet may sink into it.
 	room.transform.origin = feet + Vector3.UP * (capsule.height * 0.5 + 0.1)
 	room.collision_mask = WinchAim.WALL_LAYER_BIT
-	return wizard.get_world_3d().direct_space_state.intersect_shape(room, 1).is_empty()
+	return who.get_world_3d().direct_space_state.intersect_shape(room, 1).is_empty()
+
+
+func _height_of(who: CharacterBody3D) -> float:
+	if who is BaseEnemy:
+		return (who as BaseEnemy).height()
+	return WizardPosture.CROUCH_HEIGHT if bool(who.call(&"is_crouching")) \
+			else WizardPosture.STAND_HEIGHT

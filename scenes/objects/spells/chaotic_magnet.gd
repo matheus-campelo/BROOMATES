@@ -10,7 +10,7 @@ const REACH_M: float = 10.0
 const HEIGHT: Vector3 = Vector3(0.0, 0.9, 0.0)
 const LOOT_SPEED: float = 9.0
 const HEAVY_SPEED: float = 14.0
-## Slower than this it only bumps into a wizard.
+## Slower than this it only bumps into a wizard or an enemy.
 const KNOCK_SPEED: float = 5.0
 const KNOCK_LIFT: Vector3 = Vector3(0.0, 3.0, 0.0)
 ## This close the pieces of a pile hit each other, which would break them.
@@ -41,7 +41,7 @@ func act(caster: CharacterBody3D, _aim: Vector3, targets: Array[PhysicsBody3D]) 
 	return caster.global_position
 
 
-func show_cast(from: Vector3, _to: Vector3, _friend: CharacterBody3D) -> void:
+func show_cast(from: Vector3, _to: Vector3, _who: CharacterBody3D) -> void:
 	_audio.play_at(&"spell_magnet", from + HEIGHT)
 	(_vfx.spawn(FIELD, from) as SpellMagnetField).pull_in(_metal_around(from + HEIGHT), REACH_M)
 
@@ -51,7 +51,7 @@ func _physics_process(delta: float) -> void:
 		var pull: MagnetPull = _pulls[body]
 		var in_the_way: CharacterBody3D = null
 		if not body is LootItem and pull.velocity.length() > KNOCK_SPEED:
-			in_the_way = pull.wizard_ahead(delta)
+			in_the_way = pull.who_is_ahead(delta)
 		if in_the_way != null and is_on_its_own(in_the_way):
 			knock_over(in_the_way, pull.velocity + KNOCK_LIFT)
 			_pulls.erase(body)

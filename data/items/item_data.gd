@@ -12,7 +12,7 @@ extends Resource
 @export var is_scrap: bool
 ## A hit above this (m/s) takes some of its integrity.
 @export var impact_damage_speed: float = 4.0
-## How far the Guild's inspector hears it, in metres (M3.6).
+## How far enemies hear it, in metres.
 @export var noise_on_carry: float
 @export var noise_on_break: float = 15.0
 @export var noise_on_use: float

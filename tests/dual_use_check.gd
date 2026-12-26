@@ -6,9 +6,7 @@ extends LootGamesCheck
 ## of docs/CONTRACTS.md 5 for what the inspector will hear, and 7 for a host that decides.
 ## Run: godot --headless --path . --script res://tests/dual_use_check.gd
 
-const HOST: int = 0
-const USER: int = 1
-const LATE: int = 2
+enum { HOST, USER, LATE }
 enum { HORN, TOASTER, JET, GENERATOR, REGISTER, MONITOR }
 const NAMES: Array[StringName] = [&"truck_horn", &"cursed_toaster", &"arcane_extinguisher",
 		&"portable_generator", &"golden_register", &"golden_monitor"]
@@ -48,6 +46,7 @@ func _play() -> void:
 	await _the_register_rattles_on_the_way()
 	await _the_monitor_takes_two_and_leans_the_broom()
 	await _only_the_hands_that_have_it_use_it()
+	await _what_was_on_leaves_nothing_behind()
 	await _close_room()
 	_finish("DUAL USE")
 
@@ -222,6 +221,18 @@ func _only_the_hands_that_have_it_use_it() -> void:
 	_items.cheat_at_items.rpc_id(_net.peer_at(LATE))
 	await _wait(0.6)
 	_equal([_noises, _probe.all_show("signs")], [[], _in_each_game([])], "nobody uses what is not in their hands")
+
+
+## A bug: the item of a new night took over from one still on, and never told what it lost.
+func _what_was_on_leaves_nothing_behind() -> void:
+	_loot[TOASTER].press(true)
+	await _all_show("signs", ["light"], "a toaster is still on when the next night begins")
+	_lay_out([&"truck_horn", &"golden_monitor"])
+	var lost: Array[int] = []
+	_loot[TOASTER].chipped.connect(func(coins: int) -> void: lost.append(coins))
+	ItemWorth.set_integrity(_loot[TOASTER], 0.5)
+	await _ticks(2)
+	_equal(lost, [160], "and the monitor that takes its place still tells what it loses")
 
 
 func _with(index: int, coins: int) -> Array:

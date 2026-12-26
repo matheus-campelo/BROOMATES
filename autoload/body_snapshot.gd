@@ -15,6 +15,18 @@ var flags: int = 0
 var teleports: int = 0
 
 
+static func of(body: Node3D, speed: Vector3, at_time: float, body_flags: int,
+		times_put: int) -> BodySnapshot:
+	var snapshot: BodySnapshot = BodySnapshot.new()
+	snapshot.time = at_time
+	snapshot.position = body.global_position
+	snapshot.rotation = body.global_basis.get_rotation_quaternion()
+	snapshot.velocity = speed
+	snapshot.flags = body_flags
+	snapshot.teleports = times_put
+	return snapshot
+
+
 func has_flag(flag: int) -> bool:
 	return flags & flag != 0
 

@@ -13,9 +13,9 @@ extends Node
 ##       |  in the group locked_spots behind each PowerDoor; cart_spots, one for each cart
 ##       '- LootSync (Node, after all of them)
 
-## Host only, for the Guild's inspector (M3.6): somebody could hear this item from there.
+## Host only: whoever is this close hears this item. It goes on to NoiseSystem.
 signal noise_emitted(origin: Vector3, radius: float, source_tag: StringName)
-## Host only, for M3: small enemies in there stop for that long.
+## Host only: small enemies in there stop for that long (EnemySync).
 signal stun_emitted(origin: Vector3, radius: float, seconds: float)
 
 const SPOTS: StringName = &"loot_spots"
@@ -41,6 +41,7 @@ func _ready() -> void:
 	for item: LootItem in loot:
 		item.chipped.connect(_show_loss.bind(item))
 	if multiplayer.is_server():
+		noise_emitted.connect((get_node(^"/root/NoiseSystem") as NoiseSystemNode).emit_noise)
 		for item: LootItem in loot:
 			item.noise_made.connect(func(radius_m: float) -> void:
 				noise_emitted.emit(item.global_position, radius_m, item.data.id))

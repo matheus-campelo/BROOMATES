@@ -6,9 +6,9 @@ extends Node3D
 ## Tree: LootItem > the shape of its data (CollisionShape3D) > Use (this, or a script that
 ##       extends it, with the parts that move and the lights as children)
 
-## Host only: whoever is this close hears it (M3.6).
+## Host only: whoever is this close hears it.
 signal noise_made(radius_m: float)
-## Host only: small enemies this close stop for that long (M3).
+## Host only: small enemies this close stop for that long.
 signal stunned(radius_m: float, seconds: float)
 
 ## On while the key is down, from one press to the next, or for burst_s after a press.

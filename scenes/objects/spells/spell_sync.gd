@@ -6,7 +6,7 @@ extends Node
 ##
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- GreyboxArena, WizardPlayer, WizardCrew, Broom, BroomSync, RescueSync
-##       |- Crates > Grimoire; GrimoireSync
+##       |- Crates > Grimoire; GrimoireSync, EnemySync
 ##       '- SpellSync (Node, after all of them)
 ##            |- SpellSight (aim_ring.tscn)
 ##            '- one SpellEffect for each spell
@@ -32,8 +32,10 @@ var _rested_at_by_slot: PackedFloat64Array = []
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _economy: EconomyManagerNode = get_node(^"/root/EconomyManager")
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
+@onready var _noise: NoiseSystemNode = get_node(^"/root/NoiseSystem")
 @onready var _vfx: VfxDirector = $"../VfxDirector"
 @onready var _crew: WizardCrew = $"../WizardCrew"
+@onready var _enemies: EnemySync = $"../EnemySync"
 @onready var _broom_sync: BroomSync = $"../BroomSync"
 @onready var _book: Grimoire = $"../Crates/Grimoire"
 @onready var _wizard: WizardPlayer = $"../WizardPlayer"
@@ -147,12 +149,13 @@ func request_cast(spell: int, aim: Vector3) -> void:
 	_spent[spell] += 1
 	_count_charges()  # at once: a friend may be casting the last one too
 	_rested_at_by_slot[slot] = RoomClock.real() + SPELLS[spell].cooldown
-	var friend: int = _crew.slot_of(targets[0]) if targets[0] is CharacterBody3D else -1
+	var who: int = _number_of(targets[0])
 	var from: Vector3 = caster.global_position
 	var to: Vector3 = _effects[spell].act(caster, way, targets)
-	show_cast(spell, slot, from, to, friend)
+	_noise.emit_noise(from, SPELLS[spell].noise_radius, SPELLS[spell].id)
+	show_cast(spell, slot, from, to, who)
 	for guest: int in _crew.get_guests():
-		show_cast.rpc_id(guest, spell, slot, from, to, friend)
+		show_cast.rpc_id(guest, spell, slot, from, to, who)
 
 
 func _why_not(spell: int, slot: int, targets: Array[PhysicsBody3D]) -> StringName:
@@ -163,11 +166,25 @@ func _why_not(spell: int, slot: int, targets: Array[PhysicsBody3D]) -> StringNam
 	return _effects[spell].why_nothing() if targets.is_empty() else &""
 
 
-## Host to guest: that wizard cast this from here to there. friend is the slot of the
-## first wizard it hit, or -1.
+## How show_cast names what a spell hit: a wizard by its slot, an enemy by its number in
+## EnemySync, after all the slots, and -1 for a crate.
+func _number_of(body: PhysicsBody3D) -> int:
+	if body is BaseEnemy:
+		return NetworkManagerNode.MAX_PLAYERS + _enemies.number_of(body as BaseEnemy)
+	return _crew.slot_of(body) if body is CharacterBody3D else -1
+
+
+func _who_has(number: int) -> CharacterBody3D:
+	if number >= NetworkManagerNode.MAX_PLAYERS:
+		return _enemies.enemy_at(number - NetworkManagerNode.MAX_PLAYERS)
+	return _crew.wizard_at(number)
+
+
+## Host to guest: that wizard cast this from here to there. who is the first wizard or
+## enemy it hit, as _number_of says it.
 @rpc("authority", "call_remote", "reliable")
-func show_cast(spell: int, slot: int, from: Vector3, to: Vector3, friend: int) -> void:
-	_effects[spell].show_cast(from, to, _crew.wizard_at(friend))
+func show_cast(spell: int, slot: int, from: Vector3, to: Vector3, who: int) -> void:
+	_effects[spell].show_cast(from, to, _who_has(who))
 	var caster: CharacterBody3D = _crew.wizard_at(slot)
 	if caster == null:
 		return

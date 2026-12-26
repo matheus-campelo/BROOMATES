@@ -43,8 +43,6 @@ func _ready() -> void:
 		return  # the room ended while the arena was loading
 	_wizard.global_position = _arena.get_spawn_point(_my_slot)
 	_wizard.set_color_variant(_my_slot)
-	# Standing on somebody's hat must not carry this wizard along.
-	_wizard.platform_floor_layers &= ~RemoteWizard.PLAYER_LAYER_BIT
 	if multiplayer.is_server():
 		_arena.body_returned.connect(_on_body_returned)
 		_net.start_match()

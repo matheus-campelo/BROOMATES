@@ -4,12 +4,14 @@ extends TrainingGamesCheck
 ## solo (K/Back), solo expedition E2E (island/storm/altar+grimoire/loot/return/sale/
 ## StarMap/Wardrobe/BroomShop), 2P local toggle (board/fly/1-key swap/basket/abyss rescue/
 ## despawn without leaks) and clean return to main_menu. And docs/PROGRESS.md M3: whatever
-## the market gains is played here too, alone and by two.
+## the market gains is played here too, alone and by two. TrainingEnemiesPhase has the enemies.
 ## Run: godot --headless --path . --script res://tests/local_training_check.gd
 
 const IN_THE_PIT: Vector3 = Vector3(14.0, -1.2, 16.2)
 const CLIMB_M: float = 6.0
 const VIEW_REACH_M: float = 8.0
+
+var _enemies: TrainingEnemiesPhase
 
 
 func _run() -> void:
@@ -66,7 +68,11 @@ func _solo_expedition_cycle() -> void:
 	_equal([_game.phase, storm_seen[0]], [GameManagerNode.EXPEDITION, true],
 			"solo mooring on the island starts expedition and Arcane Storm")
 	_game.storm_timer_updated.disconnect(conn)
-	await _copy_from(_p1, _first(_route.island, SpellAltar.GROUP), "P1 at the parking lot")
+	var altar: SpellAltar = _first(_route.island, SpellAltar.GROUP) as SpellAltar
+	_enemies = TrainingEnemiesPhase.new(self)
+	_enemies.waits_near(altar)
+	await _copy_from(_p1, altar, "P1 at the parking lot")
+	await _enemies.comes_to(altar)
 	for room: StringName in P1_ROOMS:
 		await _a_room_works_for(_p1, "P1", room)
 	await _cold_storage_is_dark_and_silent()
@@ -87,6 +93,7 @@ func _solo_expedition_cycle() -> void:
 	await _until(func() -> bool: return _game.phase == GameManagerNode.PREPARATION)
 	_equal([_economy.balance > before_coins, _game.night], [true, 2],
 			"closing the sale solo pays coins and advances night")
+	_enemies.is_gone()
 
 
 ## docs/ART_DIRECTION.md section 3, for whoever looks from inside, and only there.
@@ -172,6 +179,7 @@ func _local_duo_cycle() -> void:
 	_equal(_broom.get_crew().seat_of(p2) >= 0, true, "P2 is rescued back aboard the broom")
 	_broom_sync.act_for(p2, SeatController.Act.LEAVE, Vector3.FORWARD)
 	await _until(func() -> bool: return _broom.get_crew().seat_of(p2) < 0)
+	await _enemies.play_with_two(_p1, p2)
 	_place(_p1, reach.global_position + Vector3(0.0, -0.8, 0.7))
 	await _ticks(3)
 	await _tap_pad(JOY_BUTTON_X)

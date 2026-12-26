@@ -17,6 +17,8 @@ var _vfx: VfxDirector
 var _bait: Bait = null
 var _mirror: BodyMirror = null
 
+@onready var _noise: NoiseSystemNode = get_node(^"/root/NoiseSystem")
+
 
 func _init(audio: AudioManagerNode, vfx: VfxDirector) -> void:
 	_audio = audio
@@ -69,6 +71,8 @@ func advance(now: float, delta: float) -> void:
 func _add_bait() -> void:
 	var bait: Bait = BAIT_SCENE.instantiate() as Bait
 	add_child(bait)
-	bait.squawked.connect(func() -> void: _audio.play_at(&"squawk", bait.global_position, 1.0))
+	bait.squawked.connect(func() -> void:
+		_audio.play_at(&"squawk", bait.global_position, 1.0)
+		_noise.emit_noise(bait.global_position, NoiseSystemNode.DATA.bait_m, &"bait"))
 	bait.ran_down.connect(func() -> void: _vfx.play_dust_at(bait.global_position, 0.8))
 	_bait = bait
