@@ -638,8 +638,8 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     Um só livro cheio já paga a cota do Ciclo 1 de uma dupla (900), 80% da de um trio e 71% da de um quarteto, e o ciclo tem três noites.
     O relógio não segura: andando em linha reta por todos os altares, em 100 ilhas, encher o livro leva de 83 a 98 s dos 480 s da raid. É um piso, porque passa por dentro das paredes e não conta inimigo nem porta.
     Quantos grupos enchem o livro ninguém mediu ainda. Os preços não mudaram: a coluna `copies` do registro responde, e a decisão espera por ela.
-  - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos, na seed 77 e num PC sem placa de vídeo: 754 na Ilha-Base, como antes deste item, e 686 na ilha gerada com os dez inimigos da pior rota lado a lado (695 na contagem de antes: a diferença são sombras, não algo que este item tirou).
-    Uma legenda do rádio soma 9 enquanto está na tela. O limite é 700: a Ilha-Base já passava dele na main, e isto não põe nenhuma chamada a mais lá.
+  - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos, na seed 77, a 1080p no Médio e num PC sem placa de vídeo: 653 na Ilha-Base, o mesmo que sem este item, e 609 na ilha gerada com os dez inimigos da pior rota lado a lado (608 sem ele).
+    Uma legenda do rádio soma 9 enquanto está na tela. O limite é 700.
   - Corrigido no caminho: uma legenda comprida cobria o fim do aviso no pé da tela. As legendas agora ficam acima dele.
   - **Ficou para depois:** recalibrar a cota, que precisa de 20 grupos diferentes, contados como manda o `docs/CONTRACTS.md` §8.1. Os modelos finais de chapéu e barba são do M4.1c.
 - [ ] **GATE M1 (Playtest humano — Go/No-Go):** limiares da tabela "Gates mensuráveis" (4 instâncias, ≥2 NAT reais, 20 min, RTT/perda/VoIP medidos). VoIP espacial funcionando é critério do gate, não opcional; reprovar VoIP troca a implementação, nunca assume Discord.
