@@ -1274,7 +1274,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
     The wizards share the mesh, not the pose.
     The head keeps its blend shapes and the hat and beard cast independently so their shadows leave with them.
     `tests/mesh_bend_tests.gd` checks the shadow against the running wizard's vertices.
-    For the home pad measurement, use seed 77, four dressed wizards, all four carts and all 13 pieces from the open cold room route.
+    For the home pad measurement, use seed 77, four dressed wizards, all four carts, all 13 pieces from the open cold room route and, since M2.11, the two balloon chests.
     At 1080p Medium, sweep the camera from `(0, 2.6, 12)` in 45° steps and include the headings between −45° and 0°.
     Count the whole frame, including shadows and the HUD, with `Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in Forward+, not the headless surface count.
   - Já chamam: `Haven` (Ilha-Base e estacionamento), `IslandBuilder` (os outros nove módulos), `GreyboxArena`, `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`, desde o M2.12 as partes que se mexem nos itens de uso e a `PowerDoor`, desde o M3.1 `SharedCrate`, `StarMap` e os assentos da vassoura (`BroomCrew.place_seats()`), desde o M3.9 as três armadilhas e desde o M3.10 a porta das placas e a gangorra. Módulo novo não precisa de nada.
