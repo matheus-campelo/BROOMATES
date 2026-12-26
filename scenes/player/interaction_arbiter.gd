@@ -45,14 +45,20 @@ func _physics_process(delta: float) -> void:
 	if _wizard == null or _input == null or _hands == null or _seat == null:
 		return
 	_arbitrate(delta)
-	# The reticle lights when a key would take something or board.
-	_hands.show_target(not _hands.is_busy() and (_takes(InteractDecision.Press.INTERACT)
-			or _takes(InteractDecision.Press.HANDS)))
+	_show_target()
 
 
-func _takes(key: InteractDecision.Press) -> bool:
-	return _decide(key).action in [InteractDecision.Action.PUT_BACK,
-			InteractDecision.Action.GRAB, InteractDecision.Action.BOARD]
+## The reticle lights when a key would take something or board, and so does what it takes.
+func _show_target() -> void:
+	if not _hands.is_busy():
+		for key: InteractDecision.Press in [InteractDecision.Press.INTERACT,
+				InteractDecision.Press.HANDS]:
+			var decision: InteractDecision = _decide(key)
+			if decision.action in [InteractDecision.Action.PUT_BACK,
+					InteractDecision.Action.GRAB, InteractDecision.Action.BOARD]:
+				_hands.show_target(true, decision.target)
+				return
+	_hands.show_target(false, null)
 
 
 func _arbitrate(delta: float) -> void:

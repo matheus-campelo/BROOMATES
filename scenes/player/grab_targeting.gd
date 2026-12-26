@@ -67,3 +67,73 @@ func closest_grabbable(chest_position: Vector3) -> RigidBody3D:
 			best_dist_sq = dist_sq
 			best = rb
 	return best
+
+
+## Rim/highlight SO no interagivel que as maos tomariam agora
+## (ART_DIRECTION secao 1): overlay local ambar pulsando na faixa
+## 1.2-1.8 da escada de emissao, nenhum outline global. Quem decide
+## o alvo e PlayerHands (precedencia peca/item/vassoura e maos
+## ocupadas ja resolvidas la); aqui so se pinta e se restaura o
+## overlay anterior ao trocar/soltar. Vassoura nao recebe rim: o
+## reticulo ja sinaliza o embarque.
+const RIM_COLOR: Color = Color(1.0, 0.72, 0.25)
+var _rim_target: Node3D = null
+var _rim_meshes: Array[MeshInstance3D] = []
+var _rim_previous: Array[Material] = []
+var _rim_material: StandardMaterial3D = null
+
+
+## Chamado todo tick de fisica pelas maos, com o alvo ou null.
+func highlight(target: Node3D) -> void:
+	if not is_instance_valid(_rim_target):
+		_rim_target = null
+		_rim_meshes.clear()
+		_rim_previous.clear()
+	if target != _rim_target:
+		_clear_rim()
+		if target != null:
+			_apply_rim(target)
+	if _rim_target == null:
+		return
+	# Reafirma o overlay: outro jogador pode ter pintado o mesmo item
+	# e limpado depois; o rim de quem ainda mira nao some.
+	for mesh: MeshInstance3D in _rim_meshes:
+		if is_instance_valid(mesh) and mesh.material_overlay != _rim_material:
+			mesh.material_overlay = _rim_material
+	var pulse: float = 1.5 + 0.3 * sin(float(Time.get_ticks_msec()) / 1000.0 * 6.0)
+	_rim_material.emission_energy_multiplier = pulse
+
+
+func _apply_rim(target: Node3D) -> void:
+	if _rim_material == null:
+		_rim_material = StandardMaterial3D.new()
+		_rim_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_rim_material.albedo_color = Color(RIM_COLOR, 0.04)
+		_rim_material.roughness = 0.85
+		_rim_material.metallic_specular = 0.35
+		_rim_material.rim_enabled = true
+		_rim_material.rim = 1.0
+		_rim_material.rim_tint = 1.0
+		_rim_material.emission_enabled = true
+		_rim_material.emission = RIM_COLOR
+		_rim_material.emission_energy_multiplier = 1.5
+	_rim_target = target
+	var meshes: Array[Node] = target.find_children("*", "MeshInstance3D", true, false)
+	if target is MeshInstance3D:
+		meshes.append(target)
+	for node: Node in meshes:
+		var mesh: MeshInstance3D = node as MeshInstance3D
+		_rim_meshes.append(mesh)
+		_rim_previous.append(mesh.material_overlay)
+		mesh.material_overlay = _rim_material
+
+
+func _clear_rim() -> void:
+	for index: int in _rim_meshes.size():
+		var mesh: MeshInstance3D = _rim_meshes[index]
+		# So restaura o que ainda e nosso: nao apaga overlay alheio.
+		if is_instance_valid(mesh) and mesh.material_overlay == _rim_material:
+			mesh.material_overlay = _rim_previous[index]
+	_rim_meshes.clear()
+	_rim_previous.clear()
+	_rim_target = null
