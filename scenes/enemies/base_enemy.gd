@@ -50,7 +50,9 @@ var _pace: float = 0.0
 var _stunned_s: float = 0.0
 var _afloat_s: float = 0.0
 var _teleports: int = 0
-var _was_put: bool = false
+## Until the end of the tick, whoever it traded places with is still in its way, and so are the
+## rooms of the last night when it is new.
+var _was_put: bool = true
 var _detour: EnemyDetour = EnemyDetour.new()
 ## Only on a guest's computer.
 var _buffer: SnapshotBuffer = SnapshotBuffer.new()
@@ -66,7 +68,7 @@ func height() -> float:
 func _physics_process(delta: float) -> void:
 	if _was_put:
 		_was_put = false
-		return  # whoever it traded places with leaves this one at the end of the tick
+		return
 	_state_s += delta
 	_stunned_s -= delta
 	_afloat_s -= delta

@@ -545,10 +545,12 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     A luz de uma lanterna ou da Torradeira Amaldiçoada a deixa a um quinto da velocidade, e nada a para. As duas lanternas do estacionamento, que eram só modelo, agora iluminam.
     O host decide tudo, e quem entra no meio vê o mesmo. No treino no mesmo PC funciona igual, sozinho e em dupla.
     Contratos em `docs/CONTRACTS.md` §1, §3, §5.2, §5.3, §7.15 e §10.
-  - Chamadas de desenho, com quatro magos vestidos, dez peças de loot e os quatro carrinhos, na seed 77 e num PC sem placa de vídeo: a vista mais pesada que achei na Ilha-Base não mudou, e a da ilha gerada foi de 632 para 634 antes da Sombra e chega a 653 com as duas criaturas na frente da câmera. O limite é 700.
-    O Manequim é uma malha só, que ainda dobra com os ossos, e a Sombra é uma malha sem sombra própria.
-    A vista da Ilha-Base, com as dez peças e os quatro carrinhos no pátio de pouso, já dava 754 antes deste item, acima dos 668 medidos no M3.9: os quatro magos custam 278 delas.
+  - Chamadas de desenho, com quatro magos vestidos, dez peças de loot e os quatro carrinhos, na seed 77 e num PC sem placa de vídeo: a vista mais pesada da ilha gerada foi de 644 para 646, e a da Ilha-Base não mudou.
+    Com todos os inimigos da noite na frente da câmera, a da ilha foi de 652 para 672. O limite é 700.
+    O Manequim é uma malha só, como o pombo e o Fiscal, e a Sombra é uma malha sem sombra própria.
+    A vista da Ilha-Base, com as dez peças e os quatro carrinhos no pátio de pouso, já dava 754 antes deste item, acima dos 656 medidos no M3.7: os quatro magos custam 278 delas.
   - Corrigido no caminho: um ventilador da câmara fria soprava por cima do primeiro lugar do manequim. O lugar saiu da frente dele, e `tests/island_module_tests.gd` agora confere os três.
+    Um inimigo novo dava o primeiro passo com as salas da noite anterior ainda no lugar, e uma parede velha chegou a empurrá-lo 66 cm. Agora ele espera um tique.
   - **Ficou para depois:** a velocidade da Sombra e a pausa dela depois de pegar alguém são hipótese, até a telemetria do M3.11.
 - [x] **M3.9 — 3 armadilhas (Ventilador, Mina de Mola, Esteira)** · branch: `m3/traps`
   - Arquivos: em `scenes/traps/`, `industrial_fan.tscn`, `spring_mine.tscn`, `conveyor.tscn` e `trap_sync.gd` (sorteia e sincroniza); o vento em `scenes/vfx/vfx_fan_gust.tscn`; a esteira que corre em `assets/materials/trap_conveyor_belt.tres`; testes `tests/traps_check.gd` no CI e `tests/free_room.gd`, que acha onde há espaço em um módulo
