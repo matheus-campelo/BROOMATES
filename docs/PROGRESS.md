@@ -504,6 +504,10 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
       Para caber, a sombra dos altares some a 30 m, e a lanterna emprestada e as partes miúdas do loot não fazem sombra.
     - **Ficou para depois:** a Ventania (M3.4b). Os números dos inimigos e das peças a mais são hipóteses, e quem os confere é a telemetria do M3.11.
       A lanterna emprestada não atrasa a Sombra de Fenda, de propósito: com uma em cada cinto, a Sombra não assustaria ninguém nessa rota.
+    - [x] **Home landing pad draw calls:** four dressed wizards, four carts and all 13 pieces from the open cold room route now fit the 700 call budget.
+      On seed 77 at 1080p Medium in Forward+ with software Vulkan, the peak fell from 762 to 634 with the carts behind the group and from 750 to 622 with the carts on either side.
+      In the first view, only the shadow count changed, from 523 to 395.
+      Each wizard now casts one body shadow instead of nine per sun split (`docs/CONTRACTS.md` §10).
   - [ ] **M3.4b — Ventania** · branch: `m3/gale`
     - Arquivos: `data/modifiers/route_modifier_data.gd`, `data/modifiers/gale.tres`
     - Pronto quando: as rajadas do M2.11 sopram mais fortes na travessia e também nas bordas da ilha, sempre com aviso visual e sonoro antes da força e sem um segundo sistema de vento. A Ventania volta ao sorteio.
