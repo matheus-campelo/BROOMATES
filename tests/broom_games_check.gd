@@ -168,10 +168,13 @@ func _hover() -> void:
 	await _until(func() -> bool: return absf(_probe.broom().linear_velocity.y) < 0.2)
 
 
-## From a start beside the broom's pad.
+## From a start beside the broom's pad, until every game has that wizard aboard: a key that
+## reaches a slow game in the tick it sits down counts as held from the ground (InputGate).
 func _walk_aboard(slot: int) -> void:
 	await _walk_to(slot, _probe.broom().global_position, 1.0, 2.6)
 	_tap(slot, KEY_E)
+	await _until(func() -> bool: return _probe.all_show("seats").all(
+			func(seats: Array) -> bool: return slot in seats))
 
 
 func _walk_to(slot: int, there: Vector3, row_m: float, near_m: float) -> void:
