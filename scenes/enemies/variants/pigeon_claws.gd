@@ -5,8 +5,9 @@ extends Marker3D
 ## has a loose hat of its own, so each one holds its own here, and the pigeon's snapshot only
 ## says whose it is (CONTRACTS 7.15). Whoever takes the thing out of the claws has it.
 ##
-## Tree: Pigeon > Claws (Marker3D)
+## Tree: Pigeon > Claws (Marker3D, group pigeon_claws)
 
+const GROUP: StringName = &"pigeon_claws"
 const SLOTS: Array[StringName] = [WizardCosmetics.SLOT_HAT, WizardCosmetics.SLOT_BEARD]
 ## Where it holds the thing: under itself in the air, and before its feet in the nest.
 const IN_THE_AIR: Vector3 = Vector3(0.0, -0.2, 0.0)

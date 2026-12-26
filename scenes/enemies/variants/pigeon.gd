@@ -73,9 +73,11 @@ func _find_prey() -> RigidBody3D:
 	return null
 
 
+## Not by the pigeons themselves: a script that names itself, in a scene that another script
+## preloads, keeps every resource of the game when it closes.
 func _is_stolen(body: RigidBody3D) -> bool:
-	return get_tree().get_nodes_in_group(GROUP).any(func(enemy: Node) -> bool:
-		return enemy is Pigeon and (enemy as Pigeon)._claws.has(body))
+	return get_tree().get_nodes_in_group(PigeonClaws.GROUP).any(func(claws: Node) -> bool:
+		return (claws as PigeonClaws).has(body))
 
 
 ## Around what is in its way, and then straight at it.

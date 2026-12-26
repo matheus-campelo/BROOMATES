@@ -1,0 +1,222 @@
+extends NightCheck
+## The pigeons of a night: where they nest, what they steal, and every way to get it back.
+## Intent: docs/GDD.md 5.1 ("rasantes mirando chapéus, barbas soltas e itens brilhantes. Rouba
+## e foge para ninho elevado", and against it "Empurrão, arremessar item, escalar ao ninho e
+## recuperar"), 3.2 for the horn that scares them and the hen that lures them, and
+## docs/PROGRESS.md M3.7.
+## Run: godot --headless --path . --script res://tests/pigeon_check.gd
+
+const PIGEON: EnemySync.Kind = EnemySync.Kind.PIGEON
+const PUSH: int = 0
+## In the aisles, 2.05 m up.
+const NEST: NodePath = ^"Module05AisleC/Nests/NestSpot1"
+const AT_HOME_M: float = 1.2
+const OPEN_LOT: Vector3 = Vector3(0.0, 0.1, 6.0)
+## How far before it, for one metre from the nest to the free floor beside it.
+const OUT: float = 2.6
+## Over its feet, which the edge of the shelf covers.
+const HEAD_M: float = 1.5
+const RAID_SEC: float = 60.0
+## Long enough for a pigeon that wants something to be on its way.
+const LOOKS_TICKS: int = 90
+
+var _pigeon: Pigeon
+## On the floor before the nest.
+var _below: Vector3
+
+
+func _has_night_enemies() -> bool:
+	return true
+
+
+func _run() -> void:
+	await _open_island()
+	await _every_night_has_two_and_an_inspector()
+	await _moor_at_the_island()
+	_hasten(true)
+	await _every_nest_is_in_reach()
+	await _it_wants_what_glitters_and_was_held()
+	await _it_steals_a_hat_and_a_wizard_takes_it_back()
+	for way: Callable in [_push_it, _throw_at_it, _blow_the_horn, _wind_up_the_hen]:
+		await _it_has_the_can_in_the_nest()
+		await way.call()
+	_hasten(false)
+	await _close_island("PIGEON")
+
+
+## In rooms of the market, never in the parking lot where the group lands.
+func _every_night_has_two_and_an_inspector() -> void:
+	var nights: Array[String] = []
+	for night: int in [1, 2, 3]:
+		_game.start_night(1, night)
+		await _ticks(3)
+		var here: Array[Node] = get_nodes_in_group(BaseEnemy.GROUP)
+		var pigeons: Array[Node] = here.filter(func(enemy: Node) -> bool: return enemy is Pigeon)
+		_equal([pigeons.size(), here.size()], [2, 3], "night %d has two pigeons and an inspector" % night)
+		_equal(pigeons.all(func(pigeon: Node3D) -> bool: return _is_beside(pigeon, &"nest_spots", 0.3)),
+				true, "each pigeon in a nest")
+		_equal(here.filter(func(enemy: Node) -> bool: return enemy is Inspector).all(
+				func(inspector: Node3D) -> bool: return _is_beside(inspector, SpellAltar.GROUP, 2.5)),
+				true, "and the inspector by an altar")
+		nights.append(str(here.map(func(enemy: Node3D) -> Vector3: return enemy.global_position.round())))
+	_equal(nights[0] != nights[1] and nights[1] != nights[2], true, "in other places every night")
+	_game.start_night(1, 1)
+	_enemies.clear()
+
+
+func _is_beside(enemy: Node3D, group: StringName, near_m: float) -> bool:
+	return get_nodes_in_group(group).filter(_route.island_builder.is_ancestor_of).any(
+			func(spot: Node3D) -> bool: return spot.global_position.distance_to(enemy.global_position) < near_m)
+
+
+## A pigeon for each nest that a night can pick, and a can on the floor before it.
+func _every_nest_is_in_reach() -> void:
+	var nests: Array[Node] = get_nodes_in_group(&"nest_spots").filter(func(spot: Node3D) -> bool:
+		return (_route.island_builder.is_ancestor_of(spot)
+				and spot.position.y <= NightEnemies.HIGHEST_NEST_M))
+	var can: ItemData = load("res://data/items/expired_can.tres") as ItemData
+	var cans: Array[ItemData] = []
+	cans.resize(nests.size())
+	cans.fill(can)
+	_loot.lay_out(cans)
+	var thieves: Array[Pigeon] = []
+	for index: int in nests.size():
+		var nest: Vector3 = (nests[index] as Node3D).global_position
+		_look_at_nest(nest)
+		_arena.place_body(_loot.loot[index], _below + Vector3.UP * 0.4)
+		_loot.loot[index].last_holder = 1
+		thieves.append(_enemies.add(PIGEON, nest) as Pigeon)
+	await _until(func() -> bool: return thieves.all(_sits_on_loot), RAID_SEC)
+	_equal(thieves.map(func(thief: Pigeon) -> bool: return _sits_on_loot(thief)),
+			thieves.map(func(_thief: Pigeon) -> bool: return true),
+			"from each of the %d low nests a pigeon gets a can and brings it home" % nests.size())
+	_enemies.clear()
+
+
+func _sits_on_loot(thief: Pigeon) -> bool:
+	return thief.global_position.distance_to(thief.post) < 0.3 and _loot.loot.any(
+			func(piece: LootItem) -> bool: return (piece.is_in_group(LootItem.GRABBABLE)
+			and piece.global_position.distance_to(thief.post) < AT_HOME_M))
+
+
+func _look_at_nest(nest: Vector3) -> void:
+	var air: FlightPath = _enemies.get_node(^"Air") as FlightPath
+	var out: Vector3 = (air.floor_by(nest) - nest) * Vector3(1.0, 0.0, 1.0)
+	_below = air.floor_by(nest + out * OUT)
+
+
+## A battery does not glitter, and what nobody had in hands yet is safe.
+func _it_wants_what_glitters_and_was_held() -> void:
+	_loot.lay_out([load("res://data/items/expired_can.tres") as ItemData,
+			load("res://data/items/car_battery.tres") as ItemData])
+	var nest: Vector3 = (_route.island_builder.get_node(NEST) as Node3D).global_position
+	_look_at_nest(nest)
+	_pigeon = _enemies.add(PIGEON, nest) as Pigeon
+	_pigeon.data = _pigeon.data.duplicate() as EnemyData
+	_pigeon.data.idle_s = INF
+	_arena.place_body(_loot.loot[0], _below + Vector3.UP * 0.4)
+	_arena.place_body(_loot.loot[1], _below + Vector3(0.0, 0.4, 1.2))
+	_loot.loot[1].last_holder = 1
+	await _ticks(LOOKS_TICKS)
+	_equal(_pigeon.state, BaseEnemy.State.IDLE, "a battery and a can that nobody touched leave it cold")
+	_arena.place_body(_loot.loot[1], _lot(OPEN_LOT))
+	_arena.place_wizard(_wizard, _below)
+	await _ticks(10)
+	_hand_over(_loot.loot[0])
+	await _ticks(LOOKS_TICKS)
+	_equal(_pigeon.state, BaseEnemy.State.IDLE, "and it takes nothing out of anybody's hands")
+	CarryHands.of(_wizard).force_drop()
+	await _until(_has_the_can)
+	_equal(_has_the_can(), true, "but the can that somebody put down it takes to its nest")
+
+
+func _has_the_can() -> bool:
+	return _pigeon.state == BaseEnemy.State.ATTACK and _sits_on_loot(_pigeon)
+
+
+func _it_steals_a_hat_and_a_wizard_takes_it_back() -> void:
+	_loot.lay_out([])
+	_pigeon.put(_pigeon.post)
+	_arena.place_wizard(_wizard, _below)
+	SpellEffect.knock_over(_wizard, Vector3.UP)
+	var worn: WizardCosmetics = _wizard.get_node(^"WizardCosmetics") as WizardCosmetics
+	var in_nest: Callable = func() -> Array:
+		return PigeonClaws.SLOTS.filter(func(slot: StringName) -> bool:
+			var piece: DetachedProp = worn.loose_piece(slot)
+			return piece != null and piece.global_position.distance_to(_pigeon.post) < AT_HOME_M)
+	await _until(func() -> bool: return in_nest.call().size() == 1 and not _wizard.is_tumbled())
+	var stolen: Array = in_nest.call()
+	_equal(stolen.size(), 1, "it takes the hat or the beard of whoever fell over to its nest")
+	if stolen.is_empty():
+		return
+	var piece: Vector3 = worn.loose_piece(stolen[0]).global_position
+	_arena.place_wizard(_wizard, _pigeon.post + Vector3(0.0, 0.6, 0.6))
+	_wizard.facing_yaw = atan2(_wizard.global_position.x - piece.x, _wizard.global_position.z - piece.z)
+	await _until(_wizard.is_on_floor)
+	await _ticks(LOOKS_TICKS)
+	press_key(KEY_E, true)
+	await _until(func() -> bool: return not worn.is_detached(stolen[0]))
+	press_key(KEY_E, false)
+	_equal(worn.is_detached(stolen[0]), false, "and whoever climbs up there takes it back with the key")
+	for slot: StringName in PigeonClaws.SLOTS:
+		worn.recover(slot)
+	_loot.lay_out([load("res://data/items/expired_can.tres") as ItemData,
+			load("res://data/items/broken_part.tres") as ItemData])
+
+
+func _it_has_the_can_in_the_nest() -> void:
+	_pigeon.put(_pigeon.post)
+	_pigeon._rest_s = 0.0
+	_arena.place_wizard(_wizard, _lot(OPEN_LOT))
+	_arena.place_body(_loot.loot[0], _below + Vector3.UP * 0.4)
+	_loot.loot[0].last_holder = 1
+	await _until(_has_the_can)
+	_equal(_has_the_can(), true, "it has the can again")
+
+
+func _push_it() -> void:
+	var economy: EconomyManagerNode = root.get_node(^"EconomyManager") as EconomyManagerNode
+	economy.pages = {&"telekinetic_push": 2}
+	economy.equipped = [&"telekinetic_push"]
+	_arena.place_wizard(_wizard, _below)
+	await _ticks(LOOKS_TICKS)
+	(current_scene.get_node(^"SpellSync") as SpellSync).request_cast.rpc_id(
+			NetworkManagerNode.HOST_ID, PUSH, _aim_from(Winch.eye_of(_wizard)))
+	await _loses_it("a push from the floor gets the can out of its nest")
+
+
+func _throw_at_it() -> void:
+	_arena.place_wizard(_wizard, _below)
+	await _ticks(LOOKS_TICKS)
+	_hand_over(_loot.loot[1])
+	await _ticks(LOOKS_TICKS)
+	(current_scene.get_node(^"CrateSync") as CrateSync).hands_for(_wizard, PlayerHands.Act.THROW,
+			-1, _aim_from(Winch.eye_of(_wizard)), 1.0)
+	await _loses_it("so does a broken part that is thrown at it")
+	_equal(_pigeon.state, BaseEnemy.State.STUNNED, "which knocks it over")
+
+
+func _aim_from(there: Vector3) -> Vector3:
+	return (_pigeon.global_position + Vector3.UP * HEAD_M - there).normalized()
+
+
+func _blow_the_horn() -> void:
+	_noise.emit_noise(_below, 25.0, &"horn")
+	await _loses_it("the Arcane Horn makes it let go")
+	var from_m: float = _pigeon.global_position.distance_to(_below)
+	await _until(func() -> bool: return _pigeon.global_position.distance_to(_below) > from_m + 3.0)
+	var away_m: float = _pigeon.global_position.distance_to(_below)
+	_equal(away_m > from_m + 3.0, true, "and fly away from it (%.1f m, then %.1f)" % [from_m, away_m])
+
+
+func _wind_up_the_hen() -> void:
+	_noise.emit_noise(_below, 15.0, &"bait")
+	await _loses_it("the wind-up hen makes it let go too")
+	await _until(func() -> bool: return _pigeon.state == BaseEnemy.State.IDLE)
+	var off_m: float = _pigeon.global_position.distance_to(_below)
+	_equal(off_m < 3.5, true, "and come to see her (%.1f m from her)" % off_m)
+
+
+func _loses_it(text: String) -> void:
+	await _until(func() -> bool: return not _pigeon._claws.is_full())
+	_equal(_pigeon._claws.is_full(), false, text)

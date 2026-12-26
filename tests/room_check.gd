@@ -8,6 +8,9 @@ const WAIT_SEC: float = 8.0
 ## CONTRACTS 7.1: a game that crashed is missed within this.
 const NOTICED_SEC: float = 12.0
 const LOCALHOST: String = "127.0.0.1"
+## The enemies that every night puts on the island.
+const NIGHTLY: Array[EnemyData] = [preload("res://data/enemies/pigeon.tres"),
+		preload("res://data/enemies/inspector.tres")]
 
 ## Free on this computer: with a fixed port, two checks running at the same time
 ## would walk into each other's rooms.
@@ -20,10 +23,18 @@ var _logs: Dictionary[NetworkManagerNode, Array] = {}
 
 
 func _initialize() -> void:
+	if not _has_night_enemies():
+		for data: EnemyData in NIGHTLY:
+			data.per_night = 0
 	_run.call_deferred()
 
 
 @abstract func _run() -> void
+
+
+## They would steal the hats and stamp the wizards that other checks are about.
+func _has_night_enemies() -> bool:
+	return false
 
 
 ## Another game: its NetworkManager under a multiplayer branch of its own. Two with

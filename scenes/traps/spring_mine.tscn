@@ -50,4 +50,11 @@ script = ExtResource("3")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.23, 0)
 shape = SubResource("CylinderShape3D_trigger")
 
+[node name="NoWayForEnemies" type="NavigationObstacle3D" parent="." groups=["enemy_ground"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.32, 0)
+height = 1.0
+vertices = PackedVector3Array(-0.65, 0, -0.27, -0.27, 0, -0.65, 0.27, 0, -0.65, 0.65, 0, -0.27, 0.65, 0, 0.27, 0.27, 0, 0.65, -0.27, 0, 0.65, -0.65, 0, 0.27)
+affect_navigation_mesh = true
+avoidance_enabled = false
+
 [editable path="Visual"]
