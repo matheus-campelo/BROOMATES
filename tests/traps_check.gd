@@ -15,6 +15,8 @@ const ASIDE: Vector3 = Vector3(4.0, 0.05, 7.0)
 ## tightest one a shelf stops it all after 2 m.
 const MOVED_M: float = 1.5
 const ARC_M: float = 1.0
+## From where the guest gets on the conveyor to a step past its end.
+const RIDE_M: float = 4.2
 ## Nobody is moved before the fan blows, and a guest shows what it does this much later.
 const STILL_M: float = 0.15
 const LATE_SHARE: float = 0.08
@@ -165,6 +167,10 @@ func _the_conveyor_carries() -> void:
 	await _until(func() -> bool: return least_m.call() > MOVED_M)
 	_equal(least_m.call() > MOVED_M, true,
 			"it carries whoever stands still, loot and hats in every game (%.1f m)" % least_m.call())
+	await _comes_to_rest(_loot[0])
+	_see_the_guest(ride)
+	_equal(ride.most_m() < RIDE_M, true,
+			"and leaves them at its end, whatever slides on beside them (%.1f m)" % ride.most_m())
 
 
 func _the_fan_warns_and_then_blows() -> void:

@@ -15,6 +15,8 @@ signal placed(at: Vector3)
 const METAL_LAYER_BIT: int = 1 << 10
 ## 1/s: how fast one that was let go slides over to where the host has it.
 const SETTLE_RATE: float = 10.0
+## m/s, along the ground: slower than this it lies there and is solid to everybody.
+const SLIDE_SPEED: float = 1.0
 ## Nobody misses one from farther than this, and each costs draw calls.
 const CRATE_SHOW_M: float = 90.0
 
@@ -87,3 +89,14 @@ func advance(now: float, delta: float, is_kept: bool) -> void:
 	_mirror.show(shown, delta)
 	if is_placed:
 		placed.emit(shown.position)
+
+
+## Guests only: solid to whoever walks into it or stands on it, but never to somebody it
+## slides into. It is shown late: moving along with this computer's wizard, on a conveyor for
+## one, it would push them from behind while on the host they push it.
+func give_way_to(wizard: WizardPlayer) -> void:
+	if (Vector2(linear_velocity.x, linear_velocity.z).length() > SLIDE_SPEED
+			and wizard.global_position.y < global_position.y):
+		add_collision_exception_with(wizard)
+	else:
+		remove_collision_exception_with(wizard)

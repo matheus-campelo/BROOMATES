@@ -728,6 +728,7 @@ As sete minas de mola (§7.13) vão pelo mesmo caminho, mas nem a mão, nem o ce
 
 - **Na mão ou no cesto:** a caixa acompanha o mago ou a vassoura com o mesmo código em todos os computadores (`CarryHands`, `BroomCargo`), então nunca fica para trás deles.
 - **Solta ou no gancho:** nos clientes ela aparece 100 ms atrás, com as regras da §7.1, como a vassoura que a puxa.
+  Quando corre a mais de 1 m/s, ela não empurra o mago local do cliente, como o mago dos outros (§7.2), a não ser quem está em cima dela. Parada, é sólida para todos.
 - **Dois ao mesmo tempo:** fica com quem o host ouviu primeiro; o outro recebe a recusa `&"crate_taken"`. Se a caixa é pesada, o segundo pega a outra ponta e a recusa é do terceiro.
 - **Pesada a dois (M2.9):** a caixa continua na frente de quem a pegou, e os dois andam e pulam como com uma leve. Quem ajuda anda 20 % mais rápido, para não ficar para trás, e olha para a caixa. Ele larga com E, ao tombar, ao sentar ou a mais de 3,2 m dela, e quem a pegou segue sozinho.
 - **Quem tomba ou sai da sala** larga a caixa ali mesmo.

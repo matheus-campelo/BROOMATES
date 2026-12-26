@@ -521,6 +521,7 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     Contratos em `docs/CONTRACTS.md` §1, §3, §7.5 e §7.13.
   - Chamadas de desenho, com quatro magos vestidos, a carga da noite e os quatro carrinhos em casa, num PC sem placa de vídeo: 668 na Ilha-Base, como antes deste item, e 577 na ilha gerada com os sete ventiladores soprando, que na mesma seed tinha 504. O limite é 700.
     As armadilhas somem a 60 m. O estacionamento não ganhou nenhum triângulo, porque elas entram no mundo e não na cena do módulo.
+  - Corrigido no caminho: na partida em rede, o loot que corria junto empurrava o convidado até mais de 10 m além da esteira. Agora ela larga todo mundo no fim dela, como no host.
   - **Ficou para depois:** a prensa no fim da esteira, do GDD §5.2. Hoje a esteira leva para o meio do módulo.
 - [ ] **M3.10 — 2 puzzles cooperativos do MVP (GDD §4.4)** · branch: `m3/coop-puzzles`
   - Arquivos: `scenes/traps/weight_plate_door.tscn` (placas de peso + porta temporizada), `scenes/traps/launch_seesaw.tscn` (gangorra de lançamento)
