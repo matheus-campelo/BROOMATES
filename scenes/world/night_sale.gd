@@ -12,12 +12,18 @@ extends Node
 
 enum Outcome { NIGHT, QUOTA_PAID, QUOTA_MISSED }
 
+## The chests of the crossing (docs/PROGRESS.md, M2.11), which would explain a richer night.
+const BALLOON_CHESTS: StringName = &"balloon_chests"
+
 const MARKS: Array[String] = ["VENDIDO", "COTA PAGA", "EM DÍVIDA"]
 
 var _torn: int = SaleCounter.NO_PAGE
 var _is_full: bool = false
 ## Host only.
 var _stamps: NightStamps = null
+## Host only, both when the broom left: whoever drops out on the way does not lower the quota.
+var _players: int = 0
+var _chests: int = 0
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _game: GameManagerNode = get_node(^"/root/GameManager")
@@ -30,6 +36,7 @@ var _stamps: NightStamps = null
 @onready var _counter: SaleCounter = $"../HubIsland/Office/SaleCounter"
 @onready var _book: Grimoire = $"../Crates/Grimoire"
 @onready var _loot: LootSync = $"../LootSync"
+@onready var _routes: RouteChoice = $"../RouteChoice"
 
 
 func _ready() -> void:
@@ -39,6 +46,7 @@ func _ready() -> void:
 		request_sale.rpc_id(NetworkManagerNode.HOST_ID))
 	if multiplayer.is_server():
 		_stamps = NightStamps.new(_crew, $"../Broom" as Broom)
+		_game.phase_changed.connect(_count_who_leaves)
 		_crew.guest_entered.connect(func(guest: int) -> void:
 			share_page.rpc_id(guest, _torn, _is_full))
 		for item: LootItem in _loot.loot:
@@ -79,18 +87,25 @@ func request_sale() -> void:
 		return
 	var book: Array[SpellData] = _book_at_home()
 	var torn: int = _torn if _torn < book.size() else SaleCounter.NO_PAGE
-	var before: int = _economy.balance
+	var for_book: int = _economy.sale_value(book, torn)
+	var for_loot: int = _scrap_at_home()
 	_economy.sell_book(book, torn)
-	_economy.sell_loot(_scrap_at_home())
+	_economy.sell_loot(for_loot)
 	if torn != SaleCounter.NO_PAGE:
 		_economy.equip_page(book[torn].id)
-	var total: int = _economy.balance - before
+	var total: int = for_book + for_loot
 	var last_cycle: int = _game.cycle
 	var is_last_night: bool = _game.night == GameManagerNode.NIGHTS_PER_CYCLE
+	var told: Dictionary[String, Variant] = _tell_of_the_night()
 	_game.end_night()
 	var outcome: Outcome = Outcome.NIGHT
 	if is_last_night:
 		outcome = Outcome.QUOTA_PAID if _game.cycle > last_cycle else Outcome.QUOTA_MISSED
+	if not _net.local_training:
+		told.merge({"copies": book.size(), "torn": int(torn != SaleCounter.NO_PAGE),
+				"book_coins": for_book, "loot_coins": for_loot, "income": total,
+				"outcome": String(Outcome.find_key(outcome)).to_lower()})
+		EconomyLog.add(told)
 	var stamps: PackedInt32Array = _stamps.give()
 	for guest: int in _crew.get_guests():
 		share_sale.rpc_id(guest, total, outcome, stamps)
@@ -131,6 +146,31 @@ func _may_ask(point: Interactable, phase: StringName) -> bool:
 	return (multiplayer.is_server() and _game.phase == phase
 			and point.is_used_by(_crew.wizard_of(multiplayer.get_remote_sender_id()),
 			RescueSync.LATE_M))
+
+
+func _count_who_leaves(phase: StringName) -> void:
+	if phase == GameManagerNode.EXPEDITION:
+		_players = _crew.get_guests().size() + 1
+		_chests = get_tree().get_node_count_in_group(BALLOON_CHESTS)
+
+
+## Of EconomyLog.COLUMNS, what the next night changes.
+func _tell_of_the_night() -> Dictionary[String, Variant]:
+	return {
+		"day_utc": Time.get_date_string_from_system(true),
+		"version": _net.door.version,
+		"room": _net.world_seed,
+		"players": _players,
+		"cycle": _game.cycle,
+		"night": _game.night,
+		"route": "+".join(_routes.flown.map(func(modifier: RouteModifierData) -> String:
+			return modifier.id)),
+		"daily": int(_game.daily > 0),
+		"balance": _economy.balance,
+		"fee": _economy.inspection_fee(),
+		"quota": _economy.quota,
+		"balloon_chests": _chests,
+	}
 
 
 ## One that hangs from its balloon is not home yet.

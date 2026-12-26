@@ -1,16 +1,17 @@
 class_name StarMap
 extends Node3D
-## Window 3 of the Guild (GDD 2.1 and 4.2): the three routes of the night on one more of
-## its screens, each with its risk, and what the one picked has in store. It only shows
-## and asks: RouteChoice says what is on it.
+## Window 3 of the Guild (GDD 2.1, 3.6 and 4.2): the three routes of the night on one more of
+## its screens, each with its risk, the Daily Expedition beside them, and what the one picked
+## has in store. It only shows and asks: RouteChoice says what is on it.
 ##
 ## Tree: Office > StarMap (Node3D, star_map.tscn)
 ##       |- Screen (CrtScreen); Chart (MeshInstance3D, star_chart.gdshader)
-##       |- Home (Marker3D); Star1, Star2, Star3 (Marker3D) > Risk (Label3D)
+##       |- Home (Marker3D); Star1..Star4 (Marker3D) > Risk (Label3D)
 ##       |- Modifier1, Modifier2 (Node3D) > Name, Effect (Label3D)
 ##       '- Point (Interactable)
 
 const TITLE: String = "GUICHÊ 3 · MAPA ESTELAR"
+const DAILY_TITLE: String = "DIÁRIA DE %02d/%02d · RISCO %d"
 const PICKED: Color = Color(1.0, 0.95, 0.82)
 const OTHERS: Color = Color(0.62, 0.62, 0.78)
 const PICKED_SIZE: float = 1.3
@@ -23,14 +24,13 @@ var _picked: int = -1
 @onready var point: Interactable = $Point
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 @onready var _look: ShaderMaterial = ($Chart as MeshInstance3D).material_override as ShaderMaterial
-@onready var _stars: Array[Marker3D] = [$Star1, $Star2, $Star3]
+@onready var _stars: Array[Marker3D] = [$Star1, $Star2, $Star3, $Star4]
 @onready var _rows: Array[Node3D] = [$Modifier1, $Modifier2]
 @onready var _row_heights: Array[float] = [_rows[0].position.y, _rows[1].position.y]
 
 
 func _ready() -> void:
 	MeshMerge.merge(self)
-	($Screen as CrtScreen).write(TITLE, "", "", "", "")
 	var middle: Vector3 = ($Chart as Node3D).position
 	var places: PackedVector2Array = []
 	for star: Marker3D in _stars:
@@ -40,16 +40,21 @@ func _ready() -> void:
 	_look.set_shader_parameter(&"stars", places)
 
 
-## routes has the modifiers of each one, from the least risk to the most.
-func show_routes(routes: Array[Array], picked: int, is_open: bool) -> void:
+## routes has the modifiers of each one, from the least risk to the most, and then those of
+## the Daily Expedition of that UTC day.
+func show_routes(routes: Array[Array], picked: int, is_open: bool, day: int) -> void:
 	point.words = ("[E] Escolher outra rota" if is_open
 			else "A rota desta noite já está traçada")
 	_look.set_shader_parameter(&"picked", picked)
 	_look.set_shader_parameter(&"is_open", float(is_open))
 	for index: int in _stars.size():
 		var risk: Label3D = _stars[index].get_node(^"Risk") as Label3D
-		risk.text = "RISCO %d" % RouteModifierData.risk_of(routes[index])
+		if index != RouteChoice.DAILY:
+			risk.text = "RISCO %d" % RouteModifierData.risk_of(routes[index])
 		risk.modulate = PICKED if index == picked else OTHERS
+	var date: Dictionary = Time.get_date_dict_from_unix_time(day * RouteChoice.DAY_S)
+	($Screen as CrtScreen).write(TITLE if picked != RouteChoice.DAILY else DAILY_TITLE % [
+			date["day"], date["month"], RouteModifierData.risk_of(routes[picked])], "", "", "", "")
 	_list(routes[picked])
 	if picked != _picked:
 		_grow(picked)

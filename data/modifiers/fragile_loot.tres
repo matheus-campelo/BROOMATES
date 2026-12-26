@@ -7,5 +7,7 @@ script = ExtResource("1")
 id = &"fragile_loot"
 display_name = "Loot Frágil Valioso"
 description = "+50% valor, −50% integridade"
+announcement = "Queima de estoque de artigos finos:
+valem mais e quebram com qualquer olhar."
 loot_value_mult = 1.5
 loot_integrity_mult = 0.5

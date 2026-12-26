@@ -1,14 +1,14 @@
 extends RoomCheck
 ## A group's progress on this computer's disk, over games that open and close.
-## Intent: docs/PROGRESS.md M2.2 "saldo, páginas guardadas, cosméticos e upgrades
-## sobrevivem a fechar/abrir o jogo; save corrompido ou de versão antiga não trava o boot
-## (fallback + backup)", docs/CONTRACTS.md 8 (atomic writes, only the host writes) and
-## docs/GDD.md 2.1 and 3.3 (what a missed quota takes).
+## Intent: docs/PROGRESS.md M2.2 "saldo, páginas guardadas, cosméticos e upgrades sobrevivem a
+## fechar/abrir o jogo; save corrompido ou de versão antiga não trava o boot (fallback + backup)",
+## M3.11 for what guests wear, docs/CONTRACTS.md 8 and docs/GDD.md 2.1 and 3.3 (a missed quota).
 ## Run: godot --headless --path . --script res://tests/save_check.gd
 
 const PUSH: SpellData = preload("res://data/spells/telekinetic_push.tres")
 const SWAP: SpellData = preload("res://data/spells/swap.tres")
-const NEW_GROUP: Array = [0, 1, 1, 900, {}, [], &"apprentice_broom", [], {}]
+const NEW_GROUP: Array = [0, 1, 1, 900, {}, [], &"apprentice_broom", [], {}, {}]
+const GUESTS: Dictionary = {"ana": {&"hat": &"top_hat", &"beard": &"short_braid"}}
 
 var _folder: String = "user://save_check_%d" % OS.get_process_id()
 var _path: String = _folder.path_join("save.json")
@@ -37,7 +37,7 @@ func _progress_survives_closing() -> void:
 	game = _open_game()
 	_equal(_progress(game), [1234, 2, 2, 2100, {&"telekinetic_push": 2, &"swap": 1},
 			[&"swap"], &"reinforced_broom", [&"traffic_cone", &"curled_moustache"],
-			{&"hat": &"traffic_cone"}], "everything is there when the game opens again")
+			{&"hat": &"traffic_cone"}, GUESTS], "everything is there when the game opens again")
 	_equal([game.phase, _recovered], [&"preparation", []], "at home, before the night it was in")
 	_close(game)
 
@@ -63,7 +63,7 @@ func _a_missed_quota_takes_coins_and_broom() -> void:
 	game = _open_game()
 	_equal(_progress(game), [0, 1, 1, 900, {&"telekinetic_push": 2, &"swap": 1},
 			[&"swap"], &"apprentice_broom", [&"traffic_cone", &"curled_moustache"],
-			{&"hat": &"traffic_cone"}], "without the quota only the pages and the cosmetics stay")
+			{&"hat": &"traffic_cone"}, GUESTS], "without the quota only the pages and the cosmetics stay")
 	_close(game)
 
 
@@ -101,8 +101,8 @@ func _a_damaged_save_gives_way_to_the_backup() -> void:
 		"with a word for coins": whole.replace("700", "\"700\"").to_utf8_buffer(),
 		"with a night that does not exist": whole.replace("\"night\": 1", "\"night\": 4").to_utf8_buffer(),
 		"with a page without charges": whole.replace("pages\": {}", "pages\": {\"swap\": null}").to_utf8_buffer(),
-		"of an older version": whole.replace("\"version\": 1", "\"version\": 0").to_utf8_buffer(),
-		"of a newer version": whole.replace("\"version\": 1", "\"version\": 2").to_utf8_buffer(),
+		"of an older version": whole.replace("\"version\": 2", "\"version\": 0").to_utf8_buffer(),
+		"of a newer version": whole.replace("\"version\": 2", "\"version\": 3").to_utf8_buffer(),
 	}
 	for damage: String in damages:
 		_put(_path, damages[damage])
@@ -130,7 +130,7 @@ func _a_write_cut_short_loses_nothing() -> void:
 	var game: GameManagerNode = _open_game()
 	_economy_of(game).balance = 500
 	_close(game)
-	_put(_path + ".tmp", "{\"version\": 1, \"bal".to_utf8_buffer())
+	_put(_path + ".tmp", "{\"version\": 2, \"bal".to_utf8_buffer())
 	game = _open_game()
 	_equal([_economy_of(game).balance, _recovered], [500, []], "an unfinished file does not count")
 	_economy_of(game).balance = 600
@@ -153,8 +153,7 @@ func _a_disk_that_refuses_is_tried_again() -> void:
 	_close(game)
 
 
-## CONTRACTS 8: the progress lives with the host. The coins that a guest sees are the
-## host's, and must not end up in the guest's file.
+## CONTRACTS 8: the coins that a guest sees are the host's, and must not end up in their file.
 func _a_guest_keeps_their_own_progress() -> void:
 	var guest_path: String = _folder.path_join("guest.json")
 	var host: GameManagerNode = _open_game()
@@ -223,6 +222,7 @@ func _play_to_the_second_cycle(game: GameManagerNode) -> void:
 	economy.unlock_cosmetic(&"traffic_cone")
 	economy.unlock_cosmetic(&"curled_moustache")
 	economy.equip_cosmetic(&"hat", &"traffic_cone")
+	economy.keep_look("ana", GUESTS["ana"])
 	game.start_night(2, 1)
 	economy.set_quota_for(4)
 	_end_night(game)
@@ -232,7 +232,7 @@ func _play_to_the_second_cycle(game: GameManagerNode) -> void:
 static func _progress(game: GameManagerNode) -> Array:
 	var economy: EconomyManagerNode = _economy_of(game)
 	return [economy.balance, game.cycle, game.night, economy.quota, economy.pages, economy.equipped,
-			economy.broom_id, economy.cosmetics_unlocked, economy.cosmetics_equipped]
+			economy.broom_id, economy.cosmetics_unlocked, economy.cosmetics_equipped, economy.looks_of_guests]
 
 
 func _on_disk() -> Array:

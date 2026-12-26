@@ -4,7 +4,8 @@ extends TrainingGamesCheck
 ## solo (K/Back), solo expedition E2E (island/storm/altar+grimoire/loot/return/sale/
 ## StarMap/Wardrobe/BroomShop), 2P local toggle (board/fly/1-key swap/basket/abyss rescue/
 ## despawn without leaks) and clean return to main_menu. And docs/PROGRESS.md, alone and by two:
-## what the market gains (M3, TrainingEnemiesPhase) and the way there (TrainingCrossingPhase).
+## what the market gains (M3, TrainingEnemiesPhase), the way there (TrainingCrossingPhase) and
+## the Star Map, the radio and the economy log (TrainingNightPhase).
 ## Run: godot --headless --path . --script res://tests/local_training_check.gd
 
 const IN_THE_PIT: Vector3 = Vector3(14.0, -1.2, 16.2)
@@ -13,6 +14,7 @@ const VIEW_REACH_M: float = 8.0
 const RISKY: Array[StringName] = [&"fragile_loot", &"blackout"]
 
 var _enemies: TrainingEnemiesPhase
+var _night: TrainingNightPhase
 
 
 func _run() -> void:
@@ -22,6 +24,7 @@ func _run() -> void:
 	change_scene_to_file(MENU_PATH)
 	await _until_menu()
 	await _enter_training_from_menu()
+	_night = TrainingNightPhase.new(self)
 	await _solo_flight_modes()
 	await _solo_expedition_cycle()
 	await _hub_terminals_work()
@@ -100,6 +103,7 @@ func _solo_expedition_cycle() -> void:
 	await _until(func() -> bool: return _game.phase == GameManagerNode.PREPARATION)
 	_equal([_economy.balance, _game.night], [paid, 2],
 			"closing the sale solo pays for the book, the loot and the chest and advances night")
+	_night.is_not_logged()
 	_enemies.is_gone()
 
 
@@ -127,6 +131,7 @@ func _the_route_works_for(wizards: Array[WizardPlayer], who: String) -> void:
 	await _ticks(3)
 	_equal([lanterns.call(), piece.worth() > usual], [wizards.map(func(_wizard: WizardPlayer) -> int: return 1), true],
 			"%s a lantern in a blackout, and dearer loot" % who)
+	_night.is_on_the_radio(RISKY, who)
 	_routes.calm()
 	NightRoutes.pick(choice, _game.cycle, RISKY)
 	await _ticks(3)
@@ -135,14 +140,8 @@ func _the_route_works_for(wizards: Array[WizardPlayer], who: String) -> void:
 
 
 func _hub_terminals_work() -> void:
-	var star_map: StarMap = current_scene.get_node(^"HubIsland/Office/StarMap") as StarMap
-	var route_choice: RouteChoice = current_scene.get_node(^"RouteChoice") as RouteChoice
-	var old_picked: int = route_choice._picked
-	_place(_p1, star_map.point.global_position + Vector3(0.0, -0.8, -0.9))
-	await _wait(0.1)
-	star_map.point.used.emit(_p1)
-	await _wait(0.1)
-	_equal(route_choice._picked != old_picked, true, "StarMap cycles route offline")
+	await _night.wears_a_cone(_p1)
+	await _night.picks_the_daily(_p1)
 	var stands: Array[Node] = get_nodes_in_group(BroomStand.GROUP)
 	var cos_stands: Array[Node] = get_nodes_in_group(CosmeticStand.GROUP)
 	_equal([stands.size() >= 1, cos_stands.size() >= 1], [true, true],

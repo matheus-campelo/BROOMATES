@@ -7,5 +7,7 @@ script = ExtResource("1")
 id = &"extra_inspectors"
 display_name = "Fiscal Reforçado"
 description = "mais Fiscais na patrulha"
+announcement = "Fiscalização reforçada no turno de hoje.
+O Fiscal ouve tudo. Buzina só longe dele."
 risk = 2
 extra_inspectors = 2

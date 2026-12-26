@@ -7,6 +7,8 @@ extends Node
 
 signal phase_changed(new_phase: StringName)
 signal night_started(cycle: int, night: int)
+## Host only: there is another island to lay the night out on. Every computer has it by then.
+signal island_changed
 ## Once a second while the storm is on its way.
 signal storm_timer_updated(seconds_left: float)
 signal storm_expired
@@ -30,6 +32,9 @@ var night: int = 1
 ## How many nights the match has begun. Unlike the night, it never goes back, so the
 ## nights after a lost cycle have islands of their own too (IslandLayout).
 var nights: int = 0
+## The UTC day, counted from 1970, whose Daily Expedition is tonight's island; 0 while it is
+## an island of the group's own.
+var daily: int = 0
 var phase: StringName = PREPARATION
 ## Who earned what on the night just sold, as NightStamps.give writes it; empty before
 ## the first sale. NightSale brings it to everybody.
@@ -70,10 +75,21 @@ func start_night(new_cycle: int, new_night: int) -> void:
 	cycle = new_cycle
 	night = new_night
 	nights += 1
+	daily = 0
 	_economy.cycle = cycle
 	_set_phase(PREPARATION)
 	_fit_quota()
+	island_changed.emit()
 	night_started.emit(cycle, night)
+
+
+## Another island for the same night: that of the Daily Expedition of this day, or with 0 the
+## group's own again. Nothing else of the night starts over.
+func visit(day: int) -> void:
+	if phase == PREPARATION and day != daily:
+		daily = day
+		_set_phase(PREPARATION)
+		island_changed.emit()
 
 
 ## Each step of the night answers false out of its turn: two players may ask at once.
@@ -146,7 +162,7 @@ func _tell_night() -> void:
 		if guest != 0 and guest != NetworkManagerNode.HOST_ID:
 			share_goods.rpc_id(guest, _economy.pages, _economy.equipped,
 					_economy.cosmetics_unlocked)
-			share_night.rpc_id(guest, cycle, night, nights, phase, _economy.balance,
+			share_night.rpc_id(guest, cycle, night, nights, daily, phase, _economy.balance,
 					_economy.quota, _economy.broom_id)
 
 
@@ -163,12 +179,13 @@ func share_goods(pages: Dictionary[StringName, int], equipped: Array[StringName]
 
 ## Host to guest: which night it is, how far from the quota the group is and its broom.
 @rpc("authority", "call_remote", "reliable")
-func share_night(new_cycle: int, new_night: int, new_nights: int, new_phase: StringName,
-		balance: int, quota: int, broom_id: StringName) -> void:
-	var is_new: bool = new_phase != phase or new_nights != nights
+func share_night(new_cycle: int, new_night: int, new_nights: int, new_daily: int,
+		new_phase: StringName, balance: int, quota: int, broom_id: StringName) -> void:
+	var is_new: bool = new_phase != phase or new_nights != nights or new_daily != daily
 	cycle = new_cycle
 	night = new_night
 	nights = new_nights
+	daily = new_daily
 	_economy.cycle = cycle
 	_economy.balance = balance
 	_economy.quota = quota

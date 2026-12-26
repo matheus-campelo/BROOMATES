@@ -96,6 +96,7 @@ Anote o que aconteceu de verdade em cada linha: é o que decide a pressa de ter 
 ## Depois
 
 1. [ ] Junte os registros de todos e as anotações.
+   Peça também a quem abriu a sala o `economy_log.csv`, que fica ao lado da pasta `logs`: ele diz quanto cada noite rendeu, sem dizer quem jogou (`CONTRACTS.md` §8.1).
 2. [ ] Compare com a linha do M1 em "Gates mensuráveis" e escreva o resultado no item do GATE M1 do `PROGRESS.md`, com a contagem crua.
 3. [ ] Passe para a §7.1 do `CONTRACTS.md` os números medidos e tire de "não provado" o que ficou provado.
 4. [ ] Cada falha vira um item próprio, com o trecho do registro.

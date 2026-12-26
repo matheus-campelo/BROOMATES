@@ -38,6 +38,7 @@ var _free_spots: Array[Node] = []
 var _added: int = 0
 
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
+@onready var _game: GameManagerNode = get_node(^"/root/GameManager")
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
 @onready var _vfx: VfxDirector = $"../VfxDirector"
 @onready var _crates: CrateSync = $"../CrateSync"
@@ -57,12 +58,16 @@ func _ready() -> void:
 				noise_emitted.emit(item.global_position, radius_m, item.data.id))
 			item.stunned.connect(func(radius_m: float, seconds: float) -> void:
 				stun_emitted.emit(item.global_position, radius_m, seconds))
-		(get_node(^"/root/GameManager") as GameManagerNode).night_started.connect(
-				_lay_out.unbind(2))
+		_game.island_changed.connect(_lay_out)
 		_lay_out()
 
 
+## The Daily Expedition has the same pieces in the same places for everybody.
 func _lay_out() -> void:
+	if _game.daily > 0:
+		_dice.seed = IslandLayout.seed_of_day(_game.daily)
+	else:
+		_dice.randomize()
 	lay_out(NightPool.draw(_dice))
 	_park_carts()
 
@@ -70,7 +75,7 @@ func _lay_out() -> void:
 ## Host only: the last night's pieces, sold or not, become these from wherever they are.
 func lay_out(pieces: Array[ItemData]) -> void:
 	var spots: Array[Node] = get_tree().get_nodes_in_group(SPOTS)
-	spots.shuffle()
+	IslandLayout.shuffle(spots, _dice)
 	_free_spots = spots.slice(pieces.size())
 	_added = 0
 	var locked: int = _find_locked(pieces)

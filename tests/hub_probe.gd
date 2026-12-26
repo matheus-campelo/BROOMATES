@@ -1,7 +1,7 @@
 class_name HubProbe
 extends SaleProbe
 ## SaleProbe for hub_terminals_check: also tells what each game shows of the Star Map, of
-## the stands beside the mirror and of what is on every head and chin.
+## the radio, of the stands beside the mirror and of what is on every head and chin.
 
 const SLOTS: Dictionary[StringName, StringName] = {&"hat": &"HatBone", &"beard": &"BeardBone"}
 
@@ -36,7 +36,9 @@ func _observe() -> Dictionary:
 		loose[prop.slot] = prop.global_position
 	report.merge({
 		"routes": _on_the_map(),
+		"map_title": (star_map().get_node(^"Screen/Title") as Label3D).text,
 		"marks": marks,
+		"news": (get_tree().get_nodes_in_group(RadioFenda.RADIOS)[0].get_node(^"News") as Label3D).text,
 		"worn": worn,
 		"loose": loose,
 	})
@@ -46,7 +48,7 @@ func _observe() -> Dictionary:
 ## [what each star says, which one is lit, the modifiers written below].
 func _on_the_map() -> Array:
 	var chart: ShaderMaterial = (star_map().get_node(^"Chart") as MeshInstance3D).material_override as ShaderMaterial
-	return [["Star1", "Star2", "Star3"].map(func(star: String) -> String:
+	return [["Star1", "Star2", "Star3", "Star4"].map(func(star: String) -> String:
 			return (star_map().get_node(star + "/Risk") as Label3D).text),
 		chart.get_shader_parameter(&"picked"),
 		["Modifier1", "Modifier2"].filter(func(row: String) -> bool:
@@ -87,6 +89,6 @@ func cheat_at_hub(victim: int) -> void:
 	var equipped: Array[StringName] = [&"swap"]
 	var cosmetics: Array[StringName] = [&"leaky_bucket"]
 	for target: int in [host, victim]:
-		routes.share_route.rpc_id(target, 7, 2)
+		routes.share_route.rpc_id(target, 7, 2, 1)
 		wardrobe.share_looks.rpc_id(target, forged, 0)
 		game.share_goods.rpc_id(target, pages, equipped, cosmetics)

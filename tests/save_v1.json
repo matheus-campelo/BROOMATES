@@ -1,0 +1,22 @@
+{
+	"version": 1,
+	"balance": 1234,
+	"cycle": 2,
+	"night": 2,
+	"quota_target": 2100,
+	"torn_pages": {
+		"telekinetic_push": 2,
+		"swap": 1
+	},
+	"equipped_pages": [
+		"swap"
+	],
+	"broom_id": "reinforced_broom",
+	"cosmetics_unlocked": [
+		"traffic_cone",
+		"curled_moustache"
+	],
+	"cosmetics_equipped": {
+		"hat": "traffic_cone"
+	}
+}

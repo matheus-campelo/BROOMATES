@@ -12,7 +12,8 @@ extends Node
 ## with get_node(^"/root/AudioManager"), typed by the class name.
 
 signal sfx_played(sfx_id: StringName)
-## A sound of the world that has words for whoever does not hear it.
+## A sound of the world that has words for whoever does not hear it. One that comes from
+## everywhere is at Vector3.INF.
 signal caption_heard(caption: String, at: Vector3)
 ## Empty when back in the places that have the music of the game.
 signal ambience_changed(zone_id: StringName)
@@ -103,12 +104,28 @@ func play_ui(sfx_id: StringName, intensity: float = 1.0, pitch: float = 1.0) -> 
 	return true
 
 
+## Words from the loudspeakers, which everybody hears wherever they are.
+func announce(sfx_id: StringName, words: String) -> void:
+	if play_ui(sfx_id):
+		caption_heard.emit(words, Vector3.INF)
+
+
 ## A player of its own for a sound that goes along with something or can be cut short.
 ## It is a silent child of `owner`, who plays it, stops it and takes it along when freed.
 func player_on(sfx_id: StringName, owner: Node3D) -> AudioStreamPlayer3D:
 	var voice: AudioStreamPlayer3D = _new_voice()
 	voice.stream = _streams[sfx_id]
 	voice.volume_db = _volume_of(sfx_id, 1.0)
+	owner.add_child(voice)
+	return voice
+
+
+## The same for the music, out of something in the world, heard only from this near.
+func music_on(owner: Node3D, reach_m: float) -> AudioStreamPlayer3D:
+	var voice: AudioStreamPlayer3D = _new_voice()
+	voice.bus = &"Music"
+	voice.stream = _mix.get_music()
+	voice.max_distance = reach_m
 	owner.add_child(voice)
 	return voice
 

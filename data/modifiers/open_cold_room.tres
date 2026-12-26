@@ -7,6 +7,8 @@ script = ExtResource("1")
 id = &"open_cold_room"
 display_name = "Câmara Fria Aberta"
 description = "mais loot, Manequins ativos"
+announcement = "A porta da câmara fria ficou aberta.
+Há mais ofertas lá dentro. Há manequins também."
 risk = 2
 tier_min = 2
 extra_loot = 3

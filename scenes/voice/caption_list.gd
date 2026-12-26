@@ -15,7 +15,8 @@ func _ready() -> void:
 ## thrown off the broom would fill the corner.
 func _write(caption: String, at: Vector3) -> void:
 	var ears: Camera3D = get_viewport().get_camera_3d()
-	if ears == null or ears.global_position.distance_to(at) > AudioManagerNode.REACH_M:
+	if ears == null or (at.is_finite()
+			and ears.global_position.distance_to(at) > AudioManagerNode.REACH_M):
 		return
 	var tag: CaptionTag = null
 	for line: CaptionTag in get_children():

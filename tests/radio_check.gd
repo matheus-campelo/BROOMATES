@@ -1,0 +1,125 @@
+extends NightCheck
+## A night with Rádio Fenda FM on: its boards at home, what it announces on the way and before
+## the storm, in captions too, and Barnabé's notes on the walls.
+## Intent: docs/GDD.md 1.2.1, "anúncios burocráticos curtos (com legendas) que sinalizam
+## relógio e modificadores" and "dicas curtas escritas à mão na Câmara Fria, nos caixas e na
+## Balança Arcana", and docs/CONTRACTS.md 7.16.
+## Run: godot --headless --path . --script res://tests/radio_check.gd
+
+const RISKY: Array[StringName] = [&"fragile_loot", &"blackout"]
+const NOTES: int = 3
+## Of one more modifier, or of the closing, after an announcement began.
+const NEXT_S: float = 8.0
+## Longer than from one announcement to the next.
+const NO_MORE_S: float = 7.0
+
+## What was announced to the whole place.
+var _heard: Array[String] = []
+var _radio: RadioFenda
+
+
+func _run() -> void:
+	await _open_island()
+	_radio = current_scene.get_node(^"RadioFenda") as RadioFenda
+	(root.get_node(^"AudioManager") as AudioManagerNode).caption_heard.connect(
+			func(caption: String, at: Vector3) -> void:
+				if not at.is_finite():
+					_heard.append(caption))
+	await _at_home_the_boards_have_news()
+	await _it_announces_the_route()
+	await _it_announces_the_closing()
+	_all_its_words_fit_on_the_board()
+	_the_notes_can_be_read()
+	await _close_island("RADIO")
+
+
+func _at_home_the_boards_have_news() -> void:
+	var boards: Array[Node] = get_nodes_in_group(RadioFenda.RADIOS)
+	_equal([boards.size(), boards.map(func(radio: Node) -> int: return radio.find_children(
+			"*", "AudioStreamPlayer3D", true, false).filter(func(player: AudioStreamPlayer3D) -> bool:
+				return player.playing).size())], [2, [1, 1]], "there is music from the radio at home and on the island")
+	var first: String = _news()
+	_game.start_night(1, 2)
+	_equal([first.is_empty(), _news() == first], [false, false], "each night at home has other news")
+	_game.visit(RouteChoice.today())
+	_choice()._tell(0, RouteChoice.DAILY)
+	_equal("Expedição Diária" in _news(), true, "and with the Daily Expedition picked, the news is about it")
+	_game.visit(0)
+	await _ticks(3)
+	_equal(_heard, [], "nothing of that is announced")
+
+
+func _it_announces_the_route() -> void:
+	NightRoutes.pick(_choice(), 1, RISKY)
+	_game.depart()
+	var words: Array = RISKY.map(func(id: StringName) -> String:
+		return (load("res://data/modifiers/%s.tres" % id) as RouteModifierData).announcement)
+	await _until(func() -> bool: return _heard.size() == 1)
+	_equal([_heard, _on_screen()], [[words[0]], {words[0]: false}],
+			"off they go, and the first modifier is announced, in a caption that points nowhere")
+	_equal(_news(), "\n".join(words), "the boards have both")
+	await _until(func() -> bool: return _heard.size() == 2, NEXT_S)
+	_equal([_heard, _on_screen().keys()], [words, [words[1]]], "then the second, once the first is gone")
+	await create_timer(NO_MORE_S).timeout
+	_equal(_heard, words, "each only once")
+
+
+func _it_announces_the_closing() -> void:
+	_heard.clear()
+	_game.call_storm(62.0)
+	await create_timer(0.5).timeout
+	_equal(_heard, [], "with more than a minute to go it says nothing")
+	await _until(func() -> bool: return not _heard.is_empty())
+	_equal([_heard, "60 segundos" in _news()], [[_news()], true], "a minute before the storm it announces the closing")
+
+
+## The two longest of a route are together on it.
+func _all_its_words_fit_on_the_board() -> void:
+	var all: Array = RadioFenda.AT_HOME + [RadioFenda.DAILY, RadioFenda.CLOSING]
+	for one: RouteModifierData in RouteChoice.MODIFIERS:
+		for other: RouteModifierData in RouteChoice.MODIFIERS:
+			all.append(one.announcement + "\n" + other.announcement)
+	for radio: Node in get_nodes_in_group(RadioFenda.RADIOS):
+		# In the night's own scene, the board is already part of one mesh with all that stands still.
+		var drawn: Node = (load(radio.get_parent().scene_file_path) as PackedScene).instantiate()
+		var board: MeshInstance3D = drawn.get_node(^"Radio/Board") as MeshInstance3D
+		_equal(all.filter(func(words: String) -> bool:
+			_radio._show(words)
+			return words.is_empty() or not _fits(radio.get_node(^"News"), board)), [],
+				"everything it says fits on the board of %s" % radio.get_parent().name)
+		drawn.free()
+
+
+func _the_notes_can_be_read() -> void:
+	var notes: Array[Node] = current_scene.find_children("*", "PostIt", true, false)
+	_equal(notes.size(), NOTES, "Barnabé left his notes")
+	for note: PostIt in notes:
+		_equal([note.words.is_empty(), _fits(note.get_node(^"Words"), note.get_node(^"Paper"))], [false, true],
+				"the one in %s fits on its paper" % note.get_parent().name)
+
+
+## Both face the same way.
+func _fits(words: Label3D, on: MeshInstance3D) -> bool:
+	var written: AABB = words.transform * words.get_aabb()
+	var there: AABB = on.transform * on.get_aabb()
+	return (written.size.x > 0.0 and written.position.x > there.position.x and written.end.x < there.end.x
+			and written.position.y > there.position.y and written.end.y < there.end.y)
+
+
+## The same on both boards.
+func _news() -> String:
+	var said: Array = get_nodes_in_group(RadioFenda.RADIOS).map(func(radio: Node) -> String:
+		return (radio.get_node(^"News") as Label3D).text)
+	return said[0] if said[0] == said[1] else "different: %s" % [said]
+
+
+## The captions in the corner, each with whether it shows the way.
+func _on_screen() -> Dictionary[String, bool]:
+	var lines: Dictionary[String, bool] = {}
+	for line: CaptionTag in current_scene.find_children("*", "CaptionList", true, false)[0].get_children():
+		lines[line.get_caption()] = (line.get_node(^"Row/Way") as CanvasItem).visible
+	return lines
+
+
+func _choice() -> RouteChoice:
+	return current_scene.get_node(^"RouteChoice") as RouteChoice

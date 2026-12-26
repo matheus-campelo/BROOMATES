@@ -47,6 +47,8 @@ var broom_id: StringName = FIRST_BROOM.id:
 var cosmetics_unlocked: Array[StringName] = []
 ## By slot; a slot that is not here has what the wizard comes with.
 var cosmetics_equipped: Dictionary[StringName, StringName] = {}
+## Host only: the same for each guest, by person, who finds it on when they come back.
+var looks_of_guests: Dictionary[String, Dictionary] = {}
 
 
 ## Prices the cycle for this many players; alone, a player trains with the pair's quota.
@@ -212,6 +214,14 @@ func equip_cosmetic(slot: StringName, cosmetic_id: StringName) -> void:
 		cosmetics_equipped.erase(slot)
 	else:
 		cosmetics_equipped[slot] = cosmetic_id
+	progress_changed.emit()
+
+
+func keep_look(person: String, look: Dictionary) -> void:
+	if look.is_empty():
+		looks_of_guests.erase(person)
+	else:
+		looks_of_guests[person] = look.duplicate()
 	progress_changed.emit()
 
 

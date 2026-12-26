@@ -41,7 +41,7 @@ func _ready() -> void:
 	island_builder.name = &"GeneratedModules"
 	add_child(island_builder)
 	island_builder.build(island, _seed_of_tonight())
-	# On the host this comes before night_started, which lays the loot on the island.
+	# On the host this comes before island_changed, which lays the loot on the island.
 	_game.phase_changed.connect(func(_phase: StringName) -> void:
 		island_builder.arrange(_seed_of_tonight()))
 	if IslandLayout.is_local_training(_net):
@@ -72,7 +72,8 @@ func light_rings(homeward: bool) -> void:
 
 
 func _seed_of_tonight() -> int:
-	return IslandLayout.seed_of_night(_net.world_seed, _game.nights)
+	return (IslandLayout.seed_of_day(_game.daily) if _game.daily > 0
+			else IslandLayout.seed_of_night(_net.world_seed, _game.nights))
 
 
 func _on_ring_entered(body: Node3D, index: int) -> void:
