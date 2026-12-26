@@ -58,6 +58,7 @@ func _play() -> void:
 	await _the_seesaw_throws_a_friend_to_the_altar()
 	await _who_flew_copies_the_spell_there()
 	await _a_slow_computer_flies_as_far()
+	_equal(_probe.shown_by(GUEST, "book_solid_in_flight"), false, "the book never supports the guest in either flight")
 	await _close_room()
 	_finish("PUZZLES")
 
