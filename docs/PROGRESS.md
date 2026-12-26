@@ -413,6 +413,8 @@ Três contextos de conserto, **sem minigame** (mirar + segurar interação; o de
 **Ordem (decisão do tcortega, 25/12/2026):** um item começa quando todos os que ele espera estão mergeados na main.
 Itens que não se esperam podem andar juntos.
 
+**Treino no mesmo PC (vale para todo item do M3 depois do M3.2):** o que o item põe na ilha também funciona nesse treino, com um e com dois jogadores, e `tests/local_training_check.gd` cobre isso no mesmo PR.
+
 | Item | Espera | Já na main para ele |
 | --- | --- | --- |
 | M3.1 | ninguém | `module_01_` a `module_10_`: as dez cenas do mercado |
@@ -435,9 +437,9 @@ Os itens do redesenho do voo ainda abertos (M2.0b a M2.0g e M2.14 a M2.19) conti
 A última coluna traz o começo do nome dos arquivos, todos em `assets/models/`.
 Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substituir o trabalho dele.
 
-- **Mercado:** as dez cenas estão em `scenes/world/modules/`, com colisão e `module_connectors`. As de 2 a 10 só têm isso e o modelo: pontos de loot, altares e lugares para ninhos e armadilhas entram no M3.2 (2 a 5) e no M3.3 (6 a 10).
+- **Mercado:** as dez cenas estão em `scenes/world/modules/`, com colisão e `module_connectors`. O M3.2 completou as de 1 a 5. As de 6 a 10 só têm isso e o modelo: pontos de loot, altares e lugares para ninhos e armadilhas entram no M3.3.
   Nelas só o piso, as paredes e as vergas das portas são sólidos: o mago atravessa prateleiras, caixas e balcões, e nada segura quem pousa no teto.
-  Os colisores que faltam entram nos mesmos dois itens.
+  Os colisores que faltam entram no mesmo item.
 - **Só o modelo pronto:** os `enemy_`, `trap_`, `puzzle_` e `cosmetic_` aparecem apenas na galeria `scenes/world/asset_gallery.tscn`, e nenhuma cena do jogo os usa. `scenes/enemies/variants/` está vazia, só com o `.gitkeep`.
 - **Chamadas de desenho:** os modelos levaram a vista mais pesada da Ilha-Base de 669 para 1.229, e o M3.1 a trouxe para 667. Quem conta chamadas mede de novo na main atual. O limite continua 700.
 
@@ -453,11 +455,22 @@ Cada item usa e adapta esses modelos e cenas, em vez de criar outros ou substitu
     O `MeshMerge` passou a juntar também os modelos pintados com a paleta, com a mesma aparência.
     Agora são 667 na Ilha-Base e 494 na ilha gerada, com quatro magos vestidos e a carga da noite, contadas num PC sem placa de vídeo.
     Em troca, os modelos juntos não trocam mais de detalhe com a distância, e a cena desenha mais triângulos: de 932 mil para 1,69 milhão por quadro na Ilha-Base, e de 833 mil para 1,35 milhão na ilha.
-  - **Ficou para depois:** loot e altares dentro dos módulos, e os colisores que faltam (M3.2 e M3.3); até lá, a noite usa os dez pontos e os seis altares do estacionamento.
+  - **Ficou para depois:** loot e altares dentro dos módulos, e os colisores que faltam (M3.2, já feito, e M3.3).
     As portas que sobram dão para o céu.
-- [ ] **M3.2 — Módulos do supermercado 1–5** · branch: `m3/modules-batch-1`
-  - Arquivos: 5 cenas em `scenes/world/modules/` com conectores `Marker3D` no grupo `module_connectors`
+- [x] **M3.2 — Módulos do supermercado 1–5** · branch: `m3/modules-batch-1`
+  - Arquivos: 5 cenas em `scenes/world/modules/` com conectores `Marker3D` no grupo `module_connectors`; `assets/materials/triplanar_palette.tres`; testes em `tests/island_module_tests.gd` e `tests/solid_as_seen.gd`
   - Pronto quando: módulos encaixam no gerador, respeitam layers/grupos de `docs/CONTRACTS.md` e o pipeline de assets (§10).
+  - Resultado: agora vale a pena entrar no mercado. A entrada e os três corredores têm loot e um altar cada um, e quatro dos seis altares saíram do estacionamento para lá.
+    O que se vê é sólido: dá para subir nas gôndolas, largar loot num balcão e pousar no teto.
+    Cada módulo de 1 a 5 já tem dois lugares para as armadilhas do M3.9 e dois para os ninhos do M3.7. O ninho baixo dos corredores se alcança pulando.
+    Pisos, paredes e tetos ganharam a mancha do `triplanar`, os vidros são os do M2.7, e há ácido no corredor A.
+    Os modelos e a disposição do Matheus continuam os mesmos.
+    Contratos em `docs/CONTRACTS.md` §3, §7.12 e §10.
+  - Chamadas de desenho, com quatro magos vestidos e a carga da noite, num PC sem placa de vídeo: 654 na Ilha-Base (eram 667) e 483 na ilha gerada, como antes deste item na mesma seed. O limite é 700.
+  - Corrigido no caminho: no treino do mesmo PC, o segundo jogador segurava o Grimório ao lado de um altar e nada era copiado.
+    No estacionamento, um poste invisível segurava o mago.
+  - **Ficou para depois:** loot, altares, lugares e colisores dos módulos 6 a 10 (M3.3).
+    No corredor C, a aba leste do teto passa quase 1 m da parede, como já era no modelo.
 - [ ] **M3.3 — Módulos do supermercado 6–10** · branch: `m3/modules-batch-2`
   - Arquivos: 5 cenas restantes em `scenes/world/modules/`
   - Pronto quando: os 10 módulos do GDD geram ilhas variadas sem repetir layout em seeds vizinhas.

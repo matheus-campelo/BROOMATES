@@ -9,8 +9,13 @@ extends RefCounted
 ## It leaves alone whatever may move or change: a node with a script, an Area3D or a
 ## physics body that is not static, with everything under them, and the pieces in keep.
 ## Also the ones with a shader: many read the piece's own position, which this would move.
+## The glass reads only which way a point lies, so it is joined.
 
 const PAINT: ShaderMaterial = PlainPaint.MATERIAL
+const GLASS: ShaderMaterial = preload("res://assets/materials/glass_stylized.tres")
+## Glass is not told apart from here, and costs a call of its own in every module of the
+## market, which is 240 m from the home island.
+const GLASS_SHOW_M: float = 120.0
 const BEVEL_M: float = 0.05
 ## Of the smallest side, so a thin slat keeps its shape.
 const BEVEL_SHARE: float = 0.16
@@ -23,17 +28,23 @@ const FLUSH_M: float = 12.0
 class Piece extends RefCounted:
 	var node: MeshInstance3D
 	var surface: int
-	var material: BaseMaterial3D
+	var material: Material
 
 	func _init(from: MeshInstance3D, index: int) -> void:
 		node = from
 		surface = index
-		material = from.get_active_material(index) as BaseMaterial3D
+		material = from.get_active_material(index)
 
 	## What can be seen through lets the sun through, so it has no shadow.
 	func casts() -> bool:
 		return (node.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-				and material.transparency == BaseMaterial3D.TRANSPARENCY_DISABLED)
+				and not MeshMerge.is_seen_through(material))
+
+
+static func is_seen_through(material: Material) -> bool:
+	var plain: BaseMaterial3D = material as BaseMaterial3D
+	return material == GLASS or (plain != null
+			and plain.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED)
 
 
 ## Nothing under root is drawn from farther than show_m, and no mesh that is drawn has more
@@ -46,9 +57,10 @@ static func merge(root: Node3D, keep: Array[Node3D] = [], show_m: float = 0.0,
 	var casters: Array = []
 	var drawn: Dictionary[MeshInstance3D, bool] = {}
 	for material: Material in looks:
+		var far_m: float = GLASS_SHOW_M if show_m == 0.0 and is_seen_through(material) else show_m
 		for share: Array in _shares(looks[material], shapes, most_triangles):
 			_add(root, _one_mesh(root, share, shapes, material == PAINT), material,
-					GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, show_m)
+					GeometryInstance3D.SHADOW_CASTING_SETTING_OFF, far_m)
 		for piece: Piece in looks[material]:
 			drawn[piece.node] = true
 			if piece.casts():
@@ -69,7 +81,8 @@ static func _collect(node: Node, keep: Array[Node3D], looks: Dictionary[Material
 			continue
 		_collect(child, keep, looks)
 		for piece: Piece in _pieces_of(child as MeshInstance3D):
-			var look: Material = PAINT if PlainPaint.shows(piece.material) else piece.material
+			var paint: BaseMaterial3D = piece.material as BaseMaterial3D
+			var look: Material = PAINT if paint != null and PlainPaint.shows(paint) else piece.material
 			(looks.get_or_add(look, []) as Array).append(piece)
 
 
@@ -81,7 +94,7 @@ static func _pieces_of(node: MeshInstance3D) -> Array[Piece]:
 		return pieces
 	for surface: int in node.mesh.get_surface_count():
 		pieces.append(Piece.new(node, surface))
-		if pieces[-1].material == null:
+		if not pieces[-1].material is BaseMaterial3D and pieces[-1].material != GLASS:
 			return []
 	return pieces
 
@@ -146,16 +159,17 @@ static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[Mesh, Dict
 		for point: int in arrays[Mesh.ARRAY_INDEX] as PackedInt32Array:
 			triangles.append(first + point)
 		var count: int = points.size() - first
-		if is_painted and piece.material.albedo_texture == null:
+		var paint: BaseMaterial3D = piece.material as BaseMaterial3D
+		if is_painted and paint.albedo_texture == null:
 			uvs.append_array(_repeat(PlainPaint.NO_TONE, count))
 		else:
 			uvs.append_array(arrays[Mesh.ARRAY_TEX_UV] as PackedVector2Array)
 		if is_painted:
 			var tint: PackedColorArray = []
 			tint.resize(count)
-			tint.fill(PlainPaint.tint_of(piece.material))
+			tint.fill(PlainPaint.tint_of(paint))
 			colors.append_array(tint)
-			finishes.append_array(_repeat(PlainPaint.finish_of(piece.material), count))
+			finishes.append_array(_repeat(PlainPaint.finish_of(paint), count))
 	var all: Array = []
 	all.resize(Mesh.ARRAY_MAX)
 	all[Mesh.ARRAY_VERTEX] = points

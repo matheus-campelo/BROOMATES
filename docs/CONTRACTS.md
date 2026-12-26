@@ -152,7 +152,9 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `spell_altars` | `spell_altar.tscn` | `GrimoireSync` (§7.7), `CrewPrompts` |
 | `module_connectors` | `Marker3D` de encaixe nos módulos de ilha | `IslandLayout` (§7.12) |
 | `interactable` | `Interactable` (§12.1), na layer 8: o que um mago a pé usa com E ou X | `InteractionArbiter`, `ArenaPrompts` |
-| `loot_spots` | `Marker3D` na ilha, um para cada `LootItem` | `LootSync` (§7.10) |
+| `loot_spots` | `Marker3D` na ilha, cada um o lugar de uma peça; há mais lugares do que peças | `LootSync` (§7.10) |
+| `trap_spots` | `Marker3D` no chão dos módulos, com 1,7 × 4 m livres ao longo do `-Z` dele e 2,4 m de altura no meio | As armadilhas do M3.9 |
+| `nest_spots` | `Marker3D` nos módulos, a pelo menos 2 m do chão, com algo sólido embaixo e espaço para um pombo sentado (1,7 × 1,7 × 1,6 m) | O ninho do Pombo Mutante (M3.7) |
 | `locked_spots` | `Marker3D` atrás de cada `power_door.tscn` | `LootSync` (§7.10) |
 | `carts` | `shopping_cart.tscn` | `LootSync` (§7.10) |
 | `cart_spots` | `Marker3D` na ilha, um para cada carrinho, já virado para onde ele fica | `LootSync` (§7.10) |
@@ -916,8 +918,15 @@ Cada computador monta a ilha sozinho e chega à mesma, porque só a seed da sala
 - **Extremidade (GDD §4.2):** o escritório do cofre tem uma porta só, então é sempre um fim de caminho.
 - **Porta que sobra** fica aberta para o céu ou para a parede do vizinho.
   Quem cai por ela volta como em qualquer borda (§7.6).
-- **Loot e altares:** por enquanto são os do estacionamento, dez pontos e seis altares.
-  Um `loot_spots` ou um altar posto num módulo entra no sorteio e na contagem sem mudar o gerador.
+- **Loot e altares (M3.2):** o estacionamento tem dez `loot_spots` e dois altares, e cada módulo de 2 a 5 tem quatro pontos e um altar.
+  A noite sorteia as peças entre os 26 pontos, então o grupo precisa entrar no mercado para achar tudo.
+  Os altares são seis: dois de Troca de Lugar, dois de Empurrão Telecinético, um de Levitação Instável e um de Ímã Caótico.
+  Um `loot_spots` ou um altar posto em outro módulo entra no sorteio e na contagem sem mudar o gerador.
+- **Lugares para o que vem depois:** cada módulo de 1 a 5 tem dois `trap_spots` e dois `nest_spots` (§3).
+- **O que se vê é sólido (M3.2):** nos módulos de 1 a 5, prateleiras, balcões, caixas, tetos e dutos seguram quem pisa neles.
+  `tests/solid_as_seen.gd` compara, de cima do teto e de baixo dele, a altura do que é desenhado com a do que é sólido, e reprova diferença de 40 cm ou mais em um pedaço de 50 × 50 cm.
+  Ficam de fora o `Dressing`, as copas das árvores e o que flutua sobre os altares.
+  Os módulos de 6 a 10 entram nessa conta no M3.3.
 - **Sempre a pé:** `tests/island_module_tests.gd` anda com a cápsula do mago de uma porta do módulo até as outras, os `loot_spots` e os altares.
   Nada ali pode pedir o Modo Guindaste, que o `DIAGONAL` e o `SPLIT` não têm (§4.4).
 - **Testes:** `tests/island_builder_tests.gd` monta 100 seeds, anda de porta em porta e leva a cápsula do pouso até os nove módulos.
@@ -960,6 +969,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Paleta (M2.7a):** as cores do cenário vêm de `assets/materials/palette_atlas.png`, e um tom é um ponto UV dele (tabela na [`docs/ART_DIRECTION.md`](ART_DIRECTION.md) §2). O mesmo ponto vale nos três usos:
   - **`toy_matte_base.tres`**, o material base: `uv1_scale` 0 e o ponto em `uv1_offset`. Outra cor é outro material com outro ponto. Num GLB com UVs próprias sobre o atlas, `uv1_scale` 1 e `uv1_offset` 0, com cada ilha de UV dentro de meia faixa (16 px de altura) centrada no ponto.
   - **`triplanar_noise.tres`**, para superfícies grandes sem desenho: o mesmo ponto, mais a mancha sutil de `toy_noise.tres` (`FastNoiseLite`) em projeção triplanar de mundo.
+  - **`triplanar_palette.tres`** (M3.2), a mesma mancha para um GLB que já traz as UVs dele sobre o atlas: pisos, paredes e tetos dos módulos 2 a 5, em `surface_material_override` na cena.
   - **Shaders de cenário:** `#include "toy.gdshaderinc"` e `palette(ponto)`, com os pontos em parâmetros `*_tone` no `.tres`.
   - `tests/palette_tests.gd` reprova um ponto fora da faixa chapada até o 3º mipmap (o pior caso a 25 m em 1080p) e `roughness` fora de 0,70–0,92 nos materiais foscos.
 - **Materiais especiais (M2.7b):** os três leem a cor do atlas pelo mesmo ponto da paleta e continuam legíveis no preset baixo, sem glow.
@@ -973,11 +983,12 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - **Cor lisa (M2.12)** é um material que só muda `albedo_color`, `roughness` e `metallic`. As três vão nos pontos da malha, e quem as desenha é o `plain_paint.tres`, com o mesmo resultado na tela. Outra textura, outra emissão ou transparência deixam o material com uma malha só dele, então prefira cor lisa em peça nova.
   - **Modelo pintado com a paleta (M3.1)** entra na mesma malha: a textura do GLB tem de ser igual ao `palette_atlas.png`, e a emissão, se houver, no próprio tom e de até 4. Assim quase todos os modelos do mercado custam uma chamada por módulo. `PlainPaint` (`scenes/world/plain_paint.gd`) decide o que serve.
   - A cena continua editada peça por peça. Colisores, `Marker3D` e `module_connectors` não mudam.
-  - Ficam de fora, com tudo o que têm dentro: nó com script, `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com ossos ou com `ShaderMaterial` também, porque vários shaders leem a posição dela.
+  - Ficam de fora, com tudo o que têm dentro: nó com script, `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com ossos ou com `ShaderMaterial` também, porque vários shaders leem a posição dela. A exceção é o `glass_stylized.tres` (M3.2), que só lê para onde a face aponta: os vidros de um módulo viram uma malha.
+  - Vidro junto some a mais de 120 m (`GLASS_SHOW_M`), quando não há outro `alcance`. Da Ilha-Base, a 240 m, ninguém o distingue, e ele custaria uma chamada por módulo. As poças de ácido somem a 90 m.
   - Peça que um script ou um `RemoteTransform3D` move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
   - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.
   - Já chamam: `Haven` (Ilha-Base e estacionamento), `IslandBuilder` (os outros nove módulos), `GreyboxArena`, `Route`, `Broom`, `Winch`, `Phone`, `graphics_preset.gd` e, desde o M2.6, `LootItem`, `BroomData.make_kit()`, `BroomStand`, `SaleCounter` e `CrtScreen`, desde o M2.12 as partes que se mexem nos itens de uso e a `PowerDoor`, e desde o M3.1 `SharedCrate`, `StarMap` e os assentos da vassoura (`BroomCrew.place_seats()`). Módulo novo não precisa de nada.
-  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.1 a vista mais pesada deu 667 na Ilha-Base e 494 na ilha gerada (limite 700), contadas num PC sem placa de vídeo. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
+  - Conte as draw calls com quatro magos na cena e a carga da noite em casa. No M3.2 a vista mais pesada deu 654 na Ilha-Base e 483 na ilha gerada (limite 700), contadas num PC sem placa de vídeo. `tests/mesh_merge_tests.gd` confere os colisores, os marcadores e o que fica de fora.
 - **Chão e folhas das ilhas (M2.7e):** `island_grass`, `island_leaf`, `island_leaf_light`, `island_rock`, `island_rock_deep` e `island_asphalt` levam a mancha de `ground_noise.tres` em projeção triplanar de mundo.
 - **Clima e preset (`scenes/main/graphics_preset.gd`):** a cena que usa o script tem `WorldEnvironment` e `Sun` como filhos diretos e troca as duas coisas em separado.
   - `mood` (`Mood.WARM`, `Mood.MARKET` ou `Mood.COLD`; `-- --mood=market` ou `-- --mood=cold`) escolhe o `Environment`: `base_world_env.tres`, `market_env.tres` ou `cold_storage_env.tres`. No Mercadinho o sol é 1,35 vez mais forte e a sombra mais escura; no frio o sol apaga.
@@ -1043,7 +1054,7 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 | :--- | :--- | :--- |
 | `HubIsland` | `Haven` (`scenes/world/hub_island.tscn`) | O gramado em volta do pátio e a vila: a repartição da Guilda, com o balcão da venda (§7.10) e o Mapa Estelar, o canto do espelho com os chapéus e barbas (§7.11), o orelhão e a oficina, com as três vassouras à venda. A bancada de conserto (M2.15) entra ao lado delas, se o M2.0f a aprovar |
 | `Route` | `Route` (`scenes/world/route.gd`), no pouso da base | Põe a ilha onde o `RouteData` diz (§4.5), cria os anéis e espalha pedras e nuvens onde a vassoura não chega. `light_rings(homeward)` recomeça os anéis pelo lado de onde se parte |
-| `Route/Island` | `Haven` | A ilha da noite, a partir do módulo 1: o estacionamento, com o pouso, dez `loot_spots`, quatro `cart_spots` e uma loja fechada, a `PowerDoor` |
+| `Route/Island` | `Haven` | A ilha da noite, a partir do módulo 1: o estacionamento, com o pouso, dez `loot_spots`, dois altares, quatro `cart_spots` e uma loja fechada, a `PowerDoor` |
 | `Route/GeneratedModules` | `IslandBuilder` | A passarela e os outros nove módulos, montados atrás do estacionamento pela seed da noite (§7.12) |
 | `PowerDoor` | `scenes/world/power_door.tscn`, dentro do módulo | Uma porta de enrolar sem energia, com um `locked_spots` atrás dela. Sobe com um gerador ligado a até 8 m e desce quando ele para, mas nunca com um mago dentro. Cada computador decide sozinho pelo que já vê, e nada dela trafega |
 | `BookStand` | `scenes/objects/book_stand.tscn`, ao lado do pouso | Onde o Grimório começa cada noite (§7.7) |
@@ -1053,12 +1064,12 @@ Em `online_world.tscn` a arena é o pátio de treino da Ilha-Base, e a noite vai
 | `Expedition` | `Expedition` (`scenes/world/expedition.gd`), depois da rota | A viagem: chama o `GameManager` (§5.3), traz quem ficou para trás e mostra o relógio e o que falta fazer em casa |
 
 - **`Haven`:** um lugar onde a vassoura atraca. `reach` é tudo o que fica entre as bordas dele e o ar em volta; `points` tem `SpawnPointP1` a `P4`, `BroomSpawnPoint` e `PropReturnPoint`.
-- **Módulo de ilha:** a origem é o centro do pouso no estacionamento e o centro da célula nos outros (§7.12), no chão. Sólido opaco fica nas layers 1 e 10, e pelo menos um `Marker3D` está em `module_connectors`. `tests/island_module_tests.gd` confere isso, o caminho a pé e o orçamento da §10 em todo `scenes/world/modules/*.tscn`. Os altares são filhos do módulo, cada um com a sua `spell`; o estacionamento tem seis: dois de Troca de Lugar, dois de Empurrão Telecinético, um de Levitação Instável e um de Ímã Caótico.
+- **Módulo de ilha:** a origem é o centro do pouso no estacionamento e o centro da célula nos outros (§7.12), no chão. Sólido opaco fica nas layers 1 e 10, e pelo menos um `Marker3D` está em `module_connectors`. `tests/island_module_tests.gd` confere isso, o caminho a pé e o orçamento da §10 em todo `scenes/world/modules/*.tscn`. Os altares são filhos do módulo, cada um com a sua `spell` (§7.12).
 - **Onde a vassoura atracou por último é a casa de todos:** ao ancorar em outro `Haven`, o host leva para lá quem ficou para trás, e o que cair no caminho volta para lá. Um mago que cai volta para a vassoura, ou para lá se ela estiver cheia (§7.6). O grupo nunca se divide.
 - **A noite começa** quando a vassoura sai do `reach` da base e acaba quando ela atraca na ilha e depois em casa. Dar meia-volta não gasta a noite.
 - **Sozinho não há expedição:** a vassoura volta ao pouso da base e o HUD diz por quê (`expedition_needs_crew`). Quem ficou sozinho no meio da noite pode continuar.
 - **Treino Livre:** o host sozinho na sala aperta "Treino livre" e joga na mesma cena, com o assento único da §4.1. As caixas e o poste do pátio são os alvos do guincho, e cair não custa nada (§7.6).
-- **Treino no mesmo PC (`local_training`, M2 E2E):** clicar em "Treino no mesmo PC" no menu chama `NetworkManager.start_local_training()` (host offline funcional para RPCs `call_local`, sem anunciar sala na Steam/LAN) e abre `online_world.tscn` direto. Nesse modo, `Expedition.is_free_training()` é `false` (o ciclo completo — decolagem, tempestade, altares, magias, loot, venda e upgrades — funciona solo ou em dupla), `Broom.allow_solo_flights` libera `VOO 1/2/3` (`K`/Back) mesmo com 1 jogador, `LocalTraining` (`scenes/main/local_training.tscn`, `[E]`/`X`) alterna 1P solo ↔ 2P local no mesmo PC (`WizardPlayerP2`, `p2_*`, troca direta de assento), e `Route` instancia `GalleryPortal` (`scenes/world/gallery_portal.tscn`) no cais para visitar `scenes/world/asset_gallery.tscn` (câmera livre WASD/mouse/gamepad com `Shift`/`RT` rápido, foco nos 10 `.glb` do M3 e retorno em `Esc`/`B`). `game_world.tscn` continua preservada para as 11 suítes M0/perf.
+- **Treino no mesmo PC (`local_training`, M2 E2E):** clicar em "Treino no mesmo PC" no menu chama `NetworkManager.start_local_training()` (host offline funcional para RPCs `call_local`, sem anunciar sala na Steam/LAN) e abre `online_world.tscn` direto. Nesse modo, `Expedition.is_free_training()` é `false` (o ciclo completo — decolagem, tempestade, altares, magias, loot, venda e upgrades — funciona solo ou em dupla), `Broom.allow_solo_flights` libera `VOO 1/2/3` (`K`/Back) mesmo com 1 jogador, `LocalTraining` (`scenes/main/local_training.tscn`, `[E]`/`X`) alterna 1P solo ↔ 2P local no mesmo PC (`WizardPlayerP2`, `p2_*`, troca direta de assento), o P2 não tem peer e `WizardCrew.PARTNER_ID` (-1) é o que `SharedCrate.holder` guarda do que está nas mãos dele, e `Route` instancia `GalleryPortal` (`scenes/world/gallery_portal.tscn`) no cais para visitar `scenes/world/asset_gallery.tscn` (câmera livre WASD/mouse/gamepad com `Shift`/`RT` rápido, foco nos 10 `.glb` do M3 e retorno em `Esc`/`B`). `game_world.tscn` continua preservada para as 11 suítes M0/perf.
 - **`Interactable`** (`scenes/world/interactable.gd`): `Area3D` que diz para que serve (`words`, com a tecla) e emite `used(wizard)` só na tela de quem usou, a até 2,4 m. No E, vem depois do item e antes da vassoura, menos com `comes_first`: aí vem antes de tudo, com as mãos cheias também, como o balcão durante a venda.
 - **Orelhão (`phone.tscn`):** convida amigos da Steam ou mostra o endereço da sala. Quem entra por ele cai na partida em andamento.
 

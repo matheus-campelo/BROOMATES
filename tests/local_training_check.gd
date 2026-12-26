@@ -1,29 +1,13 @@
-extends MenuCheck
+extends TrainingGamesCheck
 ## End-to-end check for "Treino no mesmo PC" (1P solo & 2P local) in online_world.tscn.
 ## Intent: blueprint #104 section 1(f) — menu -> online_world offline host, VOO 1/2/3
 ## solo (K/Back), solo expedition E2E (island/storm/altar+grimoire/loot/return/sale/
 ## StarMap/Wardrobe/BroomShop), 2P local toggle (board/fly/1-key swap/basket/abyss rescue/
-## despawn without leaks) and clean return to main_menu.
+## despawn without leaks) and clean return to main_menu. And docs/PROGRESS.md M3: whatever
+## the market gains is played here too, alone and by two.
 ## Run: godot --headless --path . --script res://tests/local_training_check.gd
 
-const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
-const MENU_PATH: String = "res://scenes/main/main_menu.tscn"
 const IN_THE_PIT: Vector3 = Vector3(14.0, -1.2, 16.2)
-
-var _net: NetworkManagerNode
-var _game: GameManagerNode
-var _economy: EconomyManagerNode
-var _arena: GreyboxArena
-var _crew: WizardCrew
-var _broom: Broom
-var _broom_sync: BroomSync
-var _crate_sync: CrateSync
-var _rescue: RescueSync
-var _expedition: Expedition
-var _route: Route
-var _local: LocalTraining
-var _p1: WizardPlayer
-var _sign: FlightSign
 
 
 func _run() -> void:
@@ -39,30 +23,6 @@ func _run() -> void:
 	await _local_duo_cycle()
 	await _return_to_menu()
 	_finish("LOCAL TRAINING")
-
-
-func _enter_training_from_menu() -> void:
-	_push_pad(JOY_BUTTON_DPAD_DOWN)
-	_push_pad(JOY_BUTTON_DPAD_DOWN)
-	_push_pad(JOY_BUTTON_A)
-	await _until(func() -> bool:
-		return current_scene != null and current_scene.scene_file_path == ONLINE_PATH)
-	await _wait(0.2)
-	_arena = current_scene.get_node(^"GreyboxArena") as GreyboxArena
-	_crew = current_scene.get_node(^"WizardCrew") as WizardCrew
-	_broom = current_scene.get_node(^"Broom") as Broom
-	_broom_sync = current_scene.get_node(^"BroomSync") as BroomSync
-	_crate_sync = current_scene.get_node(^"CrateSync") as CrateSync
-	_rescue = current_scene.get_node(^"RescueSync") as RescueSync
-	_expedition = current_scene.get_node(^"Expedition") as Expedition
-	_route = current_scene.get_node(^"Route") as Route
-	_local = current_scene.get_node(^"LocalTraining") as LocalTraining
-	_p1 = current_scene.get_node(^"WizardPlayer") as WizardPlayer
-	_sign = current_scene.get_node(^"FlightSign") as FlightSign
-	_equal([_net.local_training, _net.state, _net.playing], [true, NetworkManagerNode.HOSTING, true],
-			"local training enters online_world as offline host")
-	_equal([_local.visible, _broom.allow_solo_flights, _expedition.is_free_training()],
-			[true, true, false], "LocalTraining is active and solo expedition is enabled")
 
 
 func _solo_flight_modes() -> void:
@@ -96,38 +56,20 @@ func _solo_flight_modes() -> void:
 
 
 func _solo_expedition_cycle() -> void:
-	var hub: Haven = current_scene.get_node(^"HubIsland") as Haven
 	var storm_seen: Array[bool] = [false]
 	var conn: Callable = func(_s: float) -> void: storm_seen[0] = true
 	_game.storm_timer_updated.connect(conn)
-	_arena.place_body(_broom, hub.global_position + Vector3(0.0, 9.0, -49.0))
-	_broom.break_anchor()
-	await _until(func() -> bool: return _game.phase == GameManagerNode.EXPEDITION)
-	var island_pad: Vector3 = _route.island.global_position + Vector3(0.0, 0.7, 0.0)
-	_arena.place_body(_broom, island_pad)
-	_broom.engage_anchor()
+	await _moor_at_the_island()
 	await _until(func() -> bool: return storm_seen[0])
 	_equal([_game.phase, storm_seen[0]], [GameManagerNode.EXPEDITION, true],
 			"solo mooring on the island starts expedition and Arcane Storm")
 	_game.storm_timer_updated.disconnect(conn)
-	var book: Grimoire = current_scene.get_node(^"Crates/Grimoire") as Grimoire
-	var altars: Array[Node] = get_nodes_in_group(SpellAltar.GROUP)
-	var altar: SpellAltar = altars[1] as SpellAltar
-	_arena.place_body(book, altar.global_position + Vector3(0.0, 0.4, 1.8))
-	_place(_p1, altar.global_position + Vector3(0.0, 0.1, 1.8))
-	await _ticks(3)
-	_crate_sync.hands_for(_p1, PlayerHands.Act.GRAB, _crate_sync.index_of(book), Vector3.FORWARD, 0.0)
-	await _until(func() -> bool: return book.get_pages().size() >= 1, 10.0)
-	_equal(book.get_pages().size() >= 1, true, "grimoire copies a spell from an altar")
-	CarryHands.of(_p1).force_drop()
-	var loot_sync: LootSync = current_scene.get_node(^"LootSync") as LootSync
-	var loot_item: LootItem = loot_sync.loot[0]
-	_arena.place_body(book, hub.global_position + Vector3(1.0, 0.5, 0.0))
-	_arena.place_body(loot_item, hub.global_position + Vector3(-1.0, 0.5, 0.0))
-	var hub_pad: Vector3 = hub.points.global_position + Vector3(0.0, 0.7, -2.7)
-	_arena.place_body(_broom, hub_pad)
-	_broom.engage_anchor()
-	await _until(func() -> bool: return _game.phase == GameManagerNode.SETTLEMENT)
+	await _copy_from(_p1, _first(_route.island, SpellAltar.GROUP), "P1 at the parking lot")
+	await _a_room_works_for(_p1, "P1", ROOMS[0])
+	var loot_item: LootItem = _loot.loot[0]
+	_arena.place_body(_book, _hub.global_position + Vector3(1.0, 0.5, 0.0))
+	_arena.place_body(loot_item, _hub.global_position + Vector3(-1.0, 0.5, 0.0))
+	await _moor_at_home()
 	_equal(_game.phase, GameManagerNode.SETTLEMENT, "returning solo to hub opens SETTLEMENT")
 	var counter: SaleCounter = current_scene.get_node(^"HubIsland/Office/SaleCounter") as SaleCounter
 	var before_coins: int = _economy.balance
@@ -196,6 +138,9 @@ func _local_duo_cycle() -> void:
 	_crate_sync.hands_for(p2, PlayerHands.Act.GRAB, _crate_sync.index_of(crate), Vector3.FORWARD, 0.0)
 	_equal(CarryHands.of(p2).get_held_body(), crate, "P2 grabs crate through CrateSync.hands_for")
 	CarryHands.of(p2).put_down()
+	await _moor_at_the_island()
+	await _a_room_works_for(p2, "P2", ROOMS[1])
+	await _moor_at_home()
 	_place(p2, IN_THE_PIT)
 	await _until(func() -> bool: return _rescue.fall_of(1) == RescueSync.Fall.GLIDING)
 	await _ticks(1)
@@ -220,25 +165,3 @@ func _return_to_menu() -> void:
 	await _until_menu()
 	_equal([_net.local_training, _net.state, current_scene.scene_file_path],
 			[false, NetworkManagerNode.OFFLINE, MENU_PATH], "leaving training returns cleanly to menu")
-
-
-func _place(wizard: WizardPlayer, there: Vector3) -> void:
-	_arena.place_wizard(wizard, there)
-
-
-func _tap_key(key: Key) -> void:
-	press_key(key, true)
-	await _wait(0.1)
-	press_key(key, false)
-	await _wait(0.1)
-
-
-func _tap_pad(button: JoyButton) -> void:
-	press_pad(button, true)
-	await _wait(0.1)
-	press_pad(button, false)
-	await _wait(0.1)
-
-
-func _wait(seconds: float) -> void:
-	await create_timer(seconds).timeout

@@ -1,18 +1,103 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/module_04_aisle_b.glb" id="1_glb"]
+[ext_resource type="Material" path="res://assets/materials/triplanar_palette.tres" id="m_triplanar_palette"]
+[ext_resource type="Material" path="res://assets/materials/glass_stylized.tres" id="m_glass_stylized"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="2_altar"]
+[ext_resource type="Resource" path="res://data/spells/telekinetic_push.tres" id="3_spell"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(16, 0.4, 16)
 
-[sub_resource type="BoxShape3D" id="BoxShape3D_wall_full"]
-size = Vector3(16, 4.6, 0.5)
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_half"]
-size = Vector3(6, 4.6, 0.5)
+size = Vector3(6, 5.17, 0.5)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_lintel"]
-size = Vector3(4, 1.1, 0.5)
+size = Vector3(4, 1.67, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_wall_full"]
+size = Vector3(16, 5.17, 0.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_cooler"]
+size = Vector3(1.28, 2.65, 3.84)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_promo_tier1"]
+height = 0.36
+radius = 1.85
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_promo_tier2"]
+height = 0.41
+radius = 1.28
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_promo_tier3"]
+height = 0.43
+radius = 0.74
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_promo_pole"]
+height = 1.34
+radius = 0.1
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_promo_crown"]
+height = 0.28
+radius = 0.9
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_promo_sign"]
+size = Vector3(1.65, 0.58, 0.12)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bin"]
+size = Vector3(1.35, 0.78, 1.1)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_bin_box"]
+size = Vector3(0.62, 0.42, 0.55)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gondola_north_base"]
+size = Vector3(1.25, 0.22, 3.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gondola_north_spine"]
+size = Vector3(0.14, 2.05, 3.5)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gondola_north_shelf"]
+size = Vector3(1.2, 0.08, 3.36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_gondola_end"]
+size = Vector3(1.26, 2.2, 0.18)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_duct"]
+size = Vector3(0.85, 0.55, 13.8)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_beam"]
+size = Vector3(0.36, 0.32, 15.4)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof_west"]
+size = Vector3(6.5, 0.25, 15.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_roof_east"]
+size = Vector3(5.5, 0.25, 15.6)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_truss"]
+size = Vector3(4.4, 0.58, 0.11)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hvac_base"]
+size = Vector3(1.65, 0.16, 1.35)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hvac"]
+size = Vector3(1.48, 0.96, 1.16)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_hvac_elbow"]
+size = Vector3(0.75, 0.78, 0.36)
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_turbine"]
+height = 0.62
+radius = 0.48
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_roof_flap_west"]
+points = PackedVector3Array(-3.63, 3.81, 4.78, -4.09, 3.81, -4.49, -4.13, 3.88, -4.49, -3.66, 3.88, 4.78, -3.36, 4.26, -4.24, -2.63, 4.31, 4.24, -3.32, 4.17, -4.23, -2.66, 4.39, 4.23)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_roof_flap_east"]
+points = PackedVector3Array(4.71, 3.04, 4.78, 4.74, 3.1, 4.79, 5.29, 3.1, -4.28, 5.25, 3.04, -4.28, 3.67, 3.65, 4.13, 4.58, 3.39, -3.92, 4.62, 3.48, -3.93, 3.7, 3.73, 4.12)
+
+[sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_roof_flap_north"]
+points = PackedVector3Array(-0.89, 6.73, -2.99, -0.9, 6.8, -2.96, -0.4, 6.41, -2.22, 1.29, 6.33, -2.04, 1.68, 6.72, -2.99, 1.3, 6.41, -2, -0.39, 6.49, -2.18, 1.69, 6.8, -2.97)
 
 [node name="Module04AisleB" type="Node3D"]
 
@@ -26,45 +111,213 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.2, 0)
 shape = SubResource("BoxShape3D_floor")
 
-[node name="WallWestShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.75, 2.3, 0)
-shape = SubResource("BoxShape3D_wall_full")
-
 [node name="WallNorthLeftShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.3, -7.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.585, -7.75)
 shape = SubResource("BoxShape3D_wall_half")
 
 [node name="WallNorthRightShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.3, -7.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.585, -7.75)
 shape = SubResource("BoxShape3D_wall_half")
 
 [node name="WallNorthLintelShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, -7.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.335, -7.75)
 shape = SubResource("BoxShape3D_lintel")
 
 [node name="WallSouthLeftShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.3, 7.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 2.585, 7.75)
 shape = SubResource("BoxShape3D_wall_half")
 
 [node name="WallSouthRightShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.3, 7.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 2.585, 7.75)
 shape = SubResource("BoxShape3D_wall_half")
 
 [node name="WallSouthLintelShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.05, 7.75)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.335, 7.75)
 shape = SubResource("BoxShape3D_lintel")
 
 [node name="WallEastLeftShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.75, 2.3, -5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.75, 2.585, -5)
 shape = SubResource("BoxShape3D_wall_half")
 
 [node name="WallEastRightShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.75, 2.3, 5)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.75, 2.585, 5)
 shape = SubResource("BoxShape3D_wall_half")
 
 [node name="WallEastLintelShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.75, 4.05, 0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 7.75, 4.335, 0)
 shape = SubResource("BoxShape3D_lintel")
+
+[node name="WallWestShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.75, 2.585, 0)
+shape = SubResource("BoxShape3D_wall_full")
+
+[node name="Cooler1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.74, 1.325, -4.4)
+shape = SubResource("BoxShape3D_cooler")
+
+[node name="Cooler2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.74, 1.325, 0)
+shape = SubResource("BoxShape3D_cooler")
+
+[node name="Cooler3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.74, 1.325, 4.4)
+shape = SubResource("BoxShape3D_cooler")
+
+[node name="PromoTier1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.18, 0)
+shape = SubResource("CylinderShape3D_promo_tier1")
+
+[node name="PromoTier2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.565, 0)
+shape = SubResource("CylinderShape3D_promo_tier2")
+
+[node name="PromoTier3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 0.985, 0)
+shape = SubResource("CylinderShape3D_promo_tier3")
+
+[node name="PromoPoleShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 1.87, 0)
+shape = SubResource("CylinderShape3D_promo_pole")
+
+[node name="PromoCrownShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.68, 0)
+shape = SubResource("CylinderShape3D_promo_crown")
+
+[node name="PromoSignShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.7, 0)
+shape = SubResource("BoxShape3D_promo_sign")
+
+[node name="BinNorthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.39, -4.6)
+shape = SubResource("BoxShape3D_bin")
+
+[node name="BinNorthBoxShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0.98163, 0, 0.19081, 0, 1, 0, -0.19081, 0, 0.98163, -3.8, 0.92, -4.6)
+shape = SubResource("BoxShape3D_bin_box")
+
+[node name="BinSouthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.8, 0.39, 4.6)
+shape = SubResource("BoxShape3D_bin")
+
+[node name="BinSouthBoxShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0.98163, 0, 0.19081, 0, 1, 0, -0.19081, 0, 0.98163, -3.8, 0.92, 4.6)
+shape = SubResource("BoxShape3D_bin_box")
+
+[node name="GondolaNorthBaseShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.4, 0.11, -4.4)
+shape = SubResource("BoxShape3D_gondola_north_base")
+
+[node name="GondolaNorthSpineShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.4, 1.145, -4.4)
+shape = SubResource("BoxShape3D_gondola_north_spine")
+
+[node name="GondolaNorthShelf1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.4, 0.62, -4.4)
+shape = SubResource("BoxShape3D_gondola_north_shelf")
+
+[node name="GondolaNorthShelf2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.4, 1.24, -4.4)
+shape = SubResource("BoxShape3D_gondola_north_shelf")
+
+[node name="GondolaNorthShelf3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.4, 1.86, -4.4)
+shape = SubResource("BoxShape3D_gondola_north_shelf")
+
+[node name="GondolaNorthStartShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.69, 1.1, -4.4)
+shape = SubResource("BoxShape3D_gondola_end")
+
+[node name="GondolaNorthEndShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.11, 1.1, -4.4)
+shape = SubResource("BoxShape3D_gondola_end")
+
+[node name="GondolaSouthBaseShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.4, 0.11, 4.4)
+shape = SubResource("BoxShape3D_gondola_north_base")
+
+[node name="GondolaSouthSpineShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.4, 1.145, 4.4)
+shape = SubResource("BoxShape3D_gondola_north_spine")
+
+[node name="GondolaSouthShelf1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.4, 0.62, 4.4)
+shape = SubResource("BoxShape3D_gondola_north_shelf")
+
+[node name="GondolaSouthShelf2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.4, 1.24, 4.4)
+shape = SubResource("BoxShape3D_gondola_north_shelf")
+
+[node name="GondolaSouthShelf3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.4, 1.86, 4.4)
+shape = SubResource("BoxShape3D_gondola_north_shelf")
+
+[node name="GondolaSouthStartShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 2.69, 1.1, 4.4)
+shape = SubResource("BoxShape3D_gondola_end")
+
+[node name="GondolaSouthEndShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 6.11, 1.1, 4.4)
+shape = SubResource("BoxShape3D_gondola_end")
+
+[node name="DuctShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.2, 4.645, 0)
+shape = SubResource("BoxShape3D_duct")
+
+[node name="Beam1Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 5.14, 0)
+shape = SubResource("BoxShape3D_beam")
+
+[node name="Beam2Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.14, 0)
+shape = SubResource("BoxShape3D_beam")
+
+[node name="Beam3Shape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 5.14, 0)
+shape = SubResource("BoxShape3D_beam")
+
+[node name="RoofWestShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 5.145, 0)
+shape = SubResource("BoxShape3D_roof_west")
+
+[node name="RoofEastShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 5.145, 0)
+shape = SubResource("BoxShape3D_roof_east")
+
+[node name="TrussShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 5.11, 0)
+shape = SubResource("BoxShape3D_truss")
+
+[node name="HvacBaseShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 5.36, -4.6)
+shape = SubResource("BoxShape3D_hvac_base")
+
+[node name="HvacShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 5.92, -4.6)
+shape = SubResource("BoxShape3D_hvac")
+
+[node name="HvacElbowShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.77, 5.66, -4.6)
+shape = SubResource("BoxShape3D_hvac_elbow")
+
+[node name="TurbineNorthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 5.59, -4.8)
+shape = SubResource("CylinderShape3D_turbine")
+
+[node name="TurbineSouthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 5.59, 4.8)
+shape = SubResource("CylinderShape3D_turbine")
+
+[node name="RoofFlapWestShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("ConvexPolygonShape3D_roof_flap_west")
+
+[node name="RoofFlapEastShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("ConvexPolygonShape3D_roof_flap_east")
+
+[node name="RoofFlapNorthShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+shape = SubResource("ConvexPolygonShape3D_roof_flap_north")
 
 [node name="Connector_North" type="Marker3D" parent="." groups=["module_connectors"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
@@ -74,3 +327,56 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 8)
 
 [node name="Connector_East" type="Marker3D" parent="." groups=["module_connectors"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0)
+
+[node name="Altars" type="Node3D" parent="."]
+
+[node name="Altar" parent="Altars" instance=ExtResource("2_altar")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -1.9)
+spell = ExtResource("3_spell")
+
+[node name="Loot" type="Node3D" parent="."]
+
+[node name="LootSpot1" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 0.46, 5.9)
+
+[node name="LootSpot2" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.46, -6.3)
+
+[node name="LootSpot3" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.46, 6.3)
+
+[node name="LootSpot4" type="Marker3D" parent="Loot" groups=["loot_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.1, 0.46, 2.9)
+
+[node name="Traps" type="Node3D" parent="."]
+
+[node name="TrapSpot1" type="Marker3D" parent="Traps" groups=["trap_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0, -4.6)
+
+[node name="TrapSpot2" type="Marker3D" parent="Traps" groups=["trap_spots"]]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 4.6, 0, 0)
+
+[node name="Nests" type="Node3D" parent="."]
+
+[node name="NestSpot1" type="Marker3D" parent="Nests" groups=["nest_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.6, 2.65, 0)
+
+[node name="NestSpot2" type="Marker3D" parent="Nests" groups=["nest_spots"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.8, 6.4, -4.6)
+
+[node name="AisleBWalls_1" parent="Visual" index="0"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
+
+[node name="AisleBWalls_2" parent="Visual" index="1"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
+
+[node name="FloorSlab" parent="Visual" index="7"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
+
+[node name="RoofDuctsAndHVAC" parent="Visual" index="12"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
+
+[node name="PromoIslandAndCoolers_1" parent="Visual" index="8"]
+surface_material_override/2 = ExtResource("m_glass_stylized")
+
+[editable path="Visual"]

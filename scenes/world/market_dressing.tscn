@@ -1609,30 +1609,35 @@ transform = Transform3D(0.6757, 0, 0.0505, 0, 0.6776, 0, -0.0505, 0, 0.6757, 8.4
 transform = Transform3D(3.3, 0, 0, 0, 1, 0, 0, 0, 2.7, -4.9, 0.022, -11.4)
 material_override = ExtResource("14")
 cast_shadow = 0
+visibility_range_end = 90.0
 mesh = SubResource("Mesh_7")
 
 [node name="Acid2" type="MeshInstance3D" parent="."]
 transform = Transform3D(2.6, 0, 0, 0, 1, 0, 0, 0, 3.3, 7.4, 0.022, -6.9)
 material_override = ExtResource("14")
 cast_shadow = 0
+visibility_range_end = 90.0
 mesh = SubResource("Mesh_7")
 
 [node name="Acid3" type="MeshInstance3D" parent="."]
 transform = Transform3D(2.6, 0, 0, 0, 1, 0, 0, 0, 1.9, -11.2, 0.022, -17.6)
 material_override = ExtResource("14")
 cast_shadow = 0
+visibility_range_end = 90.0
 mesh = SubResource("Mesh_7")
 
 [node name="Acid4" type="MeshInstance3D" parent="."]
 transform = Transform3D(2.4, 0, 0, 0, 1, 0, 0, 0, 2.8, 10.6, 0.022, 2.1)
 material_override = ExtResource("14")
 cast_shadow = 0
+visibility_range_end = 90.0
 mesh = SubResource("Mesh_7")
 
 [node name="Acid5" type="MeshInstance3D" parent="."]
 transform = Transform3D(2.1, 0, 0, 0, 1, 0, 0, 0, 2.5, -6.4, 0.022, 9.7)
 material_override = ExtResource("14")
 cast_shadow = 0
+visibility_range_end = 90.0
 mesh = SubResource("Mesh_7")
 
 [node name="Tuft18" parent="." instance=ExtResource("s2")]

@@ -5,6 +5,8 @@ extends RefCounted
 ## Intent: docs/CONTRACTS.md 1 (solid and opaque means layers 1 and 10, or the Mannequin
 ## sees through it), 3 (where the next module connects) and 10 (the budget of a module),
 ## and docs/GDD.md 4.2 (every part of the island is reached from the landing, on foot).
+## Of a finished module also docs/PROGRESS.md M3.2: shelves, counters and roofs are solid,
+## and there is loot, an altar and room for the traps and the nests of M3.7 and M3.9.
 
 const FOLDER: String = "res://scenes/world/modules/"
 const WORLD_STATIC_AND_LOS: int = 1 | 1 << 9
@@ -18,6 +20,14 @@ const STRIDE_M: float = 0.5
 const STEP_M: float = 0.3
 ## Of what a module has to reach on foot: its ways in, its loot and its altars.
 const PLACES: Array[StringName] = [&"module_connectors", &"loot_spots", &"spell_altars"]
+## Still only floor, walls and doors, until M3.3.
+const UNFINISHED: Array[String] = ["module_06_cold_storage.tscn", "module_07_stockroom.tscn",
+		"module_08_checkouts.tscn", "module_09_manager_office.tscn", "module_10_loading_dock.tscn"]
+## The models of M3.9, lying along the -Z of their place: the fan and the conveyor.
+const TRAPS: Array[Vector3] = [Vector3(1.64, 2.39, 1.02), Vector3(1.61, 0.38, 4.0)]
+## A giant pigeon that sits down, and how high its nest is at least.
+const PIGEON: Vector3 = Vector3(1.7, 1.6, 1.7)
+const NEST_M: float = 2.0
 
 
 ## The arguments of equal are (actual, expected, label).
@@ -33,7 +43,12 @@ func run(tree: SceneTree, equal: Callable) -> void:
 				[true, true], "%s: within the budget of a module" % file)
 		equal.call(_out_of_reach(module), [],
 				"%s: on foot from one way in to all the others, the loot and the altars" % file)
+		if not file in UNFINISHED:
+			equal.call(_empty_groups(module), [], "%s: has loot, an altar, traps and nests" % file)
+			equal.call(_misplaced(module), [], "%s: its traps and its nests fit where they go" % file)
 		module.free()
+		if not file in UNFINISHED:
+			equal.call(await SolidAsSeen.unlike(tree, FOLDER + file), [], "%s: what is seen is solid" % file)
 
 
 func _see_through(module: Node3D) -> Array:
@@ -102,3 +117,41 @@ static func walked_from(module: Node3D, there: Vector3) -> Array[Vector3]:
 				floors[from + way] = ground["position"]
 				next.append(from + way)
 	return floors.values()
+
+
+func _empty_groups(module: Node3D) -> Array:
+	return [&"loot_spots", &"spell_altars", &"trap_spots", &"nest_spots"].filter(
+			func(group: StringName) -> bool: return _in_group(module, group).is_empty())
+
+
+func _in_group(module: Node3D, group: StringName) -> Array:
+	return module.find_children("*", "Node3D", true, false).filter(func(node: Node) -> bool:
+		return node.is_in_group(group))
+
+
+## The places where a trap or a pigeon would be inside something, or in the air.
+func _misplaced(module: Node3D) -> Array:
+	var walked: Array[Vector3] = walked_from(module,
+			(_in_group(module, PLACES[0])[0] as Node3D).global_position)
+	return _in_group(module, &"trap_spots").filter(func(spot: Node3D) -> bool:
+		return (TRAPS.any(func(size: Vector3) -> bool: return not _fits(spot, size))
+				or walked.all(func(here: Vector3) -> bool:
+					return here.distance_to(spot.global_position) > STRIDE_M))
+	).map(module.get_path_to) + _in_group(module, &"nest_spots").filter(func(spot: Node3D) -> bool:
+		return not _fits(spot, PIGEON) or spot.position.y < NEST_M
+	).map(module.get_path_to)
+
+
+## On something solid, with nothing solid in the way.
+func _fits(spot: Node3D, size: Vector3) -> bool:
+	var space: PhysicsDirectSpaceState3D = spot.get_world_3d().direct_space_state
+	var body: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	var box: BoxShape3D = BoxShape3D.new()
+	box.size = size
+	body.shape = box
+	body.transform = spot.global_transform.translated_local(Vector3.UP * (size.y * 0.5 + 0.05))
+	body.collision_mask = WORLD_STATIC_AND_LOS
+	var foot: Vector3 = spot.global_position
+	return space.intersect_shape(body, 1).is_empty() and not space.intersect_ray(
+			PhysicsRayQueryParameters3D.create(foot + Vector3.UP * 0.05, foot + Vector3.DOWN * 0.15,
+			WORLD_STATIC_AND_LOS)).is_empty()
