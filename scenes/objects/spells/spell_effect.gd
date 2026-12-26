@@ -60,7 +60,7 @@ func _cos_off(eye: Vector3, aim: Vector3, body: PhysicsBody3D) -> float:
 
 ## Host only. That wizard flies off at this speed and falls over, and what it had in hands
 ## flies off too.
-func _knock_over(wizard: CharacterBody3D, launch: Vector3) -> void:
+static func knock_over(wizard: CharacterBody3D, launch: Vector3) -> void:
 	CarryHands.of(wizard).release_held(launch)
 	wizard.call(&"trigger_tumble", launch, TUMBLE_S, true)
 

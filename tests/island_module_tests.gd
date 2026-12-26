@@ -20,8 +20,14 @@ const STRIDE_M: float = 0.5
 const STEP_M: float = 0.3
 ## Of what a module has to reach on foot: its ways in, its loot and its altars.
 const PLACES: Array[StringName] = [&"module_connectors", &"loot_spots", &"spell_altars"]
-## The models of M3.9, lying along the -Z of their place: the fan and the conveyor.
-const TRAPS: Array[Vector3] = [Vector3(1.64, 2.39, 1.02), Vector3(1.61, 0.38, 4.0)]
+## The traps that stand in the way, each with the size it takes along the -Z of its place.
+const TRAPS: Dictionary[PackedScene, Vector3] = {
+	preload("res://scenes/traps/industrial_fan.tscn"): Vector3(1.64, 2.39, 1.02),
+	preload("res://scenes/traps/conveyor.tscn"): Vector3(1.61, 0.38, 4.0),
+}
+## From the place of a trap, turned as TrapSync does: what the longest wind and the longest
+## belt reach.
+const TRAP_REACH: AABB = AABB(Vector3(-0.9, -1.0, -6.5), Vector3(1.8, 3.0, 8.5))
 ## Who copies a spell with the book in hands, and how far in front of the altar.
 const READER: Vector3 = Vector3(1.0, 1.8, 1.0)
 const READER_M: float = 1.8
@@ -53,6 +59,8 @@ func run(tree: SceneTree, equal: Callable) -> void:
 				"%s: on foot from one way in to all the others, the loot and the altars" % file)
 		equal.call(_empty_groups(module), [], "%s: has loot, an altar, traps and nests" % file)
 		equal.call(_misplaced(module), [], "%s: its traps, its nests and whoever copies at its altar fit where they go" % file)
+		equal.call(_moved_by_traps(module), [], "%s: no trap moves what waits for the group" % file)
+		equal.call(await _cut_off_by_traps(module), [], "%s: and there is a way around the traps" % file)
 		equal.call(_no_room_for_later(module), [],
 				"%s: mannequins, seesaw, high altar, plates and their door fit where they go" % file)
 		later.append_array(LATER.keys().filter(func(group: StringName) -> bool:
@@ -154,7 +162,7 @@ func _misplaced(module: Node3D) -> Array:
 	var walked: Array[Vector3] = walked_from(module,
 			(_in_group(module, PLACES[0])[0] as Node3D).global_position)
 	return _in_group(module, &"trap_spots").filter(func(spot: Node3D) -> bool:
-		return (TRAPS.any(func(size: Vector3) -> bool: return not _fits(spot, size))
+		return (TRAPS.values().any(func(size: Vector3) -> bool: return not _fits(spot, size))
 				or walked.all(func(here: Vector3) -> bool:
 					return here.distance_to(spot.global_position) > STRIDE_M))
 	).map(module.get_path_to) + _in_group(module, &"nest_spots").filter(func(spot: Node3D) -> bool:
@@ -194,6 +202,31 @@ func _is_shut_from(altar: Node3D, seesaw: Node3D) -> bool:
 		var length: Vector3 = (way[1] - way[0]).abs()
 		return not _is_free(altar, length + Vector3(0.8, 1.7, 0.8),
 				Transform3D(Basis.IDENTITY, (way[0] + way[1]) * 0.5 - Vector3.UP * length.y * 0.5)))
+
+
+## The places of loot and carts that a trap would empty before anybody comes.
+func _moved_by_traps(module: Node3D) -> Array:
+	return (_in_group(module, &"loot_spots") + _in_group(module, &"cart_spots")).filter(
+			func(there: Node3D) -> bool: return _in_group(module, &"trap_spots").any(
+					func(spot: Marker3D) -> bool: return TRAP_REACH.has_point(
+							there.global_position * TrapSync.into_the_room(spot)))
+	).map(module.get_path_to)
+
+
+## What is out of reach on foot with the same trap in every place, for each of them.
+func _cut_off_by_traps(module: Node3D) -> Array:
+	var cut_off: Array = []
+	for trap: PackedScene in TRAPS:
+		var traps: Array[Node3D] = []
+		for spot: Node in _in_group(module, &"trap_spots"):
+			traps.append(trap.instantiate() as Node3D)
+			spot.add_child(traps[-1])
+		await module.get_tree().physics_frame
+		await module.get_tree().physics_frame
+		cut_off.append_array(_out_of_reach(module))
+		for placed: Node3D in traps:
+			placed.free()
+	return cut_off
 
 
 ## On something solid, with nothing solid in the way.

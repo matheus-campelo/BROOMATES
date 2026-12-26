@@ -34,6 +34,8 @@
 [ext_resource type="Script" path="res://scenes/world/broom_shop.gd" id="33"]
 [ext_resource type="Script" path="res://scenes/world/route_choice.gd" id="35"]
 [ext_resource type="Script" path="res://scenes/world/wardrobe.gd" id="36"]
+[ext_resource type="PackedScene" path="res://scenes/traps/spring_mine.tscn" id="38"]
+[ext_resource type="Script" path="res://scenes/traps/trap_sync.gd" id="39"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -147,6 +149,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.2, 0.99, 14.2)
 
 [node name="Cart4" parent="Crates" instance=ExtResource("27")]
 
+[node name="Mine1" parent="Crates" instance=ExtResource("38")]
+
+[node name="Mine2" parent="Crates" instance=ExtResource("38")]
+
+[node name="Mine3" parent="Crates" instance=ExtResource("38")]
+
+[node name="Mine4" parent="Crates" instance=ExtResource("38")]
+
 [node name="CrateSync" type="Node" parent="."]
 script = ExtResource("10")
 
@@ -179,6 +189,9 @@ script = ExtResource("21")
 
 [node name="LootSync" type="Node" parent="."]
 script = ExtResource("31")
+
+[node name="TrapSync" type="Node3D" parent="."]
+script = ExtResource("39")
 
 [node name="NightSale" type="Node" parent="."]
 script = ExtResource("32")

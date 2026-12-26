@@ -193,8 +193,8 @@ static func _ordered_ids(rng: RandomNumberGenerator) -> Array[StringName]:
 	var mid: Array[StringName] = [&"module_04_aisle_b", &"module_05_aisle_c", &"module_07_stockroom"]
 	var low: Array[StringName] = [&"module_03_aisle_a", &"module_06_cold_storage", &"module_10_loading_dock"]
 	var leaf: Array[StringName] = [&"module_09_manager_office"]
-	_shuffle(mid, rng)
-	_shuffle(low, rng)
+	shuffle(mid, rng)
+	shuffle(low, rng)
 	var result: Array[StringName] = []
 	result.append_array(high)
 	result.append_array(mid)
@@ -203,9 +203,10 @@ static func _ordered_ids(rng: RandomNumberGenerator) -> Array[StringName]:
 	return result
 
 
-static func _shuffle(items: Array[StringName], rng: RandomNumberGenerator) -> void:
+## The same order on every computer, for the same dice.
+static func shuffle(items: Array, rng: RandomNumberGenerator) -> void:
 	for i: int in range(items.size() - 1, 0, -1):
 		var j: int = rng.randi_range(0, i)
-		var tmp: StringName = items[i]
+		var tmp: Variant = items[i]
 		items[i] = items[j]
 		items[j] = tmp

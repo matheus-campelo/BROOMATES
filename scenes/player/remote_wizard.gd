@@ -229,9 +229,9 @@ func _follow_cosmetic(slot: StringName, off: Flag) -> void:
 		_drop_prop(slot)
 
 
-## Only its owner can pick it up, so here it is off every layer that hands reach.
+## Only its owner can pick it up, so no hands here ever get to.
 func _on_cosmetic_detached(slot: StringName, prop: DetachedProp) -> void:
-	prop.collision_layer = 0
+	prop.pickup_delay = INF
 	_props[slot] = prop
 	cosmetic_detached.emit(slot, prop)
 

@@ -147,7 +147,7 @@ func _physics_process(delta: float) -> void:
 		_posture.is_crouching(), int(_hands.get_hold_weight()), _state == State.TUMBLED,
 		_state == State.SEATED and not sliding)
 func _process_tumbled(delta: float) -> void:
-	velocity = air.fall(velocity, gravity, delta)
+	velocity = air.pushed(air.fall(velocity, gravity, delta), is_on_floor(), delta)
 	var drag_t: float = clampf((4.5 if is_on_floor() else 1.0) * delta, 0.0, 1.0)
 	velocity.x = lerpf(velocity.x, 0.0, drag_t)
 	velocity.z = lerpf(velocity.z, 0.0, drag_t)

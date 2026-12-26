@@ -33,6 +33,11 @@ func _lay(index: int, there: Vector3) -> void:
 	_arena.place_body(_loot[index], there)
 
 
+## A place in the parking lot, which is the same every night.
+func _lot(there: Vector3) -> Vector3:
+	return (current_scene.get_node(^"Route/Island") as Node3D).to_global(there)
+
+
 ## Which pieces, in the words of a report, and that nothing happened to them yet.
 func _every_game_has_them_whole(text: String) -> void:
 	await _all_show("kinds", _loot.map(func(item: LootItem) -> StringName:

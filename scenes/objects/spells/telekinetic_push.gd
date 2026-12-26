@@ -24,7 +24,7 @@ func act(caster: CharacterBody3D, aim: Vector3, targets: Array[PhysicsBody3D]) -
 	var launch: Vector3 = (aim + LIFT).normalized() * SPEED
 	for body: PhysicsBody3D in targets:
 		if body is CharacterBody3D:
-			_knock_over(body as CharacterBody3D, launch)
+			knock_over(body as CharacterBody3D, launch)
 		else:
 			var crate: RigidBody3D = body as RigidBody3D
 			crate.sleeping = false
