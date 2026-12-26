@@ -28,6 +28,7 @@ func _run() -> void:
 	_test_idle_sway_alive()
 	_test_landing_flop()
 	_test_seated_wind()
+	_test_same_swing_at_any_frame_rate()
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failures])
 	quit(0 if _failures == 0 else 1)
 
@@ -181,6 +182,33 @@ func _test_seated_wind() -> void:
 		% [ang.x, ang.z])
 	_assert_true(ang.x > 4.0, "vento do voo inclina chapeu p/ tras")
 	_assert_true(ang.z < -6.0, "vento do voo joga barba p/ tras")
+
+## Issue 77: the wizard moves 60 times a second and the springs run once per drawn frame.
+func _test_same_swing_at_any_frame_rate() -> void:
+	var hats: Array[float] = []
+	var beards: Array[float] = []
+	for fps: int in [60, 120, 144]:
+		_fresh_modifier()
+		var hat: float = 0.0
+		var beard: float = 0.0
+		var ticks: int = 0
+		for frame: int in fps:
+			while ticks * fps <= frame * 60:
+				ticks += 1
+				# To the speed of a crouched walk in a tenth of a second.
+				var velocity: Vector3 = Vector3(0.0, 0.0, -2.8 * minf(ticks / 6.0, 1.0))
+				_modifier.feed_motion(velocity, 0.0, 0.0, true, 0, false, false)
+			_modifier._advance(1.0 / fps)
+			hat = maxf(hat, _modifier._hat_ang.x)
+			beard = minf(beard, _modifier._beard_ang.x)
+		hats.append(hat)
+		beards.append(beard)
+	print("a walk starts, at 60, 120 and 144 fps: hat ", hats, ", beard ", beards)
+	for peaks: Array[float] in [hats, beards]:
+		var whose: String = "hat" if peaks == hats else "beard"
+		_assert_true(absf(peaks[0]) > 3.0, "the %s swings when a walk starts" % whose)
+		_assert_true(absf(peaks[1] / peaks[0] - 1.0) < 0.05 and absf(peaks[2] / peaks[0] - 1.0) < 0.05,
+			"the %s swings the same at 60, 120 and 144 fps" % whose)
 
 func _assert_true(condition: bool, label: String) -> void:
 	if condition:
