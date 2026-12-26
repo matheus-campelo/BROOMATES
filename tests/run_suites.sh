@@ -82,6 +82,8 @@ suites=(
   "tests/anim_lean_check.gd|^LEAN SUMMARY: $green"
   "tests/traps_check.gd|^TRAPS SUMMARY: $green"
   "tests/puzzles_check.gd|^PUZZLES SUMMARY: $green"
+  "tests/noise_check.gd|^NOISE SUMMARY: $green"
+  "tests/enemy_sync_check.gd|^ENEMY SYNC SUMMARY: $green"
 )
 
 # A suite is green only if it ends well, prints no error of its own and prints its line.

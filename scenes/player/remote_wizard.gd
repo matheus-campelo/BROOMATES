@@ -30,7 +30,6 @@ enum Flag { GROUNDED = 1, CROUCHING = 2, TUMBLED = 4, HAT_OFF = 8, BEARD_OFF = 1
 const RAISED_SHIFT: int = 7
 
 const PLAYER_LAYER: int = 2
-const PLAYER_LAYER_BIT: int = 1 << PLAYER_LAYER - 1
 const PROP_SCENE: PackedScene = preload("res://scenes/player/detached_prop.tscn")
 const TUMBLE_SEC: float = 1.6
 const ASLEEP: StringName = &"asleep"

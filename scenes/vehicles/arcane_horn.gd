@@ -15,6 +15,7 @@ var _blows: int = 0
 var _has_count: bool = false
 var _cooldown_s: float = 0.0
 
+@onready var _noise: NoiseSystemNode = get_node(^"/root/NoiseSystem")
 @onready var _broom: Broom = get_parent() as Broom
 @onready var _bell: Node3D = $Bell
 @onready var _bulb: Node3D = $Bulb
@@ -33,12 +34,13 @@ func get_blows() -> int:
 	return _blows
 
 
-## False while it still gets its breath back.
+## Host only. False while it still gets its breath back.
 func blow() -> bool:
 	if not is_ready():
 		return false
 	_blows = (_blows + 1) % 256
 	_sound()
+	_noise.emit_noise(global_position, NoiseSystemNode.DATA.horn_m, &"horn")
 	return true
 
 

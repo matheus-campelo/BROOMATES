@@ -22,12 +22,14 @@ var _copied: PackedInt32Array = []
 var _copying: int = NO_ALTAR
 ## Grimoire.SAFE, Grimoire.LOST or the seconds left.
 var _drift_s: float = Grimoire.SAFE
-## Host only.
+## Host only: how long this copy has been going on, and when it is heard again.
 var _channel_s: float = 0.0
+var _quiet_s: float = 0.0
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _game: GameManagerNode = get_node(^"/root/GameManager")
 @onready var _economy: EconomyManagerNode = get_node(^"/root/EconomyManager")
+@onready var _noise: NoiseSystemNode = get_node(^"/root/NoiseSystem")
 @onready var _hud: PlayerHud = $"../WizardPlayer/PlayerHud"
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
 @onready var _vfx: VfxDirector = $"../VfxDirector"
@@ -73,9 +75,14 @@ func _watch_copy(delta: float) -> void:
 	var altar: int = _altar_in_reach()
 	if altar != _copying:
 		_channel_s = 0.0
+		_quiet_s = 0.0
 		_share(_copied, altar, _drift_s)
 	elif altar != NO_ALTAR:
 		_channel_s += delta
+		_quiet_s -= delta
+		if _quiet_s <= 0.0:
+			_quiet_s = NoiseSystemNode.DATA.repeat_s
+			_noise.emit_noise(_book.global_position, NoiseSystemNode.DATA.copying_m, &"copying")
 		if _channel_s >= SpellAltar.COPY_S:
 			_share(_copied + PackedInt32Array([altar]), NO_ALTAR, _drift_s)
 

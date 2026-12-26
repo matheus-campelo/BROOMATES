@@ -80,5 +80,7 @@ func _a_fall_costs_nothing() -> void:
 	var before: int = economy.balance
 	_probe.stand_at(IN_THE_PIT)
 	await _shows(ALONE, "prompt", "grátis no treino")
-	await _all_show("seats", [ALONE], "who falls alone comes back on the broom")
+	# The rescue takes as long as _all_show waits, so a slow computer would miss it.
+	await _all_show("seats", [ALONE], "who falls alone comes back on the broom",
+			RescueSync.RESCUE_SEC + WAIT_SEC)
 	_equal(economy.balance, before, "and the group's coins stay as they were")

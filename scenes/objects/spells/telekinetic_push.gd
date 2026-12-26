@@ -1,7 +1,7 @@
 class_name TelekineticPush
 extends SpellEffect
-## Empurrão Telecinético: everybody on foot and every loose crate in front of the caster
-## flies off along the aim, and whoever carried something loses it that way too.
+## Empurrão Telecinético: everybody on foot, enemies too, and every loose crate in front of
+## the caster flies off along the aim, and whoever carried something loses it that way too.
 
 const WAVE: PackedScene = preload("res://scenes/vfx/spell_push_wave.tscn")
 const REACH_M: float = 7.0
@@ -33,6 +33,6 @@ func act(caster: CharacterBody3D, aim: Vector3, targets: Array[PhysicsBody3D]) -
 	return caster.global_position + aim
 
 
-func show_cast(from: Vector3, to: Vector3, _friend: CharacterBody3D) -> void:
+func show_cast(from: Vector3, to: Vector3, _who: CharacterBody3D) -> void:
 	_audio.play_at(&"spell_push", from + Vector3.UP)
 	(_vfx.spawn(WAVE, from + Vector3.UP) as SpellPushWave).sweep(to - from, REACH_M)

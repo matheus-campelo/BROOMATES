@@ -29,16 +29,18 @@ func why_nothing() -> StringName:
 @abstract func act(caster: CharacterBody3D, aim: Vector3, targets: Array[PhysicsBody3D]) -> Vector3
 
 
-## friend is the first target when that is a wizard, and null otherwise.
-@abstract func show_cast(from: Vector3, to: Vector3, friend: CharacterBody3D) -> void
+## who is the first target when that is a wizard or an enemy, and null otherwise.
+@abstract func show_cast(from: Vector3, to: Vector3, who: CharacterBody3D) -> void
 
 
-## The wizards and the loose crates that the caster looks at with nothing in between.
+## The wizards, the enemies and the loose crates that the caster looks at with nothing in
+## between.
 func _in_aim(caster: CharacterBody3D, aim: Vector3, reach_m: float,
 		cone_cos: float) -> Array[PhysicsBody3D]:
 	var eye: Vector3 = Winch.eye_of(caster)
 	var off_aim: Dictionary[PhysicsBody3D, float] = {}
 	for node: Node in (get_tree().get_nodes_in_group(&"players")
+			+ get_tree().get_nodes_in_group(BaseEnemy.GROUP)
 			+ get_tree().get_nodes_in_group(&"grabbable")):
 		var body: PhysicsBody3D = node as PhysicsBody3D
 		var middle: Vector3 = AimRing.middle_of(body)
@@ -58,14 +60,17 @@ func _cos_off(eye: Vector3, aim: Vector3, body: PhysicsBody3D) -> float:
 	return (AimRing.middle_of(body) - eye).normalized().dot(aim)
 
 
-## Host only. That wizard flies off at this speed and falls over, and what it had in hands
-## flies off too.
-static func knock_over(wizard: CharacterBody3D, launch: Vector3) -> void:
-	CarryHands.of(wizard).release_held(launch)
-	wizard.call(&"trigger_tumble", launch, TUMBLE_S, true)
+## Host only. That wizard or enemy flies off at this speed and falls over, and what a wizard
+## had in hands flies off too.
+static func knock_over(who: CharacterBody3D, launch: Vector3) -> void:
+	if who is BaseEnemy:
+		(who as BaseEnemy).knock_over(launch)
+		return
+	CarryHands.of(who).release_held(launch)
+	who.call(&"trigger_tumble", launch, TUMBLE_S, true)
 
 
-## On its own feet or falling, and not on the winch's hook.
-func is_on_its_own(wizard: CharacterBody3D) -> bool:
-	return (not SeatController.of(wizard).is_seated()
-			and _rescue.fall_of(_crew.slot_of(wizard)) != RescueSync.Fall.HOOKED)
+## On its own feet or falling, and not on the winch's hook, as an enemy always is.
+func is_on_its_own(who: CharacterBody3D) -> bool:
+	return who is BaseEnemy or (not SeatController.of(who).is_seated()
+			and _rescue.fall_of(_crew.slot_of(who)) != RescueSync.Fall.HOOKED)

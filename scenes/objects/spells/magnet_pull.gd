@@ -49,8 +49,8 @@ func run(delta: float) -> bool:
 	return true
 
 
-## Who it is about to run into, or null.
-func wizard_ahead(delta: float) -> CharacterBody3D:
+## The wizard or enemy it is about to run into, or null.
+func who_is_ahead(delta: float) -> CharacterBody3D:
 	var hit: KinematicCollision3D = _body.move_and_collide(velocity * delta * 2.0, true)
 	return hit.get_collider() as CharacterBody3D if hit != null else null
 

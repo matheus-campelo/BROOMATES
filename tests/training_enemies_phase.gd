@@ -1,0 +1,123 @@
+class_name TrainingEnemiesPhase
+extends RefCounted
+## The part of local_training_check about the noises and the enemies: alone, one on the
+## island goes to whoever copies a spell there. With two players it hears the second one
+## run, and what the two of them carry and cast works on it.
+## Intent: issue #80 (the training on one PC can be played from start to end, by one and by
+## two players, as M3 grows), docs/GDD.md 5.1 for the noises, 3.4 for the spells and 3.5 for
+## the toaster.
+
+## In the open south of the parking lot.
+const POST: Vector3 = Vector3(4.0, 0.05, 2.0)
+const FROM_AN_ALTAR: Vector3 = Vector3(0.0, 0.1, 8.0)
+const BESIDE_M: float = 1.0
+const JUMP_M: float = 0.7
+const PUSH: int = 0
+const SWAP: int = 1
+const STUNNED: BaseEnemy.State = BaseEnemy.State.STUNNED
+
+var _check: RoomCheck
+var _world: Node
+var _arena: GreyboxArena
+var _enemies: EnemySync
+var _enemy: BaseEnemy
+
+
+func _init(check: RoomCheck) -> void:
+	_check = check
+	_world = check.current_scene
+	_arena = _world.get_node(^"GreyboxArena") as GreyboxArena
+	_enemies = _world.get_node(^"EnemySync") as EnemySync
+
+
+func waits_near(altar: SpellAltar) -> void:
+	_enemy = _enemies.add(0, altar.global_position + FROM_AN_ALTAR)
+
+
+func comes_to(altar: SpellAltar) -> void:
+	var off_m: Callable = func() -> float:
+		return _enemy.global_position.distance_to(altar.global_position)
+	await _check._until(func() -> bool: return off_m.call() < FROM_AN_ALTAR.z * 0.5)
+	_check._equal(off_m.call() < FROM_AN_ALTAR.z * 0.5, true,
+			"alone, an enemy of the island comes to the noise of a copy (%.1f m)" % off_m.call())
+
+
+func is_gone() -> void:
+	_check._equal(_check.get_nodes_in_group(BaseEnemy.GROUP), [], "and is gone on the next night")
+
+
+func play_with_two(p1: WizardPlayer, p2: WizardPlayer) -> void:
+	_enemy = _enemies.add(0, _lot(POST))
+	_enemy.data = _enemy.data.duplicate() as EnemyData
+	_enemy.data.idle_s = INF
+	await _hears_the_second_player_run(p2)
+	await _is_stunned_by_their_toaster(p2)
+	await _is_pushed_and_swapped(p1)
+	_enemies.clear()
+
+
+func _hears_the_second_player_run(p2: WizardPlayer) -> void:
+	_arena.place_wizard(p2, _lot(POST + Vector3(0.0, 0.0, 3.0)))
+	await _check._ticks(10)
+	RoomCheck.press_key(KEY_UP, true)
+	await _check._ticks(20)
+	var walking: BaseEnemy.State = _enemy.state
+	RoomCheck.press_key(KEY_SLASH, true)
+	await _check._until(func() -> bool: return _enemy.state != walking)
+	RoomCheck.press_key(KEY_SLASH, false)
+	RoomCheck.press_key(KEY_UP, false)
+	_check._equal([walking, _enemy.state], [BaseEnemy.State.IDLE, BaseEnemy.State.INVESTIGATE],
+			"with two, an enemy hears P2 run on their own keys, and not walk")
+
+
+func _is_stunned_by_their_toaster(p2: WizardPlayer) -> void:
+	var loot: LootSync = _world.get_node(^"LootSync") as LootSync
+	loot.lay_out([load("res://data/items/cursed_toaster.tres") as ItemData])
+	_enemy.put(_lot(POST))
+	_arena.place_wizard(p2, _lot(POST + Vector3(0.0, 0.0, 2.5)))
+	_arena.place_body(loot.loot[0], _lot(POST + Vector3(0.0, 1.0, 1.5)))
+	CarryHands.of(p2).grab_body(loot.loot[0])
+	await _check._ticks(10)
+	RoomCheck.press_key(KEY_M, true)
+	await _check._until(func() -> bool: return _enemy.state == STUNNED)
+	RoomCheck.press_key(KEY_M, false)
+	_check._equal(_enemy.state, STUNNED, "the toaster in P2's hands stuns it")
+	CarryHands.of(p2).force_drop()
+	loot.lay_out([])
+	_arena.place_wizard(p2, _lot(POST + Vector3(8.0, 0.0, 5.0)))  # out of the aim of P1
+
+
+func _is_pushed_and_swapped(p1: WizardPlayer) -> void:
+	var economy: EconomyManagerNode = _world.get_node(^"/root/EconomyManager") as EconomyManagerNode
+	economy.pages = {&"telekinetic_push": 2, &"swap": 2}
+	economy.equipped = [&"telekinetic_push", &"swap"]
+	var from: Vector3 = _lot(POST + Vector3(0.0, 0.0, 5.0))
+	await _cast(p1, from, PUSH)
+	_check._equal(_enemy.state, STUNNED, "a push of P1 knocks it over")
+	await _check._until(func() -> bool: return _enemy.state != STUNNED)
+	var flew_m: float = _enemy.global_position.distance_to(_lot(POST))
+	_check._equal(flew_m > 3.0, true, "and throws it away (%.1f m)" % flew_m)
+	await _check.create_timer(2.0).timeout
+	await _cast(p1, from, SWAP)
+	var top_m: float = 0.0
+	for tick: int in 30:
+		await _check._ticks(1)
+		top_m = maxf(top_m, _enemy.global_position.y - from.y)
+	_check._equal([p1.global_position.distance_to(_lot(POST)) < BESIDE_M,
+			_enemy.global_position.distance_to(from) < BESIDE_M, top_m < JUMP_M], [true, true, true],
+			"and in a swap the two of them trade places, without a jump (%.1f m)" % top_m)
+	economy.pages = {}
+	economy.equipped = []
+
+
+func _cast(p1: WizardPlayer, from: Vector3, spell: int) -> void:
+	_enemy.put(_lot(POST))
+	_arena.place_wizard(p1, from)
+	await _check._ticks(20)
+	(_world.get_node(^"SpellSync") as SpellSync).request_cast.rpc_id(
+			NetworkManagerNode.HOST_ID, spell, Vector3.FORWARD)
+	await _check._ticks(3)
+
+
+func _lot(there: Vector3) -> Vector3:
+	return (_world.get_node(^"Route/Island") as Node3D).to_global(there)

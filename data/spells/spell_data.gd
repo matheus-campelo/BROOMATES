@@ -12,7 +12,7 @@ extends Resource
 @export var cooldown: float
 ## The most charges of it that the group has in one night.
 @export var max_charges: int
-## Metres within which enemies hear it. The noise system of M3.6 reads it.
+## Metres within which enemies hear it.
 @export var noise_radius: float
 ## The SpellEffect that finds what it hits, does it and shows it.
 @export var scene_effect: PackedScene

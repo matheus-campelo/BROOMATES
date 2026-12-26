@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://data/enemies/enemy_data.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+patrol_mps = 2.0
+hurry_mps = 5.0
+patrol_m = 18.0
+idle_s = 2.0
+give_up_s = 40.0
+knocked_s = 2.0
+is_small = true

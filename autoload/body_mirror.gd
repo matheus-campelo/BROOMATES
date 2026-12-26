@@ -17,14 +17,7 @@ func _init(body: RigidBody3D) -> void:
 ## The host's side: where the body is now.
 static func snapshot_of(body: RigidBody3D, time: float, flags: int,
 		teleports: int = 0) -> BodySnapshot:
-	var snapshot: BodySnapshot = BodySnapshot.new()
-	snapshot.time = time
-	snapshot.position = body.global_position
-	snapshot.rotation = body.global_basis.get_rotation_quaternion()
-	snapshot.velocity = body.linear_velocity
-	snapshot.flags = flags
-	snapshot.teleports = teleports
-	return snapshot
+	return BodySnapshot.of(body, body.linear_velocity, time, flags, teleports)
 
 
 ## False for what is no news: older than the newest snapshot, or not a body at all.

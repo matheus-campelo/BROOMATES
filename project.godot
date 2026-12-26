@@ -21,6 +21,7 @@ EconomyManager="*res://autoload/economy_manager.gd"
 GameManager="*res://autoload/game_manager.gd"
 Voice="*res://scenes/voice/proximity_voice.tscn"
 SaveManager="*res://autoload/save_manager.gd"
+NoiseSystem="*res://autoload/noise_system.gd"
 
 [debug]
 
@@ -401,6 +402,10 @@ p2_camera_down={
 3d_physics/layer_9="winch_target"
 3d_physics/layer_10="vision_occluder"
 3d_physics/layer_11="metal_magnetic"
+
+[navigation]
+
+3d/default_cell_height=0.025
 
 [physics]
 
