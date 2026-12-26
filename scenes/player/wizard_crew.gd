@@ -11,6 +11,8 @@ signal guest_entered(peer_id: int)
 const MENU_PATH: String = "res://scenes/main/main_menu.tscn"
 const REMOTE_SCENE: PackedScene = preload("res://scenes/player/remote_wizard.tscn")
 const TICKS_PER_SEND: int = 2
+## Holds things for the second wizard of the same-PC training, who has no peer to write to.
+const PARTNER_ID: int = -1
 
 var _clock: RoomClock = RoomClock.new()
 var _my_slot: int = -1
@@ -67,12 +69,12 @@ func get_clock() -> float: return _clock.now
 func get_guests() -> Array[int]: return _referees.keys()
 
 
-func set_local_partner(partner: WizardPlayer) -> void:
-	_local_partner = partner
+func set_local_partner(partner: WizardPlayer) -> void: _local_partner = partner
 
 
 ## Null while this computer has not heard of that wizard.
-func wizard_of(peer_id: int) -> CharacterBody3D: return wizard_at(_net.slot_of(peer_id))
+func wizard_of(peer_id: int) -> CharacterBody3D:
+	return wizard_at(1 if peer_id == PARTNER_ID else _net.slot_of(peer_id))
 func wizard_at(slot: int) -> CharacterBody3D:
 	if slot == _my_slot: return _wizard
 	if slot == 1 and is_instance_valid(_local_partner): return _local_partner
@@ -81,6 +83,7 @@ func wizard_at(slot: int) -> CharacterBody3D:
 
 ## 0 for a wizard whose player left.
 func peer_of(wizard: Node) -> int:
+	if wizard != null and wizard == _local_partner: return PARTNER_ID
 	return _net.peer_at(slot_of(wizard)) if slot_of(wizard) >= 0 else 0
 
 

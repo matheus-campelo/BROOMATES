@@ -11,6 +11,7 @@ const LEAF: BaseMaterial3D = preload("res://assets/materials/island_leaf.tres")
 ## Flat tones, one that glows and a glass.
 const TERMINAL: PackedScene = preload("res://assets/models/hub_guild_terminal.glb")
 const PIGEON: PackedScene = preload("res://assets/models/enemy_pigeon.glb")
+const PANE: ShaderMaterial = preload("res://assets/materials/glass_stylized.tres")
 const PORTAL: ShaderMaterial = preload("res://assets/materials/arena_barrel.tres")
 const OFF: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 const ONLY_SHADOW: GeometryInstance3D.ShadowCastingSetting = \
@@ -32,6 +33,7 @@ func run(tree: SceneTree, equal: Callable) -> void:
 	_test_paint()
 	_test_model()
 	_test_box()
+	_test_glass()
 
 
 func _test_home(tree: SceneTree) -> void:
@@ -164,6 +166,22 @@ func _test_box() -> void:
 		if (faces[i + 2] - faces[i]).cross(faces[i + 1] - faces[i]).dot(middle) <= 0.0:
 			inward += 1
 	_equal.call([faces.size() / 3, inward], [44, 0], "All its triangles can be seen from outside")
+	root.free()
+
+
+## Intent: docs/CONTRACTS.md 10 (the market in the distance fits the budget of the home
+## island). Panes with the glass of M2.7 are one mesh, which is not drawn from afar.
+func _test_glass() -> void:
+	var root: Node3D = Node3D.new()
+	_piece(root, WOOD, Vector3.ZERO)
+	_piece(root, PANE, Vector3(3.0, 0.0, 0.0))
+	_piece(root, PANE, Vector3(6.0, 0.0, 0.0))
+	MeshMerge.merge(root)
+	var drawn: Array = root.get_children()
+	_equal.call(drawn.map(_look), [[MeshMerge.PAINT, OFF], [PANE, OFF], [MeshMerge.PAINT, ONLY_SHADOW]],
+			"All the glass is one mesh, without a shadow")
+	_equal.call(drawn.map(func(mesh: MeshInstance3D) -> float: return mesh.visibility_range_end),
+			[0.0, MeshMerge.GLASS_SHOW_M, 0.0], "From far away only the glass is not drawn")
 	root.free()
 
 
