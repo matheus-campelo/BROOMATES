@@ -186,9 +186,10 @@ func _the_shutter_waits_for_who_is_inside() -> void:
 func _the_register_rattles_on_the_way() -> void:
 	await _take(USER, REGISTER, YARD, "[F] Arremessar")
 	_noises.clear()
+	_put(USER, YARD + Vector3(0.0, 0.0, -2.0))
 	await _wait(1.0)
-	_equal([_noises, _probe.all_show("rattled")], [[], _in_each_game(false)], "whoever stands still with the register is quiet")
-	await _walk_to(USER, YARD + Vector3(0.0, 0.0, -6.0), 1.0, 2.0)
+	_equal([_noises, _probe.all_show("rattled")], [[], _in_each_game(false)], "put elsewhere or standing still with the register, nobody is heard")
+	await _walk_to(USER, YARD + Vector3(0.0, 0.0, -8.0), 1.0, 2.0)
 	await _all_show("rattled", true, "walking, its drawer rattles in every game")
 	_equal(_noises.size() > 1 and _noises.all(func(noise: Array) -> bool: return noise == [&"golden_register", 12.0]),
 			true, "and is heard from 12 m (%s)" % [_noises])
