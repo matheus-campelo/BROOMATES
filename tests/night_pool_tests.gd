@@ -49,6 +49,20 @@ func run(equal: Callable) -> void:
 	var average: float = float(coins) / pieces
 	equal.call(average > NEAR_35[0] and average < NEAR_35[1], true,
 			"a piece is worth about 35 coins on average (%.2f)" % average)
+	_test_more(equal)
+
+
+## docs/CONTRACTS.md 7.11: a highlight that the night does not have, and scrap.
+func _test_more(equal: Callable) -> void:
+	var wrong: int = 0
+	for night: int in NIGHTS:
+		var dice: RandomNumberGenerator = RandomNumberGenerator.new()
+		dice.seed = night
+		var there: Array[ItemData] = NightPool.draw(dice)
+		var added: Array[ItemData] = NightPool.more(3, there, dice)
+		var special: Array[ItemData] = added.filter(func(piece: ItemData) -> bool: return not piece.is_scrap)
+		wrong += int(added.size() != 3 or special.size() != 1 or special[0] in there)
+	equal.call(wrong, 0, "three more pieces are a highlight that was not there and two of scrap")
 
 
 func _sorted(seen: Dictionary[int, bool]) -> Array:

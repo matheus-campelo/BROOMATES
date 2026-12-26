@@ -11,6 +11,7 @@ const TEST_SCENE: PackedScene = preload("res://scenes/vehicles/broom_test.tscn")
 const COLD: Environment = preload("res://assets/environments/cold_storage_env.tres")
 const WARM: Environment = preload("res://assets/environments/base_world_env.tres")
 const MARKET: Environment = preload("res://assets/environments/market_env.tres")
+const BLACKOUT: Environment = preload("res://assets/environments/blackout_env.tres")
 const COLD_ROOM: PackedScene = preload("res://scenes/world/modules/module_06_cold_storage.tscn")
 
 var _check: Callable
@@ -133,12 +134,14 @@ func _check_light_there(scene: Node3D, is_cold: bool, where: String) -> void:
 			[not is_cold, like.background_mode, 1.0, true], where)
 
 
-## The way there only changes what is in MARKET_CHANGES, so nothing else may differ.
+## The way there only changes what is in MARKET_CHANGES, so nothing else may differ, with the
+## lights on or out.
 func _test_market_changes() -> void:
 	var differs: Array = MARKET.get_property_list().map(func(property: Dictionary) -> StringName:
 		return StringName(property["name"])).filter(func(property: StringName) -> bool:
 			return not property in [&"resource_path", &"resource_scene_unique_id", &"sky", &"adjustment_enabled"] \
-					and MARKET.get(property) != WARM.get(property))
+					and [MARKET, BLACKOUT].any(func(there: Environment) -> bool:
+						return there.get(property) != WARM.get(property)))
 	var expected: Array = Look.MARKET_CHANGES.duplicate()
 	differs.sort()
 	expected.sort()

@@ -80,6 +80,7 @@ visibility_range_end = 60.0
 
 [node name="Bulb" type="MeshInstance3D" parent="Use"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, -0.05, 0.22)
+cast_shadow = 0
 mesh = SubResource("SphereMesh_13")
 surface_material_override/0 = ExtResource("4")
 visibility_range_end = 60.0

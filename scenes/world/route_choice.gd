@@ -2,24 +2,31 @@ class_name RouteChoice
 extends Node
 ## Which of three routes the group flies tonight (GDD 2.1 and 4.2, CONTRACTS 7.11). The
 ## host draws them, any player picks at the Star Map until the broom leaves, and the same
-## choice is on every computer. Only one number and the pick travel.
+## choice is on every computer. Only one number and the pick travel. From the moment the
+## broom leaves until the next night, that route is what the night is like.
 ##
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- WizardCrew
 ##       |- HubIsland (Haven) > Office > StarMap
 ##       '- RouteChoice (Node, after all of them)
 
+## Look at tonight again. On every computer, and sometimes with nothing new in it.
+signal tonight_changed
+
 const ROUTES: int = 3
 const LIGHT: int = 1
 const HEAVY: int = 2
+## Not the gale: until it blows, no route may promise it (docs/PROGRESS.md, M3.4b).
 const MODIFIERS: Array[RouteModifierData] = [
 	preload("res://data/modifiers/pigeon_flocks.tres"),
 	preload("res://data/modifiers/fragile_loot.tres"),
-	preload("res://data/modifiers/gale.tres"),
 	preload("res://data/modifiers/blackout.tres"),
 	preload("res://data/modifiers/extra_inspectors.tres"),
 	preload("res://data/modifiers/open_cold_room.tres"),
 ]
+
+## All that the route does to this raid; nothing while the group is still home.
+var tonight: RouteModifierData = RouteModifierData.new()
 
 var _draw: int = 0
 ## The least risk, until somebody wants more.
@@ -89,5 +96,8 @@ func _tell(draw: int, picked: int) -> void:
 
 
 func _show() -> void:
-	_map.show_routes(routes_of(_draw, _game.cycle), _picked,
-			_game.phase == GameManagerNode.PREPARATION)
+	var routes: Array[Array] = routes_of(_draw, _game.cycle)
+	var is_open: bool = _game.phase == GameManagerNode.PREPARATION
+	_map.show_routes(routes, _picked, is_open)
+	tonight = RouteModifierData.joined([] if is_open else routes[_picked])
+	tonight_changed.emit()

@@ -18,24 +18,29 @@ extends Node3D
 ## The mood (docs/ART_DIRECTION.md section 3) is chosen the same way, with
 ## `-- --mood=cold` or [member mood], and works in both presets. In the cold
 ## storage the sun is off: only lamps light it. In the supermarket the sun is stronger
-## and the shadows darker, so the neons show.
+## and the shadows darker, so the neons show. In a blackout the supermarket has no sun and
+## hardly any sky (Blackout).
 
 enum Preset { MEDIUM, LOW }
-enum Mood { WARM, COLD, MARKET }
+enum Mood { WARM, COLD, MARKET, BLACKOUT }
 
 const ENVIRONMENTS: Dictionary[Mood, Environment] = {
 	Mood.WARM: preload("res://assets/environments/base_world_env.tres"),
 	Mood.COLD: preload("res://assets/environments/cold_storage_env.tres"),
 	Mood.MARKET: preload("res://assets/environments/market_env.tres"),
+	Mood.BLACKOUT: preload("res://assets/environments/blackout_env.tres"),
 }
 const MOOD_ARGS: Dictionary[String, Mood] = {
-	"--mood=cold": Mood.COLD, "--mood=market": Mood.MARKET}
+	"--mood=cold": Mood.COLD, "--mood=market": Mood.MARKET, "--mood=blackout": Mood.BLACKOUT}
 const OPEN_SKY: ShaderMaterial = preload("res://assets/environments/open_sky.tres")
 
-## All that tells the supermarket's environment from the home island's.
+## All that tells the supermarket's environment, in a blackout or not, from the home island's.
 const MARKET_CHANGES: Array[StringName] = [&"ambient_light_energy", &"glow_intensity",
-	&"fog_light_color", &"adjustment_contrast"]
-const MARKET_SUN: float = 1.35
+	&"fog_light_color", &"adjustment_contrast", &"background_energy_multiplier",
+	&"ambient_light_color", &"ambient_light_sky_contribution"]
+## Of the home island's.
+const SUNS: Dictionary[Mood, float] = {
+	Mood.WARM: 1.0, Mood.COLD: 0.0, Mood.MARKET: 1.35, Mood.BLACKOUT: 0.0}
 ## How much of the light is left for eyes that just came into another one.
 const DIMMEST: float = 0.2
 
@@ -104,8 +109,7 @@ func apply_preset(value: Preset) -> void:
 		# Sombra direcional e o custo fixo mais caro da arena greybox;
 		# no LOW ela desliga inteira (sem PSSM "baratinho" escondido).
 		_sun.shadow_enabled = not low
-		_sun.visible = mood != Mood.COLD
-		_sun.light_energy = _sun_energy * (MARKET_SUN if mood == Mood.MARKET else 1.0)
+		_shine(SUNS[mood])
 		if not low:
 			_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 			_sun.directional_shadow_max_distance = MEDIUM_SHADOW_MAX_DISTANCE
@@ -139,14 +143,21 @@ func _low(environment: Environment) -> Environment:
 	return low
 
 
-## The light between the home island (0) and the supermarket (1), for who is on the way.
-## Only under the open sky, whose environment is this scene's own copy.
-func blend_market(amount: float) -> void:
+## The light between the home island (0) and the supermarket (1), which is in the mood
+## market, for who is on the way. Only under the open sky, whose environment is this scene's
+## own copy.
+func blend_market(amount: float, market: Mood = Mood.MARKET) -> void:
 	var environment: Environment = ($WorldEnvironment as WorldEnvironment).environment
 	for change: StringName in MARKET_CHANGES:
 		environment.set(change, lerp(ENVIRONMENTS[Mood.WARM].get(change),
-				ENVIRONMENTS[Mood.MARKET].get(change), amount))
-	_sun.light_energy = _sun_energy * lerpf(1.0, MARKET_SUN, amount)
+				ENVIRONMENTS[market].get(change), amount))
+	_shine(lerpf(SUNS[Mood.WARM], SUNS[market], amount))
+
+
+## Out, and not only at 0, or its shadows would still be drawn.
+func _shine(share: float) -> void:
+	_sun.light_energy = _sun_energy * share
+	_sun.visible = share > 0.0
 
 
 ## From 0, eyes used to the light, to 1. Only under the open sky, like blend_market.

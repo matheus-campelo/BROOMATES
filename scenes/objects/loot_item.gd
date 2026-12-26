@@ -1,10 +1,10 @@
 class_name LootItem
 extends SharedCrate
 ## A piece of loot, carried and stowed like any crate and sold at the end of the night
-## (NightSale). Which one it is tonight, or none, comes from its data, shape and all. A hit
-## above what the data bears takes integrity from it (GDD 3.3), and some do more than being
-## sold (ItemUse): only the host judges both, and the others hear of them with the item's
-## place (CONTRACTS 7.5).
+## (NightSale). Which one it is tonight, or none, comes from its data, shape and all, and its
+## price from the route too. A hit above what the data bears takes integrity from it (GDD 3.3),
+## and some do more than being sold (ItemUse): only the host judges both, and the others hear
+## of them with the item's place (CONTRACTS 7.5).
 ##
 ## Tree: LootItem (RigidBody3D, layers grabbable_loot and winch_target, and metal_magnetic
 ##       when its data says so, group grabbable)
@@ -37,6 +37,11 @@ const KIND_SHIFT: int = 8
 var data: ItemData = null
 ## Host only: the peer id of whoever had it in hands last, 0 for nobody tonight.
 var last_holder: int = 0
+## RouteChoice.tonight, which LootSync brings.
+var route: RouteModifierData = RouteModifierData.new():
+	set(value):
+		route = value
+		_price()
 
 var _shape: Node3D = null
 var _use: ItemUse = null
@@ -84,8 +89,7 @@ func dress(new_data: ItemData) -> void:
 	add_child(_shape)
 	mass = data.weight_kg / BroomCargo.CARGO_KG_PER_MASS
 	set_meta(&"heavy", data.requires_two_hands)
-	set_meta(&"score_value", data.base_value)
-	_worth = worth()
+	_price()
 	if multiplayer.is_server():
 		_hits = FragileHits.new(data.impact_damage_speed)
 		_hits.hit.connect(_on_hit)
@@ -108,6 +112,14 @@ func _physics_process(delta: float) -> void:
 			_use.is_on = _use.is_on and is_whole
 		set_meta(TOOL, is_whole and not _use.words.is_empty())
 	_notice_loss()
+
+
+## A new price is not a loss, so nobody sees coins fly off.
+func _price() -> void:
+	if data != null:
+		set_meta(&"score_value", roundi(data.base_value * route.loot_value_mult))
+	set_meta(ItemWorth.STURDINESS, route.loot_integrity_mult)
+	_worth = worth()
 
 
 func worth() -> int:
@@ -152,8 +164,7 @@ func _notice_loss() -> void:
 func _on_hit(_at: Vector3, change: Vector3) -> void:
 	if _soft_left_s > 0.0:
 		return
-	var loss: float = (change.length() - data.impact_damage_speed) * LOSS_PER_MPS
-	ItemWorth.set_integrity(self, snappedf(ItemWorth.integrity_of(self) - loss, ItemWorth.PERCENT))
+	ItemWorth.wear(self, (change.length() - data.impact_damage_speed) * LOSS_PER_MPS)
 	noise_made.emit(data.noise_on_break)
 
 

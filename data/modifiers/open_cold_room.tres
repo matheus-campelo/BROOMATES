@@ -9,3 +9,5 @@ display_name = "Câmara Fria Aberta"
 description = "mais loot, Manequins ativos"
 risk = 2
 tier_min = 2
+extra_loot = 3
+extra_mannequins = 2

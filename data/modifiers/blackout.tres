@@ -8,3 +8,4 @@ id = &"blackout"
 display_name = "Apagão"
 description = "só lanternas e torradeiras"
 risk = 2
+blackout_enabled = true

@@ -8,3 +8,4 @@ id = &"extra_inspectors"
 display_name = "Fiscal Reforçado"
 description = "mais Fiscais na patrulha"
 risk = 2
+extra_inspectors = 2
