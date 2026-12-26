@@ -28,15 +28,14 @@ static func add(night: Dictionary[String, Variant]) -> void:
 static func _takes(file: FileAccess, night: Dictionary[String, Variant]) -> bool:
 	var start: int = file.get_length()
 	file.seek_end()
-	if start == 0:
-		file.store_csv_line(COLUMNS, SEPARATOR)
-	file.store_csv_line(PackedStringArray(Array(COLUMNS).map(
+	var is_stored: bool = start > 0 or file.store_csv_line(COLUMNS, SEPARATOR)
+	is_stored = is_stored and file.store_csv_line(PackedStringArray(Array(COLUMNS).map(
 			func(column: String) -> String: return str(night[column]))), SEPARATOR)
-	# Godot answers that it stored what still waits in memory. A full disk only shows in how long
+	# Godot answers true for what still waits in memory too. A full disk only shows in how long
 	# the file is once it had to be written.
 	var end: int = file.get_position()
 	file.flush()
-	if file.get_length() == end:
+	if is_stored and file.get_length() == end:
 		return true
 	# Half a line would run into the next night's.
 	file.resize(start)

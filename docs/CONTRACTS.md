@@ -1251,6 +1251,7 @@ Nada delas trafega: cada computador as tira do que já sabe.
   Perto deles, a até 12 m, a música do jogo toca devagar e desafinada, como em elevador.
 - **A placa de cada rádio** mostra o último aviso: em casa, um dos cinco recados da A.R.C.A., um por noite, ou o da Expedição Diária quando o grupo a escolhe; na viagem, os modificadores da rota; no fim, o fechamento.
 - **Anúncios:** na saída da vassoura, o `announcement` de cada modificador da rota (§4), um a cada 6 s; e, com 60 s de tempestade pela frente, o fechamento da loja.
+  O fechamento passa na frente, e o que faltava da rota vem depois dele. Voltar para casa cala o resto.
   Cada um toca o ding-dong e a voz de alto-falante para todos, onde estiverem, e vira legenda sem seta (§7.8).
   Quem entra no meio da viagem ouve os da rota ao chegar, só depois de o host contar qual é, e no último minuto encontra o fechamento já na placa.
 - **Modificador novo** precisa do seu `announcement`, em duas linhas curtas.

@@ -34,6 +34,8 @@ const DRIFT_HZ: float = 0.35
 
 var _told: Array = []
 var _is_closing: bool = false
+## Still to be announced, in this order.
+var _waiting: Array[String] = []
 var _announcing: Tween = null
 var _muzak: Array[AudioStreamPlayer3D] = []
 var _time_s: float = 0.0
@@ -63,6 +65,8 @@ func _follow_route() -> void:
 	if _game.phase != GameManagerNode.EXPEDITION:
 		_told = []
 		_is_closing = false
+		_waiting.clear()
+		_announce()
 		_show(DAILY if _game.daily > 0 else AT_HOME[_game.nights % AT_HOME.size()])
 	elif _told != _routes.flown:
 		_told = _routes.flown
@@ -70,17 +74,20 @@ func _follow_route() -> void:
 			return modifier.announcement)
 		if not _is_closing:
 			_show("\n".join(words))
-		_announce(words)
+		_waiting.append_array(words)
+		if _announcing == null or not _announcing.is_running():
+			_announce()
 
 
 ## Whoever enters in the last minute finds the closing on the board like everybody, but the 60
-## seconds of the announcement are gone.
+## seconds of the announcement are gone. The host may tell somebody new the same second twice.
 func _follow_storm(seconds_left: float) -> void:
+	if int(seconds_left) == CLOSING_S and not _is_closing:
+		_waiting.push_front(CLOSING)
+		_announce()
 	_is_closing = seconds_left <= CLOSING_S
 	if _is_closing:
 		_show(CLOSING)
-	if int(seconds_left) == CLOSING_S:
-		_announce([CLOSING])
 
 
 func _show(words: String) -> void:
@@ -88,12 +95,15 @@ func _show(words: String) -> void:
 		(radio.get_node(^"News") as Label3D).text = words
 
 
-func _announce(all: Array) -> void:
+## The first of those that wait, over whatever is on, and then the others in turn.
+func _announce() -> void:
 	if _announcing != null:
 		_announcing.kill()
+	if _waiting.is_empty():
+		return
 	_announcing = create_tween()
-	for words: String in all:
-		_announcing.tween_callback(_audio.announce.bind(&"radio_chime", words))
-		_announcing.tween_interval(VOICE_AFTER_S)
-		_announcing.tween_callback(_audio.play_ui.bind(&"radio_voice"))
-		_announcing.tween_interval(APART_S - VOICE_AFTER_S)
+	_announcing.tween_callback(func() -> void: _audio.announce(&"radio_chime", _waiting.pop_front()))
+	_announcing.tween_interval(VOICE_AFTER_S)
+	_announcing.tween_callback(_audio.play_ui.bind(&"radio_voice"))
+	_announcing.tween_interval(APART_S - VOICE_AFTER_S)
+	_announcing.tween_callback(_announce)

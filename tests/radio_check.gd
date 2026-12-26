@@ -28,6 +28,7 @@ func _run() -> void:
 	await _at_home_the_boards_have_news()
 	await _it_announces_the_route()
 	await _it_announces_the_closing()
+	await _the_closing_goes_first_and_takes_nothing_away()
 	_all_its_words_fit_on_the_board()
 	_the_notes_can_be_read()
 	await _close_island("RADIO")
@@ -52,8 +53,7 @@ func _at_home_the_boards_have_news() -> void:
 func _it_announces_the_route() -> void:
 	NightRoutes.pick(_choice(), 1, RISKY)
 	_game.depart()
-	var words: Array = RISKY.map(func(id: StringName) -> String:
-		return (load("res://data/modifiers/%s.tres" % id) as RouteModifierData).announcement)
+	var words: Array = _words_of_the_route()
 	await _until(func() -> bool: return _heard.size() == 1)
 	_equal([_heard, _on_screen()], [[words[0]], {words[0]: false}],
 			"off they go, and the first modifier is announced, in a caption that points nowhere")
@@ -71,6 +71,35 @@ func _it_announces_the_closing() -> void:
 	_equal(_heard, [], "with more than a minute to go it says nothing")
 	await _until(func() -> bool: return not _heard.is_empty())
 	_equal([_heard, "60 segundos" in _news()], [[_news()], true], "a minute before the storm it announces the closing")
+
+
+## For whoever enters around the last minute, when the route is news too and the host tells it
+## before or after the clock. Until then a guest knows of no day, and so of no route.
+func _the_closing_goes_first_and_takes_nothing_away() -> void:
+	var words: Array = _words_of_the_route()
+	var first: Array = [RadioFenda.CLOSING] + words
+	await _enters(62.0, func(clock: Callable, route: Callable) -> void: route.call(); clock.call())
+	_equal(_heard, [words[0], RadioFenda.CLOSING, words[1]], "the closing cuts in, and the second modifier comes after it")
+	await _enters(60.0, func(clock: Callable, route: Callable) -> void: route.call(); clock.call())
+	_equal(_heard, first, "the route and the closing at once: the closing first, and all of them")
+	await _enters(60.0, func(clock: Callable, route: Callable) -> void: clock.call(); route.call())
+	_equal(_heard, first, "the same when the clock is told before the route")
+
+
+func _enters(seconds_left: float, tell: Callable) -> void:
+	_game.start_night(1, 1)
+	_choice().set(&"_day", 0)
+	_heard.clear()
+	_game.depart()
+	# The clock twice: once for everybody and once for who enters.
+	tell.call(func() -> void: _game.call_storm(seconds_left); _game.tell_storm(1),
+			NightRoutes.pick.bind(_choice(), 1, RISKY))
+	await _until(func() -> bool: return _heard.size() == 3, NEXT_S * 2.0)
+
+
+func _words_of_the_route() -> Array:
+	return RISKY.map(func(id: StringName) -> String:
+		return (load("res://data/modifiers/%s.tres" % id) as RouteModifierData).announcement)
 
 
 ## The two longest of a route are together on it.

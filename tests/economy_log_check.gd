@@ -67,7 +67,8 @@ func _two_keep_a_page() -> void:
 ## The chest is gone when they come home, but it was there to be found. The third is in the room
 ## when the broom leaves, still loading the match.
 func _three_on_the_daily_with_a_chest() -> void:
-	_game.visit(RouteChoice.today())
+	var day: int = RouteChoice.today()
+	_game.visit(day)
 	_routes_of_night()._tell(DRAW, RouteChoice.DAILY)
 	var chest: Node = Node.new()
 	chest.add_to_group(&"balloon_chests")
@@ -79,7 +80,7 @@ func _three_on_the_daily_with_a_chest() -> void:
 	await _enter_with(3)
 	_come_home_with([BOTTLES])
 	await _sells("3;1;2;%s;1;0;0;0;45;45;235;0;900;night;1" % _names(
-			RouteChoice.daily_route(RouteChoice.today())), "three, on a Daily Expedition with a balloon chest")
+			RouteChoice.daily_route(day)), "three, on a Daily Expedition with a balloon chest")
 
 
 func _one_of_three_drops_out() -> void:
