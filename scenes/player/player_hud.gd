@@ -1,18 +1,17 @@
 class_name PlayerHud
 extends CanvasLayer
-## HUD minimo do mago (sem menus em tela cheia durante a acao, GDD §1.3 e §7).
-## Reticulo, estamina (oculta cheia), carga de arremesso, prompt contextual
-## (texto decidido pela arena), objetivo e titulo BROOMMATES, sob tema
-## proprio (HudTheme). Widgets de voo (turbo/pouso/toast de negacao) vivem
-## em HudFlightWidgets e consomem sinais existentes via handlers ligados
-## pela arena (GreyboxArena._bind_juice). Aqui so apresenta (sem ler
-## Input/estado). Criados em codigo: sem editar wizard_player.tscn.
+## HUD minimo do mago (GDD §1.3 e §7): reticulo, estamina, arremesso,
+## prompt, objetivo e titulo (so na abertura), sob HudTheme. Widgets de
+## voo vivem em HudFlightWidgets. Aqui so apresenta (sem ler Input);
+## criados em codigo, sem editar wizard_player.tscn.
 
 const RETICLE_IDLE_COLOR: Color = Color(1.0, 1.0, 1.0, 0.55)
 const RETICLE_ACTIVE_COLOR: Color = Color(1.0, 0.9, 0.45, 0.95)
 const PROMPT_MAIN_COLOR: Color = Color(1.0, 0.98, 0.9, 1.0)
 const DENIED_COLOR: Color = HudFlightWidgets.DENIED_COLOR
 const NEWS_SEC: float = 3.0
+const TITLE_HOLD_SEC: float = 4.0  # titulo so na abertura, fora do gameplay
+const TITLE_FADE_SEC: float = 0.8
 ## Espelha Broom.LandingState via HudFlightWidgets (ordem travada).
 const LANDING_AIRBORNE: int = HudFlightWidgets.LANDING_AIRBORNE
 const LANDING_APPROACH: int = HudFlightWidgets.LANDING_APPROACH
@@ -24,6 +23,7 @@ var _prompt_main: String = ""
 var _prompt_sub: String = ""
 var _title_label: Label = null
 var _objective_label: Label = null
+var _title_age_sec: float = 0.0
 var _flight: HudFlightWidgets = HudFlightWidgets.new()
 var _darkness: ColorRect = ColorRect.new()
 
@@ -81,7 +81,7 @@ func _ready() -> void:
 	_objective_label = HudFlightWidgets.make_label("ObjectiveLabel", 26,
 			PROMPT_MAIN_COLOR)
 	_objective_label.add_theme_stylebox_override(&"normal",
-			HudTheme.label_panel_style())
+			HudTheme.critical_panel_style())
 	_objective_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_objective_label.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	_objective_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
@@ -91,6 +91,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_flight.process(delta)
+	if _title_label != null and _title_label.visible:
+		_title_age_sec += delta
+		var fade: float = (_title_age_sec - TITLE_HOLD_SEC) / TITLE_FADE_SEC
+		if fade >= 1.0:
+			_title_label.visible = false
+			_place_objective()
+		elif fade > 0.0:
+			_title_label.modulate.a = 1.0 - fade
 
 
 # --- Consumidores dos sinais de voo (ligados pela arena) -----------------
@@ -192,7 +200,8 @@ func _place_objective() -> void:
 	var width: float = _objective_label.get_combined_minimum_size().x
 	var left: float = ((_objective_label.get_parent() as Control).size.x - width) * 0.5
 	var title: Rect2 = _title_label.get_rect()
-	var top: float = 16.0 if left >= title.end.x + 8.0 else title.end.y + 8.0
+	var clear: bool = not _title_label.visible or left >= title.end.x + 8.0
+	var top: float = 16.0 if clear else title.end.y + 8.0
 	_objective_label.offset_top = top
 	_objective_label.offset_bottom = top
 
