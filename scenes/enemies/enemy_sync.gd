@@ -9,15 +9,20 @@ extends Node
 ##       |- Route > Island, GeneratedModules; PuzzleSync; TrapSync, all in the group enemy_ground
 ##       '- EnemySync (Node, after all of them)
 ##            |- Ground (NavigationRegion3D: what they can walk on, baked on the host only)
+##            |- Air (FlightPath: the same for whoever flies)
 ##            '- BaseEnemy, one for each enemy
 
-## An enemy travels with its place in this list. M3.7 and M3.8 add theirs.
-const KINDS: Array[PackedScene] = [preload("res://scenes/enemies/base_enemy.tscn")]
+## An enemy travels with its place in this list, which has the order of Kind.
+enum Kind { PLAIN, PIGEON, INSPECTOR }
+
+const KINDS: Array[PackedScene] = [preload("res://scenes/enemies/base_enemy.tscn"),
+		preload("res://scenes/enemies/variants/pigeon.tscn"),
+		preload("res://scenes/enemies/variants/inspector.tscn")]
 
 ## By number, which no other enemy of this room ever gets again.
 var _enemies: Dictionary[int, BaseEnemy] = {}
 var _last_number: int = 0
-## Host only: the seed of the island that Ground was baked from.
+## Host only: the seed of the island that Ground and Air were baked from.
 var _ground_seed: int = 0
 ## On a guest's computer: the host's time of the newest news.
 var _told_at: float = -1.0
@@ -26,6 +31,7 @@ var _told_at: float = -1.0
 @onready var _crew: WizardCrew = $"../WizardCrew"
 @onready var _route: Route = $"../Route"
 @onready var _ground: NavigationRegion3D = $Ground
+@onready var _air: FlightPath = $Air
 
 
 func _ready() -> void:
@@ -50,6 +56,7 @@ func add(kind: int, place: Vector3) -> BaseEnemy:
 	if _ground_seed != _route.island_builder.base_seed:
 		_ground_seed = _route.island_builder.base_seed
 		_ground.bake_navigation_mesh(false)
+		_air.bake_navigation_mesh(false)
 	_last_number += 1
 	var enemy: BaseEnemy = _create(_last_number, kind, place)
 	enemy.post = place
@@ -113,5 +120,5 @@ func share_enemies(time: float, places: Dictionary[int, PackedByteArray]) -> voi
 		if place == null:
 			continue
 		if not _enemies.has(number):
-			_create(number, place.flags >> BaseEnemy.KIND_SHIFT, place.position).follow_host()
+			_create(number, BaseEnemy.kind_in(place.flags), place.position).follow_host()
 		_enemies[number].receive(place, RoomClock.real())

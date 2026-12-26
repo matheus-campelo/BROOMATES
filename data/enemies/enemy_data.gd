@@ -2,6 +2,15 @@ class_name EnemyData
 extends Resource
 ## One kind of enemy (GDD 5.1, schema in CONTRACTS 4). A guess until the telemetry of M3.11.
 
+@export_group("The night")
+## How many of them there are each night (NightEnemies), and the group of the places where
+## they start, one each.
+@export var per_night: int
+@export var spots: StringName
+@export_group("Eyes")
+## How far it sees, and how wide in front of it.
+@export var sight_m: float
+@export_range(0.0, 360.0) var sight_deg: float
 @export_group("Going about")
 ## Metres per second: on its rounds, and running to a noise right beside it. A fainter
 ## noise is worth a speed in between.

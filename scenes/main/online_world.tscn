@@ -43,6 +43,8 @@
 [ext_resource type="Resource" path="res://data/spells/chaotic_magnet.tres" id="44"]
 [ext_resource type="Script" path="res://scenes/player/sprint_noise.gd" id="45"]
 [ext_resource type="Script" path="res://scenes/enemies/enemy_sync.gd" id="46"]
+[ext_resource type="Script" path="res://scenes/enemies/night_enemies.gd" id="47"]
+[ext_resource type="Script" path="res://scenes/enemies/variants/flight_path.gd" id="48"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -58,6 +60,16 @@ geometry_source_group_name = &"enemy_ground"
 cell_height = 0.025
 agent_height = 1.75
 agent_max_climb = 0.075
+
+[sub_resource type="NavigationMesh" id="NavigationMesh_air"]
+geometry_parsed_geometry_type = 1
+geometry_collision_mask = 65
+geometry_source_geometry_mode = 1
+geometry_source_group_name = &"enemy_ground"
+cell_height = 0.025
+agent_height = 3.4
+agent_max_climb = 0.075
+region_min_size = 20.0
 
 [node name="OnlineWorld" instance=ExtResource("1")]
 open_sky = true
@@ -245,6 +257,13 @@ script = ExtResource("46")
 
 [node name="Ground" type="NavigationRegion3D" parent="EnemySync"]
 navigation_mesh = SubResource("NavigationMesh_ground")
+
+[node name="Air" type="NavigationRegion3D" parent="EnemySync"]
+navigation_mesh = SubResource("NavigationMesh_air")
+script = ExtResource("48")
+
+[node name="NightEnemies" type="Node3D" parent="."]
+script = ExtResource("47")
 
 [node name="SpellSync" type="Node" parent="."]
 script = ExtResource("23")

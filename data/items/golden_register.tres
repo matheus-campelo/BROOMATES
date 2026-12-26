@@ -12,6 +12,7 @@ weight_kg = 18.0
 requires_two_hands = false
 is_metal = true
 is_scrap = false
+is_shiny = true
 impact_damage_speed = 4.0
 noise_on_carry = 12.0
 noise_on_break = 15.0

@@ -72,8 +72,11 @@ func _blow(body: Node3D) -> void:
 			body as PhysicsBody3D, WinchAim.WALL_LAYER_BIT):
 		return
 	var wizard: WizardPlayer = body as WizardPlayer
+	var enemy: BaseEnemy = body as BaseEnemy
 	var loose: RigidBody3D = body as RigidBody3D
 	if wizard != null:
 		wizard.air.push += push
+	elif enemy != null:
+		enemy.push += push
 	elif loose != null and not loose.freeze and (body is DetachedProp or multiplayer.is_server()):
 		loose.apply_central_force(push * loose.mass)

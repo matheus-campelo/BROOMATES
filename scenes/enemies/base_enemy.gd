@@ -9,15 +9,17 @@ extends CharacterBody3D
 ##       |- Visual (Node3D: a variant puts its model in here)
 ##       '- NavigationAgent3D
 ## A variant inherits this scene with an EnemyData of its own and overrides _act for what it
-## does in CHASE and ATTACK, which nothing in here starts.
+## does in CHASE and ATTACK, which nothing in here starts, and _move when it does not walk.
 
 signal state_changed(state: State)
 
 enum State { IDLE, PATROL, INVESTIGATE, CHASE, ATTACK, STUNNED }
 
 const GROUP: StringName = &"enemies"
-## A state fits in the flags of a snapshot below the kind.
+## In the flags of a snapshot: the state, the kind above it, and above both what only that
+## kind has to say.
 const KIND_SHIFT: int = 3
+const MORE_SHIFT: int = 7
 ## A wizard's (WizardPlayer), so that a push sends both as far.
 const GRAVITY: float = 18.0
 const MPS2: float = 20.0
@@ -30,9 +32,8 @@ const FLOOR_GAP_M: float = 0.001
 ## footbridge through the void, but it never gets that near to one where a wizard stands.
 const CORNER_M: float = 0.4
 const TAKEN_CORNER_M: float = 0.8
-## How long it tries one side of whoever is in its way before the other: the nearer one may
-## end at a wall.
-const SIDE_S: float = 2.0
+## What the wind of a fan (m/s2) makes of its speed: nobody walks against it.
+const BLOWN_S: float = 0.45
 
 @export var data: EnemyData
 
@@ -41,6 +42,8 @@ var state: State = State.IDLE
 var kind: int = 0
 ## Where its rounds start, and where it comes back to after a fall off the island.
 var post: Vector3 = Vector3.ZERO
+## m/s2, for one tick, like a wizard's (WizardAir).
+var push: Vector3 = Vector3.ZERO
 
 var _state_s: float = 0.0
 var _pace: float = 0.0
@@ -48,10 +51,7 @@ var _stunned_s: float = 0.0
 var _afloat_s: float = 0.0
 var _teleports: int = 0
 var _was_put: bool = false
-## The way away from the wizard it touches, if any, by which side it goes past, and since when.
-var _from_wizard: Vector3 = Vector3.ZERO
-var _side: float = 1.0
-var _blocked_s: float = 0.0
+var _detour: EnemyDetour = EnemyDetour.new()
 ## Only on a guest's computer.
 var _buffer: SnapshotBuffer = SnapshotBuffer.new()
 
@@ -70,20 +70,28 @@ func _physics_process(delta: float) -> void:
 	_state_s += delta
 	_stunned_s -= delta
 	_afloat_s -= delta
-	var way: Vector3 = _act()
+	_move(_act() + push * BLOWN_S, delta)
+	push = Vector3.ZERO
+	if global_position.y < GreyboxArena.KILL_Y:
+		put(post)
+
+
+## Host only: on its feet, or falling.
+func _move(way: Vector3, delta: float) -> void:
+	_turn_to(way, delta)
 	if is_on_floor():
 		velocity.x = move_toward(velocity.x, way.x, MPS2 * delta)
 		velocity.z = move_toward(velocity.z, way.z, MPS2 * delta)
-	if not way.is_zero_approx():
-		rotation.y = rotate_toward(rotation.y, atan2(-way.x, -way.z), TURN_RAD_S * delta)
-	if is_on_floor():
 		position.y += FLOOR_GAP_M
 	velocity.y -= GRAVITY * (WizardAir.ADRIFT_GRAVITY if _afloat_s > 0.0 else 1.0) * delta
 	move_and_slide()
 	if not way.is_zero_approx():
 		_meet_what_moves(way)
-	if global_position.y < GreyboxArena.KILL_Y:
-		put(post)
+
+
+func _turn_to(way: Vector3, delta: float) -> void:
+	if Vector2(way.x, way.z).length() > 0.01:
+		rotation.y = rotate_toward(rotation.y, atan2(-way.x, -way.z), TURN_RAD_S * delta)
 
 
 ## Host only, once per tick: which way it wants to go along the ground, and how fast.
@@ -95,12 +103,29 @@ func _act() -> Vector3:
 				_go_to(post + Vector3(aside.x, 0.0, aside.y), data.patrol_mps, State.PATROL)
 		State.PATROL, State.INVESTIGATE:
 			if not _has_arrived() and _state_s < data.give_up_s:
-				return _past_who_is_there(_agent.get_next_path_position() - global_position) * _pace
+				return _along() * _pace
 			_enter(State.IDLE)
 		State.STUNNED:
 			if _stunned_s <= 0.0 and is_on_floor():
 				_enter(State.IDLE)
 	return Vector3.ZERO
+
+
+## Host only: near enough, in front of it, and with no wall in between.
+func _sees(body: PhysicsBody3D) -> bool:
+	var eye: Vector3 = global_position + Vector3.UP * height()
+	var way: Vector3 = AimRing.middle_of(body) - eye
+	var ahead: float = (-global_basis.z).dot((way * Vector3(1.0, 0.0, 1.0)).normalized())
+	return (way.length() <= data.sight_m and ahead >= cos(deg_to_rad(data.sight_deg * 0.5))
+			and WinchAim.is_free(get_world_3d(), eye, eye + way, body, WinchAim.WALL_LAYER_BIT))
+
+
+## Which way its path goes on from here.
+func _along() -> Vector3:
+	var way: Vector3 = _agent.get_next_path_position() - global_position
+	way = (way * Vector3(1.0, 0.0, 1.0)).normalized()
+	_agent.path_desired_distance = TAKEN_CORNER_M if _detour.is_needed(way) else CORNER_M
+	return _detour.past(way, get_physics_process_delta_time())
 
 
 ## The agent alone would never say so of a place just within its target_desired_distance of the
@@ -110,35 +135,16 @@ func _has_arrived() -> bool:
 			or global_position.distance_to(_agent.get_final_position()) < CORNER_M)
 
 
-## Its path goes around the island, but not around a wizard: it walks along whoever it touches,
-## first by the side that is nearer to where it goes. Enemies walk through one another, or two
-## that meet in a doorway would keep each other there.
-func _past_who_is_there(way: Vector3) -> Vector3:
-	way = (way * Vector3(1.0, 0.0, 1.0)).normalized()
-	var is_blocked: bool = way.dot(_from_wizard) < 0.0
-	_agent.path_desired_distance = TAKEN_CORNER_M if is_blocked else CORNER_M
-	if not is_blocked:
-		return way
-	var along: Vector3 = _from_wizard.cross(Vector3.UP).normalized()
-	if _blocked_s <= 0.0:
-		_side = 1.0 if along.dot(way) >= 0.0 else -1.0
-	_blocked_s += get_physics_process_delta_time()
-	if _blocked_s > SIDE_S:
-		_blocked_s = 0.001
-		_side = -_side
-	return (along * _side - _from_wizard * 0.4).normalized()  # leaning on it, or it lets go at once
-
-
 ## Loot, crates and carts go ahead of it, not aside: between two shelves a big one would jam.
 ## None of it breaks, or that noise would call back whoever made it.
 func _meet_what_moves(way: Vector3) -> void:
 	way = way.normalized()
-	_from_wizard = Vector3.ZERO
+	_detour.from_wizard = Vector3.ZERO
 	for index: int in get_slide_collision_count():
 		var hit: KinematicCollision3D = get_slide_collision(index)
 		for contact: int in hit.get_collision_count():
 			if hit.get_collider(contact) is WizardPlayer:
-				_from_wizard = hit.get_normal(contact)
+				_detour.from_wizard = hit.get_normal(contact)
 			var loose: SharedCrate = hit.get_collider(contact) as SharedCrate
 			if loose == null:
 				continue
@@ -151,7 +157,7 @@ func _meet_what_moves(way: Vector3) -> void:
 ## Out of reach, it goes as near as it can.
 func _go_to(place: Vector3, pace: float, how: State) -> void:
 	_agent.target_position = place
-	_blocked_s = 0.0
+	_detour.start()
 	_pace = pace
 	_enter(how)
 
@@ -199,7 +205,22 @@ func _enter(next: State) -> void:
 
 
 func to_bytes(time: float) -> PackedByteArray:
-	return BodySnapshot.of(self, velocity, time, state | kind << KIND_SHIFT, _teleports).to_bytes()
+	return BodySnapshot.of(self, velocity, time,
+			state | kind << KIND_SHIFT | _flags() << MORE_SHIFT, _teleports).to_bytes()
+
+
+static func kind_in(flags: int) -> int:
+	return flags >> KIND_SHIFT & (1 << MORE_SHIFT - KIND_SHIFT) - 1
+
+
+## What else everybody has to know of this kind, in 9 bits.
+func _flags() -> int:
+	return 0
+
+
+## Only on a guest's computer.
+func _hear_flags(_flags_there: int) -> void:
+	pass
 
 
 ## From now on only the snapshots move it.
@@ -216,3 +237,4 @@ func advance(now: float, delta: float) -> void:
 	global_transform = Transform3D(Basis(shown.rotation), shown.position)
 	velocity = shown.velocity
 	_enter((shown.flags & (1 << KIND_SHIFT) - 1) as State)
+	_hear_flags(shown.flags >> MORE_SHIFT)

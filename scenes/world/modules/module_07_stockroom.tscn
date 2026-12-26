@@ -415,9 +415,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -2.6)
 
 [node name="Nests" type="Node3D" parent="."]
 
-[node name="NestSpot1" type="Marker3D" parent="Nests" groups=["nest_spots"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.46, 2.48, -4.4)
-
 [node name="NestSpot2" type="Marker3D" parent="Nests" groups=["nest_spots"]]
 transform = Transform3D(0.91355, 0, -0.40674, 0, 1, 0, 0.40674, 0, 0.91355, 1, 2.11, -3.37)
 
