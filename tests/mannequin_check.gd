@@ -89,9 +89,11 @@ func _it_comes_from_behind_and_throws() -> void:
 	await _is(CHASE, "with only the camera of a guest on it, it goes for them in every game")
 	await _is(ATTACK, "and grabs them from behind")
 	var held_at: Vector3 = _probe.own_place(GUEST)
-	_press(GUEST, KEY_W, true)
+	for key: Key in [KEY_W, KEY_D]:  # turns them half towards it, and walks past it
+		_press(GUEST, key, true)
 	await _until(func() -> bool: return _enemy.state != ATTACK)
-	_press(GUEST, KEY_W, false)
+	for key: Key in [KEY_W, KEY_D]:
+		_press(GUEST, key, false)
 	var got_m: float = _probe.own_place(GUEST).distance_to(held_at)
 	_equal(got_m < HELD_M, true, "nobody turns around or walks out of its hands (%.1f m)" % got_m)
 	await _until(func() -> bool: return _probe.count(GUEST, "tumbled", true) == 2)

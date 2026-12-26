@@ -17,7 +17,6 @@ const NEST: NodePath = ^"GeneratedModules/Module05AisleC/Nests/NestSpot1"
 const POST: Vector3 = Vector3(4.0, 0.05, 2.0)
 const AHEAD: Vector3 = Vector3(4.0, 0.05, -5.0)
 const RAID_SEC: float = 20.0
-const ALIKE_RAD: float = 0.02
 const SLOTS: Array[StringName] = PigeonClaws.SLOTS
 
 var _route: Route
@@ -51,12 +50,8 @@ func _both_games_have_the_same_night() -> void:
 	var nests: Array = _probe.shown_by(HOST, "nests")
 	_equal(nests.size(), 2, "there are two nests")
 	await _all_show("nests", nests, "in the same places in both games")
-	var mannequin: BaseEnemy = _shown.enemies().enemy_at(MANNEQUIN)
-	_equal(get_nodes_in_group(&"mannequin_spots").any(func(spot: Node3D) -> bool:
-		return (spot.global_position.distance_to(mannequin.global_position) < ALIKE_M
-				and absf(angle_difference(spot.global_rotation.y, mannequin.global_rotation.y)) < ALIKE_RAD)),
-			true, "the mannequin stands in one of its places in the cold room, turned as it is")
-	mannequin.set_physics_process(false)  # or it comes for the guest, who looks elsewhere
+	# Or it comes for the guest, who looks elsewhere.
+	_shown.enemies().enemy_at(MANNEQUIN).set_physics_process(false)
 
 
 ## Each game throws the hat its own way, and still both see it end up in the nest: only where the

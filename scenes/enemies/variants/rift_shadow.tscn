@@ -20,8 +20,8 @@ transform = Transform3D(1.4, 0, 0, 0, 1.4, 0, 0, 0, 1.4, 0, 0, 0)
 
 [node name="Gloom" type="OmniLight3D" parent="Visual" index="1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, 0)
-light_color = Color(0.8, 0.85, 0.5, 1)
-light_energy = 4.0
+light_color = Color(1, 0.8, 0.45, 1)
+light_energy = 3.0
 light_negative = true
 light_specular = 0.0
 omni_range = 7.0

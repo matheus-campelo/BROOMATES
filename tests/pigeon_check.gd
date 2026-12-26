@@ -29,7 +29,7 @@ func _has_night_enemies() -> bool:
 
 func _run() -> void:
 	await _open_island()
-	await _every_night_has_two_and_an_inspector()
+	await _every_night_has_its_enemies()
 	await _moor_at_the_island()
 	_hasten(true)
 	await _every_nest_is_in_reach()
@@ -45,19 +45,23 @@ func _run() -> void:
 
 
 ## In rooms of the market, never in the parking lot where the group lands.
-func _every_night_has_two_and_an_inspector() -> void:
+func _every_night_has_its_enemies() -> void:
 	var nights: Array[String] = []
 	for night: int in [1, 2, 3]:
 		_game.start_night(1, night)
 		await _ticks(3)
 		var here: Array[Node] = get_nodes_in_group(BaseEnemy.GROUP)
 		var pigeons: Array[Node] = here.filter(func(enemy: Node) -> bool: return enemy is Pigeon)
-		_equal([pigeons.size(), here.size()], [2, 3], "night %d has two pigeons and an inspector" % night)
+		_equal([pigeons.size(), here.size()], [2, 4],
+				"night %d has two pigeons, an inspector and a mannequin" % night)
 		_equal(pigeons.all(func(pigeon: Node3D) -> bool: return _is_beside(pigeon, &"nest_spots", 0.3)),
 				true, "each pigeon in a nest")
 		_equal(here.filter(func(enemy: Node) -> bool: return enemy is Inspector).all(
 				func(inspector: Node3D) -> bool: return _is_beside(inspector, SpellAltar.GROUP, 2.5)),
-				true, "and the inspector by an altar")
+				true, "the inspector by an altar")
+		_equal(here.filter(func(enemy: Node) -> bool: return enemy is Mannequin).map(
+				func(mannequin: Node3D) -> bool: return _is_beside(mannequin, &"mannequin_spots", 0.3)),
+				[true], "and the mannequin in one of its places")
 		nights.append(str(pigeons.map(_room_of)))
 	_equal(nights[0] != nights[1] and nights[1] != nights[2], true, "in other rooms every night: %s" % ", ".join(nights))
 	_game.start_night(1, 1)

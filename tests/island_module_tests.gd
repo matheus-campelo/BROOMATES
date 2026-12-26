@@ -176,9 +176,9 @@ func _is_shut_from(altar: Node3D, seesaw: Node3D) -> bool:
 				Transform3D(Basis.IDENTITY, (way[0] + way[1]) * 0.5 - Vector3.UP * length.y * 0.5)))
 
 
-## The places of loot and carts that a trap would empty before anybody comes, of a mannequin
-## that would wait in the wind, and of another trap: a fan there would blow whoever flies off a mine back onto it. And the traps that
-## would move whoever is busy with a puzzle.
+## The places of loot and carts that a trap would empty before anybody comes, those where a
+## mannequin would wait in the wind, and those of another trap: a fan there would blow whoever
+## flies off a mine back onto it. And the traps that would move whoever is busy with a puzzle.
 func _moved_by_traps(module: Node3D) -> Array:
 	var traps: Array = _in_group(module, &"trap_spots")
 	var puzzles: Array = _ways_to_the_office(module).map(func(way: Node3D) -> AABB:

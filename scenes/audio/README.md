@@ -61,6 +61,8 @@ scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 | `pigeon_dive` / `pigeon_steal` | o pombo mergulha / leva algo | arrulho que desce tremendo, com vento / arrulho que sobe com quatro batidas de asa |
 | `inspector_whistle` | o Fiscal viu alguém para perseguir | trinado agudo de apito |
 | `seizure_stamp` | carimbo de apreensão | duas batidas graves e secas |
+| `mannequin_step` / `mannequin_grab` | o Manequim anda / agarra alguém | estalo duplo e seco de plástico / guincho que desce tremendo |
+| `rift_whisper` | a Sombra de Fenda está na ilha | sopro grave que incha e some |
 
 Também existem `bell` (campainha do P2), `ui_click`/`ui_denied`/`ui_confirm`
 (bus `UI`, via `play_ui`; negação de embarque e superaquecimento do turbo

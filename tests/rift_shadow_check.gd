@@ -132,10 +132,11 @@ func _it_leaves_alone_who_is_aboard() -> void:
 	for slot: int in 2:
 		sync.act_for(_probe.crew().wizard_at(slot), SeatController.Act.BOARD, Vector3.FORWARD)
 	await _until(func() -> bool: return _probe.broom().get_crew().count() == 2)
-	_shadow.global_position = _probe.broom().global_position + Vector3(0.0, 0.0, 5.0)
-	await _wait(1.5)
-	_equal([_probe.broom().get_crew().count(), _shadow.velocity.length() < STILL_MPS], [2, true],
-			"it does not touch who is aboard the broom")
+	var from: Vector3 = _probe.broom().global_position + Vector3(0.0, 0.0, 5.0)
+	_shadow.global_position = from
+	await _wait(RiftShadow.SATED_S + 1.0)
+	_equal([_probe.broom().get_crew().count(), _shadow.global_position.distance_to(from) < ALIKE_M], [2, true],
+			"it does not go for who is aboard the broom")
 
 
 func _it_does_not_follow_them_home() -> void:
