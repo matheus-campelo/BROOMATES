@@ -14,7 +14,8 @@
   3. Abrir a cópia para Windows num PC com Windows e ver o menu com os magos.
   4. Ter a aprovação do Matheus para aquele envio.
   5. Criar o release com os dois zips, no commit que o script mostra no fim: `gh release create v<versão> builds/BROOMMATES-<versão>-*.zip --target <commit> --prerelease`. Ele guarda a cópia exata e cria a tag.
-  6. Mandar a cada amigo o zip do sistema dele, direto, porque o repositório é privado.
+     O repositório é público, então o release também é: qualquer pessoa pode baixar os zips.
+  6. Mandar a cada amigo o zip do sistema dele.
 - **App id Steam depois do teste com amigos (decisão de 24/12/2026):** até lá o desenvolvimento usa o app de testes da Valve (480), e a build do M1.8 vai para os amigos em zip versionado, não pela Steam. Criar o app, taxa, nome provisório e busca de marca USPTO/INPI continuam decisão humana (Matheus). O que o 480 não prova está na §7.1. A **página pública** continua decisão do `M4.10`, pós-gate de diversão; demo e Early Access usam o mesmo app id. Dono do build/distribuição em cada marco: item M1.8 no `docs/PROGRESS.md` (agente executa, Matheus aprova app id/marca e cada distribuição externa).
 - Build precisa ser reproduzível de clone limpo: nenhum passo manual fora do script de build do `M1.8` (revisado no `M4.9`, que acrescenta QA pré-demo e Shader Baker). Incompatibilidade de versão entre builds é detectada na conexão com mensagem clara (M1.7, §7), nunca como dessincronia silenciosa: por isso toda build distribuída precisa de um número novo.
 
