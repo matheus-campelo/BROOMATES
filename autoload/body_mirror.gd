@@ -16,8 +16,11 @@ func _init(body: RigidBody3D) -> void:
 
 ## The host's side: where the body is now.
 static func snapshot_of(body: RigidBody3D, time: float, flags: int,
-		teleports: int = 0) -> BodySnapshot:
-	return BodySnapshot.of(body, body.linear_velocity, time, flags, teleports)
+		teleports: int = 0,
+		reason: GreyboxArena.Move = GreyboxArena.Move.LAID_OUT) -> BodySnapshot:
+	var snapshot: BodySnapshot = BodySnapshot.of(body, body.linear_velocity, time, flags, teleports)
+	snapshot.reason = reason
+	return snapshot
 
 
 ## False for what is no news: older than the newest snapshot, or not a body at all.

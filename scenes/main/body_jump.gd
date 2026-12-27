@@ -1,6 +1,6 @@
 class_name BodyJump
 extends RefCounted
-## Puts a wizard or an enemy somewhere else at once (CONTRACTS 7.9).
+## Puts a body somewhere else at once: a wizard, an enemy or loose matter (CONTRACTS 7.9).
 
 
 ## Jolt takes a CharacterBody3D that is put elsewhere for one that rushes there within the
@@ -14,4 +14,17 @@ static func to(body: CharacterBody3D, place: Vector3) -> void:
 	body.force_update_transform()
 	PhysicsServer3D.body_set_mode(rid, mode)
 	body.velocity = Vector3.ZERO
+	body.reset_physics_interpolation()
+
+
+## Frozen for the move, so that physics takes it for no flight, and left standing there.
+static func still(body: RigidBody3D, place: Vector3, turn: Basis) -> void:
+	var was_frozen: bool = body.freeze
+	body.freeze = true
+	body.global_position = place
+	body.global_basis = turn
+	body.linear_velocity = Vector3.ZERO
+	body.angular_velocity = Vector3.ZERO
+	body.freeze = was_frozen
+	body.sleeping = false
 	body.reset_physics_interpolation()

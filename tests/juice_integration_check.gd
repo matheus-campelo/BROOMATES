@@ -106,8 +106,8 @@ func _connect_log(world: Node3D) -> void:
 	var arena: GreyboxArena = world.get_node(^"GreyboxArena") as GreyboxArena
 	arena.ring_passed.connect(func(i: int, _b: Node3D) -> void:
 		_log("ring_passed(%d)" % i))
-	arena.body_returned.connect(func(_b: Node3D, _p: Vector3) -> void:
-		_log("body_returned"))
+	arena.body_placed.connect(func(_b: Node3D, _p: Vector3, reason: GreyboxArena.Move) -> void:
+		_log("body_placed %s" % GreyboxArena.Move.find_key(reason)))
 	_p1.tumble_started.connect(func(d: float, _dir: Vector3) -> void:
 		_log("tumble_started(%.1fs)" % d))
 
@@ -145,8 +145,8 @@ func _abyss_and_ring() -> void:
 		await _flight.frames(1)
 		if _sfx.has(&"abyss_return"):
 			break
-	_assert(_events.has("body_returned") and _sfx.has(&"abyss_return"),
-			"abismo: body_returned + sfx abyss_return (+splash)")
+	_assert(_events.has("body_placed FELL") and _sfx.has(&"abyss_return"),
+			"abismo: body_placed FELL + sfx abyss_return (+splash)")
 	_broom.break_anchor()
 	_broom.freeze = false
 	_broom.global_position = Vector3(0.0, 3.6, -10.2)

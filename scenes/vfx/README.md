@@ -88,7 +88,7 @@ Adicionar um `VfxDirector` ao mundo e ligar o que existir — cada
 ```gdscript
 var director: VfxDirector = $VfxDirector
 director.bind_wizard(wizard)   # tumble_started/ended + pouso/corrida
-director.bind_arena(arena)     # ring_passed + body_returned
+director.bind_arena(arena)     # ring_passed + body_placed
 director.bind_broom(broom)     # anchor_engaged/released + rastro
 director.bind_camera(camera)   # cria o CameraJuice (shake/FOV)
 # Turbo não tem sinal no M0; quem lê o input chama:
@@ -102,7 +102,7 @@ Mapa sinal → efeito:
 | `WizardPlayer.tumble_started(dur, dir)` | estrelas por `dur`, poeira, FOV −2.5° (o shake é do próprio mago) |
 | `WizardPlayer.tumble_ended` | para as estrelas |
 | `GreyboxArena.ring_passed(i, body)` | brilho do anel no corpo, FOV +2° |
-| `GreyboxArena.body_returned(body, ponto)` | splash no ponto de retorno, shake 0.22 |
+| `GreyboxArena.body_placed(body, ponto, FELL)` | splash no ponto de retorno, shake 0.22 |
 | `Broom.anchor_engaged/released` | poeira sob o casco, shake ∝ descida ao ancorar |
 | `Broom.impact_wobble(speed)` | shake ∝ batida, hitstop a partir de 4 m/s |
 | polling das caixas soltas (grupo `grabbable`) | impacto frágil ∝ batida acima de 4 m/s, no ponto do contato, com um quinto do shake |

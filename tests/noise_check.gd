@@ -78,7 +78,7 @@ func _what_breaks_is_heard() -> void:
 	_loot.lay_out([load("res://data/items/golden_monitor.tres") as ItemData])
 	await _ticks(3)
 	_noises.clear()
-	_arena.place_body(_loot.loot[0], _lot(DROP))
+	_arena.place(_loot.loot[0], _lot(DROP), GreyboxArena.Move.LAID_OUT)
 	await _until(func() -> bool: return not _noises.is_empty())
 	_equal(_noises.slice(0, 1), [[&"golden_monitor", 15.0]], "what falls and breaks, from 15 m")
 
@@ -86,7 +86,7 @@ func _what_breaks_is_heard() -> void:
 func _a_copy_is_heard_until_it_is_done() -> void:
 	var book: Grimoire = current_scene.get_node(^"Crates/Grimoire") as Grimoire
 	var altar: SpellAltar = get_nodes_in_group(SpellAltar.GROUP)[0] as SpellAltar
-	_arena.place_wizard(_wizard, altar.global_position + Vector3(0.0, 0.1, 1.9))
+	_arena.place(_wizard, altar.global_position + Vector3(0.0, 0.1, 1.9), GreyboxArena.Move.LAID_OUT)
 	CarryHands.of(_wizard).grab_body(book)
 	_noises.clear()
 	await _until(func() -> bool: return altar.state == SpellAltar.State.DARK)
@@ -99,7 +99,7 @@ func _a_copy_is_heard_until_it_is_done() -> void:
 
 
 func _only_who_runs_is_heard() -> void:
-	_arena.place_wizard(_wizard, _lot(LOT))
+	_arena.place(_wizard, _lot(LOT), GreyboxArena.Move.LAID_OUT)
 	await _ticks(10)
 	_noises.clear()
 	press_key(KEY_W, true)
@@ -125,8 +125,9 @@ func _an_enemy_goes_to_the_last_noise() -> void:
 	_equal(enemy.state, BaseEnemy.State.INVESTIGATE, "one that does sends the enemy to see")
 	var crate: SharedCrate = current_scene.get_node(^"Crates/PadCrate") as SharedCrate
 	var from: Vector3 = enemy.global_position
-	_arena.place_body(crate, from.lerp(last, 0.7) + Vector3.UP * 0.55, Basis.looking_at(last - from))
-	_arena.place_wizard(_wizard, from.lerp(last, 0.35))
+	_arena.place(crate, from.lerp(last, 0.7) + Vector3.UP * 0.55,
+			GreyboxArena.Move.LAID_OUT, Basis.looking_at(last - from))
+	_arena.place(_wizard, from.lerp(last, 0.35), GreyboxArena.Move.LAID_OUT)
 	_noise.emit_noise(last, 15.0, &"golden_monitor")
 	await _until(func() -> bool: return enemy.state == BaseEnemy.State.IDLE, LONGEST_WALK_SEC)
 	var off_m: float = enemy.global_position.distance_to(last)
@@ -183,15 +184,15 @@ func _enemies_get_by_in_an_aisle() -> void:
 	await _ticks(10)
 	one.hear_noise(north, 1.0, &"copying")
 	await _ticks(2)
-	_arena.place_wizard(_wizard, one._agent.get_current_navigation_path()[1])
+	_arena.place(_wizard, one._agent.get_current_navigation_path()[1], GreyboxArena.Move.LAID_OUT)
 	_equal(await _far_from([one], [north]), [], "an enemy gets by a wizard who stands where it turns")
-	_arena.place_body(_loot.loot[0], room.to_global(Vector3(-5.8, 0.6, -1.0)))
+	_arena.place(_loot.loot[0], room.to_global(Vector3(-5.8, 0.6, -1.0)), GreyboxArena.Move.LAID_OUT)
 	await _ticks(30)
 	one.hear_noise(south, 1.0, &"copying")
 	_equal(await _far_from([one], [south]), [], "between the shelves it takes along a monitor in its way")
 	var can: ItemData = load("res://data/items/expired_can.tres") as ItemData
 	_loot.lay_out([can])
-	_arena.place_body(_loot.loot[0], room.to_global(Vector3(-5.8, 0.3, 0.0)))
+	_arena.place(_loot.loot[0], room.to_global(Vector3(-5.8, 0.3, 0.0)), GreyboxArena.Move.LAID_OUT)
 	var other: BaseEnemy = _enemies.add(0, north)
 	await _ticks(60)
 	_loot.loot[0].linear_velocity = 3.0 * room.global_basis.z

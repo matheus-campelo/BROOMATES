@@ -93,6 +93,15 @@ func _a_swap_trades_places_and_then_rests() -> void:
 	await _wait(0.3)
 	await _stands_at(CASTER, THERE, "so that nobody moves")
 	await _has_left(CASTER, SWAP, 3, "nor pays")
+	await _only_a_fall_is_heard()
+
+
+## The ask: a swap plays no abyss sound, and a fall still does, on guests as on the host
+## (CONTRACTS 12).
+func _only_a_fall_is_heard() -> void:
+	await _all_show("abyss", 0, "no game hears the abyss for a swap")
+	(current_scene.get_node(^"GreyboxArena") as GreyboxArena).queue_return(_probe.broom())
+	await _all_show("abyss", 1, "every game hears the broom that the abyss gives back")
 
 
 func _who_enters_later_has_the_same_charges() -> void:

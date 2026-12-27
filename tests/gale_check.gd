@@ -65,7 +65,7 @@ func _pick(ids: Array[StringName]) -> void:
 
 
 func _the_way_is_harder(usual_m: float) -> void:
-	_arena.place_body(_probe.broom(), _route.global_position + Vector3.UP * 3.0)
+	_arena.place(_probe.broom(), _route.global_position + Vector3.UP * 3.0, GreyboxArena.Move.LAID_OUT)
 	_game.start_night(CYCLE, 2)
 	_pick([&"gale"])
 	var gale_m: float = await _blown_aside("in the gale", _shown.gusts()[0] as Gust)
@@ -84,7 +84,7 @@ func _the_edges_blow_on_the_broom() -> void:
 
 ## The host behind the kiosk and the guest in the open, as the same cloud blows.
 func _the_edges_blow_on_who_walks() -> void:
-	_arena.place_body(_probe.broom(), _lot(Vector3(0.0, 0.7, 0.0)))
+	_arena.place(_probe.broom(), _lot(Vector3(0.0, 0.7, 0.0)), GreyboxArena.Move.LAID_OUT)
 	_probe.broom().engage_anchor()
 	await _all_show("anchored", true, "it moors in the lot")
 	for slot: int in [PILOT, OPERATOR]:

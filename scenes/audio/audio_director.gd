@@ -139,8 +139,9 @@ func _bind_winch(winch: Winch) -> void:
 func _bind_arena(arena: GreyboxArena) -> void:
 	arena.ring_passed.connect(func(_index: int, body: Node3D) -> void:
 		_audio.play_at(&"ring_success", body.global_position))
-	arena.body_returned.connect(func(_body: Node3D, at: Vector3) -> void:
-		_audio.play_at(&"abyss_return", at))
+	arena.body_placed.connect(func(_body: Node3D, at: Vector3, reason: GreyboxArena.Move) -> void:
+		if reason == GreyboxArena.Move.FELL:
+			_audio.play_at(&"abyss_return", at))
 
 
 func _on_cosmetic_detached(slot: StringName, prop: DetachedProp) -> void:

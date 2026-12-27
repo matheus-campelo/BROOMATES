@@ -16,6 +16,7 @@ var _jumps: Dictionary[int, int] = {}
 var _airborne: Dictionary[int, bool] = {}
 var _returns: int = 0
 var _pants: int = 0
+var _abyss: int = 0
 var _arena: GreyboxArena = null
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
@@ -23,7 +24,9 @@ var _arena: GreyboxArena = null
 
 func _ready() -> void:
 	process_physics_priority = 100  # after everything that moves a wizard
-	get_node(^"/root/AudioManager").connect(&"sfx_played", func(id: StringName) -> void: _pants += int(id == &"pant"))
+	get_node(^"/root/AudioManager").connect(&"sfx_played", func(id: StringName) -> void:
+		_pants += int(id == &"pant")
+		_abyss += int(id == &"abyss_return"))
 
 
 func _physics_process(_delta: float) -> void:
@@ -33,7 +36,7 @@ func _physics_process(_delta: float) -> void:
 	if _arena == null:
 		_arena = world.get_node(^"GreyboxArena") as GreyboxArena
 		# Each game also returns the lost hats that fall into its own pit.
-		_arena.body_returned.connect(func(body: Node3D, _at: Vector3) -> void:
+		_arena.body_placed.connect(func(body: Node3D, _at: Vector3, _why: GreyboxArena.Move) -> void:
 			_returns += int(body is CharacterBody3D))
 	tell.rpc_id(NetworkManagerNode.HOST_ID, _observe())
 
@@ -41,7 +44,8 @@ func _physics_process(_delta: float) -> void:
 ## What this game shows right now.
 func _observe() -> Dictionary:
 	track.append(_wizards())
-	return {"wizards": track[-1], "returns": _returns, "pants": _pants}
+	return {"wizards": track[-1], "returns": _returns, "pants": _pants,
+			"abyss": _abyss}
 
 
 func crew() -> WizardCrew:
@@ -134,7 +138,7 @@ func cheat(victim: int) -> void:
 	crew().request_move.rpc_id(victim, far.to_bytes())
 	var forged: Dictionary[int, PackedByteArray] = {victim: far.to_bytes(), 1: far.to_bytes()}
 	crew().share_moves.rpc(forged)
-	crew().place_wizard.rpc(9, far.position)
+	crew().place_wizard.rpc(9, far.position, GreyboxArena.Move.CORRECTED)
 
 
 ## Tells the host this wizard is somewhere it did not walk to.

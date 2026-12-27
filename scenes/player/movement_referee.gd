@@ -53,12 +53,13 @@ func carry(claim: BodySnapshot, place: Vector3, now: float) -> void:
 ## The host itself puts the wizard somewhere: whatever its computer sent before
 ## hearing about it no longer counts. The reach stays as it is, or a refused claim
 ## would pay for the next jump.
-func put(position: Vector3) -> void:
+func put(position: Vector3, reason: GreyboxArena.Move) -> void:
 	var placed: BodySnapshot = BodySnapshot.new()
 	placed.time = accepted.time
 	placed.position = position
 	placed.flags = accepted.flags
 	placed.teleports = (accepted.teleports + 1) % 256
+	placed.reason = reason
 	accepted = placed
 
 

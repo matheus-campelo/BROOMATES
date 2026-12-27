@@ -49,7 +49,7 @@ func the_mannequin_grabs(wizard: WizardPlayer) -> void:
 func the_mannequin_is_held_by(p2: WizardPlayer, p1: WizardPlayer) -> void:
 	_mannequin_behind(p1)
 	_enemy.data.idle_s = 0.0
-	_arena.place_wizard(p2, _lot(POST + Vector3(5.0, 0.0, 0.0)))
+	_arena.place(p2, _lot(POST + Vector3(5.0, 0.0, 0.0)), GreyboxArena.Move.LAID_OUT)
 	p2.facing_yaw = PI * 0.5
 	await _check._ticks(60)
 	var walked_m: float = _enemy.global_position.distance_to(_lot(POST))
@@ -64,7 +64,7 @@ func the_mannequin_is_held_by(p2: WizardPlayer, p1: WizardPlayer) -> void:
 func _mannequin_behind(wizard: WizardPlayer) -> void:
 	_enemy = _enemies.add(EnemySync.Kind.MANNEQUIN, _lot(POST))
 	_enemy.data = _enemy.data.duplicate() as EnemyData
-	_arena.place_wizard(wizard, _lot(POST + Vector3(0.0, 0.0, 4.0)))
+	_arena.place(wizard, _lot(POST + Vector3(0.0, 0.0, 4.0)), GreyboxArena.Move.LAID_OUT)
 	wizard.facing_yaw = PI
 
 
@@ -73,7 +73,7 @@ func the_shadow_catches(wizard: WizardPlayer, who: String) -> void:
 	(_world.get_node(^"/root/GameManager") as GameManagerNode).set(&"_storm_s", 0.5)
 	var shadows: Callable = func() -> Array[Node]: return _enemies.find_children("*", "RiftShadow", false, false)
 	await _check._until(func() -> bool: return not (shadows.call() as Array[Node]).is_empty())
-	_arena.place_wizard(wizard, _lot(POST))
+	_arena.place(wizard, _lot(POST), GreyboxArena.Move.LAID_OUT)
 	(shadows.call()[0] as Node3D).global_position = _lot(POST + Vector3(0.0, 0.0, 3.0))
 	await _check._until(wizard.is_tumbled)
 	var off_m: float = wizard.global_position.distance_to(_arena.get_broom_spawn_point())
@@ -99,7 +99,7 @@ func is_gone() -> void:
 
 
 func stamps(wizard: WizardPlayer, who: String) -> void:
-	_arena.place_wizard(wizard, _lot(POST + Vector3.FORWARD * SEEN_M))
+	_arena.place(wizard, _lot(POST + Vector3.FORWARD * SEEN_M), GreyboxArena.Move.LAID_OUT)
 	await _check._ticks(10)
 	NightCheck.hand_over(_arena, wizard, _world.get_node(^"Crates/Grimoire") as Grimoire)
 	_enemies.add(EnemySync.Kind.INSPECTOR, _lot(POST))
@@ -118,7 +118,7 @@ func steal_from(p2: WizardPlayer) -> void:
 		worn.recover(slot)
 	var thief: Pigeon = _enemies.add(EnemySync.Kind.PIGEON, nest) as Pigeon
 	var below: Vector3 = NightCheck.floor_before(nest, _enemies)
-	_arena.place_wizard(p2, below)
+	_arena.place(p2, below, GreyboxArena.Move.LAID_OUT)
 	SpellEffect.knock_over(p2, Vector3.UP)
 	NightCheck.lay_down(_arena, p2, below)
 	await _check._until(func() -> bool:
@@ -146,7 +146,7 @@ func play_with_two(p1: WizardPlayer, p2: WizardPlayer) -> void:
 
 
 func _hears_the_second_player_run(p2: WizardPlayer) -> void:
-	_arena.place_wizard(p2, _lot(POST + Vector3(0.0, 0.0, 3.0)))
+	_arena.place(p2, _lot(POST + Vector3(0.0, 0.0, 3.0)), GreyboxArena.Move.LAID_OUT)
 	await _check._ticks(10)
 	RoomCheck.press_key(KEY_UP, true)
 	await _check._ticks(20)
@@ -163,8 +163,8 @@ func _is_stunned_by_their_toaster(p2: WizardPlayer) -> void:
 	var loot: LootSync = _world.get_node(^"LootSync") as LootSync
 	loot.lay_out([load("res://data/items/cursed_toaster.tres") as ItemData])
 	_enemy.put(_lot(POST))
-	_arena.place_wizard(p2, _lot(POST + Vector3(0.0, 0.0, 2.5)))
-	_arena.place_body(loot.loot[0], _lot(POST + Vector3(0.0, 1.0, 1.5)))
+	_arena.place(p2, _lot(POST + Vector3(0.0, 0.0, 2.5)), GreyboxArena.Move.LAID_OUT)
+	_arena.place(loot.loot[0], _lot(POST + Vector3(0.0, 1.0, 1.5)), GreyboxArena.Move.LAID_OUT)
 	CarryHands.of(p2).grab_body(loot.loot[0])
 	await _check._ticks(10)
 	RoomCheck.press_key(KEY_M, true)
@@ -173,7 +173,8 @@ func _is_stunned_by_their_toaster(p2: WizardPlayer) -> void:
 	_check._equal(_enemy.state, STUNNED, "the toaster in P2's hands stuns it")
 	CarryHands.of(p2).force_drop()
 	loot.lay_out([])
-	_arena.place_wizard(p2, _lot(POST + Vector3(8.0, 0.0, 5.0)))  # out of the aim of P1
+	_arena.place(p2, _lot(POST + Vector3(8.0, 0.0, 5.0)),
+			GreyboxArena.Move.LAID_OUT)  # out of the aim of P1
 
 
 func _is_pushed_and_swapped(p1: WizardPlayer) -> void:
@@ -201,7 +202,7 @@ func _is_pushed_and_swapped(p1: WizardPlayer) -> void:
 
 func _cast(p1: WizardPlayer, from: Vector3, spell: int) -> void:
 	_enemy.put(_lot(POST))
-	_arena.place_wizard(p1, from)
+	_arena.place(p1, from, GreyboxArena.Move.LAID_OUT)
 	await _check._ticks(20)
 	(_world.get_node(^"SpellSync") as SpellSync).request_cast.rpc_id(
 			NetworkManagerNode.HOST_ID, spell, Vector3.FORWARD)

@@ -14,7 +14,7 @@ func run(tree: SceneTree, world: Node3D) -> void:
 	_assert_true(arena != null, "GreyboxArena exists with GreyboxArena script")
 	if arena == null:
 		return
-	arena.body_returned.connect(_on_body_returned)
+	arena.body_placed.connect(_on_body_placed)
 	arena.ring_passed.connect(_on_ring_passed)
 
 	_test_spawns(world, arena)
@@ -226,8 +226,9 @@ func _test_out_of_bounds_returns_wizard(world: Node3D, _arena: GreyboxArena) -> 
 	_assert_true(_returned.has(wizard), "Out-of-bounds safety net returns the wizard")
 	_assert_true(wizard.global_position.y > -1.0, "Wizard recovered from the void")
 
-func _on_body_returned(body: Node3D, _return_point: Vector3) -> void:
-	_returned.append(body)
+func _on_body_placed(body: Node3D, _point: Vector3, reason: GreyboxArena.Move) -> void:
+	if reason == GreyboxArena.Move.FELL:
+		_returned.append(body)
 
 func _on_ring_passed(ring_index: int, _body: Node3D) -> void:
 	_rings_seen.append(ring_index)

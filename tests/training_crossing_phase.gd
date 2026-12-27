@@ -37,7 +37,7 @@ func fish(wizard: WizardPlayer, who: String) -> LootItem:
 	var chest: LootItem = _still_chest()
 	var spot: Vector3 = chest.global_position
 	RoomCheck.press_key(KEY_CTRL, true)
-	_arena.place_body(_broom, spot + Vector3(0.0, 0.0, NEAR_M))
+	_arena.place(_broom, spot + Vector3(0.0, 0.0, NEAR_M), GreyboxArena.Move.LAID_OUT)
 	_broom.break_anchor()
 	# The wizard goes along a moment later, and aims from where the eyes are.
 	await _check._until(func() -> bool: return (not SeatController.of(wizard).is_sliding()
@@ -52,9 +52,10 @@ func fish(wizard: WizardPlayer, who: String) -> LootItem:
 	_check._equal([_broom.get_winch().get_load(), balloon.is_visible_in_tree()], [chest, false],
 			"%s takes a chest off its balloon with the winch" % who)
 	RoomCheck.press_key(KEY_CTRL, false)
-	_arena.place_body(_broom, pad)
+	_arena.place(_broom, pad, GreyboxArena.Move.LAID_OUT)
 	_broom.engage_anchor()
-	_arena.place_body(chest, (_world.get_node(^"HubIsland") as Node3D).global_position + YARD)
+	_arena.place(chest, (_world.get_node(^"HubIsland") as Node3D).global_position + YARD,
+			GreyboxArena.Move.LAID_OUT)
 	if is_alone:
 		_sync.act_for(wizard, SeatController.Act.LEAVE, Vector3.FORWARD)
 		await _check._until(func() -> bool: return _broom.get_crew().seat_of(wizard) < 0)

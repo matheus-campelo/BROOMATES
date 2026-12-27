@@ -29,24 +29,24 @@ func act(caster: CharacterBody3D, _aim: Vector3, targets: Array[PhysicsBody3D]) 
 	if targets[0] is RigidBody3D:
 		if targets[0] is Grimoire:
 			_books.rescue()
-		_arena.place_wizard(caster, to)
-		_arena.place_body(targets[0] as RigidBody3D, from + CRATE_RISE)
+		_arena.place(caster, to, GreyboxArena.Move.SWAPPED)
+		_arena.place(targets[0] as RigidBody3D, from + CRATE_RISE, GreyboxArena.Move.SWAPPED)
 		return to
 	if targets[0] is BaseEnemy:
-		_arena.place_wizard(caster, to)
+		_arena.place(caster, to, GreyboxArena.Move.SWAPPED)
 		(targets[0] as BaseEnemy).put(from)
 		return to
 	var friend: CharacterBody3D = targets[0] as CharacterBody3D
 	var seat: int = _broom.get_crew().seat_of(friend)
 	if seat < 0:
-		_arena.place_wizard(caster, to)
-		_arena.place_wizard(friend, from)
+		_arena.place(caster, to, GreyboxArena.Move.SWAPPED)
+		_arena.place(friend, from, GreyboxArena.Move.SWAPPED)
 		return to
 	CarryHands.of(caster).force_drop()
 	# Out of the seat first, or its own computer would leave the friend beside the broom.
 	_broom.release_seat(friend)
-	_arena.place_wizard(friend, from)
-	_arena.place_wizard(caster, to)
+	_arena.place(friend, from, GreyboxArena.Move.SWAPPED)
+	_arena.place(caster, to, GreyboxArena.Move.SWAPPED)
 	_broom.claim_seat(caster, seat)
 	return to
 

@@ -31,7 +31,7 @@ func _ready() -> void:
 	_chests.assign(get_tree().get_nodes_in_group(GROUP))
 	set_physics_process(multiplayer.is_server())
 	if multiplayer.is_server():
-		_arena.body_returned.connect(_on_body_returned)
+		_arena.body_placed.connect(_on_body_placed)
 
 
 ## All of them, on new balloons. The last island's are in LootSync's hands until then.
@@ -57,7 +57,7 @@ func _hang(chest: LootItem) -> void:
 	_crates.take_back(chest)
 	chest.mend()
 	chest.dress(CHEST)
-	_arena.place_body(chest, spot, Basis.IDENTITY)
+	_arena.place(chest, spot, GreyboxArena.Move.LAID_OUT, Basis.IDENTITY)
 	chest.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	chest.freeze = true
 	chest.press(true)
@@ -70,9 +70,9 @@ func _let_go(chest: LootItem) -> void:
 	chest.press(false)
 
 
-func _on_body_returned(body: Node3D, at: Vector3) -> void:
+func _on_body_placed(body: Node3D, _at: Vector3, reason: GreyboxArena.Move) -> void:
 	var chest: LootItem = body as LootItem
 	if chest in _hanging:
 		_let_go(chest)  # somebody traded places with it
-	elif chest in _chests and at == _arena.get_prop_return_point() and not _broom.is_anchored():
+	elif reason == GreyboxArena.Move.FELL and chest in _chests and not _broom.is_anchored():
 		_hang(chest)

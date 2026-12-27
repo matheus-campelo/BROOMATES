@@ -14,7 +14,7 @@ class WizardStub:
 class ArenaStub:
 	extends Node3D
 	signal ring_passed(ring_index: int, body: Node3D)
-	signal body_returned(body: Node3D, return_point: Vector3)
+	signal body_placed(body: Node3D, point: Vector3, reason: GreyboxArena.Move)
 class BroomStub:
 	extends Node3D
 	signal anchor_engaged
@@ -196,7 +196,9 @@ func _test_director() -> void:
 	_check(Engine.time_scale == 1.0 and not director.is_hitstopping(), "hitstop restaura o time_scale")
 	wizard_p2.tumble_ended.emit()
 	arena.ring_passed.emit(0, wizard)
-	arena.body_returned.emit(wizard, Vector3(2.0, 0.0, 2.0))
+	# Only a fall splashes (CONTRACTS 12): the count below is one effect for these five.
+	for reason: GreyboxArena.Move in GreyboxArena.Move.values():
+		arena.body_placed.emit(wizard, Vector3(2.0, 0.0, 2.0), reason)
 	broom.anchor_engaged.emit()
 	_check(director.get_child_count() == before + 5, "2 tombos, anel, abismo e ancora spawnam um efeito cada (%d)"
 			% (director.get_child_count() - before))

@@ -51,7 +51,7 @@ func _close_island(suite: String) -> void:
 ## Into their hands, from right before them.
 static func hand_over(arena: GreyboxArena, wizard: WizardPlayer, goods: SharedCrate) -> void:
 	var hands: CarryHands = CarryHands.of(wizard)
-	arena.place_body(goods, hands.global_transform * Vector3(0.0, 0.6, -1.0))
+	arena.place(goods, hands.global_transform * Vector3(0.0, 0.6, -1.0), GreyboxArena.Move.LAID_OUT)
 	hands.grab_body(goods)
 
 
@@ -67,7 +67,7 @@ static func lay_down(arena: GreyboxArena, wizard: Node3D, there: Vector3) -> voi
 	for slot: StringName in PigeonClaws.SLOTS:
 		var piece: DetachedProp = (wizard.get_node(^"WizardCosmetics") as WizardCosmetics).loose_piece(slot)
 		if piece != null:
-			arena.place_body(piece, there + Vector3.UP * 0.5)
+			arena.place(piece, there + Vector3.UP * 0.5, GreyboxArena.Move.LAID_OUT)
 
 
 ## Which of the wizard's hat and beard lie in that nest.
@@ -81,7 +81,8 @@ static func stolen_from(wizard: Node3D, nest: Vector3) -> Array[StringName]:
 ## Up there with the pigeon that sits on it, and facing the piece.
 static func climb_to(check: RoomCheck, wizard: WizardPlayer, thief: Pigeon, slot: StringName) -> void:
 	var there: Vector3 = thief.post + ON_THE_EDGE
-	(check.current_scene.get_node(^"GreyboxArena") as GreyboxArena).place_wizard(wizard, there)
+	(check.current_scene.get_node(^"GreyboxArena") as GreyboxArena).place(wizard, there,
+			GreyboxArena.Move.LAID_OUT)
 	await check._ticks(3)  # until then it is still on the floor it comes from
 	await check._until(func() -> bool: return wizard.is_on_floor() and thief.velocity.is_zero_approx())
 	var piece: Vector3 = (wizard.get_node(^"WizardCosmetics") as WizardCosmetics).loose_piece(slot).global_position

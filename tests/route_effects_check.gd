@@ -91,15 +91,17 @@ func _who_enters_later_is_in_the_dark_too() -> void:
 
 
 func _the_sale_pays_it_and_the_next_night_is_like_any_other() -> void:
-	_arena.place_body(_loot.loot[CRATE], _lot(Vector3(6.0, 0.5, 6.0)))  # what is left there is not sold
+	_arena.place(_loot.loot[CRATE], _lot(Vector3(6.0, 0.5, 6.0)),
+			GreyboxArena.Move.LAID_OUT)  # what is left there is not sold
 	var pad: Vector3 = (current_scene.get_node(^"HubIsland") as Haven).points.global_position
-	_arena.place_body(_probe.broom(), pad + Vector3(0.0, 0.7, -2.7))
+	_arena.place(_probe.broom(), pad + Vector3(0.0, 0.7, -2.7), GreyboxArena.Move.LAID_OUT)
 	_probe.broom().engage_anchor()
 	await _until(func() -> bool: return _game.phase == GameManagerNode.SETTLEMENT)
 	for slot: int in [HOST, LATE]:
 		_put(slot, YARD + Vector3(slot, 0.0, 0.0))
 	await _put_at(GUEST, _desk.sale_point)
-	_arena.place_body(_loot.loot[REGISTER], _desk.sale_point.global_position + Vector3(1.0, -0.8, -1.5))
+	_arena.place(_loot.loot[REGISTER], _desk.sale_point.global_position + Vector3(1.0, -0.8, -1.5),
+			GreyboxArena.Move.LAID_OUT)
 	await _shows(GUEST, "prompt", "[E] Fechar a venda e a noite · %d moedas" % DEARER[REGISTER])
 	await _press_twice(GUEST)
 	await _until(func() -> bool: return _game.phase == GameManagerNode.PREPARATION)
@@ -153,7 +155,7 @@ func _pieces() -> Array[LootItem]:
 func _lost_in_a_fall() -> float:
 	var crate: LootItem = _loot.loot[CRATE]
 	var before: float = ItemWorth.integrity_of(crate)
-	_arena.place_body(crate, YARD + Vector3.UP * DROP_M)
+	_arena.place(crate, YARD + Vector3.UP * DROP_M, GreyboxArena.Move.LAID_OUT)
 	await _until(func() -> bool: return ItemWorth.integrity_of(crate) < before)
 	await _wait(1.0)
 	return before - ItemWorth.integrity_of(crate)

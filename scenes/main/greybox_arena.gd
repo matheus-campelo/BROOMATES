@@ -5,9 +5,12 @@ extends Node3D
 ## voo). P1 e P2 sao o mesmo WizardPlayer (perfil local 0/1, camera compartilhada do P1): nao
 ## ha driver do P2 na arena. Retornos adiados (call_deferred).
 signal ring_passed(ring_index: int, body: Node3D)
-signal body_returned(body: Node3D, return_point: Vector3)
+## A body is somewhere else at once, and why: only FELL is for the eyes and ears.
+signal body_placed(body: Node3D, point: Vector3, reason: Move)
 ## The one thing that does not come back by itself: GrimoireSync floats it for a rescue.
 signal grimoire_fell
+## The number travels between computers (BodySnapshot): new reasons go at the end.
+enum Move { FELL, SWAPPED, LAID_OUT, RESCUED, CORRECTED }
 const PLAYER_LAYER_BIT: int = 2
 const BROOM_LAYER_BIT: int = 4
 const KILL_Y: float = -10.0
@@ -122,35 +125,29 @@ func _apply_return(body: Node3D) -> void:
 	_return_queued.erase(body.get_instance_id())
 	if not is_instance_valid(body): return
 	if body is CharacterBody3D:
-		return_wizard(body as CharacterBody3D)
+		return_wizard(body as CharacterBody3D, Move.FELL)
 	elif body.is_in_group(&"grimoire"):
 		grimoire_fell.emit()
 	elif body is RigidBody3D:
-		place_body(body as RigidBody3D, _broom_spawn.global_position if body.is_in_group(&"broom")
-				else _prop_return.global_position)
-func place_body(rigid: RigidBody3D, target: Vector3, turn: Basis = _broom_spawn.global_basis) -> void:
-	var was_frozen: bool = rigid.freeze
-	rigid.freeze = true
-	rigid.global_position = target
-	rigid.global_basis = turn
-	rigid.linear_velocity = Vector3.ZERO
-	rigid.angular_velocity = Vector3.ZERO
-	rigid.freeze = was_frozen
-	rigid.sleeping = false
-	rigid.reset_physics_interpolation()
-	body_returned.emit(rigid, target)
+		place(body as RigidBody3D, _broom_spawn.global_position if body.is_in_group(&"broom")
+				else _prop_return.global_position, Move.FELL)
 ## To the nearest start that nobody stands on.
-func return_wizard(wizard: CharacterBody3D) -> void:
+func return_wizard(wizard: CharacterBody3D, reason: Move) -> void:
 	var target: Vector3 = _nearest_spawn(wizard.global_position)
 	for node: Node in get_tree().get_nodes_in_group(&"players"):
 		var other: Node3D = node as Node3D
 		if other != null and other != wizard and other.global_position.distance_to(target) < 1.2:
 			target += Vector3(1.1, 0.0, 0.0)
-	place_wizard(wizard, target)
-func place_wizard(wizard: CharacterBody3D, target: Vector3) -> void:
-	BodyJump.to(wizard, target)
-	_face_toward(wizard, _broom_spawn.global_position)
-	body_returned.emit(wizard, target)
+	place(wizard, target, reason)
+## A wizard ends up facing the broom; a rigid body stands still there, turned as `turn` says.
+func place(body: PhysicsBody3D, target: Vector3, reason: Move,
+		turn: Basis = _broom_spawn.global_basis) -> void:
+	if body is CharacterBody3D:
+		BodyJump.to(body as CharacterBody3D, target)
+		_face_toward(body, _broom_spawn.global_position)
+	else:
+		BodyJump.still(body as RigidBody3D, target, turn)
+	body_placed.emit(body, target, reason)
 func _nearest_spawn(from_position: Vector3) -> Vector3:
 	var nearest: Vector3 = get_spawn_point(0)
 	for spawn: Marker3D in _spawns:

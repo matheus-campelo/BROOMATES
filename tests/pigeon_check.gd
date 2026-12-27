@@ -94,7 +94,8 @@ func _every_nest_is_in_reach() -> void:
 	var thieves: Array[Pigeon] = []
 	for index: int in nests.size():
 		var nest: Vector3 = (nests[index] as Node3D).global_position
-		_arena.place_body(_loot.loot[index], floor_before(nest, _enemies) + Vector3.UP * 0.4)
+		_arena.place(_loot.loot[index], floor_before(nest, _enemies) + Vector3.UP * 0.4,
+				GreyboxArena.Move.LAID_OUT)
 		_loot.loot[index].last_holder = 1
 		thieves.append(_enemies.add(PIGEON, nest) as Pigeon)
 	await _until(func() -> bool: return thieves.all(_sits_on_loot), RAID_SEC)
@@ -119,13 +120,13 @@ func _it_wants_what_glitters_and_was_held() -> void:
 	_pigeon = _enemies.add(PIGEON, nest) as Pigeon
 	_pigeon.data = _pigeon.data.duplicate() as EnemyData
 	_pigeon.data.idle_s = INF
-	_arena.place_body(_loot.loot[0], _below + Vector3.UP * 0.4)
-	_arena.place_body(_loot.loot[1], _below + Vector3(0.0, 0.4, 1.2))
+	_arena.place(_loot.loot[0], _below + Vector3.UP * 0.4, GreyboxArena.Move.LAID_OUT)
+	_arena.place(_loot.loot[1], _below + Vector3(0.0, 0.4, 1.2), GreyboxArena.Move.LAID_OUT)
 	_loot.loot[1].last_holder = 1
 	await _ticks(LOOKS_TICKS)
 	_equal(_pigeon.state, BaseEnemy.State.IDLE, "a battery and a can that nobody touched leave it cold")
-	_arena.place_body(_loot.loot[1], _lot(OPEN_LOT))
-	_arena.place_wizard(_wizard, _below)
+	_arena.place(_loot.loot[1], _lot(OPEN_LOT), GreyboxArena.Move.LAID_OUT)
+	_arena.place(_wizard, _below, GreyboxArena.Move.LAID_OUT)
 	await _ticks(10)
 	hand_over(_arena, _wizard, _loot.loot[0])
 	await _ticks(LOOKS_TICKS)
@@ -137,7 +138,7 @@ func _it_wants_what_glitters_and_was_held() -> void:
 
 ## Right before the nest, where it sees the can.
 func _another_leaves_it_that() -> void:
-	_arena.place_wizard(_wizard, _lot(OPEN_LOT))
+	_arena.place(_wizard, _lot(OPEN_LOT), GreyboxArena.Move.LAID_OUT)
 	var other: Pigeon = _enemies.add(PIGEON, _below) as Pigeon
 	await _ticks(LOOKS_TICKS)
 	_equal([other.state, _has_the_can()], [BaseEnemy.State.IDLE, true], "and another pigeon leaves it that")
@@ -149,7 +150,7 @@ func _from_another_room_it_finds_home() -> void:
 			(_route.island_builder.get_node(OTHER_ROOM) as Node3D).global_position, _enemies)
 	_pigeon.put(there + Vector3.UP)
 	_pigeon._rest_s = 0.0
-	_arena.place_body(_loot.loot[0], there + Vector3.UP * 0.4)
+	_arena.place(_loot.loot[0], there + Vector3.UP * 0.4, GreyboxArena.Move.LAID_OUT)
 	await _until(_has_the_can, RAID_SEC)
 	_equal(_has_the_can(), true, "from another room it brings the can through the doors to its nest")
 
@@ -161,7 +162,7 @@ func _has_the_can() -> bool:
 func _it_steals_a_hat_and_a_wizard_takes_it_back() -> void:
 	_loot.lay_out([])
 	_pigeon.put(_pigeon.post)
-	_arena.place_wizard(_wizard, _below)
+	_arena.place(_wizard, _below, GreyboxArena.Move.LAID_OUT)
 	SpellEffect.knock_over(_wizard, Vector3.UP)
 	lay_down(_arena, _wizard, _below)
 	var worn: WizardCosmetics = _wizard.get_node(^"WizardCosmetics") as WizardCosmetics
@@ -185,8 +186,8 @@ func _it_steals_a_hat_and_a_wizard_takes_it_back() -> void:
 func _it_has_the_can_in_the_nest() -> void:
 	_pigeon.put(_pigeon.post)
 	_pigeon._rest_s = 0.0
-	_arena.place_wizard(_wizard, _lot(OPEN_LOT))
-	_arena.place_body(_loot.loot[0], _below + Vector3.UP * 0.4)
+	_arena.place(_wizard, _lot(OPEN_LOT), GreyboxArena.Move.LAID_OUT)
+	_arena.place(_loot.loot[0], _below + Vector3.UP * 0.4, GreyboxArena.Move.LAID_OUT)
 	_loot.loot[0].last_holder = 1
 	await _until(_has_the_can)
 	_equal(_has_the_can(), true, "it has the can again")
@@ -196,7 +197,7 @@ func _push_it() -> void:
 	var economy: EconomyManagerNode = root.get_node(^"EconomyManager") as EconomyManagerNode
 	economy.pages = {&"telekinetic_push": 2}
 	economy.equipped = [&"telekinetic_push"]
-	_arena.place_wizard(_wizard, _below)
+	_arena.place(_wizard, _below, GreyboxArena.Move.LAID_OUT)
 	await _ticks(LOOKS_TICKS)
 	(current_scene.get_node(^"SpellSync") as SpellSync).request_cast.rpc_id(
 			NetworkManagerNode.HOST_ID, PUSH, _aim_from(Winch.eye_of(_wizard)))
@@ -204,7 +205,7 @@ func _push_it() -> void:
 
 
 func _throw_at_it() -> void:
-	_arena.place_wizard(_wizard, _below)
+	_arena.place(_wizard, _below, GreyboxArena.Move.LAID_OUT)
 	await _ticks(LOOKS_TICKS)
 	hand_over(_arena, _wizard, _loot.loot[1])
 	await _ticks(LOOKS_TICKS)
