@@ -92,6 +92,10 @@ suites=(
   "tests/route_effects_check.gd|^ROUTE EFFECTS SUMMARY: $green"
   "tests/crossing_check.gd|^CROSSING SUMMARY: $green"
   "tests/gale_check.gd|^GALE SUMMARY: $green"
+  "tests/next_session_check.gd|^NEXT SESSION SUMMARY: $green"
+  "tests/economy_log_check.gd|^ECONOMY LOG SUMMARY: $green"
+  "tests/daily_expedition_check.gd|^DAILY EXPEDITION SUMMARY: $green"
+  "tests/radio_check.gd|^RADIO SUMMARY: $green"
 )
 
 # A suite is green only if it ends well, prints no error of its own and prints its line.

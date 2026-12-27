@@ -11,7 +11,7 @@
 shader = ExtResource("4")
 shader_parameter/palette_atlas = ExtResource("5")
 shader_parameter/size_m = Vector2(1.98, 1.28)
-shader_parameter/tones = PackedColorArray(0.45, 1, 0.68, 1, 1, 0.76, 0.24, 1, 1, 0.4, 0.3, 1)
+shader_parameter/tones = PackedColorArray(0.45, 1, 0.68, 1, 1, 0.76, 0.24, 1, 1, 0.4, 0.3, 1, 0.45, 0.8, 1, 1)
 shader_parameter/night = Color(0.09, 0.1, 0.3, 1)
 shader_parameter/cream = Color(1, 0.95, 0.82, 1)
 
@@ -40,39 +40,51 @@ mesh = SubResource("QuadMesh_chart")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.375)
 
 [node name="Star1" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.62, 0.27, 0.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.25, 0.375)
 
 [node name="Risk" type="Label3D" parent="Star1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 cast_shadow = 0
-visibility_range_end = 35.0
+visibility_range_end = 15.0
 pixel_size = 0.00125
 text = "RISCO 1"
-font_size = 92
+font_size = 72
 outline_size = 0
 
 [node name="Star2" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 0.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.3, 0.375)
 
 [node name="Risk" type="Label3D" parent="Star2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 cast_shadow = 0
-visibility_range_end = 35.0
+visibility_range_end = 15.0
 pixel_size = 0.00125
 text = "RISCO 2"
-font_size = 92
+font_size = 72
 outline_size = 0
 
 [node name="Star3" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.62, 0.27, 0.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.3, 0.375)
 
 [node name="Risk" type="Label3D" parent="Star3"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
 cast_shadow = 0
-visibility_range_end = 35.0
+visibility_range_end = 15.0
 pixel_size = 0.00125
 text = "RISCO 3"
-font_size = 92
+font_size = 72
+outline_size = 0
+
+[node name="Star4" type="Marker3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.25, 0.375)
+
+[node name="Risk" type="Label3D" parent="Star4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+cast_shadow = 0
+visibility_range_end = 15.0
+pixel_size = 0.00125
+text = "DIÁRIA"
+font_size = 72
 outline_size = 0
 
 [node name="Modifier1" type="Node3D" parent="."]
@@ -81,7 +93,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.145, 0.375)
 [node name="Name" type="Label3D" parent="Modifier1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.054, 0)
 cast_shadow = 0
-visibility_range_end = 35.0
+visibility_range_end = 15.0
 pixel_size = 0.00125
 modulate = Color(1, 0.79, 0.3, 1)
 text = "Bandos de Pombos"
@@ -91,7 +103,7 @@ outline_size = 0
 [node name="Effect" type="Label3D" parent="Modifier1"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.056, 0)
 cast_shadow = 0
-visibility_range_end = 35.0
+visibility_range_end = 15.0
 pixel_size = 0.00125
 modulate = Color(1, 0.95, 0.82, 1)
 text = "mais pombos pelo caminho"
@@ -104,7 +116,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.395, 0.375)
 [node name="Name" type="Label3D" parent="Modifier2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.054, 0)
 cast_shadow = 0
-visibility_range_end = 35.0
+visibility_range_end = 15.0
 pixel_size = 0.00125
 modulate = Color(1, 0.79, 0.3, 1)
 text = "Apagão"
@@ -114,7 +126,7 @@ outline_size = 0
 [node name="Effect" type="Label3D" parent="Modifier2"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.056, 0)
 cast_shadow = 0
-visibility_range_end = 35.0
+visibility_range_end = 15.0
 pixel_size = 0.00125
 modulate = Color(1, 0.95, 0.82, 1)
 text = "só lanternas e torradeiras"

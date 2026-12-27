@@ -11,7 +11,7 @@ extends BookGamesCheck
 const HOST: int = 0
 const BUYER: int = 1
 const LATE: int = 2
-const RISKS: Array = ["RISCO 1", "RISCO 2", "RISCO 3"]
+const RISKS: Array = ["RISCO 1", "RISCO 2", "RISCO 3", "DIÁRIA"]
 const PUSH: SpellData = preload("res://data/spells/telekinetic_push.tres")
 const LEVITATION: SpellData = preload("res://data/spells/unstable_levitation.tres")
 const SWAP: SpellData = preload("res://data/spells/swap.tres")
@@ -51,7 +51,7 @@ func _play() -> void:
 func _anyone_picks_the_route_of_all() -> void:
 	await _put_at(BUYER, _hub.star_map().point)
 	await _shows(BUYER, "prompt", "[E] Escolher outra rota")
-	var least: Array = await _same_map(0, 1, "every game shows the same three routes, on the one of least risk")
+	var least: Array = await _same_map(0, 1, "every game shows the same routes, on the one of least risk")
 	await _tap(BUYER, KEY_E)
 	var heavy: Array = await _same_map(1, 1, "a guest picks another one for everybody")
 	await _put_at(HOST, _hub.star_map().point)
@@ -61,7 +61,8 @@ func _anyone_picks_the_route_of_all() -> void:
 	_equal(offered.all(func(modifier: String) -> bool: return offered.count(modifier) == 1), true,
 			"no modifier is on two routes (%s)" % [offered])
 	await _tap(HOST, KEY_E)
-	_equal(await _same_map(0, 1, "after the last comes the first"), least, "with what it had")
+	await _tap(HOST, KEY_E)
+	_equal(await _same_map(0, 1, "after the Daily Expedition comes the first"), least, "with what it had")
 
 
 ## The modifiers that every game shows for the route that is lit.

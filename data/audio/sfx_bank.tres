@@ -1752,6 +1752,60 @@ decay_power = 2.6
 hit_count = 1
 hit_interval_sec = 0.16
 
+[sub_resource type="Resource" id="Recipe_radio_chime"]
+script = ExtResource("2_recipe")
+id = &"radio_chime"
+display_name = "Rádio Fenda FM: ding-dong"
+duration_sec = 1.3
+peak_target = 0.7
+volume_db = -13.0
+pitch_jitter = 0.0
+loop = false
+takes = 1
+tone_amount = 0.9
+freq_start_hz = 784.0
+freq_end_hz = 784.0
+harmonic_amount = 0.3
+wobble_depth = 0.012
+wobble_hz = 6.0
+note_count = 2
+note_step_sec = 0.38
+note_ratio = 0.8
+noise_amount = 0.05
+noise_lowpass_start = 0.3
+noise_lowpass_end = 0.1
+attack_sec = 0.004
+decay_power = 2.2
+hit_count = 1
+hit_interval_sec = 0.16
+
+[sub_resource type="Resource" id="Recipe_radio_voice"]
+script = ExtResource("2_recipe")
+id = &"radio_voice"
+display_name = "Rádio Fenda FM: locutor num alto-falante ruim"
+duration_sec = 1.9
+peak_target = 0.6
+volume_db = -17.0
+pitch_jitter = 0.04
+loop = false
+takes = 3
+tone_amount = 0.8
+freq_start_hz = 210.0
+freq_end_hz = 165.0
+harmonic_amount = 1.0
+wobble_depth = 0.16
+wobble_hz = 4.3
+note_count = 1
+note_step_sec = 0.09
+note_ratio = 1.26
+noise_amount = 0.35
+noise_lowpass_start = 0.35
+noise_lowpass_end = 0.2
+attack_sec = 0.04
+decay_power = 0.9
+hit_count = 6
+hit_interval_sec = 0.29
+
 [resource]
 script = ExtResource("1_bank")
-recipes = Array[ExtResource("2_recipe")]([SubResource("Recipe_footstep"), SubResource("Recipe_jump"), SubResource("Recipe_land"), SubResource("Recipe_tumble"), SubResource("Recipe_hat_detach"), SubResource("Recipe_beard_detach"), SubResource("Recipe_grab"), SubResource("Recipe_throw"), SubResource("Recipe_board"), SubResource("Recipe_disembark"), SubResource("Recipe_turbo_loop"), SubResource("Recipe_ring_success"), SubResource("Recipe_anchor"), SubResource("Recipe_anchor_release"), SubResource("Recipe_abyss_return"), SubResource("Recipe_bell"), SubResource("Recipe_ui_click"), SubResource("Recipe_ui_denied"), SubResource("Recipe_ui_confirm"), SubResource("Recipe_effort_grunt"), SubResource("Recipe_effort_light"), SubResource("Recipe_seat_swap"), SubResource("Recipe_shield_up"), SubResource("Recipe_shield_hit"), SubResource("Recipe_squawk"), SubResource("Recipe_winch_fire"), SubResource("Recipe_winch_catch"), SubResource("Recipe_crane_lock"), SubResource("Recipe_arcane_horn"), SubResource("Recipe_hat_bounce"), SubResource("Recipe_fragile_impact"), SubResource("Recipe_spring"), SubResource("Recipe_spell_copy"), SubResource("Recipe_chute_open"), SubResource("Recipe_ping_call"), SubResource("Recipe_pant"), SubResource("Recipe_cargo_lost"), SubResource("Recipe_pocket_horn"), SubResource("Recipe_spell_push"), SubResource("Recipe_spell_swap"), SubResource("Recipe_spell_float"), SubResource("Recipe_spell_magnet"), SubResource("Recipe_stamp"), SubResource("Recipe_truck_horn"), SubResource("Recipe_toaster_pop"), SubResource("Recipe_toaster_buzz"), SubResource("Recipe_generator_start"), SubResource("Recipe_generator_hum"), SubResource("Recipe_extinguisher_jet"), SubResource("Recipe_register_rattle"), SubResource("Recipe_shutter"), SubResource("Recipe_fan_wind"), SubResource("Recipe_conveyor_hum"), SubResource("Recipe_weight_plate"), SubResource("Recipe_door_tick"), SubResource("Recipe_seesaw"), SubResource("Recipe_pigeon_dive"), SubResource("Recipe_pigeon_steal"), SubResource("Recipe_inspector_whistle"), SubResource("Recipe_seizure_stamp"), SubResource("Recipe_mannequin_step"), SubResource("Recipe_mannequin_grab"), SubResource("Recipe_rift_whisper"), SubResource("Recipe_gust_breath"), SubResource("Recipe_gust_blow"), SubResource("Recipe_balloon_pop")])
+recipes = Array[ExtResource("2_recipe")]([SubResource("Recipe_footstep"), SubResource("Recipe_jump"), SubResource("Recipe_land"), SubResource("Recipe_tumble"), SubResource("Recipe_hat_detach"), SubResource("Recipe_beard_detach"), SubResource("Recipe_grab"), SubResource("Recipe_throw"), SubResource("Recipe_board"), SubResource("Recipe_disembark"), SubResource("Recipe_turbo_loop"), SubResource("Recipe_ring_success"), SubResource("Recipe_anchor"), SubResource("Recipe_anchor_release"), SubResource("Recipe_abyss_return"), SubResource("Recipe_bell"), SubResource("Recipe_ui_click"), SubResource("Recipe_ui_denied"), SubResource("Recipe_ui_confirm"), SubResource("Recipe_effort_grunt"), SubResource("Recipe_effort_light"), SubResource("Recipe_seat_swap"), SubResource("Recipe_shield_up"), SubResource("Recipe_shield_hit"), SubResource("Recipe_squawk"), SubResource("Recipe_winch_fire"), SubResource("Recipe_winch_catch"), SubResource("Recipe_crane_lock"), SubResource("Recipe_arcane_horn"), SubResource("Recipe_hat_bounce"), SubResource("Recipe_fragile_impact"), SubResource("Recipe_spring"), SubResource("Recipe_spell_copy"), SubResource("Recipe_chute_open"), SubResource("Recipe_ping_call"), SubResource("Recipe_pant"), SubResource("Recipe_cargo_lost"), SubResource("Recipe_pocket_horn"), SubResource("Recipe_spell_push"), SubResource("Recipe_spell_swap"), SubResource("Recipe_spell_float"), SubResource("Recipe_spell_magnet"), SubResource("Recipe_stamp"), SubResource("Recipe_truck_horn"), SubResource("Recipe_toaster_pop"), SubResource("Recipe_toaster_buzz"), SubResource("Recipe_generator_start"), SubResource("Recipe_generator_hum"), SubResource("Recipe_extinguisher_jet"), SubResource("Recipe_register_rattle"), SubResource("Recipe_shutter"), SubResource("Recipe_fan_wind"), SubResource("Recipe_conveyor_hum"), SubResource("Recipe_weight_plate"), SubResource("Recipe_door_tick"), SubResource("Recipe_seesaw"), SubResource("Recipe_pigeon_dive"), SubResource("Recipe_pigeon_steal"), SubResource("Recipe_inspector_whistle"), SubResource("Recipe_seizure_stamp"), SubResource("Recipe_mannequin_step"), SubResource("Recipe_mannequin_grab"), SubResource("Recipe_rift_whisper"), SubResource("Recipe_gust_breath"), SubResource("Recipe_gust_blow"), SubResource("Recipe_balloon_pop"), SubResource("Recipe_radio_chime"), SubResource("Recipe_radio_voice")])

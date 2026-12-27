@@ -8,6 +8,8 @@ extends Resource
 @export var display_name: String
 ## As the Star Map shows it, in one short line.
 @export var description: String
+## As Rádio Fenda FM tells it once the broom leaves, in two short lines.
+@export_multiline var announcement: String
 ## 1 or 2. A route's risk is the sum of its modifiers'.
 @export_range(1, 2) var risk: int = 1
 ## The cycle from which the Guild offers it.

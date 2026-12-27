@@ -68,6 +68,11 @@ static func seed_of_night(world_seed: int, nights: int) -> int:
 	return hash([world_seed, nights])
 
 
+## The same for everybody in the world on that UTC day (GDD 3.6).
+static func seed_of_day(day: int) -> int:
+	return hash(["A.R.C.A.", day])
+
+
 ## The sides of a module that open, from the module_connectors in its scene.
 static func doors_of(mod_id: StringName) -> Array[StringName]:
 	if not _doors.has(mod_id):

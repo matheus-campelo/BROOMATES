@@ -16,8 +16,6 @@ var _stands: Array[CosmeticStand] = []
 ## By the player's place in the room, the id of what each slot wears. A slot that is not
 ## there has what the wizard comes with.
 var _looks: Dictionary[int, Dictionary] = {}
-## Host only, by person, for the guest who drops out and comes back.
-var _looks_of_guests: Dictionary[String, Dictionary] = {}
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
 @onready var _economy: EconomyManagerNode = get_node(^"/root/EconomyManager")
@@ -67,7 +65,7 @@ func request_cosmetic(id: StringName) -> void:
 	if peer_id == NetworkManagerNode.HOST_ID:
 		_economy.equip_cosmetic(part, look.get(part, &""))
 	else:
-		_looks_of_guests[_net.person_of(peer_id)] = look
+		_economy.keep_look(_net.person_of(peer_id), look)
 	_tell(_net.slot_of(peer_id))
 
 
@@ -94,7 +92,8 @@ func _tell(changed: int) -> void:
 
 ## The place in the room may have been somebody else's.
 func _dress_guest(guest: int) -> void:
-	_looks[_net.slot_of(guest)] = _looks_of_guests.get(_net.person_of(guest), {})
+	var kept: Dictionary = _economy.looks_of_guests.get(_net.person_of(guest), {})
+	_looks[_net.slot_of(guest)] = kept.duplicate()
 	_tell(NOBODY)
 
 

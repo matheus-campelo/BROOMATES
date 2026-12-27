@@ -6,7 +6,8 @@ extends Control
 ## Tree: VoiceHud (Control)
 ##       '- Column (VBoxContainer)
 ##            |- Captions (CaptionList)
-##            |- Talkers (VoiceList)
+##            |- Talkers (VoiceList), as tall as the prompt of the PlayerHud even when empty,
+##            |  so that no caption covers it
 ##            '- Own (PanelContainer) > Row (VoiceChip)
 
 @onready var _captions: CaptionList = $Column/Captions

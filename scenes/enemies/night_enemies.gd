@@ -37,11 +37,11 @@ var _called: Dictionary[EnemySync.Kind, int] = {}
 func _ready() -> void:
 	var game: GameManagerNode = get_node(^"/root/GameManager") as GameManagerNode
 	_deal_nests()
-	# RouteChoice tells of every phase after Route has moved the places, and before night_started.
+	# RouteChoice tells of every phase after Route has moved the places, and before island_changed.
 	_routes.tonight_changed.connect(_deal_nests)
 	if multiplayer.is_server():
 		_routes.tonight_changed.connect(_call_in)
-		game.night_started.connect(_begin.unbind(2))  # after EnemySync has sent the last ones off
+		game.island_changed.connect(_begin)  # after EnemySync has sent the last ones off
 		game.storm_expired.connect(_let_shadow_in)
 		_begin()
 

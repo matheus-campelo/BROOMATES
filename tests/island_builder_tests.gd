@@ -88,7 +88,7 @@ func _test_another_night(route: Route) -> void:
 	var economy: EconomyManagerNode = _game.get_node(^"/root/EconomyManager")
 	var islands: Dictionary[Array, bool] = {}
 	for night: int in range(2, 12):
-		_game.share_night(_game.cycle, _game.night, night, _game.phase, economy.balance, economy.quota,
+		_game.share_night(_game.cycle, _game.night, night, 0, _game.phase, economy.balance, economy.quota,
 				economy.broom_id)
 		islands[_places(route)] = true
 	_equal.call(islands.size(), 10, "Each of ten nights of a room has an island of its own")

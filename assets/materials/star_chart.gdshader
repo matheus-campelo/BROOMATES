@@ -1,16 +1,17 @@
 shader_type spatial;
-// The chart on the glass of the Star Map: the home star, three others, and the way to
+// The chart on the glass of the Star Map: the home star, four others, and the way to
 // each. The one picked is lit, with its dashes on the move. In metres from the middle.
 render_mode unshaded, shadows_disabled;
 
 #include "toy.gdshaderinc"
 
 const float DASH_M = 0.07;
+const int STARS = 4;
 
 uniform vec2 size_m = vec2(1.98, 1.28);
 uniform vec2 home;
-uniform vec2 stars[3];
-uniform vec3 tones[3] : source_color;
+uniform vec2 stars[STARS];
+uniform vec3 tones[STARS] : source_color;
 uniform vec3 night : source_color;
 uniform vec3 cream : source_color;
 uniform int picked = 0;
@@ -38,7 +39,7 @@ void fragment() {
 	vec2 spot = (cell + 0.2 + 0.6 * vec2(hash12(cell), hash12(cell + 7.0))) * 0.11;
 	float twinkle = 0.6 + 0.4 * sin(TIME * 1.4 + 40.0 * hash12(cell + 3.0));
 	col += cream * 0.5 * twinkle * step(0.55, hash12(cell + 11.0)) * disc(distance(at, spot), 0.004, pixel);
-	for (int star = 0; star < 3; star++) {
+	for (int star = 0; star < STARS; star++) {
 		bool lit = star == picked;
 		float strength = lit ? 1.0 : mix(0.16, 0.5, is_open);
 		vec2 way = stars[star] - home;

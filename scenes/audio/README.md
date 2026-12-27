@@ -63,6 +63,7 @@ scenes/audio/audio_sfx_check.gd # teste headless (ver abaixo)
 | `seizure_stamp` | carimbo de apreensão | duas batidas graves e secas |
 | `mannequin_step` / `mannequin_grab` | o Manequim anda / agarra alguém | estalo duplo e seco de plástico / guincho que desce tremendo |
 | `rift_whisper` | a Sombra de Fenda está na ilha | sopro grave que incha e some |
+| `radio_chime` / `radio_voice` | a Rádio Fenda FM anuncia algo | ding-dong de duas notas / voz de alto-falante, sem palavras |
 
 Também existem `bell` (campainha do P2), `ui_click`/`ui_denied`/`ui_confirm`
 (bus `UI`, via `play_ui`; negação de embarque e superaquecimento do turbo

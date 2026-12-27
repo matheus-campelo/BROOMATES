@@ -109,6 +109,7 @@ func _snapshot() -> Dictionary:
 		"broom_id": _economy.broom_id,
 		"cosmetics_unlocked": _economy.cosmetics_unlocked.duplicate(),
 		"cosmetics_equipped": _economy.cosmetics_equipped.duplicate(),
+		"cosmetics_of_guests": _economy.looks_of_guests.duplicate(true),
 	}
 
 
@@ -120,4 +121,9 @@ func _resume(progress: Dictionary) -> void:
 	_economy.broom_id = progress["broom_id"]
 	_economy.cosmetics_unlocked.assign(progress["cosmetics_unlocked"])
 	_economy.cosmetics_equipped.assign(progress["cosmetics_equipped"])
+	_economy.looks_of_guests.clear()
+	for person: String in progress["cosmetics_of_guests"]:
+		var look: Dictionary[StringName, StringName] = {}
+		look.assign(progress["cosmetics_of_guests"][person])
+		_economy.looks_of_guests[person] = look
 	_game.start_night(progress["cycle"], progress["night"])

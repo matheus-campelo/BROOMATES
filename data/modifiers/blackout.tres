@@ -7,5 +7,7 @@ script = ExtResource("1")
 id = &"blackout"
 display_name = "Apagão"
 description = "só lanternas e torradeiras"
+announcement = "Atenção, estagiários: a conta de luz venceu.
+Lanterna na mão. A torradeira também serve."
 risk = 2
 blackout_enabled = true

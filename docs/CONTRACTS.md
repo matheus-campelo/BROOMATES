@@ -183,6 +183,7 @@ No gamepad o mudo fica nos ajustes, porque o D-pad ← anda entre os botões.
 | `running_generators` | `GeneratorMotor`, só enquanto está ligado | `PowerDoor` (§12.1) |
 | `broom_stands` | `broom_stand.tscn` | `BroomShop` (§7.10) |
 | `cosmetic_stands` | `cosmetic_stand.tscn` | `Wardrobe` (§7.11) |
+| `radios` | O `Radio` da Ilha-Base e o do estacionamento, cada um com um `Visual` (`Node3D`) e um `News` (`Label3D`) | `RadioFenda` (§7.16) |
 
 **Metas de item agarrável (contrato):** no `RigidBody3D` do grupo `grabbable`, `heavy: bool` (default `false`; na cena, `metadata/heavy = true`) decide peso nas mãos/animação (`PlayerHands`) e valor base no cesto; `score_value: int` opcional vence o base (pesada 150 / leve 50); `integrity: float`, de 0 a 1 (default 1), multiplica o valor; `tool: bool` (default `false`) diz que `throw_use` usa o item em vez de arremessar, e quem a escreve é o `LootItem`; `title: String` (default "caixa") é o nome no aviso de pegar do que não é loot. Quem lê e escreve valor e integridade é o `ItemWorth` (`scenes/objects/item_worth.gd`): `points_of`, `integrity_of`, `set_integrity`. O `LootItem` (§7.10) escreve todas a partir do `ItemData`; ausência = leve, 50 e inteiro, nunca erro.
 
@@ -201,7 +202,7 @@ Todos os arquivos de configuração são scripts `class_name` que estendem `Reso
 | `CosmeticData` | `data/cosmetics/` | `id: StringName`, `display_name: String`, `slot: StringName` (`&"hat"` \| `&"beard"`), `cost: int`, `unlock_hint: String`, `mesh_scene: PackedScene` |
 | `EconomyData` | `data/economy/` | `quota_2_players`, `quota_3_players`, `quota_4_players`, `inspection_fee`, `rescue_cost`, `copy_worth_percent` (todos `PackedInt32Array`), `pure_edition: float`, `anomalous_fusion: float`, `max_page_charges: int`, `max_equipped_pages: int` (§4.4) |
 | `RouteData` | `data/routes/` | `distance_m: float`, `climb_m: float`, `ring_count: int`, `ring_margin_m: float`, `ring_swing_m: float`, `ring_lift_m: float`, `ring_align_deg: float`, `ring_push: float`, `ring_push_s: float`, `debris_per_leg: int`, `debris_near_m: float`, `debris_far_m: float`, `debris_smallest: float`, `debris_largest: float`, `debris_turn_deg_s: float`, `chest_count: int`, `chest_aside_m: float`, `gust_count: int`, `gust_aside_m: float`, `gust_reach_m: float`, `gust_width_m: float`, `gust_push: float`, `gust_rest_s: float`, `gust_warn_s: float`, `gust_blow_s: float`, `raid_s: float` (§4.5) |
-| `RouteModifierData` | `data/modifiers/` | `id: StringName`, `display_name: String`, `description: String`, `risk: int` (1 ou 2), `tier_min: int` (o ciclo a partir do qual ele aparece) (§7.11). Os efeitos, que no valor padrão não mudam nada: `loot_value_mult: float`, `loot_integrity_mult: float`, `extra_loot: int`, `pigeon_flock_bonus: int`, `extra_inspectors: int`, `extra_mannequins: int`, `blackout_enabled: bool`, `gust_strength_mult: float`, `edge_gusts: int` |
+| `RouteModifierData` | `data/modifiers/` | `id: StringName`, `display_name: String`, `description: String`, `risk: int` (1 ou 2), `tier_min: int` (o ciclo a partir do qual ele aparece) (§7.11). Os efeitos, que no valor padrão não mudam nada: `loot_value_mult: float`, `loot_integrity_mult: float`, `extra_loot: int`, `pigeon_flock_bonus: int`, `extra_inspectors: int`, `extra_mannequins: int`, `blackout_enabled: bool`, `gust_strength_mult: float`, `edge_gusts: int`. `announcement: String` é o que a Rádio Fenda diz dele na saída (§7.16) |
 | `NoiseData` | `data/noise/noise.tres` | `horn_m: float`, `bait_m: float`, `copying_m: float`, `sprint_m: float`, `sprint_from_mps: float`, `repeat_s: float` (§5.5) |
 | `EnemyData` | `data/enemies/` | `per_night: int`, `spots: StringName`, `sight_m: float`, `sight_deg: float`, `patrol_mps: float`, `hurry_mps: float`, `patrol_m: float`, `idle_s: float`, `give_up_s: float`, `knocked_s: float`, `is_small: bool` (§7.15) |
 | `SignalData` | `data/signals/` | `title: String`, `icon: Texture2D`, `marks_place: bool` (vale para o lugar que o jogador olha, e não para o mago), `pitch: float` (o som de aviso, mais grave ou mais agudo), `greets: bool` (faz a saudação) (§7.8) |
@@ -379,11 +380,13 @@ Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`
 | `play_at(sfx_id, at, intensity = 1.0, pitch = 1.0) -> bool` | Toca no mundo, no bus `SFX`. `intensity` vai de 0,2 a 1,6. `false` se o banco não tem o som |
 | `play_ui(sfx_id, intensity = 1.0, pitch = 1.0) -> bool` | Toca só para quem está neste computador, no bus `UI` |
 | `player_on(sfx_id, owner) -> AudioStreamPlayer3D` | Um player próprio, filho de `owner`, para som que acompanha algo ou pode ser cortado no meio (o turbo e a transcrição de 3 s). Quem pediu toca e para |
+| `announce(sfx_id, words)` | Toca como `play_ui` e emite `caption_heard` com `words`: um aviso que todos ouvem, estejam onde estiverem (§7.16) |
+| `music_on(owner, reach_m) -> AudioStreamPlayer3D` | A música do jogo saindo de algo do mundo, no bus `Music`, ouvida só a até `reach_m`. Quem pediu toca e para |
 | `set_excitement(value)` | De 0 a 1: a música sobe com o voo |
 | `set_zone(zone_id)` | Onde está quem joga. Nas de `SILENT_ZONES`, hoje só a `cold_storage`, a música some em 1,5 s e fica a ambiência. Vazio é o resto do jogo |
 | `ambience_changed(zone_id)` | Sai a cada `set_zone` |
 | `sfx_played(sfx_id)` | Sai a cada som tocado por `play_at` e `play_ui` |
-| `caption_heard(caption, at)` | Sai quando `play_at` toca um som cuja receita tem `caption`. A `CaptionList` escreve no canto da tela (§7.8) |
+| `caption_heard(caption, at)` | Sai quando `play_at` toca um som cuja receita tem `caption`, e a cada `announce`, com `at` em `Vector3.INF`: um som que vem de toda parte. A `CaptionList` escreve no canto da tela (§7.8) |
 
 - **Os sons são receitas:** `data/audio/sfx_bank.tres`, sintetizadas uma vez quando o jogo abre. Som novo é uma receita nova ali, sem código.
 - **Legenda (M2.13):** é o campo `caption` da receita, em português e curto. Só tem legenda o que o jogador precisa saber: hoje "Tombo", "Buzina", "Carga caiu", "Algo quebrou", "Buzina de caminhão", "Torradeira", "Gerador ligado", "Mina de mola", "Placa de peso", "Porta fechando", "Gangorra", "Rajada chegando", "Pombo mergulhando", "Pombo roubou algo", "Apito do Fiscal", "Carimbo de apreensão", "Passo de manequim", "Manequim agarrou alguém" e "Sombra de Fenda". Som novo ganha a dele preenchendo o campo, sem código.
@@ -403,6 +406,10 @@ Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os
 | --- | --- |
 | `cycle`, `night`, `phase` | Ciclo a partir de 1, noite de 1 a 3, e `&"preparation"` (na Ilha-Base, antes de sair), `&"expedition"` (da saída até pousar de volta) ou `&"settlement"` (apuração) |
 | `nights` | Quantas noites a partida já começou. Ao contrário de `night`, nunca volta atrás, nem quando o grupo perde o ciclo. Com a seed, decide a ilha (§7.12) |
+| `daily` | O dia UTC, contado desde 1970, da Expedição Diária que o grupo escolheu; 0 na ilha do próprio grupo. Volta a 0 a cada noite nova |
+| `visit(day)` | Troca a ilha da mesma noite: a da Expedição Diária daquele dia ou, com 0, de novo a do grupo. Só na preparação. Livro, magias, rotas e `nights` ficam como estão |
+| `island_changed` | Só no host: há outra ilha para preencher, em toda noite nova e a cada `visit`, e no host ela já está de pé. Um convidado pode ainda não ter a dele. Quem põe peças, carrinhos, baús de balão e inimigos escuta este sinal |
+| `count_players()` | Quantos estão ligados à sala, até quem ainda carrega a partida. Decide a cota na primeira noite e é o que o registro da renda anota (§8.1) |
 | `depart()`, `come_home()`, `end_night()` | Um passo da noite cada um, nessa ordem. Fora da vez devolvem `false` e nada muda |
 | `start_night(cycle, night)` | Põe o grupo em casa, antes daquela noite. É por aqui que o save (M2.2) retoma |
 | `call_storm(seconds)` | Começa o relógio da raid. Só na expedição e uma vez por noite: pousar na ilha de novo devolve `false` e não dá mais tempo |
@@ -413,7 +420,7 @@ Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os
 | --- | --- | --- | --- | --- |
 | `share_storm` | host→todos, o host inclusive, `reliable` | `seconds_left: int` | Uma vez por segundo com a tempestade a caminho | Só o host pode chamar. Vira `storm_timer_updated` em cada computador, e em 0 também `storm_expired`, uma vez |
 | `share_goods` | host→quem já está na sala, `reliable` | `pages: Dictionary[StringName, int]`, `equipped: Array[StringName]`, `cosmetics: Array[StringName]` (os comprados ou conquistados) | Logo antes de cada `share_night` | Só o host pode chamar. O cliente passa a ter os mesmos valores e emite `progress_changed`. O save do cliente não muda (§5.4) |
-| `share_night` | host→quem já está na sala, `reliable` | `new_cycle: int`, `new_night: int`, `new_nights: int`, `new_phase: StringName`, `balance: int`, `quota: int`, `broom_id: StringName` | A cada mudança de fase, de cota ou do que o grupo tem, e quando alguém entra na sala, no meio da noite inclusive | Só o host pode chamar. O cliente passa a ter os mesmos valores e emite os mesmos `phase_changed` e `quota_updated`; o primeiro sai também quando muda só `nights`, para quem entra. `night_started` continua só do host. O save do cliente não muda (§5.4) |
+| `share_night` | host→quem já está na sala, `reliable` | `new_cycle: int`, `new_night: int`, `new_nights: int`, `new_daily: int`, `new_phase: StringName`, `balance: int`, `quota: int`, `broom_id: StringName` | A cada mudança de fase, de cota ou do que o grupo tem, e quando alguém entra na sala, no meio da noite inclusive | Só o host pode chamar. O cliente passa a ter os mesmos valores e emite os mesmos `phase_changed` e `quota_updated`; o primeiro sai também quando muda só `nights`, para quem entra, ou só `daily`. `night_started` continua só do host. O save do cliente não muda (§5.4) |
 
 - **Quem chama:** a `Expedition` (§12.1), quando a vassoura sai da base, pousa na ilha e volta. Quem chama `end_night()` é a `NightSale` (§7.10), quando o grupo fecha a venda.
 - **Fim do relógio:** mudar de fase, recomeçar a noite ou sair da sala o apaga. No 0, o `NightEnemies` do host solta a Sombra de Fenda (§7.15).
@@ -432,6 +439,7 @@ Os dois são irmãos do `NetworkManager` e o acham pelo caminho `../`, porque os
 | `BROOMS`, `broom()`, `buy_broom(model)` | Os quatro modelos do GDD §3.2, do pior ao melhor; o que o grupo tem; e a compra, que devolve `false` sem moedas ou quando o modelo não é melhor |
 | `cosmetics_unlocked`, `unlock_cosmetic(id)`, `has_cosmetic(peça)`, `buy_cosmetic(peça)` | Chapéus e barbas comprados ou conquistados. Os que já vêm com o mago (§4.3) não aparecem na lista, mas `has_cosmetic` os conta. A compra devolve `false` sem moedas, para o que o grupo já tem e para o que é conquista |
 | `cosmetics_equipped`, `equip_cosmetic(slot, id)` | O que o mago do host usa em `&"hat"` e `&"beard"`; o que os outros usam está no `Wardrobe` (§7.11). Um `id` vazio tira a peça, e `slot` que não está ali usa o que vem com o mago |
+| `looks_of_guests`, `keep_look(person, look)` | Só no host: o mesmo de cada convidado, pela identidade estável dele (§7). Vai para o save (§8). Quem volta a usar só o que veio com o mago sai da lista |
 | `progress_changed()` | Algo que o save guarda mudou. Quem criar um campo novo do save emite este sinal ao mudá-lo |
 
 `book` é um `Array[SpellData]` na ordem em que o grupo transcreveu.
@@ -871,7 +879,7 @@ Pela rede vai só o número do sinal, a posição dele em `ArenaSignals.choices`
 - **Balão:** um por jogador, com a cor dele, sempre do mesmo tamanho na tela e visto através de paredes. Cuidado! e Ali! ficam 6 s no lugar apontado; os outros, 3,6 s sobre a cabeça de quem enviou. Fora da vista, o balão espera na borda da tela daquele lado. O sinal novo troca o anterior do mesmo jogador.
 - **O chamado de quem cai** (§7.6) é o mesmo balão, com Ajuda!, sobre o paraquedas.
 - **Saudação:** o `WizardGreeting` levanta o chapéu e leva a corneta de bolso à barba por 1,7 s, por cima do que o corpo estiver fazendo. Quem carrega uma caixa ou lê não tem mão livre: só o chapéu pula. O som sai do lugar do mago. O dos outros sinais toca igual para todos, porque quem está longe também precisa notar.
-- **Legendas:** a `CaptionList` fica no canto da voz, em cima de quem está falando, e escreve os sons do mundo que têm `caption` (§5.2). Cada linha tem uma seta para o lado de onde veio o som, como a câmera vê: para cima é à frente, para baixo é atrás. Entram os sons a até 45 m, o alcance dos sons do mundo, por 3 s, e no máximo quatro linhas. O mesmo som de novo renova a linha dele. O nome de quem fala tem a mesma seta.
+- **Legendas:** a `CaptionList` fica no canto da voz, em cima de quem está falando e mais alta que o aviso do pé da tela, e escreve os sons do mundo que têm `caption` (§5.2). Cada linha tem uma seta para o lado de onde veio o som, como a câmera vê: para cima é à frente, para baixo é atrás. Entram os sons a até 45 m, o alcance dos sons do mundo, por 3 s, e no máximo quatro linhas. O mesmo som de novo renova a linha dele. O que a Rádio Fenda anuncia (§7.16) não tem seta, porque vem de toda parte, e fica 0,06 s por letra, porque é mais longo. O nome de quem fala tem a mesma seta.
 - **Ainda não:** ligar e desligar as legendas e escolher o tamanho delas é do M4.6, com o resto dos ajustes.
 
 ### 7.9 Magias (M2.5)
@@ -927,7 +935,7 @@ Só o host mede dano, vende e soma. Os outros pedem e mostram.
 | `BroomShop.share_purchase` | host→cliente, `reliable` | `id: StringName` | A compra foi feita | Só o host pode chamar. Só o carimbo, o som e, para quem não está diante do estande, o aviso: a vassoura em si vem no `share_night` |
 
 - **`LootItem`** (`scenes/objects/loot_item.tscn`): uma caixa da §7.5 com um `ItemData`. Mão, cesto, guincho e magias servem para ele sem código próprio. Um item novo é um `.tres` e uma cena com a forma.
-- **Piscina da noite (M2.12):** a cada noite o host sorteia com o `NightPool` (`scenes/objects/loot/night_pool.gd`) de 6 a 10 peças, das quais 1 a 3 são destaques, sem repetir. Os `LootItem` da ilha são sempre 13, três deles para o que a rota acrescenta (§7.11), e mais dois são os baús de balão da travessia (§4.5), que o sorteio nunca tira; os que sobram ficam vazios, sem forma, sem colisão e fora do grupo `grabbable`. Cada peça começa inteira em um `loot_spots`, e nada da noite anterior continua, vendido ou não. Os carrinhos (§7.5) voltam para os `cart_spots` na mesma hora.
+- **Piscina da noite (M2.12):** a cada noite o host sorteia com o `NightPool` (`scenes/objects/loot/night_pool.gd`) de 6 a 10 peças, das quais 1 a 3 são destaques, sem repetir. Os `LootItem` da ilha são sempre 13, três deles para o que a rota acrescenta (§7.11), e mais dois são os baús de balão da travessia (§4.5), que o sorteio nunca tira; os que sobram ficam vazios, sem forma, sem colisão e fora do grupo `grabbable`. Cada peça começa inteira em um `loot_spots`, e nada da noite anterior continua, vendido ou não. O sorteio sai da seed da ilha (§7.12): voltar da Expedição Diária para a ilha do grupo traz de volta as mesmas peças, nos mesmos lugares. Os carrinhos (§7.5) voltam para os `cart_spots` na mesma hora.
 - **Sucata:** Lata vencida 15, Peça quebrada 25, Bateria de carro 35 e Engradado de garrafas 45, que pede as duas mãos. É sempre mais da metade da noite.
 - **Destaques:** os seis itens de uso da tabela abaixo. A chance de cada quantidade fica em `HIGHLIGHT_ODDS`, e a de cada item, no `spawn_weight`. Com os pesos de hoje a média é de 35 moedas por peça (281 por noite), medida em 200 mil sorteios; `tests/night_pool_tests.gd` reprova fora de 33,5 a 36,5. **Item novo ou peso novo refaz essa conta.**
 - **Atrás da porta:** na noite que tem gerador, a peça mais valiosa fora ele espera no `locked_spots`, dentro da loja que só o gerador abre (§12.1). Sem gerador, nada nasce ali.
@@ -951,6 +959,7 @@ Só o host mede dano, vende e soma. Os outros pedem e mostram.
 - **Duas vezes para valer:** `ConfirmPoint` é um `Interactable` que na primeira vez só troca as palavras e na segunda, em até 5 s, emite `confirmed`. O `PurchasePoint` é um deles com preço: diz quantas moedas faltam ou, na segunda pergunta, quantas sobram e quanto a cota pede.
 - **Ninguém sai com a venda aberta:** a vassoura volta ao pouso e o HUD diz por quê (`sale_open`).
 - **Carimbos (`NightStamps`):** "Mão de Alface", para quem segurou por último o que mais perdeu moedas em batidas; "Calvo de Guerra", para quem mais perdeu chapéu ou barba; "Passageiro Clandestino", para quem menos usou os controles, com pelo menos 20 s de voo e outro a bordo para comparar. Empate fica com o lugar mais baixo. Sem ninguém, a folha diz "Nada consta".
+- **Registro:** a cada venda o host acrescenta uma linha ao registro da economia (§8.1).
 - **Vassoura:** todos os computadores trocam o `BroomData` e o `kit` da mesma vassoura quando `broom_id` muda, também depois de abrir um save ou de perder a cota. Quem está a bordo continua no lugar.
 
 `tests/night_sale_check.gd` joga a venda com três jogos no mesmo PC, `tests/dual_use_check.gd` faz o mesmo com os seis itens de uso, e o `tests/expedition_check.gd` fecha a noite depois da viagem.
@@ -963,16 +972,24 @@ Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E o
 
 | RPC | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
-| `RouteChoice.request_route` | qualquer jogador→host, o host inclusive, `reliable` | nenhum | E ou X no guichê 3: a próxima rota, e a primeira depois da última | A noite está na preparação e o mago de quem enviou está no guichê (com folga para o atraso) |
-| `RouteChoice.share_route` | host→cliente, `reliable` | `draw: int` (o sorteio da noite), `picked: int` (0 a 2) | Noite nova, a cada escolha e quando alguém entra na arena | Só o host pode chamar |
+| `RouteChoice.request_route` | qualquer jogador→host, o host inclusive, `reliable` | nenhum | E ou X no guichê 3: a próxima rota, a Expedição Diária depois da terceira, e a primeira depois dela | A noite está na preparação e o mago de quem enviou está no guichê (com folga para o atraso) |
+| `RouteChoice.share_route` | host→cliente, `reliable` | `draw: int` (o sorteio da noite), `picked: int` (0 a 2, ou 3 = Expedição Diária), `day: int` (o dia UTC dela, contado desde 1970) | Noite nova, a cada escolha e quando alguém entra na arena | Só o host pode chamar |
 | `Wardrobe.request_cosmetic` | qualquer jogador→host, o host inclusive, `reliable` | `id: StringName` | O segundo E ou X num chapéu ou barba à venda, ou o primeiro num que o grupo já tem | O estande existe, o mago está nele e o grupo tem a peça ou as moedas para ela |
 | `Wardrobe.share_looks` | host→cliente, `reliable` | `looks: Dictionary[int, Dictionary]` (por lugar na sala, o `id` em cada `slot`), `changed: int` (o lugar de quem acabou de trocar, -1 = ninguém) | A cada troca e quando alguém entra na arena | Só o host pode chamar |
 
 - **As três rotas:** `RouteChoice.routes_of(draw, cycle)` dá as mesmas em todos os computadores. Os modificadores valem 1 ou 2 de risco, e o risco da rota é a soma: a primeira tem um de 1, a segunda um de 2, a terceira um de cada. Nenhum aparece em duas rotas.
 - **Escolha do grupo:** uma só, de quem mexer por último, até a vassoura sair. Sem ninguém mexer, vale a de menor risco.
+- **Expedição Diária da A.R.C.A. (M3.11):** a quarta estrela do mapa.
+  No mesmo dia UTC, todo grupo do mundo encontra a mesma travessia (§4.5), a mesma ilha, as mesmas peças, armadilhas e inimigos nos mesmos lugares, e a mesma rota.
+  Tudo sai de `IslandLayout.seed_of_day(day)`, sem servidor e sem salvar nada.
+  O risco muda com o dia, de 1 a 3, e os modificadores são sempre os do ciclo 1, para o ciclo do grupo não mudar a rota.
+  O dia é o do relógio do host, então um convidado com o relógio errado voa a mesma.
+  A noite vale como as outras: as moedas entram na cota, e na noite seguinte o grupo volta às ilhas dele.
+  O placar da Steam é outro item, opcional, do M4.
 - **Efeitos (M3.4a):** `RouteChoice.tonight` é um `RouteModifierData` com a soma do que os modificadores da rota fazem, igual em todos os computadores e sem RPC próprio: cada um o calcula do mesmo sorteio.
   Vale da saída da vassoura até a noite seguinte; na preparação não muda nada.
   Quem aplica escuta `tonight_changed`, que pode vir repetido, e quem entra no meio recebe tudo com o `share_route`.
+  Até ele chegar não há rota nenhuma, mesmo com a vassoura já na viagem.
   O host decide inimigos e peças; preço, ninhos e luz cada computador aplica sozinho.
 
 | Modificador | Risco | O que muda | Quem aplica |
@@ -999,11 +1016,12 @@ Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E o
 - **Modificador novo:** um `.tres` em `data/modifiers/`, uma linha em `RouteChoice.MODIFIERS` e, se o efeito é novo, um campo em `RouteModifierData` e a conta dele em `joined()`. Cada risco precisa de dois ou mais já no ciclo 1.
 - **Testes:** `RoomCheck` zera os efeitos, porque toda noite tem uma rota sorteada. O teste que trata deles responde `true` em `_has_route_effects()`.
 - **Chapéus e barbas:** a compra é do grupo, sai do saldo e quem comprou já sai usando. Depois, cada mago usa o que quiser, e dois podem usar o mesmo. Usar de novo o que está na cabeça devolve o que o mago trouxe.
-- **Onde fica guardado:** o que o grupo tem e o que o host usa vão para o save (§8). O que cada convidado usa o host lembra enquanto a sala existe, também para quem cai e volta.
+- **Onde fica guardado:** o que o grupo tem e o que o host usa vão para o save (§8). O que cada convidado usa vai para o mesmo save, no computador do host, pela identidade estável dele (§7): quem cai e volta, ou volta em outra sessão, já entra vestido. No save de outro host ele começa com o que veio com o mago.
 - **Peça (`WornPieces`):** fica nos ossos `HatBone` e `BeardBone` e voa no tombo como a do modelo. Vestir pelo espelho traz de volta a que estava no chão. Ao lado dela, E ou X a põe de volta, e a dica na tela diz isso.
 - **Espelho (`StandingMirror`):** uma segunda câmera desenha o reflexo só com alguém a menos de 7,5 m e o vidro à vista.
 
 `tests/hub_terminals_check.gd` joga tudo isso com três jogos no mesmo PC, e as regras do sorteio estão em `tests/route_choice_tests.gd`. A Ventania tem o seu, `tests/gale_check.gd`, com dois jogos e um terceiro que entra depois.
+`tests/next_session_check.gd` fecha a sala, abre o save de novo e confere quem volta vestido, e `tests/daily_expedition_check.gd` joga a Expedição Diária.
 
 ### 7.12 Ilha da noite por seed (M3.1)
 
@@ -1017,6 +1035,7 @@ Cada computador monta a ilha sozinho e chega à mesma, porque só a seed da sala
 
 - **Seed da noite:** `IslandLayout.seed_of_night(world_seed, nights)`, com o `nights` do `GameManager` (§5.3).
   Quem entra no meio da noite recebe os dois e monta a mesma ilha.
+  Na Expedição Diária vale `IslandLayout.seed_of_day(daily)`, igual em qualquer sala (§7.11).
 - **Seed que não serve:** se a BFS não chega aos dez módulos, vale o número seguinte.
   De 2.000 números, 1.873 serviram de primeira, 117 no seguinte e 10 no outro.
   Dois números seguidos podem então dar a mesma ilha, mas nem a sala nem a noite seguinte usa um número seguido, porque `seed_of_night` os espalha.
@@ -1119,7 +1138,7 @@ Todo inimigo é uma cena derivada de `base_enemy.tscn` (`BaseEnemy`), com um `En
 O host os move, e cada convidado os mostra pelas fotos que recebe, como as caixas (§7.5).
 O nó `EnemySync` (`scenes/enemies/enemy_sync.gd`), de `online_world.tscn`, cria, manda e tira todos.
 O nó `NightEnemies` (`scenes/enemies/night_enemies.gd`) põe na ilha, a cada noite, dois pombos, um Fiscal e um Manequim, e na saída da vassoura os que a rota acrescenta (§7.11), com `EnemySync.add(kind, place)`, e a Sombra de Fenda quando o relógio da raid zera.
-Os lugares saem da seed da noite (§7.12): os pombos em ninhos, o Fiscal ao lado de um altar, o Manequim na câmara fria, e nenhum no estacionamento, onde o grupo pousa.
+Os lugares saem da seed da ilha (§7.12), então mudam com ela quando o grupo escolhe a Expedição Diária: os pombos em ninhos, o Fiscal ao lado de um altar, o Manequim na câmara fria, e nenhum no estacionamento, onde o grupo pousa.
 Todo computador põe os ninhos (`pigeon_nest.tscn`) nos mesmos lugares, e só o host cria os inimigos.
 
 | RPC (`EnemySync`) | Direção e modo | Parâmetros | Quando | Validação |
@@ -1222,19 +1241,79 @@ Todo computador põe os ninhos (`pigeon_nest.tscn`) nos mesmos lugares, e só o 
 `tests/pigeon_check.gd` e `tests/inspector_check.gd` conferem o que cada um faz e tudo o que se pode contra ele, `tests/mannequin_check.gd` e `tests/rift_shadow_check.gd` jogam essas duas criaturas com dois jogos, e `tests/night_enemies_check.gd` joga em rede com os que a noite põe na ilha.
 Nos outros testes as noites não têm inimigos (`RoomCheck._has_night_enemies()`), senão eles roubariam os chapéus, e carimbariam e arremessariam os magos, de quem testa outra coisa.
 
+### 7.16 Rádio Fenda FM e post-its do Barnabé (M3.11)
+
+Duas coisas do GDD §1.2.1 que contam o jogo sem abrir tela nenhuma.
+Nada delas trafega: cada computador as tira do que já sabe.
+
+- **`RadioFenda`** (`scenes/world/radio_fenda.gd`), de `online_world.tscn`, fala pelos dois `radios` (§3), um na Ilha-Base e um no estacionamento.
+  Perto deles, a até 12 m, a música do jogo toca devagar e desafinada, como em elevador.
+- **A placa de cada rádio** mostra o último aviso: em casa, um dos cinco recados da A.R.C.A., um por noite, ou o da Expedição Diária quando o grupo a escolhe; na viagem, os modificadores da rota; no fim, o fechamento.
+- **Anúncios:** na saída da vassoura, o `announcement` de cada modificador da rota (§4), um a cada 6 s; e, com 60 s de tempestade pela frente, o fechamento da loja.
+  O fechamento passa na frente, e o que faltava da rota vem depois dele. Voltar para casa cala o resto.
+  Cada um toca o ding-dong e a voz de alto-falante para todos, onde estiverem, e vira legenda sem seta (§7.8).
+  Quem entra no meio da viagem ouve os da rota ao chegar, só depois de o host contar qual é, e no último minuto encontra o fechamento já na placa.
+- **Modificador novo** precisa do seu `announcement`, em duas linhas curtas.
+- **`PostIt`** (`scenes/world/post_it.tscn`): um papel na parede com `words`, assinado pelo Barnabé, Turma 42.
+  Há três: em cima da balança da venda (o livro com três magias do mesmo tema), na câmara fria (o Manequim) e nos caixas (a gangorra).
+  O que já estava no estacionamento é do módulo.
+- **Custo:** papel e letras somem a 12 m, e as letras das placas a 35 m.
+
+`tests/radio_check.gd` confere as placas, os anúncios e as legendas.
+
 ## 8. Save e Persistência
 
 - Um save local por instalação em `user://save.json`, escrito só pelo host/dono da progressão do grupo; clientes não escrevem economia.
-- Schema mínimo versionado: `{ "version": 1, "balance": int, "cycle": int, "night": int, "quota_target": int, "torn_pages": { "<spell_id>": int }, "equipped_pages": [String], "broom_id": String, "cosmetics_unlocked": [String], "cosmetics_equipped": { "hat": String, "beard": String } }`. As configurações ficam fora dele, em `user://settings.cfg` (abaixo).
+- Schema mínimo versionado: `{ "version": 2, "balance": int, "cycle": int, "night": int, "quota_target": int, "torn_pages": { "<spell_id>": int }, "equipped_pages": [String], "broom_id": String, "cosmetics_unlocked": [String], "cosmetics_equipped": { "hat": String, "beard": String }, "cosmetics_of_guests": { "<identidade estável>": { "hat": String, "beard": String } } }`. As configurações ficam fora dele, em `user://settings.cfg` (abaixo).
 - Escrita atômica: gravar em `save.json.tmp`, ler de volta e conferir, mover o save atual para `save.json.bak` e só então renomear o novo. Se o jogo morrer em qualquer ponto, o save ou o backup está inteiro. Save corrompido/ilegível → carrega o backup; sem backup → começa novo sem travar o boot e registra o ocorrido no log.
-- **O que é ilegível (M2.2):** JSON quebrado, campo que falta ou tem outro tipo, noite fora de 1 a 3, ou `version` diferente da deste jogo, mais velha ou mais nova. O arquivo ilegível não é apagado: o próximo save o move para `save.json.unread`, e o backup bom continua sendo o backup.
+- **O que é ilegível (M2.2):** JSON quebrado, campo que falta ou tem outro tipo, noite fora de 1 a 3, ou `version` que este jogo não conhece, como a de um jogo mais novo. O arquivo ilegível não é apagado: o próximo save o move para `save.json.unread`, e o backup bom continua sendo o backup.
+- **Versão 2 (M3.11):** entrou `cosmetics_of_guests`, o que cada convidado usa.
+  O save da versão 1 abre inteiro, com todos os convidados vestidos como vieram, e o arquivo só passa para a versão 2 na próxima gravação, que deixa o antigo como backup.
+  Um jogo mais antigo não lê a versão 2: ele abre o backup, se ainda for da versão 1, ou começa do zero.
+  A identidade no save é a estável do §7, a mesma que os outros clientes recebem. A credencial que a prova não vai para o save.
 - **Limite (M2.2):** o Godot não tem como mandar o disco gravar na hora. Uma queda de energia logo depois de salvar pode estragar o arquivo mais novo, e aí vale o backup.
 - **Fechar no meio da noite:** o save guarda a noite, não a fase. Ao voltar, o grupo está em casa antes daquela noite, com as moedas que tinha ao fechar, como já acontece ao sair da sala (§5.3).
-- Mudança de schema incrementa `version` e traz migração testada em `tests/run_tests.gd` no mesmo PR.
+- Mudança de schema incrementa `version` e traz migração em `SaveFile`, testada com um arquivo de verdade da versão anterior (`tests/save_file_tests.gd`), no mesmo PR.
 - Game over do save (cota não paga, GDD §2.1): zera ciclo/saldo/upgrades conforme o GDD, **mantém** cosméticos desbloqueados e páginas arrancadas (§4.4). `balance` pode ser negativo: é a dívida de um resgate.
 - Configurações (volume, preset gráfico, sensibilidade) vivem em `user://settings.cfg`, separadas do save de progressão. Hoje ele tem a seção `[voice]` (M1.5): `push_to_talk` (bool), `input_device` e `output_device` (nome do aparelho; `Default` segue o do sistema). Aparelho salvo que não está ligado não é esquecido: o jogo usa o do sistema até ele voltar. A seção `[volumes]` (M1.7) guarda o volume de cada amigo, de 0 a 2, com a identidade estável (§7) como chave; quem está em 1 não aparece nela. A seção `[accessibility]` (M2.7d) tem `camera_shake` (bool, padrão `true`): `false` desliga todo tremor da câmera, e a abertura do FOV no turbo continua. O jogo lê ao entrar na partida; até o painel do M4.6 existir, ela só muda à mão no arquivo. Todos leem o arquivo por `SettingsFile`, e quem grava uma seção preserva as outras. Remapeamento de teclas pelo jogador é pós-MVP (§2.4) — não prometer no painel do M4.6.
 - `user://identity.key` (M1.7) é quem o jogador é na rede local (§7). Apagar o arquivo faz dele outra pessoa para os amigos; copiá-lo para outro PC deixa os dois com a mesma identidade.
 - **Save mora no host (decisão aprovada, 24/12/2026):** o progresso do grupo fica no computador de quem abre a sala, e o MVP não tem ferramenta para levá-lo a outro. Se o grupo trocar de host, ele joga com o save do novo host. Os grupos precisam saber disso antes do gate de diversão, não descobrir jogando.
+
+### 8.1 Registro da economia (M3.11)
+
+`user://economy_log.csv` guarda quanto cada noite vendida rendeu, para recalibrar a cota (GDD §6.2).
+Quem escreve é o `EconomyLog` (`scenes/world/economy_log.gd`), chamado pela `NightSale` do host.
+**O jogo não envia o arquivo a lugar nenhum e não o lê.**
+Ele também não diz quem jogou: nem nome, nem identidade, nem endereço.
+
+Uma linha por noite vendida, colunas separadas por `;`, na ordem de `EconomyLog.COLUMNS`:
+
+| Coluna | O que é |
+| --- | --- |
+| `day_utc` | A data, `AAAA-MM-DD` em UTC |
+| `version` | A versão do jogo, porque preço e loot mudam entre versões |
+| `room` | A seed da sala: junta as noites de um grupo enquanto a sala existe |
+| `players` | 2, 3 ou 4: quantos estavam na sala quando a vassoura saiu, até quem ainda carregava a partida, como na conta da cota. Quem caiu no caminho conta, porque a cota não baixa por isso |
+| `cycle`, `night` | O ciclo e a noite, de 1 a 3 |
+| `route` | Os `id` dos modificadores da rota, com `+` entre eles |
+| `daily` | 1 na Expedição Diária |
+| `copies`, `torn` | Quantas magias o livro vendido tinha, e 1 se o grupo guardou uma página |
+| `book_coins`, `loot_coins`, `income` | O que o livro rendeu, o que o loot rendeu e a soma |
+| `balance` | O saldo logo depois da venda, antes de a cota ser cobrada |
+| `fee`, `quota` | A Taxa de Vistoria e a cota do ciclo |
+| `outcome` | `night`, ou na terceira noite `quota_paid` ou `quota_missed` |
+| `balloon_chests` | Quantos baús de balão (§4.5) havia quando a vassoura saiu, pescados ou não. As noites com eles podem render mais e não se misturam com as que não têm |
+
+- **Só jogo de verdade:** o treino no mesmo PC não grava, e um script de `SceneTree` só grava se escolher outro `EconomyLog.path`.
+- **Disco recusou:** a venda segue e o log do jogo ganha um aviso. Se o disco enche no meio da linha, o pedaço dela sai do arquivo, para não estragar a da noite seguinte.
+  Um arquivo que ficou vazio ganha o cabeçalho na próxima noite.
+- **Como usar:** a meta é 65 a 75% dos grupos pagarem o Ciclo 1, contada separada para 2, 3 e 4 jogadores.
+  Uma linha com `cycle` 1 e `night` 3 é uma tentativa, não um grupo: quem não paga volta ao Ciclo 1 e deixa outra.
+  O arquivo também não diz quem é o grupo, e `room` muda a cada sala.
+  Por isso cada grupo do playtest conta uma vez só, pela primeira dessas linhas que ele deixou, achada com as anotações das sessões; o percentual é a parte dos grupos em que ela diz `quota_paid`.
+  Só se declara um percentual com 20 grupos ou mais (`docs/PROGRESS.md`, "Gates mensuráveis"); antes disso, só a contagem crua.
+
+`tests/economy_log_check.gd` confere as linhas de vendas de verdade com 2, 3 e 4 jogadores.
 
 ## 9. Addons e Dependências Externas
 

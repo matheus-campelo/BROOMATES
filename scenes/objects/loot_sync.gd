@@ -41,6 +41,7 @@ var _added: int = 0
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
 @onready var _vfx: VfxDirector = $"../VfxDirector"
 @onready var _crates: CrateSync = $"../CrateSync"
+@onready var _route: Route = $"../Route"
 @onready var _routes: RouteChoice = $"../RouteChoice"
 
 
@@ -57,12 +58,14 @@ func _ready() -> void:
 				noise_emitted.emit(item.global_position, radius_m, item.data.id))
 			item.stunned.connect(func(radius_m: float, seconds: float) -> void:
 				stun_emitted.emit(item.global_position, radius_m, seconds))
-		(get_node(^"/root/GameManager") as GameManagerNode).night_started.connect(
-				_lay_out.unbind(2))
+		(get_node(^"/root/GameManager") as GameManagerNode).island_changed.connect(_lay_out)
 		_lay_out()
 
 
+## Each island has its own pieces in its own places: those of the Daily Expedition are the same
+## for everybody, and those of the group are still there after a look at it.
 func _lay_out() -> void:
+	_dice.seed = _route.island_builder.base_seed
 	lay_out(NightPool.draw(_dice))
 	_park_carts()
 
@@ -70,7 +73,7 @@ func _lay_out() -> void:
 ## Host only: the last night's pieces, sold or not, become these from wherever they are.
 func lay_out(pieces: Array[ItemData]) -> void:
 	var spots: Array[Node] = get_tree().get_nodes_in_group(SPOTS)
-	spots.shuffle()
+	IslandLayout.shuffle(spots, _dice)
 	_free_spots = spots.slice(pieces.size())
 	_added = 0
 	var locked: int = _find_locked(pieces)

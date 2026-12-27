@@ -51,6 +51,10 @@ func _make_bed_player(player_name: String, bus: StringName,
 	return player
 
 
+func get_music() -> AudioStream:
+	return _music.stream
+
+
 func play_ui(stream: AudioStream, volume_db: float, pitch: float) -> void:
 	var player: AudioStreamPlayer = _ui_pool[_next_ui]
 	_next_ui = (_next_ui + 1) % _ui_pool.size()

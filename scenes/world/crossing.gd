@@ -58,8 +58,8 @@ func _ready() -> void:
 	_routes.tonight_changed.connect(_follow_route)
 	_follow_route()
 	if multiplayer.is_server():
-		# After LootSync, which has emptied the last night's chests by then.
-		_game.night_started.connect(_hang_chests.unbind(2))
+		# After LootSync, which has emptied the last island's chests by then.
+		_game.island_changed.connect(_hang_chests)
 		_hang_chests()
 
 
@@ -104,7 +104,7 @@ func _on_ring_passed(_index: int, _body: Node3D) -> void:
 	_audio.play_at(&"gust_blow", _broom.global_position, RING_LOUD, RING_PITCH)
 
 
-## Once a night, after the Route has moved to another island.
+## Once for each island, after the Route has moved to it.
 func _lay() -> void:
 	if _layout != null and _laid_seed == _route.island_builder.base_seed:
 		return

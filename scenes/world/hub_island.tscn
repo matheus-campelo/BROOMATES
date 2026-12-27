@@ -42,6 +42,7 @@
 [ext_resource type="Material" path="res://assets/materials/broom_cream.tres" id="40"]
 [ext_resource type="PackedScene" path="res://assets/models/hub_repair_workbench.glb" id="41"]
 [ext_resource type="PackedScene" path="res://assets/models/env_promo_sign.glb" id="42"]
+[ext_resource type="PackedScene" path="res://scenes/world/post_it.tscn" id="43"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 
@@ -958,6 +959,13 @@ visibility_range_end = 35
 [node name="StarMap" parent="Office" instance=ExtResource("33")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.6, 1.97, -1.9)
 
+[node name="PostIt" parent="Office" instance=ExtResource("43")]
+transform = Transform3D(-1.25, 0, 0, 0, 1.25, 0, 0, 0, -1.25, 1.62, 2.82, -1.71)
+words = "três magias do mesmo
+tema valem muito mais.
+duas duplas, um pouco.
+eu levei só uma."
+
 [node name="MirrorCorner" parent="." instance=ExtResource("34")]
 transform = Transform3D(0.88295, 0, -0.46947, 0, 1, 0, 0.46947, 0, 0.88295, -9.7, 0, 40.4)
 
@@ -1233,7 +1241,7 @@ visibility_range_end = 35
 [node name="Phone" parent="." instance=ExtResource("26")]
 transform = Transform3D(0.78801, 0, -0.61566, 0, 1, 0, 0.61566, 0, 0.78801, -6.5, 0, 23.5)
 
-[node name="Radio" type="StaticBody3D" parent="."]
+[node name="Radio" type="StaticBody3D" parent="." groups=["radios"]]
 transform = Transform3D(-0.86603, 0, -0.5, 0, 1, 0, 0.5, 0, -0.86603, 5.6, 0, 33.8)
 collision_layer = 513
 collision_mask = 0

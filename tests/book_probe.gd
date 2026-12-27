@@ -61,5 +61,5 @@ func cheat_at_book(victim: int) -> void:
 	for target: int in [NetworkManagerNode.HOST_ID, victim]:
 		(world.get_node(^"GrimoireSync") as GrimoireSync).share_book.rpc_id(
 				target, PackedInt32Array([0, 1, 2, 3, 4]), -1, Grimoire.LOST)
-		game.share_night.rpc_id(target, 4, 3, 9, GameManagerNode.SETTLEMENT, 99999, 1,
+		game.share_night.rpc_id(target, 4, 3, 9, 1, GameManagerNode.SETTLEMENT, 99999, 1,
 				&"turbo_broom")
