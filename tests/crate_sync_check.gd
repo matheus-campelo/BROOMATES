@@ -1,4 +1,4 @@
-extends BroomGamesCheck
+extends BroomGamesCheck # order: 32 # green: ^CRATE SYNC SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Three players and then a fourth pass the shared crate around: in hands, thrown,
 ## in the broom's basket, between two of them, dropped by who falls over or leaves.
 ## Intent: docs/PROGRESS.md M1.4 "a caixa compartilhada e vista igual por todos os

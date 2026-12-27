@@ -1,4 +1,4 @@
-extends RoomCheck
+extends RoomCheck # order: 18 # green: ^SAVE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## A group's progress on this computer's disk, over games that open and close.
 ## Intent: docs/PROGRESS.md M2.2 "saldo, páginas guardadas, cosméticos e upgrades sobrevivem a
 ## fechar/abrir o jogo; save corrompido ou de versão antiga não trava o boot (fallback + backup)",

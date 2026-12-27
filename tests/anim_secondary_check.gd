@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTree # order: 3 # green: ^SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Check numerico do WizardSecondaryModifier: skeleton sintetico, feed
 ## roteirizado e leitura do angulo de HatBone/BeardBone em relacao a cabeca.
 ## Rodar: godot --headless --path . -s tests/anim_secondary_check.gd

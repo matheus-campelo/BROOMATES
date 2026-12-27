@@ -1,7 +1,7 @@
 # DIREÇÃO DE ARTE E ARTE TÉCNICA — BROOMMATES
 
 Especificação visual e técnica operacional para **BROOMMATES** (*Stylized Toy PBR* inspirado em **RV There Yet? × YAPYAP**) no **Godot 4.7.2-stable (Forward+)**.  
-Fonte superior de design: [`docs/GDD.md`](GDD.md) (v3.2, §7) · Contratos técnicos e orçamentos: [`docs/CONTRACTS.md`](CONTRACTS.md) (§10–§11).
+Fonte superior de design: [`docs/GDD.md`](GDD.md) (v3.2, §7) · Contratos técnicos e orçamentos: [`docs/contracts/10-assets.md`](contracts/10-assets.md) and [`docs/contracts/11-export.md`](contracts/11-export.md).
 
 ---
 
@@ -9,7 +9,7 @@ Fonte superior de design: [`docs/GDD.md`](GDD.md) (v3.2, §7) · Contratos técn
 
 1. **Silhueta primeiro (*readability* em clipe):** proporções gordinhas e caricatas (mago `~1,6 m`, 2–2,5 cabeças de altura, cabeça grande, braços curtos e mãos de luva). Todo personagem, inimigo e vassoura deve passar no **teste de silhueta preta legível a 25 m** — você identifica Pombo, Fiscal, Manequim e jogador instantaneamente sem ver a cor.
 2. **Bordas chanfradas + *smooth shading*:** *bevel* de `1–3 cm` em quinas de móveis, prateleiras e props, com *weighted normals* para capturar *highlights* macios sob tonemap **AgX** sem depender de *normal maps* fotográficos.
-3. **100% Stylized Toy PBR fosco — sem *toon outline* preto global:** materiais `StandardMaterial3D` foscos (valores duros de `roughness`/`metallic` em [`docs/CONTRACTS.md`](CONTRACTS.md) §10; metais só em fivelas/guincho) com **SSAO de raio curto**. *Rim/highlight* sutil é reservado **apenas** para feedback de interação (Grimório, loot alcançável, altares e terminais).
+3. **100% Stylized Toy PBR fosco — sem *toon outline* preto global:** materiais `StandardMaterial3D` foscos (valores duros de `roughness`/`metallic` em [`docs/contracts/10-assets.md`](contracts/10-assets.md) §10; metais só em fivelas/guincho) com **SSAO de raio curto**. *Rim/highlight* sutil é reservado **apenas** para feedback de interação (Grimório, loot alcançável, altares e terminais).
 4. **Política de IA (GDD v3.2 §0.2, reversão de 22/12/2026):** **não há arte humana.** Modelos `.glb`, animações, cápsula Steam, ícones/UI artística e SFX finais são gerados por IA ou derivados de modelos gratuitos modificados por IA. Travas obrigatórias: (a) divulgação de conteúdo gerado por IA no formulário/página do Steam; (b) asset de terceiros só com licença comercial compatível (CC0/CC-BY ou equivalente; proibido NC/ND e "free for personal use"), com URL, licença e data em [`docs/DEPENDENCIES.md`](DEPENDENCIES.md) **antes** do merge do asset; (c) nenhum asset que imite IP de terceiros — checagem visual no PR do asset.
 
 ---
@@ -37,7 +37,7 @@ Um único atlas compacto (`512×512`, com margens generosas entre blocos para ev
 O atlas é desenhado por `tools/palette/make_palette_atlas.gd`: para mudar uma cor, mude o valor lá e rode o script. A posição de um tom não muda, porque os materiais apontam para ela.
 
 - **Superfícies grandes** (pisos, paredes, teto, prateleiras amplas) usam `assets/materials/triplanar_noise.tres` (projeção triplanar + `FastNoiseLite` sutil), eliminando UVs complexos e repetição chapada.
-- **Materiais especiais reutilizáveis (`M2.7b`):** `emissive_arcane.tres` (altares/runas com glow contido), `glass_stylized.tres` (vitrine/garrafas/CRT, com bordas fechadas e dois riscos de reflexo) e `acid_puddle.tres` (poças estilizadas com movimento sutil: bolhas que incham e estouram). Como usar cada um: [`docs/CONTRACTS.md`](CONTRACTS.md) §10.
+- **Materiais especiais reutilizáveis (`M2.7b`):** `emissive_arcane.tres` (altares/runas com glow contido), `glass_stylized.tres` (vitrine/garrafas/CRT, com bordas fechadas e dois riscos de reflexo) e `acid_puddle.tres` (poças estilizadas com movimento sutil: bolhas que incham e estouram). Como usar cada um: [`docs/contracts/10-assets.md`](contracts/10-assets.md) §10.
 
 ---
 
@@ -50,7 +50,7 @@ O atlas é desenhado por `tools/palette/make_palette_atlas.gd`: para mudar uma c
 | **Mood C — Câmara Fria (terror)** | `cold_storage_env.tres` (escuridão azul-fria, fog densa curta) | Quase sem luz ambiente; lanternas, Torradeira Amaldiçoada e farol da vassoura guiam a visão | Estranhamento imediato pro Manequim; trilha zerada e foco em áudio espacial |
 | **Mood B no Apagão** (M3.4a) | `blackout_env.tres` (o céu do Mood B quase sem luz, ambiente azul-noite bem fraco) | Sem sol e sem neon; a lanterna âmbar de cada mago, as lanternas do estacionamento e a Torradeira | A silhueta das prateleiras ainda se lê contra o fundo; fora da luz de alguém, perigo |
 
-- **Regra dura de luzes:** teto de luzes dinâmicas com sombra por módulo em [`docs/CONTRACTS.md`](CONTRACTS.md) §10 (meta de performance idem). Use *emission* + *glow* contido para placas, botões, neons e indicadores.
+- **Regra dura de luzes:** teto de luzes dinâmicas com sombra por módulo em [`docs/contracts/10-assets.md`](contracts/10-assets.md) §10 (meta de performance idem). Use *emission* + *glow* contido para placas, botões, neons e indicadores.
 - **Preset gráfico baixo:** desliga **SSAO** e **fog volumétrica**, preservando AgX, a cor do clima (quente ou fria) e a leitura das silhuetas.
 - **Ver os climas:** `scenes/vehicles/broom_test.tscn` tem os materiais especiais em props de teste e abre em qualquer clima e preset (`-- --mood=cold --preset=low`). Na partida em rede, o Mood A vira B no fim da travessia, aceso ou no Apagão conforme a rota, e quem entra na câmara fria vê o Mood C e deixa de ouvir a música.
 
@@ -93,6 +93,6 @@ Antes de exportar qualquer `.glb` para `assets/models/`:
   - `HandR`, `HandL` (itens, Grimório, Contrato)
   - `HeadBone` (alinhamento com `HeadAnchor` — LOS do Manequim)
 - [ ] **Sem mantos longos nem simulação de tecido** (trava do GDD §6.3).
-- [ ] **Orçamentos rígidos:** triângulos, texturas, luzes, draw calls, VRAM e frame time conferidos contra os valores únicos em [`docs/CONTRACTS.md`](CONTRACTS.md) §10–§11 (não repetir aqui).
-- [ ] **Substituição *drop-in*:** manter `CollisionShape3D`, `collision_layer`/`mask` (`CONTRACTS.md` §1) e `Marker3D` de `module_connectors` idênticos ao greybox.
+- [ ] **Orçamentos rígidos:** triângulos, texturas, luzes, draw calls, VRAM e frame time conferidos contra os valores únicos em [`docs/contracts/10-assets.md`](contracts/10-assets.md) and [`docs/contracts/11-export.md`](contracts/11-export.md) (não repetir aqui).
+- [ ] **Substituição *drop-in*:** manter `CollisionShape3D`, `collision_layer`/`mask` (`docs/contracts/01-collision-layers.md`) e `Marker3D` de `module_connectors` idênticos ao greybox.
 - [ ] **Import & Git:** versionar `*.import`, `*.uid` e binários via Git LFS (`.gitattributes`).

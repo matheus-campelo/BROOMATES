@@ -1,4 +1,4 @@
-extends MenuCheck
+extends MenuCheck # order: 42 # green: ^INVITE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Invites from the player's side over ENet (Steam itself needs real accounts, CONTRACTS 7.1).
 ## Intent: docs/PROGRESS.md M1.6/M1.7, AGENTS.md 2 (Gamepad). Run: tests/steam_invite_check.gd
 

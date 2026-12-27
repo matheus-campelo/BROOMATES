@@ -1,4 +1,4 @@
-extends BroomGamesCheck
+extends BroomGamesCheck # order: 28 # green: ^TRAINING SUMMARY: [1-9][0-9]* passed, 0 failed
 ## One player trains at home and tries to leave without a crew.
 ## Intent: docs/PROGRESS.md M2.3 "Ilha-Base tambem e o Treino Livre solo (vassoura
 ## simplificada de piloto unico + alvos de guincho; expedicoes seguem co-op 2-4)".

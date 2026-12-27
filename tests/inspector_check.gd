@@ -1,4 +1,4 @@
-extends NightCheck
+extends NightCheck # order: 60 # green: ^INSPECTOR SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The inspector: whom he is after, what his stamp does, how to get rid of him, and what
 ## the traps and the plates of the market make of an enemy.
 ## Intent: docs/GDD.md 5.1 ("patrulha com prancheta brilhante; persegue quem carrega

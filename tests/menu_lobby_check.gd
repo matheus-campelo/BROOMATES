@@ -1,4 +1,4 @@
-extends MenuCheck
+extends MenuCheck # order: 19 # green: ^MENU SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The real main menu, driven by key and gamepad events, with a second game in
 ## this process that hosts or joins over ENet.
 ## Intent: docs/PROGRESS.md M1.1 "menu principal leva ao lobby; host cria sala,

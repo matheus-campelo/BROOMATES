@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTree # order: 10 # green: ^VFX SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Teste headless dos VFX: dispara cada efeito, confere orcamento,
 ## CameraJuice e integracao por sinais (stubs dos sinais reais).
 ## Rodar: godot --headless --path . --script res://scenes/vfx/vfx_headless_check.gd

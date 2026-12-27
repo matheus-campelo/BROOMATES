@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTree # order: 0 # green: ^SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Suite headless integrada M0: contratos + visual (M0.5) + arena (M0.4)
 ## + vassoura (M0.3). Executada pelo CI (.github/workflows/ci.yml) no
 ## Godot 4.7.2-stable; o loop E2E e os checks de animacao rodam como

@@ -143,8 +143,8 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
-  # The list of suites and how each is judged are in tests/run_suites.sh. Every part runs
-  # to its end, even when a suite or another part fails, so one run names all that is broken.
+  # tests/run_suites.sh finds the suites from the files. It is not a list to edit.
+  # Every part runs to its end, even when a suite or another part fails, so one run names all that is broken.
   game-suites:
     name: Game suites (part ${{ matrix.part }} of ${{ strategy.job-total }})
     runs-on: ubuntu-latest

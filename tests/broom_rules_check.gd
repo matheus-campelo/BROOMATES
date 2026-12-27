@@ -1,4 +1,4 @@
-extends BroomYardCheck
+extends BroomYardCheck # order: 22 # green: ^BROOM RULES SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The rules of the shared broom that one game can prove alone: who controls what,
 ## trading seats, the slide, the front shield, riders whose players dropped out and
 ## where a broom without riders ends.

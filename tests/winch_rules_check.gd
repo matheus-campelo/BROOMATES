@@ -1,4 +1,4 @@
-extends BroomYardCheck
+extends BroomYardCheck # order: 30 # green: ^WINCH RULES SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The rules of the winch, the crane and the sliding load that one game can prove
 ## alone: what the hook holds, what holds the hook, and what a crash does to a crate.
 ## Intent: docs/PROGRESS.md M1.4 "reboca com forca de mola simulada no host; nenhuma

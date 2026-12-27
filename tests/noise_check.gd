@@ -1,4 +1,4 @@
-extends NightCheck
+extends NightCheck # order: 57 # green: ^NOISE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## One game, a host with no guests as in the training on one PC: how far each noise goes,
 ## how it fades, and what an enemy makes of it, up to the farthest room of three islands and
 ## past what is in its way there.

@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTree # order: 14 # green: ^ONDA3_CARGO: PASS
 ## Prova focada Onda 3 (cargo): guardar/tirar caixa do cesto em jogo
 ## (E/F do P1, [,] do P2), set_cargo com kg/lateral, tilt em voo,
 ## campainha em voo e Enter=freio sem desembarcar. Complementa

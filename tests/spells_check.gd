@@ -1,4 +1,4 @@
-extends SpellGamesCheck
+extends SpellGamesCheck # order: 37 # green: ^SPELLS SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players and then a third with the spells: they copy the four, spend the charges of
 ## the first three on each other, on crates and on the book, and are left with none. What
 ## the fourth does has a check of its own (magnet_check).

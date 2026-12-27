@@ -1,4 +1,4 @@
-extends RoomCheck
+extends RoomCheck # order: 16 # green: ^NETWORK SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Rooms over real ENet sockets on this computer, several NetworkManager in one
 ## process, each under its own multiplayer branch.
 ## Intent: docs/PROGRESS.md M1.1 "Pronto quando" and docs/CONTRACTS.md 5 and 7.1.

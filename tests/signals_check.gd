@@ -1,4 +1,4 @@
-extends BroomGamesCheck
+extends BroomGamesCheck # order: 36 # green: ^SIGNALS SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Three players tell each other things without a voice: with the signal wheel, by
 ## keyboard and mouse and by gamepad, with the greeting, and in captions.
 ## Intent: docs/PROGRESS.md M2.13 "roda de pings/emotes com saudacao arcana dentro dela

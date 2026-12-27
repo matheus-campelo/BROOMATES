@@ -1,4 +1,4 @@
-extends LootGamesCheck
+extends LootGamesCheck # order: 55 # green: ^TRAPS SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players among the traps of the night: a guest gets thrown, carried and blown away,
 ## with a piece of loot and the loose hats, and both games show the same.
 ## Intent: docs/PROGRESS.md M3.9 "cada armadilha afeta magos, chapéus e loot conforme matriz

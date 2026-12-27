@@ -1,4 +1,4 @@
-extends NightCheck
+extends NightCheck # order: 70 # green: ^RADIO SUMMARY: [1-9][0-9]* passed, 0 failed
 ## A night with Rádio Fenda FM on: its boards at home, what it announces on the way and before
 ## the storm, in captions too, and Barnabé's notes on the walls.
 ## Intent: docs/GDD.md 1.2.1, "anúncios burocráticos curtos (com legendas) que sinalizam

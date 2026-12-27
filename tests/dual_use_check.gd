@@ -1,4 +1,4 @@
-extends LootGamesCheck
+extends LootGamesCheck # order: 47 # green: ^DUAL USE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players and then a third use the six items of a night in several real games: the
 ## horn, the toaster, the extinguisher, the generator with the shop it opens, the cash
 ## register and the monitor.

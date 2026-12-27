@@ -1,4 +1,4 @@
-extends BookGamesCheck
+extends BookGamesCheck # order: 46 # green: ^HUB TERMINALS SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players and then a third get ready for the night on the home island: they pick the
 ## route, buy hats and beards for the group, wear them, change the pages that go along,
 ## and one of them drops out and comes back.

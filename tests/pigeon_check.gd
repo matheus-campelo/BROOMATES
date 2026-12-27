@@ -1,4 +1,4 @@
-extends NightCheck
+extends NightCheck # order: 59 # green: ^PIGEON SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The pigeons of a night: where they nest, what they steal, and every way to get it back.
 ## Intent: docs/GDD.md 5.1 ("rasantes mirando chapéus, barbas soltas e itens brilhantes. Rouba
 ## e foge para ninho elevado", and against it "Empurrão, arremessar item, escalar ao ninho e

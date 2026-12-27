@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTree # order: 9 # green: ^SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The sound base of M2.8 (docs/PROGRESS.md): every sound goes through AudioManager, the
 ## essential ones are there, and nothing clips. And its captions of M2.13: what falls,
 ## toots or breaks is written too.

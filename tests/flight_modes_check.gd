@@ -1,4 +1,4 @@
-extends BroomGamesCheck
+extends BroomGamesCheck # order: 26 # green: ^FLIGHT MODES SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players try the three flights on the same broom, and a third finds them in the air.
 ## Intent: docs/PROGRESS.md M2.0a "flag alterna tres modos na mesma build", "sem vazar
 ## input entre estados", "setas coloridas por assento" and "os tres modos jogaveis em

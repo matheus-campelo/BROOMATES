@@ -1,4 +1,4 @@
-extends LootGamesCheck
+extends LootGamesCheck # order: 56 # green: ^PUZZLES SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players at the puzzles that take a group: the door of the weight plates and the
 ## seesaw that throws a friend to the high altar, the same in both games.
 ## Intent: docs/PROGRESS.md M3.10 "placas respondem a magos e a loot pesado empilhado, porta
