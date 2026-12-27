@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTree # order: 7 # green: ^SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Wrapper standalone da BroomFeelTestSuite p/ o CI (step proprio com
 ## audio/VFX): vazia nao decola, input por assento via snapshot do
 ## ocupante, deriva/turbo com custo, pouso legivel, wobble.

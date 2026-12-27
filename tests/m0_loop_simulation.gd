@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTree # order: 45 # green: ^LOOP SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Loop completo do M0 (gate do CI, sem retry de step): spawn ->
 ## locomocao -> caixa -> tombo/recolha -> voo/anel -> pouso -> abismo.
 ## Deterministico: seed fixa + staging limpo + esperas por condicao.

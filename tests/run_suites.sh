@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Usage: GODOT=<the pinned Godot> tests/run_suites.sh [<part> <parts>]
-# Runs the suites listed here, the only list of them, one after another, in a project
-# that was already imported. With "<part> <parts>", such as "0 4", runs only that share.
+#        tests/run_suites.sh --list [<part> <parts>]
+# Finds the suites from the files. A suite is a script under tests/ or scenes/
+# whose base is SceneTree and that is not @abstract. Each suite carries its
+# green line on the extends line (`# green: <regex>`). A suite file with no
+# green line fails this runner, so none is skipped. `# order: N` keeps today's
+# order; a new suite with no order number runs after those, by path.
 #
 # CI runs every part at once, each on a computer of its own. The suites play in real
 # time with up to four games each: side by side on one computer they would take each
@@ -9,94 +13,109 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+list_only=0
+if [ "${1:-}" = "--list" ]; then
+  list_only=1
+  shift
+fi
 part="${1:-0}"
 parts="${2:-1}"
-if [ -z "${GODOT:-}" ] || [ "$part" -ge "$parts" ]; then
+if [ "$list_only" -eq 0 ] && { [ -z "${GODOT:-}" ] || [ "$part" -ge "$parts" ]; }; then
   echo "Usage: GODOT=<the pinned Godot> tests/run_suites.sh [<part> <parts>], parts from 0" >&2
   exit 2
 fi
+if [ "$part" -ge "$parts" ]; then
+  echo "Usage: tests/run_suites.sh --list [<part> <parts>], parts from 0" >&2
+  exit 2
+fi
+
+# Prints "path<TAB>green" in run order, or exits 1 naming each suite with no green line.
+discover="$(mktemp)"
+if ! python3 - "$discover" <<'PY'
+import os, re, sys
+out_path = sys.argv[1]
+roots = ["tests", "scenes"]
+files = []
+for root in roots:
+    for dirpath, _, names in os.walk(root):
+        for name in names:
+            if name.endswith(".gd"):
+                files.append(os.path.join(dirpath, name))
+meta = {}
+for path in files:
+    body = open(path, encoding="utf-8", errors="replace").read()
+    class_name = re.search(r"^class_name\s+(\w+)", body, re.M)
+    extends = re.search(r"^extends\s+(\S+)", body, re.M)
+    meta[path] = {
+        "class": class_name.group(1) if class_name else None,
+        "extends": extends.group(1).strip('"') if extends else None,
+        "abstract": bool(re.search(r"^@abstract\b", body, re.M)),
+        "greens": [line.strip() for line in re.findall(r"# green: (.*)", body)],
+        "order": None,
+    }
+    order = re.search(r"# order: (\d+)", body)
+    if order:
+        meta[path]["order"] = int(order.group(1))
+by_class = {item["class"]: path for path, item in meta.items() if item["class"]}
+
+def reaches_scene_tree(path, seen=None):
+    seen = seen or set()
+    if path in seen:
+        return False
+    seen.add(path)
+    parent = meta[path]["extends"]
+    if parent == "SceneTree":
+        return True
+    if parent in by_class:
+        return reaches_scene_tree(by_class[parent], seen)
+    if parent and parent.startswith("res://"):
+        rel = parent[len("res://"):]
+        if rel in meta:
+            return reaches_scene_tree(rel, seen)
+    return False
+
+problems = []
+found = []
+for path in files:
+    item = meta[path]
+    if not reaches_scene_tree(path) or item["abstract"]:
+        continue
+    if len(item["greens"]) != 1 or item["greens"][0] == "":
+        problems.append(path)
+    else:
+        found.append(path)
+if problems:
+    for path in sorted(problems):
+        print(f"{path}: suite file has no green line", file=sys.stderr)
+    sys.exit(1)
+
+def sort_key(path):
+    order = meta[path]["order"]
+    if order is None:
+        return (1, 0, path)
+    return (0, order, path)
+
+with open(out_path, "w", encoding="utf-8") as out:
+    for path in sorted(found, key=sort_key):
+        out.write(f"{path}\t{meta[path]['greens'][0]}\n")
+PY
+then
+  rm -f "$discover"
+  exit 1
+fi
+mapfile -t suites < "$discover"
+rm -f "$discover"
+
+if [ "$list_only" -eq 1 ]; then
+  for ((index = part; index < ${#suites[@]}; index += parts)); do
+    printf '%s\n' "${suites[index]}"
+  done
+  exit 0
+fi
+
 # Below the limit of the CI step, so that a suite that hangs is still named.
 limit=10m
 logs=builds/suites
-
-# <script>|<line that only a finished, green run prints>
-# The parts take turns down the list, so a new suite at the end needs nothing else.
-green="[1-9][0-9]* passed, 0 failed"
-suites=(
-  "tests/run_tests.gd|^SUMMARY: $green"
-  "tests/anim_arm_check.gd|^SUMMARY: $green"
-  "tests/anim_breath_check.gd|^SUMMARY: $green"
-  "tests/anim_secondary_check.gd|^SUMMARY: $green"
-  "tests/anim_correcoes_check.gd|^CORRECOES SUMMARY: $green"
-  "tests/controls_camera_check.gd|^CONTROLS SUMMARY: $green"
-  "tests/carry_anchor_check.gd|^CARRY_ANCHOR: PASS"
-  "tests/broom_feel_check.gd|^SUMMARY: $green"
-  "tests/p2_verbs_seat_check.gd|^P2_VERBS_SEAT: PASS"
-  "scenes/audio/audio_sfx_check.gd|^SUMMARY: $green"
-  "scenes/vfx/vfx_headless_check.gd|^VFX SUMMARY: $green"
-  # Only static budgets: the time of a frame is printed to compare, never judged,
-  # because a shared runner does not measure it steadily (CONTRACTS 11).
-  "tests/perf_check.gd|^PERF SUMMARY static_budget_failures=0$"
-  "tests/juice_integration_check.gd|^JUICE SUMMARY: $green"
-  "tests/comic_failure_objective_check.gd|^SUMMARY: $green"
-  "tests/onda3_cargo_check.gd|^ONDA3_CARGO: PASS"
-  "tests/onda3_p2_verbs_check.gd|^ONDA3_P2_VERBS: PASS"
-  "tests/network_manager_check.gd|^NETWORK SUMMARY: $green"
-  "tests/rejoin_check.gd|^REJOIN SUMMARY: $green"
-  "tests/save_check.gd|^SAVE SUMMARY: $green"
-  "tests/menu_lobby_check.gd|^MENU SUMMARY: $green"
-  "tests/snapshot_buffer_check.gd|^SNAPSHOT BUFFER SUMMARY: $green"
-  "tests/player_sync_check.gd|^PLAYER SYNC SUMMARY: $green"
-  "tests/broom_rules_check.gd|^BROOM RULES SUMMARY: $green"
-  "tests/input_states_check.gd|^INPUT STATES SUMMARY: $green"
-  "tests/broom_sync_check.gd|^BROOM SYNC SUMMARY: $green"
-  "tests/broom_pulls_check.gd|^BROOM PULLS SUMMARY: $green"
-  "tests/flight_modes_check.gd|^FLIGHT MODES SUMMARY: $green"
-  "tests/broom_crew_check.gd|^BROOM CREW SUMMARY: $green"
-  "tests/training_check.gd|^TRAINING SUMMARY: $green"
-  "tests/grimoire_check.gd|^GRIMOIRE SUMMARY: $green"
-  "tests/winch_rules_check.gd|^WINCH RULES SUMMARY: $green"
-  "tests/winch_sync_check.gd|^WINCH SYNC SUMMARY: $green"
-  "tests/crate_sync_check.gd|^CRATE SYNC SUMMARY: $green"
-  "tests/rescue_sync_check.gd|^RESCUE SYNC SUMMARY: $green"
-  "tests/expedition_check.gd|^EXPEDITION SUMMARY: $green"
-  "tests/night_sale_check.gd|^NIGHT SALE SUMMARY: $green"
-  "tests/signals_check.gd|^SIGNALS SUMMARY: $green"
-  "tests/spells_check.gd|^SPELLS SUMMARY: $green"
-  "tests/voice_check.gd|^VOICE SUMMARY: $green"
-  "tests/voice_echo_check.gd|^VOICE ECHO SUMMARY: $green"
-  "tests/lobby_voice_check.gd|^LOBBY VOICE SUMMARY: $green"
-  "tests/close_check.gd|^CLOSE SUMMARY: $green"
-  "tests/steam_invite_check.gd|^INVITE SUMMARY: $green"
-  "tests/steam_guests_check.gd|^GUESTS SUMMARY: $green"
-  "tests/steam_route_log_check.gd|^STEAM LOG SUMMARY: $green"
-  "tests/m0_loop_simulation.gd|^LOOP SUMMARY: $green"
-  "tests/hub_terminals_check.gd|^HUB TERMINALS SUMMARY: $green"
-  "tests/dual_use_check.gd|^DUAL USE SUMMARY: $green"
-  "tests/local_training_check.gd|^LOCAL TRAINING SUMMARY: $green"
-  "tests/world_wire_check.gd|^WORLD WIRE SUMMARY: $green"
-  "tests/magnet_check.gd|^MAGNET SUMMARY: $green"
-  "tests/hat_steady_check.gd|^HAT STEADY SUMMARY: $green"
-  "tests/broom_throttle_check.gd|^BROOM THROTTLE SUMMARY: $green"
-  "tests/anim_wobble_check.gd|^WOBBLE SUMMARY: $green"
-  "tests/anim_lean_check.gd|^LEAN SUMMARY: $green"
-  "tests/traps_check.gd|^TRAPS SUMMARY: $green"
-  "tests/puzzles_check.gd|^PUZZLES SUMMARY: $green"
-  "tests/noise_check.gd|^NOISE SUMMARY: $green"
-  "tests/enemy_sync_check.gd|^ENEMY SYNC SUMMARY: $green"
-  "tests/pigeon_check.gd|^PIGEON SUMMARY: $green"
-  "tests/inspector_check.gd|^INSPECTOR SUMMARY: $green"
-  "tests/night_enemies_check.gd|^NIGHT ENEMIES SUMMARY: $green"
-  "tests/mannequin_check.gd|^MANNEQUIN SUMMARY: $green"
-  "tests/rift_shadow_check.gd|^RIFT SHADOW SUMMARY: $green"
-  "tests/route_effects_check.gd|^ROUTE EFFECTS SUMMARY: $green"
-  "tests/crossing_check.gd|^CROSSING SUMMARY: $green"
-  "tests/gale_check.gd|^GALE SUMMARY: $green"
-  "tests/next_session_check.gd|^NEXT SESSION SUMMARY: $green"
-  "tests/economy_log_check.gd|^ECONOMY LOG SUMMARY: $green"
-  "tests/daily_expedition_check.gd|^DAILY EXPEDITION SUMMARY: $green"
-  "tests/radio_check.gd|^RADIO SUMMARY: $green"
-)
 
 # A suite is green only if it ends well, prints no error of its own and prints its line.
 # Nothing is run again: a retry would hide a real flake.
@@ -127,10 +146,10 @@ mkdir -p "$logs"
 table=("| Suite | Seconds | Result |" "| --- | --- | --- |")
 failed=0
 for ((index = part; index < ${#suites[@]}; index += parts)); do
-  script="${suites[index]%%|*}"
+  script="${suites[index]%%$'\t'*}"
   echo "== $script"
   SECONDS=0
-  run_suite "$script" "${suites[index]#*|}"
+  run_suite "$script" "${suites[index]#*$'\t'}"
   if [ -n "$problem" ]; then
     failed=1
     echo "::error file=$script,title=$script::$problem"

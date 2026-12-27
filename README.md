@@ -49,7 +49,7 @@ res://
 
 Estimativa operacional reestimada (Onda 1 Nota 10, 23/12/2026): **M1 = 4–7 semanas** (não 2–4: rede física host-autoridade + VoIP inegociável + Steam relay/app id/build são o risco central, com spike Steam/VoIP **cedo**, no M1.0). Aritmética honesta: M0 (~1) + M1 (4–7) + M2 (3–4) + M3 (3–5) = **11–17 semanas até o gate de diversão**; o M4 fica **à parte** e condicionado. A estimativa "9–14 semanas até demo" do GDD §9 está superada por esta reestimativa operacional até o GDD ser atualizado por decisão registrada — não usar o número antigo para prometer data.
 
-Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-go de cada gate: [`docs/PROGRESS.md`](docs/PROGRESS.md) §"Gates mensuráveis" (fonte única; a tabela abaixo é resumo). Os gates M1 e M2 rodam depois do M3, junto do gate de diversão: a construção não espera por eles.
+Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-go de cada gate: [`docs/progress/gates.md`](docs/progress/gates.md) (fonte única; a tabela abaixo é resumo). Os gates M1 e M2 rodam depois do M3, junto do gate de diversão: a construção não espera por eles.
 
 | Marco | Escopo | Gate de Aceitação (resumo mensurável) |
 | --- | --- | --- |
@@ -63,12 +63,12 @@ Critérios mensuráveis completos, limiares, tamanho de amostra e ação de no-g
 ## Build para os amigos
 
 `tools/build/build.sh`, num clone limpo em Linux (com `git-lfs`, `curl`, `unzip`, `zip` e `fontconfig`), deixa em `builds/` um zip para Windows e um para Linux.
-Número de versão e envio: [`docs/CONTRACTS.md`](docs/CONTRACTS.md) §11.
+Número de versão e envio: [`docs/contracts/11-export.md`](docs/contracts/11-export.md).
 Roteiro do teste: [`docs/TESTE_COM_AMIGOS.md`](docs/TESTE_COM_AMIGOS.md).
 
 ## Merge e Git LFS (receita resumida)
 
-Detalhe normativo em [`docs/CONTRACTS.md`](docs/CONTRACTS.md) §13. Resumo: 1 módulo = 1 branch = 1 PR; binários (`png/glb/gltf/wav/ogg`) só via Git LFS (`.gitattributes`, que nomeia as exceções), com `git lfs pull` antes de abrir o projeto e conferência de que o arquivo no remoto é objeto LFS, não ponteiro vazio nem binário comum; PR só mergeia com CI verde no remoto, item do `PROGRESS.md` marcado no próprio PR e — no caso de asset — linha de proveniência/licença em `docs/DEPENDENCIES.md`. `[x]` no `PROGRESS.md` significa **mergeado na main**; trabalho integrado só numa cópia local é registrado como tal, nunca como concluído na main. Não mergear PR de modelo/arte antes de o binário estar na branch via LFS e um clone limpo importar sem erro.
+Detalhe normativo em [`docs/contracts/13-merge-and-lfs.md`](docs/contracts/13-merge-and-lfs.md). Resumo: 1 módulo = 1 branch = 1 PR; binários (`png/glb/gltf/wav/ogg`) só via Git LFS (`.gitattributes`, que nomeia as exceções), com `git lfs pull` antes de abrir o projeto e conferência de que o arquivo no remoto é objeto LFS, não ponteiro vazio nem binário comum; PR só mergeia com CI verde no remoto, item marked `[x]` in its section file under `docs/progress/` in that PR, and, for an asset, a provenance and license line in `docs/DEPENDENCIES.md`. `[x]` in that section file means **merged to main**; trabalho integrado só numa cópia local é registrado como tal, nunca como concluído na main. Não mergear PR de modelo/arte antes de o binário estar na branch via LFS e um clone limpo importar sem erro.
 
 ## Convenção de Branches e Commits
 

@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTree # order: 5 # green: ^CONTROLS SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Teste focado Onda 1 controles/camera: analogico proporcional, coyote,
 ## jump buffer, costura PlayerInput (injecao = rede/teste), suavizacao e
 ## modos/shake da camera, e integracao no mago (meio stick anda devagar,

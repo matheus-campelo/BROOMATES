@@ -1,4 +1,4 @@
-extends EnemyGamesCheck
+extends EnemyGamesCheck # order: 58 # green: ^ENEMY SYNC SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players and then a third with enemies on the island of the night: the host moves
 ## them, every game shows them alike, and a guest casts the four spells at one.
 ## Intent: docs/GDD.md 8 ("host simula vassoura, guincho (mola), Grimório, itens, acessórios

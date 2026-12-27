@@ -11,8 +11,8 @@
 - [ ] Script com tipagem estática completa (sem erros/warnings no Godot)
 - [ ] Escopo restrito a um único módulo/item do `docs/PROGRESS.md` (100–250 linhas por script)
 - [ ] Respeita as travas do MVP em `AGENTS.md` e `docs/GDD.md`
-- [ ] Item marcado `[x]` em `docs/PROGRESS.md`
-- [ ] Contratos novos/alterados registrados em `docs/CONTRACTS.md` (e no `project.godot`, se input/layers)
+- [ ] Item marked `[x]` in its section file under `docs/progress/`
+- [ ] New or changed contracts recorded in the section file under `docs/contracts/` (and in `project.godot`, if input or layers)
 - [ ] Addon/asset de terceiros novo registrado em `docs/DEPENDENCIES.md` com versão e licença
 - [ ] Ação de input nova tem binding de teclado/mouse **e** gamepad
 - [ ] Testado localmente no Godot 4.7.2-stable sem erros no console; CI verde

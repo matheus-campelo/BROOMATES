@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTree # order: 6 # green: ^CARRY_ANCHOR: PASS
 ## Prova do carry/maos (Operacao Nota 10, Onda 1): item nas maos a <=0,15 m
 ## do alvo em leve/pesado orbitando a camera 360 e andando; sem teleporte
 ## atraves de parede (grab sem LOS, clamp + sweep girando encostado); peso

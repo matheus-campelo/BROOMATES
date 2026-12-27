@@ -1,4 +1,4 @@
-extends BroomYardCheck
+extends BroomYardCheck # order: 52 # green: ^BROOM THROTTLE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The throttle of the broom, with the keys and the sticks that the players hold.
 ## Intent: docs/GDD.md 3.2 and docs/PROGRESS.md M2.22. Holding it flies faster than a walk
 ## and neither spends the turbo nor looks like it, on every broom; letting go drifts and

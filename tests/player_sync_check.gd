@@ -1,4 +1,4 @@
-extends GamesCheck
+extends GamesCheck # order: 21 # green: ^PLAYER SYNC SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Four real games on this computer: this process hosts and starts three more, and
 ## all of them go from the menu into the arena.
 ## Intent: docs/PROGRESS.md M1.2 "4 instancias veem os 4 magos se movendo; predicao

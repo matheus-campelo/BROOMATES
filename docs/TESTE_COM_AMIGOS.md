@@ -1,8 +1,8 @@
 # TESTE COM AMIGOS
 
 Roteiro do primeiro teste do jogo com contas Steam reais, entre casas diferentes.
-Até aqui, tudo o que depende da Steam só foi provado com um substituto dela ([`CONTRACTS.md`](CONTRACTS.md) §7.1).
-Os números que aprovam ou reprovam o gate M1 vivem só no [`PROGRESS.md`](PROGRESS.md), na tabela "Gates mensuráveis"; este roteiro diz como colher cada um.
+Até aqui, tudo o que depende da Steam só foi provado com um substituto dela ([`docs/contracts/07-network.md`](contracts/07-network.md)).
+Os números que aprovam ou reprovam o gate M1 vivem só no [`docs/progress/gates.md`](progress/gates.md); este roteiro diz como colher cada um.
 
 **Quando:** depois do M3, com todas as regras do jogo prontas.
 Não espera arte nem som finais: eles são do M4, que só abre se este teste aprovar.
@@ -12,7 +12,7 @@ Todos precisam ser amigos de quem abre a sala, na Steam.
 
 ## Antes do dia
 
-1. [ ] Faça e mande a build pelos passos do "Canal de distribuição", em [`CONTRACTS.md`](CONTRACTS.md) §11.
+1. [ ] Faça e mande a build pelos passos do "Canal de distribuição", em [`docs/contracts/11-export.md`](contracts/11-export.md).
 
 Ninguém recebe instrução além do `LEIA-ME.txt` que está no zip.
 O que precisar ser explicado é falha do jogo: anote.

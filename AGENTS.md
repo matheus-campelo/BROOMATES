@@ -24,10 +24,11 @@ A fonte única e travada da verdade de design e arquitetura é [`docs/GDD.md`](d
 - **Estrutura de pastas fixa:** Respeite estritamente a árvore de diretórios definida na Seção 8 de `docs/GDD.md` (`autoload/`, `data/`, `scenes/`, `assets/`).
 - **Greybox com visual alvo:** O greybox já deve usar o `WorldEnvironment` final (AgX, SSAO, luz quente `#FFF1D6`) desde o M0 para validar leitura visual cedo.
 - **Sem autoloads prematuros:** Só registre singletons em `project.godot` (`[autoload]`) quando o respectivo script já existir e estiver validado.
-- **Contratos técnicos vivos:** Antes de implementar colisões, inputs, grupos, schemas `.tres` ou sinais globais, consulte [`docs/CONTRACTS.md`](docs/CONTRACTS.md) (rede/RPC §7, save §8, addons §9, assets §10, export §11). Se criar ou alterar qualquer contrato, atualize `docs/CONTRACTS.md` no mesmo PR; input e layer names vivem também no `project.godot` e mudam juntos.
+- **Contratos técnicos vivos:** Antes de implementar colisões, inputs, grupos, schemas `.tres` ou sinais globais, consulte [`docs/CONTRACTS.md`](docs/CONTRACTS.md) (rede/RPC §7, save §8, addons §9, assets §10, export §11). Edit the section file under `docs/contracts/` in the same PR. `docs/CONTRACTS.md` is only the index. Input e layer names vivem também no `project.godot` e mudam juntos.
 - **Gamepad com paridade:** toda ação nova precisa de binding de teclado/mouse **e** gamepad (`docs/CONTRACTS.md` §2.3).
 - **Dependências:** nenhum addon ou asset de terceiros entra sem registro em [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) no mesmo PR.
-- **Rastreador de progresso:** Siga a fila de módulos em [`docs/PROGRESS.md`](docs/PROGRESS.md), crie a branch indicada e marque o módulo concluído (`[x]`) no próprio PR. Todo PR deve passar no CI headless (`.github/workflows/ci.yml`).
+- **Rastreador de progresso:** Siga a fila de módulos em [`docs/PROGRESS.md`](docs/PROGRESS.md). Each section is a file under `docs/progress/`; the old path is the index. Crie a branch indicada e marque o módulo concluído (`[x]`) in that section file, no próprio PR. Todo PR deve passar no CI headless (`.github/workflows/ci.yml`).
+- **Suites:** there is no central list to edit. Each suite file carries `# green:` and `# order:`. `tests/run_suites.sh` finds the suites and fails if a suite file has no green line.
 
 ---
 

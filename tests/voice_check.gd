@@ -1,4 +1,4 @@
-extends VoiceGamesCheck
+extends VoiceGamesCheck # order: 38 # green: ^VOICE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Players talk in real games on this computer: this process hosts, one guest is
 ## there from the start and another arrives in the middle of a sentence.
 ## Intent: docs/PROGRESS.md M1.5 (heard by distance, cut in the abyss, push-to-talk,

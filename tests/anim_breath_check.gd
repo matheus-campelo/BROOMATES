@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTree # order: 2 # green: ^SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Check numerico do WizardBreathModifier (idle vivo): esqueleto sintetico
 ## com hierarquia ramificada do rig (bracos do chest, coxas do hips),
 ## pose resetada a cada passo (como o AnimationPlayer faz) e asserts

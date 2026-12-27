@@ -1,4 +1,4 @@
-extends VoiceGamesCheck
+extends VoiceGamesCheck # order: 41 # green: ^CLOSE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## A game that closes leaves no sound behind, in real games on this computer: this process
 ## hosts and talks, two guests close their games, and all that those printed is read.
 ## Intent: docs/CONTRACTS.md 5.2 "Fechar o jogo".

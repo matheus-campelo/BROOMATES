@@ -1,4 +1,4 @@
-extends EnemyGamesCheck
+extends EnemyGamesCheck # order: 64 # green: ^ROUTE EFFECTS SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players and then a third on three routes: each modifier changes the night in every game
 ## alike, from the moment they leave, and the next night is one like any other.
 ## Intent: the table of docs/GDD.md 4.2 (what each modifier does), docs/PROGRESS.md M3.4a and

@@ -1,4 +1,4 @@
-extends SceneTree
+extends SceneTree # order: 13 # green: ^SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Onda 3: falha comica do voo + objetivo com stakes.
 ## Uso: godot --headless --path . -s res://tests/comic_failure_objective_check.gd
 ## Grupos em game_world fresco: limiares puros, objetivo completo,
