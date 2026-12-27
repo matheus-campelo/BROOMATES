@@ -45,14 +45,12 @@ var stamps_line: String = ""
 
 var _has_read_contract: bool = false
 var _seat: SeatController = null
-var _arbiter: InteractionArbiter = null
 
 
 func setup(p1: CharacterBody3D, p2: CharacterBody3D,
 		broom: Node3D) -> void:
 	super(p1, p2, broom)
 	_seat = SeatController.of(p1)
-	_arbiter = p1.get_node(^"InteractionArbiter") as InteractionArbiter
 	(p1.get_node(^"PlayerHud") as PlayerHud).set_landing_hint("")
 
 
@@ -62,11 +60,11 @@ func _main_text(anchored: bool) -> String:
 	if _flag(_p1, &"is_tumbled"):
 		return ""
 	if not _seat.is_seated():
-		var friend: RemoteWizard = _arbiter.assist_target() as RemoteWizard
-		if friend != null and not CarryHands.of(_p1).is_busy():
-			return "[E] Ajudar %s a levantar" % friend.title()
 		return _on_foot_text(anchored)
-	var words: PackedStringArray = ["[E] desembarcar"] if anchored else []
+	var words: PackedStringArray = []
+	var leave: InteractDecision = InteractDecision.of(_p1, InteractDecision.Press.INTERACT)
+	if leave.action == InteractDecision.Action.LEAVE:
+		words.append(leave.line().to_lower())
 	var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
 	if AXIS_TEXT.has(seat.axis):
 		words.append(AXIS_TEXT[seat.axis])
@@ -84,23 +82,14 @@ func _on_foot_text(anchored: bool) -> String:
 	var hands: CarryHands = CarryHands.of(_p1)
 	if hands.raised.is_up():
 		return ""
-	var thing: Interactable = Interactable.near(_p1)
-	if thing != null and thing.comes_first:
-		return thing.words
 	var altar: SpellAltar = SpellAltar.near(_p1)
-	if hands.get_held_body() is Grimoire:
+	var use: InteractDecision = InteractDecision.of(_p1, InteractDecision.Press.INTERACT)
+	if hands.get_held_body() is Grimoire and use.action == InteractDecision.Action.PUT_DOWN:
 		if altar != null and altar.state == SpellAltar.State.COPYING:
 			return "Copiando %s: fique perto do altar" % altar.spell.display_name
-		if anchored and _near_broom(_p1) and not _cargo_full():
-			return "[E] Guardar o Grimório no cesto · [Tab] Ler"
-		return "[Tab] Ler · [F] Arremessar · [E] Soltar o Grimório"
-	var item: RigidBody3D = null
-	if not hands.is_busy() and _piece_in_reach(_p1) == null:
-		item = _item_in_reach(_p1)
-	if item is Grimoire:
-		return "[E] Pegar o Grimório"
-	if item is LootItem and not _is_carried(item):
-		return "[E] Pegar %s (%d moedas)" % [_name_of(item), ItemWorth.points_of(item)]
+		if use.target != null:
+			return use.line() + " · [Tab] Ler"
+		return "[Tab] Ler · [F] Arremessar · " + use.line()
 	var text: String = super(anchored)
 	if text == "" and altar != null and altar.state == SpellAltar.State.LIT:
 		return "Traga o Grimório para copiar %s" % altar.spell.display_name

@@ -23,8 +23,6 @@ signal asked(act: Act, body: RigidBody3D, charge: float)
 
 enum Act { GRAB, PUT_DOWN, THROW, TAKE_OUT, USE, STOP_USE }
 
-const BOARD_RANGE_M: float = 3.2
-
 @export var throw_charge_time: float = 0.85
 
 ## Set by CrateSync.
@@ -156,18 +154,23 @@ func _boardable_broom_distance() -> float:
 		if broom == null or not broom.is_anchored() or _seat.is_my_seat_taken(broom):
 			continue
 		var dist: float = global_position.distance_to(broom.global_position)
-		if dist <= BOARD_RANGE_M: best = minf(best, dist)
+		if dist <= Reaches.BROOM_M: best = minf(best, dist)
 	return best
 
 
+## The reticle lights when a key would take something or board.
 func _update_interact_hint() -> void:
-	var has_target: bool = false
-	if not is_busy():
-		has_target = get_piece_in_reach() != null or get_item_in_reach() != null \
-			or _boardable_broom_distance() != INF
+	var has_target: bool = not is_busy() and (_takes(InteractDecision.Press.INTERACT)
+			or _takes(InteractDecision.Press.HANDS))
 	if has_target != _had_interact_target:
 		_had_interact_target = has_target
 		interact_target_changed.emit(has_target)
+
+
+func _takes(key: InteractDecision.Press) -> bool:
+	return InteractDecision.of(get_parent() as CharacterBody3D, key).action in [
+			InteractDecision.Action.PUT_BACK, InteractDecision.Action.GRAB,
+			InteractDecision.Action.BOARD]
 
 
 ## What these hands would take now, loose or the free end of a heavy one. The prompts

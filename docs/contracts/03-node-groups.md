@@ -17,7 +17,7 @@
 | `pigeon_claws` | As garras de cada `pigeon.tscn` (`PigeonClaws`) | O pombo, para não roubar o que outro já levou |
 | `spell_altars` | `spell_altar.tscn` | `GrimoireSync` (§7.7), `CrewPrompts`, `NightEnemies` (§7.15) |
 | `module_connectors` | `Marker3D` de encaixe nos módulos de ilha | `IslandLayout` (§7.12) |
-| `interactable` | `Interactable` (§12.1), na layer 8: o que um mago a pé usa com E ou X | `InteractionArbiter`, `ArenaPrompts` |
+| `interactable` | `Interactable` (§12.1), na layer 8: o que um mago a pé usa com E ou X | `InteractDecision` |
 | `loot_spots` | `Marker3D` na ilha, cada um o lugar de uma peça; há mais lugares do que peças | `LootSync` (§7.10) |
 | `trap_spots` | `Marker3D` no chão dos módulos, com 1,7 × 4 m livres ao longo do `-Z` dele, 2,4 m de altura no meio e nenhum `loot_spots` ou `cart_spots` até 6,5 m à frente. A armadilha não toca nem sopra as placas e a gangorra (§7.14) | `TrapSync` (§7.13) |
 | `mines` | `spring_mine.tscn` | `TrapSync` (§7.13) |

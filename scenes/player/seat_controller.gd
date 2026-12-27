@@ -27,7 +27,6 @@ signal asked(act: Act)
 
 enum Act { BOARD, LEAVE, SWAP, VERB, WINCH, CRANE, HORN, FLIGHT }
 
-const BOARD_RANGE_M: float = 3.2
 const HULL_LAYER_BIT: int = 4
 const EXIT_SIDE_M: float = 1.6
 const EJECT_SPEED: float = 3.2
@@ -218,7 +217,7 @@ func _exit_side() -> float:
 
 func _find_boardable_broom() -> Broom:
 	var best: Broom = null
-	var best_dist: float = BOARD_RANGE_M
+	var best_dist: float = Reaches.BROOM_M
 	for node: Node in get_tree().get_nodes_in_group(&"broom"):
 		var broom: Broom = node as Broom
 		if broom == null or not broom.is_anchored():

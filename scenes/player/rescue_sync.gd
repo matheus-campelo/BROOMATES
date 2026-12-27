@@ -188,7 +188,7 @@ func request_help(slot: int) -> void:
 			or SeatController.of(helper).is_seated() or bool(helper.call(&"is_tumbled"))
 			or CarryHands.of(helper).is_busy()
 			or helper.global_position.distance_to(friend.global_position)
-					> InteractionArbiter.ASSIST_RANGE_M + LATE_M
+					> Reaches.ASSIST_M + LATE_M
 			or not bool(friend.call(&"assist_recovery"))):
 		return
 	_arena.show_help(friend)
