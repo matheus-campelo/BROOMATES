@@ -2,11 +2,17 @@
 
 Roteiro do primeiro teste do jogo com contas Steam reais, entre casas diferentes.
 Até aqui, tudo o que depende da Steam só foi provado com um substituto dela ([`docs/contracts/07-network.md`](contracts/07-network.md)).
-Os números que aprovam ou reprovam o gate M1 vivem só no [`docs/progress/gates.md`](progress/gates.md); este roteiro diz como colher cada um.
+Os números que aprovam ou reprovam os gates M1, M2, M3 e de diversão vivem só em [`docs/progress/gates.md`](progress/gates.md); este roteiro diz como colher cada um.
+
+São duas partes, com a mesma build:
+
+1. **Sessão técnica** ("No dia"): a rede e a voz do gate M1. Quem faz o jogo pode jogar.
+2. **Grupos sem desenvolvedor** (mais abaixo): os gates M2, M3 e de diversão, com pelo menos 3 grupos.
+   Só começa depois que a sessão técnica passar, para um defeito de rede não estragar a primeira vez de um grupo.
 
 **Quando:** depois do M3, com todas as regras do jogo prontas.
 Não espera arte nem som finais: eles são do M4, que só abre se este teste aprovar.
-**Quem:** 4 pessoas, cada uma com a própria conta Steam, em pelo menos 2 casas (melhor 4).
+**Quem, na sessão técnica:** 4 pessoas, cada uma com a própria conta Steam, em pelo menos 2 casas (melhor 4).
 Uma 5ª pessoa serve só para o passo 9.
 Todos precisam ser amigos de quem abre a sala, na Steam.
 
@@ -78,6 +84,9 @@ Anote ao lado de cada passo o que aconteceu, com a hora.
     - Deve acontecer: em até 15 s ele lê "Essa sala não respondeu.".
 12. [ ] **Versão diferente.** Se houver duas builds, alguém com a antiga tenta entrar.
     - Deve acontecer: ele lê as duas versões no menu, e a sala não percebe.
+13. [ ] **A mesma ilha para todos.** Em 3 noites, os 4 entram juntos na primeira sala do mercado, param na porta e cada um tira uma foto da tela.
+    - Deve acontecer: nas 4 fotos de cada noite a sala é a mesma, com as caixas e as armadilhas nos mesmos lugares. De uma noite para a outra a ilha muda.
+    - Anote: o que não bateu, com as fotos.
 
 ## O que o app de testes da Valve deve atrapalhar
 
@@ -93,10 +102,70 @@ Anote o que aconteceu de verdade em cada linha: é o que decide a pressa de ter 
 | Convite de alguém que não está neste teste | O jogo ignora o que não for sala dele |
 | Instalar e atualizar pela Steam | Impossível: por isso o zip, trocado à mão a cada versão |
 
+## Grupos sem desenvolvedor
+
+**Quem:** pelo menos 3 grupos de amigos, de 2 a 4 pessoas cada, que nunca jogaram.
+Varie o tamanho: um de 2, um de 3 e um de 4 dizem mais do que três iguais.
+Dois deles precisam jogar o Ciclo 1 inteiro, que tem três noites: é a amostra do gate M2.
+Ninguém que faz o jogo entra na sala nem na conversa do grupo.
+
+### Antes de cada grupo
+
+1. [ ] Mande o zip a cada um e diga só duas coisas: quem abre a sala, e que reservem uma hora e joguem pelo menos 30 minutos.
+   Não explique o jogo.
+   Quem abre a sala é sempre a mesma pessoa, porque o progresso do grupo fica no computador dela.
+2. [ ] Peça a uma pessoa do grupo que grave a tela com o som, se todos concordarem.
+   Sem gravação, uma pessoa do grupo anota a hora de cada coisa da lista abaixo.
+3. [ ] Combine onde o grupo chama você se travar de vez.
+   Cada resposta sua conta como ajuda.
+
+### O que anotar
+
+Uma ficha por grupo, com a hora de cada coisa.
+
+- [ ] **Ajuda dada:** cada instrução que não veio das placas nem da tela do jogo: o que perguntaram, o que você respondeu e em que noite. "Nenhuma" também se escreve.
+- [ ] **O que travou:** o jogo fechou, alguém ficou preso, ou o grupo não teve como seguir. Guarde a pasta `logs` de todos.
+- [ ] **O ciclo inteiro:** marque o que o grupo fez sem ajuda: sair, voar, transcrever, voltar, vender, guardar uma página, comprar uma melhoria, entrar no Ciclo 2.
+- [ ] **Duração:** da partida da vassoura até a venda, em cada noite, e a sessão inteira.
+- [ ] **Progresso guardado:** antes de fechar, quem abriu a sala ergue o Contrato (tecla G) e tira uma foto da tela. Ao reabrir, tira outra. Noite, ciclo e moedas têm de ser os mesmos.
+- [ ] **Momento engraçado:** o que fez o grupo rir sem ninguém ter planejado, e a hora da primeira risada.
+- [ ] **Susto:** o que assustou, e quem.
+- [ ] **Quedas:** quantas em cada noite.
+- [ ] **Em cada assento:** alguém ficou sem ter o que fazer? Quem, e quando? O grupo combinou as manobras falando, sem o jogo pedir?
+- [ ] **Renda por noite:** peça a quem abriu a sala o `economy_log.csv`, que fica ao lado da pasta `logs`. O jogo escreve uma linha por noite vendida, sem dizer quem jogou (`CONTRACTS.md` §8.1). As colunas são `players` (o tamanho do grupo), `cycle`, `night`, `income` (a renda), `quota` (a cota) e `outcome` (se pagou).
+
+### No fim da sessão
+
+Pergunte a cada pessoa, em separado, para uma não copiar a outra:
+
+1. [ ] "Você jogaria de novo amanhã?" Só vale sim ou não.
+2. [ ] "Qual foi o momento mais engraçado?"
+3. [ ] "Teve algum susto? Qual?"
+4. [ ] "Conte uma coisa que deu errado." Anote se virou história ou se alguém levou a culpa.
+
+### Nos 7 dias seguintes
+
+Não lembre nem convide ninguém: cobrança estraga esta medida.
+No oitavo dia, pergunte se o grupo jogou de novo e peça outra vez o `economy_log.csv`, onde `day_utc` traz o dia de cada noite.
+Conta o grupo que jogou, ou que pediu para jogar, sem ser cobrado.
+
+### Resultado
+
+Uma linha por grupo:
+
+| Grupo | Pessoas | Ajudas | Travou | Ciclo inteiro | 2ª noite, min | Sessão, min | Progresso guardado | Engraçado | Susto | Renda por noite | Cota do Ciclo 1 | Jogaria amanhã | 2ª sessão em 7 dias |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| A | | | | | | | | | | | | _ de _ | |
+| B | | | | | | | | | | | | _ de _ | |
+| C | | | | | | | | | | | | _ de _ | |
+
+- Compare a renda só entre grupos do mesmo tamanho: a cota de 2, 3 e 4 pessoas é diferente.
+- A cota do Ciclo 1 se escreve "paga por X de Y grupos". Com menos grupos do que a tabela de gates pede, não vira percentual.
+- Vale a primeira tentativa de cada grupo no Ciclo 1. Quem não paga e tenta de novo não conta duas vezes.
+
 ## Depois
 
 1. [ ] Junte os registros de todos e as anotações.
-   Peça também a quem abriu a sala o `economy_log.csv`, que fica ao lado da pasta `logs`: ele diz quanto cada noite rendeu, sem dizer quem jogou (`CONTRACTS.md` §8.1).
-2. [ ] Compare com a linha do M1 em "Gates mensuráveis" e escreva o resultado no item do GATE M1 do `PROGRESS.md`, com a contagem crua.
+2. [ ] Compare com as linhas do M1, M2, M3 e de diversão em "Gates mensuráveis" e escreva o resultado no item de cada GATE, em [`docs/progress/m3.md`](progress/m3.md), com a contagem crua.
 3. [ ] Passe para a §7.1 do `CONTRACTS.md` os números medidos e tire de "não provado" o que ficou provado.
 4. [ ] Cada falha vira um item próprio, com o trecho do registro.
