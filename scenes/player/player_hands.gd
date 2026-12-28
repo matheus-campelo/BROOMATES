@@ -23,8 +23,6 @@ signal asked(act: Act, body: RigidBody3D, charge: float)
 
 enum Act { GRAB, PUT_DOWN, THROW, TAKE_OUT, USE, STOP_USE }
 
-const BOARD_RANGE_M: float = 3.2
-
 @export var throw_charge_time: float = 0.85
 
 ## Set by CrateSync.
@@ -55,7 +53,6 @@ func set_input_enabled(enabled: bool) -> void:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	if not host_decides: drop_lost_helper()
-	_update_interact_hint()
 
 
 ## Verbo de maos (o arbitro chama). True = maos consumiram o toque.
@@ -156,15 +153,13 @@ func _boardable_broom_distance() -> float:
 		if broom == null or not broom.is_anchored() or _seat.is_my_seat_taken(broom):
 			continue
 		var dist: float = global_position.distance_to(broom.global_position)
-		if dist <= BOARD_RANGE_M: best = minf(best, dist)
+		if dist <= Reaches.BROOM_M: best = minf(best, dist)
 	return best
 
 
-func _update_interact_hint() -> void:
-	var has_target: bool = false
-	if not is_busy():
-		has_target = get_piece_in_reach() != null or get_item_in_reach() != null \
-			or _boardable_broom_distance() != INF
+## InteractionArbiter says it: it asks InteractDecision, which reads these hands, so asking
+## from here would make the two scripts name each other.
+func show_target(has_target: bool) -> void:
 	if has_target != _had_interact_target:
 		_had_interact_target = has_target
 		interact_target_changed.emit(has_target)

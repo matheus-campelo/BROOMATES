@@ -4,7 +4,7 @@ extends RefCounted
 ## reason comes back.
 
 ## A guest's wizard is a moment ahead of what the host sees of it.
-const BOARD_REACH_M: float = SeatController.BOARD_RANGE_M + 1.5
+const BOARD_REACH_M: float = Reaches.BROOM_M + 1.5
 
 var _broom: Broom
 var _swaps: SeatSwaps

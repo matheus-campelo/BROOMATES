@@ -1,19 +1,10 @@
 class_name InteractionArbiter
 extends Node
-## Arbitro UNICO de interacao do mago (Onda 3 arquitetura): o unico no
-## que decide o que um toque de interagir/agarrar/arremessar significa.
-## Maos (PlayerHands) e assento (SeatController) sao executores sem
-## leitura de Input; o snapshot completo vem do PlayerInput (perfil
-## P1/P2 ou injetado por um teste). Um verbo por tick, por jogador:
-##
-## P1 (tecla unificada E): segurando guarda no cesto/solta; livre, o
-## alvo mais perto vence (item, coisa de usar, vassoura ancorada); sentado desembarca
-## ancorado ou nega legivel. F livre tira caixa do cesto, F segurando
-## carrega o arremesso. P2 (teclas separadas): [,] e so maos/cesto
-## (sentado vira campainha), [Enter] contextual ajuda o parceiro
-## tombado, embarca/desembarca no Assento 2, freia sentado em voo e
-## pula longe de tudo (o pulo so e descartado quando o Enter vira
-## outro verbo). Ajuda e campainha emitem sinais p/ som/VFX na arena.
+## The only node that acts on the interact, grab and throw keys. PlayerHands and
+## SeatController carry out, and read no Input; the snapshot comes whole from PlayerInput
+## (the profile of P1 or P2, or one a test injects). One verb per key per tick.
+## InteractDecision says what a key means on foot; in a seat it is decided here. Help and
+## the bell emit signals for the arena's sound and effects.
 ##
 ## Arvore: WizardPlayer > InteractionArbiter (este) + PlayerInput +
 ## HandsController + SeatController. Prioridade -5: apos a amostragem
@@ -24,7 +15,6 @@ signal assist_given(partner: CharacterBody3D)
 ## Only the friend's own computer can shorten that tumble: RescueSync asks the host.
 signal assist_asked(partner: RemoteWizard)
 
-const ASSIST_RANGE_M: float = 2.4
 const BELL_COOLDOWN_SEC: float = 0.35
 const BELL_COMBO_WINDOW_SEC: float = 2.0
 
@@ -54,6 +44,18 @@ func get_bell_count() -> int:
 func _physics_process(delta: float) -> void:
 	if _wizard == null or _input == null or _hands == null or _seat == null:
 		return
+	_arbitrate(delta)
+	# The reticle lights when a key would take something or board.
+	_hands.show_target(not _hands.is_busy() and (_takes(InteractDecision.Press.INTERACT)
+			or _takes(InteractDecision.Press.HANDS)))
+
+
+func _takes(key: InteractDecision.Press) -> bool:
+	return _decide(key).action in [InteractDecision.Action.PUT_BACK,
+			InteractDecision.Action.GRAB, InteractDecision.Action.BOARD]
+
+
+func _arbitrate(delta: float) -> void:
 	_bell_cooldown = maxf(0.0, _bell_cooldown - delta)
 	_bell_combo_timer = maxf(0.0, _bell_combo_timer - delta)
 	if _bell_combo_timer <= 0.0:
@@ -118,59 +120,39 @@ func _arbitrate_on_foot(delta: float) -> void:
 	# Arremesso/cesto: F livre tira do cesto e nao comeca carga; [,] do
 	# P2 tira do cesto antes de agarrar (verbo de maos, abaixo).
 	var retrieved: bool = false
-	if not split_verbs and _input.throw_just_pressed and not _hands.is_busy():
+	if not split_verbs and _input.throw_just_pressed \
+			and _decide(InteractDecision.Press.HANDS).action == InteractDecision.Action.TAKE_OUT:
 		retrieved = _hands.try_retrieve_cargo()
 	_hands.process_throw_input(delta, _input.throw_held,
 		_input.throw_just_pressed and not retrieved)
-	if split_verbs:
-		if _input.grab_just_pressed:
-			if _hands.is_busy() or not _hands.try_retrieve_cargo():
-				_hands.try_grab_or_release()
-		if _input.interact_just_pressed:
-			_arbitrate_contextual_interact()
-		return
+	if split_verbs and _input.grab_just_pressed:
+		_run(_decide(InteractDecision.Press.HANDS))
 	if _input.interact_just_pressed:
-		_arbitrate_unified_interact()
+		_run(_decide(InteractDecision.Press.INTERACT))
 
 
-## Enter do P2: ajuda > embarque; longe de tudo nao faz nada (e pulo).
-func _arbitrate_contextual_interact() -> void:
-	var partner: CharacterBody3D = assist_target()
-	if partner != null:
+func _decide(key: InteractDecision.Press) -> InteractDecision:
+	return InteractDecision.of(_wizard, key)
+
+
+func _run(decision: InteractDecision) -> void:
+	# The second player's Enter is also the jump, dropped when it means something else.
+	if _input.local_player_index == 1 and decision.action in [InteractDecision.Action.ASSIST,
+			InteractDecision.Action.BOARD, InteractDecision.Action.BLOCKED]:
 		_input.discard_jump_buffer()
-		_help_up(partner)
-		return
-	if _seat.has_boardable_broom_in_range():
-		_input.discard_jump_buffer()
-		if not _seat.try_board():
-			_seat.notify_board_denied(_seat.get_board_block_reason())
-
-
-## E do P1: um toque, um verbo, contexto pelo estado/distancia.
-func _arbitrate_unified_interact() -> void:
-	var partner: CharacterBody3D = assist_target()
-	if partner != null and not _hands.is_busy():
-		_help_up(partner)
-		return
-	var thing: Interactable = Interactable.near(_wizard)
-	if (thing == null or not thing.comes_first) and _hands.try_grab_or_release():
-		return
-	if thing != null:
-		thing.used.emit(_wizard)
-		return
-	if not _seat.try_board():
-		_seat.notify_board_denied(_seat.get_board_block_reason())
-
-
-## The tumbled friend within reach, or null.
-func assist_target() -> CharacterBody3D:
-	for node: Node in get_tree().get_nodes_in_group(&"players"):
-		var other: CharacterBody3D = node as CharacterBody3D
-		if other == _wizard or not bool(other.call(&"is_tumbled")):
-			continue
-		if _wizard.global_position.distance_to(other.global_position) <= ASSIST_RANGE_M:
-			return other
-	return null
+	match decision.action:
+		InteractDecision.Action.ASSIST:
+			_help_up(decision.target as CharacterBody3D)
+		InteractDecision.Action.USE:
+			(decision.target as Interactable).used.emit(_wizard)
+		InteractDecision.Action.PUT_DOWN, InteractDecision.Action.PUT_BACK, \
+				InteractDecision.Action.GRAB:
+			_hands.try_grab_or_release()
+		InteractDecision.Action.TAKE_OUT:
+			_hands.try_retrieve_cargo()
+		InteractDecision.Action.BOARD, InteractDecision.Action.BLOCKED:
+			if not _seat.try_board():
+				_seat.notify_board_denied(_seat.get_board_block_reason())
 
 
 func _help_up(partner: CharacterBody3D) -> void:

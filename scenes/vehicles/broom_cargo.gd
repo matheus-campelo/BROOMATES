@@ -17,7 +17,6 @@ signal cargo_spilled(body: RigidBody3D)
 signal cargo_slid(held: bool)
 
 const CARGO_KG_PER_MASS: float = 5.0
-const DEPOSIT_RANGE_M: float = 3.2  # espelha SeatController.BOARD_RANGE_M
 const SLOT_LATERAL_M: float = 0.55
 const SLOT_OFFSET_X: float = 0.30
 const SLOT_STACK_Y: float = 0.42
@@ -56,7 +55,7 @@ static func find_retrieve_target(tree: SceneTree,
 static func _nearest(tree: SceneTree, from_position: Vector3,
 		is_wanted: Callable) -> BroomCargo:
 	var best: BroomCargo = null
-	var best_dist: float = DEPOSIT_RANGE_M
+	var best_dist: float = Reaches.BROOM_M
 	for node: Node in tree.get_nodes_in_group(&"broom"):
 		var broom: Broom = node as Broom
 		if broom == null or not broom.is_anchored():
