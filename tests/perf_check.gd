@@ -1,12 +1,11 @@
 extends SceneTree # order: 11 # green: ^PERF SUMMARY static_budget_failures=0$
 ## Medicao de performance headless (Nota 10, Onda 1). Uso:
 ## godot --headless --path . -s res://tests/perf_check.gd
-## Driver dummy: NAO mede GPU/VRAM/draw calls reais. Mede censo estatico (proxy de draw calls), CPU de frame, custo A/B dos SkeletonModifier3D e hitch de variante. Orcamentos CONTRACTS 10-11; exit 1 so em quebra estatica. Sem tipos de gameplay: mago = grupo "players", variante via call().
+## Driver dummy: NAO mede GPU/VRAM/draw calls reais. Draw calls: the 700 limit is tools/perf/draw_budget_check.gd (real renderer, CI job draw-budget). Mede censo estatico (superficies, tris, luzes), CPU de frame, custo A/B dos SkeletonModifier3D e hitch de variante. Orcamentos CONTRACTS 10-11; exit 1 so em quebra estatica. Sem tipos de gameplay: mago = grupo "players", variante via call().
 
 const GAME_WORLD_SCENE: PackedScene = preload("res://scenes/main/game_world.tscn")
 const WIZARD_SCENE: PackedScene = preload("res://scenes/player/wizard_player.tscn")
 const BUDGET_CHAR_TRIS: int = 20000
-const BUDGET_DRAW_CALLS: int = 700
 const BUDGET_SHADOW_LIGHTS: int = 2
 const BUDGET_NON_WIZARD_TRIS: int = 60000
 const BUDGET_MAX_NON_WIZARD_MESH_TRIS: int = 5000
@@ -42,7 +41,7 @@ func _run() -> void:
 		_verdict("tris por mago <= %d" % BUDGET_CHAR_TRIS, per_wizard <= BUDGET_CHAR_TRIS,
 			"%d tris/mago (%d magos)" % [per_wizard, int(census1["players"])])
 	var non_wizard_tris: int = int(census1["tris_visible"]) - int(census1["wizard_tris"])
-	for v: Array in [["superficies vista (proxy draw) <= %d" % BUDGET_DRAW_CALLS, int(census1["surfaces_visible"]) <= BUDGET_DRAW_CALLS, "%d" % int(census1["surfaces_visible"])], ["luzes c/ sombra <= %d/modulo" % BUDGET_SHADOW_LIGHTS, int(census1["shadow_lights"]) <= BUDGET_SHADOW_LIGHTS, "%d na cena" % int(census1["shadow_lights"])], ["tris nao-mago <= %d" % BUDGET_NON_WIZARD_TRIS, non_wizard_tris <= BUDGET_NON_WIZARD_TRIS, "%d" % non_wizard_tris], ["maior mesh nao-mago <= %d tris" % BUDGET_MAX_NON_WIZARD_MESH_TRIS, int(census1["max_non_wizard_mesh_tris"]) <= BUDGET_MAX_NON_WIZARD_MESH_TRIS, "%d (%s)" % [int(census1["max_non_wizard_mesh_tris"]), String(census1["max_non_wizard_mesh_name"])]], ["soma amount particulas <= %d" % BUDGET_PARTICLE_AMOUNT, int(census1["particle_amount"]) <= BUDGET_PARTICLE_AMOUNT, "%d em %d emissores" % [int(census1["particle_amount"]), int(census1["particles"])]]]:
+	for v: Array in [["luzes c/ sombra <= %d/modulo" % BUDGET_SHADOW_LIGHTS, int(census1["shadow_lights"]) <= BUDGET_SHADOW_LIGHTS, "%d na cena" % int(census1["shadow_lights"])], ["tris nao-mago <= %d" % BUDGET_NON_WIZARD_TRIS, non_wizard_tris <= BUDGET_NON_WIZARD_TRIS, "%d" % non_wizard_tris], ["maior mesh nao-mago <= %d tris" % BUDGET_MAX_NON_WIZARD_MESH_TRIS, int(census1["max_non_wizard_mesh_tris"]) <= BUDGET_MAX_NON_WIZARD_MESH_TRIS, "%d (%s)" % [int(census1["max_non_wizard_mesh_tris"]), String(census1["max_non_wizard_mesh_name"])]], ["soma amount particulas <= %d" % BUDGET_PARTICLE_AMOUNT, int(census1["particle_amount"]) <= BUDGET_PARTICLE_AMOUNT, "%d em %d emissores" % [int(census1["particle_amount"]), int(census1["particles"])]]]:
 		_verdict(String(v[0]), bool(v[1]), String(v[2]))
 	await _measure_variant_hitch(world)
 	_print_frame_stats("game_world idle", await _frame_stats())
@@ -136,7 +135,6 @@ func _surface_tris(mesh: Mesh, surface: int) -> int:
 	return tris
 func _print_census(label: String, c: Dictionary) -> void:
 	print("PERF census[", label, "] nodes=", c["nodes"], " mesh_instances=", c["mesh_instances"], " surfaces_visible=", c["surfaces_visible"], " shadow_caster_surfaces=", c["surfaces_shadow_casters"], " tris_visible=", c["tris_visible"], " wizard_tris=", c["wizard_tris"], " skinned_surfaces=", c["skinned_surfaces"], " unique_materials=", c["unique_materials"], " shadow_lights=", c["shadow_lights"], " physics_bodies=", c["physics_bodies"], " skeleton_bones=", c["skeleton_bones"], " modifiers=", c["modifiers"], " particles=", c["particles"], " particle_amount=", c["particle_amount"], " max_non_wizard_mesh=", c["max_non_wizard_mesh_name"], ":", c["max_non_wizard_mesh_tris"])
-	print("PERF draw_proxy[", label, "] main_pass~", c["surfaces_visible"], " + sombra PSSM ate 4x", c["surfaces_shadow_casters"], " + depth prepass ~", c["surfaces_visible"], " (proxy estatico; culling real so com GPU)")
 func _measure_variant_hitch(world: Node3D) -> void:
 	var wizard: Node = world.get_node_or_null("WizardPlayer")
 	if wizard == null or not wizard.has_method(&"set_color_variant"):
@@ -197,8 +195,6 @@ func _measure_four_wizards(world: Node3D) -> void:
 	await _settle(10)
 	var census4: Dictionary = _census(world)
 	_print_census("game_world +3 magos (%d total)" % int(census4["players"]), census4)
-	_verdict("superficies vista +%d magos <= %d" % [int(census4["players"]), BUDGET_DRAW_CALLS],
-		int(census4["surfaces_visible"]) <= BUDGET_DRAW_CALLS, "%d" % int(census4["surfaces_visible"]))
 	_print_frame_stats("game_world +3 magos idle", await _frame_stats())
 func _frame_stats() -> Dictionary:
 	await _settle(WARMUP_FRAMES)
