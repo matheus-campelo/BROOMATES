@@ -142,7 +142,12 @@ func _test_events(world: Node3D) -> void:
 	_expect(broom.turbo_state_changed, [0.0, false, true], [&"ui_denied"])
 	_expect(broom.turbo_state_changed, [0.1, false, true], [])
 	_expect(arena.ring_passed, [0, broom], [&"ring_success"])
-	_expect(arena.body_returned, [broom, Vector3.ZERO], [&"abyss_return"])
+	# The ask behind CONTRACTS 12: only a fall is heard, never another instant move.
+	for reason: BodySnapshot.Move in BodySnapshot.Move.values():
+		var heard: Array[StringName] = []
+		if reason == BodySnapshot.Move.FELL:
+			heard.append(&"abyss_return")
+		_expect(arena.body_placed, [broom, Vector3.ZERO, reason], heard)
 
 
 ## GDD 7: a falling hat is heard, and only when it hits something.

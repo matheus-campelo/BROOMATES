@@ -35,11 +35,11 @@ func _ready() -> void:
 	_hands.asked.connect(_on_asked)
 	if multiplayer.is_server():
 		_crew.guest_entered.connect(_tell_everything)
-		_arena.body_returned.connect(_on_body_returned)
+		_arena.body_placed.connect(_on_body_placed)
 		return
 	for crate: SharedCrate in _crates:
 		crate.follow_host()
-		crate.placed.connect(func(at: Vector3) -> void: _arena.body_returned.emit(crate, at))
+		crate.placed.connect(_arena.body_placed.emit)
 
 
 func _physics_process(delta: float) -> void:
@@ -220,6 +220,7 @@ func _is_loose(crate: SharedCrate) -> bool:
 	return CarryHands.on(crate) == null and not _cargo.holds(crate)
 
 
-func _on_body_returned(body: Node3D, _at: Vector3) -> void:
+func _on_body_placed(body: Node3D, _at: Vector3, reason: BodySnapshot.Move) -> void:
 	if body is SharedCrate:
 		(body as SharedCrate).teleports = ((body as SharedCrate).teleports + 1) % 256
+		(body as SharedCrate).reason = reason

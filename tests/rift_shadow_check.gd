@@ -87,7 +87,7 @@ func _light_slows_it() -> void:
 	var loot: LootSync = current_scene.get_node(^"LootSync") as LootSync
 	loot.lay_out([TOASTER])
 	_put(GUEST, _lot(GUESTS_SPOT))
-	_arena.place_body(loot.loot[0], _lot(GUESTS_SPOT + Vector3(0.0, 1.0, -1.0)))
+	_arena.place(loot.loot[0], _lot(GUESTS_SPOT + Vector3(0.0, 1.0, -1.0)), BodySnapshot.Move.LAID_OUT)
 	await _wait(0.5)
 	var crates: CrateSync = current_scene.get_node(^"CrateSync") as CrateSync
 	crates.hands_for(_probe.crew().wizard_at(GUEST), PlayerHands.Act.GRAB, crates.index_of(loot.loot[0]),

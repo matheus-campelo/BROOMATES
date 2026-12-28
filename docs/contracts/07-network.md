@@ -114,14 +114,15 @@ Cada computador tem um `WizardPlayer`, o do próprio jogador, e um `RemoteWizard
 | RPC (`WizardCrew`) | Direção e modo | Parâmetros | Quando | Validação |
 | --- | --- | --- | --- | --- |
 | `request_enter` | cliente→host, `reliable` | nenhum | A arena do cliente terminou de carregar | Quem está na sala, uma vez só. Antes disso o host não manda nada para ele |
-| `request_move` | cliente→host, `unreliable`, 30 Hz | `move: PackedByteArray` (`BodySnapshot`, 33 bytes, dois deles de `flags`) | Sempre | Vale só para o mago de quem enviou. Tamanho errado, número inválido e pacote atrasado são ignorados; o resto passa pelo `MovementReferee` |
+| `request_move` | cliente→host, `unreliable`, 30 Hz | `move: PackedByteArray` (`BodySnapshot`, 34 bytes, dois deles de `flags`) | Sempre | Vale só para o mago de quem enviou. Tamanho errado, número inválido e pacote atrasado são ignorados; o resto passa pelo `MovementReferee` |
 | `share_moves` | host→cliente, `unreliable`, 30 Hz | `moves: Dictionary[int, PackedByteArray]` (`peer_id` → `BodySnapshot`) | Sempre, sem o mago de quem recebe | Só o host pode chamar |
-| `place_wizard` | host→cliente, `reliable` | `teleports: int`, `position: Vector3` | O host o levou de volta para a vassoura (§7.6), ou ele disse estar onde não podia | Só o host pode chamar |
+| `place_wizard` | host→cliente, `reliable` | `teleports: int`, `position: Vector3`, `reason: BodySnapshot.Move` | O host o levou de volta para a vassoura (§7.6), ou ele disse estar onde não podia | Só o host pode chamar |
 
 - **Vai o lugar, nunca a tecla:** o próprio mago anda na hora e o cliente conta ao host onde ele ficou. O código de rede não lê o `PlayerInput`: uma tecla só aparece na primeira leitura de cada quadro (PR #21), e quem lesse de novo a perderia.
 - **O que o host aceita:** até 12 m/s, somados por no máximo 1 s sem notícias; queda não conta, e uma recusa não renova a soma. Lugar dentro de `world_static` é recusado. Quem é recusado volta para o último lugar aceito.
 - **O que isso não impede:** um jogo adulterado ainda anda a 12 m/s ou pula 12 m depois de 1 s parado. Só o mago dele muda de lugar.
 - **Voltar do abismo:** só o host devolve um mago, o de um cliente inclusive (§7.6). `teleports` sobe a cada devolução, e o que o cliente mandou antes de saber dela não vale mais.
+- **O motivo viaja junto:** o último byte do `BodySnapshot` é o `BodySnapshot.Move` (§12) da última mudança, ao lado de `teleports`, para o cliente só tocar o abismo no que caiu. Vale para magos, vassoura e caixas.
 - **Sem fôlego (M2.9):** `Flag.WINDED` do `BodySnapshot` diz que a estamina está abaixo de 35 %. Cada computador toca a ofegância do mago no lugar dele, a pé ou a bordo.
 - **O mago dos outros:** aparece 100 ms atrás, com as regras da §7.1 (`SnapshotBuffer`), e pula para onde o host o colocou, sem deslizar. É sólido para quem anda contra ele, mas deixa de ser enquanto está dentro do mago local, para nunca o empurrar.
 - **Quem cai a bordo (M1.7):** o mago dorme no assento, no grupo `asleep` e com "(ausente)" no nome, e não obedece a ninguém. Quando o jogador volta, com outro `peer_id`, o mesmo mago acorda e passa a ser o dele. Se a noite acabar antes, o mago some (M2.1).

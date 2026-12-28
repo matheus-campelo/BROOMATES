@@ -108,7 +108,8 @@ func _let_shadow_in() -> void:
 ## It keeps nobody: they lie beside the broom, without their hat and what they held.
 func _send_to_broom(wizard: CharacterBody3D) -> void:
 	SpellEffect.knock_over(wizard, Vector3.UP * CAUGHT_MPS)
-	_arena.place_wizard(wizard, _arena.get_spawn_point(_crew.slot_of(wizard)))
+	_arena.place(wizard, _arena.get_spawn_point(_crew.slot_of(wizard)),
+			BodySnapshot.Move.RESCUED)
 
 
 ## Not the ones in the parking lot, where the group lands. The same order on every computer.

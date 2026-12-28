@@ -79,7 +79,7 @@ func _he_stamps(goods: SharedCrate, what: String) -> void:
 func _he_loses_who_gets_out_of_sight() -> void:
 	await _face_each_other(_book, AHEAD)
 	await _until(func() -> bool: return _inspector.state == CHASE)
-	_arena.place_wizard(_wizard, _lot(POST + Vector3(0.0, 0.0, 30.0)))
+	_arena.place(_wizard, _lot(POST + Vector3(0.0, 0.0, 30.0)), BodySnapshot.Move.LAID_OUT)
 	await _until(func() -> bool: return _inspector.state != CHASE)
 	_equal(_inspector.state != CHASE, true, "he gives up whoever he does not see any more")
 	var off_m: float = _inspector.global_position.distance_to(_lot(AHEAD))
@@ -100,7 +100,7 @@ func _the_hen_calls_him_off() -> void:
 
 
 func _traps_and_plates_work_on_him() -> void:
-	_arena.place_wizard(_wizard, _lot(BEHIND))
+	_arena.place(_wizard, _lot(BEHIND), BodySnapshot.Move.LAID_OUT)
 	var mine: Node3D = get_nodes_in_group(&"mines")[0] as Node3D
 	_inspector.put(mine.global_position + Vector3.UP)
 	await _until(func() -> bool: return _inspector.state == STUNNED)
@@ -115,12 +115,13 @@ func _traps_and_plates_work_on_him() -> void:
 	var door: WeightPlateDoor = current_scene.get_node(^"PuzzleSync/WeightPlateDoor") as WeightPlateDoor
 	_equal(door.is_open(), false, "the door of the plates is shut")
 	_inspector.put(door.global_transform * Vector3(-0.95, 0.15, -1.95))
-	_arena.place_wizard(_wizard, door.global_transform * Vector3(0.95, 0.15, -1.95))
+	_arena.place(_wizard, door.global_transform * Vector3(0.95, 0.15, -1.95),
+			BodySnapshot.Move.LAID_OUT)
 	await _until(door.is_open)
 	_equal(door.is_open(), true, "and with him on a plate and a wizard on the other it opens")
 	var seesaw: LaunchSeesaw = current_scene.get_node(^"PuzzleSync/LaunchSeesaw") as LaunchSeesaw
 	_inspector.put(seesaw.global_transform * LOW_END)
-	_arena.place_wizard(_wizard, seesaw.global_transform * HIGH_END)
+	_arena.place(_wizard, seesaw.global_transform * HIGH_END, BodySnapshot.Move.LAID_OUT)
 	await _until(func() -> bool: return _inspector.state == STUNNED)
 	await _until(func() -> bool: return _inspector.state == IDLE)
 	var off_m: float = _inspector.global_position.distance_to(seesaw.landing)
@@ -134,7 +135,7 @@ func _is_after_somebody() -> bool:
 ## The wizard with that in hands, and the inspector at his post, who has seen nothing yet.
 func _face_each_other(goods: SharedCrate, there: Vector3) -> void:
 	CarryHands.of(_wizard).force_drop()
-	_arena.place_wizard(_wizard, _lot(there))
+	_arena.place(_wizard, _lot(there), BodySnapshot.Move.LAID_OUT)
 	await _ticks(10)
 	if goods != null:
 		hand_over(_arena, _wizard, goods)

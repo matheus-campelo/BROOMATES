@@ -8,7 +8,7 @@ extends RigidBody3D
 ##       grabbable) > CollisionShape3D, BoxMesh, PlateMesh, RingMesh, HookPoint (Marker3D)
 
 ## Put somewhere by the host instead of moving there.
-signal placed(at: Vector3)
+signal placed(body: Node3D, at: Vector3, reason: BodySnapshot.Move)
 
 ## What an Ímã Caótico finds (CONTRACTS 7.9). Like the winch's, whoever takes a crate in
 ## hands or puts it in the basket takes it off this layer.
@@ -27,6 +27,8 @@ var helper: int = 0
 var launch: Vector3 = Vector3.ZERO
 ## Host only: how many times it was put somewhere.
 var teleports: int = 0
+## Why it was put there the last of those times.
+var reason: BodySnapshot.Move = BodySnapshot.Move.LAID_OUT
 
 ## Guests only.
 var _mirror: BodyMirror = null
@@ -43,7 +45,7 @@ func follow_host() -> void:
 
 
 func to_bytes(time: float) -> PackedByteArray:
-	return BodyMirror.snapshot_of(self, time, _flags(), teleports).to_bytes()
+	return BodyMirror.snapshot_of(self, time, _flags(), teleports, reason).to_bytes()
 
 
 func receive(bytes: PackedByteArray, now: float) -> void:
@@ -88,7 +90,7 @@ func advance(now: float, delta: float, is_kept: bool) -> void:
 	_show_flags(shown.flags)
 	_mirror.show(shown, delta)
 	if is_placed:
-		placed.emit(shown.position)
+		placed.emit(self, shown.position, shown.reason)
 
 
 ## Guests see crates late. On a conveyor a sliding crate would push the wizard from

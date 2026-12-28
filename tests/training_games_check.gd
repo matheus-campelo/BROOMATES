@@ -62,7 +62,8 @@ func _enter_training_from_menu() -> void:
 
 
 func _moor_at_home() -> void:
-	_arena.place_body(_broom, _hub.points.global_position + Vector3(0.0, 0.7, -2.7))
+	_arena.place(_broom, _hub.points.global_position + Vector3(0.0, 0.7, -2.7),
+			BodySnapshot.Move.LAID_OUT)
 	_broom.engage_anchor()
 	await _until(func() -> bool: return _game.phase == GameManagerNode.SETTLEMENT)
 
@@ -74,7 +75,7 @@ func _a_room_works_for(wizard: WizardPlayer, who: String, room: StringName) -> v
 	await _copy_from(wizard, _first(inside, SpellAltar.GROUP), where)
 	var spot: Vector3 = _first(inside, LootSync.SPOTS).global_position
 	var piece: LootItem = _loot.loot[0]
-	_arena.place_body(piece, spot)
+	_arena.place(piece, spot, BodySnapshot.Move.LAID_OUT)
 	_place(wizard, spot.move_toward(inside.global_position + Vector3.UP * spot.y, 1.0))
 	await _ticks(3)
 	_crate_sync.hands_for(wizard, PlayerHands.Act.GRAB, _crate_sync.index_of(piece), Vector3.FORWARD, 0.0)
@@ -108,7 +109,7 @@ func _the_puzzles_work_for(wizard: WizardPlayer, who: String, friend: WizardPlay
 	if friend != null:
 		_place(friend, door.global_transform * Vector3(0.95, 0.15, -1.95))
 	else:
-		_arena.place_body(crate, door.global_transform * Vector3(0.95, 0.6, -1.95))
+		_arena.place(crate, door.global_transform * Vector3(0.95, 0.6, -1.95), BodySnapshot.Move.LAID_OUT)
 	await _until(door.is_open)
 	_equal(door.is_open(), true, "%s opens the door of the plates" % who)
 	if friend != null:
@@ -128,7 +129,7 @@ func _the_puzzles_work_for(wizard: WizardPlayer, who: String, friend: WizardPlay
 ## Walks onto the low end with it, and throws it over to the high one.
 func _throw_onto(seesaw: Node3D, wizard: WizardPlayer, crate: SharedCrate) -> void:
 	_place(wizard, seesaw.global_transform * Vector3(0.0, 0.05, 2.6))
-	_arena.place_body(crate, seesaw.global_transform * Vector3(0.0, 0.6, 3.6))
+	_arena.place(crate, seesaw.global_transform * Vector3(0.0, 0.6, 3.6), BodySnapshot.Move.LAID_OUT)
 	await _ticks(3)
 	_crate_sync.hands_for(wizard, PlayerHands.Act.GRAB, _crate_sync.index_of(crate), Vector3.FORWARD, 0.0)
 	press_key(KEY_W, true)
@@ -148,7 +149,7 @@ func _is_moved_by(trap: Node3D, wizard: WizardPlayer, there: Vector3, who: Strin
 
 func _copy_from(wizard: WizardPlayer, altar: Node3D, where: String) -> void:
 	var copied: int = _book.get_pages().size()
-	_arena.place_body(_book, altar.global_transform * Vector3(0.0, 0.4, 1.8))
+	_arena.place(_book, altar.global_transform * Vector3(0.0, 0.4, 1.8), BodySnapshot.Move.LAID_OUT)
 	_place(wizard, altar.global_transform * Vector3(0.0, 0.1, 1.8))
 	await _ticks(3)
 	_crate_sync.hands_for(wizard, PlayerHands.Act.GRAB, _crate_sync.index_of(_book), Vector3.FORWARD, 0.0)
@@ -162,7 +163,7 @@ func _first(place: Node, group: StringName) -> Node3D:
 
 
 func _place(wizard: WizardPlayer, there: Vector3) -> void:
-	_arena.place_wizard(wizard, there)
+	_arena.place(wizard, there, BodySnapshot.Move.LAID_OUT)
 
 
 func _tap_key(key: Key) -> void:

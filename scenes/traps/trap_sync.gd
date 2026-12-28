@@ -100,8 +100,8 @@ func _put(trap: Node3D) -> void:
 		trap.global_transform = places[trap]
 		trap.reset_physics_interpolation()
 	elif multiplayer.is_server():
-		_arena.place_body(trap as RigidBody3D, places[trap] * (Vector3.UP * SpringMine.MIDDLE_M),
-				places[trap].basis)
+		_arena.place(trap as RigidBody3D, places[trap] * (Vector3.UP * SpringMine.MIDDLE_M),
+				BodySnapshot.Move.LAID_OUT, places[trap].basis)
 
 
 func _show_spring(mine: SpringMine) -> void:

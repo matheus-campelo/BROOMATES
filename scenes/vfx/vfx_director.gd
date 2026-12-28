@@ -67,9 +67,9 @@ func bind_arena(arena: Node) -> void:
 	if arena.has_signal(&"ring_passed") \
 			and not arena.is_connected(&"ring_passed", _on_ring_passed):
 		arena.connect(&"ring_passed", _on_ring_passed)
-	if arena.has_signal(&"body_returned") \
-			and not arena.is_connected(&"body_returned", _on_body_returned):
-		arena.connect(&"body_returned", _on_body_returned)
+	if arena.has_signal(&"body_placed") \
+			and not arena.is_connected(&"body_placed", _on_body_placed):
+		arena.connect(&"body_placed", _on_body_placed)
 
 func bind_broom(broom: Node3D) -> void:
 	if broom == null or broom == _broom:
@@ -176,7 +176,8 @@ func _on_ring_passed(_ring_index: int, body: Node3D) -> void:
 	if body != null: play_ring_glow_at(body.global_position + Vector3(0.0, 0.6, 0.0))
 	if _juice != null: _juice.kick_fov(2.0)
 
-func _on_body_returned(body: Node3D, return_point: Vector3) -> void:
+func _on_body_placed(body: Node3D, return_point: Vector3, reason: BodySnapshot.Move) -> void:
+	if reason != BodySnapshot.Move.FELL: return
 	play_splash_at(return_point + Vector3(0.0, 0.05, 0.0))
 	# The broom brings its crew back; a hat or an item comes back alone, and nobody feels it.
 	if _juice != null and (body is WizardPlayer or body == _broom): _juice.add_shake(0.22)

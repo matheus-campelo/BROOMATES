@@ -18,6 +18,7 @@ var _prompts: CrewPrompts = CrewPrompts.new()
 var _swaps: SeatSwaps = null
 var _referee: BroomReferee = null
 var _teleports: int = 0
+var _reason: BodySnapshot.Move = BodySnapshot.Move.LAID_OUT
 ## Guests only.
 var _mirror: BodyMirror = null
 var _shown_teleports: int = 0
@@ -56,7 +57,7 @@ func _ready() -> void:
 	_referee = BroomReferee.new(_broom, _swaps, _launcher)
 	_crew.guest_entered.connect(_tell_crew)
 	(get_node(^"/root/GameManager") as GameManagerNode).night_started.connect(_put_absent_off.unbind(2))
-	_arena.body_returned.connect(_on_body_returned)
+	_arena.body_placed.connect(_on_body_placed)
 	_broom.impact_wobble.connect(_tell_hit.bind(Hit.WOBBLE))
 	_broom.get_shield().blocked.connect(_tell_hit.bind(Hit.BLOCKED))
 	_broom.hard_landing.connect(_tell_hit.bind(Hit.HARD_LANDING))
@@ -184,7 +185,7 @@ func _send_broom() -> void:
 	var flags: int = (_broom.get_landing_state()
 			| Flag.TURBO * int(_broom.is_turbo_active()) | Flag.OVERHEATED * int(_broom.is_turbo_overheated())
 			| Flag.SHIELD * int(_broom.get_shield().is_up()) | Flag.CRANE * int(_broom.get_crane().is_on()))
-	var broom: BodySnapshot = BodyMirror.snapshot_of(_broom, _crew.get_clock(), flags, _teleports)
+	var broom: BodySnapshot = BodyMirror.snapshot_of(_broom, _crew.get_clock(), flags, _teleports, _reason)
 	var gauges: PackedByteArray = [roundi(_broom.get_turbo_charge() * 255.0), roundi(_broom.get_shield().get_charge() * 255.0), _broom.get_horn().get_blows()]
 	gauges.append_array(_broom.get_crew().get_pulls().to_bytes())
 	var bait: PackedByteArray = _launcher.to_bytes(_crew.get_clock())
@@ -211,9 +212,10 @@ func _tell_hit(speed: float, hit: Hit) -> void:
 		show_hit.rpc_id(guest, speed, hit)
 
 
-func _on_body_returned(body: Node3D, _at: Vector3) -> void:
+func _on_body_placed(body: Node3D, _at: Vector3, reason: BodySnapshot.Move) -> void:
 	if body == _broom:
 		_teleports = (_teleports + 1) % 256
+		_reason = reason
 
 
 ## Seats whoever the host says once anchored.
@@ -244,5 +246,5 @@ func _show_broom(delta: float) -> void:
 	_broom.get_winch().advance(now, delta)
 	if shown.teleports != _shown_teleports:
 		_shown_teleports = shown.teleports
-		_arena.body_returned.emit(_broom, shown.position)
+		_arena.body_placed.emit(_broom, shown.position, shown.reason)
 	_launcher.advance(now, delta)

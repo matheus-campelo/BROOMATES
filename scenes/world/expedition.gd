@@ -103,7 +103,7 @@ func _moor(here: Haven) -> void:
 	for slot: int in NetworkManagerNode.MAX_PLAYERS:
 		var wizard: CharacterBody3D = _crew.wizard_at(slot)
 		if wizard != null and not here.holds(wizard.global_position):
-			_arena.place_wizard(wizard, _arena.get_spawn_point(slot))
+			_arena.place(wizard, _arena.get_spawn_point(slot), BodySnapshot.Move.LAID_OUT)
 	if here != _hub:
 		_game.call_storm(_route.data.raid_s)
 	else:

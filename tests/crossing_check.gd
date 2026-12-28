@@ -105,14 +105,14 @@ func _a_push_stays_behind() -> void:
 	var ring: Vector3 = _route.to_global(_route.data.ring_offsets()[FIRST_RING])
 	_set_off(ring - Vector3.FORWARD * RUN_M, Vector3.FORWARD)
 	await _until(func() -> bool: return _shown.shown_by(PILOT, "rushes"))
-	_arena.place_body(_probe.broom(), _route.global_position + Vector3.UP)
+	_arena.place(_probe.broom(), _route.global_position + Vector3.UP, BodySnapshot.Move.LAID_OUT)
 	await _ticks(5)
 	_equal(_shown.shown_by(PILOT, "rushes"), false, "whoever is brought back home leaves the push behind")
 
 
 ## In the air there, already as fast as the pilot's key makes it.
 func _set_off(there: Vector3, way: Vector3) -> void:
-	_arena.place_body(_probe.broom(), there, Basis.looking_at(way))
+	_arena.place(_probe.broom(), there, BodySnapshot.Move.LAID_OUT, Basis.looking_at(way))
 	_probe.broom().linear_velocity = way * _probe.broom().data.cruise_speed
 
 
@@ -132,7 +132,7 @@ func _the_winch_takes_a_chest() -> void:
 	var index: int = _still_chest()
 	var spot: Vector3 = _shown.chests()[index].global_position
 	var beside: Vector3 = spot.move_toward(_middle_near(spot), TO_CHEST_M)
-	_arena.place_body(_probe.broom(), beside)
+	_arena.place(_probe.broom(), beside, BodySnapshot.Move.LAID_OUT)
 	await _see_the_broom_near(beside)
 	_aim(OPERATOR, spot)
 	await _until(func() -> bool: return _shown.shown_by(OPERATOR, "aims"))

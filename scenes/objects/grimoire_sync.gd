@@ -127,7 +127,7 @@ func _float(delta: float) -> void:
 func _on_night_started() -> void:
 	_crates.take_back(_book)
 	_book.freeze = false
-	_arena.place_body(_book, _home)
+	_arena.place(_book, _home, BodySnapshot.Move.LAID_OUT)
 	_channel_s = 0.0
 	_share([], NO_ALTAR, Grimoire.SAFE)
 

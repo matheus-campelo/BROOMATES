@@ -104,7 +104,7 @@ func _the_metal_around_comes_and_nothing_else() -> void:
 ## It waits 9 m away with the host in between.
 func _a_cart_runs_over_who_is_in_its_way() -> void:
 	var cart: RigidBody3D = _shown.carts()[0] as RigidBody3D
-	_arena.place_body(cart, _lot(HERE + Vector3(0.0, 0.5, -9.0)))
+	_arena.place(cart, _lot(HERE + Vector3(0.0, 0.5, -9.0)), BodySnapshot.Move.LAID_OUT)
 	_put(HOST, _lot(HERE + Vector3(0.0, 0.0, -4.0)))
 	for index: int in _loot.size():
 		_lay(index, AWAY + Vector3(index * 1.5, 0.0, 0.0))
@@ -126,7 +126,8 @@ func _the_shutter_keeps_what_is_behind_it() -> void:
 	await _every_game_has_them_whole("the best piece waits in the shop")
 	var metal: Array[Node] = _shown.carts() + _shown.mines()
 	for index: int in metal.size():
-		_arena.place_body(metal[index] as RigidBody3D, AWAY + Vector3(-2.0 * (index / 4), 0.5, 3.0 * (index % 4 + 1)))
+		_arena.place(metal[index] as RigidBody3D, AWAY + Vector3(-2.0 * (index / 4), 0.5, 3.0 * (index % 4 + 1)),
+				BodySnapshot.Move.LAID_OUT)
 	var spot: Vector3 = (_shown.door().get_node(^"LockedSpot") as Node3D).global_position
 	_put(CASTER, _shown.door().global_position + Vector3(0.0, 0.1, 2.5))
 	_put(HOST, _shown.door().global_position + Vector3(2.0, 0.1, 2.5))
@@ -147,7 +148,7 @@ func _a_mine_comes_and_springs_on_the_caster() -> void:
 	var mine: RigidBody3D = _shown.mines()[0] as RigidBody3D
 	_put(HOST, _lot(HOSTS_SPOT))
 	_put(CASTER, _lot(HERE))
-	_arena.place_body(mine, _lot(HERE + Vector3(0.0, 0.2, -8.0)))
+	_arena.place(mine, _lot(HERE + Vector3(0.0, 0.2, -8.0)), BodySnapshot.Move.LAID_OUT)
 	await _until(func() -> bool: return _probe.own_place(CASTER).distance_to(_lot(HERE)) < SAME_PLACE_M)
 	await _wait(1.0)
 	await _cast()

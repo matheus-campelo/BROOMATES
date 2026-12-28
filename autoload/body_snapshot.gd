@@ -1,9 +1,13 @@
 class_name BodySnapshot
 extends RefCounted
-## Where a moving body was at one moment, and the 33 bytes that carry it between
+## Where a moving body was at one moment, and the 34 bytes that carry it between
 ## computers. What each flag means belongs to whoever sends the body.
 
-const BYTES: int = 33
+const BYTES: int = 34
+## Why a body is somewhere else at once. It lives here, in a class that names no scene
+## script: naming the arena from here broke the typed arrays of NightPool at load.
+## The number travels between computers: new reasons go at the end.
+enum Move { FELL, SWAPPED, LAID_OUT, RESCUED, CORRECTED }
 
 ## Seconds on the sender's own clock, exact to 1 ms.
 var time: float = 0.0
@@ -13,6 +17,8 @@ var velocity: Vector3 = Vector3.ZERO
 var flags: int = 0
 ## Goes up each time the body is put somewhere instead of moving there.
 var teleports: int = 0
+## Why it was put there the last of those times.
+var reason: Move = Move.LAID_OUT
 
 
 static func of(body: Node3D, speed: Vector3, at_time: float, body_flags: int,
@@ -43,12 +49,13 @@ func to_bytes() -> PackedByteArray:
 		bytes.encode_half(16 + part * 2, turn[part])
 	bytes.encode_u16(30, flags)
 	bytes.encode_u8(32, teleports)
+	bytes.encode_u8(33, reason)
 	return bytes
 
 
 ## Null when the bytes, which another computer wrote, are not a body.
 static func from_bytes(bytes: PackedByteArray) -> BodySnapshot:
-	if bytes.size() != BYTES:
+	if bytes.size() != BYTES or bytes.decode_u8(33) >= Move.size():
 		return null
 	var snapshot: BodySnapshot = BodySnapshot.new()
 	snapshot.time = bytes.decode_u32(0) / 1000.0
@@ -60,6 +67,7 @@ static func from_bytes(bytes: PackedByteArray) -> BodySnapshot:
 		turn[part] = bytes.decode_half(16 + part * 2)
 	snapshot.flags = bytes.decode_u16(30)
 	snapshot.teleports = bytes.decode_u8(32)
+	snapshot.reason = bytes.decode_u8(33) as Move
 	if not (snapshot.position.is_finite() and snapshot.velocity.is_finite()
 			and turn.length() > 0.9 and turn.length() < 1.1):
 		return null

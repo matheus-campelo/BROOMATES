@@ -65,6 +65,7 @@ func sample(now: float, delta: float) -> BodySnapshot:
 	shown.velocity = from.velocity
 	shown.flags = from.flags
 	shown.teleports = from.teleports
+	shown.reason = from.reason
 	if play_time <= from.time:
 		return shown
 	if _snapshots.size() == 1:

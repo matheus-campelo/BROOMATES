@@ -6,7 +6,7 @@ extends VfxEffect
 ## Arvore: AbyssReturnSplash (Node3D, posicionar no ponto de retorno)
 ##         |- Column (GPUParticles3D one-shot, sobe e cai)
 ##         '- GroundRing (MeshInstance3D, TorusMesh achatado que expande)
-## API: play(intensity); integracao: GreyboxArena.body_returned(body,
+## API: play(intensity); integracao: GreyboxArena.body_placed(body,
 ##      return_point) -> posicionar em return_point e play().
 
 var _column: GPUParticles3D

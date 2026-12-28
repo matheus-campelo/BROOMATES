@@ -50,7 +50,7 @@ func _shown_by(altar: Node) -> String:
 @rpc("authority", "call_local", "reliable")
 func put_aside_hats_and_beards(there: Vector3) -> void:
 	for piece: Node in get_tree().get_nodes_in_group(&"detached_cosmetic"):
-		_arena.place_body(piece as RigidBody3D, there)
+		_arena.place(piece as RigidBody3D, there, BodySnapshot.Move.LAID_OUT)
 
 
 ## What a changed game could send to fill the book or the group's purse.

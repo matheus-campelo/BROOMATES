@@ -57,7 +57,8 @@ func _stand(slot: int, there: Vector3) -> void:
 ## As the host puts back whoever fell.
 func _put(slot: int, there: Vector3) -> void:
 	var crew: WizardCrew = _probe.crew()
-	(current_scene.get_node(^"GreyboxArena") as GreyboxArena).place_wizard(crew.wizard_at(slot), there)
+	(current_scene.get_node(^"GreyboxArena") as GreyboxArena).place(crew.wizard_at(slot), there,
+			BodySnapshot.Move.LAID_OUT)
 
 
 ## In front of a counter or a stand, where its key works.
