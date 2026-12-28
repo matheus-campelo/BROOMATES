@@ -178,3 +178,57 @@ jobs:
             builds/suites/*.log
           if-no-files-found: ignore
           retention-days: 7
+
+  # The draw call gate counts the real frame, so it needs a renderer: a window on a virtual
+  # screen with Mesa's software Vulkan. Headless counts nothing, so no suite here can.
+  draw-budget:
+    name: Draw calls per view (software Vulkan, 1080p Medium)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - *checkout
+      - *large-files
+      - *godot-cache
+      - *godot
+      - *wizard-model
+      - *import
+
+      - name: Install the software Vulkan driver and a virtual screen
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends xvfb mesa-vulkan-drivers
+
+      - name: Count the draw calls of the home pad and the island
+        timeout-minutes: 10
+        env:
+          GODOT: /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64
+        run: |
+          set -o pipefail
+          xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
+            --resolution 1920x1080 --rendering-driver vulkan --rendering-method forward_plus \
+            -s res://tools/perf/draw_budget_check.gd 2>&1 | tee /tmp/draw_budget.log
+          grep -q "^DRAW PASS$" /tmp/draw_budget.log
+
+      - name: The gate must fail a view pushed over the limit
+        timeout-minutes: 10
+        env:
+          GODOT: /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64
+        run: |
+          set +e
+          xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
+            --resolution 1920x1080 --rendering-driver vulkan --rendering-method forward_plus \
+            -s res://tools/perf/draw_budget_check.gd -- --push-over-budget > /tmp/draw_budget_push.log 2>&1
+          code=$?
+          grep "^DRAW FAIL" /tmp/draw_budget_push.log || { echo "::error::pushed view did not fail"; exit 1; }
+          [ "$code" -eq 1 ] || { echo "::error::pushed view exit code $code, expected 1"; exit 1; }
+
+      - name: Upload draw logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: draw-budget-logs
+          path: |
+            /tmp/*.log
+          if-no-files-found: ignore
+          retention-days: 7
