@@ -1,0 +1,7 @@
+# Reference loops on main, one per line: the scripts of a loop, space separated.
+# tests/script_cycles_suite.gd fails on a new loop, a script joining one, or a line that no longer matches.
+# Change a line only to the smaller loop the suite prints.
+res://scenes/enemies/head_sight.gd res://scenes/objects/grimoire.gd res://scenes/objects/shared_crate.gd res://scenes/player/carry_hands.gd res://scenes/player/grab_targeting.gd res://scenes/player/player_hands.gd res://scenes/player/raised_page.gd res://scenes/player/remote_wizard.gd res://scenes/player/seat_anchor.gd res://scenes/player/seat_controller.gd res://scenes/player/wizard_locomotion.gd res://scenes/player/wizard_player.gd res://scenes/vehicles/arcane_horn.gd res://scenes/vehicles/broom.gd res://scenes/vehicles/broom_cargo.gd res://scenes/vehicles/broom_crane.gd res://scenes/vehicles/broom_crew.gd res://scenes/vehicles/broom_flight.gd res://scenes/vehicles/broom_impact.gd res://scenes/vehicles/broom_landing.gd res://scenes/vehicles/broom_shield.gd res://scenes/vehicles/cargo_item.gd res://scenes/vehicles/winch.gd res://scenes/vehicles/winch_sight.gd res://scenes/vehicles/winch_spring.gd
+res://scenes/audio/audio_director.gd res://scenes/main/greybox_arena.gd
+res://scenes/player/rescue_news.gd res://scenes/player/rescue_sync.gd
+res://scenes/world/route_choice.gd res://scenes/world/star_map.gd
