@@ -6,8 +6,7 @@ extends Node
 const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
 const SAME_PLACE_M: float = 0.03
 
-## On the host: the newest report of every game, by peer id. A report has the
-## wizards that game shows, by slot, how many it saw being put back and how many pants it played.
+## On the host: what every game shows and has heard (_observe), by peer id.
 var reports: Dictionary[int, Dictionary] = {}
 ## Where this game showed every wizard, one Dictionary by slot per tick.
 var track: Array[Dictionary] = []
@@ -15,8 +14,7 @@ var track: Array[Dictionary] = []
 var _jumps: Dictionary[int, int] = {}
 var _airborne: Dictionary[int, bool] = {}
 var _returns: int = 0
-var _pants: int = 0
-var _abyss: int = 0
+var _sfx_log: Array[StringName] = []
 var _arena: GreyboxArena = null
 
 @onready var _net: NetworkManagerNode = get_node(^"/root/NetworkManager")
@@ -24,9 +22,7 @@ var _arena: GreyboxArena = null
 
 func _ready() -> void:
 	process_physics_priority = 100  # after everything that moves a wizard
-	get_node(^"/root/AudioManager").connect(&"sfx_played", func(id: StringName) -> void:
-		_pants += int(id == &"pant")
-		_abyss += int(id == &"abyss_return"))
+	get_node(^"/root/AudioManager").connect(&"sfx_played", _sfx_log.append)
 
 
 func _physics_process(_delta: float) -> void:
@@ -44,8 +40,8 @@ func _physics_process(_delta: float) -> void:
 ## What this game shows right now.
 func _observe() -> Dictionary:
 	track.append(_wizards())
-	return {"wizards": track[-1], "returns": _returns, "pants": _pants,
-			"abyss": _abyss}
+	return {"wizards": track[-1], "returns": _returns,
+			"pants": _sfx_log.count(&"pant"), "abyss": _sfx_log.count(&"abyss_return")}
 
 
 func crew() -> WizardCrew:
@@ -160,7 +156,7 @@ func _claim(position: Vector3, returns_ahead: int, order: int) -> void:
 	var there: BodySnapshot = RemoteWizard.snapshot_of(wizard())
 	there.position = position
 	there.time = crew().get_clock() + order * 0.002
-	there.teleports = crew()._teleports + returns_ahead
+	there.teleports = crew()._placed.teleports + returns_ahead
 	crew().request_move.rpc_id(NetworkManagerNode.HOST_ID, there.to_bytes())
 
 

@@ -16,9 +16,8 @@ const PARTNER_ID: int = -1
 
 var _clock: RoomClock = RoomClock.new()
 var _my_slot: int = -1
-## How many times the host has put this computer's wizard somewhere.
-var _teleports: int = 0
-var _reason: BodySnapshot.Move = BodySnapshot.Move.LAID_OUT
+## How many times the host has put this computer's wizard somewhere, and why the last time.
+var _placed: BodySnapshot = BodySnapshot.new()
 ## By slot.
 var _remotes: Dictionary[int, RemoteWizard] = {}
 var _local_partner: WizardPlayer = null
@@ -105,8 +104,8 @@ func rider_at(slot: int) -> CharacterBody3D:
 func _send_moves() -> void:
 	var mine: BodySnapshot = RemoteWizard.snapshot_of(_wizard)
 	mine.time = _clock.now
-	mine.teleports = _teleports
-	mine.reason = _reason
+	mine.teleports = _placed.teleports
+	mine.reason = _placed.reason
 	if not multiplayer.is_server():
 		request_move.rpc_id(NetworkManagerNode.HOST_ID, mine.to_bytes())
 		return
@@ -172,8 +171,8 @@ func share_moves(moves: Dictionary[int, PackedByteArray]) -> void:
 ## Host to guest: your wizard is here now, whatever it was doing.
 @rpc("authority", "call_remote", "reliable")
 func place_wizard(teleports: int, position: Vector3, reason: BodySnapshot.Move) -> void:
-	_teleports = teleports
-	_reason = reason
+	_placed.teleports = teleports
+	_placed.reason = reason
 	_arena.place(_wizard, position, reason)
 
 
@@ -227,8 +226,8 @@ func _remove_remote(slot: int) -> void:
 ## On the host: its computer has to follow, and what it sent before hearing of it no longer counts.
 func _on_body_placed(body: Node3D, at: Vector3, reason: BodySnapshot.Move) -> void:
 	if body == _wizard:
-		_teleports = (_teleports + 1) % 256
-		_reason = reason
+		_placed.teleports = (_placed.teleports + 1) % 256
+		_placed.reason = reason
 	elif body is RemoteWizard and _referees.has((body as RemoteWizard).player):
 		var guest: int = (body as RemoteWizard).player
 		var referee: MovementReferee = _referees[guest]

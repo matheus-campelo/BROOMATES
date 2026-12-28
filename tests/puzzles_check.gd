@@ -66,8 +66,7 @@ func _play() -> void:
 func _who_enters_later_finds_them_as_they_are() -> void:
 	_lay_out(PIECES)
 	for plate: int in 2:
-		_arena.place(_probe.crate(plate), _by_the_door(PLATES[plate] + Vector3.UP * 0.5),
-				BodySnapshot.Move.LAID_OUT)
+		_arena.place(_probe.crate(plate), _by_the_door(PLATES[plate] + Vector3.UP * 0.5), BodySnapshot.Move.LAID_OUT)
 	_lay(MONITOR, _by_the_seesaw(HIGH_END))
 	await _all_show("leaf", "open", "a crate on each plate opens the door")
 	await _enter_with(2)
