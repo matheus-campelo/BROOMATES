@@ -101,7 +101,7 @@ func _put(trap: Node3D) -> void:
 		trap.reset_physics_interpolation()
 	elif multiplayer.is_server():
 		_arena.place(trap as RigidBody3D, places[trap] * (Vector3.UP * SpringMine.MIDDLE_M),
-				GreyboxArena.Move.LAID_OUT, places[trap].basis)
+				BodySnapshot.Move.LAID_OUT, places[trap].basis)
 
 
 func _show_spring(mine: SpringMine) -> void:

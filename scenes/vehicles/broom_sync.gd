@@ -18,7 +18,7 @@ var _prompts: CrewPrompts = CrewPrompts.new()
 var _swaps: SeatSwaps = null
 var _referee: BroomReferee = null
 var _teleports: int = 0
-var _reason: GreyboxArena.Move = GreyboxArena.Move.LAID_OUT
+var _reason: BodySnapshot.Move = BodySnapshot.Move.LAID_OUT
 ## Guests only.
 var _mirror: BodyMirror = null
 var _shown_teleports: int = 0
@@ -212,7 +212,7 @@ func _tell_hit(speed: float, hit: Hit) -> void:
 		show_hit.rpc_id(guest, speed, hit)
 
 
-func _on_body_placed(body: Node3D, _at: Vector3, reason: GreyboxArena.Move) -> void:
+func _on_body_placed(body: Node3D, _at: Vector3, reason: BodySnapshot.Move) -> void:
 	if body == _broom:
 		_teleports = (_teleports + 1) % 256
 		_reason = reason

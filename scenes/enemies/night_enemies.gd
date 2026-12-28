@@ -109,7 +109,7 @@ func _let_shadow_in() -> void:
 func _send_to_broom(wizard: CharacterBody3D) -> void:
 	SpellEffect.knock_over(wizard, Vector3.UP * CAUGHT_MPS)
 	_arena.place(wizard, _arena.get_spawn_point(_crew.slot_of(wizard)),
-			GreyboxArena.Move.RESCUED)
+			BodySnapshot.Move.RESCUED)
 
 
 ## Not the ones in the parking lot, where the group lands. The same order on every computer.

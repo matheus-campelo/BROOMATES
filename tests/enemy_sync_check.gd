@@ -82,7 +82,7 @@ func _the_toaster_stuns_only_small_ones() -> void:
 	var number_of_big: int = _shown.enemies().number_of(big)
 	_put(HOST, _enemy.global_position + Vector3(0.0, 0.0, 2.5))
 	_arena.place(loot.loot[0], _enemy.global_position + Vector3(0.0, 1.0, 1.5),
-			GreyboxArena.Move.LAID_OUT)
+			BodySnapshot.Move.LAID_OUT)
 	CarryHands.of(_probe.wizard()).grab_body(loot.loot[0])
 	await _shows(HOST, "prompt", "[F] Torrar")
 	await _tap(HOST, KEY_F)
@@ -136,9 +136,9 @@ func _a_cart_runs_it_over() -> void:
 	await _tap(CASTER, KEY_R)
 	for cart: Node in get_nodes_in_group(LootSync.CARTS):
 		_arena.place(cart as RigidBody3D, _lot(Vector3(-8.0, 0.5, -4.0 + 3.0 * (cart.get_index() % 4))),
-				GreyboxArena.Move.LAID_OUT)
+				BodySnapshot.Move.LAID_OUT)
 	_arena.place(get_first_node_in_group(LootSync.CARTS) as RigidBody3D,
-			_lot(CASTERS_SPOT + Vector3(0.0, 0.5, -9.0)), GreyboxArena.Move.LAID_OUT)
+			_lot(CASTERS_SPOT + Vector3(0.0, 0.5, -9.0)), BodySnapshot.Move.LAID_OUT)
 	await _stand_ready()
 	await _cast(MAGNET)
 	await _is(STUNNED, "a cart that comes to the magnet runs it over in every game")

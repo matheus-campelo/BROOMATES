@@ -8,7 +8,7 @@ extends RigidBody3D
 ##       grabbable) > CollisionShape3D, BoxMesh, PlateMesh, RingMesh, HookPoint (Marker3D)
 
 ## Put somewhere by the host instead of moving there.
-signal placed(body: Node3D, at: Vector3, reason: GreyboxArena.Move)
+signal placed(body: Node3D, at: Vector3, reason: BodySnapshot.Move)
 
 ## What an Ímã Caótico finds (CONTRACTS 7.9). Like the winch's, whoever takes a crate in
 ## hands or puts it in the basket takes it off this layer.
@@ -28,7 +28,7 @@ var launch: Vector3 = Vector3.ZERO
 ## Host only: how many times it was put somewhere.
 var teleports: int = 0
 ## Why it was put there the last of those times.
-var reason: GreyboxArena.Move = GreyboxArena.Move.LAID_OUT
+var reason: BodySnapshot.Move = BodySnapshot.Move.LAID_OUT
 
 ## Guests only.
 var _mirror: BodyMirror = null

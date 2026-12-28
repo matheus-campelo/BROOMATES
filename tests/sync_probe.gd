@@ -36,7 +36,7 @@ func _physics_process(_delta: float) -> void:
 	if _arena == null:
 		_arena = world.get_node(^"GreyboxArena") as GreyboxArena
 		# Each game also returns the lost hats that fall into its own pit.
-		_arena.body_placed.connect(func(body: Node3D, _at: Vector3, _why: GreyboxArena.Move) -> void:
+		_arena.body_placed.connect(func(body: Node3D, _at: Vector3, _why: BodySnapshot.Move) -> void:
 			_returns += int(body is CharacterBody3D))
 	tell.rpc_id(NetworkManagerNode.HOST_ID, _observe())
 
@@ -138,7 +138,7 @@ func cheat(victim: int) -> void:
 	crew().request_move.rpc_id(victim, far.to_bytes())
 	var forged: Dictionary[int, PackedByteArray] = {victim: far.to_bytes(), 1: far.to_bytes()}
 	crew().share_moves.rpc(forged)
-	crew().place_wizard.rpc(9, far.position, GreyboxArena.Move.CORRECTED)
+	crew().place_wizard.rpc(9, far.position, BodySnapshot.Move.CORRECTED)
 
 
 ## Tells the host this wizard is somewhere it did not walk to.

@@ -85,7 +85,7 @@ func _who_drops_out_keeps_the_seat() -> void:
 	for slot: int in 4:  # the host puts them back beside the broom, as after a fall
 		var beside: Vector3 = Vector3(1.6 * (1 - 2 * (slot % 2)), 0.0, 1.2 * (slot / 2) - 0.6)
 		(current_scene.get_node(^"GreyboxArena") as GreyboxArena).place(
-				_probe.crew().wizard_of(_net.peer_at(slot)), there + beside, GreyboxArena.Move.LAID_OUT)
+				_probe.crew().wizard_of(_net.peer_at(slot)), there + beside, BodySnapshot.Move.LAID_OUT)
 	await _until(_probe.at_rest)
 	for slot: int in 4:
 		for time: int in 3:  # the first E may pick up a hat that fell there

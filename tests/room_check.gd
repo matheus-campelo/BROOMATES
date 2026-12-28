@@ -199,11 +199,11 @@ func _moor_at_the_island() -> void:
 	var broom: Broom = current_scene.get_node(^"Broom") as Broom
 	var game: GameManagerNode = root.get_node(^"GameManager") as GameManagerNode
 	arena.place(broom, (current_scene.get_node(^"HubIsland") as Node3D).global_position + Vector3(0.0, 9.0, -49.0),
-			GreyboxArena.Move.LAID_OUT)
+			BodySnapshot.Move.LAID_OUT)
 	broom.break_anchor()
 	await _until(func() -> bool: return game.phase == GameManagerNode.EXPEDITION)
 	arena.place(broom, (current_scene.get_node(^"Route") as Route).island.global_position + Vector3(0.0, 0.7, 0.0),
-			GreyboxArena.Move.LAID_OUT)
+			BodySnapshot.Move.LAID_OUT)
 	broom.engage_anchor()
 
 

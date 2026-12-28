@@ -6,11 +6,9 @@ extends Node3D
 ## ha driver do P2 na arena. Retornos adiados (call_deferred).
 signal ring_passed(ring_index: int, body: Node3D)
 ## A body is somewhere else at once, and why: only FELL is for the eyes and ears.
-signal body_placed(body: Node3D, point: Vector3, reason: Move)
+signal body_placed(body: Node3D, point: Vector3, reason: BodySnapshot.Move)
 ## The one thing that does not come back by itself: GrimoireSync floats it for a rescue.
 signal grimoire_fell
-## The number travels between computers (BodySnapshot): new reasons go at the end.
-enum Move { FELL, SWAPPED, LAID_OUT, RESCUED, CORRECTED }
 const PLAYER_LAYER_BIT: int = 2
 const BROOM_LAYER_BIT: int = 4
 const KILL_Y: float = -10.0
@@ -125,14 +123,14 @@ func _apply_return(body: Node3D) -> void:
 	_return_queued.erase(body.get_instance_id())
 	if not is_instance_valid(body): return
 	if body is CharacterBody3D:
-		return_wizard(body as CharacterBody3D, Move.FELL)
+		return_wizard(body as CharacterBody3D, BodySnapshot.Move.FELL)
 	elif body.is_in_group(&"grimoire"):
 		grimoire_fell.emit()
 	elif body is RigidBody3D:
 		place(body as RigidBody3D, _broom_spawn.global_position if body.is_in_group(&"broom")
-				else _prop_return.global_position, Move.FELL)
+				else _prop_return.global_position, BodySnapshot.Move.FELL)
 ## To the nearest start that nobody stands on.
-func return_wizard(wizard: CharacterBody3D, reason: Move) -> void:
+func return_wizard(wizard: CharacterBody3D, reason: BodySnapshot.Move) -> void:
 	var target: Vector3 = _nearest_spawn(wizard.global_position)
 	for node: Node in get_tree().get_nodes_in_group(&"players"):
 		var other: Node3D = node as Node3D
@@ -140,7 +138,7 @@ func return_wizard(wizard: CharacterBody3D, reason: Move) -> void:
 			target += Vector3(1.1, 0.0, 0.0)
 	place(wizard, target, reason)
 ## A wizard ends up facing the broom; a rigid body stands still there, turned as `turn` says.
-func place(body: PhysicsBody3D, target: Vector3, reason: Move,
+func place(body: PhysicsBody3D, target: Vector3, reason: BodySnapshot.Move,
 		turn: Basis = _broom_spawn.global_basis) -> void:
 	if body is CharacterBody3D:
 		BodyJump.to(body as CharacterBody3D, target)

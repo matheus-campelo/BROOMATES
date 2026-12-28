@@ -57,7 +57,7 @@ func _hang(chest: LootItem) -> void:
 	_crates.take_back(chest)
 	chest.mend()
 	chest.dress(CHEST)
-	_arena.place(chest, spot, GreyboxArena.Move.LAID_OUT, Basis.IDENTITY)
+	_arena.place(chest, spot, BodySnapshot.Move.LAID_OUT, Basis.IDENTITY)
 	chest.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	chest.freeze = true
 	chest.press(true)
@@ -70,9 +70,9 @@ func _let_go(chest: LootItem) -> void:
 	chest.press(false)
 
 
-func _on_body_placed(body: Node3D, _at: Vector3, reason: GreyboxArena.Move) -> void:
+func _on_body_placed(body: Node3D, _at: Vector3, reason: BodySnapshot.Move) -> void:
 	var chest: LootItem = body as LootItem
 	if chest in _hanging:
 		_let_go(chest)  # somebody traded places with it
-	elif reason == GreyboxArena.Move.FELL and chest in _chests and not _broom.is_anchored():
+	elif reason == BodySnapshot.Move.FELL and chest in _chests and not _broom.is_anchored():
 		_hang(chest)

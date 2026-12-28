@@ -139,8 +139,8 @@ func _bind_winch(winch: Winch) -> void:
 func _bind_arena(arena: GreyboxArena) -> void:
 	arena.ring_passed.connect(func(_index: int, body: Node3D) -> void:
 		_audio.play_at(&"ring_success", body.global_position))
-	arena.body_placed.connect(func(_body: Node3D, at: Vector3, reason: GreyboxArena.Move) -> void:
-		if reason == GreyboxArena.Move.FELL:
+	arena.body_placed.connect(func(_body: Node3D, at: Vector3, reason: BodySnapshot.Move) -> void:
+		if reason == BodySnapshot.Move.FELL:
 			_audio.play_at(&"abyss_return", at))
 
 

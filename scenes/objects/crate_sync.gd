@@ -220,7 +220,7 @@ func _is_loose(crate: SharedCrate) -> bool:
 	return CarryHands.on(crate) == null and not _cargo.holds(crate)
 
 
-func _on_body_placed(body: Node3D, _at: Vector3, reason: GreyboxArena.Move) -> void:
+func _on_body_placed(body: Node3D, _at: Vector3, reason: BodySnapshot.Move) -> void:
 	if body is SharedCrate:
 		(body as SharedCrate).teleports = ((body as SharedCrate).teleports + 1) % 256
 		(body as SharedCrate).reason = reason

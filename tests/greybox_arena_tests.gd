@@ -226,8 +226,8 @@ func _test_out_of_bounds_returns_wizard(world: Node3D, _arena: GreyboxArena) -> 
 	_assert_true(_returned.has(wizard), "Out-of-bounds safety net returns the wizard")
 	_assert_true(wizard.global_position.y > -1.0, "Wizard recovered from the void")
 
-func _on_body_placed(body: Node3D, _point: Vector3, reason: GreyboxArena.Move) -> void:
-	if reason == GreyboxArena.Move.FELL:
+func _on_body_placed(body: Node3D, _point: Vector3, reason: BodySnapshot.Move) -> void:
+	if reason == BodySnapshot.Move.FELL:
 		_returned.append(body)
 
 func _on_ring_passed(ring_index: int, _body: Node3D) -> void:

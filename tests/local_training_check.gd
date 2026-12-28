@@ -88,8 +88,8 @@ func _solo_expedition_cycle() -> void:
 	await _the_route_works_for([_p1], "P1 alone has")
 	await _enemies.the_shadow_catches(_p1, "P1")
 	var loot_item: LootItem = _loot.loot[0]
-	_arena.place(_book, _hub.global_position + Vector3(1.0, 0.5, 0.0), GreyboxArena.Move.LAID_OUT)
-	_arena.place(loot_item, _hub.global_position + Vector3(-1.0, 0.5, 0.0), GreyboxArena.Move.LAID_OUT)
+	_arena.place(_book, _hub.global_position + Vector3(1.0, 0.5, 0.0), BodySnapshot.Move.LAID_OUT)
+	_arena.place(loot_item, _hub.global_position + Vector3(-1.0, 0.5, 0.0), BodySnapshot.Move.LAID_OUT)
 	await _moor_at_home()
 	_equal(_game.phase, GameManagerNode.SETTLEMENT, "returning solo to hub opens SETTLEMENT")
 	var counter: SaleCounter = current_scene.get_node(^"HubIsland/Office/SaleCounter") as SaleCounter
@@ -187,7 +187,7 @@ func _local_duo_cycle() -> void:
 	await _until(func() -> bool: return _broom.get_crew().count() == 0)
 	var crate: SharedCrate = current_scene.get_node(^"Crates/PadCrate") as SharedCrate
 	_arena.place(crate, CarryHands.of(p2).global_transform * Vector3(0.0, 0.6, -1.0),
-			GreyboxArena.Move.LAID_OUT)
+			BodySnapshot.Move.LAID_OUT)
 	await _ticks(3)
 	_crate_sync.hands_for(p2, PlayerHands.Act.GRAB, _crate_sync.index_of(crate), Vector3.FORWARD, 0.0)
 	_equal(CarryHands.of(p2).get_held_body(), crate, "P2 grabs crate through CrateSync.hands_for")
@@ -231,7 +231,7 @@ func _fly_up_and_back() -> void:
 	press_key(KEY_W, false)
 	_equal(_broom.global_position.y > pad.y + CLIMB_M, true, "the pair lifts the broom by the keys")
 	_view_is_on_p1("in flight with P2")
-	_arena.place(_broom, pad, GreyboxArena.Move.LAID_OUT)
+	_arena.place(_broom, pad, BodySnapshot.Move.LAID_OUT)
 	_broom.engage_anchor()
 	await _ticks(3)
 

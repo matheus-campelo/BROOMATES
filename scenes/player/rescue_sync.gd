@@ -116,10 +116,10 @@ func _bring_aboard(wizard: CharacterBody3D, how: Fall) -> void:
 	elif item != null:
 		_broom.get_cargo().deposit(item, item.global_position)
 	if not _broom.has_free_seat():
-		_arena.return_wizard(wizard, GreyboxArena.Move.RESCUED)
+		_arena.return_wizard(wizard, BodySnapshot.Move.RESCUED)
 		return
 	# Placed first, or what its computer sent from down there would still count.
-	_arena.place(wizard, _broom.global_position + Vector3.UP, GreyboxArena.Move.RESCUED)
+	_arena.place(wizard, _broom.global_position + Vector3.UP, BodySnapshot.Move.RESCUED)
 	_broom.claim_seat(wizard)
 
 

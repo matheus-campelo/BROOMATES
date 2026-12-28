@@ -143,9 +143,9 @@ func _test_events(world: Node3D) -> void:
 	_expect(broom.turbo_state_changed, [0.1, false, true], [])
 	_expect(arena.ring_passed, [0, broom], [&"ring_success"])
 	# The ask behind CONTRACTS 12: only a fall is heard, never another instant move.
-	for reason: GreyboxArena.Move in GreyboxArena.Move.values():
+	for reason: BodySnapshot.Move in BodySnapshot.Move.values():
 		var heard: Array[StringName] = []
-		if reason == GreyboxArena.Move.FELL:
+		if reason == BodySnapshot.Move.FELL:
 			heard.append(&"abyss_return")
 		_expect(arena.body_placed, [broom, Vector3.ZERO, reason], heard)
 

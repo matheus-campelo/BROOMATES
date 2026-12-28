@@ -45,7 +45,7 @@ func _blown_aside(what: String, gust: Gust) -> float:
 	await _is_over(gust)
 	var middle: Vector3 = gust.global_position + way * _route.data.gust_aside_m
 	_probe.broom().break_anchor()  # it moors by itself wherever it came down meanwhile
-	_arena.place(_probe.broom(), middle, GreyboxArena.Move.LAID_OUT)
+	_arena.place(_probe.broom(), middle, BodySnapshot.Move.LAID_OUT)
 	await _all_show("captions", _shown.shown_by(PILOT, "captions"), "both heard the same clouds until now")
 	var heading: float = _probe.broom().global_rotation.y
 	await _is_announced(what, gust, _broom_shown, middle)

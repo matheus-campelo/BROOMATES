@@ -106,8 +106,8 @@ func _connect_log(world: Node3D) -> void:
 	var arena: GreyboxArena = world.get_node(^"GreyboxArena") as GreyboxArena
 	arena.ring_passed.connect(func(i: int, _b: Node3D) -> void:
 		_log("ring_passed(%d)" % i))
-	arena.body_placed.connect(func(_b: Node3D, _p: Vector3, reason: GreyboxArena.Move) -> void:
-		_log("body_placed %s" % GreyboxArena.Move.find_key(reason)))
+	arena.body_placed.connect(func(_b: Node3D, _p: Vector3, reason: BodySnapshot.Move) -> void:
+		_log("body_placed %s" % BodySnapshot.Move.find_key(reason)))
 	_p1.tumble_started.connect(func(d: float, _dir: Vector3) -> void:
 		_log("tumble_started(%.1fs)" % d))
 

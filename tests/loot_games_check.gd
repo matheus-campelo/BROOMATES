@@ -37,7 +37,7 @@ func _and_the_rest(first: Array, blank: Variant) -> Array:
 
 
 func _lay(index: int, there: Vector3) -> void:
-	_arena.place(_loot[index], there, GreyboxArena.Move.LAID_OUT)
+	_arena.place(_loot[index], there, BodySnapshot.Move.LAID_OUT)
 
 
 ## A place in the parking lot, which is the same every night.

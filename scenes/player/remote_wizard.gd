@@ -18,7 +18,7 @@ signal tumble_started(duration: float, impact_dir: Vector3)
 signal tumble_ended
 signal cosmetic_detached(slot: StringName, prop: DetachedProp)
 ## Put somewhere by the host instead of walking there.
-signal placed(body: Node3D, at: Vector3, reason: GreyboxArena.Move)
+signal placed(body: Node3D, at: Vector3, reason: BodySnapshot.Move)
 ## The host's broom threw this wizard off, or its hat: only its own computer can
 ## make that happen.
 signal tumble_ordered(impulse: Vector3, duration: float)

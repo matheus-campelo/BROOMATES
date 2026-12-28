@@ -90,7 +90,7 @@ func _lay(item: LootItem, piece: ItemData, spot: Node) -> void:
 	item.mend()
 	item.dress(piece)
 	if piece != null:
-		_arena.place(item, (spot as Node3D).global_position, GreyboxArena.Move.LAID_OUT)
+		_arena.place(item, (spot as Node3D).global_position, BodySnapshot.Move.LAID_OUT)
 
 
 func _follow_route() -> void:
@@ -123,7 +123,7 @@ func _park_carts() -> void:
 		var cart: SharedCrate = carts[index] as SharedCrate
 		var spot: Marker3D = spots[index] as Marker3D
 		_crates.take_back(cart)
-		_arena.place(cart, spot.global_position, GreyboxArena.Move.LAID_OUT, spot.global_basis)
+		_arena.place(cart, spot.global_position, BodySnapshot.Move.LAID_OUT, spot.global_basis)
 
 
 ## The most valuable piece waits behind the door that only a generator opens, on the nights
