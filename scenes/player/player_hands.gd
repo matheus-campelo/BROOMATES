@@ -53,7 +53,6 @@ func set_input_enabled(enabled: bool) -> void:
 func _physics_process(delta: float) -> void:
 	super(delta)
 	if not host_decides: drop_lost_helper()
-	_update_interact_hint()
 
 
 ## Verbo de maos (o arbitro chama). True = maos consumiram o toque.
@@ -158,19 +157,12 @@ func _boardable_broom_distance() -> float:
 	return best
 
 
-## The reticle lights when a key would take something or board.
-func _update_interact_hint() -> void:
-	var has_target: bool = not is_busy() and (_takes(InteractDecision.Press.INTERACT)
-			or _takes(InteractDecision.Press.HANDS))
+## InteractionArbiter says it: it asks InteractDecision, which reads these hands, so asking
+## from here would make the two scripts name each other.
+func show_target(has_target: bool) -> void:
 	if has_target != _had_interact_target:
 		_had_interact_target = has_target
 		interact_target_changed.emit(has_target)
-
-
-func _takes(key: InteractDecision.Press) -> bool:
-	return InteractDecision.of(get_parent() as CharacterBody3D, key).action in [
-			InteractDecision.Action.PUT_BACK, InteractDecision.Action.GRAB,
-			InteractDecision.Action.BOARD]
 
 
 ## What these hands would take now, loose or the free end of a heavy one. The prompts

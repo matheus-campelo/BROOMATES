@@ -44,6 +44,18 @@ func get_bell_count() -> int:
 func _physics_process(delta: float) -> void:
 	if _wizard == null or _input == null or _hands == null or _seat == null:
 		return
+	_arbitrate(delta)
+	# The reticle lights when a key would take something or board.
+	_hands.show_target(not _hands.is_busy() and (_takes(InteractDecision.Press.INTERACT)
+			or _takes(InteractDecision.Press.HANDS)))
+
+
+func _takes(key: InteractDecision.Press) -> bool:
+	return _decide(key).action in [InteractDecision.Action.PUT_BACK,
+			InteractDecision.Action.GRAB, InteractDecision.Action.BOARD]
+
+
+func _arbitrate(delta: float) -> void:
 	_bell_cooldown = maxf(0.0, _bell_cooldown - delta)
 	_bell_combo_timer = maxf(0.0, _bell_combo_timer - delta)
 	if _bell_combo_timer <= 0.0:
