@@ -77,6 +77,8 @@ func lay_out(pieces: Array[ItemData]) -> void:
 	_free_spots = spots.slice(pieces.size())
 	_added = 0
 	var locked: int = _find_locked(pieces)
+	if locked >= 0:
+		_free_spots.append(spots[locked])
 	for index: int in loot.size():
 		if index >= pieces.size():
 			_lay(loot[index], null, null)

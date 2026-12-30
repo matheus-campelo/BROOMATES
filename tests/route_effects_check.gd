@@ -55,9 +55,7 @@ func _play() -> void:
 
 func _fragile_loot_in_a_blackout() -> void:
 	_game.start_night(CYCLE, 1)
-	var night: Array[ItemData] = []
-	night.assign(PIECES.map(func(id: StringName) -> ItemData: return load("res://data/items/%s.tres" % id)))
-	_loot.lay_out(night)
+	_lay_out(PIECES)
 	_pick([&"fragile_loot", &"blackout"])
 	await _all_show("loot", WHOLE, "before they leave, each piece is worth what it always is")
 	_equal(_probe.all_show("lamps").min() > 0, true, "and the island has its lamps on")
@@ -116,6 +114,8 @@ func _flocks_and_an_open_cold_room() -> void:
 	_game.start_night(CYCLE, 1)
 	_pick([&"pigeon_flocks", &"open_cold_room"])
 	await _are_out_there([2, 1, 1], "a night like any other has two pigeons, an inspector and a mannequin")
+	_equal(_leave_a_cold_place_for_the_door(), true,
+			"on this one the best piece left a place in the cold room to wait behind the door")
 	var before: int = _pieces().size()
 	var in_the_cold: int = _pieces().filter(func(item: LootItem) -> bool:
 		return _is_in_the_cold(item.global_position)).size()
@@ -133,6 +133,24 @@ func _flocks_and_an_open_cold_room() -> void:
 	_equal(added.call(), expected, "there are three more pieces of loot, in the cold room while it has a place")
 
 
+## The best piece was drawn for the cold room and waits behind the door of the generator instead.
+## Its place there is free, and the other piece that is in there makes the route need it.
+func _leave_a_cold_place_for_the_door() -> bool:
+	var plain: Array[StringName] = []
+	plain.resize(NightPool.MOST)
+	plain.fill(&"expired_can")
+	plain[0] = &"golden_register"
+	var with_generator: Array[StringName] = plain.duplicate()
+	with_generator[1] = &"portable_generator"
+	for draw: int in 1000:
+		_lay_out(plain, draw)
+		if _is_in_the_cold(_loot.loot[0].global_position):
+			_lay_out(with_generator, draw)
+			if _pieces().any(func(item: LootItem) -> bool: return _is_in_the_cold(item.global_position)):
+				return true
+	return false
+
+
 func _a_reinforced_inspector() -> void:
 	_game.start_night(CYCLE, 1)
 	_pick([&"extra_inspectors"])
@@ -144,6 +162,14 @@ func _a_reinforced_inspector() -> void:
 
 func _pick(ids: Array[StringName]) -> void:
 	NightRoutes.pick(current_scene.get_node(^"RouteChoice") as RouteChoice, CYCLE, ids)
+
+
+## The same draw puts the same pieces in the same places.
+func _lay_out(ids: Array[StringName], draw: int = 0) -> void:
+	var night: Array[ItemData] = []
+	night.assign(ids.map(func(id: StringName) -> ItemData: return load("res://data/items/%s.tres" % id)))
+	_loot._dice.seed = draw
+	_loot.lay_out(night)
 
 
 ## The ones that this night has.
