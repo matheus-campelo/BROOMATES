@@ -306,4 +306,4 @@ script = ExtResource("23")
 material = ExtResource("25")
 
 [node name="LocalTraining" parent="." instance=ExtResource("37")]
-transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 5.8, 0, 12.6)
+transform = Transform3D(0.866025, 0, -0.5, 0, 1, 0, 0.5, 0, 0.866025, 6.2, 0, 11.8)
