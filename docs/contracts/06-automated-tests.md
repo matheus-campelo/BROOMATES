@@ -1,12 +1,27 @@
 ## 6. Protocolo de Testes Automatizados (CI)
 
-Each suite carries its own green line (`# green:` on the extends line). `tests/run_suites.sh` finds the suites from the files and is not a list to edit. A suite file with no green line fails the runner, so none is skipped. A new suite with no `# order:` number runs after the numbered ones, by path. Lógica pura entra em `res://tests/run_tests.gd`. O workflow `.github/workflows/ci.yml` divide a lista entre máquinas que rodam ao mesmo tempo. Com o projeto já importado, para rodar todas, uma parte (a primeira de quatro) ou uma só:
+Each suite carries its own green line (`# green:` on the extends line).
+`tests/run_suites.sh` finds the suites from the files and is not a list to edit.
+A suite file with no green line fails the runner, so none is skipped.
+`# seconds: N` on the same line is how long the suite takes on GitHub: the parts of the whole set are evened out by it, and a suite without it counts as 30.
+Lógica pura entra em `res://tests/run_tests.gd`.
+
+`tools/check.sh` is the one way to run a check on a computer.
+It brings Godot and the import, asks for its place on a shared computer by what the run was measured to use, and runs up to four suites side by side:
 
 ```bash
-GODOT=<godot> tests/run_suites.sh
-GODOT=<godot> tests/run_suites.sh 0 4
-godot --headless --path . --script res://tests/run_tests.gd
+tools/check.sh suites tests/gale_check.gd tests/radio_check.gd
+tools/check.sh scripts scenes/world/route.gd
+tools/check.sh pictures <folder> tools/pictures/main_views.gd <other shots.gd>
+tools/check.sh draw-calls
+tools/check.sh import
 ```
+
+Pictures need the real renderer, which here is software Vulkan: a start of the game costs about 3.5 GB and most of the time.
+So every picture of a change comes from one call: one script that extends `PictureShots` for each subject, one `save()` for each view.
+
+An import is kept in `~/.cache/broommates` under a fingerprint of all that it reads (`tools/build/import_key.py`), and any checkout with the same files copies it.
+Each suite gets a `user://` folder of its own and must open its rooms on a free port (`RoomCheck._port`), never a fixed one, because others run beside it.
 
 O script deve encerrar com `quit(0)` em sucesso ou `quit(1)` em qualquer falha de asserção.
 

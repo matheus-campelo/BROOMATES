@@ -134,7 +134,7 @@ trap 'rm -rf "$results"' EXIT
 # Nothing is run again: a retry would hide a real flake.
 run_suite() { # <script> <green line>; leaves its row of the table in $results
   local name log code begun problem=""
-  name="$(basename "$1" .gd)"
+  name="$(tr / _ <<<"${1%.gd}")"
   log="$logs/$name.log"
   begun="$EPOCHSECONDS"
   # In the foreground, so that whoever measures or stops this run's process group has the game too.

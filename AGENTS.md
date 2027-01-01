@@ -28,7 +28,9 @@ A fonte única e travada da verdade de design e arquitetura é [`docs/GDD.md`](d
 - **Gamepad com paridade:** toda ação nova precisa de binding de teclado/mouse **e** gamepad (`docs/CONTRACTS.md` §2.3).
 - **Dependências:** nenhum addon ou asset de terceiros entra sem registro em [`docs/DEPENDENCIES.md`](docs/DEPENDENCIES.md) no mesmo PR.
 - **Rastreador de progresso:** Siga a fila de módulos em [`docs/PROGRESS.md`](docs/PROGRESS.md). Each section is a file under `docs/progress/`; the old path is the index. Crie a branch indicada e marque o módulo concluído (`[x]`) in that section file, no próprio PR. Todo PR deve passar no CI headless (`.github/workflows/ci.yml`).
-- **Suites:** there is no central list to edit. Each suite file carries `# green:` and `# order:`. `tests/run_suites.sh` finds the suites and fails if a suite file has no green line.
+- **Suites:** there is no central list to edit. Each suite file carries `# green:` and `# seconds:`. `tests/run_suites.sh` finds the suites and fails if a suite file has no green line.
+- **What runs where:** on your computer, run only the suites that cover the change, once, at its final version: `tools/check.sh suites <suite.gd>...`, all of them in one call. Repeat a suite only when its result depends on timing. The whole set runs on GitHub for every pull request: never run it locally.
+- **One way to run each check:** `tools/check.sh` runs the suites, the script check, the pictures, the draw call gate and the import. It reuses an import that is still valid and asks a shared computer's line for what the run was measured to need: call it as it is, never inside another ask, and never start Godot for a check by hand. Take every picture of a change in one call, which is one game start.
 
 ---
 

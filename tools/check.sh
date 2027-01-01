@@ -145,7 +145,7 @@ mkdir -p "$cache/import"
 on_software_vulkan() {
   VK_DRIVER_FILES="$driver" LP_NUM_THREADS="$VULKAN_THREADS" \
     xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . --resolution 1920x1080 \
-    --rendering-driver vulkan --rendering-method forward_plus "$@"
+    --audio-driver Dummy --rendering-driver vulkan --rendering-method forward_plus "$@"
 }
 
 case "$kind" in
