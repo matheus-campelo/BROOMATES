@@ -8,7 +8,7 @@ extends NightCheck # seconds: 54 # green: ^RADIO SUMMARY: [1-9][0-9]* passed, 0 
 ## Run: godot --headless --path . --script res://tests/radio_check.gd
 
 const RISKY: Array[StringName] = [&"fragile_loot", &"blackout"]
-const NOTES: int = 7
+const NOTES: int = 8
 ## For announcements one after another. They go by the time of the game, which on a slow computer
 ## falls behind the clock that _until goes by.
 const IN_TURN_S: float = 60.0

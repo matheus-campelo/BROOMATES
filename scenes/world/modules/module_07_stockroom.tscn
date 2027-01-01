@@ -6,6 +6,19 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="2_altar"]
 [ext_resource type="Resource" path="res://data/spells/chaotic_magnet.tres" id="3_spell"]
 [ext_resource type="PackedScene" path="res://scenes/world/acoustic_zone.tscn" id="acoustic_zone"]
+[ext_resource type="PackedScene" path="res://assets/models/stock_goods_cartons.glb" id="stock_goods_cartons"]
+[ext_resource type="PackedScene" path="res://assets/models/stock_goods_sacks.glb" id="stock_goods_sacks"]
+[ext_resource type="PackedScene" path="res://assets/models/stock_goods_bottles.glb" id="stock_goods_bottles"]
+[ext_resource type="PackedScene" path="res://assets/models/stock_goods_tins.glb" id="stock_goods_tins"]
+[ext_resource type="PackedScene" path="res://assets/models/stock_goods_bins.glb" id="stock_goods_bins"]
+[ext_resource type="PackedScene" path="res://assets/models/stock_floor_load.glb" id="stock_floor_load"]
+[ext_resource type="PackedScene" path="res://assets/models/stock_forklift.glb" id="stock_forklift"]
+[ext_resource type="PackedScene" path="res://assets/models/stock_leaning_pallets.glb" id="stock_leaning_pallets"]
+[ext_resource type="PackedScene" path="res://assets/models/stock_hand_truck.glb" id="stock_hand_truck"]
+[ext_resource type="PackedScene" path="res://assets/models/stock_extinguisher.glb" id="stock_extinguisher"]
+[ext_resource type="PackedScene" path="res://scenes/world/sign_board.tscn" id="sign_board"]
+[ext_resource type="PackedScene" path="res://scenes/world/poster.tscn" id="poster"]
+[ext_resource type="PackedScene" path="res://scenes/world/post_it.tscn" id="post_it"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(16, 0.4, 16)
@@ -419,16 +432,145 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.9, 0, -2.6)
 [node name="NestSpot2" type="Marker3D" parent="Nests" groups=["nest_spots"]]
 transform = Transform3D(0.91355, 0, -0.40674, 0, 1, 0, 0.40674, 0, 0.91355, 1, 2.11, -3.37)
 
-[node name="Roof_Sawtooth_Glass_glass" parent="Visual" index="16"]
+[node name="Goods" type="Node3D" parent="."]
+
+[node name="GoodsCartons1" parent="Goods" instance=ExtResource("stock_goods_cartons")]
+transform = Transform3D(-0.06976, 0, 0.99756, 0, 1, 0, -0.99756, 0, -0.06976, 6.2, 1.29, 4.5)
+
+[node name="GoodsSacks1" parent="Goods" instance=ExtResource("stock_goods_sacks")]
+transform = Transform3D(-0.06976, 0, 0.99756, 0, 1, 0, -0.99756, 0, -0.06976, 6.2, 2.49, 1.9)
+
+[node name="GoodsBottles1" parent="Goods" instance=ExtResource("stock_goods_bottles")]
+transform = Transform3D(0.06976, 0, 0.99756, 0, 1, 0, -0.99756, 0, 0.06976, 6.2, 1.29, -1.9)
+
+[node name="GoodsCartons2" parent="Goods" instance=ExtResource("stock_goods_cartons")]
+transform = Transform3D(0.06976, 0, 0.99756, 0, 1, 0, -0.99756, 0, 0.06976, 6.2, 2.49, -4.5)
+
+[node name="GoodsTins1" parent="Goods" instance=ExtResource("stock_goods_tins")]
+transform = Transform3D(-0.06976, 0, -0.99756, 0, 1, 0, 0.99756, 0, -0.06976, -6.2, 1.29, -3.85)
+
+[node name="GoodsCartons3" parent="Goods" instance=ExtResource("stock_goods_cartons")]
+transform = Transform3D(-0.06976, 0, -0.99756, 0, 1, 0, 0.99756, 0, -0.06976, -6.2, 2.49, -5.75)
+
+[node name="GoodsBins1" parent="Goods" instance=ExtResource("stock_goods_bins")]
+transform = Transform3D(0.06976, 0, -0.99756, 0, 1, 0, 0.99756, 0, 0.06976, -6.2, 1.29, 5.75)
+
+[node name="GoodsSacks2" parent="Goods" instance=ExtResource("stock_goods_sacks")]
+transform = Transform3D(0.06976, 0, -0.99756, 0, 1, 0, 0.99756, 0, 0.06976, -6.2, 2.49, 3.85)
+
+[node name="FloorLoad1" parent="Goods" instance=ExtResource("stock_floor_load")]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -3.8, 0, -4.8)
+
+[node name="FloorLoad2" parent="Goods" instance=ExtResource("stock_floor_load")]
+transform = Transform3D(-0.91763, 0, 0.24588, 0, 0.95, 0, -0.24588, 0, -0.91763, -3.9, 0, 4.6)
+
+[node name="Forklift" parent="Goods" instance=ExtResource("stock_forklift")]
+transform = Transform3D(0.91355, 0, -0.40674, 0, 1, 0, 0.40674, 0, 0.91355, 1.1, 0, -3.6)
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="GoodsBins1" parent="Dressing" instance=ExtResource("stock_goods_bins")]
+transform = Transform3D(0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, 0.08716, 6.2, 1.29, 1.25)
+
+[node name="GoodsCartons1" parent="Dressing" instance=ExtResource("stock_goods_cartons")]
+transform = Transform3D(0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, 0.08716, 6.2, 1.29, 2.5)
+
+[node name="GoodsTins1" parent="Dressing" instance=ExtResource("stock_goods_tins")]
+transform = Transform3D(0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, 0.08716, 6.2, 2.49, 5.1)
+
+[node name="GoodsCartons2" parent="Dressing" instance=ExtResource("stock_goods_cartons")]
+transform = Transform3D(0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, 0.08716, 6.2, 3.59, 1.7)
+
+[node name="GoodsBins2" parent="Dressing" instance=ExtResource("stock_goods_bins")]
+transform = Transform3D(0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, 0.08716, 6.2, 3.59, 4.6)
+
+[node name="GoodsSacks1" parent="Dressing" instance=ExtResource("stock_goods_sacks")]
+transform = Transform3D(-0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, -0.08716, 6.2, 1.29, -4)
+
+[node name="GoodsCartons3" parent="Dressing" instance=ExtResource("stock_goods_cartons")]
+transform = Transform3D(-0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, -0.08716, 6.2, 2.49, -1.4)
+
+[node name="GoodsBins3" parent="Dressing" instance=ExtResource("stock_goods_bins")]
+transform = Transform3D(-0.08716, 0, 0.99619, 0, 1, 0, -0.99619, 0, -0.08716, 6.2, 3.59, -4.9)
+
+[node name="GoodsSacks2" parent="Dressing" instance=ExtResource("stock_goods_sacks")]
+transform = Transform3D(0.08716, 0, -0.99619, 0, 1, 0, 0.99619, 0, 0.08716, -6.2, 1.29, -5.75)
+
+[node name="GoodsBins4" parent="Dressing" instance=ExtResource("stock_goods_bins")]
+transform = Transform3D(0.08716, 0, -0.99619, 0, 1, 0, 0.99619, 0, 0.08716, -6.2, 2.49, -3.85)
+
+[node name="GoodsCartons4" parent="Dressing" instance=ExtResource("stock_goods_cartons")]
+transform = Transform3D(0.08716, 0, -0.99619, 0, 1, 0, 0.99619, 0, 0.08716, -6.2, 3.59, -4.4)
+
+[node name="GoodsCartons5" parent="Dressing" instance=ExtResource("stock_goods_cartons")]
+transform = Transform3D(-0.08716, 0, -0.99619, 0, 1, 0, 0.99619, 0, -0.08716, -6.2, 1.29, 3.85)
+
+[node name="GoodsBins5" parent="Dressing" instance=ExtResource("stock_goods_bins")]
+transform = Transform3D(-0.08716, 0, -0.99619, 0, 1, 0, 0.99619, 0, -0.08716, -6.2, 3.59, 4.9)
+
+[node name="LeaningPallets" parent="Dressing" instance=ExtResource("stock_leaning_pallets")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 0, 7.48)
+
+[node name="HandTruck" parent="Dressing" instance=ExtResource("stock_hand_truck")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.75, 0, -7.46)
+
+[node name="Extinguisher1" parent="Dressing" instance=ExtResource("stock_extinguisher")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, 0.95, 7.48)
+
+[node name="Extinguisher2" parent="Dressing" instance=ExtResource("stock_extinguisher")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.55, 0.95, -7.48)
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="SectorSouth" parent="Signs" instance=ExtResource("sign_board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 3.92, -7.44)
+size = Vector2(2.4, 0.74)
+margin_m = 0.08
+title = "ESTOQUE"
+
+[node name="SectorNorth" parent="Signs" instance=ExtResource("sign_board")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -0.95, 3.92, 7.44)
+size = Vector2(2.4, 0.74)
+margin_m = 0.08
+title = "ESTOQUE"
+
+[node name="SectorWest" parent="Signs" instance=ExtResource("sign_board")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 3.46, 3.77, -1.5)
+size = Vector2(2.4, 0.74)
+margin_m = 0.08
+title = "ESTOQUE"
+
+[node name="Accidents" parent="Signs" instance=ExtResource("poster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.85, 1.95, -7.48)
+size = Vector2(1.3, 1.5)
+title = "0 DIAS"
+body = "sem acidente
+(recorde: 1 dia)"
+
+[node name="Ramp" parent="Signs" instance=ExtResource("poster")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -3.1, 1.95, 7.48)
+size = Vector2(1.15, 1.45)
+title = "DESÇA
+PELA RAMPA"
+body = "pular conta como
+acidente"
+
+[node name="PostIt" parent="Signs" instance=ExtResource("post_it")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3.3, 1.5, 7.49)
+words = "subi pela rampa
+e vi a sala toda.
+o pombo também me viu."
+
+[node name="Roof_Sawtooth_Glass_glass" parent="Visual" index="13"]
 surface_material_override/0 = ExtResource("m_glass_stylized")
 
-[node name="Structure_Floor_matte" parent="Visual" index="20"]
+[node name="Structure_Floor_matte" parent="Visual" index="16"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
-[node name="Structure_Roof_matte" parent="Visual" index="21"]
+[node name="Structure_Roof_matte" parent="Visual" index="17"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
-[node name="Structure_Walls_matte" parent="Visual" index="22"]
+[node name="Structure_Walls_matte" parent="Visual" index="18"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
 [editable path="Visual"]

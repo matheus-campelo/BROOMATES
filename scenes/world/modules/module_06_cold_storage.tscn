@@ -7,6 +7,20 @@
 [ext_resource type="Resource" path="res://data/spells/unstable_levitation.tres" id="3_spell"]
 [ext_resource type="PackedScene" path="res://scenes/world/post_it.tscn" id="4_post_it"]
 [ext_resource type="PackedScene" path="res://scenes/world/acoustic_zone.tscn" id="acoustic_zone"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_penguin.glb" id="cold_penguin"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_ice_cap.glb" id="cold_ice_cap"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_big_fish.glb" id="cold_big_fish"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_popsicle.glb" id="cold_popsicle"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_goods_boxes.glb" id="cold_goods_boxes"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_goods_fish.glb" id="cold_goods_fish"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_goods_tubs.glb" id="cold_goods_tubs"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_goods_poultry.glb" id="cold_goods_poultry"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_meat_rail.glb" id="cold_meat_rail"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_coats.glb" id="cold_coats"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_snow_drift.glb" id="cold_snow_drift"]
+[ext_resource type="PackedScene" path="res://assets/models/cold_snowflake.glb" id="cold_snowflake"]
+[ext_resource type="PackedScene" path="res://scenes/world/sign_board.tscn" id="sign_board"]
+[ext_resource type="PackedScene" path="res://scenes/world/sign_promo.tscn" id="sign_promo"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(16, 0.4, 16)
@@ -345,10 +359,153 @@ transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 5.6, 0, -3.4)
 [node name="Lamp" type="OmniLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
 light_color = Color(0.6, 0.86, 1, 1)
-light_energy = 1.1
+light_energy = 1.5
 distance_fade_enabled = true
 distance_fade_begin = 45.0
-omni_range = 7.5
+omni_range = 9.0
+
+[node name="Frozen" type="Node3D" parent="."]
+
+[node name="Penguin" parent="Frozen" instance=ExtResource("cold_penguin")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 2.22, 0.03, -3.59)
+
+[node name="IceCap1" parent="Frozen" instance=ExtResource("cold_ice_cap")]
+transform = Transform3D(0.76604, 0, 0.64279, 0, 1, 0, -0.64279, 0, 0.76604, 2.22, 1.28, -3.59)
+
+[node name="BigFish" parent="Frozen" instance=ExtResource("cold_big_fish")]
+transform = Transform3D(-0.93969, 0, -0.34202, 0, 1, 0, 0.34202, 0, -0.93969, -3.58, 0.05, -3.18)
+
+[node name="IceCap2" parent="Frozen" instance=ExtResource("cold_ice_cap")]
+transform = Transform3D(-0.97728, 0, -0.3557, 0, 1.04, 0, 0.3557, 0, -0.97728, -3.58, 1.38, -3.18)
+
+[node name="Popsicle" parent="Frozen" instance=ExtResource("cold_popsicle")]
+transform = Transform3D(-0.90631, 0, -0.42262, 0, 1, 0, 0.42262, 0, -0.90631, -3.82, 0.05, 1.19)
+
+[node name="IceCap3" parent="Frozen" instance=ExtResource("cold_ice_cap")]
+transform = Transform3D(-0.30098, 0, 0.82693, 0, 0.88, 0, -0.82693, 0, -0.30098, -3.82, 1.13, 1.19)
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="GoodsBoxes1" parent="Dressing" instance=ExtResource("cold_goods_boxes")]
+transform = Transform3D(-0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, -0.99863, -1, 0.39, -6.28)
+
+[node name="GoodsFish1" parent="Dressing" instance=ExtResource("cold_goods_fish")]
+transform = Transform3D(-0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, -0.99863, -3.2, 1.39, -6.28)
+
+[node name="GoodsTubs1" parent="Dressing" instance=ExtResource("cold_goods_tubs")]
+transform = Transform3D(-0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, -0.99863, -2, 1.39, -6.28)
+
+[node name="GoodsBoxes2" parent="Dressing" instance=ExtResource("cold_goods_boxes")]
+transform = Transform3D(-0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, -0.99863, -0.75, 1.39, -6.28)
+
+[node name="GoodsPoultry1" parent="Dressing" instance=ExtResource("cold_goods_poultry")]
+transform = Transform3D(-0.99863, 0, -0.05234, 0, 1, 0, 0.05234, 0, -0.99863, 0.35, 1.39, -6.28)
+
+[node name="GoodsBoxes3" parent="Dressing" instance=ExtResource("cold_goods_boxes")]
+transform = Transform3D(-0.99863, 0, 0.05234, 0, 1, 0, -0.05234, 0, -0.99863, -2.9, 2.39, -6.28)
+
+[node name="GoodsPoultry2" parent="Dressing" instance=ExtResource("cold_goods_poultry")]
+transform = Transform3D(-0.99863, 0, -0.05234, 0, 1, 0, 0.05234, 0, -0.99863, 4.7, 0.39, -6.28)
+
+[node name="GoodsTubs2" parent="Dressing" instance=ExtResource("cold_goods_tubs")]
+transform = Transform3D(-0.99863, 0, -0.05234, 0, 1, 0, 0.05234, 0, -0.99863, 2.8, 1.39, -6.28)
+
+[node name="GoodsFish2" parent="Dressing" instance=ExtResource("cold_goods_fish")]
+transform = Transform3D(-0.99863, 0, -0.05234, 0, 1, 0, 0.05234, 0, -0.99863, 4.1, 1.39, -6.28)
+
+[node name="GoodsBoxes4" parent="Dressing" instance=ExtResource("cold_goods_boxes")]
+transform = Transform3D(-0.99863, 0, -0.05234, 0, 1, 0, 0.05234, 0, -0.99863, 3.2, 2.39, -6.28)
+
+[node name="GoodsTubs3" parent="Dressing" instance=ExtResource("cold_goods_tubs")]
+transform = Transform3D(-0.05234, 0, -0.99863, 0, 1, 0, 0.99863, 0, -0.05234, -6.28, 1.39, -2.15)
+
+[node name="GoodsPoultry3" parent="Dressing" instance=ExtResource("cold_goods_poultry")]
+transform = Transform3D(-0.05234, 0, -0.99863, 0, 1, 0, 0.99863, 0, -0.05234, -6.28, 1.39, -0.9)
+
+[node name="GoodsBoxes5" parent="Dressing" instance=ExtResource("cold_goods_boxes")]
+transform = Transform3D(0.05234, 0, -0.99863, 0, 1, 0, 0.99863, 0, 0.05234, -6.28, 1.39, 0.25)
+
+[node name="GoodsFish3" parent="Dressing" instance=ExtResource("cold_goods_fish")]
+transform = Transform3D(0.05234, 0, -0.99863, 0, 1, 0, 0.99863, 0, 0.05234, -6.28, 1.39, 1.2)
+
+[node name="GoodsBoxes6" parent="Dressing" instance=ExtResource("cold_goods_boxes")]
+transform = Transform3D(0.05234, 0, -0.99863, 0, 1, 0, 0.99863, 0, 0.05234, -6.28, 1.39, 3.6)
+
+[node name="GoodsTubs4" parent="Dressing" instance=ExtResource("cold_goods_tubs")]
+transform = Transform3D(0.05234, 0, -0.99863, 0, 1, 0, 0.99863, 0, 0.05234, -6.28, 1.39, 4.85)
+
+[node name="GoodsBoxes7" parent="Dressing" instance=ExtResource("cold_goods_boxes")]
+transform = Transform3D(0.05234, 0, -0.99863, 0, 1, 0, 0.99863, 0, 0.05234, -6.28, 2.39, 4.2)
+
+[node name="MeatRail" parent="Dressing" instance=ExtResource("cold_meat_rail")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 5.2, 4.5, -4.05)
+
+[node name="Coats" parent="Dressing" instance=ExtResource("cold_coats")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, 7.49)
+
+[node name="SnowDrift1" parent="Dressing" instance=ExtResource("cold_snow_drift")]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, -2.75, 0, -2.35)
+
+[node name="SnowDrift2" parent="Dressing" instance=ExtResource("cold_snow_drift")]
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, 6.9, 0, -7)
+
+[node name="SnowDrift3" parent="Dressing" instance=ExtResource("cold_snow_drift")]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 6.95, 0, 6.85)
+
+[node name="SnowDrift4" parent="Dressing" instance=ExtResource("cold_snow_drift")]
+transform = Transform3D(0.64279, 0, -0.76604, 0, 1, 0, 0.76604, 0, 0.64279, -4.9, 0, 1.9)
+
+[node name="SnowDrift5" parent="Dressing" instance=ExtResource("cold_snow_drift")]
+transform = Transform3D(0.98481, 0, 0.17365, 0, 1, 0, -0.17365, 0, 0.98481, -7, 0, 7)
+
+[node name="SnowDrift6" parent="Dressing" instance=ExtResource("cold_snow_drift")]
+transform = Transform3D(0.96593, 0, -0.25882, 0, 1, 0, 0.25882, 0, 0.96593, 3.2, 0, -2.75)
+
+[node name="Snowflake1" parent="Dressing" instance=ExtResource("cold_snowflake")]
+transform = Transform3D(-0.82, 0, 0, 0, 0.82, 0, 0, 0, -0.82, -1.9, 2.82, -5.3)
+
+[node name="Snowflake2" parent="Dressing" instance=ExtResource("cold_snowflake")]
+transform = Transform3D(-0.82, 0, 0, 0, 0.82, 0, 0, 0, -0.82, 1.9, 2.82, -5.3)
+
+[node name="Snowflake3" parent="Dressing" instance=ExtResource("cold_snowflake")]
+transform = Transform3D(0, 0, -0.82, 0, 0.82, 0, 0.82, 0, 0, -7.47, 3.25, 4.33)
+
+[node name="Signs" type="Node3D" parent="."]
+
+[node name="SectorSouth" parent="Signs" instance=ExtResource("sign_board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.82, -5.3)
+size = Vector2(3.1, 0.74)
+margin_m = 0.08
+title = "CÂMARA FRIA"
+
+[node name="SectorEast" parent="Signs" instance=ExtResource("sign_board")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -7.46, 3.25, 2.4)
+size = Vector2(3.1, 0.74)
+margin_m = 0.08
+title = "CÂMARA FRIA"
+
+[node name="NoLicking" parent="Signs" instance=ExtResource("sign_promo")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.5, 2.1, 7.47)
+size = Vector2(1.9, 1.2)
+title = "NÃO LAMBA
+O GELO"
+body = "três clientes
+ainda estão grudados"
+
+[node name="Penguin" parent="Signs" instance=ExtResource("sign_promo")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.47, 2.1, 5.2)
+size = Vector2(1.7, 1.0)
+title = "PINGUIM"
+body = "não está à venda.
+ele trabalha aqui."
+
+[node name="FrozenLamp" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 2.6, -2.2)
+light_color = Color(0.55, 1, 0.92, 1)
+light_energy = 0.9
+distance_fade_enabled = true
+distance_fade_begin = 45.0
+omni_range = 5.5
 
 [node name="Exterior_Ice_glass" parent="Visual" index="4"]
 surface_material_override/0 = ExtResource("m_glass_stylized")
@@ -359,19 +516,19 @@ surface_material_override/0 = ExtResource("m_glass_stylized")
 [node name="Freezer_Doors_glass" parent="Visual" index="8"]
 surface_material_override/0 = ExtResource("m_glass_stylized")
 
-[node name="Frozen_Ice_glass" parent="Visual" index="11"]
+[node name="Frozen_Ice_glass" parent="Visual" index="10"]
 surface_material_override/0 = ExtResource("m_glass_stylized")
 
-[node name="Strip_Curtains_glass" parent="Visual" index="21"]
+[node name="Strip_Curtains_glass" parent="Visual" index="17"]
 surface_material_override/0 = ExtResource("m_glass_stylized")
 
-[node name="Structure_Floor_matte" parent="Visual" index="23"]
+[node name="Structure_Floor_matte" parent="Visual" index="19"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
-[node name="Structure_Roof_matte" parent="Visual" index="24"]
+[node name="Structure_Roof_matte" parent="Visual" index="20"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
-[node name="Structure_Walls_matte" parent="Visual" index="25"]
+[node name="Structure_Walls_matte" parent="Visual" index="21"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
 [editable path="Visual"]
