@@ -95,6 +95,8 @@ extends Resource
 ## The other way of a swap, to tell the two streams apart.
 @export var spell_back_color: Color = Color(1.0, 0.52, 0.10, 0.95)
 @export var spell_energy: float = 1.0
+@export var push_color: Color = Color(0.12, 0.83, 1.0, 0.98)
+@export var lift_color: Color = Color(0.33, 1.0, 0.68, 0.95)
 @export var push_sec: float = 0.5
 @export var swap_sec: float = 0.55
 ## About what the farthest thing takes to arrive.

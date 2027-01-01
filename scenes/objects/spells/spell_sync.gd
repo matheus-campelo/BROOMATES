@@ -188,7 +188,7 @@ func show_cast(spell: int, slot: int, from: Vector3, to: Vector3, who: int) -> v
 	var caster: CharacterBody3D = _crew.wizard_at(slot)
 	if caster == null:
 		return
-	(caster.get_node(^"VisualRoot") as WizardVisual).play_pickup()
+	WizardCast.perform(caster, SPELLS[spell].id, _vfx.tuning)
 	if caster == _wizard:
 		_rested_at = RoomClock.real() + SPELLS[spell].cooldown
 		if not to.is_equal_approx(from):

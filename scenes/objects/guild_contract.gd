@@ -17,7 +17,7 @@ const UNROLL_S: float = 0.28
 const SHEET_M: float = 0.86
 const BAR_M: float = 0.5
 const SLAM_S: float = 0.13
-const BETWEEN_STAMPS_S: float = 0.35
+const BETWEEN_STAMPS_S: float = 0.24
 ## In the order of NightStamps.Award.
 const STAMP_NAMES: Array[String] = ["MÃO DE ALFACE", "CALVO DE GUERRA", "PASSAGEIRO CLANDESTINO"]
 const STAMP_REASONS: Array[String] = ["%s: −%d em pancadas", "%s: chapéu ou barba ×%d",
@@ -74,10 +74,13 @@ func _slam_stamps() -> void:
 		stamp.hide()
 		if index < _stamped:
 			_unrolling.tween_callback(stamp.show).set_delay(BETWEEN_STAMPS_S)
-			_unrolling.tween_property(stamp, ^"scale", Vector3.ONE, SLAM_S).from(
-					Vector3.ONE * 2.2).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+			# Hit the paper vertically: the longest name already spans its width.
+			_unrolling.tween_property(stamp, ^"scale", Vector3(1.0, 0.78, 1.0), SLAM_S).from(
+					Vector3(1.0, 1.5, 1.0)).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 			_unrolling.tween_callback(func() -> void:
 				_audio.play_at(&"stamp", stamp.global_position))
+			_unrolling.tween_property(stamp, ^"scale", Vector3.ONE, 0.1).set_trans(
+					Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 ## How much of the sheet is out, from 0 to 1. A scale of zero has no inverse.
