@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/module_03_aisle_a.glb" id="1_glb"]
 [ext_resource type="Material" path="res://assets/materials/triplanar_palette.tres" id="m_triplanar_palette"]
-[ext_resource type="Material" path="res://assets/materials/acid_puddle.tres" id="m_acid_puddle"]
+[ext_resource type="PackedScene" path="res://scenes/world/acid_puddle.tscn" id="acid_puddle"]
 [ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="2_altar"]
 [ext_resource type="Resource" path="res://data/spells/swap.tres" id="3_spell"]
 [ext_resource type="PackedScene" path="res://scenes/world/acoustic_zone.tscn" id="acoustic_zone"]
@@ -93,9 +93,6 @@ points = PackedVector3Array(3.72, 5.13, 3.1, 2.64, 4.5, 2.5, 3.07, 4.75, -2.8, 3
 
 [sub_resource type="ConvexPolygonShape3D" id="ConvexPolygonShape3D_roof_flap_north"]
 points = PackedVector3Array(-2.8, 5.12, -3.91, 2.6, 5.12, -3.91, 2.2, 4.73, -2.94, -2.3, 4.8, -3.13, -2.8, 5.22, -3.88, 2.6, 5.22, -3.88, 2.2, 4.82, -2.9, -2.3, 4.9, -3.09)
-
-[sub_resource type="PlaneMesh" id="PlaneMesh_acid"]
-size = Vector2(3.2, 3.2)
 
 [node name="Module03AisleA" type="Node3D"]
 
@@ -321,12 +318,8 @@ shape = SubResource("ConvexPolygonShape3D_roof_flap_east")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 shape = SubResource("ConvexPolygonShape3D_roof_flap_north")
 
-[node name="Acid" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.45, 0.032, 3.25)
-material_override = ExtResource("m_acid_puddle")
-cast_shadow = 0
-visibility_range_end = 90.0
-mesh = SubResource("PlaneMesh_acid")
+[node name="Acid" parent="." instance=ExtResource("acid_puddle")]
+transform = Transform3D(3.2, 0, 0, 0, 1, 0, 0, 0, 3.2, -0.45, 0.032, 3.25)
 
 [node name="Connector_North" type="Marker3D" parent="." groups=["module_connectors"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)

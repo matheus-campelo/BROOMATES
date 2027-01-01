@@ -31,7 +31,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Materiais especiais (M2.7b):** os três leem a cor do atlas pelo mesmo ponto da paleta e continuam legíveis no preset baixo, sem glow.
   - **`emissive_arcane.tres`** (runas, altares, cristais): fosco, serve em qualquer malha, sem UV própria. A luz é o tom do atlas vezes um violeta, porque o AgX desbota o tom puro até quase branco.
   - **`glass_stylized.tres`** (vitrine, garrafa, tela de CRT): serve em qualquer malha, sem UV própria. Não projeta sombra. Deixe 1 cm entre o vidro e a peça em que ele encosta, senão as duas faces piscam.
-  - **`acid_puddle.tres`** (poças): só em `PlaneMesh`, de qualquer tamanho, 1 cm acima do piso. O contorno vem da posição no mundo, então cada poça sai diferente com o mesmo material. É só visual: o dano e a colisão são de quem usa.
+  - **`acid_puddle.tres`** (poças): numa instância de `scenes/world/acid_puddle.tscn`, esticada em x e z para o tamanho da poça, 1 cm acima do piso. O contorno vem da posição no mundo, então cada poça sai diferente com o mesmo material. É só visual: o dano e a colisão são de quem usa.
   - **`rift_shadow.tres`** (M4.3b): só na Sombra de Fenda, depois do `MeshMerge`, porque o shader lê o que ele escreve nos pontos da malha.
     O escuro tem borda violeta, e os membros ondulam para longe do núcleo e se desfazem na ponta.
     `lit`, por instância, vai a 1 com uma luz em cima: ela desbota, perde mais pedaços e o núcleo se apaga. Os olhos não, porque nada a mata.

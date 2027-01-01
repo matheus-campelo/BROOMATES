@@ -18,6 +18,11 @@ const SCENES: Array[PackedScene] = [
 	preload("res://scenes/world/gallery_portal.tscn"),
 	preload("res://scenes/world/modules/module_01_parking_lot.tscn"),
 	preload("res://scenes/world/modules/module_02_entrance.tscn"),
+	preload("res://scenes/world/modules/module_03_aisle_a.tscn"),
+	preload("res://scenes/world/modules/module_04_aisle_b.tscn"),
+	preload("res://scenes/world/modules/module_05_aisle_c.tscn"),
+	preload("res://scenes/world/modules/module_06_cold_storage.tscn"),
+	preload("res://scenes/world/modules/module_07_stockroom.tscn"),
 	preload("res://scenes/world/modules/module_08_checkouts.tscn"),
 	preload("res://scenes/world/modules/module_09_manager_office.tscn"),
 	preload("res://scenes/world/modules/module_10_loading_dock.tscn"),
@@ -45,10 +50,10 @@ static func run(equal: Callable) -> void:
 		root.free()
 
 
-## A flat picture with a shader is a screen, a mirror, a veil or a puddle, which no model replaces.
+## A flat picture with a shader is a screen, a mirror or a veil, which no model replaces.
 static func _is_placeholder(node: MeshInstance3D) -> bool:
 	return node.mesh is PrimitiveMesh \
-			and not (node.mesh is PlaneMesh and node.material_override is ShaderMaterial)
+			and not (node.mesh is QuadMesh and node.material_override is ShaderMaterial)
 
 
 static func _stands_before(node: MeshInstance3D, words: Transform3D, root: Node3D) -> bool:
