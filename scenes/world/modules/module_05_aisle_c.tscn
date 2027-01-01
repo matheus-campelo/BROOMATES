@@ -410,14 +410,14 @@ body = "presentes e vitrines"
 [node name="BridgeSouth" parent="Dressing" instance=ExtResource("sign_promo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3, 2.7)
 size = Vector2(2.2, 0.66)
-margin_m = 0.1
+margin_m = 0.12
 title = "CUIDADO: FENDA"
 body = "um mago por vez"
 
 [node name="BridgeNorth" parent="Dressing" instance=ExtResource("sign_promo")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 3, -2.7)
 size = Vector2(2.2, 0.66)
-margin_m = 0.1
+margin_m = 0.12
 title = "CUIDADO: FENDA"
 body = "um mago por vez"
 
