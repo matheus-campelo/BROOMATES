@@ -2,13 +2,18 @@
 
 Usage:
   blender --background --factory-startup --python tools/blender/verify_assets.py -- \
-    [--out path/to/qa_batch.png] [--no-render] [--json path/to/report.json] <glb_or_dir ...>
+    [--out path/to/qa_batch.png] [--no-render] [--silhouette] [--json path/to/report.json] <glb_or_dir ...>
+
+--silhouette draws the wizard, creatures, brooms, hats and beards as black shapes seen from 25 m,
+front, side and 3/4, and names each pair of the same kind that looks too alike at that distance.
 """
 
+import itertools
 import json
 import math
 import os
 import sys
+from collections.abc import Callable
 from typing import Any
 
 import bpy
@@ -26,7 +31,7 @@ EXPECTED_WIZARD_BONES: set[str] = {
 EXPECTED_WIZARD_EMPTIES: set[str] = {"HandL", "HandR"}
 EXPECTED_WIZARD_MESHES: set[str] = {
     "arms", "beard", "belly", "belt_bag", "boots", "eyes",
-    "hands", "hat", "head", "legs", "nose_mouth", "robe", "Icosphere",
+    "hands", "hat", "head", "legs", "nose_mouth", "robe",
 }
 EXPECTED_WIZARD_SHAPE_KEYS: tuple[str, ...] = ("blink", "mouth_o", "effort_grimace")
 
@@ -42,6 +47,21 @@ MODULE_CONNECTORS: dict[str, list[str]] = {
     "module_09_manager_office": ["Connector_South"],
     "module_10_loading_dock": ["Connector_South", "Connector_West"],
 }
+
+BEAUTY_TILE_PX = 448
+SILHOUETTE_DISTANCE_M = 25.0
+# The player's camera (docs/CONTRACTS.md, 72 degrees tall) at 1080p, so one pixel here is one pixel on screen.
+GAME_CAMERA_FOV_DEG = 72.0
+GAME_SCREEN_HEIGHT_PX = 1080
+SILHOUETTE_TILE_PX = 336
+# Side of the square rendered at 25 m, per kind. Each divides SILHOUETTE_TILE_PX, so the sheet enlarges whole pixels.
+SILHOUETTE_FRAME_PX: dict[str, int] = {"creature": 112, "broom": 168, "hat": 42, "beard": 42}
+SILHOUETTE_VIEWS: dict[str, tuple[float, float, float]] = {
+    "FRONT": (0.0, 1.0, 0.0), "SIDE": (1.0, 0.0, 0.0), "3/4": (0.69, 0.69, 0.2),
+}
+SILHOUETTE_BACKGROUND = 0.96
+# The closest pair told apart by eye at 25 m, the chef's hat and the top hat, shares 0.73 of its shape.
+TOO_ALIKE_OVERLAP = 0.8
 
 # Compact 3x5 bitmap font for labeling contact sheet tiles without PIL.
 FONT_3X5: dict[str, tuple[int, ...]] = {
@@ -107,7 +127,7 @@ def get_budget_for_stem(stem: str) -> tuple[int, str]:
     if stem.startswith("veh_broom_"):
         return 12000, "broom"
     if stem.startswith("enemy_"):
-        return 12000, "enemy"
+        return 5000, "enemy"
     if stem == "hub_dock_island" or stem.startswith("module_"):
         return 60000, "module"
     if stem in ("prop_hat_house", "prop_skylight_shop"):
@@ -115,13 +135,17 @@ def get_budget_for_stem(stem: str) -> tuple[int, str]:
     return 5000, "prop"
 
 
-def needs_silhouette_check(stem: str) -> bool:
-    """Characters, enemies, and brooms require the 25m black silhouette check."""
-    return (
-        stem == "char_wizard"
-        or stem.startswith("enemy_")
-        or stem.startswith("veh_broom_")
-    )
+def silhouette_kind(stem: str) -> str | None:
+    """Which shapes this one must be told apart from at 25 m, or None when it needs no silhouette."""
+    if stem == "char_wizard" or stem.startswith("enemy_"):
+        return "creature"
+    if stem.startswith("veh_broom_"):
+        return "broom"
+    if stem.startswith("cosmetic_hat_"):
+        return "hat"
+    if stem.startswith("cosmetic_beard_"):
+        return "beard"
+    return None
 
 
 def compute_world_bounds(mesh_objs: list[bpy.types.Object]) -> tuple[Vector, Vector]:
@@ -332,11 +356,10 @@ def render_tiles_for_asset(
     stem: str,
     mesh_objs: list[bpy.types.Object],
     tmp_dir: str,
-    tile_size: int = 448,
 ) -> list[tuple[str, np.ndarray]]:
     """Renders beauty 3/4 tile and (when applicable) 25m + close black silhouette tiles."""
     scene = bpy.context.scene
-    cam = setup_studio_render(scene, tile_size)
+    cam = setup_studio_render(scene, BEAUTY_TILE_PX)
     b_min, b_max = compute_world_bounds(mesh_objs)
     center = (b_min + b_max) * 0.5
     size = b_max - b_min
@@ -348,44 +371,73 @@ def render_tiles_for_asset(
     tmp_png = os.path.join(tmp_dir, "_qa_tile_tmp.png")
     tiles: list[tuple[str, np.ndarray]] = [("BEAUTY", render_to_array(scene, tmp_png))]
 
-    if needs_silhouette_check(stem):
-        black_mat = bpy.data.materials.new("QABlackSilhouette")
-        black_mat.use_nodes = True
-        nodes = black_mat.node_tree.nodes
-        nodes.clear()
-        out_n = nodes.new("ShaderNodeOutputMaterial")
-        emit_n = nodes.new("ShaderNodeEmission")
-        emit_n.inputs[0].default_value = (0.0, 0.0, 0.0, 1.0)
-        emit_n.inputs[1].default_value = 1.0
-        black_mat.node_tree.links.new(emit_n.outputs[0], out_n.inputs[0])
-
-        for m in mesh_objs:
-            m.data.materials.clear()
-            m.data.materials.append(black_mat)
-
-        bg = scene.world.node_tree.nodes.get("Background")
-        if bg:
-            bg.inputs[0].default_value = (0.92, 0.92, 0.92, 1.0)
-            bg.inputs[1].default_value = 1.0
-        scene.view_settings.view_transform = "Standard"
-        scene.cycles.samples = 4
-
-        # Close silhouette for shape detail + true 25m 50mm distance readability check.
+    if silhouette_kind(stem) in ("creature", "broom"):
         sil_dir = Vector((0.88, 0.42, 0.14)).normalized()
-        aim_camera(cam, center, center + sil_dir * dist)
-        tiles.append(("SIL_ZOOM", render_to_array(scene, tmp_png)))
-
+        tiles.append(("SIL_ZOOM", render_silhouette(scene, center, sil_dir * dist, tmp_png)))
         cam.data.lens = 50.0
-        aim_camera(cam, center, center + sil_dir * 25.0)
-        tiles.append(("SIL_25M", render_to_array(scene, tmp_png)))
+        tiles.append(("SIL_25M", render_silhouette(scene, center, sil_dir * SILHOUETTE_DISTANCE_M, tmp_png)))
 
     if os.path.exists(tmp_png):
         os.remove(tmp_png)
     return tiles
 
 
-def audit_single_glb(glb_path: str, render_tiles: bool, tmp_dir: str) -> tuple[dict[str, Any], list[tuple[str, np.ndarray]]]:
-    """Audits one GLB in a clean scene and optionally renders QA preview tiles."""
+def render_silhouette(scene: bpy.types.Scene, center: Vector, offset: Vector, tmp_png: str) -> np.ndarray:
+    """How much of each pixel the asset covers, 0 to 1, as (H, W)."""
+    scene.render.film_transparent = True
+    aim_camera(scene.camera, center, center + offset)
+    return render_to_array(scene, tmp_png)[:, :, 3]
+
+
+def render_silhouette_views(
+    stem: str,
+    mesh_objs: list[bpy.types.Object],
+    tmp_dir: str,
+) -> list[tuple[str, np.ndarray]]:
+    """Renders the front, side and 3/4 shapes at the size they have on the player's screen from 25 m."""
+    scene = bpy.context.scene
+    frame_px = SILHOUETTE_FRAME_PX[silhouette_kind(stem)]
+    cam = setup_studio_render(scene, frame_px)
+    half_screen = math.tan(math.radians(GAME_CAMERA_FOV_DEG * 0.5))
+    cam.data.angle = 2.0 * math.atan(half_screen * frame_px / GAME_SCREEN_HEIGHT_PX)
+    b_min, b_max = compute_world_bounds(mesh_objs)
+    center = (b_min + b_max) * 0.5
+    tmp_png = os.path.join(tmp_dir, "_qa_tile_tmp.png")
+    tiles: list[tuple[str, np.ndarray]] = []
+    for view, direction in SILHOUETTE_VIEWS.items():
+        offset = Vector(direction).normalized() * SILHOUETTE_DISTANCE_M
+        shape = render_silhouette(scene, center, offset, tmp_png)
+        if max(shape[0].max(), shape[-1].max(), shape[:, 0].max(), shape[:, -1].max()) > 0.0:
+            raise ValueError(f"{stem} does not fit SILHOUETTE_FRAME_PX: {frame_px} px in the {view} view")
+        tiles.append((view, shape))
+    os.remove(tmp_png)
+    return tiles
+
+
+def compare_silhouettes(entries: list[tuple[dict[str, Any], list[tuple[str, np.ndarray]]]]) -> None:
+    """Writes into each report its closest shape of the same kind, and warns about pairs too alike at 25 m."""
+    for (rep_a, tiles_a), (rep_b, tiles_b) in itertools.combinations(entries, 2):
+        if silhouette_kind(rep_a["stem"]) != silhouette_kind(rep_b["stem"]):
+            continue
+        overlaps = [
+            float(np.minimum(a, b).sum() / np.maximum(a, b).sum())
+            for (_, a), (_, b) in zip(tiles_a, tiles_b)
+        ]
+        overlap = round(sum(overlaps) / len(overlaps), 2)
+        for rep, other in ((rep_a, rep_b), (rep_b, rep_a)):
+            if overlap > rep.get("closest_silhouette", ("", -1.0))[1]:
+                rep["closest_silhouette"] = (other["stem"], overlap)
+            if overlap > TOO_ALIKE_OVERLAP:
+                rep["warnings"].append(f"Silhouette covers {overlap:.0%} of the same area as '{other['stem']}' at 25 m")
+
+
+TileRenderer = Callable[[str, list[bpy.types.Object], str], list[tuple[str, np.ndarray]]]
+
+
+def audit_single_glb(
+    glb_path: str, renderer: TileRenderer | None, tmp_dir: str
+) -> tuple[dict[str, Any], list[tuple[str, np.ndarray]]]:
+    """Audits one GLB in a clean scene and draws the tiles the renderer makes of it."""
     clear_scene()
     abs_path = os.path.abspath(glb_path)
     stem = os.path.splitext(os.path.basename(abs_path))[0]
@@ -399,7 +451,8 @@ def audit_single_glb(glb_path: str, render_tiles: bool, tmp_dir: str) -> tuple[d
         }, []
 
     file_bytes = os.path.getsize(abs_path)
-    bpy.ops.import_scene.gltf(filepath=abs_path)
+    # The importer would count its own mark for the bones, 80 triangles that are not in the file.
+    bpy.ops.import_scene.gltf(filepath=abs_path, disable_bone_shape=True)
     objs = list(bpy.data.objects)
     meshes = [o for o in objs if o.type == "MESH"]
 
@@ -451,8 +504,8 @@ def audit_single_glb(glb_path: str, render_tiles: bool, tmp_dir: str) -> tuple[d
     check_special_contracts(stem, objs, errors, warnings)
 
     tiles: list[tuple[str, np.ndarray]] = []
-    if render_tiles and visible_meshes:
-        tiles = render_tiles_for_asset(stem, visible_meshes, tmp_dir)
+    if renderer is not None and visible_meshes:
+        tiles = renderer(stem, visible_meshes, tmp_dir)
 
     report = {
         "file": glb_path.replace("\\", "/"),
@@ -474,19 +527,31 @@ def audit_single_glb(glb_path: str, render_tiles: bool, tmp_dir: str) -> tuple[d
     return report, tiles
 
 
-def save_contact_sheet(entries: list[tuple[dict[str, Any], list[tuple[str, np.ndarray]]]], out_path: str) -> None:
+def paint_silhouette(coverage: np.ndarray, tile_px: int) -> np.ndarray:
+    """Black on white, enlarged by whole pixels to the tile's size."""
+    zoom = tile_px // coverage.shape[0]
+    tone = np.repeat(np.repeat(1.0 - coverage, zoom, axis=0), zoom, axis=1) * SILHOUETTE_BACKGROUND
+    return np.dstack((tone, tone, tone, np.ones_like(tone)))
+
+
+def save_contact_sheet(
+    entries: list[tuple[dict[str, Any], list[tuple[str, np.ndarray]]]],
+    out_path: str,
+    tile_px: int = BEAUTY_TILE_PX,
+    max_cols: int = 4,
+) -> None:
     """Assembles labeled tiles into a grid contact sheet PNG."""
     flat_tiles: list[tuple[dict[str, Any], str, np.ndarray]] = []
     for rep, tiles in entries:
         for tag, arr in tiles:
-            flat_tiles.append((rep, tag, arr))
+            flat_tiles.append((rep, tag, paint_silhouette(arr, tile_px) if arr.ndim == 2 else arr))
     if not flat_tiles:
         return
 
-    tile_h, tile_w, _ = flat_tiles[0][2].shape
+    tile_h = tile_w = tile_px
     label_h = 34
     cell_h = tile_h + label_h
-    cols = min(4, len(flat_tiles))
+    cols = min(max_cols, len(flat_tiles))
     rows = math.ceil(len(flat_tiles) / cols)
     sheet = np.full((rows * cell_h, cols * tile_w, 4), (0.11, 0.12, 0.14, 1.0), dtype=np.float32)
 
@@ -506,6 +571,8 @@ def save_contact_sheet(entries: list[tuple[dict[str, Any], list[tuple[str, np.nd
         y_text_top = r * cell_h + 6
         line1 = f"{rep['stem'][:24]} [{tag}]"
         line2 = f"{status} {rep['tris']}/{rep['budget_tris']}T Z:{rep['min_z']}"
+        if "closest_silhouette" in rep:
+            line2 = "CLOSEST {} {:.2f}".format(*rep["closest_silhouette"])
         draw_text(sheet, x0 + 8, y_text_top, line1, (1.0, 1.0, 1.0, 1.0), scale=2)
         draw_text(sheet, x0 + 8, y_text_top + 14, line2, (0.90, 0.92, 0.80, 1.0), scale=2)
 
@@ -537,6 +604,7 @@ def main() -> int:
     out_png: str | None = None
     out_json: str | None = None
     render_tiles = True
+    silhouettes_only = False
     targets: list[str] = []
 
     i = 0
@@ -550,11 +618,16 @@ def main() -> int:
         elif args[i] == "--no-render":
             render_tiles = False
             i += 1
+        elif args[i] == "--silhouette":
+            silhouettes_only = True
+            i += 1
         else:
             targets.append(args[i])
             i += 1
 
     glbs = expand_targets(targets)
+    if silhouettes_only:
+        glbs = [glb for glb in glbs if silhouette_kind(os.path.splitext(os.path.basename(glb))[0])]
     if not glbs:
         print("ERROR: No .glb files specified.", file=sys.stderr)
         return 2
@@ -562,16 +635,28 @@ def main() -> int:
     tmp_dir = os.path.dirname(os.path.abspath(out_png)) if out_png else os.getcwd()
     os.makedirs(tmp_dir, exist_ok=True)
 
+    renderer: TileRenderer | None = None
+    if silhouettes_only:
+        renderer = render_silhouette_views
+    elif render_tiles and out_png:
+        renderer = render_tiles_for_asset
+
     entries: list[tuple[dict[str, Any], list[tuple[str, np.ndarray]]]] = []
     all_passed = True
     for glb in glbs:
-        rep, tiles = audit_single_glb(glb, render_tiles and bool(out_png), tmp_dir)
+        rep, tiles = audit_single_glb(glb, renderer, tmp_dir)
         entries.append((rep, tiles))
         if not rep["passed"]:
             all_passed = False
 
-    if out_png and render_tiles:
+    if silhouettes_only:
+        compare_silhouettes(entries)
+        if out_png:
+            # Two assets a row, three views each.
+            save_contact_sheet(entries, out_png, SILHOUETTE_TILE_PX, 6)
+    elif renderer is not None:
         save_contact_sheet(entries, out_png)
+    if out_png and renderer is not None:
         print(f"CONTACT_SHEET: {out_png}")
 
     reports = [rep for rep, _ in entries]
@@ -589,6 +674,8 @@ def main() -> int:
             f"(max_mesh={rep.get('max_mesh_name', '')}:{rep.get('max_mesh_tris', 0)}) | "
             f"Z=[{rep.get('min_z')}, {rep.get('max_z')}] | dims={rep.get('dims')}"
         )
+        if "closest_silhouette" in rep:
+            print("  SIL : closest is {} ({:.2f} of the area in common)".format(*rep["closest_silhouette"]))
         for w in rep.get("warnings", []):
             print(f"  WARN: {w}")
         for e in rep.get("errors", []):
