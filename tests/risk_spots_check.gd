@@ -1,4 +1,4 @@
-extends SceneTree # green: ^SUMMARY: [1-9][0-9]* passed, 0 failed
+extends SceneTree # seconds: 13 # green: ^SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Where the night's best loose piece lies, over many nights of the game's own LootSync, alone
 ## on an island. Intent: issue 80, criterion 1, and docs/GDD.md 4.2: whenever the night draws a
 ## place in the cold room or the manager's office, that piece is there, and nothing else about

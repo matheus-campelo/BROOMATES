@@ -1,4 +1,4 @@
-extends SceneTree # order: 51 # green: ^HAT STEADY SUMMARY: [1-9][0-9]* passed, 0 failed
+extends SceneTree # seconds: 28 # green: ^HAT STEADY SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The hat and the beard of a wizard standing in the match hold still while nobody speaks
 ## into the open microphone, from the moment it opens and with somebody typing beside it
 ## (issue 77). They shake when the player speaks, quietly too (GDD 3.6).

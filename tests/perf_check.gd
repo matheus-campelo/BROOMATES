@@ -1,4 +1,4 @@
-extends SceneTree # order: 11 # green: ^PERF SUMMARY static_budget_failures=0$
+extends SceneTree # seconds: 20 # green: ^PERF SUMMARY static_budget_failures=0$
 ## Medicao de performance headless (Nota 10, Onda 1). Uso:
 ## godot --headless --path . -s res://tests/perf_check.gd
 ## Driver dummy: NAO mede GPU/VRAM/draw calls reais. Draw calls: the 700 limit is tools/perf/draw_budget_check.gd (real renderer, CI job draw-budget). Mede censo estatico (superficies, tris, luzes), CPU de frame, custo A/B dos SkeletonModifier3D e hitch de variante. Orcamentos CONTRACTS 10-11; exit 1 so em quebra estatica. Sem tipos de gameplay: mago = grupo "players", variante via call().

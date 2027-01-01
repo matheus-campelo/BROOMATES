@@ -1,4 +1,4 @@
-extends MenuCheck # order: 19 # green: ^SETTINGS SUMMARY: [1-9][0-9]* passed, 0 failed
+extends MenuCheck # seconds: 8 # green: ^SETTINGS SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Intent: M4.6a, docs/progress/m4.md. Walk the menu and pause with gamepad events,
 ## change every option, then read a fresh panel and the running game. Issue 100: the
 ## same action names the current device without a new scene or another interaction.

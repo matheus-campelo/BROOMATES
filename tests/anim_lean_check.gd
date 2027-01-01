@@ -1,4 +1,4 @@
-extends "res://tests/anim_secondary_check.gd" # order: 54 # green: ^LEAN SUMMARY: [1-9][0-9]* passed, 0 failed
+extends "res://tests/anim_secondary_check.gd" # seconds: 5 # green: ^LEAN SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The body leans into a start, a stop and a turn, goes past upright and settles without
 ## trembling (issue 81). Read from the bones of the skeleton of the hat and beard suite.
 ## Run: godot --headless --path . --script res://tests/anim_lean_check.gd

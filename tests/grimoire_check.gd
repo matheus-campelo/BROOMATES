@@ -1,4 +1,4 @@
-extends BookGamesCheck # order: 29 # green: ^GRIMOIRE SUMMARY: [1-9][0-9]* passed, 0 failed
+extends BookGamesCheck # seconds: 66 # green: ^GRIMOIRE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players and then a third with the night's grimoire: they read the contract and the
 ## book, copy spells from the altars, and let the book fall three times.
 ## Intent: docs/PROGRESS.md M2.4 "transcrição canaliza 3s com luz/som, 1 por altar por

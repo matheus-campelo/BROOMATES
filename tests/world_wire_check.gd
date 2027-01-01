@@ -1,4 +1,4 @@
-extends SceneTree # order: 49 # green: ^WORLD WIRE SUMMARY: [1-9][0-9]* passed, 0 failed
+extends SceneTree # seconds: 9 # green: ^WORLD WIRE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Validates BFS 10/10 island assembly, safe Haven.reach expansion, module contracts,
 ## GalleryPortal wiring, and AssetGallery M3 preview/return behavior.
 ## Run: godot --headless --path . --script res://tests/world_wire_check.gd

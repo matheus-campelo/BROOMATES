@@ -1,4 +1,4 @@
-extends SceneTree # order: 12 # green: ^JUICE SUMMARY: [1-9][0-9]* passed, 0 failed
+extends SceneTree # seconds: 42 # green: ^JUICE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Prova de integracao do juice (Onda 2): instancia o game_world REAL e
 ## dirige o loop curto embarcar -> decolar -> turbo -> pousar ->
 ## desembarcar -> tombo, conferindo que som (AudioManager.sfx_played),

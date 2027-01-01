@@ -1,4 +1,4 @@
-extends TrainingGamesCheck # order: 48 # green: ^LOCAL TRAINING SUMMARY: [1-9][0-9]* passed, 0 failed
+extends TrainingGamesCheck # seconds: 114 # green: ^LOCAL TRAINING SUMMARY: [1-9][0-9]* passed, 0 failed
 ## End-to-end check for "Treino no mesmo PC" (1P solo & 2P local) in online_world.tscn.
 ## Intent: blueprint #104 section 1(f) — menu -> online_world offline host, VOO 1/2/3
 ## solo (K/Back), solo expedition E2E (island/storm/altar+grimoire/loot/return/sale/

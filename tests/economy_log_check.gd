@@ -1,4 +1,4 @@
-extends LootGamesCheck # order: 68 # green: ^ECONOMY LOG SUMMARY: [1-9][0-9]* passed, 0 failed
+extends LootGamesCheck # seconds: 47 # green: ^ECONOMY LOG SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two, three and four players sell their nights, and each night becomes one line in a file of
 ## the host, which tells the groups apart and says nothing of who played.
 ## Intent: docs/PROGRESS.md M3.11 ("telemetria local registra receita/noite separando

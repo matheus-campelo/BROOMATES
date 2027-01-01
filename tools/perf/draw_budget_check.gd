@@ -4,14 +4,14 @@ extends SceneTree
 ## Needs a real renderer, so it runs in a window on a virtual screen with software Vulkan, not
 ## --headless, where the count is 0. Usage, in that window:
 ##   godot --path . --resolution 1920x1080 --rendering-driver vulkan --rendering-method forward_plus \
-##     -s res://tools/perf/draw_budget_check.gd [-- --push-over-budget]
-## --push-over-budget adds boxes past the limit and must exit 1: it proves the gate can fail.
+##     -s res://tools/perf/draw_budget_check.gd
+## Each run ends with a proof that the gate can fail: it pushes one view past the limit with
+## boxes, and fails if that view is not found over it.
 
 const WORLD: PackedScene = preload("res://scenes/main/online_world.tscn")
 const BUDGET_DRAW_CALLS: int = 700
 const PUSH_BOXES: int = 300
 const PUSHED_VIEW: StringName = &"home_pad_pushed"
-const PUSH_ARG: String = "--push-over-budget"
 const SETTLE_FRAMES: int = 9
 const SAMPLE_FRAMES: int = 2
 const EYE: Vector3 = Vector3(0, 2.6, 12)
@@ -23,7 +23,6 @@ var _stage: DrawBudgetStage
 var _camera: Camera3D
 var _world: Node3D
 var _peaks: Dictionary[StringName, int] = {}
-var _failures: Array[String] = []
 var _stand: Vector3 = Vector3.ZERO
 
 
@@ -54,13 +53,18 @@ func _run() -> void:
 			_stage.undress()
 			await _sweep_home(layout, "bare")
 	await _sweep_island()
-	if OS.get_cmdline_user_args().has(PUSH_ARG):
-		await _push_over_budget()
-	_verdict()
+	var failures: Array[String] = _views_over_budget()
+	await _push_over_budget()
+	if _views_over_budget().is_empty():
+		failures.append("the pushed view was not found over it")
+	if failures.is_empty():
+		print("DRAW PASS")
+	else:
+		print("DRAW FAIL over %d: %s" % [BUDGET_DRAW_CALLS, ", ".join(failures)])
 	_world.queue_free()
 	await _frames(2)
 	net.leave_room()
-	quit(1 if not _failures.is_empty() else 0)
+	quit(1 if not failures.is_empty() else 0)
 
 
 ## Places the group with the world running, lets physics settle, then freezes it for the sweep.
@@ -119,19 +123,16 @@ func _sample(view: StringName, label: String) -> void:
 	_peaks[view] = maxi(int(_peaks.get(view, 0)), total)
 
 
-func _verdict() -> void:
-	var worst: int = 0
+## Judges the views sampled since the last call.
+func _views_over_budget() -> Array[String]:
+	var over: Array[String] = []
 	for view: StringName in _peaks:
 		var peak: int = _peaks[view]
 		print("DRAW PEAK view=%s total=%d budget=%d" % [view, peak, BUDGET_DRAW_CALLS])
-		worst = maxi(worst, peak)
 		if peak > BUDGET_DRAW_CALLS:
-			_failures.append("%s=%d" % [view, peak])
-	print("DRAW SUMMARY peak=%d budget=%d views=%d" % [worst, BUDGET_DRAW_CALLS, _peaks.size()])
-	if _failures.is_empty():
-		print("DRAW PASS")
-	else:
-		print("DRAW FAIL over %d: %s" % [BUDGET_DRAW_CALLS, ", ".join(_failures)])
+			over.append("%s=%d" % [view, peak])
+	_peaks.clear()
+	return over
 
 
 func _calls() -> int:

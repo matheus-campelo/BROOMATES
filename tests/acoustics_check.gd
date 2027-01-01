@@ -1,4 +1,4 @@
-extends SceneTree # order: 10 # green: ^ACOUSTICS SUMMARY: [1-9][0-9]* passed, 0 failed
+extends SceneTree # seconds: 9 # green: ^ACOUSTICS SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The echo of each place, the voice behind a shut door, and the ceiling of the mix with four
 ## players and their voices.
 ## Intent: docs/PROGRESS.md M4.7a ("zonas de eco com Area3D (corredor, câmara fria,

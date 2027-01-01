@@ -1,4 +1,4 @@
-extends EnemyGamesCheck # order: 61 # green: ^NIGHT ENEMIES SUMMARY: [1-9][0-9]* passed, 0 failed
+extends EnemyGamesCheck # seconds: 23 # green: ^NIGHT ENEMIES SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players and the enemies that the night itself puts on the island: both games show the
 ## same ones, a pigeon steals from the guest and the inspector stamps the guest. What the
 ## mannequin does is in mannequin_check.
@@ -111,7 +111,7 @@ func _the_inspector_stamps_the_guest() -> void:
 	await _until(func() -> bool: return _probe.own_place(GUEST).distance_to(_lot(AHEAD)) < 0.5)
 	(_probe as BookProbe).put_aside_hats_and_beards.rpc_id(_net.peer_at(GUEST), _lot(AHEAD) + Vector3(6.0, 0.6, 0.0))
 	_drop(CarryHands.of(_probe.crew().wizard_at(GUEST)).global_transform * Vector3(0.0, 0.5, -1.1))
-	await _wait(0.5)
+	await _shows(GUEST, "prompt", "[E] Pegar o Grimório")
 	await _tap(GUEST, KEY_E)
 	await _held_by(GUEST, "the guest has the grimoire")
 	inspector.put(_lot(POST))

@@ -1,4 +1,4 @@
-extends RoomCheck # order: 43 # green: ^GUESTS SUMMARY: [1-9][0-9]* passed, 0 failed
+extends RoomCheck # seconds: 19 # green: ^GUESTS SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Guests reach each other without the host in between, and nobody else gets in.
 ## Steam is not here: rooms run over ENet, and the games of this process call each
 ## other through a stand-in for Steam's calls. That the real ones go through the

@@ -1,4 +1,4 @@
-extends RoomCheck # order: 17 # green: ^REJOIN SUMMARY: [1-9][0-9]* passed, 0 failed
+extends RoomCheck # seconds: 17 # green: ^REJOIN SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Dropping out of a match and coming back, over real ENet sockets: several games in
 ## this process, where a crash is a game that stops answering.
 ## Intent: docs/PROGRESS.md M1.7 "cliente que cai volta para o assento dele na mesma

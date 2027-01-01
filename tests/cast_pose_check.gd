@@ -1,4 +1,4 @@
-extends SceneTree # green: ^CAST POSES PASS$
+extends SceneTree # seconds: 5 # green: ^CAST POSES PASS$
 ## Issue 114: the four spells must read as different gestures even without effects or sound.
 
 const WIZARD: PackedScene = preload("res://scenes/player/wizard_player.tscn")

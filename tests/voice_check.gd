@@ -1,4 +1,4 @@
-extends VoiceGamesCheck # order: 38 # green: ^VOICE SUMMARY: [1-9][0-9]* passed, 0 failed
+extends VoiceGamesCheck # seconds: 65 # green: ^VOICE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Issue 100: after choosing push-to-talk by gamepad, name its button, not the keyboard key.
 ## Players talk in real games on this computer: this process hosts, one guest is
 ## there from the start and another arrives in the middle of a sentence.

@@ -1,4 +1,4 @@
-extends LootGamesCheck # order: 50 # green: ^MAGNET SUMMARY: [1-9][0-9]* passed, 0 failed
+extends LootGamesCheck # seconds: 30 # green: ^MAGNET SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players on the island of the night with Ímã Caótico: a guest copies it, brings the
 ## metal that lies around, runs the host over with a shopping cart, finds out what it does
 ## not reach and calls a mine.

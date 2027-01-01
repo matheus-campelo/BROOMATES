@@ -1,4 +1,4 @@
-extends SceneTree # order: 1 # green: ^SUMMARY: [1-9][0-9]* passed, 0 failed
+extends SceneTree # seconds: 4 # green: ^SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Medicao numerica do WizardArmModifier (passe de vida dos bracos):
 ## esqueleto sintetico com rest identidade, pose resetada a cada passo
 ## (como a animacao faz) e _step/_apply chamados direto c/ dt fixo.

@@ -1,4 +1,4 @@
-extends "res://tests/hub_terminals_check.gd" # order: 69 # green: ^DAILY EXPEDITION SUMMARY: [1-9][0-9]* passed, 0 failed
+extends "res://tests/hub_terminals_check.gd" # seconds: 54 # green: ^DAILY EXPEDITION SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two groups that never met pick the Daily Expedition on the same day: the same island, loot,
 ## enemies and route for both, for one night, which then counts like any other. Whoever enters
 ## on the way finds it too, and the radio tells them nothing else.

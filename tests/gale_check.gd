@@ -1,4 +1,4 @@
-extends GustGamesCheck # order: 66 # green: ^GALE SUMMARY: [1-9][0-9]* passed, 0 failed
+extends GustGamesCheck # seconds: 135 # green: ^GALE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players and then a third on the route of the gale: the same clouds as any night blow
 ## harder on the way, and others blow at the edges of the island, on who flies and on who
 ## walks, one after the other and never into the abyss.

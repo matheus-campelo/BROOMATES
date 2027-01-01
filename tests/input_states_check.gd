@@ -1,4 +1,4 @@
-extends RoomCheck # order: 23 # green: ^INPUT STATES SUMMARY: [1-9][0-9]* passed, 0 failed
+extends RoomCheck # seconds: 25 # green: ^INPUT STATES SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Presses real keys and gamepad buttons and looks at what the wizard does with them
 ## before, during and after each change of state.
 ## Intent: docs/CONTRACTS.md 2.3, "nenhum input vaza entre estados", with a test for

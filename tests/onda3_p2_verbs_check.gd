@@ -1,4 +1,4 @@
-extends SceneTree # order: 15 # green: ^ONDA3_P2_VERBS: PASS
+extends SceneTree # seconds: 11 # green: ^ONDA3_P2_VERBS: PASS
 ## Prova focada Onda 3 (armadilha E + verbo P2): device correto nos
 ## gamepads, E so embarca o P1 e Enter so o P2 (assento amarrado mesmo
 ## embarcando primeiro), campainha em voo com som/VFX, ajuda no tombo

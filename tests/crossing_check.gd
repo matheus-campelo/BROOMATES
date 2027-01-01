@@ -1,4 +1,4 @@
-extends GustGamesCheck # order: 65 # green: ^CROSSING SUMMARY: [1-9][0-9]* passed, 0 failed
+extends GustGamesCheck # seconds: 66 # green: ^CROSSING SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players on the way to the island, then a third who enters late, and all see the same: a
 ## ring pushes them, debris rocks them, clouds blow them aside, the winch takes a balloon chest.
 ## Intent: docs/PROGRESS.md M2.11 ("anéis de corrente que impulsionam quem alinha, destroços

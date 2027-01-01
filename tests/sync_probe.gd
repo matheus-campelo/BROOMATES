@@ -244,7 +244,7 @@ func games_showing(wizards: int) -> int:
 		return (_report(viewer)["wizards"] as Dictionary).size() == wizards).size()
 
 
-## How often a game showed a wizard being put back, all games together.
-func returns() -> int:
-	return range(4).reduce(func(total: int, viewer: int) -> int:
+## How often a wizard was shown being put back, all of these games together.
+func returns(viewers: Array = range(4)) -> int:
+	return viewers.reduce(func(total: int, viewer: int) -> int:
 		return total + int(_report(viewer)["returns"]), 0)

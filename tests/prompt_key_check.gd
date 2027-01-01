@@ -1,4 +1,4 @@
-extends RoomCheck # green: ^PROMPT KEY SUMMARY: [1-9][0-9]* passed, 0 failed
+extends RoomCheck # seconds: 10 # green: ^PROMPT KEY SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Reads the prompt on the screen, presses the key it names and looks at what happened,
 ## where two things are within reach at once.
 ## Intent: "The prompt must always say what the key does", the fix of a prompt that offered
