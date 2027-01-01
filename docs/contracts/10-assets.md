@@ -92,6 +92,8 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Import:** arquivos `*.import` e `*.uid` sempre versionados; binários (png/glb/gltf/wav/ogg) via Git LFS (`.gitattributes`). Exceção: `char_wizard.glb` e `char_wizard_atlas_1024_p1.png` (decisão do Matheus, PR #20), `tests/voice_sample.wav` e `tests/room_typing.wav` são arquivos comuns, nomeados no `.gitattributes`.
 - **Silhueta a 25 m (M4.3b):** `verify_assets.py --silhouette` (uso no topo do arquivo) desenha em preto, com a câmera do jogo em 1080p, o mago, as criaturas, as vassouras, os chapéus e as barbas, de frente, de lado e em 3/4.
   Avisa quando duas peças do mesmo tipo cobrem mais de 80 % da mesma forma. Rode com todas as do tipo ao mudar uma.
+- **Faces para fora:** `verify_assets.py` reprova a peça fechada com as faces viradas para dentro.
+  A parede de dentro de uma peça oca e a superfície aberta, vista dos dois lados, estão certas.
 - Greybox usa primitivas do Godot com o material base toy; arte final substitui mantendo colisão, layers e conectores idênticos.
   Uma forma do Godot só fica em `scenes/` com o motivo escrito em `KEPT`, de `tests/hub_art_tests.gd`.
 - **Squash & stretch (M2.7d):** só o `WizardModel` muda de escala, no salto, no pouso e, de leve, a cada passo (`SquashStretch`).

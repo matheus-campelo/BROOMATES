@@ -129,7 +129,7 @@ def awning(wide, deep, stripes, lean, torn=None):
         outline = [(each / 2, 0.03), (-each / 2, 0.03)]
         for side in (-1, 1):
             outline += [(side * each / 4 - each / 4 * math.cos(math.pi * k / 5), -0.3 - 0.17 * math.sin(math.pi * k / 5)) for k in range(6)]
-        edge = slab(outline[::-1], 0.05, front, tone, bevel=0.0, turn=(-lean, 0, roll))
+        edge = slab(outline, 0.05, front, tone, bevel=0.0, turn=(-lean, 0, roll))
         smooth_to(edge, 40)
         parts += [block((each, 0.06, deep), (x, 0, 0), tone, turn=(tip, 0, roll)), edge]
     arms = max(2, round(wide / 3.1) + 1)

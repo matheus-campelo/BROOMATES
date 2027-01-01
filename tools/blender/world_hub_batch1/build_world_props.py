@@ -99,11 +99,11 @@ def build_prop_skylight_shop():
     roof_parts.append(make_cyl("ac_fan", 0.34, 0.14, (-2.35, -2.25, 4.06), "tile_cold_dark", mat_key="metal", vertices=12, bevel=0.01))
 
     # Solid CONTINUOUS striped front awning (ZERO gaps between slats!) + valance + iron tie-rods
-    sign_parts.append(make_box("awning_backing", (7.10, 1.24, 0.06), (0.0, 3.65, 2.40), "tile_cold_dark", bevel=0.015, rot=(math.radians(20), 0.0, 0.0)))
+    sign_parts.append(make_box("awning_backing", (7.10, 1.24, 0.06), (0.0, 3.65, 2.40), "tile_cold_dark", bevel=0.015, rot=(math.radians(-20), 0.0, 0.0)))
     for ai in range(7):
         ax = -3.0 + ai * 1.0
         tone = "red_promo" if ai % 2 == 0 else "cream_light"
-        sign_parts.append(make_box(f"awning_{ai}", (1.02, 1.26, 0.10), (ax, 3.66, 2.52), tone, bevel=0.015, rot=(math.radians(20), 0.0, 0.0)))
+        sign_parts.append(make_box(f"awning_{ai}", (1.02, 1.26, 0.10), (ax, 3.66, 2.52), tone, bevel=0.015, rot=(math.radians(-20), 0.0, 0.0)))
         sign_parts.append(make_box(f"valance_{ai}", (1.02, 0.08, 0.22), (ax, 4.24, 2.24), tone, bevel=0.012))
     for rx in (-3.1, -1.0, 1.0, 3.1):
         sign_parts.append(make_tube(f"awn_rod_{rx}", [(rx, 3.12, 2.98), (rx, 4.18, 2.34)], 0.025, "tile_cold_dark", mat_key="metal"))

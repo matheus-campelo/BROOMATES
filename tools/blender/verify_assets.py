@@ -46,6 +46,9 @@ MODULE_CONNECTORS: dict[str, list[str]] = {
     "module_10_loading_dock": ["Connector_South", "Connector_West"],
 }
 
+# A flag of two faces back to back is closed but holds nothing, so its volume is only rounding.
+FLAT_PART_M3 = 1e-6
+
 BEAUTY_TILE_PX = 448
 SILHOUETTE_DISTANCE_M = 25.0
 # The player's camera (docs/CONTRACTS.md, 72 degrees tall) at 1080p, so one pixel here is one pixel on screen.
@@ -126,7 +129,7 @@ def get_budget_for_stem(stem: str) -> tuple[int, str]:
         return 12000, "broom"
     if stem.startswith("enemy_"):
         return 5000, "enemy"
-    if stem in ("hub_dock_island", "hub_ground") or stem.startswith("module_"):
+    if stem in ("hub_dock_island", "hub_ground", "market_walkway", "menu_home") or stem.startswith("module_"):
         return 60000, "module"
     if stem in ("prop_hat_house", "prop_skylight_shop", "hub_office"):
         return 40000, "building"
@@ -171,6 +174,43 @@ def check_scales(objs: list[bpy.types.Object], errors: list[str]) -> None:
             errors.append(f"Negative/zero scale on '{obj.name}': ({sx:.3f}, {sy:.3f}, {sz:.3f})")
         elif abs(sx - 1.0) > 1e-3 or abs(sy - 1.0) > 1e-3 or abs(sz - 1.0) > 1e-3:
             errors.append(f"Unapplied non-unit scale on '{obj.name}': ({sx:.3f}, {sy:.3f}, {sz:.3f})")
+
+
+def check_winding(meshes: list[bpy.types.Object], errors: list[str]) -> None:
+    """Finds closed parts whose faces look inward. Inside a bigger part that is right: a hollow one's inner wall."""
+    for obj in meshes:
+        # The file splits a corner for each normal and UV, so the place says which faces touch.
+        places = [tuple(round(c, 4) for c in vert.co) for vert in obj.data.vertices]
+        faces = [tuple(places[i] for i in tri.vertices) for tri in obj.data.loop_triangles]
+        faces = [face for face in faces if len(set(face)) == 3]
+        at_place: dict[tuple[float, ...], list[int]] = {}
+        for index, face in enumerate(faces):
+            for place in face:
+                at_place.setdefault(place, []).append(index)
+        closed: list[tuple[float, Vector, Vector]] = []
+        while at_place:
+            part: set[int] = set()
+            reached = [next(iter(at_place))]
+            while reached:
+                for index in at_place.pop(reached.pop(), ()):
+                    if index not in part:
+                        part.add(index)
+                        reached.extend(faces[index])
+            corners = [faces[index] for index in part]
+            edges = {edge for a, b, c in corners for edge in ((a, b), (b, c), (c, a))}
+            if any((b, a) not in edges for a, b in edges):
+                continue
+            volume = sum(Vector(a).dot(Vector(b).cross(Vector(c))) for a, b, c in corners) / 6.0
+            points = list(zip(*(place for face in corners for place in face)))
+            closed.append((volume, Vector(map(min, points)), Vector(map(max, points))))
+        for volume, low, high in closed:
+            inner_wall = any(
+                other > -volume and all(low[i] >= o_low[i] and high[i] <= o_high[i] for i in range(3))
+                for other, o_low, o_high in closed
+            )
+            if volume < -FLAT_PART_M3 and not inner_wall:
+                middle = [round(c, 2) for c in (low + high) * 0.5]
+                errors.append(f"Part of '{obj.name}' at {middle} is wound inside out ({volume:.6f} m3)")
 
 
 def check_wizard(objs: list[bpy.types.Object], errors: list[str], warnings: list[str]) -> dict[str, Any]:
@@ -482,6 +522,7 @@ def audit_single_glb(
         errors.append("Geometry has 0 triangles")
 
     check_scales(objs, errors)
+    check_winding(meshes, errors)
     budget, category = get_budget_for_stem(stem)
     if total_tris > budget:
         errors.append(f"Tri count {total_tris} exceeds {category} budget {budget}")

@@ -13,9 +13,11 @@ import bmesh
 import bpy
 from mathutils import Euler, Matrix, Vector
 
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "world_hub_batch1"))
 
 import mesh_kit  # noqa: E402
+import winding  # noqa: E402
 
 MODELS_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..", "assets", "models"))
 TO_BLENDER = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
@@ -135,7 +137,7 @@ def cluster(lobes, most_tris, tone, floor_y, mat="matte"):
 def face_out(obj):
     mesh = bmesh.new()
     mesh.from_mesh(obj.data)
-    bmesh.ops.recalc_face_normals(mesh, faces=mesh.faces)
+    winding.face_out(mesh)
     mesh.to_mesh(obj.data)
     mesh.free()
 
