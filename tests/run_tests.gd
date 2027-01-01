@@ -42,6 +42,7 @@ func _run_all() -> void:
 	await IslandBuilderTests.new().run(self, _assert_equal)
 	MeshMergeTests.new().run(self, _assert_equal)
 	MeshBendTests.new().run(self, _assert_equal)
+	MannequinPoseTests.run(self, _assert_equal)
 	RouteChoiceTests.run(_assert_equal)
 	CrossingLayoutTests.run(_assert_equal)
 	CosmeticsTests.run(self, _assert_equal)

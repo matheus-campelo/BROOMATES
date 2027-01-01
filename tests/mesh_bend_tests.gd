@@ -17,9 +17,9 @@ func run(tree: SceneTree, equal: Callable) -> void:
 		var skeleton: Skeleton3D = model.find_children("*", "Skeleton3D", true, false)[0] as Skeleton3D
 		for bone: int in skeleton.get_bone_count():
 			skeleton.set_bone_pose_rotation(bone, BENT * skeleton.get_bone_pose_rotation(bone))
-		var before: PackedVector3Array = _bent_points(skeleton, skeleton.get_children())
+		var before: PackedVector3Array = bent_points(skeleton, skeleton.get_children())
 		MeshMerge.merge_bent(skeleton, 0.0)
-		var after: PackedVector3Array = _bent_points(skeleton, skeleton.get_children())
+		var after: PackedVector3Array = bent_points(skeleton, skeleton.get_children())
 		equal.call([skeleton.get_child_count(), _same_pose(before, after)], [1, true],
 				"%s is one mesh whose points go where they went" % model.name)
 		model.free()
@@ -47,7 +47,7 @@ func _test_body_shadow(tree: SceneTree, equal: Callable) -> void:
 	if shadows.size() == 1:
 		var shadow: MeshInstance3D = shadows[0] as MeshInstance3D
 		equal.call([shadow.mesh.get_surface_count(), shadow.get_node(shadow.skeleton) == skeleton,
-				_same_pose(_bent_points(skeleton, body), _bent_points(skeleton, shadows))],
+				_same_pose(bent_points(skeleton, body), bent_points(skeleton, shadows))],
 				[1, true, true], "One shadow surface follows the running wizard's body")
 	wizard.free()
 
@@ -62,7 +62,7 @@ func _same_pose(before: PackedVector3Array, after: PackedVector3Array) -> bool:
 
 
 ## Where the graphics card puts every point. The engine's own way to ask needs one.
-func _bent_points(skeleton: Skeleton3D, parts: Array[Node]) -> PackedVector3Array:
+static func bent_points(skeleton: Skeleton3D, parts: Array[Node]) -> PackedVector3Array:
 	var points: PackedVector3Array = []
 	for node: Node in parts:
 		var piece: MeshInstance3D = node as MeshInstance3D
