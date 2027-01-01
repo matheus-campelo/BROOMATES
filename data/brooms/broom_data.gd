@@ -84,7 +84,7 @@ const SEATS: CrewSeats = preload("res://data/brooms/crew_seats.tres")
 @export_multiline var pitch: String
 
 
-## The kit, ready to go on a broom or a stand. The basket is a mesh of its own, to lean.
+## The kit, ready to go on a broom. The basket is a mesh of its own, to lean.
 func make_kit() -> Node3D:
 	var made: Node3D = kit.instantiate() as Node3D
 	var basket: Node3D = made.get_node(^"Model/Basket") as Node3D

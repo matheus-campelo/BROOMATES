@@ -31,9 +31,6 @@ const SHOW_M: float = 20.0
 func _ready() -> void:
 	add_to_group(GROUP)
 	MeshMerge.merge(self, [_model])
-	_model.add_child(broom.make_kit())
-	for part: Node in _model.find_children("*", "GeometryInstance3D", true, false):
-		(part as GeometryInstance3D).visibility_range_end = SHOW_M
 	_title.text = broom.display_name
 	_pitch.text = broom.pitch
 	_economy.progress_changed.connect(_write)
@@ -42,6 +39,15 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_model.rotate_y(TURN_RATE * delta)
+
+
+## Joined whole: nothing leans on a stand, and the home has few draw calls to spare.
+func show_broom() -> void:
+	var model: Node3D = broom.kit.instantiate() as Node3D
+	MeshMerge.merge(model)
+	_model.add_child(model)
+	for part: Node in _model.find_children("*", "GeometryInstance3D", true, false):
+		(part as GeometryInstance3D).visibility_range_end = SHOW_M
 
 
 func stamp() -> void:

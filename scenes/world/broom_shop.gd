@@ -24,6 +24,7 @@ var _stands: Array[BroomStand] = []
 func _ready() -> void:
 	_stands.assign(get_tree().get_nodes_in_group(BroomStand.GROUP))
 	for stand: BroomStand in _stands:
+		stand.show_broom()
 		stand.point.confirmed.connect(func() -> void:
 			request_broom.rpc_id(NetworkManagerNode.HOST_ID, stand.broom.id))
 	_economy.progress_changed.connect(_fit)
