@@ -73,6 +73,7 @@ import os
 import sys
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(SCRIPT_DIR, "..", "..", ".."))
@@ -335,8 +336,18 @@ for side in (1, -1):
 
 mouth = meshes['nose_mouth'].data
 mouth_o, grimace = (mouth.shape_keys.key_blocks[n].data for n in ('mouth_o', 'effort_grimace'))
-O_AT = np.array([0.0, 0.335, 0.962])
+# The O lies on the slope of the face, and its edge runs back into the skin: in a tumble the
+# beard flies off, and a mouth that stands clear of the chin would hang in the air.
+O_AT = np.array([0.0, 0.249, 0.987])
+O_SLOPE = 0.36
 O_RADIUS = 0.060
+face = BVHTree.FromObject(meshes['head'], bpy.context.evaluated_depsgraph_get())
+
+
+def skin_y(x, z):
+    return face.ray_cast(Vector((x, 1.0, z)), Vector((0.0, -1.0, 0.0)))[0].y
+
+
 for idx, pts, u, v in parts_of(meshes['nose_mouth']):
     x, y, z = pts.T
     if z.mean() > 1.06:                                     # the nose, as it came
@@ -344,8 +355,9 @@ for idx, pts, u, v in parts_of(meshes['nose_mouth']):
     half = (pts.max(axis=0) - pts.min(axis=0)) / 2
     mid = (pts.max(axis=0) + pts.min(axis=0)) / 2
     o, strain = pts.copy(), pts.copy()
+    rim = np.zeros(len(x))
     if u > 0.38:                                            # the two buck teeth
-        o[:] = np.stack([x * 0.62, O_AT[1] - 0.004 + (y - mid[1]) * 0.6,
+        o[:] = np.stack([x * 0.62, (y - mid[1]) * 0.6 - 0.004,
                          O_AT[2] + O_RADIUS * 0.62 + (z - mid[2]) * 0.55], axis=1)
         near = (np.abs(x) - 0.004) / 0.052                  # clenched: a full row, edge to edge
         strain[:] = np.stack([np.sign(x) * (0.002 + near * 0.098), y + 0.022 - 0.03 * near ** 2,
@@ -355,7 +367,7 @@ for idx, pts, u, v in parts_of(meshes['nose_mouth']):
         thick = (z - np.polyval(smile, x)) / np.hypot(1.0, np.polyval(np.polyder(smile), x))
         turn = -np.pi / 2 + x / half[0] * np.radians(174.0)
         out = O_RADIUS - thick * 1.1
-        o[:] = np.stack([out * np.cos(turn), O_AT[1] + (y - np.polyval(deep, x)) * 1.1,
+        o[:] = np.stack([out * np.cos(turn), (y - np.polyval(deep, x)) * 1.1,
                          O_AT[2] + out * np.sin(turn)], axis=1)
         strain[:, 2] = 0.917 + thick + 0.012 * (x / half[0]) ** 2
         strain[:, 1] += 0.012
@@ -363,16 +375,20 @@ for idx, pts, u, v in parts_of(meshes['nose_mouth']):
         way = np.stack([(x - mid[0]) / half[0], (z - mid[2]) / half[2]], axis=1)
         far = np.minimum(np.hypot(*way.T), 1.0)
         turn = np.arctan2(way[:, 1], way[:, 0])
-        if half[0] > 0.15:                                  # the frame: a funnel back to the face
+        if half[0] > 0.15:                                  # the frame: from the lip back into the skin
             rim = (far - far.min()) / (1.0 - far.min())
-            out, at_y = O_RADIUS + 0.02 * rim, O_AT[1] - 0.006 - 0.12 * rim
+            out, at_y = O_RADIUS + 0.012 * rim, np.full(len(x), -0.006)
         else:
             small = half[0] < 0.08
             out = O_RADIUS * (0.6 if small else 1.0) * far
-            at_y = np.full(len(x), O_AT[1] - (0.012 if small else 0.018)) + (y - mid[1]) * 0.1
+            at_y = np.full(len(x), -0.008 if small else -0.013) + (y - mid[1]) * 0.1
         o[:] = np.stack([out * np.cos(turn), at_y,
                          O_AT[2] + out * np.sin(turn) - (0.02 if half[0] < 0.08 else 0.0)], axis=1)
         strain[:, 2] = 0.962 + (z - mid[2]) * 0.8
+    o[:, 1] += O_AT[1] + O_SLOPE * (o[:, 2] - O_AT[2])
+    for p, back in zip(o, rim):
+        if back > 0.0:
+            p[1] += back * (skin_y(p[0], p[2]) - 0.01 - p[1])
     for i, p, q in zip(idx, o, strain):
         mouth_o[i].co = Vector(p)
         grimace[i].co = Vector(q)
@@ -383,18 +399,18 @@ for idx, pts, u, v in parts_of(meshes['nose_mouth']):
 beard.shape_key_add(name='Basis', from_mix=False)
 open_beard = beard.shape_key_add(name='mouth_o', from_mix=False)
 chin = bpy.data.objects['wizard_rig'].data.bones['BeardBone'].head_local
-HOLE, HOLE_REACH, HOLE_TALL = 0.10, 0.20, 1.55
+HOLE_Z, HOLE, HOLE_REACH, HOLE_TALL = 0.972, 0.105, 0.21, 1.7
 for v, key in zip(beard.data.vertices, open_beard.data):
     x, y, z = v.co
     if y < 0.05:
         continue
-    up = (z - O_AT[2]) / HOLE_TALL
+    up = (z - HOLE_Z) / HOLE_TALL
     off = math.hypot(x, up)
     if 0.0 < off < HOLE_REACH:
         wide = HOLE / off + 1.0 - HOLE / HOLE_REACH
         x, up = x * wide, up * wide
-    near = smoothstep(0.32, 0.16, math.hypot(v.co.x, v.co.z - O_AT[2]))
-    key.co = Vector((x, y, O_AT[2] + up * HOLE_TALL - math.sin(math.radians(22.0)) * (y - chin.y) * near))
+    near = smoothstep(0.32, 0.16, math.hypot(v.co.x, v.co.z - HOLE_Z))
+    key.co = Vector((x, y, HOLE_Z + up * HOLE_TALL - math.sin(math.radians(25.0)) * (y - chin.y) * near))
 open_beard.value = 0.0
 
 # ------------------------------------------------- 5. aba do chapeu: onda + bevel
