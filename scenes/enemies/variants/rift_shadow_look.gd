@@ -4,8 +4,11 @@ extends Node3D
 ##
 ## Tree: RiftShadow (BaseEnemy) > Visual (this) > Model (enemy_rift_shadow.glb), Gloom (OmniLight3D)
 
+const SHADOW: ShaderMaterial = preload("res://assets/materials/rift_shadow.tres")
 const SHOW_M: float = 90.0
 const WHISPER_S: float = 3.0
+## The longest wave of the material's shader, in its stream_m.
+const LONGEST_WAVE: float = 1.6
 const FLOAT_M: float = 0.14
 const SWAY_RAD: float = 0.07
 ## Two turns that never line up.
@@ -25,13 +28,21 @@ var _dimmed: float = 0.0
 @onready var _gloom: OmniLight3D = $Gloom
 @onready var _gloom_energy: float = _gloom.light_energy
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
+@onready var _drawn: MeshInstance3D = _join()
 
 
-## A shadow casts none, which is one draw call less.
-func _ready() -> void:
-	for piece: MeshInstance3D in $Model.find_children("*", "MeshInstance3D", true, false):
+## Its pieces as one mesh. A shadow casts none, which is one draw call less.
+func _join() -> MeshInstance3D:
+	var model: Node3D = $Model
+	for piece: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		piece.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	MeshMerge.merge($Model as Node3D, [], SHOW_M)
+	MeshMerge.merge(model, [], SHOW_M)
+	var joined: MeshInstance3D = model.get_child(-1) as MeshInstance3D
+	joined.material_override = SHADOW
+	# The engine's box for it does not know that the shader takes its limbs out of there.
+	var stream_m: float = SHADOW.get_shader_parameter(&"stream_m")
+	joined.extra_cull_margin = LONGEST_WAVE * stream_m
+	return joined
 
 
 func _process(delta: float) -> void:
@@ -46,3 +57,4 @@ func _process(delta: float) -> void:
 	rotation.z = sin(_out_s * RATES.y) * SWAY_RAD
 	scale = Vector3.ONE * lerpf(1.0, LIT_SCALE, _dimmed)
 	_gloom.light_energy = _gloom_energy * (1.0 - _dimmed)
+	_drawn.set_instance_shader_parameter(&"lit", _dimmed)
