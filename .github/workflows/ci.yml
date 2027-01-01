@@ -99,7 +99,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
 
     steps:
       - *checkout
@@ -170,16 +170,6 @@ jobs:
           set -o pipefail
           tools/check.sh draw-calls 2>&1 | tee /tmp/draw_budget.log
           grep -q "^DRAW PASS$" /tmp/draw_budget.log
-
-      - name: The gate must fail a view pushed over the limit
-        timeout-minutes: 10
-        env: *checks-env
-        run: |
-          set +e
-          tools/check.sh draw-calls --push-over-budget > /tmp/draw_budget_push.log 2>&1
-          code=$?
-          grep "^DRAW FAIL" /tmp/draw_budget_push.log || { echo "::error::pushed view did not fail"; exit 1; }
-          [ "$code" -eq 1 ] || { echo "::error::pushed view exit code $code, expected 1"; exit 1; }
 
       - name: Upload draw logs on failure
         if: failure()

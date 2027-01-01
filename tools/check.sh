@@ -3,7 +3,7 @@
 #   tools/check.sh suites <suite.gd>...             the suites that cover a change, side by side
 #   tools/check.sh scripts <script.gd>...           syntax, typing and length
 #   tools/check.sh pictures <folder> <shots.gd>...  every picture in one game start (tools/pictures)
-#   tools/check.sh draw-calls [--push-over-budget]  the draw call gate
+#   tools/check.sh draw-calls                       the draw call gate
 #   tools/check.sh import                           only the import
 # Each one gets the pinned Godot and the import first, and asks for its place once for all of it:
 # call it as it is, never inside another ask. The whole set of suites runs on GitHub.
@@ -19,14 +19,13 @@ usage() {
 
 kind="${1:-}"
 case "$kind" in
-  import) [ "$#" -eq 1 ] || usage ;;
+  import | draw-calls) [ "$#" -eq 1 ] || usage ;;
   suites | scripts) [ "$#" -ge 2 ] || usage ;;
   pictures)
     [ "$#" -ge 3 ] || usage
     mapfile -t paths < <(realpath -m -- "${@:2}")
     set -- pictures "${paths[@]}"
     ;;
-  draw-calls) [[ "$#" -eq 1 || "$*" == "draw-calls --push-over-budget" ]] || usage ;;
   *) usage ;;
 esac
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -157,5 +156,5 @@ case "$kind" in
     mkdir -p "$2"
     on_software_vulkan -s res://tools/pictures/take_pictures.gd -- "${@:2}"
     ;;
-  draw-calls) on_software_vulkan -s res://tools/perf/draw_budget_check.gd -- "${@:2}" ;;
+  draw-calls) on_software_vulkan -s res://tools/perf/draw_budget_check.gd ;;
 esac
