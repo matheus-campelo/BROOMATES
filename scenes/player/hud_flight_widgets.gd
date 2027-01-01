@@ -88,7 +88,7 @@ func build(root_control: Control) -> void:
 	_place_bottom_left(_turbo_bar, -186.0, -168.0, 268.0)
 	root_control.add_child(_turbo_bar)
 	_denied_label = make_label("DeniedToast", 26, DENIED_COLOR)
-	_denied_label.add_theme_stylebox_override(&"normal", HudTheme.label_panel_style())
+	_denied_label.add_theme_stylebox_override(&"normal", HudTheme.critical_panel_style())
 	_denied_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_denied_label.set_anchors_preset(Control.PRESET_CENTER)
 	_denied_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
