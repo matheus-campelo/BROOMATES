@@ -35,13 +35,15 @@ static func place_seats(broom: Broom) -> Array[Node3D]:
 	return placed
 
 
-## A held item is kept out of the seats in use, only while the broom is anchored: one that
-## flies up would take the item with it.
+## A held item is kept out of the seats in use and of the parts on the nose, only while the
+## broom is anchored: one that flies up would take the item with it.
 static func block_carried_items(broom: Broom) -> void:
 	for index: int in MAX_SEATS:
 		var block: CollisionObject3D = broom.get_node("Seat%d/CarryBlock" % (index + 1)) as CollisionObject3D
 		block.collision_layer = CarryCollision.CARRY_BLOCK_MASK \
 				if broom.is_anchored() and index < broom.get_seat_count() else 0
+	(broom.get_node(^"NoseCarryBlock") as CollisionObject3D).collision_layer = \
+			CarryCollision.CARRY_BLOCK_MASK if broom.is_anchored() else 0
 
 
 ## Troca o layout (tamanho do grupo). Whoever sat in a seat that no longer exists

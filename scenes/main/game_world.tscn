@@ -98,6 +98,7 @@ transform = Transform3D(1.02, 0, 0, 0, 1.25, 0, 0, 0, 1, 0, -0.75, -0.1)
 [node name="Board" parent="GreyboxArena/SignTakeoff" instance=ExtResource("sign_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0.12)
 size = Vector2(3.2, 1.96)
+keeps_carried_items = true
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignTakeoff"]
 script = ExtResource("glyphs")
@@ -129,6 +130,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -0.1)
 [node name="Board" parent="GreyboxArena/SignRings" instance=ExtResource("sign_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.12)
 size = Vector2(3.2, 1.1)
+keeps_carried_items = true
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignRings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.25)

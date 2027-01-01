@@ -3,18 +3,24 @@ extends RefCounted
 ## Geometria anti-teleporte do carry (extraido de PlayerHands pelo teto de
 ## linhas): alvo clampado por raycast peito->hold, movimento do item com
 ## sweep da shape real (cast_motion) + um slide, e LOS do grab. Item nunca
-## atravessa world_static, interactable ou carry_block (CONTRACTS §1).
+## atravessa world_static, interactable, carry_block ou carry_under (CONTRACTS §1).
 
 ## world_static + interactable. Not the broom: its hull is lower than the chest, so the ray
 ## lands on top of it, and read as a wall that pulls the item into the wizard's body.
 const WORLD_MASK: int = 1 | 128
 const WALL_MARGIN: float = 0.035
-## carry_block: what only a carried item meets, the seats and seat signs of the broom.
+## carry_block: what only a carried item meets and goes over, the seats, seat signs, winch,
+## horn and raised shield of the broom.
 const CARRY_BLOCK_MASK: int = 1 << 12
-## What the item is swept against. Not the wall ray: a seat is lifted over, not backed off from.
-const SWEEP_MASK: int = WORLD_MASK | CARRY_BLOCK_MASK
-## How high over the chest a seat sign can reach, and a carried item rise to lie over it.
-const SIGNS_OVER_CHEST_M: float = 1.1
+## carry_under: what only a carried item meets and goes under, the boards of the arena signs,
+## which are too tall to lift anything over.
+const CARRY_UNDER_MASK: int = 1 << 13
+## What the item is swept against. Not the wall ray: these are passed, not backed off from.
+const SWEEP_MASK: int = WORLD_MASK | CARRY_BLOCK_MASK | CARRY_UNDER_MASK
+## How high over the chest the broom's shield reaches, the tallest that an item rises over.
+const BLOCKS_OVER_CHEST_M: float = 1.25
+## From the chest of a wizard down to their feet.
+const CHEST_HEIGHT: float = 1.0
 ## Taken for a body without a collision shape.
 const NO_SHAPE: AABB = AABB(Vector3(-0.15, -0.15, -0.15), Vector3(0.3, 0.3, 0.3))
 
@@ -67,15 +73,29 @@ func clamp_target(chest: Vector3, desired: Vector3) -> Vector3:
 	return chest + dir * clampf(plane_gap / denom, 0.0, dist)
 
 
-## How far up the item goes to be over what is lower than the chest, or over a seat and its
-## sign, and not in it. A cast passes by what the item is in where it starts: what is taller
+## How far up the item goes to be over what is lower than the chest, or over a part of the
+## broom, and not in it. A cast passes by what the item is in where it starts: what is taller
 ## stops it in sweep().
 func lift_over(chest: Vector3, target: Vector3) -> float:
-	return maxf(_lift_onto(chest.y, target, WORLD_MASK), lift_over_seats(chest, target))
+	return maxf(_lift_onto(chest.y, target, WORLD_MASK), lift_over_blocks(chest, target))
 
 
-func lift_over_seats(chest: Vector3, target: Vector3) -> float:
-	return _lift_onto(chest.y + SIGNS_OVER_CHEST_M, target, CARRY_BLOCK_MASK)
+func lift_over_blocks(chest: Vector3, target: Vector3) -> float:
+	return _lift_onto(chest.y + BLOCKS_OVER_CHEST_M, target, CARRY_BLOCK_MASK)
+
+
+## How far down the item goes to be under a board, and not in it: cast up from where it would
+## rest at the feet. Never down into what is there, such as a ledge: the board stops it then.
+func duck_under(chest: Vector3, target: Vector3) -> float:
+	var rise_m: float = target.y - (chest.y - CHEST_HEIGHT + _clearance_along(Vector3.UP))
+	if rise_m <= 0.0:
+		return 0.0
+	var safe: float = _cast_safe_fraction(
+		target + Vector3.DOWN * rise_m, Vector3.UP * rise_m, CARRY_UNDER_MASK)
+	if safe >= 1.0:
+		return 0.0
+	var drop_m: float = rise_m * (1.0 - safe) + WALL_MARGIN
+	return 0.0 if _lift_onto(chest.y, target + Vector3.DOWN * drop_m, WORLD_MASK) > 0.0 else drop_m
 
 
 func _lift_onto(from_y: float, target: Vector3, mask: int) -> float:

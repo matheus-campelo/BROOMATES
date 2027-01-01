@@ -4,6 +4,7 @@ extends Node3D
 ## else it says. The words take the size that the board has room for, so they never run over
 ## its edge nor over each other, whatever they come to say. The look is the scene's: wood
 ## (sign_board.tscn), promotion (sign_promo.tscn), paper (poster.tscn) or note (post_it.tscn).
+## A board of the arena, on its post, also keeps carried items out of itself.
 ##
 ## Tree: SignBoard (Node3D, in the group of MeshMerge.STILL), its back on the wall, facing +Z
 ##       |- Frame (MeshInstance3D), the model at the size of this board
@@ -28,6 +29,11 @@ const MIDDLE_M: float = 0.001
 		size = value
 		_stretch()
 		_write()
+## Whether an item in somebody's hands passes under it instead of through it.
+@export var keeps_carried_items: bool = false:
+	set(value):
+		keeps_carried_items = value
+		_stretch()
 ## Between the edge and the words.
 @export var margin_m: float = 0.14:
 	set(value):
@@ -72,6 +78,25 @@ func _stretch() -> void:
 	stretched.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 	stretched.surface_set_material(0, plain.surface_get_material(0))
 	($Frame as MeshInstance3D).mesh = stretched
+	if keeps_carried_items:
+		_block_carried_items(stretched.get_aabb())
+
+
+## A shape that only a carried item sees.
+func _block_carried_items(bounds: AABB) -> void:
+	var shape_node: CollisionShape3D = get_node_or_null(^"CarryBlock/Shape") as CollisionShape3D
+	if shape_node == null:
+		var block: StaticBody3D = StaticBody3D.new()
+		block.name = &"CarryBlock"
+		block.collision_layer = CarryCollision.CARRY_UNDER_MASK
+		block.collision_mask = 0
+		add_child(block)
+		shape_node = CollisionShape3D.new()
+		shape_node.name = &"Shape"
+		shape_node.shape = BoxShape3D.new()
+		block.add_child(shape_node)
+	(shape_node.shape as BoxShape3D).size = bounds.size
+	shape_node.position = bounds.get_center()
 
 
 func _write() -> void:

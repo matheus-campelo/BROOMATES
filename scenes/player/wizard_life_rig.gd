@@ -82,6 +82,11 @@ func reset() -> void:
 	if _arms != null:
 		_arms.reset()
 
+func reach(over_m: float) -> void:
+	if _arms != null:
+		_arms.reach(over_m)
+
+
 func feed(delta: float, body_position: Vector3, body_yaw: float, speed: float,
 		grounded: bool, hold_weight: int, seated: bool, tumbled: bool) -> void:
 	if delta > 0.0001 and _has_prev:

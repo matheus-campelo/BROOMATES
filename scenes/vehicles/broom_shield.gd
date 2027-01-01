@@ -18,6 +18,8 @@ var _tween: Tween = null
 
 @onready var _broom: Broom = get_parent() as Broom
 @onready var _lid: Node3D = $Lid
+## What a carried item sees of the raised lid.
+@onready var _carry_block: CollisionShape3D = $"../NoseCarryBlock/Shield"
 
 
 func _ready() -> void:
@@ -71,6 +73,7 @@ func _physics_process(delta: float) -> void:
 func _put_up() -> void:
 	_up_s = _broom.data.shield_time_s
 	_lid.visible = true
+	_carry_block.disabled = false
 	_lid.scale = Vector3.ONE * 0.1
 	_restart_tween().tween_property(_lid, ^"scale", Vector3.ONE, POP_S)
 	raised.emit()
@@ -78,6 +81,7 @@ func _put_up() -> void:
 
 func _put_away() -> void:
 	_up_s = 0.0
+	_carry_block.disabled = true
 	_cooldown_s = _broom.data.shield_cooldown_s
 	_restart_tween().tween_property(_lid, ^"scale", Vector3.ONE * 0.1, POP_S)
 	_tween.tween_callback(_lid.hide)

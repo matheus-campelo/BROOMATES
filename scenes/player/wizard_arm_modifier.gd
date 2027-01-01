@@ -54,6 +54,11 @@ func reset() -> void:
 	_arms = _solver.arms
 
 
+## The arms come down with an item that is held lower than usual.
+func reach(over_m: float) -> void:
+	_solver.reach_m = over_m
+
+
 ## `gait_phase` >= 0: fase real do clip (rad). `crouching` so alimenta
 ## o fallback de frequencia quando nao ha animator. `delta`: tempo desde o
 ## feed anterior.
