@@ -9,8 +9,9 @@ extends NightCheck # order: 70 # green: ^RADIO SUMMARY: [1-9][0-9]* passed, 0 fa
 
 const RISKY: Array[StringName] = [&"fragile_loot", &"blackout"]
 const NOTES: int = 7
-## Of one more modifier, or of the closing, after an announcement began.
-const NEXT_S: float = 8.0
+## For announcements one after another. They go by the time of the game, which on a slow computer
+## falls behind the clock that _until goes by.
+const IN_TURN_S: float = 60.0
 ## Longer than from one announcement to the next.
 const NO_MORE_S: float = 7.0
 
@@ -61,7 +62,7 @@ func _it_announces_the_route() -> void:
 	_equal([_heard, _on_screen()], [[words[0]], {words[0]: false}],
 			"off they go, and the first modifier is announced, in a caption that points nowhere")
 	_equal(_news(), "\n".join(words), "the boards have both")
-	await _until(func() -> bool: return _heard.size() == 2, NEXT_S)
+	await _until(func() -> bool: return _heard.size() == 2, IN_TURN_S)
 	_equal([_heard, _on_screen().keys()], [words, [words[1]]], "then the second, once the first is gone")
 	await create_timer(NO_MORE_S).timeout
 	_equal(_heard, words, "each only once")
@@ -113,7 +114,7 @@ func _enters(seconds_left: float, tell: Callable) -> void:
 	# The clock twice: once for everybody and once for who enters.
 	tell.call(func() -> void: _game.call_storm(seconds_left); _game.tell_storm(1),
 			NightRoutes.pick.bind(_choice(), 1, RISKY))
-	await _until(func() -> bool: return _heard.size() == 3, NEXT_S * 2.0)
+	await _until(func() -> bool: return _heard.size() == 3, IN_TURN_S)
 
 
 ## The clock of the host, second by second: the marks of the last minute and one between.

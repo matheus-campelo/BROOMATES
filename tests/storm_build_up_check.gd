@@ -9,11 +9,11 @@ extends NightCheck # green: ^STORM SUMMARY: [1-9][0-9]* passed, 0 failed
 
 const BLACKOUT: Environment = preload("res://assets/environments/blackout_env.tres")
 const IN_THE_LOT: Vector3 = Vector3(-4.0, 0.05, 9.0)
-## AudioMix takes 1.5 s to follow, and 3 s is a whole swing of the radios' pitch.
-const FOLLOW_S: float = 1.6
-const LISTEN_S: float = 3.0
-## The ambience loops, so no two takes of it are the same.
-const ALIKE: float = 0.15
+## AudioMix takes 1.5 s to follow and begins up to three frames late, each of 8 ticks at most.
+const FOLLOW_S: float = 2.0
+const ALIKE: float = 0.05
+## Far longer than a take, which a slow computer mixes late.
+const TAKE_S: float = 60.0
 
 var _radios: Array[AudioStreamPlayer3D] = []
 
@@ -96,24 +96,26 @@ func _air() -> Environment:
 
 
 ## How loud the ambience is, how far its peaks are above that, and how far the pitch of the
-## radios swings.
+## radios swings. It swells along its loop, so only takes of the whole loop are alike. That is
+## also longer than a swing of the radios.
 func _listen() -> Vector3:
 	await create_timer(FOLLOW_S).timeout
 	var bus: int = AudioServer.get_bus_index(&"Ambience")
+	var loop: AudioStreamPlayer = root.get_node(^"AudioManager").find_child("AmbienceLoop", true, false)
+	var count: int = int(loop.stream.get_length() * AudioServer.get_mix_rate())
 	var ear: AudioEffectCapture = AudioEffectCapture.new()
-	ear.buffer_length = LISTEN_S + 1.0
+	ear.buffer_length = loop.stream.get_length() + 1.0
 	AudioServer.add_bus_effect(bus, ear)
 	var pitches: Array[float] = []
-	var end: SceneTreeTimer = create_timer(LISTEN_S)
-	while end.time_left > 0.0:
-		await process_frame
+	await _until(func() -> bool:
 		pitches.append(_radios[0].pitch_scale)
+		return ear.get_frames_available() >= count, TAKE_S)
 	var peak: float = 0.0
 	var power: float = 0.0
-	var frames: PackedVector2Array = ear.get_buffer(ear.get_frames_available())
+	var frames: PackedVector2Array = ear.get_buffer(count)
 	AudioServer.remove_bus_effect(bus, AudioServer.get_bus_effect_count(bus) - 1)
 	for frame: Vector2 in frames:
 		peak = maxf(peak, absf(frame.x))
 		power += frame.x * frame.x
-	var loud: float = sqrt(power / maxi(frames.size(), 1))
+	var loud: float = sqrt(power / count)
 	return Vector3(loud, peak / maxf(loud, 0.000001), pitches.max() - pitches.min())
