@@ -68,6 +68,20 @@
 [ext_resource type="AudioStream" path="res://assets/audio/sfx_fan_wind.ogg" id="sfx_fan_wind"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx_conveyor_hum.ogg" id="sfx_conveyor_hum"]
 [ext_resource type="AudioStream" path="res://assets/audio/sfx_bell.ogg" id="sfx_bell"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_board.ogg" id="sfx_board"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_disembark.ogg" id="sfx_disembark"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_seat_swap.ogg" id="sfx_seat_swap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_anchor.ogg" id="sfx_anchor"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_anchor_release.ogg" id="sfx_anchor_release"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_shield_up.ogg" id="sfx_shield_up"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_shield_hit.ogg" id="sfx_shield_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_winch_fire.ogg" id="sfx_winch_fire"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_winch_catch.ogg" id="sfx_winch_catch"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_crane_lock.ogg" id="sfx_crane_lock"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_arcane_horn.ogg" id="sfx_arcane_horn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_squawk.ogg" id="sfx_squawk"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_cargo_lost.ogg" id="sfx_cargo_lost"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_turbo_loop.ogg" id="sfx_turbo_loop"]
 
 [sub_resource type="Resource" id="Recipe_footstep"]
 script = ExtResource("2_recipe")
@@ -289,11 +303,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_board"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_board")])
 id = &"board"
 display_name = "Embarcar"
 duration_sec = 0.55
 peak_target = 0.8
-volume_db = -8.0
+volume_db = -4.8
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.6
@@ -315,11 +330,12 @@ hit_interval_sec = 0.22
 
 [sub_resource type="Resource" id="Recipe_disembark"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_disembark")])
 id = &"disembark"
 display_name = "Desembarcar"
 duration_sec = 0.4
 peak_target = 0.75
-volume_db = -10.0
+volume_db = -6.9
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.6
@@ -341,11 +357,12 @@ hit_interval_sec = 0.18
 
 [sub_resource type="Resource" id="Recipe_turbo_loop"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_turbo_loop")])
 id = &"turbo_loop"
 display_name = "Turbo (loop)"
 duration_sec = 1.6
 peak_target = 0.8
-volume_db = -14.0
+volume_db = -10.3
 pitch_jitter = 0.0
 loop = true
 tone_amount = 0.35
@@ -394,11 +411,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_anchor"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_anchor")])
 id = &"anchor"
 display_name = "Pouso/ancora"
 duration_sec = 0.7
 peak_target = 0.88
-volume_db = -5.0
+volume_db = -5.8
 pitch_jitter = 0.03
 loop = false
 tone_amount = 0.7
@@ -420,11 +438,12 @@ hit_interval_sec = 0.13
 
 [sub_resource type="Resource" id="Recipe_anchor_release"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_anchor_release")])
 id = &"anchor_release"
 display_name = "Ancora solta"
 duration_sec = 0.45
 peak_target = 0.8
-volume_db = -8.0
+volume_db = -7.7
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.65
@@ -635,11 +654,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_seat_swap"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_seat_swap")])
 id = &"seat_swap"
 display_name = "Troca de assento"
 duration_sec = 0.34
 peak_target = 0.8
-volume_db = -9.0
+volume_db = -7.6
 pitch_jitter = 0.05
 loop = false
 tone_amount = 0.45
@@ -661,11 +681,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_shield_up"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_shield_up")])
 id = &"shield_up"
 display_name = "Escudo sobe"
 duration_sec = 0.42
 peak_target = 0.8
-volume_db = -9.0
+volume_db = -7.6
 pitch_jitter = 0.03
 loop = false
 tone_amount = 0.85
@@ -687,11 +708,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_shield_hit"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_shield_hit")])
 id = &"shield_hit"
 display_name = "Escudo apara"
 duration_sec = 0.6
 peak_target = 0.86
-volume_db = -7.0
+volume_db = -6.7
 pitch_jitter = 0.03
 loop = false
 tone_amount = 0.75
@@ -713,11 +735,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_squawk"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_squawk")])
 id = &"squawk"
 display_name = "Isca grasna"
 duration_sec = 0.46
 peak_target = 0.8
-volume_db = -8.0
+volume_db = -5.7
 pitch_jitter = 0.09
 loop = false
 tone_amount = 0.9
@@ -739,11 +762,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_winch_fire"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_winch_fire")])
 id = &"winch_fire"
 display_name = "Guincho dispara"
 duration_sec = 0.42
 peak_target = 0.84
-volume_db = -7.0
+volume_db = -5.0
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.55
@@ -765,11 +789,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_winch_catch"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_winch_catch")])
 id = &"winch_catch"
 display_name = "Gancho engata"
 duration_sec = 0.5
 peak_target = 0.86
-volume_db = -6.0
+volume_db = -7.4
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.8
@@ -791,11 +816,12 @@ hit_interval_sec = 0.11
 
 [sub_resource type="Resource" id="Recipe_crane_lock"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_crane_lock")])
 id = &"crane_lock"
 display_name = "Guindaste trava"
 duration_sec = 0.7
 peak_target = 0.8
-volume_db = -9.0
+volume_db = -6.6
 pitch_jitter = 0.02
 loop = false
 tone_amount = 0.9
@@ -817,12 +843,13 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_arcane_horn"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_arcane_horn")])
 id = &"arcane_horn"
 display_name = "Buzina Arcana"
 caption = "Buzina"
 duration_sec = 1.15
 peak_target = 0.88
-volume_db = -4.0
+volume_db = -1.6
 pitch_jitter = 0.02
 loop = false
 tone_amount = 1.0
@@ -1036,12 +1063,13 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_cargo_lost"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_cargo_lost")])
 id = &"cargo_lost"
 display_name = "Carga caiu do cesto"
 caption = "Carga caiu"
 duration_sec = 0.85
 peak_target = 0.88
-volume_db = -5.0
+volume_db = -6.9
 pitch_jitter = 0.03
 loop = false
 tone_amount = 0.7

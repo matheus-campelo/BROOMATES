@@ -15,11 +15,12 @@ import sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+import broom_sounds
 import sounds
 from dsp import RATE
 
 OUT = Path(__file__).resolve().parents[2] / "assets" / "audio"
-SOUNDS = sounds.SOUNDS
+SOUNDS = {**sounds.SOUNDS, **broom_sounds.SOUNDS}
 SHORT_SEC = 0.4
 TARGET_LUFS = -16.0
 TOLERANCE_LU = 0.5
