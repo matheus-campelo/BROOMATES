@@ -29,6 +29,7 @@ func _observe() -> Dictionary:
 		var aura: Node3D = enemy.get_node_or_null(^"SpellFloatAura") as Node3D
 		seen[enemies().number_of(enemy)] = {
 			"at": enemy.global_position,
+			"moment": _moment_of(enemy),
 			"kind": enemy.kind,
 			"state": enemy.state,
 			"floats": aura != null and aura.is_visible_in_tree(),
@@ -39,6 +40,12 @@ func _observe() -> Dictionary:
 	report["loose"] = _loose_pieces()
 	report["enemy_sounds"] = _played
 	return report
+
+
+## The time on the host's clock of what this game shows of it now: a guest's lags behind.
+func _moment_of(enemy: BaseEnemy) -> float:
+	var now: float = crew().get_clock()
+	return now if multiplayer.is_server() else enemy._buffer.sample(now, 0.0).time
 
 
 ## Where each game has the ones that are off a head, by whose they are: "2 hat".

@@ -74,7 +74,29 @@ func _it_crosses_walls() -> void:
 			"it comes straight through it (%.2f m off the line)" % off_m)
 	var pace: float = way[0].distance_to(way[-1]) / seconds
 	_equal(pace < WALK_MPS, true, "and slowly: whoever walks gets away (%.1f m/s)" % pace)
-	await _is_at(_shadow.global_position, "every game shows it in the same place")
+	# So far away again that it walks all the while: once it rests, a game that lags looks right.
+	_shadow.global_position = from
+	await _keeps_step("every game shows it in the same place at the same moment")
+
+
+## A guest's game shows it late, and later still on a busy computer, so while it walks no spot is
+## right in every game at once. Each game is held against where the host had the shadow at the
+## moment which that game shows.
+func _keeps_step(text: String) -> void:
+	var moments: Array[float] = []
+	var way: Array[Vector3] = []
+	var off_m: float = INF
+	var limit: int = Time.get_ticks_msec() + int(WAIT_SEC * 1000.0)
+	while off_m >= ALIKE_M and Time.get_ticks_msec() < limit:
+		await physics_frame
+		moments.append(_probe.crew().get_clock())
+		way.append(_shadow.global_position)
+		off_m = _shown.all_show("enemies").map(func(seen: Dictionary) -> float:
+			var here: Dictionary = seen.get(_number, {"moment": -INF})
+			if here["moment"] < moments[0]:
+				return INF
+			return way[moments.bsearch(here["moment"], false) - 1].distance_to(here["at"])).max()
+	_equal(off_m < ALIKE_M, true, "%s (%.2f m)" % [text, off_m])
 
 
 func _light_slows_it() -> void:
@@ -144,11 +166,15 @@ func _it_does_not_follow_them_home() -> void:
 	await _all_show("enemies", {}, "and is gone once they are home")
 
 
-## How fast it goes for the guest there, from 6 m away.
+## How fast it goes for the guest there, a second after it starts from 6 m away, whatever it did
+## before: it may be resting from a catch, with the guest on the ground, or on its way elsewhere.
 func _speed_beside(there: Vector3) -> float:
+	await _until(func() -> bool:
+		return _shadow._sated_s <= 0.0 and _probe.count(GUEST, "tumbled", true) == 0)
 	_put(GUEST, _lot(there))
 	_shadow.global_position = _lot(there + Vector3(0.0, 0.0, -6.0))
-	await _wait(1.0)
+	_shadow.velocity = Vector3.ZERO
+	await _ticks(Engine.physics_ticks_per_second)
 	return _shadow.velocity.length()
 
 
