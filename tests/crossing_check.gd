@@ -86,8 +86,7 @@ func _through_the_ring(turn: float) -> Array:
 	var way: Vector3 = Vector3.FORWARD.rotated(Vector3.UP, turn)
 	await _all_show("rushes", false, "no wind behind them yet")
 	var start: Vector3 = ring - way * RUN_M
-	_set_off(start, way)
-	await _see_the_broom_near(start)
+	await _set_off(start, way)
 	var tops: Array[float] = [0.0, 0.0]
 	var rushed: Dictionary[int, bool] = {}
 	await _until(func() -> bool:
@@ -95,7 +94,7 @@ func _through_the_ring(turn: float) -> Array:
 			tops[viewer] = maxf(tops[viewer], _shown.shown_by(viewer, "speed"))
 			if _shown.shown_by(viewer, "rushes"):
 				rushed[viewer] = true
-		return (_probe.broom().global_position - ring).dot(way) > RUN_M)
+		return _broom_shown().all(func(at: Vector3) -> bool: return (at - ring).dot(way) > RUN_M))
 	return [tops.min(), rushed.size()]
 
 
@@ -103,17 +102,22 @@ func _through_the_ring(turn: float) -> Array:
 func _a_push_stays_behind() -> void:
 	await _all_show("rushes", false, "no wind behind them yet")
 	var ring: Vector3 = _route.to_global(_route.data.ring_offsets()[FIRST_RING])
-	_set_off(ring - Vector3.FORWARD * RUN_M, Vector3.FORWARD)
+	await _set_off(ring - Vector3.FORWARD * RUN_M, Vector3.FORWARD)
 	await _until(func() -> bool: return _shown.shown_by(PILOT, "rushes"))
 	_arena.place(_probe.broom(), _route.global_position + Vector3.UP, BodySnapshot.Move.LAID_OUT)
 	await _ticks(5)
 	_equal(_shown.shown_by(PILOT, "rushes"), false, "whoever is brought back home leaves the push behind")
 
 
-## In the air there, already as fast as the pilot's key makes it.
+## In the air there, already as fast as the pilot's key makes it. It waits for every game to
+## show it there: a slow one would still show the last place while the flight is under way.
 func _set_off(there: Vector3, way: Vector3) -> void:
-	_arena.place(_probe.broom(), there, BodySnapshot.Move.LAID_OUT, Basis.looking_at(way))
-	_probe.broom().linear_velocity = way * _probe.broom().data.cruise_speed
+	var broom: Broom = _probe.broom()
+	_arena.place(broom, there, BodySnapshot.Move.LAID_OUT, Basis.looking_at(way))
+	broom.freeze = true
+	await _see_the_broom_near(there)
+	broom.freeze = false
+	broom.linear_velocity = way * broom.data.cruise_speed
 
 
 func _a_gust_is_announced_and_then_blows() -> void:
@@ -174,7 +178,7 @@ func _debris_rocks_them_and_takes_the_hats() -> void:
 	var piece: Vector3 = _shown.shown_by(PILOT, "debris_at")[0]
 	_press(OPERATOR, KEY_CTRL, false)
 	_press(PILOT, KEY_W, true)
-	_set_off(piece - Vector3.FORWARD * TO_DEBRIS_M, Vector3.FORWARD)
+	await _set_off(piece - Vector3.FORWARD * TO_DEBRIS_M, Vector3.FORWARD)
 	await _until(func() -> bool: return _hats() == 0)
 	_press(PILOT, KEY_W, false)
 	_press(OPERATOR, KEY_CTRL, true)

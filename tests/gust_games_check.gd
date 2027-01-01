@@ -28,7 +28,7 @@ func _enter_with(players: int) -> void:
 	_route = current_scene.get_node(^"Route") as Route
 
 
-## Until then the guest still shows the broom where it was, and looks around from there.
+## Until then the guest still shows the broom where it was, and looks and listens from there.
 func _see_the_broom_near(there: Vector3, within_m: float = NEAR_M) -> void:
 	await _until(func() -> bool: return _broom_shown().all(
 			func(at: Vector3) -> bool: return at.distance_to(there) < within_m))
@@ -46,7 +46,7 @@ func _blown_aside(what: String, gust: Gust) -> float:
 	var middle: Vector3 = gust.global_position + way * _route.data.gust_aside_m
 	_probe.broom().break_anchor()  # it moors by itself wherever it came down meanwhile
 	_arena.place(_probe.broom(), middle, BodySnapshot.Move.LAID_OUT)
-	await _all_show("captions", _shown.shown_by(PILOT, "captions"), "both heard the same clouds until now")
+	await _see_the_broom_near(middle, STILL_M)
 	var heading: float = _probe.broom().global_rotation.y
 	await _is_announced(what, gust, _broom_shown, middle)
 	await _until(func() -> bool: return _do_all_show(gust, CrossingProbe.RESTS))
