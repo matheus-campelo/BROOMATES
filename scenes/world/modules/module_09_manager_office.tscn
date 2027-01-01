@@ -36,7 +36,7 @@ size = Vector3(0.44, 0.26, 15.12)
 size = Vector3(0.3, 0.3, 15)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hood"]
-size = Vector3(4.7, 0.34, 0.86)
+size = Vector3(4.7, 0.34, 0.7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_cabinet"]
 size = Vector3(0.96, 1.7, 1.16)
@@ -164,7 +164,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 4.35, 0)
 shape = SubResource("BoxShape3D_beam")
 
 [node name="HoodSouthShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 8.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 8.11)
 shape = SubResource("BoxShape3D_hood")
 
 [node name="CabinetWest1Shape" type="CollisionShape3D" parent="Structure"]
