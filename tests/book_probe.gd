@@ -3,6 +3,10 @@ extends WinchProbe
 ## WinchProbe for grimoire_check: also tells what each game shows of the book, of the
 ## altars, of the contract in anybody's hands and of the hats that the group earned.
 
+## How an altar looks.
+const SPENT: String = "broken and out"
+const WHOLE: String = "whole and lit"
+
 
 func _observe() -> Dictionary:
 	var report: Dictionary = super()
@@ -27,6 +31,7 @@ func _observe() -> Dictionary:
 		"clock": clock.text if clock.is_visible_in_tree() else "",
 		"altars": altars.map(func(altar: SpellAltar) -> int: return altar.state),
 		"channels": altars.map(_shown_by),
+		"crystals": altars.map(_crystal_of),
 		"unlocked": (get_node(^"/root/EconomyManager") as EconomyManagerNode).cosmetics_unlocked,
 		"paused": get_tree().paused,
 	})
@@ -36,7 +41,7 @@ func _observe() -> Dictionary:
 ## What of a copy is seen and heard at that altar.
 func _shown_by(altar: Node) -> String:
 	var signs: PackedStringArray = []
-	if (altar.get_node(^"Beam") as Node3D).visible:
+	if (altar.get_node(^"Model/Beam") as Node3D).visible:
 		signs.append("light")
 	if (altar.get_node(^"AltarChannel") as AltarChannel).is_playing():
 		signs.append("energy")
@@ -44,6 +49,18 @@ func _shown_by(altar: Node) -> String:
 			func(sound: AudioStreamPlayer3D) -> bool: return sound.playing):
 		signs.append("sound")
 	return " ".join(signs)
+
+
+## The crystal and the runes tell the same story, or the altar is neither.
+func _crystal_of(altar: Node) -> String:
+	var model: Node = altar.get_node(^"Model")
+	var is_whole: bool = (model.get_node(^"Crystal") as Node3D).visible
+	var is_broken: bool = (model.get_node(^"Husk") as Node3D).visible
+	var out: int = ["rune_glow", "RuneRing"].filter(func(rune: String) -> bool:
+		return (model.get_node(rune) as MeshInstance3D).material_override == SpellAltar.COLD).size()
+	if is_broken and not is_whole and out == 2:
+		return SPENT
+	return WHOLE if is_whole and not is_broken and out == 0 else "neither"
 
 
 ## Of the falls in that player's game, which throws them its own way.

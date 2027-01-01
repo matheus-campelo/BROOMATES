@@ -1,4 +1,4 @@
-"""Render 2560x1440 studio beauty + 25m silhouette sheet for all 4 brooms & 7 hero/vehicle props."""
+"""Render 2560x1440 studio beauty + 25m silhouette sheet for all 4 brooms & 8 hero/vehicle props."""
 
 import math
 import os
@@ -24,16 +24,21 @@ PROPS = [
     ("prop_broom_seat.glb", 2.4, (math.radians(-18.0), 0.0, math.radians(142.0)), -2.85),
     ("prop_arcane_horn.glb", 3.6, (math.radians(-14.0), 0.0, math.radians(120.0)), -2.65),
     ("prop_bait_chicken.glb", 3.0, (math.radians(-12.0), 0.0, math.radians(142.0)), -2.80),
-    ("prop_grimoire.glb", 3.3, (math.radians(-12.0), 0.0, math.radians(-22.0)), -3.00),
-    ("prop_contract.glb", 3.4, (math.radians(-12.0), 0.0, math.radians(156.0)), -3.20),
-    ("prop_altar.glb", 1.55, (math.radians(-18.0), 0.0, math.radians(150.0)), -3.45),
+    ("prop_grimoire.glb", 1.35, (math.radians(38.0), 0.0, math.radians(-16.0)), -2.60),
+    ("prop_contract.glb", 1.5, (math.radians(-12.0), 0.0, math.radians(-24.0)), -1.95),
+    ("prop_book_stand.glb", 1.4, (math.radians(-18.0), 0.0, math.radians(-30.0)), -3.35),
+    ("prop_altar.glb", 0.85, (math.radians(-18.0), 0.0, math.radians(-30.0)), -3.35),
 ]
+
+# Light is mapped for its own fading material, off the palette, and would hide the altar.
+LIGHT_SHAFTS = {"Beam", "Beacon"}
+HIDDEN = LIGHT_SHAFTS | {"Thread", "Husk"}
 
 REQUIRED_SUBMESHES = {
     "prop_winch.glb": {"Bracket", "Drum", "Hook"},
     "prop_arcane_horn.glb": {"Clamp", "Bell", "Bulb"},
     "prop_bait_chicken.glb": {"Body", "Key"},
-    "prop_altar.glb": {"AltarPedestal", "rune_glow"},
+    "prop_altar.glb": {"AltarPedestal", "rune_glow", "RuneRing", "Crystal", "Husk", "Beam", "Thread"},
 }
 
 
@@ -132,7 +137,7 @@ def audit_glb(filename, added):
         tris_total += t
         max_sub_tris = max(max_sub_tris, t)
         assert t <= sub_limit, f"{filename} submesh '{o.name}' has {t} > {sub_limit} tris!"
-        if o.data.uv_layers:
+        if o.data.uv_layers and o.name not in LIGHT_SHAFTS:
             uvs = o.data.uv_layers.active.data
             for loop in uvs:
                 u, v = loop.uv.x, loop.uv.y
@@ -165,6 +170,7 @@ def import_and_place(filename, loc, scale_val, rot_euler, audit=True, black_mat=
     for o in added:
         if o.parent is None:
             o.parent = parent
+        o.hide_render = o.name in HIDDEN
         if black_mat is not None and o.type == "MESH":
             o.data.materials.clear()
             o.data.materials.append(black_mat)
@@ -207,8 +213,8 @@ def main():
             black_mat=black_mat,
         )
 
-    # Row 3: All 7 Hero & Vehicle Props
-    xs_props = [-7.1, -4.75, -2.4, 0.0, 2.35, 4.7, 7.1]
+    # Row 3: All 8 Hero & Vehicle Props
+    xs_props = [-7.35, -5.25, -3.15, -1.05, 1.05, 3.15, 5.25, 7.35]
     for (fname, sc, rot, pz), px in zip(PROPS, xs_props):
         import_and_place(fname, (px, 0.0, pz), sc, rot, audit=True)
 

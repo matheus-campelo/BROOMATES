@@ -3,10 +3,11 @@ extends BookGamesCheck # order: 29 # green: ^GRIMOIRE SUMMARY: [1-9][0-9]* passe
 ## book, copy spells from the altars, and let the book fall three times.
 ## Intent: docs/PROGRESS.md M2.4 "transcrição canaliza 3s com luz/som, 1 por altar por
 ## noite (altar apaga), leitura diegética sem pausar e sem menu em tela cheia; Grimório
-## caído flutua 60s com farol", M2.7d "canalização de 3s do altar com VFX", M2.6 for the
-## basket's prompt, docs/GDD.md 3.3 for what a copy is worth and who may rescue the book,
-## 6.3 for the hat that losing it can earn, and docs/CONTRACTS.md 7 for the night, the
-## coins and the quota that every game hears from the host, whoever enters later too.
+## caído flutua 60s com farol", M4.2a "altar apaga visualmente após uso", M2.7d
+## "canalização de 3s do altar com VFX", M2.6 for the basket's prompt, docs/GDD.md 3.3 for
+## what a copy is worth and who may rescue the book, 6.3 for the hat that losing it can
+## earn, and docs/CONTRACTS.md 7 for the night, the coins and the quota that every game
+## hears from the host, whoever enters later too.
 ## Run: godot --headless --path . --script res://tests/grimoire_check.gd
 
 const READER: int = 1
@@ -95,6 +96,7 @@ func _a_copy_takes_three_seconds_beside_the_altar() -> void:
 	_equal(absf(seconds - 3.0) < 0.1, true, "back there it takes the whole 3 s (%.2f)" % seconds)
 	await _all_show("altars", _by_altar({0: DARK}, LIT), "and that altar goes dark in every game")
 	await _all_show("channels", _by_altar({}, ""), "still and silent")
+	await _all_show("crystals", _by_altar({0: BookProbe.SPENT}, BookProbe.WHOLE), "its crystal broken and its runes out")
 	await _all_show("page", "Troca de Lugar\n1 carga · 70 moedas", "the spell is in the book")
 
 
@@ -113,6 +115,7 @@ func _an_altar_gives_one_copy_a_night() -> void:
 func _who_enters_later_finds_all_of_it() -> void:
 	await _enter_with(3)
 	await _all_show("altars", _by_altar({0: DARK, 3: DARK}, LIT), "who enters later finds the same altars dark")
+	await _all_show("crystals", _by_altar({0: BookProbe.SPENT, 3: BookProbe.SPENT}, BookProbe.WHOLE), "and spent")
 	await _all_show("page", "Troca de Lugar\n2 cargas · 112 moedas", "and the same book")
 	_press(LATE, KEY_G, true)
 	await _all_show("contracts", {LATE: ["Noite 1 de 3 · Ciclo 2", "1850\n1700\n-100", "Faltam 250"]},
@@ -167,6 +170,7 @@ func _after_a_minute_it_is_lost_until_the_next_night() -> void:
 	await _all_show("book_there", true, "the next night there is a book again")
 	await _all_show("page", "Em branco", "a blank one")
 	await _all_show("altars", _by_altar({}, LIT), "and every altar is lit")
+	await _all_show("crystals", _by_altar({}, BookProbe.WHOLE), "with its crystal whole")
 	_equal(_book().distance_to(_pedestal() + Vector3.UP) < 0.3, true, "it waits on its stand by the broom")
 
 

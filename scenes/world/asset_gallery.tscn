@@ -54,6 +54,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/prop_broom_seat.glb" id="52_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/prop_cardboard_box.glb" id="53_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/prop_contract.glb" id="54_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_book_stand.glb" id="87_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_grimoire_rescue.glb" id="88_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_contract_stamp.glb" id="89_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/prop_grimoire.glb" id="55_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/prop_hat_house.glb" id="56_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/prop_landing_pad.glb" id="57_glb"]
@@ -221,6 +224,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.80, 0.00, 2.00)
 [node name="prop_altar" parent="." instance=ExtResource("49_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.60, 0.00, 2.00)
 
+[node name="Husk" parent="prop_altar" index="3"]
+visible = false
+
+[node name="Beam" parent="prop_altar" index="1"]
+visible = false
+
+[node name="Thread" parent="prop_altar" index="6"]
+visible = false
+
 [node name="prop_arcane_horn" parent="." instance=ExtResource("50_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.40, 0.00, 2.00)
 
@@ -234,10 +246,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.00, 0.00, 2.00)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.80, 0.00, 2.00)
 
 [node name="prop_contract" parent="." instance=ExtResource("54_glb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.80, 0.00, -3.00)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22.80, 1.20, -3.00)
 
 [node name="prop_grimoire" parent="." instance=ExtResource("55_glb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.00, 0.00, -3.00)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.00, 0.10, -3.00)
 
 [node name="prop_lantern" parent="." instance=ExtResource("58_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.20, 0.00, -3.00)
@@ -302,6 +314,18 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.60, 0.00, -8.00)
 [node name="veh_broom_turbo" parent="." instance=ExtResource("79_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.40, 0.00, -8.00)
 
+[node name="prop_book_stand" parent="." instance=ExtResource("87_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.80, 0.00, -13.00)
+
+[node name="prop_grimoire_rescue" parent="." instance=ExtResource("88_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00, 0.10, -13.00)
+
+[node name="Beacon" parent="prop_grimoire_rescue" index="1"]
+visible = false
+
+[node name="prop_contract_stamp" parent="." instance=ExtResource("89_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.80, 0.10, -13.00)
+
 [node name="crossing_wind_ring" parent="." instance=ExtResource("14_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.25, 3.50, -20.00)
 
@@ -361,3 +385,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.60, 0.00, -8.00)
 
 [node name="puzzle_weight_plate_door_trim" parent="." instance=ExtResource("86_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.20, 0.00, -8.00)
+
+[editable path="prop_altar"]
+[editable path="prop_grimoire_rescue"]

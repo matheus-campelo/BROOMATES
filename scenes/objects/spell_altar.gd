@@ -6,8 +6,9 @@ extends StaticBody3D
 ##
 ## Tree: SpellAltar (StaticBody3D, layers world_static, interactable and vision_occluder,
 ##       group spell_altars)
-##       |- CollisionShape3D; Step, Pedestal, Bowl (MeshInstance3D)
-##       |- RuneRing, Crystal, Beam, Thread (MeshInstance3D)
+##       |- CollisionShape3D
+##       |- Model (prop_altar.glb) > AltarPedestal, rune_glow, RuneRing, Crystal, Husk (the
+##       |  crystal once spent), Beam, Thread (MeshInstance3D)
 ##       |- Glow (OmniLight3D), Words (Label3D)
 ##       '- AltarChannel (vfx_altar_channel.tscn)
 
@@ -19,6 +20,7 @@ const REACH_M: float = 2.6
 const COLD: Material = preload("res://assets/materials/arena_pit_indigo.tres")
 const CRYSTAL_M: float = 1.72
 const CRYSTAL_FALLEN_M: float = 1.16
+const FALL_S: float = 0.28
 const RING_LOW_M: float = 0.24
 const RING_FALLEN_M: float = 0.17
 const BOWL_M: float = 1.1
@@ -36,13 +38,16 @@ var _book: Node3D = null
 ## How much of the copy is shown, from 0 to COPY_S; interrupted, it runs back.
 var _shown_s: float = 0.0
 var _age: float = 0.0
+var _falling: Tween = null
 
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 @onready var _hum: AudioStreamPlayer3D = _audio.player_on(&"spell_copy", self)
-@onready var _ring: MeshInstance3D = $RuneRing
-@onready var _crystal: MeshInstance3D = $Crystal
-@onready var _beam: MeshInstance3D = $Beam
-@onready var _thread: MeshInstance3D = $Thread
+@onready var _runes: MeshInstance3D = $Model/rune_glow
+@onready var _ring: MeshInstance3D = $Model/RuneRing
+@onready var _crystal: MeshInstance3D = $Model/Crystal
+@onready var _husk: MeshInstance3D = $Model/Husk
+@onready var _beam: MeshInstance3D = $Model/Beam
+@onready var _thread: MeshInstance3D = $Model/Thread
 @onready var _glow: OmniLight3D = $Glow
 @onready var _words: Label3D = $Words
 @onready var _channel: AltarChannel = $AltarChannel
@@ -109,16 +114,21 @@ func _tie_to_book() -> void:
 
 
 func _show_lit() -> void:
+	if _falling != null:
+		_falling.kill()
 	set_process(true)
 	_shown_s = 0.0
 	_crystal.rotation = Vector3.ZERO
 	_crystal.material_override = null
+	_crystal.show()
+	_husk.hide()
+	_runes.material_override = null
 	_ring.material_override = null
 	_words.modulate.a = 1.0
 	_words.text = "%s\n%s" % [spell.display_name, spell.theme_name()]
 
 
-## The crystal drops into the bowl and the ring onto the step, both cold.
+## The crystal breaks in the bowl, the ring drops onto the step and every rune goes out.
 func _go_dark(just_copied: bool) -> void:
 	set_process(false)
 	_shown_s = 0.0
@@ -126,17 +136,24 @@ func _go_dark(just_copied: bool) -> void:
 	_thread.visible = false
 	_channel.stop()
 	_crystal.material_override = COLD
+	_runes.material_override = COLD
 	_ring.material_override = COLD
 	_ring.scale = Vector3.ONE
 	_words.modulate.a = 0.55
 	_words.text = "%s\njá copiada" % spell.display_name
-	var fall: Tween = create_tween().set_parallel()
-	fall.tween_property(_crystal, ^"position:y", CRYSTAL_FALLEN_M, 0.5).set_trans(
-			Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
-	fall.tween_property(_crystal, ^"rotation:z", 1.2, 0.5)
-	fall.tween_property(_ring, ^"position:y", RING_FALLEN_M, 0.45).set_trans(
+	_falling = create_tween().set_parallel()
+	_falling.tween_property(_crystal, ^"position:y", CRYSTAL_FALLEN_M, FALL_S).set_trans(
+			Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_falling.tween_property(_crystal, ^"rotation:z", 1.2, FALL_S)
+	_falling.tween_callback(_break_crystal).set_delay(FALL_S)
+	_falling.tween_property(_ring, ^"position:y", RING_FALLEN_M, 0.45).set_trans(
 			Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
 	if just_copied:
 		_audio.play_at(&"ring_success", _crystal.global_position)
 		_glow.light_energy = GLOW_FULL * 2.0
-	fall.tween_property(_glow, ^"light_energy", 0.0, 0.6)
+	_falling.tween_property(_glow, ^"light_energy", 0.0, 0.6)
+
+
+func _break_crystal() -> void:
+	_crystal.hide()
+	_husk.show()
