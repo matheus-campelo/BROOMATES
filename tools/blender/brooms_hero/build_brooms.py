@@ -88,7 +88,7 @@ def _ellipse(half_w, half_h, count, power=2.0):
     return angles
 
 
-def _hoop(half_w, half_h, center, thick, along, count=32, sides=6, power=2.0, wave=0.0, waves=0, phase=0.0):
+def _hoop(half_w, half_h, center, thick, along, count=32, sides=6, power=2.0, wave=0.0, waves=0, phase=0.0, outer_only=False):
     """A closed rope around an oval in the XZ plane, thick outwards and along Y."""
     rings = []
     for angle in _ellipse(half_w, half_h, count, power):
@@ -101,9 +101,9 @@ def _hoop(half_w, half_h, center, thick, along, count=32, sides=6, power=2.0, wa
         nx, nz = nx / length, nz / length
         rings.append([
             (center[0] + x + nx * thick * math.cos(a), center[1] + along * math.sin(a), center[2] + z + nz * thick * math.cos(a))
-            for a in (2.0 * math.pi * i / sides for i in range(sides))
+            for a in tl.ring_profile(sides, outer_only)
         ])
-    return tl.bm_loft(rings, closed=True)
+    return tl.bm_loft(rings, closed=True, open_rings=outer_only)
 
 
 def _laid_flat(bm):
@@ -157,13 +157,13 @@ def add_straw(kit, shape, length, locks, colors, core_color, tip=lambda angle, i
         kit.add("Bristles", tl.bm_loft(skin), colors[index % len(colors)])
 
     core = []
-    for ring in range(8):
-        share = ring / 7.0 * core_share
+    for ring in range(6):
+        share = ring / 5.0 * core_share
         half_w, half_h, x, z = at(share)
-        shrink = 0.80 if ring < 7 else 0.45
+        shrink = 0.80 if ring < 5 else 0.45
         core.append([
             (x + half_w * shrink * math.cos(a), CINCH_Y - length * share, z + half_h * shrink * math.sin(a))
-            for a in (2.0 * math.pi * i / 16 for i in range(16))
+            for a in (2.0 * math.pi * i / 12 for i in range(12))
         ])
     kit.add("Bristles", tl.bm_loft(core), core_color)
     return at
@@ -174,7 +174,7 @@ def add_binding(kit, at, length, share, color, thick=0.022, turns=3, finish="mat
     for turn in range(turns):
         place = share + (turn - (turns - 1) * 0.5) * thick * 1.9 / length
         half_w, half_h, x, z = at(max(place, 0.0))
-        kit.add("Bristles", _hoop(half_w, half_h, (x, CINCH_Y - length * place, z), thick, thick, 20, 6), color, finish)
+        kit.add("Bristles", _hoop(half_w, half_h, (x, CINCH_Y - length * place, z), thick, thick, 20, 3, outer_only=True), color, finish)
 
 
 # ---------------------------------------------------------------------------
@@ -191,9 +191,9 @@ def add_rack(kit, basket_z, half_w, color, finish="matte", radius=0.034):
             (side * half_w, -1.56, low - 0.01),
             (side * half_w, -2.0, low),
             (side * half_w, -2.36, low),
-        ], [radius] * 5, color, finish, 8, 3)
+        ], [radius] * 5, color, finish, 7, 2)
     for y in (-1.70, -2.30):
-        kit.tube("Hardware", [(-half_w - 0.05, y, low + 0.02), (half_w + 0.05, y, low + 0.02)], [radius * 0.9] * 2, color, finish, 8, 1)
+        kit.tube("Hardware", [(-half_w - 0.05, y, low + 0.02), (half_w + 0.05, y, low + 0.02)], [radius * 0.9] * 2, color, finish, 6, 1)
 
 
 def add_rockers(kit, color, finish="matte", radius=0.27, drop=0.10):
@@ -225,7 +225,7 @@ def add_lantern(kit, mesh, at, cap="mint", glow="amber_light", size=1.0, frame="
                                (0.125 * size, 0.0), (0.118 * size, -0.02 * size), (0.001, -0.02 * size)], 12,
                               (x, y, z - 0.17 * size)), cap)
     bulb = z - 0.26 * size
-    kit.add(mesh, tl.bm_sphere(0.082 * size, 10, 6, (1.0, 1.0, 1.15), (x, y, bulb)), glow, "emissive")
+    kit.add(mesh, tl.bm_sphere(0.082 * size, 10, 5, (1.0, 1.0, 1.15), (x, y, bulb)), glow, "emissive")
     for turn in range(4):
         angle = math.pi * 0.25 + math.pi * 0.5 * turn
         c, s = math.cos(angle), math.sin(angle)
@@ -238,12 +238,12 @@ def add_lantern(kit, mesh, at, cap="mint", glow="amber_light", size=1.0, frame="
                               (x, y, bulb - 0.105 * size)), frame, "metal")
 
 
-def add_nose(kit, path, radii, color, collar, segments=12):
+def add_nose(kit, path, radii, color, collar, segments=12, steps=3):
     """The shaft up to the tip that the winch plugs into, which has to point straight ahead."""
-    kit.tube("Handle", path, radii, color, "matte", segments, 3)
+    kit.tube("Handle", path, radii, color, "matte", segments, steps)
     tip = path[-1]
     for back in (0.05, 0.13):
-        kit.add("Handle", tl.bm_torus(radii[-1] + 0.006, 0.018, 14, 6, (tip[0], tip[1] - back, tip[2]), (math.pi * 0.5, 0.0, 0.0)), collar, "metal")
+        kit.add("Handle", tl.bm_torus(radii[-1] + 0.006, 0.018, 14, 3, (tip[0], tip[1] - back, tip[2]), (math.pi * 0.5, 0.0, 0.0), outer_only=True), collar, "metal")
     kit.mount("WinchMount", (tip[0], tip[1] + WINCH_REACH, tip[2]))
 
 
@@ -258,23 +258,23 @@ def build_apprentice():
     add_nose(kit, [
         (0.0, -1.52, -0.02), (0.02, -1.10, 0.0), (0.03, -0.70, 0.02), (-0.02, -0.25, -0.02), (-0.03, 0.25, 0.0),
         (0.02, 0.75, 0.02), (0.03, 1.15, 0.0), (0.0, 1.48, 0.04), (-0.02, 1.76, 0.17), (0.0, 2.05, 0.21),
-    ], [0.060, 0.070, 0.086, 0.068, 0.080, 0.090, 0.078, 0.094, 0.076, 0.070], "wood", "wood_dark")
+    ], [0.060, 0.070, 0.086, 0.068, 0.080, 0.090, 0.078, 0.094, 0.076, 0.070], "wood", "wood_dark", 11, 2)
     for x, y, z, r in ((0.03, -0.70, 0.02, 0.088), (-0.03, 0.25, 0.0, 0.084), (0.02, 0.75, 0.02, 0.092)):
-        kit.add("Handle", tl.bm_torus(r, 0.017, 14, 6, (x, y, z), (math.pi * 0.5, 0.0, 0.25)), "wood_dark")
+        kit.add("Handle", tl.bm_torus(r, 0.017, 14, 3, (x, y, z), (math.pi * 0.5, 0.0, 0.25), outer_only=True), "wood_dark")
     # A branch that nobody sawed off, still with leaves.
     kit.tube("Handle", [(-0.05, 1.42, 0.06), (-0.14, 1.52, 0.15), (-0.17, 1.66, 0.28), (-0.15, 1.74, 0.42)],
-             [0.046, 0.036, 0.026, 0.016], "wood", "matte", 8)
+             [0.046, 0.036, 0.026, 0.016], "wood", "matte", 7, 2)
     for (x, y, z), (dx, dy, dz) in (((-0.15, 1.74, 0.41), (0.06, 0.10, 0.14)), ((-0.152, 1.73, 0.40), (-0.10, 0.10, 0.08)), ((-0.17, 1.66, 0.28), (-0.15, -0.03, 0.06))):
         kit.tube("Handle", [(x + dx * t, y + dy * t, z + dz * t) for t in (0.0, 0.35, 0.7, 1.05)],
-                 [(0.007, 0.007), (0.050, 0.014), (0.046, 0.013), (0.006, 0.005)], "mint", "matte", 8, 1)
+                 [(0.007, 0.007), (0.050, 0.014), (0.046, 0.013), (0.006, 0.005)], "mint", "matte", 6, 1)
     # Pilot's grip: cord.
     for i in range(4):
-        kit.add("Handle", tl.bm_torus(0.084, 0.019, 14, 6, (0.028, 1.02 + 0.038 * i, 0.008), (math.pi * 0.5, 0.0, 0.0)), "terracotta_dark")
+        kit.add("Handle", tl.bm_torus(0.084, 0.019, 14, 3, (0.028, 1.02 + 0.038 * i, 0.008), (math.pi * 0.5, 0.0, 0.0), outer_only=True), "terracotta_dark")
 
     shape = [(0.0, 0.105, 0.100, 0.0, -0.02), (0.16, 0.175, 0.155, 0.0, -0.03), (0.42, 0.275, 0.215, 0.01, -0.06),
              (0.70, 0.295, 0.220, 0.03, -0.12), (1.0, 0.215, 0.160, 0.05, -0.18)]
     at = add_straw(kit, shape, 1.44, 13, ["yellow_mkt", "yellow_mkt_light", "yellow_mkt", "yellow_mkt_dark"], "yellow_mkt_dark",
-                   lambda angle, i: 1.0 - 0.07 * (i % 3), twist=0.30)
+                   lambda angle, i: 1.0 - 0.07 * (i % 3), twist=0.30, rings=8)
     add_binding(kit, at, 1.44, 0.03, "terracotta_dark", 0.024, 3)
     add_binding(kit, at, 1.44, 0.20, "mint", 0.024, 2)
 
@@ -287,11 +287,11 @@ def build_apprentice():
         for y, s in ((0.05, 0.93), (0.0, 0.95))])), "gold_dark")
     for row, (z, color) in enumerate(((-0.01, "wood_dark"), (0.055, "gold_dark"), (0.11, "wood_light"), (0.165, "gold_dark"))):
         kit.add("BasketMesh", _laid_flat(_hoop(half_w * (0.93 + 0.03 * row), half_d * (0.93 + 0.03 * row), (0.0, -z, 0.0), 0.030, 0.034,
-                                           40, 6, 2.8, 0.011, 10, math.pi * row)), color)
-    kit.add("BasketMesh", _laid_flat(_hoop(half_w * 1.04, half_d * 1.04, (0.0, -0.225, 0.0), 0.040, 0.036, 40, 8, 2.8)), "wood_dark")
+                                           28, 5, 2.8, 0.011, 7, math.pi * row)), color)
+    kit.add("BasketMesh", _laid_flat(_hoop(half_w * 1.04, half_d * 1.04, (0.0, -0.225, 0.0), 0.040, 0.036, 32, 6, 2.8)), "wood_dark")
     for side in (-1.0, 1.0):
         kit.tube("BasketMesh", [(side * 0.64, -0.13, 0.22), (side * 0.72, -0.10, 0.30), (side * 0.74, 0.0, 0.33), (side * 0.72, 0.10, 0.30), (side * 0.64, 0.13, 0.22)],
-                 [0.022] * 5, "terracotta_dark", "matte", 8, 2)
+                 [0.022] * 5, "terracotta_dark", "matte", 6, 2)
     add_pennant(kit, (0.52, -0.34, 0.0), 0.86, "mint")
 
     kit.tube("Hardware", [(0.0, 1.66, 0.12), (0.10, 1.70, 0.10), (0.17, 1.73, 0.03)], [0.018, 0.016, 0.014], "slate", "metal", 8)

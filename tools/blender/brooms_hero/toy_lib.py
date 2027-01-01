@@ -374,15 +374,21 @@ def bm_sphere(radius, u_segs=20, v_segs=12, scale=(1.0, 1.0, 1.0), center=(0.0, 
     return bm
 
 
-def bm_torus(major_r, minor_r, major_segs=24, minor_segs=10, center=(0.0, 0.0, 0.0), rot_euler=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0)):
+def ring_profile(strips, outer_only=False):
+    """Angles around the thickness of a ring. outer_only leaves out the side that lies on what the ring goes around."""
+    if outer_only:
+        return [math.radians(-105.0 + 210.0 * i / strips) for i in range(strips + 1)]
+    return [2.0 * math.pi * i / strips for i in range(strips)]
+
+
+def bm_torus(major_r, minor_r, major_segs=24, minor_segs=10, center=(0.0, 0.0, 0.0), rot_euler=(0.0, 0.0, 0.0), scale=(1.0, 1.0, 1.0), outer_only=False):
     bm = bmesh.new()
     rings = []
     for i in range(major_segs):
         ang_maj = 2.0 * math.pi * i / major_segs
         ca, sa = math.cos(ang_maj), math.sin(ang_maj)
         ring = []
-        for j in range(minor_segs):
-            ang_min = 2.0 * math.pi * j / minor_segs
+        for ang_min in ring_profile(minor_segs, outer_only):
             r = major_r + minor_r * math.cos(ang_min)
             z = minor_r * math.sin(ang_min)
             v = bm.verts.new((r * ca, r * sa, z))
@@ -393,7 +399,7 @@ def bm_torus(major_r, minor_r, major_segs=24, minor_segs=10, center=(0.0, 0.0, 0
         r1 = rings[i]
         r2 = rings[(i + 1) % major_segs]
         for j in range(minor_segs):
-            jn = (j + 1) % minor_segs
+            jn = (j + 1) % len(r1)
             bm.faces.new((r1[j], r2[j], r2[jn], r1[jn]))
 
     mat_scale = Matrix.Diagonal((scale[0], scale[1], scale[2], 1.0))
@@ -493,14 +499,14 @@ def bm_soft_tube(points, radii, segments=10, steps=3, round_ends=True):
     return bm_tube_curve(spine, sizes, segments=segments, cap_ends=True)
 
 
-def bm_loft(rings, closed=False, cap_ends=True):
+def bm_loft(rings, closed=False, cap_ends=True, open_rings=False):
     """Skin over rings of points, all with the same count; closed joins the last one to the first."""
     bm = bmesh.new()
     rows = [[bm.verts.new(p) for p in ring] for ring in rings]
     count = len(rows[0])
     for i in range(len(rows) if closed else len(rows) - 1):
         low, high = rows[i], rows[(i + 1) % len(rows)]
-        for s in range(count):
+        for s in range(count - 1 if open_rings else count):
             n = (s + 1) % count
             bm.faces.new((low[s], low[n], high[n], high[s]))
     if cap_ends and not closed:
