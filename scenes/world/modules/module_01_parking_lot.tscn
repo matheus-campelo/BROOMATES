@@ -30,6 +30,7 @@
 [ext_resource type="PackedScene" path="res://assets/models/market_awning_torn.glb" id="market_awning_torn"]
 [ext_resource type="PackedScene" path="res://assets/models/market_plank.glb" id="market_plank"]
 [ext_resource type="PackedScene" path="res://scenes/world/market_marquee.tscn" id="market_marquee"]
+[ext_resource type="PackedScene" path="res://scenes/world/market_promo.tscn" id="market_promo"]
 [ext_resource type="PackedScene" path="res://scenes/world/market_sign.tscn" id="market_sign"]
 [ext_resource type="PackedScene" path="res://assets/models/market_arrow.glb" id="market_arrow"]
 [ext_resource type="PackedScene" path="res://scenes/world/poster.tscn" id="poster"]
@@ -395,9 +396,9 @@ size = Vector2(15.5, 2.8)
 margin_m = 0.05
 title = "MERCADINHO"
 
-[node name="Offer" parent="Shop" instance=ExtResource("market_marquee")]
-transform = Transform3D(0.99966, -0.02618, 0, 0.02618, 0.99966, 0, 0, 0, 1, -5.05, 5.52, 3.06)
-size = Vector2(4.1, 1.25)
+[node name="Offer" parent="Shop" instance=ExtResource("market_promo")]
+transform = Transform3D(0.99966, -0.02618, 0, 0.02618, 0.99966, 0, 0, 0, 1, -5.05, 5.4, 3.06)
+size = Vector2(4.2, 1.15)
 title = "OFERTA DO DIA"
 body = "pão de ontem a preço de amanhã"
 
