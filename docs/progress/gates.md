@@ -15,3 +15,10 @@ Regras gerais: gate se mede com gente de fora do desenvolvimento, sessão gravad
 | **Diversão** (marco principal) | ≥3 grupos de amigos, sem dev na sessão | ≥2/3 dos grupos jogam ou pedem 2ª sessão em até 7 dias sem serem cobrados; "jogaria de novo amanhã?" ≥75% sim entre os jogadores; 0 bloqueios técnicos que encerrem a sessão; **redesenho M2.0 (se confirmado):** callouts de coordenação emergentes sem o jogo pedir, nenhum assento com tédio alto consistente em 2P/3P/4P e falha gerando história recontável em vez de culpa | M4 não abre. Iterar no loop/M3 com timebox registrado (o que muda, em quanto tempo, qual métrica move) e repetir; gasto comercial (página, cápsula, festival) proibido antes de aprovar |
 | **M4** | 50 grupos externos via Steam | ≥95% das sessões sem crash crítico; ≥60 fps com p95 de frame ≤16,6 ms em 1080p preset médio na GPU alvo declarada (GTX 1060 ou equivalente nomeado); wishlist/clipes medidos e registrados antes de decidir Early Access | Adiar demo/festival e corrigir estabilidade/performance; não lançar demo que reprova no próprio gate |
 
+## Nota de 31/12/2026 (decisão do tcortega): M4 antes do teste com amigos
+
+- Em 31/12/2026 o tcortega decidiu construir os itens M4.1 a M4.9 antes do teste com amigos.
+- Essa decisão vale só para a construção: ela substitui, para isso, a regra de que o M4 abre depois do gate de diversão.
+- Todo gate continua valendo e nenhum foi cumprido: nenhuma caixa de gate está marcada.
+- Gasto comercial, M4.10, página na Steam e demo pública seguem fechados até o gate de diversão ser aprovado.
+

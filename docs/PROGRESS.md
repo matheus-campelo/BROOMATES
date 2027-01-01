@@ -11,6 +11,8 @@ Referências obrigatórias: [`docs/GDD.md`](GDD.md) (v3.2) · [`docs/CONTRACTS.m
 >
 > **Testes com pessoas (decisão do tcortega, 23/12/2026):** a construção só espera por gente de fora no fim do M3, com todas as regras prontas. Os GATES M1 e M2 rodam ali, junto do GATE M3 e do gate de diversão, e o GATE M0, ainda aberto, não segura a fila. Antes disso só há as sessões dos protótipos do M2.0.
 >
+> **Ordem do M4 (decisão do tcortega, 31/12/2026):** os itens M4.1 a M4.9 são construídos **antes** do teste com amigos. Isso substitui, só para a construção, a regra de que o M4 abre depois do gate de diversão. Todo gate continua valendo e nenhum foi cumprido: todas as caixas de gate seguem `[ ]`. Gasto comercial, M4.10, página na Steam e demo pública seguem fechados até o gate de diversão ser aprovado. A ordem das 20 partes e as fatias estão em [`progress/m4.md`](progress/m4.md).
+>
 > **Cronograma reestimado (Onda 1 Nota 10, 23/12/2026):** **M1 = 4–7 semanas** (spike Steam/VoIP cedo no M1.0, app id depois do teste com amigos, build distribuível com dono no M1.8). Total honesto até o gate de diversão: M0 (~1) + M1 (4–7) + M2 (3–4) + M3 (3–5) = **11–17 semanas**, M4 à parte. A estimativa "9–14 semanas até demo pública" do GDD §9 está superada operacionalmente (ela nem incluía o M4 na soma) até o GDD ser atualizado por decisão registrada; nenhum agente promete data a partir do número antigo.
 >
 > **Verdade deste arquivo:** `[x]` = **mergeado na main com CI verde no remoto** (receita em `docs/CONTRACTS.md` §13). Item pronto só numa cópia local/integrada fica `[ ]` com anotação "(local, PR #N aberto)". Em 24/12/2026: M0.3/M0.4/M0.5 estão mergeados e o GLB do mago está na main (PR #20); a main tem CI verde desde o PR #21.
@@ -26,4 +28,4 @@ Each section is its own file, so a change edits that section and not this index.
 - [M1 — Rede + voz *(reestimado: 4–7 semanas; spike cedo, build com dono)*](progress/m1.md)
 - [M2 — Loop completo](progress/m2.md)
 - [M3 — Variedade e economia](progress/m3.md)
-- [M4 — Fase comercial *(condicionada ao gate de diversão do M3; só entra se o playtest com amigos aprovar)*](progress/m4.md)
+- [M4 — Fase comercial *(construção antes do teste com amigos, por decisão de 31/12/2026; gates seguem abertos; M4.10 e gasto comercial só após o gate de diversão)*](progress/m4.md)
