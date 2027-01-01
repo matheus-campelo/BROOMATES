@@ -216,7 +216,6 @@ shape = SubResource("BoxShape3D_2")
 [node name="VergeEnd" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(2.5, 0, 0, 0, 1.5, 0, 0, 0, 2.5, -22.4, -0.72, 8)
 material_override = ExtResource("4")
-visibility_range_end = 90
 mesh = SubResource("CylinderMesh_1")
 
 [node name="VergeEndShape" type="CollisionShape3D" parent="Ground"]
@@ -235,7 +234,6 @@ shape = SubResource("BoxShape3D_2")
 [node name="VergeEnd2" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(2.5, 0, 0, 0, 1.5, 0, 0, 0, 2.5, 22.4, -0.72, 8)
 material_override = ExtResource("4")
-visibility_range_end = 90
 mesh = SubResource("CylinderMesh_1")
 
 [node name="VergeEndShape2" type="CollisionShape3D" parent="Ground"]
@@ -259,7 +257,6 @@ shape = SubResource("BoxShape3D_3")
 [node name="Slab" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(2.69272, -0.10788, -1.21013, 0.43298, 0.58979, -0.30477, 1.55541, 0.02257, 2.1798, -9.83859, -0.51317, 14.70482)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="SlabShape" type="CollisionShape3D" parent="Ground"]
@@ -269,7 +266,6 @@ shape = SubResource("slab_1")
 [node name="Slab2" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(2.6156, -0.0557, -0.0128, 0.24066, 0.59383, -0.23086, 0.04263, 0.06529, 2.08883, -10.46169, -0.67957, 14.45313)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Slab2Shape" type="CollisionShape3D" parent="Ground"]
@@ -279,7 +275,6 @@ shape = SubResource("slab_2")
 [node name="Slab3" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1.96294, 0.00286, -0.17191, -0.06445, 0.5797, -0.4042, 0.20522, 0.15474, 1.51746, -14.77564, -0.46, 14.26677)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Slab3Shape" type="CollisionShape3D" parent="Ground"]
@@ -289,7 +284,6 @@ shape = SubResource("slab_3")
 [node name="Slab4" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1.99166, -0.01365, 0.23302, 0.0894, 0.59277, -0.23881, -0.28097, 0.09185, 1.57576, -13.90569, -0.9458, 14.06309)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Slab4Shape" type="CollisionShape3D" parent="Ground"]
@@ -299,7 +293,6 @@ shape = SubResource("slab_4")
 [node name="Slab5" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(2.35107, 0.10635, 1.00089, -0.26504, 0.58608, -0.41228, -1.31344, 0.0721, 1.8748, -5.81621, -0.69879, 14.64972)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Slab5Shape" type="CollisionShape3D" parent="Ground"]
@@ -309,7 +302,6 @@ shape = SubResource("slab_5")
 [node name="Slab6" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(2.67683, 0.02616, 1.26774, 0.19531, 0.58788, -0.47306, -1.57844, 0.11711, 2.09138, -15.68255, -0.69433, 14.19385)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Slab6Shape" type="CollisionShape3D" parent="Ground"]
@@ -319,7 +311,6 @@ shape = SubResource("slab_6")
 [node name="Slab7" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1.86683, 0.0021, -0.69113, -0.22459, 0.58053, -0.37499, 0.83424, 0.15159, 1.44563, 13.71455, -0.62835, 14.87808)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Slab7Shape" type="CollisionShape3D" parent="Ground"]
@@ -329,7 +320,6 @@ shape = SubResource("slab_7")
 [node name="Slab8" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(2.71029, 0.05882, 0.00958, -0.264, 0.59345, -0.2418, -0.04147, 0.06601, 2.16527, 6.84653, -0.925, 14.84349)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Slab8Shape" type="CollisionShape3D" parent="Ground"]
@@ -339,7 +329,6 @@ shape = SubResource("slab_8")
 [node name="Slab9" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(2.40782, 0.04804, 0.0171, -0.18431, 0.58418, -0.41549, -0.0624, 0.12818, 1.88726, 1.03393, -0.48571, 14.90322)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Slab9Shape" type="CollisionShape3D" parent="Ground"]
@@ -349,7 +338,6 @@ shape = SubResource("slab_9")
 [node name="Slab10" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1.60287, -0.06396, -0.1197, 0.14927, 0.59079, -0.19197, 0.17291, 0.08292, 1.27534, -9.22009, -0.62162, 14.26684)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Slab10Shape" type="CollisionShape3D" parent="Ground"]
@@ -359,7 +347,6 @@ shape = SubResource("slab_10")
 [node name="Slab11" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(1.82839, 0.08095, 0.28679, -0.15057, 0.57562, -0.40702, -0.41257, 0.14869, 1.41953, 14.09284, -0.64813, 14.16618)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Slab11Shape" type="CollisionShape3D" parent="Ground"]
@@ -369,7 +356,6 @@ shape = SubResource("slab_11")
 [node name="Slab12" type="MeshInstance3D" parent="Ground"]
 transform = Transform3D(2.04177, -0.00154, -0.31782, -0.03719, 0.59657, -0.17515, 0.39557, 0.06404, 1.62401, 9.59309, -0.45661, 14.7643)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Slab12Shape" type="CollisionShape3D" parent="Ground"]
@@ -398,42 +384,36 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, -14.6, 0.01, -14)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line2" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, -14.6, 0.01, -10)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line3" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, -14.6, 0.01, -6)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line4" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, -14.6, 0.01, -2)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line5" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, -14.6, 0.01, 2)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line6" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, -14.6, 0.01, 6)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line7" type="MeshInstance3D" parent="Paint"]
@@ -446,42 +426,36 @@ mesh = SubResource("BoxMesh_1")
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, 14.6, 0.01, -14)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line9" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, 14.6, 0.01, -10)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line10" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, 14.6, 0.01, -6)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line11" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, 14.6, 0.01, -2)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line12" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, 14.6, 0.01, 2)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line13" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(5.2, 0, 0, 0, 0.02, 0, 0, 0, 0.2, 14.6, 0.01, 6)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Line14" type="MeshInstance3D" parent="Paint"]
@@ -494,49 +468,42 @@ mesh = SubResource("BoxMesh_1")
 transform = Transform3D(0.9, 0, 0, 0, 0.02, 0, 0, 0, 3.4, -4.8, 0.011, -17)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Crossing2" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(0.9, 0, 0, 0, 0.02, 0, 0, 0, 3.4, -3.2, 0.011, -17)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Crossing3" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(0.9, 0, 0, 0, 0.02, 0, 0, 0, 3.4, -1.6, 0.011, -17)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Crossing4" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(0.9, 0, 0, 0, 0.02, 0, 0, 0, 3.4, 0, 0.011, -17)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Crossing5" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(0.9, 0, 0, 0, 0.02, 0, 0, 0, 3.4, 1.6, 0.011, -17)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Crossing6" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(0.9, 0, 0, 0, 0.02, 0, 0, 0, 3.4, 3.2, 0.011, -17)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Crossing7" type="MeshInstance3D" parent="Paint"]
 transform = Transform3D(0.9, 0, 0, 0, 0.02, 0, 0, 0, 3.4, 4.8, 0.011, -17)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Reserved" type="Label3D" parent="Paint"]
@@ -548,7 +515,7 @@ VASSOURAS"
 font_size = 72
 outline_size = 0
 cast_shadow = 0
-visibility_range_end = 120
+visibility_range_end = 112.5
 
 [node name="Shop" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -27)
@@ -595,7 +562,6 @@ mesh = SubResource("BoxMesh_1")
 [node name="Sill" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(4.2, 0, 0, 0, 0.05, 0, 0, 0, 0.3, 0, 0.02, 3.05)
 material_override = ExtResource("3")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Parapet" type="MeshInstance3D" parent="Shop"]
@@ -619,275 +585,238 @@ shape = SubResource("parapet_torn")
 [node name="WindowFrame" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(4.4, 0, 0, 0, 2.7, 0, 0, 0, 0.16, -11.2, 2.25, 3)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Window" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 0.18, -11.2, 2.25, 3.02)
 material_override = ExtResource("10")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Shelf" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(3.5, 0, 0, 0, 0.09, 0, 0, 0, 0.05, -11.2, 1.75, 3.12)
 material_override = ExtResource("11")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Shelf2" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(3.5, 0, 0, 0, 0.09, 0, 0, 0, 0.05, -11.2, 2.6, 3.12)
 material_override = ExtResource("11")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.33098, 0, 0, 0, 0.33098, 0, 0, 0, 0.05, -12.6, 1.96549, 3.13)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods2" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.40408, 0, 0, 0, 0.40408, 0, 0, 0, 0.05, -11.7, 2.85204, 3.13)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods3" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.37195, 0, 0, 0, 0.37195, 0, 0, 0, 0.05, -10.8, 1.98598, 3.13)
 material_override = ExtResource("12")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods4" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.34352, 0, 0, 0, 0.34352, 0, 0, 0, 0.05, -9.9, 2.82176, 3.13)
 material_override = ExtResource("12")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="WindowFrame2" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(4.4, 0, 0, 0, 2.7, 0, 0, 0, 0.16, -6, 2.25, 3)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Window2" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 0.18, -6, 2.25, 3.02)
 material_override = ExtResource("10")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Shelf3" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(3.5, 0, 0, 0, 0.09, 0, 0, 0, 0.05, -6, 1.75, 3.12)
 material_override = ExtResource("11")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Shelf4" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(3.5, 0, 0, 0, 0.09, 0, 0, 0, 0.05, -6, 2.6, 3.12)
 material_override = ExtResource("11")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods5" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.28749, 0, 0, 0, 0.28749, 0, 0, 0, 0.05, -7.4, 1.94374, 3.13)
 material_override = ExtResource("12")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods6" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.44814, 0, 0, 0, 0.44814, 0, 0, 0, 0.05, -6.5, 2.87407, 3.13)
 material_override = ExtResource("13")
 cast_shadow = 0
-visibility_range_end = 45
+visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods7" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.3138, 0, 0, 0, 0.3138, 0, 0, 0, 0.05, -5.6, 1.9569, 3.13)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods8" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.4358, 0, 0, 0, 0.4358, 0, 0, 0, 0.05, -4.7, 2.8679, 3.13)
 material_override = ExtResource("12")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="WindowFrame3" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(4.4, 0, 0, 0, 2.7, 0, 0, 0, 0.16, 6, 2.25, 3)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Window3" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 0.18, 6, 2.25, 3.02)
 material_override = ExtResource("10")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Shelf5" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(3.5, 0, 0, 0, 0.09, 0, 0, 0, 0.05, 6, 1.75, 3.12)
 material_override = ExtResource("11")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Shelf6" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(3.5, 0, 0, 0, 0.09, 0, 0, 0, 0.05, 6, 2.6, 3.12)
 material_override = ExtResource("11")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods9" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.32173, 0, 0, 0, 0.32173, 0, 0, 0, 0.05, 4.6, 1.96086, 3.13)
 material_override = ExtResource("14")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods10" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.35497, 0, 0, 0, 0.35497, 0, 0, 0, 0.05, 5.5, 2.82749, 3.13)
 material_override = ExtResource("12")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods11" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.44363, 0, 0, 0, 0.44363, 0, 0, 0, 0.05, 6.4, 2.02181, 3.13)
 material_override = ExtResource("13")
 cast_shadow = 0
-visibility_range_end = 45
+visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods12" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.3516, 0, 0, 0, 0.3516, 0, 0, 0, 0.05, 7.3, 2.8258, 3.13)
 material_override = ExtResource("13")
 cast_shadow = 0
-visibility_range_end = 45
+visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_1")
 
 [node name="WindowFrame4" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(4.4, 0, 0, 0, 2.7, 0, 0, 0, 0.16, 11.2, 2.25, 3)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Window4" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(4.1, 0, 0, 0, 2.4, 0, 0, 0, 0.18, 11.2, 2.25, 3.02)
 material_override = ExtResource("10")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Shelf7" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(3.5, 0, 0, 0, 0.09, 0, 0, 0, 0.05, 11.2, 1.75, 3.12)
 material_override = ExtResource("11")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Shelf8" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(3.5, 0, 0, 0, 0.09, 0, 0, 0, 0.05, 11.2, 2.6, 3.12)
 material_override = ExtResource("11")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods13" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.28065, 0, 0, 0, 0.28065, 0, 0, 0, 0.05, 9.8, 1.94032, 3.13)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods14" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.32622, 0, 0, 0, 0.32622, 0, 0, 0, 0.05, 10.7, 2.81311, 3.13)
 material_override = ExtResource("12")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods15" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.47424, 0, 0, 0, 0.47424, 0, 0, 0, 0.05, 11.6, 2.03712, 3.13)
 material_override = ExtResource("14")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Goods16" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.31912, 0, 0, 0, 0.31912, 0, 0, 0, 0.05, 12.5, 2.80956, 3.13)
 material_override = ExtResource("7")
 cast_shadow = 0
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Plank" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(3.78245, -0.1847, 0, 2.95518, 0.2364, 0, 0, 0, 0.08, -12.4, 2.3, 3.2)
 material_override = ExtResource("15")
-visibility_range_end = 90
+visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_1")
 
 [node name="Plank2" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(4.15692, 0.15, 0, -2.4, 0.25981, 0, 0, 0, 0.08, -10.6, 2.3, 3.2)
 material_override = ExtResource("15")
-visibility_range_end = 90
+visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_1")
 
 [node name="Plank3" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(3.45283, -0.2084, 0, 3.33436, 0.2158, 0, 0, 0, 0.08, 6.8, 2.3, 3.2)
 material_override = ExtResource("15")
-visibility_range_end = 90
+visibility_range_end = 90.0
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, -13.8, 4.25, 3.8)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning2" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, -12.18, 4.25, 3.8)
 material_override = ExtResource("12")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning3" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, -10.56, 4.25, 3.8)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning4" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, -8.94, 4.25, 3.8)
 material_override = ExtResource("12")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning5" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, -7.32, 4.25, 3.8)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning6" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, -5.7, 4.25, 3.8)
 material_override = ExtResource("12")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning7" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, -4.08, 4.25, 3.8)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning8" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, -2.46, 4.25, 3.8)
 material_override = ExtResource("12")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="AwningWestShape" type="CollisionShape3D" parent="Shop"]
@@ -897,49 +826,41 @@ shape = SubResource("awning")
 [node name="Awning9" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, 2.4, 4.25, 3.8)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning10" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, 4.02, 4.25, 3.8)
 material_override = ExtResource("12")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning11" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, 5.64, 4.25, 3.8)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning12" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, 7.26, 4.25, 3.8)
 material_override = ExtResource("12")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning13" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.60423, -0.01392, 0, 0.21186, 0.09305, -0.68404, 0.07711, 0.03387, 1.87939, 8.88, 4.25, 3.8)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning14" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, 10.5, 4.25, 3.8)
 material_override = ExtResource("12")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning15" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, 12.12, 4.25, 3.8)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Awning16" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(1.62, 0, 0, 0, 0.09397, -0.68404, 0, 0.0342, 1.87939, 13.74, 4.25, 3.8)
 material_override = ExtResource("12")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="AwningEastShape" type="CollisionShape3D" parent="Shop"]
@@ -969,18 +890,16 @@ text = "MERCADINHO"
 font_size = 72
 outline_size = 14
 cast_shadow = 0
-visibility_range_end = 320
+visibility_range_end = 300.0
 
 [node name="SignLeg" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.35, 0, 0, 0, 1.4, 0, 0, 0, 0.35, -5, 7.9, 2.6)
 material_override = ExtResource("16")
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="SignLeg2" type="MeshInstance3D" parent="Shop"]
 transform = Transform3D(0.35, 0, 0, 0, 1.4, 0, 0, 0, 0.35, 5, 7.9, 2.6)
 material_override = ExtResource("16")
-visibility_range_end = 45
 mesh = SubResource("BoxMesh_1")
 
 [node name="Totem" type="StaticBody3D" parent="."]
@@ -1000,7 +919,6 @@ shape = SubResource("CylinderShape3D_2")
 [node name="Board" type="MeshInstance3D" parent="Totem"]
 transform = Transform3D(4.98097, -0.29633, 0, 0.43578, 3.38706, 0, 0, 0, 0.5, 0, 8.6, 0)
 material_override = ExtResource("11")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="BoardShape" type="CollisionShape3D" parent="Totem"]
@@ -1010,7 +928,6 @@ shape = SubResource("BoxShape3D_8")
 [node name="Face" type="MeshInstance3D" parent="Totem"]
 transform = Transform3D(4.5825, -0.26147, 0, 0.40092, 2.98858, 0, 0, 0, 0.56, 0, 8.6, 0)
 material_override = ExtResource("12")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="Offer" type="Label3D" parent="Totem"]
@@ -1024,12 +941,11 @@ DIMENSIONAL"
 font_size = 72
 outline_size = 14
 cast_shadow = 0
-visibility_range_end = 92.8
+visibility_range_end = 87.0
 
 [node name="Price" type="MeshInstance3D" parent="Totem"]
 transform = Transform3D(2.97764, 0.10968, 0, -0.36561, 0.89329, 0, 0, 0, 0.4, 0.4, 6.2, 0.25)
 material_override = ExtResource("7")
-visibility_range_end = 90
 mesh = SubResource("BoxMesh_1")
 
 [node name="PriceText" type="Label3D" parent="Totem"]
@@ -1040,7 +956,7 @@ text = "tudo tem que ir"
 font_size = 72
 outline_size = 0
 cast_shadow = 0
-visibility_range_end = 51.2
+visibility_range_end = 48.0
 
 [node name="Lamps" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
