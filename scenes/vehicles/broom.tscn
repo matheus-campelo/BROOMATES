@@ -40,11 +40,47 @@ visible = false
 
 [node name="Seat1" parent="." instance=ExtResource("17_seat")]
 
+[node name="PlateP2" parent="Seat1/Visual" index="1"]
+visible = false
+
+[node name="PlateP3" parent="Seat1/Visual" index="2"]
+visible = false
+
+[node name="PlateP4" parent="Seat1/Visual" index="3"]
+visible = false
+
 [node name="Seat2" parent="." instance=ExtResource("17_seat")]
+
+[node name="PlateP1" parent="Seat2/Visual" index="0"]
+visible = false
+
+[node name="PlateP3" parent="Seat2/Visual" index="2"]
+visible = false
+
+[node name="PlateP4" parent="Seat2/Visual" index="3"]
+visible = false
 
 [node name="Seat3" parent="." instance=ExtResource("17_seat")]
 
+[node name="PlateP1" parent="Seat3/Visual" index="0"]
+visible = false
+
+[node name="PlateP2" parent="Seat3/Visual" index="1"]
+visible = false
+
+[node name="PlateP4" parent="Seat3/Visual" index="3"]
+visible = false
+
 [node name="Seat4" parent="." instance=ExtResource("17_seat")]
+
+[node name="PlateP1" parent="Seat4/Visual" index="0"]
+visible = false
+
+[node name="PlateP2" parent="Seat4/Visual" index="1"]
+visible = false
+
+[node name="PlateP3" parent="Seat4/Visual" index="2"]
+visible = false
 
 [node name="BroomShield" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -2.1)
@@ -86,5 +122,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 target_position = Vector3(0, -0.85, 0)
 collision_mask = 1
 
+[editable path="Seat1"]
+[editable path="Seat1/Visual"]
+[editable path="Seat2"]
+[editable path="Seat2/Visual"]
+[editable path="Seat3"]
+[editable path="Seat3/Visual"]
+[editable path="Seat4"]
+[editable path="Seat4/Visual"]
 [editable path="BroomShield/Lid"]
 [editable path="BroomCrane/Halo"]

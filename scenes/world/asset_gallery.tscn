@@ -246,6 +246,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.20, 0.00, 2.00)
 [node name="prop_broom_seat" parent="." instance=ExtResource("52_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.00, 0.00, 2.00)
 
+[node name="PlateP2" parent="prop_broom_seat" index="1"]
+visible = false
+
+[node name="PlateP3" parent="prop_broom_seat" index="2"]
+visible = false
+
+[node name="PlateP4" parent="prop_broom_seat" index="3"]
+visible = false
+
 [node name="prop_cardboard_box" parent="." instance=ExtResource("53_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.80, 0.00, 2.00)
 
@@ -403,4 +412,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.60, 0.00, -8.00)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.20, 0.00, -8.00)
 
 [editable path="prop_altar"]
+[editable path="prop_broom_seat"]
 [editable path="prop_grimoire_rescue"]

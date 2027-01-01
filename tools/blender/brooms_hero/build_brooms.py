@@ -346,7 +346,7 @@ def build_reinforced():
             for z in (0.0, 0.205):
                 kit.ball("BasketMesh", 0.020, (sx * (half_w - 0.035), sy * (half_d + 0.040), z), "gold")
         kit.tube("BasketMesh", [(sx * 0.78, -0.13, 0.20), (sx * 0.86, -0.08, 0.13), (sx * 0.86, 0.08, 0.13), (sx * 0.78, 0.13, 0.20)], [0.020] * 4, "cream_dark", "matte", 8, 2)
-    add_pennant(kit, (0.66, -0.34, 0.0), 0.92, "promo_red")
+    add_pennant(kit, (-0.66, -0.34, 0.0), 0.92, "promo_red")
 
     # One lamp low on the left, in a guard.
     kit.add("Lantern", tl.bm_lathe([(0.001, -0.11), (0.06, -0.10), (0.11, -0.04), (0.125, 0.05), (0.105, 0.06), (0.001, 0.055)], 16,
