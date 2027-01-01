@@ -404,7 +404,7 @@ body = "mercearia e enlatados"
 [node name="OfferSouth" parent="Dressing" instance=ExtResource("sign_promo")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 1.28, 6.235)
 size = Vector2(0.94, 1.24)
-margin_m = 0.1
+margin_m = 0.12
 title = "LEVE 3
 PAGUE 4"
 body = "economia

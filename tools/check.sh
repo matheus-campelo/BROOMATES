@@ -39,8 +39,8 @@ export PROCESSORS="${PROCESSORS:-4}"
 # MiB that each was measured to use on Linux, plus about a quarter. The guests that a hosting
 # game starts leave its process group, so a reading of that group alone misses them.
 IMPORT_MIB=1000
-ONE_GAME_MIB=500
-GROUP_MIB=1700
+ONE_GAME_MIB=700
+GROUP_MIB=1900
 SCRIPT_MIB=200
 VULKAN_MIB=4200
 VULKAN_THREADS=4
@@ -56,17 +56,22 @@ import_is_valid() {
 
 # Prints the processors and the MiB that the whole run needs.
 needs() {
-  local processors=1 mib=0 games left="$PROCESSORS"
+  local processors=1 mib=0 games list ones left="$PROCESSORS"
   case "$kind" in
     suites)
-      # Those that start together are the most that run at once. A group needs its four
-      # processors only while its games load, and 1.6 or less nine tenths of the time.
+      # A group needs its four processors only while its games load, and 1.6 or less nine
+      # tenths of the time.
+      list="$(tests/run_suites.sh --list "${@:2}")"
       processors=0
       while IFS=$'\t' read -r _ games _ && [ "$left" -gt 0 ]; do
         left=$((left - games))
         processors=$((processors + (games > 1 ? 2 : 1)))
         mib=$((mib + (games > 1 ? GROUP_MIB : ONE_GAME_MIB)))
-      done < <(tests/run_suites.sh --list "${@:2}")
+      done <<<"$list"
+      # Single games that run side by side after the groups can use more than what starts first.
+      ones="$(grep -c $'\t1\t' <<<"$list" || true)"
+      ones="$((ones < PROCESSORS ? ones : PROCESSORS))"
+      mib="$((mib > ones * ONE_GAME_MIB ? mib : ones * ONE_GAME_MIB))"
       ;;
     scripts)
       processors="$(($# - 1 < PROCESSORS ? $# - 1 : PROCESSORS))"

@@ -122,8 +122,8 @@ material_override = ExtResource("3")
 mesh = SubResource("BoxMesh_27")
 
 [node name="SignLabel" type="Label3D" parent="."]
-transform = Transform3D(0.9394, 0, 0.3429, 0, 1, 0, -0.3429, 0, 0.9394, 4.679, 1.7, 4.295)
-pixel_size = 0.0038
+transform = Transform3D(0.9394, 0, 0.3429, 0, 1, 0, -0.3429, 0, 0.9394, 4.734, 1.7, 4.275)
+pixel_size = 0.0036
 font_size = 36
 modulate = Color(1, 0.98, 0.9, 1)
 outline_size = 8

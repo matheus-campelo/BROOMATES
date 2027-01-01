@@ -1488,3 +1488,291 @@ msgstr " · [{p2_winch}] brake"
 
 msgid "Metade do expediente já passou.\nA tempestade não espera a fila do caixa."
 msgstr "Half the shift is gone.\nThe storm won't wait in the checkout line."
+
+msgid "VAGA EXCLUSIVA\nVASSOURAS"
+msgstr "BROOM\nPARKING ONLY"
+
+msgid "MERCADINHO"
+msgstr "MINI-MART"
+
+msgid "OFERTA DO DIA"
+msgstr "DEAL OF THE DAY"
+
+msgid "pão de ontem a preço de amanhã"
+msgstr "yesterday's bread, tomorrow's prices"
+
+msgid "ENTRADA"
+msgstr "ENTRANCE"
+
+msgid "HORÁRIO"
+msgstr "HOURS"
+
+msgid "abre: quando dá\nfecha: na tempestade"
+msgstr "opens: whenever\ncloses: storm time"
+
+msgid "QUEIMA DE\nESTOQUE\nDIMENSIONAL"
+msgstr "DIMENSIONAL\nCLEARANCE\nSALE"
+
+msgid "VOLTE\nSEMPRE"
+msgstr "COME BACK\nSOON"
+
+msgid "(se der)"
+msgstr "(if you can)"
+
+msgid "tudo tem que ir"
+msgstr "everything must go"
+
+msgid "VISTORIA"
+msgstr "BROOM"
+
+msgid "DE VASSOURA"
+msgstr "INSPECTION"
+
+msgid "taxa: um dente\nou dois elogios."
+msgstr "fee: one tooth\nor two compliments."
+
+msgid "ATENDIMENTO"
+msgstr "HELP DESK"
+
+msgid "senha atual: 3 de 4.812"
+msgstr "now serving: 3 of 4,812"
+
+msgid "GUARDA-VOLUMES"
+msgstr "BAG CHECK"
+
+msgid "não guardamos maldições"
+msgstr "we don't store curses"
+
+msgid "ACHADOS E PERDIDOS"
+msgstr "LOST AND FOUND"
+
+msgid "chapéus só com a barba"
+msgstr "hats only with the beard"
+
+msgid "CARRINHOS"
+msgstr "CARTS"
+
+msgid "solta com um dente"
+msgstr "one tooth to unlock"
+
+msgid "FUNCIONÁRIO DO MÊS"
+msgstr "EMPLOYEE OF THE MONTH"
+
+msgid "há 3.204 meses"
+msgstr "for 3,204 months"
+
+msgid "OFERTAS DO DIA"
+msgstr "TODAY'S DEALS"
+
+msgid "validade: nem pergunte"
+msgstr "best before: don't ask"
+
+msgid "LEVE 3\nPAGUE 4"
+msgstr "BUY 3\nPAY FOR 4"
+
+msgid "SAÍDA"
+msgstr "EXIT"
+
+msgid "PROIBIDO VOAR"
+msgstr "NO FLYING"
+
+msgid "dentro da loja.\nA gerência"
+msgstr "inside the store.\nThe management"
+
+msgid "PROCURA-SE"
+msgstr "WANTED"
+
+msgid "caixa com\nexperiência\nem fendas"
+msgstr "cashier with\nrift\nexperience"
+
+msgid "CORREDOR A"
+msgstr "AISLE A"
+
+msgid "mercearia e enlatados"
+msgstr "groceries and canned goods"
+
+msgid "economia\nplanar"
+msgstr "planar\nsavings"
+
+msgid "FEIJÃO\nSEM FUNDO"
+msgstr "BOTTOMLESS\nBEANS"
+
+msgid "uma lata,\npara sempre."
+msgstr "one can,\nforever."
+
+msgid "QUEDA DE PREÇOS"
+msgstr "PRICES FALLING"
+
+msgid "a gôndola foi junto"
+msgstr "the shelf fell too"
+
+msgid "NÃO CORRA"
+msgstr "DON'T RUN"
+
+msgid "O piso é novo.\nO ácido também."
+msgstr "New floor.\nSo is the acid."
+
+msgid "CORREDOR B"
+msgstr "AISLE B"
+
+msgid "bebidas e feira"
+msgstr "drinks and produce"
+
+msgid "OFERTA"
+msgstr "SPECIAL"
+
+msgid "não tire a de baixo"
+msgstr "don't take the bottom one"
+
+msgid "REFRI\nARCANO"
+msgstr "ARCANE\nSODA"
+
+msgid "quase não\nexplode"
+msgstr "barely\nexplodes"
+
+msgid "BISCOITO"
+msgstr "COOKIES"
+
+msgid "Já vem\nmordido.\nMenos trabalho."
+msgstr "Comes\npre-bitten.\nLess work."
+
+msgid "FEIRA DO DIA"
+msgstr "FRESH TODAY"
+
+msgid "Colhida hoje,\nem outro plano."
+msgstr "Picked today,\non another plane."
+
+msgid "CORREDOR C"
+msgstr "AISLE C"
+
+msgid "presentes e vitrines"
+msgstr "gifts and displays"
+
+msgid "CUIDADO: FENDA"
+msgstr "CAUTION: RIFT"
+
+msgid "um mago por vez"
+msgstr "one wizard at a time"
+
+msgid "EMBRULHO\nGRÁTIS"
+msgstr "FREE GIFT\nWRAPPING"
+
+msgid "O papel\né pago."
+msgstr "Paper costs\nextra."
+
+msgid "PRESENTES"
+msgstr "GIFTS"
+
+msgid "Trocas só\nem outro plano."
+msgstr "Returns only\non another plane."
+
+msgid "ALARME DESLIGADO"
+msgstr "ALARM OFF"
+
+msgid "Economia de energia."
+msgstr "To save energy."
+
+msgid "manequim não anda\nse você olhar.\npisquei uma vez."
+msgstr "mannequins can't walk\nif you're looking.\ni blinked once."
+
+msgid "CÂMARA FRIA"
+msgstr "COLD ROOM"
+
+msgid "NÃO LAMBA\nO GELO"
+msgstr "DON'T LICK\nTHE ICE"
+
+msgid "três clientes\nainda estão grudados"
+msgstr "three customers\nare still stuck"
+
+msgid "PINGUIM"
+msgstr "PENGUIN"
+
+msgid "não está à venda.\nele trabalha aqui."
+msgstr "not for sale.\nhe works here."
+
+msgid "ESTOQUE"
+msgstr "STOCKROOM"
+
+msgid "0 DIAS"
+msgstr "0 DAYS"
+
+msgid "sem acidente\n(recorde: 1 dia)"
+msgstr "without an accident\n(record: 1 day)"
+
+msgid "DESÇA\nPELA RAMPA"
+msgstr "GO DOWN\nTHE RAMP"
+
+msgid "pular conta como\nacidente"
+msgstr "jumping counts as\nan accident"
+
+msgid "subi pela rampa\ne vi a sala toda.\no pombo também me viu."
+msgstr "i went up the ramp\nand saw the whole room.\nthe pigeon saw me too."
+
+msgid "um na ponta baixa,\nos outros pulam na alta.\nchega no altar do teto.\neu passei direto."
+msgstr "one on the low end,\nthe rest jump on the high one.\ngets you to the ceiling altar.\ni flew right past it."
+
+msgid "CAIXAS"
+msgstr "CHECKOUTS"
+
+msgid "SEGUROS A.R.C.A."
+msgstr "A.R.C.A. INSURANCE"
+
+msgid "SEGURO DE VOO"
+msgstr "FLIGHT INSURANCE"
+
+msgid "cobre tudo,\nmenos queda"
+msgstr "covers everything\nexcept falls"
+
+msgid "LEVE 3, PAGUE 4"
+msgstr "BUY 3, PAY FOR 4"
+
+msgid "só hoje, desde 1987"
+msgstr "today only, since 1987"
+
+msgid "CONTRATA-SE"
+msgstr "NOW HIRING"
+
+msgid "operador de caixa\ncom asas próprias"
+msgstr "cashier with\ntheir own wings"
+
+msgid "CAIXA RÁPIDO"
+msgstr "EXPRESS LANE"
+
+msgid "até 10 itens\nou 1 dragão"
+msgstr "up to 10 items\nor 1 dragon"
+
+msgid "GERÊNCIA"
+msgstr "MANAGEMENT"
+
+msgid "COFRE"
+msgstr "SAFE"
+
+msgid "não tem nada aqui"
+msgstr "nothing in here"
+
+msgid "REGRA Nº 1"
+msgstr "RULE NO. 1"
+
+msgid "o gerente tem\nsempre razão.\nse sumiu,\nfoi com razão."
+msgstr "the manager is\nalways right.\nif they vanished,\nthey were right to."
+
+msgid "a senha é o dia da\núltima promoção.\nque dia foi isso?"
+msgstr "the code is the day of\nthe last sale.\nwhat day was that?"
+
+msgid "DOCA DE CARGA"
+msgstr "LOADING DOCK"
+
+msgid "CUIDADO"
+msgstr "CAUTION"
+
+msgid "o próximo degrau\nfica 3 km abaixo"
+msgstr "the next step is\n3 km down"
+
+msgid "ENTREGAS"
+msgstr "DELIVERIES"
+
+msgid "só de vassoura.\ncaminhão não voa.\na gente testou."
+msgstr "by broom only.\ntrucks don't fly.\nwe tested it."
+
+msgid "verde sobe a carga.\nvermelho desce.\nnão aperte os dois."
+msgstr "green sends cargo up.\nred sends it down.\ndon't press both."

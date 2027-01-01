@@ -21,7 +21,3 @@ The check cannot tell a lone lowercase word from an identifier, such as `"caixa"
 
 The settings panel of the main menu keeps `interface/language` in `settings.cfg`, `pt_BR` by default.
 It cannot be changed in a room or a match, whose texts are already composed.
-
-### Not yet covered
-
-The market modules under `scenes/world/modules/` are exempt until their signs join the catalogue.

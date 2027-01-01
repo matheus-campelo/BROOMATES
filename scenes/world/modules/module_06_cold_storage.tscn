@@ -310,7 +310,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 0, -5.4)
 spell = ExtResource("3_spell")
 
 [node name="PostIt" parent="." instance=ExtResource("4_post_it")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 1.75, -7.49)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.48, 1.75, -7.49)
 words = "manequim não anda
 se você olhar.
 pisquei uma vez."

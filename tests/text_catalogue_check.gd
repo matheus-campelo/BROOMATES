@@ -6,7 +6,6 @@ extends SceneTree # seconds: 2 # green: TEXT CATALOGUE OK
 const CATALOGUE: String = "res://data/i18n/en.po"
 const ROOTS: Array[String] = ["res://autoload", "res://data", "res://scenes"]
 ## The market's signs join the catalogue once the module slices that rewrite them merge.
-const LATER: String = "res://scenes/world/modules/"
 ## String properties of a scene or resource that hold a name in the code, not words.
 const NAMES: Array[String] = ["bone_name", "way", "marker_name", "resource_name"]
 ## A line with one of these writes to the log or names a node; "# untranslated: why" is
@@ -71,7 +70,7 @@ func _walk(folder: String) -> void:
 		_walk(folder.path_join(sub))
 	for file: String in DirAccess.get_files_at(folder):
 		var path: String = folder.path_join(file)
-		if path.begins_with(LATER) or file.ends_with("_check.gd"):
+		if file.ends_with("_check.gd"):
 			continue
 		if file.ends_with(".gd"):
 			_read_script(path)
