@@ -3,7 +3,7 @@ extends ItemUse
 ## The portable generator gives power to whatever door is close (PowerDoor) for as long as
 ## it runs, and its hum tells everybody where it is (GDD 3.5).
 ##
-## Tree: Use (this) > Engine (Node3D that shakes > MeshInstance3D), Bulb (MeshInstance3D)
+## Tree: Use (this) > Engine (Node3D that shakes > Model), Bulb (MeshInstance3D)
 
 const RUNNING: StringName = &"running_generators"
 const SHAKE_M: float = 0.008

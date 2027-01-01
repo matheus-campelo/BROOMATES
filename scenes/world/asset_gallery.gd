@@ -1,11 +1,11 @@
 class_name AssetGallery
 extends Node3D
-## Interactive viewer for all 77 GLBs with focus mode on the 10 M3 preview models.
+## Interactive viewer for all 80 GLBs with focus mode on the 10 M3 preview models.
 ## Supports WASD/RMB/Q/E/Shift and full gamepad parity (LS move, RS look, LB/RB height, RT fast).
 ##
 ## Tree: AssetGallery (asset_gallery.tscn)
 ##       |- WorldEnvironment, Sun, Floor, Camera3D, InviteExit
-##       |- 77 GLB instances
+##       |- 80 GLB instances
 ##       '- Hud (CanvasLayer, created here) > Panel > Title, Hint, FocusM3, Overview, Back
 
 const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
@@ -43,6 +43,7 @@ var _status_label: Label = null
 func _ready() -> void:
 	_home_transform = _camera.transform
 	_sync_angles_from_camera()
+	_show_loot_whole()
 	_build_hud()
 
 
@@ -77,6 +78,13 @@ func _process(delta: float) -> void:
 	_camera.global_position += step
 
 
+## The three looks of a piece of loot (LootWear) are in the same place.
+func _show_loot_whole() -> void:
+	for look: String in [LootWear.NAMES[LootWear.Look.WORN], LootWear.NAMES[LootWear.Look.SCRAP]]:
+		for part: Node in find_children("*" + look, "MeshInstance3D"):
+			(part as MeshInstance3D).hide()
+
+
 func focus_m3_preview() -> void:
 	var found: Array[Node3D] = _find_m3_nodes()
 	if found.is_empty():
@@ -98,7 +106,7 @@ func reset_overview() -> void:
 	_sync_angles_from_camera()
 	_clear_m3_markers()
 	if _status_label != null:
-		_status_label.text = "Vista geral: 77 modelos"
+		_status_label.text = "Vista geral: 80 modelos"
 
 
 func get_m3_models_found() -> Array[StringName]:
@@ -169,11 +177,11 @@ func _build_hud() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 6)
 	var title: Label = Label.new()
-	title.text = "Galeria de Assets — 77 modelos (10 preview M3)"
+	title.text = "Galeria de Assets — 80 modelos (10 preview M3)"
 	var hint: Label = Label.new()
 	hint.text = "WASD/LS mover · RMB/RS girar · Q/E ou LB/RB altura · Shift/RT rápido"
 	_status_label = Label.new()
-	_status_label.text = "Vista geral: 77 modelos"
+	_status_label.text = "Vista geral: 80 modelos"
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 8)
 	var focus_btn: Button = Button.new()

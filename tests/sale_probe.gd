@@ -1,8 +1,8 @@
 class_name SaleProbe
 extends BookProbe
 ## BookProbe for the checks of the night's sale: also tells what each game shows of the
-## loot, slot by slot, of the Guild's two screens, of the stamps in anybody's contract, of
-## the broom they have and of the island of the night.
+## loot and of its damage, slot by slot, of the Guild's two screens, of the stamps in
+## anybody's contract, of the broom they have and of the island of the night.
 
 var _losses: Array[int] = []
 var _hears_hits: bool = false
@@ -36,6 +36,7 @@ func _observe() -> Dictionary:
 		"kinds": loot().map(func(item: LootItem) -> StringName:
 			return item.data.id if item.is_visible_in_tree() else &""),
 		"loot": loot().map(func(item: LootItem) -> int: return item.worth()),
+		"looks": loot().map(_looks_shown),
 		"loot_at": loot().map(func(item: LootItem) -> Vector3: return item.global_position),
 		"losses": _losses,
 		"market": market(),
@@ -48,6 +49,13 @@ func _observe() -> Dictionary:
 			return (stand.get_node(^"Sign/Mark") as Label3D).text),
 	})
 	return report
+
+
+## The ones of LootWear that are drawn.
+func _looks_shown(item: LootItem) -> Array[String]:
+	return LootWear.NAMES.filter(func(look: String) -> bool:
+		var model: Node3D = item.find_child(look, true, false) as Node3D
+		return model != null and model.is_visible_in_tree())
 
 
 ## The text is written right after the effect is added.

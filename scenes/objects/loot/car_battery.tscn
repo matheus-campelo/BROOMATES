@@ -9,4 +9,4 @@ size = Vector3(0.54, 0.44, 0.36)
 shape = SubResource("BoxShape3D_battery")
 
 [node name="Model" parent="." instance=ExtResource("1")]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, 0, -0.21, 0)
+transform = Transform3D(-1.15, 0, 0, 0, 1.15, 0, 0, 0, -1.15, 0, -0.22, 0)

@@ -1,4 +1,10 @@
-"""Generate all 23 loot, scrap, crossing, lore, and active-scene GLBs + render preview sheets."""
+"""Generate all 26 loot, scrap, crossing, lore, and active-scene GLBs + render preview sheets.
+
+  blender -b --factory-startup --python tools/blender/loot_props/generate_all.py
+  ... -- build_crt_monitor build_truck_horn   # only these, with no preview
+
+The pieces of loot come out without their price tags: run build_tier_tags.py after it.
+"""
 
 import math
 import os
@@ -23,7 +29,10 @@ from build_dual_loot import (
 from build_scrap_loot import (
     build_scrap_barcode_scanner,
     build_scrap_battery_pack,
+    build_scrap_bottle_crate,
+    build_scrap_broken_part,
     build_scrap_cans_crate,
+    build_scrap_expired_can,
     build_scrap_toilet_paper,
 )
 from build_crossing_and_props import (
@@ -55,6 +64,9 @@ BUILDERS = [
     ("Extinguisher", build_arcane_extinguisher),
     ("Cursed Toaster", build_cursed_toaster),
     ("Truck Horn", build_truck_horn),
+    ("Expired Can", build_scrap_expired_can),
+    ("Broken Part", build_scrap_broken_part),
+    ("Bottle Crate", build_scrap_bottle_crate),
     ("Toilet Paper", build_scrap_toilet_paper),
     ("Barcode Scanner", build_scrap_barcode_scanner),
     ("Cans Crate", build_scrap_cans_crate),
@@ -216,8 +228,11 @@ def render_sheet(stats, out_path, cols, spacing_x, spacing_z, target_span, ortho
 
 
 def main():
+    only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     stats = []
     for label, builder_fn in BUILDERS:
+        if only and builder_fn.__name__ not in only:
+            continue
         reset_scene()
         mats = create_material_library()
         info = builder_fn(mats)
@@ -228,6 +243,8 @@ def main():
             f"| min_z={info['min_z']:+.4f} | uv_err={info['max_uv_err']:.4f} | {info['size_kb']:.1f} KB"
         )
 
+    if only:
+        return
     render_sheet(
         stats,
         PREVIEW_ALL_PATH,

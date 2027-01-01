@@ -37,6 +37,7 @@ func _run_all() -> void:
 	print("== group: night-rules")
 	NightRulesTests.new().run(self, _assert_equal)
 	NightPoolTests.new().run(_assert_equal)
+	LootWearTests.new().run(self, _assert_equal)
 	await IslandModuleTests.new().run(self, _assert_equal)
 	await IslandBuilderTests.new().run(self, _assert_equal)
 	MeshMergeTests.new().run(self, _assert_equal)

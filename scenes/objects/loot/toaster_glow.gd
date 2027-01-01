@@ -3,7 +3,7 @@ extends ItemUse
 ## The cursed toaster lights a dark room for a while, and the pop of its toast stuns small
 ## enemies (GDD 3.5).
 ##
-## Tree: Use (this) > Toast (Node3D > MeshInstance3D), Light (OmniLight3D)
+## Tree: Use (this) > Toast (Node3D > Model), Light (OmniLight3D)
 
 const STUN_M: float = 4.0
 const STUN_S: float = 3.0

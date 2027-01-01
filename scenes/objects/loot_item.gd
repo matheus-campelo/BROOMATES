@@ -9,8 +9,8 @@ extends SharedCrate
 ## Tree: LootItem (RigidBody3D, layers grabbable_loot and winch_target, and metal_magnetic
 ##       when its data says so, group grabbable)
 ##       |- HookPoint (Marker3D)
-##       '- the shape of its data (CollisionShape3D > MeshInstance3D joined by MeshMerge,
-##          and Use (ItemUse) in the ones that do something)
+##       '- the shape of its data (CollisionShape3D > its three looks (LootWear), and Use
+##          (ItemUse) in the ones that do something)
 
 ## It broke a little, and is worth this much less. On every computer.
 signal chipped(coins: int)
@@ -45,6 +45,7 @@ var route: RouteModifierData = RouteModifierData.new():
 
 var _shape: Node3D = null
 var _use: ItemUse = null
+var _wear: LootWear = null
 var _worth: int = 0
 var _was_on: bool = false
 var _hits: FragileHits = null
@@ -76,12 +77,13 @@ func dress(new_data: ItemData) -> void:
 		return
 	add_to_group(GRABBABLE)
 	_shape = data.mesh_scene.instantiate() as Node3D
-	MeshMerge.merge(_shape, [], SHOW_M)
+	_wear = LootWear.new()
+	_wear.join(_shape, SHOW_M)
 	_use = _shape.get_node_or_null(^"Use") as ItemUse
 	if _use != null:
 		for part: Node in _use.get_children():
 			if part is Node3D:
-				MeshMerge.merge(part as Node3D, [], SHOW_M)
+				_wear.join(part as Node3D, SHOW_M)
 		_use.body = self
 		_use.data = data
 		_use.noise_made.connect(noise_made.emit)
@@ -105,6 +107,7 @@ func _physics_process(delta: float) -> void:
 		if is_in_group(GRABBABLE):
 			loose.append(self)
 		_hits.poll(loose)
+	_wear.show_integrity(ItemWorth.integrity_of(self))
 	var is_whole: bool = ItemWorth.integrity_of(self) > 0.0
 	if _use != null:
 		if multiplayer.is_server():
