@@ -167,10 +167,12 @@ func _a_wizard_inside_another_does_not_push_it() -> void:
 func _a_refusal_buys_no_distance() -> void:
 	await _wait(1.1)
 	var before: Vector3 = _probe.place(3)
-	var returns: int = _probe.returns()
+	var returns: int = _probe.returns([3])
 	_probe.jump_after_refusals.rpc_id(_net.peer_at(3), 2, 11.0)
-	await _until(func() -> bool: return _probe.returns() > returns and _probe.at_rest())
-	_equal(roundi(before.distance_to(_probe.place(3))), 11,
+	# The second jump is refused too. Between the first refusal and the first jump, which can
+	# arrive apart, everyone is at rest as well.
+	await _until(func() -> bool: return _probe.returns([3]) == returns + 3 and _probe.at_rest())
+	_equal([_probe.returns([3]) - returns, roundi(before.distance_to(_probe.place(3)))], [3, 11],
 			"a guest that gets itself refused before every 11 m jump makes only the first")
 
 
