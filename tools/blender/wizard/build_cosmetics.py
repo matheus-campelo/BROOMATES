@@ -8,6 +8,9 @@ ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")
 PALETTE_PATH = os.path.join(ROOT, "assets", "materials", "palette_atlas.png")
 OUT_DIR = os.path.join(ROOT, "assets", "models")
 
+# The bushy brows of char_wizard.glb end 0.018 above HatBone, the origin of every hat, and
+# stand out 0.27 from it: a hat narrower than that there has to sit above them.
+
 # Palette Atlas Blender UV centers (512x512, within +-0.015)
 UV_WOOD_LIGHT = (0.125, 0.96875)
 UV_WOOD_BASE = (0.125, 0.875)
@@ -188,6 +191,7 @@ def add_lofted_tube(bm, points, radii, segs=14, cap_ends=True):
     rings = []
     n = len(points)
     prev_up = mathutils.Vector((0.0, 0.0, 1.0))
+    prev_tangent = None
     for i, (pt, rad) in enumerate(zip(points, radii)):
         if i == 0:
             tangent = (points[1] - points[0]).normalized()
@@ -195,6 +199,10 @@ def add_lofted_tube(bm, points, radii, segs=14, cap_ends=True):
             tangent = (points[-1] - points[-2]).normalized()
         else:
             tangent = (points[i + 1] - points[i - 1]).normalized()
+        # Where the path folds back, as in a dished top, a turned frame would cross the walls.
+        if prev_tangent is not None and tangent.dot(prev_tangent) < 0.0:
+            tangent = -tangent
+        prev_tangent = tangent
         if abs(tangent.dot(prev_up)) > 0.95:
             prev_up = mathutils.Vector((0.0, 1.0, 0.0))
         side = tangent.cross(prev_up).normalized()
@@ -387,10 +395,10 @@ def build_hat_cone():
     bm = bmesh.new()
 
     # Heavy rubber base + 4 corner bumper feet
-    bf = add_beveled_box(bm, (0, 0, -0.02), (0.50, 0.50, 0.052), bevel_w=0.018, segs=2)
+    bf = add_beveled_box(bm, (0, 0, -0.02), (0.60, 0.60, 0.052), bevel_w=0.018, segs=2)
     set_uv_patch(bm, bf, UV_TILE_DARK, mat_index=0)
-    for sx in (-0.19, 0.19):
-        for sy in (-0.19, 0.19):
+    for sx in (-0.235, 0.235):
+        for sy in (-0.235, 0.235):
             pf = add_beveled_box(bm, (sx, sy, -0.042), (0.11, 0.11, 0.025), bevel_w=0.008)
             set_uv_patch(bm, pf, UV_TILE_BASE, mat_index=0)
 
@@ -420,7 +428,7 @@ def build_hat_cone():
     rim_faces = add_torus_ring(bm, (0, 0, 0.552), 0.053, 0.015, major_segs=18, minor_segs=8)
     set_uv_patch(bm, rim_faces, UV_CORAL_LIGHT, mat_index=0)
 
-    tilt = mathutils.Matrix.Translation((0.0, 0.0, 0.032)) @ mathutils.Euler((math.radians(-5.0), math.radians(7.0), math.radians(8.0))).to_matrix().to_4x4()
+    tilt = mathutils.Matrix.Translation((0.0, 0.0, 0.10)) @ mathutils.Euler((math.radians(-5.0), math.radians(7.0), math.radians(8.0))).to_matrix().to_4x4()
     bmesh.ops.transform(bm, matrix=tilt, verts=bm.verts)
 
     obj = create_mesh_object("cosmetic_hat_cone", bm, mat_matte, mat_metal)
@@ -550,6 +558,7 @@ def build_hat_tophat():
         cf = add_beveled_box(bm, pos, dim, bevel_w=0.004)
         set_uv_patch(bm, cf, UV_MARKET_YELLOW, mat_index=1)
 
+    bmesh.ops.translate(bm, vec=(0.0, 0.0, 0.065), verts=bm.verts)
     obj = create_mesh_object("cosmetic_hat_tophat", bm, mat_matte, mat_metal)
     finalize_and_export(obj, "cosmetic_hat_tophat.glb")
 
@@ -635,7 +644,7 @@ def build_hat_bucket():
     sol.offset = 0.0
     bpy.ops.object.modifier_apply(modifier=sol.name)
 
-    obj.location = (0.0, 0.0, 0.028)
+    obj.location = (0.0, 0.0, 0.08)
     obj.rotation_euler = (math.radians(5.0), math.radians(-6.0), math.radians(-10.0))
     bpy.ops.object.transform_apply(location=True, rotation=False, scale=False)
     finalize_and_export(obj, "cosmetic_hat_bucket.glb")
