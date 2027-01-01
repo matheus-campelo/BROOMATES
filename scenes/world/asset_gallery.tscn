@@ -84,6 +84,8 @@
 [ext_resource type="PackedScene" path="res://assets/models/loot_scrap_expired_can.glb" id="82_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/loot_scrap_broken_part.glb" id="83_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/loot_scrap_bottle_crate.glb" id="84_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_pigeon_nest.glb" id="85_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/puzzle_weight_plate_door_trim.glb" id="86_glb"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(240, 0.5, 140)
@@ -353,3 +355,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.00, 0.00, -8.00)
 
 [node name="loot_scrap_bottle_crate" parent="." instance=ExtResource("84_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.80, 0.00, -8.00)
+
+[node name="prop_pigeon_nest" parent="." instance=ExtResource("85_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 26.60, 0.00, -8.00)
+
+[node name="puzzle_weight_plate_door_trim" parent="." instance=ExtResource("86_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.20, 0.00, -8.00)
