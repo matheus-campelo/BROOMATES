@@ -40,6 +40,9 @@ func _observe() -> Dictionary:
 		"loot_at": loot().map(func(item: LootItem) -> Vector3: return item.global_position),
 		"losses": _losses,
 		"market": market(),
+		"news": (get_tree().get_first_node_in_group(RadioFenda.RADIOS).get_node(^"News") as SignBoard).body,
+		"daylight": snappedf((get_tree().current_scene.get_node(^"WorldEnvironment") as WorldEnvironment)
+				.environment.ambient_light_energy, 0.01),
 		"page_screen": _written_on(desk().get_node(^"PageScreen") as CrtScreen),
 		"sale_screen": _written_on(desk().get_node(^"SaleScreen") as CrtScreen),
 		"stamps": _stamps_in_hands(),

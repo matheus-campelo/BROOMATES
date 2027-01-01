@@ -10,6 +10,12 @@ extends BroomGamesCheck # order: 34 # green: ^EXPEDITION SUMMARY: [1-9][0-9]* pa
 
 const CLIMBER: int = OPERATOR
 const LATE: int = 2
+## Of the 8 minutes of GDD 2.2.
+const HALF_RAID_S: float = 240.0
+## The light of the sky, 0.42 in market_env.tres and 0.1 in blackout_env.tres:
+## the storm takes the first 0.35 of the way to the second (issue 84).
+const DAYLIGHT: float = 0.42
+const STORMY: float = 0.31
 ## From the middle of the pad of the island, towards home.
 const BY_THE_EDGE: Vector3 = Vector3(-3.3, 0.1, 6.0)
 const OFF_THE_EDGE: Vector3 = Vector3(-3.3, 0.1, 16.0)
@@ -64,9 +70,13 @@ func _they_cross_to_the_island() -> void:
 func _the_storm_is_on_its_way() -> void:
 	for slot: int in [PILOT, CLIMBER]:
 		await _shows(slot, "objective", "Tempestade Arcana em 7:")
+	await _all_show("daylight", DAYLIGHT, "in the light of the island")
+	_game._physics_process(float(_game.get(&"_storm_s")) - HALF_RAID_S)
+	await _all_show("news", RadioFenda.HALFWAY, "every radio says that half of the raid is gone")
 	_game._physics_process(_route.data.raid_s)
 	for slot: int in [PILOT, CLIMBER]:
 		await _shows(slot, "objective", "A tempestade chegou")
+	await _all_show("daylight", STORMY, "and it is as dark in both games")
 
 
 ## Who enters now lands where the group is, and whoever falls off the island comes back
@@ -76,6 +86,7 @@ func _a_third_finds_them_at_the_island() -> void:
 	await _until(func() -> bool: return _route.island.holds(_probe.own_place(LATE)))
 	_equal(_route.island.holds(_probe.own_place(LATE)), true, "who enters later enters on the island")
 	await _shows(LATE, "objective", "A tempestade chegou")
+	await _all_show("daylight", STORMY, "in the dark of the storm")
 	await _all_show("market", _market_of_the_host(), "to the same island")
 	await _stand(LATE, _route.island.to_global(BY_THE_EDGE))
 	await _wait(1.0)

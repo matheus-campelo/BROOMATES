@@ -11,11 +11,20 @@ extends Node
 const MIX_RATE: int = 22050
 const UI_POOL_SIZE: int = 4
 const MUSIC_FADE_SEC: float = 1.5
+## What the storm does to both, once it is here. The distortion of the Ambience bus has the mode
+## that gets louder by itself as it is driven, where others get quieter, and this comes on top.
+const STORM_RISE_DB: float = 6.0
+const STORM_HUM_PITCH: float = 1.5
+const STORM_DRIVE: float = 0.7
+const STORM_MUSIC_PITCH: float = 0.8
 
 ## From 0, calm, to 1, flying at full speed: the music rises with it, never on top.
 var excitement: float = 0.0
 ## Where the music stops, and only the ambience and the sounds of the world go on.
 var has_music: bool = true
+
+## How near the Arcane Storm is, from 0 to 1.
+var storm: float = 0.0
 
 var _ui_pool: Array[AudioStreamPlayer] = []
 var _next_ui: int = 0
@@ -23,8 +32,10 @@ var _ambience: AudioStreamPlayer = null
 var _music: AudioStreamPlayer = null
 ## Follows excitement a little behind, so that leaving an arena in flight is no jump.
 var _shown_excitement: float = 0.0
+var _shown_storm: float = 0.0
 var _fade: float = 0.0
 var _music_left: float = 1.0
+var _distortion: AudioEffectDistortion = null
 
 
 func _ready() -> void:
@@ -38,6 +49,7 @@ func _ready() -> void:
 	_music = _make_bed_player("MusicLoop", &"Music", _render_music())
 	_ambience.play()
 	_music.play()
+	_distortion = AudioServer.get_bus_effect(AudioServer.get_bus_index(&"Ambience"), 0) as AudioEffectDistortion
 
 
 func _make_bed_player(player_name: String, bus: StringName,
@@ -66,12 +78,16 @@ func play_ui(stream: AudioStream, volume_db: float, pitch: float) -> void:
 
 func _process(delta: float) -> void:
 	_fade = minf(_fade + delta * 0.35, 1.0)
-	_shown_excitement = move_toward(_shown_excitement, excitement, delta * 2.0)
+	_shown_excitement = move_toward(_shown_excitement, maxf(excitement, storm), delta * 2.0)
+	_shown_storm = move_toward(_shown_storm, storm, delta / MUSIC_FADE_SEC)
 	var fade_db: float = linear_to_db(maxf(_fade, 0.001))
 	_ambience.volume_db = -27.0 + 3.0 * _shown_excitement + fade_db
+	_ambience.pitch_scale = lerpf(1.0, STORM_HUM_PITCH, _shown_storm)
+	_distortion.drive = STORM_DRIVE * _shown_storm
+	_distortion.post_gain = STORM_RISE_DB * _shown_storm - _distortion.pre_gain
 	_music_left = move_toward(_music_left, 1.0 if has_music else 0.0, delta / MUSIC_FADE_SEC)
 	_music.volume_db = -24.0 + 6.0 * _shown_excitement + fade_db + linear_to_db(maxf(_music_left, 0.001))
-	_music.pitch_scale = 1.0 + 0.03 * _shown_excitement
+	_music.pitch_scale = (1.0 + 0.03 * _shown_excitement) * lerpf(1.0, STORM_MUSIC_PITCH, _shown_storm)
 
 
 # --- Sintese das camadas (loops com crossfade na emenda) --------------------

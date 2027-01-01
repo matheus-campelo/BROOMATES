@@ -51,6 +51,7 @@ Pegue o nó com `get_node(^"/root/AudioManager")`, tipado por `AudioManagerNode`
 | `announce(sfx_id, words)` | Toca como `play_ui` e emite `caption_heard` com `words`: um aviso que todos ouvem, estejam onde estiverem (§7.16) |
 | `music_on(owner, reach_m) -> AudioStreamPlayer3D` | A música do jogo saindo de algo do mundo, no bus `Music`, ouvida só a até `reach_m`. Quem pediu toca e para |
 | `set_excitement(value)` | De 0 a 1: a música sobe com o voo |
+| `set_storm(value)` | De 0 a 1, o quanto a tempestade está perto (§7.16): a ambiência fica mais alta, mais aguda e distorce até virar zumbido, e a música sobe como no voo e perde a afinação. Leva 1,5 s para ir de ponta a ponta |
 | `set_zone(zone_id)` | Onde está quem joga. Nas de `SILENT_ZONES`, hoje só a `cold_storage`, a música some em 1,5 s e fica a ambiência. Vazio é o resto do jogo |
 | `ambience_changed(zone_id)` | Sai a cada `set_zone` |
 | `sfx_played(sfx_id)` | Sai a cada som tocado por `play_at` e `play_ui` |

@@ -157,13 +157,14 @@ func _low(environment: Environment) -> Environment:
 
 ## The light between the home island (0) and the supermarket (1), which is in the mood
 ## market, for who is on the way. Only under the open sky, whose environment is this scene's
-## own copy.
-func blend_market(amount: float, market: Mood = Mood.MARKET) -> void:
+## own copy. The storm takes the supermarket that much of the way to a blackout, and so never
+## makes it darker than a night that is already played in one.
+func blend_market(amount: float, market: Mood = Mood.MARKET, storm: float = 0.0) -> void:
 	var environment: Environment = ($WorldEnvironment as WorldEnvironment).environment
 	for change: StringName in MARKET_CHANGES:
-		environment.set(change, lerp(ENVIRONMENTS[Mood.WARM].get(change),
-				ENVIRONMENTS[market].get(change), amount))
-	_shine(lerpf(SUNS[Mood.WARM], SUNS[market], amount))
+		environment.set(change, lerp(ENVIRONMENTS[Mood.WARM].get(change), lerp(
+				ENVIRONMENTS[market].get(change), ENVIRONMENTS[Mood.BLACKOUT].get(change), storm), amount))
+	_shine(lerpf(SUNS[Mood.WARM], lerpf(SUNS[market], SUNS[Mood.BLACKOUT], storm), amount))
 
 
 ## Out, and not only at 0, or its shadows would still be drawn.

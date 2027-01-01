@@ -148,6 +148,12 @@ func set_excitement(value: float) -> void:
 	_mix.excitement = value
 
 
+## From 0, a calm supermarket, to 1, with the Arcane Storm here: the music is as excited as in
+## a fast flight but out of tune, and the ambience a hum over it.
+func set_storm(value: float) -> void:
+	_mix.storm = value
+
+
 func set_zone(zone_id: StringName) -> void:
 	_mix.has_music = not zone_id in SILENT_ZONES
 	ambience_changed.emit(zone_id)

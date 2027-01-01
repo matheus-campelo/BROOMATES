@@ -30,3 +30,5 @@ gust_rest_s = 3.0
 gust_warn_s = 2.0
 gust_blow_s = 2.5
 raid_s = 480.0
+storm_build_s = 60.0
+storm_darkness = 0.35

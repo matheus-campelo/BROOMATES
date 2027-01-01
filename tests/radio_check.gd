@@ -1,6 +1,7 @@
 extends NightCheck # order: 70 # green: ^RADIO SUMMARY: [1-9][0-9]* passed, 0 failed
-## A night with Rádio Fenda FM on: its boards at home, what it announces on the way and in the
-## last minute before the storm (also docs/PROGRESS.md M4.7a, issue 84), in captions too, and Barnabé's notes on the walls.
+## A night with Rádio Fenda FM on: its boards at home, what it announces on the way, halfway
+## through the raid and in the last minute before the storm (also docs/PROGRESS.md M4.7a, issue 84),
+## in captions too, and Barnabé's notes on the walls.
 ## Intent: docs/GDD.md 1.2.1, "anúncios burocráticos curtos (com legendas) que sinalizam
 ## relógio e modificadores" and "dicas curtas escritas à mão na Câmara Fria, nos caixas e na
 ## Balança Arcana", and docs/CONTRACTS.md 7.16.
@@ -8,8 +9,9 @@ extends NightCheck # order: 70 # green: ^RADIO SUMMARY: [1-9][0-9]* passed, 0 fa
 
 const RISKY: Array[StringName] = [&"fragile_loot", &"blackout"]
 const NOTES: int = 7
-## Of one more modifier, or of the closing, after an announcement began.
-const NEXT_S: float = 8.0
+## For announcements one after another. They go by the time of the game, which on a slow computer
+## falls behind the clock that _until goes by.
+const IN_TURN_S: float = 60.0
 ## Longer than from one announcement to the next.
 const NO_MORE_S: float = 7.0
 
@@ -27,6 +29,7 @@ func _run() -> void:
 					_heard.append(caption))
 	await _at_home_the_boards_have_news()
 	await _it_announces_the_route()
+	await _it_announces_half_of_the_raid()
 	await _it_announces_the_closing()
 	await _the_closing_goes_first_and_takes_nothing_away()
 	await _it_counts_the_last_seconds()
@@ -47,7 +50,7 @@ func _at_home_the_boards_have_news() -> void:
 	_choice()._tell(0, RouteChoice.DAILY)
 	_equal("Expedição Diária" in _news(), true, "and with the Daily Expedition picked, the news is about it")
 	_game.visit(0)
-	await _ticks(3)
+	await _frames(2)
 	_equal(_heard, [], "nothing of that is announced")
 
 
@@ -59,10 +62,26 @@ func _it_announces_the_route() -> void:
 	_equal([_heard, _on_screen()], [[words[0]], {words[0]: false}],
 			"off they go, and the first modifier is announced, in a caption that points nowhere")
 	_equal(_news(), "\n".join(words), "the boards have both")
-	await _until(func() -> bool: return _heard.size() == 2, NEXT_S)
+	await _until(func() -> bool: return _heard.size() == 2, IN_TURN_S)
 	_equal([_heard, _on_screen().keys()], [words, [words[1]]], "then the second, once the first is gone")
 	await create_timer(NO_MORE_S).timeout
 	_equal(_heard, words, "each only once")
+
+
+## The raid is of 8 minutes (GDD 2.2). Until the closing the boards stay with it.
+func _it_announces_half_of_the_raid() -> void:
+	var route: String = _news()
+	_heard.clear()
+	_game.share_storm(241)
+	await _frames(2)
+	_equal([_heard, _news()], [[], route], "with more than half of the raid to go it says nothing")
+	for seconds: int in [240, 240, 239]:
+		_game.share_storm(seconds)
+	await _frames(2)
+	_equal([_heard, _on_screen().get(RadioFenda.HALFWAY)], [[RadioFenda.HALFWAY], false],
+			"4 minutes before the storm it says so once, in a caption too")
+	_game.share_storm(61)
+	_equal(_news(), RadioFenda.HALFWAY, "and the boards keep it until the last minute")
 
 
 func _it_announces_the_closing() -> void:
@@ -95,7 +114,7 @@ func _enters(seconds_left: float, tell: Callable) -> void:
 	# The clock twice: once for everybody and once for who enters.
 	tell.call(func() -> void: _game.call_storm(seconds_left); _game.tell_storm(1),
 			NightRoutes.pick.bind(_choice(), 1, RISKY))
-	await _until(func() -> bool: return _heard.size() == 3, NEXT_S * 2.0)
+	await _until(func() -> bool: return _heard.size() == 3, IN_TURN_S)
 
 
 ## The clock of the host, second by second: the marks of the last minute and one between.
@@ -105,13 +124,13 @@ func _it_counts_the_last_seconds() -> void:
 	_heard.clear()
 	for seconds: int in [30, 30, 29]:
 		_game.share_storm(seconds)
-	await _ticks(3)
+	await _frames(2)
 	_equal([_heard.size(), "30 segundos" in _news()], [1, true], "30 seconds from the storm, once")
 	_game.share_storm(10)
-	await _ticks(3)
+	await _frames(2)
 	_equal([_heard.size(), "10 segundos" in _news()], [2, true], "then at 10")
 	_game.share_storm(0)
-	await _ticks(3)
+	await _frames(2)
 	_equal([_heard.size(), "Loja fechada" in _news(), _heard[-1] == _news()], [3, true, true],
 			"and when it arrives")
 
@@ -123,7 +142,7 @@ func _words_of_the_route() -> Array:
 
 ## The two longest of a route are together on it.
 func _all_its_words_fit_on_the_board() -> void:
-	var all: Array = RadioFenda.AT_HOME + [RadioFenda.DAILY] + RadioFenda.COUNTDOWN.values()
+	var all: Array = RadioFenda.AT_HOME + [RadioFenda.DAILY, RadioFenda.HALFWAY] + RadioFenda.COUNTDOWN.values()
 	for one: RouteModifierData in RouteChoice.MODIFIERS:
 		for other: RouteModifierData in RouteChoice.MODIFIERS:
 			all.append(one.announcement + "\n" + other.announcement)

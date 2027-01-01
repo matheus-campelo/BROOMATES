@@ -51,6 +51,7 @@
 [ext_resource type="Script" path="res://scenes/world/sky_chests.gd" id="52"]
 [ext_resource type="Script" path="res://scenes/world/edge_gusts.gd" id="53"]
 [ext_resource type="Script" path="res://scenes/world/radio_fenda.gd" id="54"]
+[ext_resource type="Script" path="res://scenes/world/storm_build_up.gd" id="55"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_wall_west"]
 size = Vector3(14.9, 1.6, 0.8)
@@ -279,6 +280,9 @@ script = ExtResource("49")
 
 [node name="RadioFenda" type="Node" parent="."]
 script = ExtResource("54")
+
+[node name="StormBuildUp" type="Node" parent="."]
+script = ExtResource("55")
 
 [node name="Wardrobe" type="Node" parent="."]
 script = ExtResource("36")

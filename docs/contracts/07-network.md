@@ -748,15 +748,20 @@ Nada delas trafega: cada computador as tira do que já sabe.
 
 - **`RadioFenda`** (`scenes/world/radio_fenda.gd`), de `online_world.tscn`, fala pelos dois `radios` (§3), um na Ilha-Base e um no estacionamento.
   Perto deles, a até 12 m, a música do jogo toca devagar e desafinada, como em elevador.
-- **A placa de cada rádio** mostra o último aviso: em casa, um dos cinco recados da A.R.C.A., um por noite, ou o da Expedição Diária quando o grupo a escolhe; na viagem, os modificadores da rota; no fim, o fechamento.
-- **Anúncios:** na saída da vassoura, o `announcement` de cada modificador da rota (§4), um a cada 6 s; e o último minuto da tempestade: o fechamento da loja aos 60 s, depois aos 30, aos 10 e aos 0 (`COUNTDOWN`).
+- **A placa de cada rádio** mostra o último aviso: em casa, um dos cinco recados da A.R.C.A., um por noite, ou o da Expedição Diária quando o grupo a escolhe; na viagem, os modificadores da rota; da metade do tempo em diante, o aviso da metade; no fim, o fechamento.
+- **Anúncios:** na saída da vassoura, o `announcement` de cada modificador da rota (§4), um a cada 6 s; a metade de `raid_s` (`HALFWAY`); e o último minuto da tempestade: o fechamento da loja aos 60 s, depois aos 30, aos 10 e aos 0 (`COUNTDOWN`).
   A contagem passa na frente, e o que faltava da rota vem depois dela. Voltar para casa cala o resto.
   Cada um toca o ding-dong e a voz de alto-falante para todos, onde estiverem, e vira legenda sem seta (§7.8).
   Quem entra no meio da viagem ouve os da rota ao chegar, só depois de o host contar qual é, e no último minuto encontra a contagem já na placa.
 - **Modificador novo** precisa do seu `announcement`, em duas linhas curtas.
+- **`StormBuildUp`** (`scenes/world/storm_build_up.gd`), de `online_world.tscn`, arma a tempestade nos últimos `storm_build_s` segundos (§4.5) e a mantém até o grupo voltar para casa.
+  A luz da ilha escurece aos poucos (`MarketLight.storm`), a ambiência vira um zumbido tenso (`AudioManager.set_storm`, §5.2) e as caixas da rádio desafinam mais.
+  Sai do relógio que o host já conta a todos uma vez por segundo (§5.3), e cada computador o segue entre uma conta e a outra.
+  No Apagão a ilha já está mais escura que isso e não muda, e na câmara fria a luz é a dela: ali só o som avisa.
 - **`PostIt`** (`scenes/world/post_it.tscn`): um papel na parede com `words`, assinado pelo Barnabé, Turma 42.
   Há sete: em cima da balança da venda (o livro com três magias do mesmo tema), na parede da repartição acima dos chapéus (o pombo), na oficina (o peso no cesto), na placa da ilha da noite (os anéis), no quiosque do estacionamento, na câmara fria (o Manequim) e nos caixas (a gangorra).
 - **Custo:** as letras somem quando ficam pequenas demais para ler (§10, placas).
 
 `tests/radio_check.gd` confere as placas, os anúncios e as legendas.
+`tests/storm_build_up_check.gd` confere a luz e a ambiência do último minuto, e `tests/expedition_check.gd`, que as três cópias do jogo mostram o mesmo aviso e a mesma luz.
 

@@ -23,6 +23,8 @@ const ADAPT_SEC: float = 0.7
 
 ## How it is out there tonight: MARKET, or BLACKOUT when Blackout says so.
 var mood: Look.Mood = Look.Mood.MARKET
+## How far the storm has taken that towards a blackout, from 0 to 1.
+var storm: float = 0.0
 
 var _is_cold: bool = false
 var _adapted: float = 1.0
@@ -46,7 +48,7 @@ func _process(delta: float) -> void:
 	if not is_cold:
 		var from: Vector3 = camera.global_position - island.global_position
 		from.z = maxf(from.z, 0.0)  # behind the landing the market goes on, in the same light
-		_world.call(&"blend_market", smoothstep(FAR_M, NEAR_M, from.length()), mood)
+		_world.call(&"blend_market", smoothstep(FAR_M, NEAR_M, from.length()), mood, storm)
 
 
 func _is_in_the_cold(eye: Vector3) -> bool:
