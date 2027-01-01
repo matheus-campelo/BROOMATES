@@ -32,7 +32,7 @@ case "$(uname -s)" in
     preset="Windows Desktop"
     program=BROOMMATES.exe
     godot="$godot_dir/Godot_v4.7.2-stable_win64_console.exe"
-    renderer=("$godot" --rendering-driver d3d12)
+    renderer=("$godot" --rendering-driver d3d12 --audio-driver Dummy)
     ;;
   *) fail "this system has no build: use Linux or Windows." ;;
 esac
