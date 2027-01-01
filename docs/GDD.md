@@ -223,6 +223,9 @@ Todo item tem peso, valor base, integridade (0–100%) e função ativa opcional
 
 **Piscina de spawn de loot (regra de economia):** os itens de uso duplo acima são os destaques da noite (1–3 por ilha), não o loot padrão. A maioria dos 6–10 itens coletáveis vem da **sucata comum (15–45 moedas)**, de forma que a média por item fique em ~35 moedas, como projeta o modelo da Seção 6.1. Se a tabela de spawn só tiver itens de 70–320, o loot sozinho estoura a cota e mata a pressão do ciclo.
 
+**Onde fica a melhor peça:** depois do sorteio das peças e dos lugares, a melhor peça solta troca de lugar com a que caiu na sala mais arriscada entre as sorteadas.
+A câmara fria e o escritório do gerente/cofre são as mais arriscadas, o estacionamento é a menos, e a peça atrás da porta do gerador fica fora da troca.
+
 ### 3.6 Expressividade social e retenção (barato, feito para clipe)
 
 - **Barba e chapéu vibram com o RMS do microfone** de cada jogador (entra com o VoIP no M1.5): grito na Câmara Fria vira leitura imediata mesmo em clipe mudo.
@@ -246,6 +249,8 @@ Corredores de prateleiras gorduchas tombadas, poças ácidas estilizadas, teto r
 **Geração semi-procedural por seed:** 10 módulos `.tscn` (pouso no estacionamento, entrada, 3 variantes de corredor, câmara fria, estoque, arena dos caixas, escritório do gerente/cofre, doca) encaixados por grafo de conectores (`Marker3D`), com validação de conectividade por BFS a partir do pouso e pelo menos 1 cofre/altar em extremidade. Sockets de prop/armadilha/loot/puzzle preenchidos pela seed. Mesma seed = mesma ilha em todos os clientes (só o inteiro viaja pela rede).
 
 **Variedade sem bioma novo — modificadores de rota** (o Mapa Estelar sorteia 1–2 por noite): Apagão (só lanternas e torradeiras), Bandos de Pombos, Fiscal em patrulha reforçada, Loot Frágil Valioso (+50% valor, −50% integridade), Ventania (rajadas na travessia e nas bordas), Câmara Fria Aberta (mais loot, Manequins ativos).
+
+**Risco paga:** cada ponto de risco da rota acima do primeiro vale 25% a mais em cada peça (1,00 / 1,25 / 1,50), por cima do que os modificadores já fazem, e o Mapa Estelar mostra o ganho junto do risco.
 
 ### 4.3 Travessia Aérea (45–60s)
 

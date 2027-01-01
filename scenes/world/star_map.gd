@@ -1,17 +1,20 @@
 class_name StarMap
 extends Node3D
 ## Window 3 of the Guild (GDD 2.1, 3.6 and 4.2): the three routes of the night on one more of
-## its screens, each with its risk, the Daily Expedition beside them, and what the one picked
-## has in store. It only shows and asks: RouteChoice says what is on it.
+## its screens, each with its risk and what that pays, the Daily Expedition beside them, and
+## what the one picked has in store. It only shows and asks: RouteChoice says what is on it.
 ##
 ## Tree: Office > StarMap (Node3D, star_map.tscn)
 ##       |- Screen (CrtScreen); Chart (MeshInstance3D, star_chart.gdshader)
 ##       |- Home (Marker3D); Star1..Star4 (Marker3D) > Risk (Label3D)
+##       |  Pay (Label3D) under the Risk of Star2, Star3 and Star4
 ##       |- Modifier1, Modifier2 (Node3D) > Name, Effect (Label3D)
 ##       '- Point (Interactable)
 
 const TITLE: String = "GUICHÊ 3 · MAPA ESTELAR"
 const DAILY_TITLE: String = "DIÁRIA DE %02d/%02d · RISCO %d"
+const RISK: String = "RISCO %d"
+const PAY: String = "PEÇAS +%d%%"
 const PICKED: Color = Color(1.0, 0.95, 0.82)
 const OTHERS: Color = Color(0.62, 0.62, 0.78)
 const PICKED_SIZE: float = 1.3
@@ -48,10 +51,17 @@ func show_routes(routes: Array[Array], picked: int, is_open: bool, day: int) -> 
 	_look.set_shader_parameter(&"picked", picked)
 	_look.set_shader_parameter(&"is_open", float(is_open))
 	for index: int in _stars.size():
+		var worth: int = RouteModifierData.risk_of(routes[index])
 		var risk: Label3D = _stars[index].get_node(^"Risk") as Label3D
 		if index != RouteChoice.DAILY:
-			risk.text = "RISCO %d" % RouteModifierData.risk_of(routes[index])
+			risk.text = RISK % worth
 		risk.modulate = PICKED if index == picked else OTHERS
+		# The first route is always the least risk, which pays nothing more.
+		var pay: Label3D = risk.get_node_or_null(^"Pay") as Label3D
+		if pay != null:
+			var more: int = roundi((EconomyManagerNode.DATA.route_pay(worth) - 1.0) * 100.0)
+			pay.text = PAY % more if more > 0 else ""
+			pay.modulate = risk.modulate
 	var date: Dictionary = Time.get_date_dict_from_unix_time(day * RouteChoice.DAY_S)
 	($Screen as CrtScreen).write(TITLE if picked != RouteChoice.DAILY else DAILY_TITLE % [
 			date["day"], date["month"], RouteModifierData.risk_of(routes[picked])], "", "", "", "")

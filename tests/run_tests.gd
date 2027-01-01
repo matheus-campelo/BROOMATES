@@ -43,7 +43,7 @@ func _run_all() -> void:
 	MeshMergeTests.new().run(self, _assert_equal)
 	MeshBendTests.new().run(self, _assert_equal)
 	MannequinPoseTests.run(self, _assert_equal)
-	RouteChoiceTests.run(_assert_equal)
+	RouteChoiceTests.run(self, _assert_equal)
 	CrossingLayoutTests.run(_assert_equal)
 	CrossingLookTests.run(self, _assert_equal)
 	CosmeticsTests.run(self, _assert_equal)
