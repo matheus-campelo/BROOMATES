@@ -5,7 +5,8 @@ extends NightCheck # order: 60 # green: ^INSPECTOR SUMMARY: [1-9][0-9]* passed, 
 ## Grimório/loot valioso e carimba apreensão: derruba tudo das mãos + tombo", "investiga o
 ## último ruído alto que ouvir quando não está em perseguição", and the hen against him), and
 ## docs/PROGRESS.md M3.7, with what M3.6, M3.9 and M3.10 left for it: a mine throws an enemy, a
-## fan blows it, and it weighs on a plate and on the seesaw.
+## fan blows it, and it weighs on a plate and on the seesaw. And the bug that M3.7 left: nothing
+## led down from the roof that the seesaw throws him onto.
 ## Run: godot --headless --path . --script res://tests/inspector_check.gd
 
 const IDLE: BaseEnemy.State = BaseEnemy.State.IDLE
@@ -23,6 +24,7 @@ const MOVED_M: float = 1.5
 const LOW_END: Vector3 = Vector3(0.0, 0.3, 1.3)
 const HIGH_END: Vector3 = Vector3(0.0, 1.7, -1.4)
 const NEAR_M: float = 3.0
+const STEP_M: float = 0.5
 
 var _inspector: Inspector
 var _book: Grimoire
@@ -46,6 +48,7 @@ func _run() -> void:
 	await _he_loses_who_gets_out_of_sight()
 	await _the_hen_calls_him_off()
 	await _traps_and_plates_work_on_him()
+	await _he_comes_back_down()
 	_hasten(false)
 	await _close_island("INSPECTOR")
 
@@ -126,6 +129,18 @@ func _traps_and_plates_work_on_him() -> void:
 	await _until(func() -> bool: return _inspector.state == IDLE)
 	var off_m: float = _inspector.global_position.distance_to(seesaw.landing)
 	_equal(off_m < NEAR_M, true, "the seesaw throws him up to the high altar (%.1f m from it)" % off_m)
+
+
+## From where the seesaw threw him, on his usual rounds and with no noise to call him.
+func _he_comes_back_down() -> void:
+	var seesaw: Node3D = current_scene.get_node(^"PuzzleSync/LaunchSeesaw") as Node3D
+	_inspector.data = load("res://data/enemies/inspector.tres") as EnemyData
+	var is_down: Callable = func() -> bool:
+		return _inspector.is_on_floor() and seesaw.to_local(_inspector.global_position).y < STEP_M
+	await _until(is_down)
+	var off_m: float = _inspector.global_position.distance_to(seesaw.global_position)
+	_equal([is_down.call(), off_m < NEAR_M], [true, true],
+			"and he comes back down through the torn roof (%.1f m from the seesaw)" % off_m)
 
 
 func _is_after_somebody() -> bool:

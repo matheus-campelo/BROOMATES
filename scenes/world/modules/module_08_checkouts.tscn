@@ -356,6 +356,11 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 [node name="HighAltarSpot1" type="Marker3D" parent="Puzzles" groups=["high_altar_spots"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.86, -5.3)
 
+[node name="WayDown" type="NavigationLink3D" parent="Puzzles"]
+bidirectional = false
+start_position = Vector3(-1.2, 4.86, -4)
+end_position = Vector3(-1.2, 0, -1.6)
+
 [node name="Checkout_Glass_glass" parent="Visual" index="1"]
 surface_material_override/0 = ExtResource("m_glass_stylized")
 

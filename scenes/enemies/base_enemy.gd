@@ -32,6 +32,8 @@ const FLOOR_GAP_M: float = 0.001
 ## footbridge through the void, but it never gets that near to one where a wizard stands.
 const CORNER_M: float = 0.4
 const TAKEN_CORNER_M: float = 0.8
+## Along the ground and up, in m/s: over the rim of a torn roof, and down through the hole.
+const LEAP: Vector2 = Vector2(2.1, 6.0)
 ## What the wind of a fan (m/s2) makes of its speed: nobody walks against it.
 const BLOWN_S: float = 0.45
 
@@ -127,6 +129,12 @@ func _along() -> Vector3:
 	way = (way * Vector3(1.0, 0.0, 1.0)).normalized()
 	_agent.path_desired_distance = TAKEN_CORNER_M if _detour.is_needed(way) else CORNER_M
 	return _detour.past(way, get_physics_process_delta_time())
+
+
+## Where its path goes on over a NavigationLink3D, which only leads down.
+func _leap(link: Dictionary) -> void:
+	var way: Vector3 = link["link_exit_position"] as Vector3 - global_position
+	velocity = way.slide(Vector3.UP).normalized() * LEAP.x + Vector3.UP * LEAP.y
 
 
 ## The agent alone would never say so of a place just within its target_desired_distance of the
