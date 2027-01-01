@@ -3,10 +3,11 @@ extends RefCounted
 ## Geometria anti-teleporte do carry (extraido de PlayerHands pelo teto de
 ## linhas): alvo clampado por raycast peito->hold, movimento do item com
 ## sweep da shape real (cast_motion) + um slide, e LOS do grab. Item nunca
-## atravessa world_static, casco da vassoura ou interactable (CONTRACTS §1).
+## atravessa world_static ou interactable (CONTRACTS §1).
 
-const WORLD_MASK: int = 1 | 4 | 128  # world_static + broom + interactable
-const LOS_MASK: int = 1 | 128
+## world_static + interactable. Not the broom: its hull is lower than the chest, so the ray
+## lands on top of it, and read as a wall that pulls the item into the wizard's body.
+const WORLD_MASK: int = 1 | 128
 const WALL_MARGIN: float = 0.035
 ## Taken for a body without a collision shape.
 const NO_SHAPE: AABB = AABB(Vector3(-0.15, -0.15, -0.15), Vector3(0.3, 0.3, 0.3))
@@ -26,7 +27,7 @@ func set_held(body: RigidBody3D) -> void:
 		_held_aabb = bounds_of(body)
 
 
-## HoldPoint nunca alem de parede/casco: recua pela extensao do item.
+## HoldPoint nunca alem de parede: recua pela extensao do item.
 func clamp_target(chest: Vector3, desired: Vector3) -> Vector3:
 	var to_desired: Vector3 = desired - chest
 	var dist: float = to_desired.length()
@@ -79,7 +80,7 @@ func sweep(from_pos: Vector3, to_pos: Vector3) -> Vector3:
 ## Parede entre o peito e o centro do alvo bloqueia o grab (sem agarrar
 ## atraves de parede); tolerancia cobre alvo encostado na parede do lado certo.
 func has_line_of_sight(chest: Vector3, target_pos: Vector3) -> bool:
-	var hit: Dictionary = _raycast(chest, target_pos, LOS_MASK)
+	var hit: Dictionary = _raycast(chest, target_pos, WORLD_MASK)
 	if hit.is_empty():
 		return true
 	var hit_pos: Vector3 = hit["position"]

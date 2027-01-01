@@ -18,8 +18,10 @@ func run_tumble_and_reattach(tree: SceneTree, world: Node3D) -> void:
 	_test_cosmetic_reattach(world)
 
 
-func run_hands_heavy(world: Node3D) -> void:
+func run_hands_heavy(tree: SceneTree, world: Node3D) -> void:
+	_tree = tree
 	_test_hands_heavy_grab_and_drop(world)
+	await _test_heavy_before_broom(world)
 
 
 func run_capsule_isolation(tree: SceneTree, world: Node3D) -> void:
@@ -118,6 +120,44 @@ func _test_hands_heavy_grab_and_drop(world: Node3D) -> void:
 	_assert_true(not heavy.freeze, "Released RigidBody3D is unfrozen")
 	_assert_eq_int(heavy.collision_mask & 2, 2,
 		"Released RigidBody3D restores player layer collision")
+
+
+## Intent (bug seen in M4.1c): a heavy item taken before the broom stays out of the body, for a
+## player who looks ahead and for one who looks down at it.
+func _test_heavy_before_broom(world: Node3D) -> void:
+	const BODY_RADIUS: float = 0.35
+	const CRATE_HALF: float = 0.525
+	var wizard: WizardPlayer = world.get_node(^"WizardPlayer") as WizardPlayer
+	var hands: PlayerHands = wizard.get_node(^"HandsController") as PlayerHands
+	var camera: ThirdPersonCamera = wizard.get_node(^"CameraRig") as ThirdPersonCamera
+	var heavy: RigidBody3D = world.get_node(^"TestHeavyCrate") as RigidBody3D
+	var broom: Broom = world.get_node(^"Broom") as Broom
+	for tick: int in 300:
+		if broom.is_anchored():
+			break
+		await _tree.physics_frame
+	(wizard.get_node(^"VisualRoot") as Node3D).rotation.y = -PI / 2.0
+	for spot: Vector2 in [Vector2(2.1, camera.get_pitch()), Vector2(1.5, -0.6)]:  # metres away, pitch
+		wizard.global_position = Vector3(-spot.x, 0.05, broom.global_position.z)
+		camera.apply_look_delta(0.0, spot.y - camera.get_pitch())
+		heavy.global_position = wizard.global_position + Vector3(0.1, CRATE_HALF + 0.05, 1.2)
+		await _wait_ticks(10)
+		Input.action_press(&"grab_interact")
+		await _wait_ticks(3)
+		Input.action_release(&"grab_interact")
+		await _wait_ticks(50)
+		var away: Vector3 = (heavy.global_position - wizard.global_position) * Vector3(1.0, 0.0, 1.0)
+		_assert_true(hands.get_held_body() == heavy and away.length() >= BODY_RADIUS + CRATE_HALF,
+			"Heavy crate stays out of the body %.1f m from the broom (%.2f m from its middle)"
+			% [spot.x, away.length()])
+		hands.force_drop()
+		heavy.global_position = Vector3(8.0, 0.6, -6.0)
+		await _wait_ticks(3)
+
+
+func _wait_ticks(count: int) -> void:
+	for tick: int in count:
+		await _tree.physics_frame
 
 
 func _test_capsule_isolation(world: Node3D) -> void:
