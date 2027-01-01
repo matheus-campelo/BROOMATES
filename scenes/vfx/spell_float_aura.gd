@@ -1,7 +1,7 @@
 class_name SpellFloatAura
 extends VfxEffect
-## Levitação Instável on whoever has it: a ring under the feet that closes as the time
-## runs out, and motes that rise around the body.
+## Levitação Instável on whoever has it: a wobbling spring underfoot that closes
+## as time runs out, shedding rising sparks.
 ##
 ## Tree: any wizard > SpellFloatAura (Node3D at the feet)
 ##       '- Ring, Motes (VfxSwarm)
@@ -11,9 +11,9 @@ const RADIUS_END: float = 0.25
 const BOB_M: float = 0.05
 const TURNS_PER_S: float = 0.8
 ## The ring leans, so that one can see it turn.
-const LEAN: float = 0.14
+const LEAN: float = 0.23
 const MOTES: int = 12
-const MOTE_M: float = 0.05
+const MOTE_M: float = 0.064
 const MOTE_RISE_M: float = 1.9
 const MOTE_RISE_S: float = 1.2
 
@@ -29,10 +29,10 @@ func _build() -> void:
 	torus.outer_radius = 1.0
 	torus.rings = 40
 	torus.ring_segments = 10
-	_ring = VfxSwarm.new(torus, 1)
+	_ring = VfxSwarm.new(torus, 3)
 	_ring.name = &"Ring"
 	add_child(_ring)
-	_motes = VfxSwarm.of_beads(MOTES)
+	_motes = VfxSwarm.of_beads(tuning.scaled_amount(MOTES))
 	_motes.name = &"Motes"
 	add_child(_motes)
 	visible = false
@@ -63,15 +63,21 @@ func _process(delta: float) -> void:
 		stop()
 		_notify_finished()
 		return
-	var color: Color = Color(tuning.spell_color * tuning.spell_energy, tuning.spell_color.a)
+	var color: Color = Color(tuning.lift_color * tuning.spell_energy, tuning.lift_color.a)
 	var turn: float = _left_s * TAU * TURNS_PER_S
 	var radius: float = lerpf(RADIUS_END, RADIUS_START, _left_s / _whole_s)
-	_ring.place(0, Transform3D(Basis(Vector3.UP, turn)
-			* Basis(Vector3.RIGHT, LEAN) * Basis.from_scale(Vector3(radius, 0.7, radius)),
-			Vector3.UP * (0.02 + BOB_M * sin(turn * 0.5))), color)
-	for index: int in MOTES:
-		var up: float = fposmod(float(index) / MOTES - _left_s / MOTE_RISE_S, 1.0)
+	for tier: int in _ring.multimesh.instance_count:
+		var phase: float = turn + tier * PI * 0.65
+		var span: float = radius * (1.0 - tier * 0.23)
+		var tilt: Basis = Basis(Vector3.UP, phase) * Basis(Vector3.RIGHT, LEAN)
+		var height: float = 0.03 - tier * 0.14 + BOB_M * sin(phase)
+		_ring.place(tier, Transform3D(tilt.scaled_local(Vector3(span, 0.6, span)),
+				Vector3.UP * height), color if tier != 1 else tuning.spell_color)
+	var count: int = _motes.multimesh.instance_count
+	for index: int in count:
+		var up: float = fposmod(float(index) / count - _left_s / MOTE_RISE_S, 1.0)
 		# The golden angle spreads them evenly without a pattern.
 		var out: Vector3 = Vector3.RIGHT.rotated(Vector3.UP, index * 2.4 + turn * 0.25)
-		_motes.place(index, Transform3D(Basis.from_scale(Vector3.ONE * MOTE_M * sin(up * PI)),
+		_motes.place(index, Transform3D(Basis.from_scale(Vector3(0.7, 1.8, 0.7)
+				* MOTE_M * sin(up * PI)),
 				out * lerpf(0.45, 0.65, up) + Vector3.UP * MOTE_RISE_M * up), color)

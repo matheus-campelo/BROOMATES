@@ -14,7 +14,7 @@ signal chosen(index: int)
 const TOKEN_SCENE: PackedScene = preload("res://scenes/signals/signal_token.tscn")
 const TOKENS_AT: float = 248.0
 const HUB_RADIUS: float = 118.0
-const RIM_RADIUS: float = 350.0
+const RIM_RADIUS: float = 366.0
 const OPEN_SEC: float = 0.24
 const CLOSE_SEC: float = 0.1
 ## Let go sooner than this, it was a tap. Even with something picked: the stick that is
@@ -192,6 +192,7 @@ func _unfold(spread: float, seconds: float, curve: Tween.TransitionType) -> void
 func _set_spread(spread: float) -> void:
 	_spread = spread
 	modulate.a = clampf(spread, 0.0, 1.0)
+	_token_root.modulate.a = smoothstep(0.73, 1.0, spread)
 	for number: int in _tokens.size():
 		_tokens[number].position = Vector2.UP.rotated(
 				TAU * number / _tokens.size()) * TOKENS_AT * spread
@@ -200,14 +201,20 @@ func _set_spread(spread: float) -> void:
 
 func _draw() -> void:
 	var middle: Vector2 = size * 0.5
-	draw_circle(middle, RIM_RADIUS * _spread, Color(HudTheme.INK, 0.6), true, -1.0, true)
+	var rim: float = RIM_RADIUS * _spread
+	draw_circle(middle, rim, Color(HudTheme.INK, 0.82), true, -1.0, true)
 	var slice: float = TAU / _tokens.size()
+	for index: int in _tokens.size():
+		var angle: float = slice * index - PI * 0.5
+		var lit: bool = index == _picked
+		draw_arc(middle, rim, angle - slice * 0.46, angle + slice * 0.46, 24,
+				HudTheme.AMBER if lit else Color(HudTheme.CREAM, 0.55), 10.0 if lit else 3.0, true)
 	if _picked != NOTHING:
 		var wedge: PackedVector2Array = []
 		for step: int in 13:
 			wedge.append(middle + Vector2.UP.rotated(
-					slice * (_picked - 0.5 + step / 12.0)) * RIM_RADIUS * _spread)
+					slice * (_picked - 0.5 + step / 12.0)) * rim)
 		wedge.append(middle)
-		draw_colored_polygon(wedge, Color(HudTheme.AMBER, 0.34))
+		draw_colored_polygon(wedge, Color(HudTheme.AMBER, 0.26))
 	draw_circle(middle, HUB_RADIUS, Color(HudTheme.PANEL_BG, 0.94), true, -1.0, true)
 	draw_circle(middle, HUB_RADIUS, HudTheme.AMBER, false, 4.0, true)

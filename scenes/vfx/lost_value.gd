@@ -13,11 +13,12 @@ const LIFE_S: float = 1.3
 
 
 func show_coins(coins: int) -> void:
-	_coins.text = "−%d" % coins
+	_coins.text = "−%d$" % coins
 	_finish_after(LIFE_S)
 	var tween: Tween = create_tween().set_parallel()
-	_coins.scale = Vector3.ONE * 0.2
-	tween.tween_property(_coins, ^"scale", Vector3.ONE, POP_S).set_trans(Tween.TRANS_BACK)
+	_coins.scale = Vector3.ONE * 0.6
+	tween.tween_property(_coins, ^"scale", Vector3.ONE, POP_S).set_trans(Tween.TRANS_BACK).set_ease(
+			Tween.EASE_OUT)
 	tween.tween_property(_coins, ^"position:y", _coins.position.y + RISE_M, LIFE_S).set_trans(
 			Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tween.tween_property(_coins, ^"modulate:a", 0.0, LIFE_S * 0.4).set_delay(LIFE_S * 0.6)

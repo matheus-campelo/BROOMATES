@@ -20,10 +20,12 @@ scenes/vfx/
   abyss_return_splash.tscn coluna roxa + anel no chão do retorno do abismo
   squash_stretch.gd        estica o modelo do mago no salto e achata no pouso
   vfx_swarm.gd             muitas cópias de uma malha, cada uma no seu lugar e cor
-  spell_push_wave.tscn     onda do Empurrão, na direção da mira
+  lost_value.tscn          valor em moedas que a batida tirou do item
+  cargo_burst.tscn         tiras de papel na entrada, saída ou queda da carga
+  spell_push_wave.tscn     aros que abrem e riscos na direção da mira
   spell_swap_beads.tscn    contas que cruzam entre os dois lugares da Troca de Lugar
-  spell_float_aura.tscn    aro e pontos de luz em volta de quem levita
-  spell_magnet_field.tscn  ímã sobre quem lança, aros que fecham e contas até cada metal
+  spell_float_aura.tscn    mola de três aros sob os pés e faíscas que sobem
+  spell_magnet_field.tscn  ímã sobre quem lança, aros que fecham e limalha em espiral
   camera_juice.tscn        shake (trauma) + FOV kick/boost, filho da Camera3D
   vfx_director.tscn        cola por sinais (não edita gameplay alheio)
   vfx_headless_check.gd    teste headless de todos os efeitos
@@ -36,7 +38,7 @@ Cada cena é um `Node3D` (CameraJuice é `Node`) cujo script monta os
 emissores em `_ready`; os filhos têm nomes estáveis (`Burst`, `RunTrail`,
 `Star0..N`, `Smoke`, `Stars`, `Speedlines`, `Shards`, `Wave0..N`, `Halo`,
 `Sparks`, `Chips`, `Dust`, `Column`, `GroundRing`, `Rings`, `Streaks`, `Beads`,
-`Ring`, `Motes`, `Lines`).
+`Ring`, `Motes`, `Lines`, `Flecks`).
 
 ## API comum (VfxEffect)
 
@@ -76,7 +78,7 @@ O `CameraJuice` só mexe em `h_offset`/`v_offset`/`rotation.z`/`fov` da
 Teto de 48 por emissor (`max_particles_per_effect`, aplicado em
 `scaled_amount`, que também aplica `quality_scale` do preset gráfico):
 poeira 38, turbo 50 (16+16+18), anel 28, impacto frágil 48, splash 40, altar 16,
-estrelas e magias 0 — **220 no total se todos dispararem juntos**.
+estrelas, magias e cesto 0 — **220 no total se todos dispararem juntos**.
 Cada ventilador que sopra soma mais 16. Emissores contínuos usam
 `amount_ratio` proporcional à intensidade/velocidade.
 
@@ -104,6 +106,9 @@ Mapa sinal → efeito:
 | `GreyboxArena.ring_passed(i, body)` | brilho do anel no corpo, FOV +2° |
 | `GreyboxArena.body_placed(body, ponto, FELL)` | splash no ponto de retorno, shake 0.22 |
 | `Broom.anchor_engaged/released` | poeira sob o casco, shake ∝ descida ao ancorar |
+| `BroomCargo.cargo_deposited`, `cargo_retrieved` | papel dourado entra no cesto, papel verde sobe na retirada |
+| `BroomCargo.cargo_spilled` | uma rajada por derramamento; no convidado, `cargo_slid(false)` ou `hard_landing` com carga |
+| `LootItem.chipped(coins)` | `−X$` com a perda do item, sem recalcular o preço |
 | `Broom.impact_wobble(speed)` | shake ∝ batida, hitstop a partir de 4 m/s |
 | polling das caixas soltas (grupo `grabbable`) | impacto frágil ∝ batida acima de 4 m/s, no ponto do contato, com um quinto do shake |
 | polling do mago (`velocity`/`is_grounded`) | poeira de pouso ∝ queda; corrida ≥ 6.0 m/s (andar, a 5.2, não levanta) |
@@ -125,10 +130,16 @@ O limite de 4 m/s é do tuning; soltar da mão não solta mais lascas.
 Nota de rede (M1): VFX são cosméticos locais — disparar a partir dos
 sinais já replicados/host, sem trafegar partículas.
 
+`SpellSync.show_cast` também chama `WizardCast` no esqueleto local ou remoto.
+As mãos que carregam, ajudam ou leem não largam a pose para lançar magia.
+O gesto não altera a hora do acerto, e o efeito do alvo continua mesmo sem mãos livres.
+
 ## Teste
 
 ```bash
 godot --headless --path . --script res://scenes/vfx/vfx_headless_check.gd
+godot --headless --path . --script res://tests/cast_pose_check.gd
+godot --headless --path . --script res://tests/cargo_feedback_check.gd
 ```
 
 Instancia e dispara cada efeito, confere orçamento, decaimento/restauração

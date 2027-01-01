@@ -100,7 +100,7 @@ font_size = 50
 outline_size = 0
 
 [node name="Stamp1" type="Node3D" parent="Sheet/Back"]
-transform = Transform3D(0.99863, -0.05234, 0, 0.05234, 0.99863, 0, 0, 0, 1, 0, -0.21, 0.008)
+transform = Transform3D(0.99863, -0.05234, 0, 0.05234, 0.99863, 0, 0, 0, 1, 0, -0.23, 0.008)
 
 [node name="Plate" parent="Sheet/Back/Stamp1" instance=ExtResource("8")]
 
@@ -112,13 +112,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.009)
 visibility_range_end = 9.0
 pixel_size = 0.0012
 shaded = true
-modulate = Color(0.94, 0.89, 0.78, 1)
+modulate = Color(0.17, 0.08, 0.12, 1)
 text = "MÃO DE ALFACE"
 font_size = 31
 outline_size = 0
 
 [node name="Who" type="Label3D" parent="Sheet/Back/Stamp1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.075, 0.002)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.083, 0.002)
 visibility_range_end = 9.0
 pixel_size = 0.0012
 shaded = true
@@ -128,7 +128,7 @@ font_size = 27
 outline_size = 0
 
 [node name="Stamp2" type="Node3D" parent="Sheet/Back"]
-transform = Transform3D(0.99863, 0.05234, 0, -0.05234, 0.99863, 0, 0, 0, 1, 0, -0.38, 0.008)
+transform = Transform3D(0.99863, 0.05234, 0, -0.05234, 0.99863, 0, 0, 0, 1, 0, -0.43, 0.008)
 
 [node name="Plate" parent="Sheet/Back/Stamp2" instance=ExtResource("8")]
 
@@ -140,13 +140,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.009)
 visibility_range_end = 9.0
 pixel_size = 0.0012
 shaded = true
-modulate = Color(0.94, 0.89, 0.78, 1)
+modulate = Color(0.17, 0.08, 0.12, 1)
 text = "CALVO DE GUERRA"
 font_size = 31
 outline_size = 0
 
 [node name="Who" type="Label3D" parent="Sheet/Back/Stamp2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.075, 0.002)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.083, 0.002)
 visibility_range_end = 9.0
 pixel_size = 0.0012
 shaded = true
@@ -156,7 +156,7 @@ font_size = 27
 outline_size = 0
 
 [node name="Stamp3" type="Node3D" parent="Sheet/Back"]
-transform = Transform3D(0.99863, -0.05234, 0, 0.05234, 0.99863, 0, 0, 0, 1, 0, -0.55, 0.008)
+transform = Transform3D(0.99863, -0.05234, 0, 0.05234, 0.99863, 0, 0, 0, 1, 0, -0.63, 0.008)
 
 [node name="Plate" parent="Sheet/Back/Stamp3" instance=ExtResource("8")]
 
@@ -168,13 +168,13 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.009)
 visibility_range_end = 9.0
 pixel_size = 0.0012
 shaded = true
-modulate = Color(0.94, 0.89, 0.78, 1)
+modulate = Color(0.17, 0.08, 0.12, 1)
 text = "PASSAGEIRO CLANDESTINO"
 font_size = 31
 outline_size = 0
 
 [node name="Who" type="Label3D" parent="Sheet/Back/Stamp3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.075, 0.002)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.083, 0.002)
 visibility_range_end = 9.0
 pixel_size = 0.0012
 shaded = true

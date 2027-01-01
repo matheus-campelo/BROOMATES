@@ -35,5 +35,6 @@ func show_cast(_from: Vector3, to: Vector3, who: CharacterBody3D) -> void:
 	var aura: SpellFloatAura = who.get_node_or_null(^"SpellFloatAura") as SpellFloatAura
 	if aura == null:
 		aura = AURA.instantiate() as SpellFloatAura
+		aura.tuning = _vfx.tuning
 		who.add_child(aura)
 	aura.play(FLOAT_S)

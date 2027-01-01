@@ -25,6 +25,7 @@ func set_lit(lit: bool) -> void:
 	if lit == _is_lit:
 		return
 	_is_lit = lit
+	_title.add_theme_color_override(&"font_color", HudTheme.AMBER if lit else HudTheme.CREAM)
 	z_index = int(lit)
 	if _tween != null:
 		_tween.kill()

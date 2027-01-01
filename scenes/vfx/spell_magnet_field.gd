@@ -1,8 +1,7 @@
 class_name SpellMagnetField
 extends VfxEffect
 ## The pull of Ímã Caótico: a toy magnet pops up over the caster and shakes, rings close in
-## on them from as far as it reaches, and a stream of beads comes ahead of each thing that
-## it pulls, wherever that thing is by then.
+## on them from as far as it reaches, and the metal spins off filings.
 ##
 ## Tree: SpellMagnetField (Node3D at the caster's feet)
 ##       '- Rings, Beads, Magnet (VfxSwarm)
@@ -12,8 +11,8 @@ const RINGS: int = 3
 const RING_LAG: float = 0.2
 const RING_END_M: float = 0.6
 const MOST_THINGS: int = 16
-const PER_STREAM: int = 7
-const BEAD_M: float = 0.09
+const FILINGS: int = 32
+const FILING_M: Vector3 = Vector3(0.055, 0.06, 0.16)
 const LOOPS: float = 3.0
 const CHEST: Vector3 = Vector3(0.0, 0.9, 0.0)
 const MAGNET_AT: Vector3 = Vector3(0.0, 2.65, 0.0)
@@ -29,6 +28,7 @@ var _rings: VfxSwarm
 var _beads: VfxSwarm
 var _magnet: VfxSwarm
 var _things: Array[PhysicsBody3D] = []
+var _per_stream: int
 var _reach_m: float = 0.0
 var _run: Tween = null
 
@@ -40,7 +40,7 @@ func _build() -> void:
 	torus.rings = 48
 	torus.ring_segments = 6
 	_rings = _add_swarm(&"Rings", VfxSwarm.new(torus, RINGS))
-	_beads = _add_swarm(&"Beads", VfxSwarm.of_beads(MOST_THINGS * PER_STREAM))
+	_beads = _add_swarm(&"Beads", VfxSwarm.of_beads(tuning.scaled_amount(FILINGS)))
 	_magnet = _add_swarm(&"Magnet", VfxSwarm.new(BoxMesh.new(), PIECES))
 	visible = false
 
@@ -52,8 +52,10 @@ func _add_swarm(swarm_name: StringName, swarm: VfxSwarm) -> VfxSwarm:
 
 
 func pull_in(things: Array[PhysicsBody3D], reach_m: float) -> void:
-	_things = things.slice(0, MOST_THINGS)
-	_beads.multimesh.visible_instance_count = _things.size() * PER_STREAM
+	var count: int = _beads.multimesh.instance_count
+	_things = things.slice(0, mini(count, MOST_THINGS))
+	_per_stream = mini(10, count / maxi(1, _things.size()))
+	_beads.multimesh.visible_instance_count = _things.size() * _per_stream
 	_reach_m = reach_m
 	play()
 
@@ -76,22 +78,27 @@ func _show_at(share: float) -> void:
 		var own: float = clampf((share - index * RING_LAG) / (1.0 - RING_LAG * (RINGS - 1)), 0.0, 1.0)
 		var radius: float = lerpf(_reach_m, RING_END_M, ease(own, 1.6))
 		_rings.place(index, Transform3D(Basis.from_scale(Vector3(radius, 1.0, radius)),
-				Vector3.UP * 0.12), _faded(tuning.spell_color, sin(own * PI)))
+				Vector3.UP * 0.12), _faded(tuning.magnet_color, sin(own * PI)))
 	for index: int in _things.size():
 		_stream(index, share)
 	_show_magnet(share)
 
 
-## The beads run from the thing to the caster along an arch, over and over.
+## Only the filings spiral. The hit still travels in a straight line.
 func _stream(thing: int, share: float) -> void:
-	var from: Vector3 = _things[thing].global_position - global_position - CHEST
-	var arch: Vector3 = Vector3.UP * minf(from.length() * 0.18, 1.2)
-	for place: int in PER_STREAM:
-		var own: float = fposmod(share * LOOPS + float(place) / PER_STREAM, 1.0)
-		var size: float = BEAD_M * sin(own * PI) * (1.0 - share)
-		_beads.place(thing * PER_STREAM + place, Transform3D(Basis.from_scale(Vector3.ONE * size),
-				CHEST + from * (1.0 - own) + arch * sin(own * PI)),
-				_faded(tuning.spell_back_color if thing % 2 == 1 else tuning.spell_color, 1.0))
+	var body: PhysicsBody3D = _things[thing]
+	var live: bool = is_instance_valid(body) and body.is_inside_tree()
+	var from: Vector3 = body.global_position - global_position - CHEST if live else Vector3.ZERO
+	var axis: Vector3 = from.normalized() if from.length() > 0.01 else Vector3.BACK
+	var frame: Basis = Basis.looking_at(axis, Vector3.RIGHT if absf(axis.y) > 0.99 else Vector3.UP)
+	for place: int in _per_stream:
+		var own: float = fposmod(share * LOOPS + float(place) / _per_stream, 1.0)
+		var phase: float = TAU * (own + share + thing * 0.5)
+		var arc: Vector3 = frame.x * cos(phase) + frame.y * sin(phase)
+		var size: float = sin(own * PI) * (1.0 - share) if live else 0.0
+		var center: Vector3 = CHEST + from * (1.0 - own) + arc * 0.55 * size
+		_beads.place(thing * _per_stream + place, Transform3D(frame.scaled_local(FILING_M * size), center),
+				_faded(tuning.magnet_tip_color if place % 2 == 1 else tuning.magnet_color, 1.0))
 
 
 ## A horseshoe with its tips down, turned to whoever looks.

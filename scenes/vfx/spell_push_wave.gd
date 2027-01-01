@@ -25,7 +25,7 @@ var _run: Tween = null
 
 func _build() -> void:
 	var torus: TorusMesh = TorusMesh.new()
-	torus.inner_radius = 0.93
+	torus.inner_radius = 0.91
 	torus.outer_radius = 1.0
 	torus.rings = 48
 	torus.ring_segments = 8
@@ -33,11 +33,11 @@ func _build() -> void:
 	_rings.name = &"Rings"
 	add_child(_rings)
 	var streak: CapsuleMesh = CapsuleMesh.new()
-	streak.radius = 0.022
+	streak.radius = 0.035
 	streak.height = 0.9
 	streak.radial_segments = 6
 	streak.rings = 2
-	_streaks = VfxSwarm.new(streak, STREAKS)
+	_streaks = VfxSwarm.new(streak, tuning.scaled_amount(STREAKS))
 	_streaks.name = &"Streaks"
 	add_child(_streaks)
 	visible = false
@@ -67,21 +67,24 @@ func _show_at(share: float) -> void:
 	for index: int in RINGS:
 		var late: float = index * RING_LAG
 		var own: float = clampf((share - late) / (1.0 - RING_LAG * (RINGS - 1)), 0.0, 1.0)
-		var out: float = ease(own, 0.45)
+		var out: float = ease(own, 0.55)
 		var radius: float = lerpf(RADIUS_START, RADIUS_END, out)
 		_rings.place(index, Transform3D(
 				Basis.from_scale(Vector3(radius, radius, 1.0)) * FACING,
 				Vector3.FORWARD * lerpf(START_M, _reach_m, out)),
-				_faded(1.0 - own if own > 0.0 else 0.0))
-	for index: int in STREAKS:
+				_faded(1.0 - smoothstep(0.35, 1.0, own) if own > 0.0 else 0.0))
+	var count: int = _streaks.multimesh.instance_count
+	for index: int in count:
 		# The golden angle spreads them evenly without a pattern.
 		var turn: float = index * 2.4
-		var out: float = ease(share, 0.5 + 0.03 * (index % 5))
+		var out: float = ease(share, 0.8 + 0.06 * (index % 5))
 		var off: Vector3 = Vector3(cos(turn), sin(turn), 0.0) * (0.3 + 0.7 * sqrt(
-				(index + 0.5) / STREAKS)) * lerpf(RADIUS_START, RADIUS_END, out)
-		_streaks.place(index, Transform3D(FACING,
-				off + Vector3.FORWARD * lerpf(START_M, _reach_m, out)), _faded(1.0 - share))
+				(index + 0.5) / count)) * lerpf(RADIUS_START, RADIUS_END, out)
+		var streak: Basis = FACING.scaled_local(Vector3(1.0, 1.9 * sin(share * PI), 1.0))
+		var color: Color = Color.WHITE.lerp(_faded(1.0), share)
+		_streaks.place(index, Transform3D(streak, off + Vector3.FORWARD * lerpf(START_M, _reach_m, out)),
+				Color(color, 1.0 - share * share))
 
 
 func _faded(alpha: float) -> Color:
-	return Color(tuning.spell_color * tuning.spell_energy, tuning.spell_color.a * alpha)
+	return Color(tuning.push_color * tuning.spell_energy, tuning.push_color.a * alpha)
