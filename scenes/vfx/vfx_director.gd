@@ -31,8 +31,10 @@ var _prev_time_scale: float = 1.0
 func _ready() -> void:
 	_fragile_hits = FragileHits.new(_tuning().fragile_min_speed)
 	_fragile_hits.hit.connect(_on_fragile_hit)
-	# Never played: it has the shaders ready, or the first hit of a match stops the frame.
-	add_child(FRAGILE_SCENE.instantiate())
+	# Made now and never seen: else the first hit, ring or rescue of a match stops the frame.
+	for scene: PackedScene in [FRAGILE_SCENE, RING_SCENE, SPLASH_SCENE]:
+		add_child(scene.instantiate())
+		(get_child(-1) as Node3D).hide()
 	set_physics_process(poll_locomotion)
 
 func _exit_tree() -> void:

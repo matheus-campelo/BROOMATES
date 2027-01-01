@@ -1,6 +1,7 @@
 class_name GraphicsPresetTests
 extends RefCounted
-## The low preset turns off what costs most, in every mood (AGENTS.md section 5),
+## The low preset turns off what costs most, in every mood (AGENTS.md section 5), the high
+## one keeps everything the medium one draws (docs/PROGRESS.md, M4.8a),
 ## and the test scene switches to the cold storage (docs/PROGRESS.md, M2.7b). Whoever
 ## nears the supermarket sees it in a light of its own (M2.7e, docs/ART_DIRECTION.md 3),
 ## which goes on through the modules behind the landing (M3.1). Inside the cold storage they
@@ -39,6 +40,12 @@ func _test_presets(world: Node3D) -> void:
 	_check.call(viewport.msaa_3d, Viewport.MSAA_DISABLED, "LOW has no MSAA")
 	_check.call(viewport.screen_space_aa, Viewport.SCREEN_SPACE_AA_DISABLED, "LOW has no SMAA")
 	_check.call(viewport.scaling_3d_scale < 1.0, true, "LOW lowers the render scale")
+	world.call(&"apply_preset", Look.Preset.HIGH)
+	_check_costs(world, "the arena in HIGH", true)
+	_check.call(sun.shadow_enabled, true, "HIGH has the sun's shadow")
+	_check.call(viewport.screen_space_aa, Viewport.SCREEN_SPACE_AA_SMAA, "HIGH has SMAA")
+	_check.call(viewport.scaling_3d_scale, 1.0, "HIGH renders at full scale")
+	world.call(&"apply_preset", Look.Preset.LOW)
 	world.call(&"apply_preset", Look.Preset.MEDIUM)
 	_check_costs(world, "the arena in MEDIUM", true)
 	_check.call(sun.shadow_enabled, true, "MEDIUM brings the sun's shadow back")

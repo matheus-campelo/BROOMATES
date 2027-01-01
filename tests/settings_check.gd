@@ -52,7 +52,7 @@ func _choose() -> void:
 	_equal(_focused(), "Preset", "the language leads to the graphics preset")
 	if _failed > 0:
 		return
-	await _next_choice()
+	await _next_choice(JOY_BUTTON_DPAD_UP)
 	_equal(root.scaling_3d_scale, 0.75, "low takes effect in the menu")
 	_push_pad(JOY_BUTTON_DPAD_DOWN)
 	await _tap_menu_pad(JOY_BUTTON_DPAD_RIGHT)
@@ -77,13 +77,13 @@ func _choose() -> void:
 			["LOW", 105, false, false, 32, 0.5], "every option survives alongside a friend's volume")
 
 
-func _next_choice() -> void:
+func _next_choice(way: JoyButton = JOY_BUTTON_DPAD_DOWN) -> void:
 	var choice: OptionButton = root.gui_get_focus_owner() as OptionButton
 	if choice == null:
 		_equal(_focused(), "OptionButton", "a selection list has focus")
 		return
 	await _tap_menu_pad(JOY_BUTTON_A)
-	await _tap_menu_pad(JOY_BUTTON_DPAD_DOWN)
+	await _tap_menu_pad(way)
 	await _tap_menu_pad(JOY_BUTTON_A)
 	await _until(func() -> bool: return not choice.get_popup().visible)
 
