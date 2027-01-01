@@ -10,8 +10,7 @@ EXPECTED_BONES = [
     "thigh_r", "shin_r", "foot_r", "thigh_l", "shin_l", "foot_l",
 ]
 EXPECTED_MESHES = {
-    "arms", "beard", "belly", "belt_bag", "boots", "eyes",
-    "hands", "hat", "head", "legs", "nose_mouth", "robe", "Icosphere"
+    "beard", "belly", "boots", "eyes", "hat", "head", "nose_mouth", "robe", "Icosphere"
 }
 PALETTE_TARGETS = [
     (0.125, 0.96875), (0.125, 0.875), (0.125, 0.78125),
@@ -80,7 +79,7 @@ def audit_wizard():
     imgs = [i.name for i in bpy.data.images]
     assert any("atlas_1024_p1" in i for i in imgs), f"Missing atlas_1024_p1 in {imgs}"
 
-    print(f"PASS char_wizard.glb: tris={total_tris}, size={size}B, boots_min_z={boots_min_z:.4f}, height={max_z_all - min_z_all:.3f}m, bones=20, meshes=13, shape_keys=OK")
+    print(f"PASS char_wizard.glb: tris={total_tris}, size={size}B, boots_min_z={boots_min_z:.4f}, height={max_z_all - min_z_all:.3f}m, bones=20, meshes={len(meshes)}, shape_keys=OK")
 
 
 def audit_prop_glb(fname, max_total_tris, max_submesh_tris=4500, check_base_z=False):

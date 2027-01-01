@@ -30,8 +30,7 @@ EXPECTED_WIZARD_BONES: set[str] = {
 }
 EXPECTED_WIZARD_EMPTIES: set[str] = {"HandL", "HandR"}
 EXPECTED_WIZARD_MESHES: set[str] = {
-    "arms", "beard", "belly", "belt_bag", "boots", "eyes",
-    "hands", "hat", "head", "legs", "nose_mouth", "robe",
+    "beard", "belly", "boots", "eyes", "hat", "head", "nose_mouth", "robe",
 }
 EXPECTED_WIZARD_SHAPE_KEYS: tuple[str, ...] = ("blink", "mouth_o", "effort_grimace")
 

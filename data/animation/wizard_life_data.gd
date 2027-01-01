@@ -69,6 +69,15 @@ extends Resource
 ## Share of the height that each step stretches and squashes.
 @export_range(0.0, 0.1, 0.005) var step_bounce: float = 0.02
 
+@export_group("Rosto")
+@export_range(0.5, 20.0, 0.1) var blink_every_min_sec: float = 2.4
+@export_range(0.5, 20.0, 0.1) var blink_every_max_sec: float = 5.6
+@export_range(0.05, 1.0, 0.01) var blink_sec: float = 0.18
+## How long the O mouth and the grimace take to come and to go.
+@export_range(0.01, 1.0, 0.01) var face_ease_sec: float = 0.1
+## Falling faster than this opens the mouth: more than a step down a kerb.
+@export_range(0.0, 20.0, 0.1) var face_fall_mps: float = 3.0
+
 @export_group("Voz")
 ## RMS of a shout; a softer voice shakes less, in proportion.
 @export_range(0.01, 1.0, 0.01) var voice_shout_rms: float = 0.3
