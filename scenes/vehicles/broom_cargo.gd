@@ -8,7 +8,7 @@ extends Node3D
 ## nothing, so CARGO_KG_PER_MASS makes a light one 7.5 kg and a heavy one 40 kg.
 ##
 ## Tree: Broom (RigidBody3D) > BroomCargo (Node3D), with the markers Seat1..Seat4 and
-##       CargoAnchor beside it in broom.tscn
+##       CargoAnchor beside it in broom.tscn, which BroomLook keeps in the basket
 
 signal cargo_deposited(body: RigidBody3D, total_kg: float)
 signal cargo_retrieved(body: RigidBody3D, total_kg: float)
@@ -19,14 +19,6 @@ signal cargo_slid(held: bool)
 
 const CARGO_KG_PER_MASS: float = 5.0
 const SLOT_LATERAL_M: float = 0.55
-const SLOT_OFFSET_X: float = 0.30
-const SLOT_STACK_Y: float = 0.42
-## Up to this many go one on top of the other in the basket.
-const PILE_SLOTS: int = 3
-## On the deck of the bigger brooms (cargo_cage.tscn), three in a row and two on top, or
-## the pile would hide the way from the camera. From the CargoAnchor.
-const DECK: Array[Vector3] = [Vector3(0.0, 0.42, 0.6), Vector3(-0.49, 0.42, 0.6),
-		Vector3(0.49, 0.42, 0.6), Vector3(-0.25, 0.84, 0.6), Vector3(0.25, 0.84, 0.6)]
 
 var _broom: Broom = null
 var _items: Array[CargoItem] = []
@@ -196,8 +188,8 @@ func show_load(bodies: Array[RigidBody3D], laterals: PackedFloat32Array) -> void
 
 func _put_in(body: RigidBody3D, lateral_m: float) -> void:
 	_items.append(CargoItem.new(body, lateral_m))
-	_lock_bodies()
 	_publish()
+	_lock_bodies()
 	cargo_deposited.emit(body, get_total_kg())
 
 
@@ -215,24 +207,21 @@ func _physics_process(_delta: float) -> void:
 		_lock_bodies()
 
 
-## Caixa guardada acompanha o CargoAnchor (voo incluso), empilhada por
-## slot e deslocada p/ o lado do peso — leitura visual do tilt.
+## Each thing follows the CargoAnchor, which leans with the basket (BroomLook).
 func _lock_bodies() -> void:
-	if _broom == null:
-		return
-	var anchor: Marker3D = _broom.get_node_or_null(^"CargoAnchor") as Marker3D
-	if anchor == null:
-		return
-	for i: int in get_count():
-		var offset: Vector3 = DECK[i] if _slot_capacity() > PILE_SLOTS else Vector3(
-				_items[i].lateral_m * SLOT_OFFSET_X / SLOT_LATERAL_M, SLOT_STACK_Y * i, 0.0)
-		_items[i].body.global_transform = anchor.global_transform \
-			* Transform3D(Basis.IDENTITY, offset)
+	var anchor: Marker3D = _broom.get_node(^"CargoAnchor") as Marker3D
+	for item: CargoItem in get_items():
+		item.body.global_transform = anchor.global_transform.translated_local(item.place)
+
+
+## Piles the load up again, when it changed or the basket did.
+func settle() -> void:
+	CargoPile.arrange(get_items(), _broom.get_look().get_rim())
 
 
 func _publish() -> void:
-	if _broom != null:
-		_broom.set_cargo(get_total_kg(), get_lateral_m())
+	settle()
+	_broom.set_cargo(get_total_kg(), get_lateral_m())
 
 
 func _slot_capacity() -> int:

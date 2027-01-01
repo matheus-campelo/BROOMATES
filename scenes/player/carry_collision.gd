@@ -8,10 +8,12 @@ extends RefCounted
 const WORLD_MASK: int = 1 | 4 | 128  # world_static + broom + interactable
 const LOS_MASK: int = 1 | 128
 const WALL_MARGIN: float = 0.035
+## Taken for a body without a collision shape.
+const NO_SHAPE: AABB = AABB(Vector3(-0.15, -0.15, -0.15), Vector3(0.3, 0.3, 0.3))
 
 var _carrier: CollisionObject3D = null
 var _held: RigidBody3D = null
-var _held_aabb: AABB = AABB(Vector3(-0.15, -0.15, -0.15), Vector3(0.3, 0.3, 0.3))
+var _held_aabb: AABB = NO_SHAPE
 
 
 func setup(carrier: CollisionObject3D) -> void:
@@ -21,7 +23,7 @@ func setup(carrier: CollisionObject3D) -> void:
 func set_held(body: RigidBody3D) -> void:
 	_held = body
 	if body != null:
-		_held_aabb = _compute_body_aabb(body)
+		_held_aabb = bounds_of(body)
 
 
 ## HoldPoint nunca alem de parede/casco: recua pela extensao do item.
@@ -158,7 +160,8 @@ func _clearance_along(dir: Vector3) -> float:
 		+ absf(basis.z.dot(dir)) * half.z
 
 
-func _compute_body_aabb(body: RigidBody3D) -> AABB:
+## What the collision shapes of a body take up, in its own space.
+static func bounds_of(body: RigidBody3D) -> AABB:
 	var result: AABB = AABB()
 	var first: bool = true
 	for child: Node in body.get_children():
@@ -168,4 +171,4 @@ func _compute_body_aabb(body: RigidBody3D) -> AABB:
 		var local: AABB = shape_node.transform * shape_node.shape.get_debug_mesh().get_aabb()
 		result = local if first else result.merge(local)
 		first = false
-	return result if not first else _held_aabb
+	return result if not first else NO_SHAPE

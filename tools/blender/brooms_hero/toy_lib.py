@@ -454,6 +454,61 @@ def bm_tube_curve(points, radii, segments=16, cap_ends=True, scale_xy=None):
     return bm
 
 
+def smooth_path(points, steps=4):
+    """Catmull-Rom through every point, which may have any number of coordinates."""
+    rows = [tuple(float(c) for c in p) for p in points]
+    rows = [tuple(2.0 * a - b for a, b in zip(rows[0], rows[1]))] + rows
+    rows.append(tuple(2.0 * a - b for a, b in zip(rows[-1], rows[-2])))
+    path = []
+    for i in range(1, len(rows) - 2):
+        for step in range(steps):
+            t = step / steps
+            path.append(tuple(
+                0.5 * (2.0 * b + (c - a) * t + (2.0 * a - 5.0 * b + 4.0 * c - d) * t * t
+                       + (3.0 * b - a - 3.0 * c + d) * t * t * t)
+                for a, b, c, d in zip(rows[i - 1], rows[i], rows[i + 1], rows[i + 2])
+            ))
+    path.append(rows[-2])
+    return path
+
+
+def bm_soft_tube(points, radii, segments=10, steps=3, round_ends=True):
+    """bm_tube_curve along a smooth path, with round ends in place of the flat ones."""
+    pairs = [r if isinstance(r, (tuple, list)) else (r, r) for r in radii]
+    path = smooth_path([tuple(p) + tuple(r) for p, r in zip(points, pairs)], steps)
+    spine = [Vector(row[:3]) for row in path]
+    sizes = [(max(row[3], 1e-4), max(row[4], 1e-4)) for row in path]
+    if round_ends:
+        for at, beside in ((0, 1), (-1, -2)):
+            outward = (spine[at] - spine[beside]).normalized()
+            size, end = sizes[at], spine[at]
+            caps = [(end + outward * min(size) * math.sin(a), (size[0] * math.cos(a), size[1] * math.cos(a)))
+                    for a in (math.radians(40.0), math.radians(74.0))]
+            if at == 0:
+                spine = [caps[1][0], caps[0][0]] + spine
+                sizes = [caps[1][1], caps[0][1]] + sizes
+            else:
+                spine += [caps[0][0], caps[1][0]]
+                sizes += [caps[0][1], caps[1][1]]
+    return bm_tube_curve(spine, sizes, segments=segments, cap_ends=True)
+
+
+def bm_loft(rings, closed=False, cap_ends=True):
+    """Skin over rings of points, all with the same count; closed joins the last one to the first."""
+    bm = bmesh.new()
+    rows = [[bm.verts.new(p) for p in ring] for ring in rings]
+    count = len(rows[0])
+    for i in range(len(rows) if closed else len(rows) - 1):
+        low, high = rows[i], rows[(i + 1) % len(rows)]
+        for s in range(count):
+            n = (s + 1) % count
+            bm.faces.new((low[s], low[n], high[n], high[s]))
+    if cap_ends and not closed:
+        bm.faces.new(list(reversed(rows[0])))
+        bm.faces.new(rows[-1])
+    return bm
+
+
 def bm_lathe(profile_rz, segments=20, center=(0.0, 0.0, 0.0), rot_euler=(0.0, 0.0, 0.0)):
     """Revolve (radius, z) profile around Z axis."""
     bm = bmesh.new()

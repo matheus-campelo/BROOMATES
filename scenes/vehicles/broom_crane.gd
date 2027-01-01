@@ -33,6 +33,7 @@ var _tween: Tween = null
 
 
 func _ready() -> void:
+	MeshMerge.merge(_halo)
 	_broom.impact_wobble.connect(_on_impact_wobble)
 
 

@@ -17,7 +17,6 @@ signal crew_changed
 enum LandingState { AIRBORNE, APPROACH, READY_TO_ANCHOR, ANCHORED }
 const GRAVITY: float = 9.8
 const GROUND_RAY_LENGTH_M: float = 2.4
-const MESH_TRIANGLES: int = 5000  # the budget of a prop (docs/CONTRACTS.md section 10)
 @export var data: BroomData
 ## Tamanho do grupo = lugares (2-4, GDD 3.2; 1 no Treino Livre, 3.6); layout vem do BroomData.
 @export_range(1, 4) var group_size: int = 2
@@ -38,7 +37,7 @@ var _last_velocity: Vector3 = Vector3.ZERO
 var _turbo_signal_bucket: int = -1
 var _peak_descent: float = 0.0  # pico recente: solver amortece o contato
 @onready var _ground_ray: RayCast3D = $GroundRay
-@onready var _anchor_mesh: MeshInstance3D = $Visual/AnchorMesh
+@onready var _look: BroomLook = $Visual
 @onready var _shield: BroomShield = $BroomShield
 @onready var _cargo: BroomCargo = $BroomCargo
 @onready var _winch: Winch = $Winch
@@ -54,9 +53,13 @@ func _ready() -> void:
 	contact_monitor = true
 	max_contacts_reported = 4
 	body_entered.connect(_on_body_entered)
-	MeshMerge.merge($Visual, [_anchor_mesh], 0.0, MESH_TRIANGLES)
+	wear(data)
+## Turns into another model; whoever and whatever is aboard stays there.
+func wear(model: BroomData) -> void:
+	data = model
+	_look.wear(model)
+	_cargo.settle()
 	_apply_mass()
-	_refresh_visuals()
 func is_anchored() -> bool: return _anchored
 func get_cargo_kg() -> float: return _cargo_kg
 func get_cargo_lateral_m() -> float: return _cargo_lateral_m
@@ -91,6 +94,7 @@ func get_cargo() -> BroomCargo: return _cargo
 func get_winch() -> Winch: return _winch
 func get_crane() -> BroomCrane: return _crane
 func get_horn() -> ArcaneHorn: return _horn
+func get_look() -> BroomLook: return _look
 ## Muda o tamanho do grupo (lobby); so dupla troca voo salvo allow_solo_flights.
 func set_group_size(size: int, how: BroomData.Flight = flight) -> bool:
 	if _crew.occupants().size() > (size if _anchored else 0):
@@ -117,7 +121,6 @@ func set_cargo(kg: float, lateral_m: float = 0.0) -> void:
 	_cargo_kg = maxf(kg, 0.0)
 	_cargo_lateral_m = clampf(lateral_m, -1.0, 1.0)
 	_apply_mass()
-	_refresh_visuals()
 	cargo_changed.emit(_cargo_kg)
 ## Massa da tripulacao (0-4). NAO libera input: input e por assento ocupado.
 func set_crew_count(count: int) -> void:
@@ -177,7 +180,6 @@ func _physics_process(delta: float) -> void:
 	elif _landing.should_anchor(delta, self, alt_axis) and not _crane.is_on():
 		engage_anchor()
 	_update_landing_state(alt_axis)
-	_refresh_visuals()
 	_peak_descent = maxf(_peak_descent * exp(-delta * 4.0), -linear_velocity.y)
 	_last_velocity = linear_velocity
 func _update_turbo(delta: float) -> void:
@@ -219,13 +221,11 @@ func engage_anchor() -> void:
 	linear_velocity = Vector3.ZERO
 	angular_velocity = Vector3.ZERO
 	freeze = true
-	_refresh_visuals()
 	anchor_engaged.emit()
 func _release_anchor() -> void:
 	_anchored = false
 	freeze = false
 	_landing.take_off()
-	_refresh_visuals()
 	anchor_released.emit()
 ## On a guest's computer the host flies this broom and says how it is.
 func show_state(landing: LandingState, charge: float, active: bool, overheated: bool) -> void:
@@ -237,14 +237,8 @@ func show_state(landing: LandingState, charge: float, active: bool, overheated: 
 	_feel.turbo_active = active
 	_feel.turbo_overheated = overheated
 	_announce_turbo()
-	_refresh_visuals()
 func _on_body_entered(body: Node) -> void:
 	if _anchored or _landing.is_taking_off() or body == _winch.get_load() \
 			or _shield.absorb(_last_velocity): return
 	_impact.collide(self, _crew, _last_velocity, _peak_descent)
 func _apply_mass() -> void: mass = get_total_mass_kg()
-func _refresh_visuals() -> void:
-	if not is_node_ready(): return
-	_anchor_mesh.visible = _anchored or is_landing_ready()
-	var pulse: float = 1.15 + 0.2 * sin(Time.get_ticks_msec() * 0.006) if is_landing_ready() else 1.0
-	_anchor_mesh.scale = Vector3.ONE * pulse

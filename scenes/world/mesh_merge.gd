@@ -18,6 +18,8 @@ const GLASS: ShaderMaterial = preload("res://assets/materials/glass_stylized.tre
 ## Glass is not told apart from the home island, which is the route's distance_m away, and
 ## costs a call of its own in every module of the market.
 const GLASS_SHOW_M: float = 120.0
+## What one drawn mesh may have (docs/CONTRACTS.md section 10).
+const PROP_TRIANGLES: int = 5000
 
 ## One surface of a mesh of the scene.
 class Piece extends RefCounted:

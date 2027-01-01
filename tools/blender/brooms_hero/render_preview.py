@@ -21,6 +21,9 @@ BROOMS = [
 
 PROPS = [
     ("prop_winch.glb", 2.9, (math.radians(-16.0), 0.0, math.radians(148.0)), -2.65),
+    ("prop_broom_anchor.glb", 2.6, (math.radians(-10.0), 0.0, math.radians(28.0)), -2.10),
+    ("prop_broom_shield.glb", 0.62, (math.radians(-12.0), 0.0, math.radians(148.0)), -2.60),
+    ("prop_broom_halo.glb", 0.42, (math.radians(-18.0), 0.0, 0.0), -2.65),
     ("prop_broom_seat.glb", 2.4, (math.radians(-18.0), 0.0, math.radians(142.0)), -2.85),
     ("prop_arcane_horn.glb", 3.6, (math.radians(-14.0), 0.0, math.radians(120.0)), -2.65),
     ("prop_bait_chicken.glb", 3.0, (math.radians(-12.0), 0.0, math.radians(142.0)), -2.80),
@@ -36,6 +39,8 @@ HIDDEN = LIGHT_SHAFTS | {"Thread", "Husk"}
 
 REQUIRED_SUBMESHES = {
     "prop_winch.glb": {"Bracket", "Drum", "Hook"},
+    "prop_broom_anchor.glb": {"Anchor", "Rope"},
+    "prop_broom_shield.glb": {"Glass", "Frame"},
     "prop_arcane_horn.glb": {"Clamp", "Bell", "Bulb"},
     "prop_bait_chicken.glb": {"Body", "Key"},
     "prop_altar.glb": {"AltarPedestal", "rune_glow", "RuneRing", "Crystal", "Husk", "Beam", "Thread"},
@@ -213,10 +218,11 @@ def main():
             black_mat=black_mat,
         )
 
-    # Row 3: All 8 Hero & Vehicle Props
-    xs_props = [-7.35, -5.25, -3.15, -1.05, 1.05, 3.15, 5.25, 7.35]
+    # Row 3: All Hero & Vehicle Props
+    step = 16.8 / len(PROPS)
+    xs_props = [-8.4 + step * (i + 0.5) for i in range(len(PROPS))]
     for (fname, sc, rot, pz), px in zip(PROPS, xs_props):
-        import_and_place(fname, (px, 0.0, pz), sc, rot, audit=True)
+        import_and_place(fname, (px, 0.0, pz), sc * step / 2.1, rot, audit=True)
 
     os.makedirs(os.path.dirname(OUT_PATH), exist_ok=True)
     bpy.context.scene.render.filepath = OUT_PATH

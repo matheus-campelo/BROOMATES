@@ -5,7 +5,7 @@ extends StaticBody3D
 ##
 ## Tree: Workshop > BroomStand (StaticBody3D, broom_stand.tscn)
 ##       |- Pedestal (hub_broom_pedestal.glb, joined by MeshMerge), Shape (CollisionShape3D)
-##       |- Model (Node3D) > a copy of the broom's Visual, with the kit on it
+##       |- Model (Node3D) > the kit of the broom
 ##       |- Sign (Node3D) > Board (SignBoard, without words); Title, Price, Pitch, Mark (Label3D)
 ##       '- Point (PurchasePoint)
 
@@ -31,6 +31,9 @@ const SHOW_M: float = 20.0
 func _ready() -> void:
 	add_to_group(GROUP)
 	MeshMerge.merge(self, [_model])
+	_model.add_child(broom.make_kit())
+	for part: Node in _model.find_children("*", "GeometryInstance3D", true, false):
+		(part as GeometryInstance3D).visibility_range_end = SHOW_M
 	_title.text = broom.display_name
 	_pitch.text = broom.pitch
 	_economy.progress_changed.connect(_write)
@@ -39,13 +42,6 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_model.rotate_y(TURN_RATE * delta)
-
-
-## The plain broom that the kit of this model goes on.
-func show_on(plain: Node3D) -> void:
-	_model.add_child(broom.make_kit() if broom.kit != null else plain.duplicate())
-	for part: Node in _model.find_children("*", "GeometryInstance3D", true, false):
-		(part as GeometryInstance3D).visibility_range_end = SHOW_M
 
 
 func stamp() -> void:

@@ -12,7 +12,7 @@ extends VfxEffect
 ## play(ratio) does both for 0.6 s.
 
 const WIND_LINE: Mesh = preload("res://scenes/vfx/wind_line.tres")
-const TAIL: Vector3 = Vector3(0.0, 0.05, 2.3)
+const TAIL: Vector3 = Vector3(0.0, -0.05, 2.7)
 ## In front of the rider, so that the lines run past from there.
 const LINES_FROM: Vector3 = Vector3(0.0, 0.5, -3.5)
 ## Slower than this, the lines only look like dirt.
