@@ -13,6 +13,8 @@ extends Node
 
 const GROUP: StringName = &"sky_chests"
 const CHEST: ItemData = preload("res://data/items/balloon_chest.tres")
+## Loot looks at -Z, and the broom comes from +Z on its way to the island.
+const TO_THE_BROOM: Basis = Basis(Vector3.UP, PI)
 const BOB_M: float = 0.25
 const BOB_RAD_PER_S: float = 1.3
 
@@ -57,7 +59,7 @@ func _hang(chest: LootItem) -> void:
 	_crates.take_back(chest)
 	chest.mend()
 	chest.dress(CHEST)
-	_arena.place(chest, spot, BodySnapshot.Move.LAID_OUT, Basis.IDENTITY)
+	_arena.place(chest, spot, BodySnapshot.Move.LAID_OUT, TO_THE_BROOM)
 	chest.freeze_mode = RigidBody3D.FREEZE_MODE_KINEMATIC
 	chest.freeze = true
 	chest.press(true)
