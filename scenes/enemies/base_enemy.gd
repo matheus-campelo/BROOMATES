@@ -24,7 +24,6 @@ const MORE_SHIFT: int = 7
 const GRAVITY: float = 18.0
 const MPS2: float = 20.0
 const TURN_RAD_S: float = 8.0
-const SHOVE_MPS: float = 2.5
 ## Up before each step, and down again with its weight. Now and then Jolt takes the floor for a
 ## wall, and the enemy would stand there with nothing in front of it.
 const FLOOR_GAP_M: float = 0.001
@@ -34,10 +33,6 @@ const CORNER_M: float = 0.4
 const TAKEN_CORNER_M: float = 0.8
 ## Along the ground and up, in m/s: over the rim of a torn roof, and down through the hole.
 const LEAP: Vector2 = Vector2(2.1, 6.0)
-## Farther than this from its post, the end of its way home is somewhere else.
-const STRANDED_M: float = 1.5
-## Higher than this over where its path starts, it stands on something the path knows nothing of.
-const PERCHED_M: float = 0.6
 ## What the wind of a fan (m/s2) makes of its speed: nobody walks against it.
 const BLOWN_S: float = 0.45
 
@@ -93,7 +88,7 @@ func _move(way: Vector3, delta: float) -> void:
 	velocity.y -= GRAVITY * (WizardAir.ADRIFT_GRAVITY if _afloat_s > 0.0 else 1.0) * delta
 	move_and_slide()
 	if not way.is_zero_approx():
-		_meet_what_moves(way)
+		_detour.meet(self, way)
 
 
 func _turn_to(way: Vector3, delta: float) -> void:
@@ -127,10 +122,7 @@ func _act() -> Vector3:
 ## starts on the floor below. Asked only after the idle wait, so that the spell still buys the
 ## wizard that long.
 func _is_stranded() -> bool:
-	var way: PackedVector3Array = NavigationServer3D.map_get_path(
-			_agent.get_navigation_map(), global_position, post, true)
-	return not way.is_empty() and (global_position.y - way[0].y > PERCHED_M
-			or way[-1].distance_to(post) > STRANDED_M)
+	return EnemyDetour.is_cut_off(_agent.get_navigation_map(), global_position, post)
 
 
 ## Asked where a walk ends, for whoever only learns there that it cannot get on.
@@ -166,25 +158,6 @@ func _leap(link: Dictionary) -> void:
 func _has_arrived() -> bool:
 	return (_agent.is_navigation_finished()
 			or global_position.distance_to(_agent.get_final_position()) < CORNER_M)
-
-
-## Loot, crates and carts go ahead of it, not aside: between two shelves a big one would jam.
-## None of it breaks, or that noise would call back whoever made it.
-func _meet_what_moves(way: Vector3) -> void:
-	way = way.normalized()
-	_detour.from_wizard = Vector3.ZERO
-	for index: int in get_slide_collision_count():
-		var hit: KinematicCollision3D = get_slide_collision(index)
-		for contact: int in hit.get_collision_count():
-			if hit.get_collider(contact) is WizardPlayer:
-				_detour.from_wizard = hit.get_normal(contact)
-			var loose: SharedCrate = hit.get_collider(contact) as SharedCrate
-			if loose == null:
-				continue
-			if loose is LootItem:
-				(loose as LootItem).soften()
-			loose.sleeping = false
-			loose.linear_velocity += way * maxf(SHOVE_MPS - loose.linear_velocity.dot(way), 0.0)
 
 
 ## Out of reach, it goes as near as it can.
