@@ -165,12 +165,10 @@ func _he_goes_home_from_where_a_swap_left_him() -> void:
 	_arena.place(_wizard, _lot(BEHIND), BodySnapshot.Move.LAID_OUT)
 	await _ticks(roundi(_inspector.data.idle_s * 30.0))
 	_equal(NightCheck.is_up(_route, _inspector), true, "a swap leaves him on the roof for a while")
-	await _until(func() -> bool: return not NightCheck.is_up(_route, _inspector))
-	_equal(NightCheck.is_up(_route, _inspector), false, "and then he goes home")
+	await _comes_down(_inspector, "and then he goes home")
 	var rack: Vector3 = (_route.island_builder.get_node(RACK_ROOM) as Node3D).to_global(ON_ITS_RACK)
 	_inspector.put(rack)
-	await _until(func() -> bool: return not NightCheck.is_up(_route, _inspector))
-	_equal(NightCheck.is_up(_route, _inspector), false, "and from a rack, which a path claims he can leave")
+	await _comes_down(_inspector, "and from a rack, which a path claims he can leave")
 
 
 func _is_after_somebody() -> bool:

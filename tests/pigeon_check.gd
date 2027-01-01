@@ -3,8 +3,7 @@ extends NightCheck # order: 59 # green: ^PIGEON SUMMARY: [1-9][0-9]* passed, 0 f
 ## Intent: docs/GDD.md 5.1 ("rasantes mirando chapéus, barbas soltas e itens brilhantes. Rouba
 ## e foge para ninho elevado", and against it "Empurrão, arremessar item, escalar ao ninho e
 ## recuperar"), 3.2 for the horn that scares them and the hen that lures them, and
-## docs/PROGRESS.md M3.7. And BROO-138: a pigeon that Troca de Lugar leaves on a roof gets
-## itself off it.
+## docs/PROGRESS.md M3.7, and BROO-138: off the roof that Troca de Lugar leaves it on.
 ## Run: godot --headless --path . --script res://tests/pigeon_check.gd
 
 const PIGEON: EnemySync.Kind = EnemySync.Kind.PIGEON
@@ -239,19 +238,11 @@ func _wind_up_the_hen() -> void:
 	_equal(off_m < 3.5, true, "and come to see her (%.1f m from her)" % off_m)
 
 
-## Put there as a swap does, with nothing left to steal, on its usual rounds.
 func _it_gets_off_a_roof() -> void:
 	_loot.lay_out([])
-	_arena.place(_wizard, _lot(OPEN_LOT), BodySnapshot.Move.LAID_OUT)
 	_pigeon.data = load("res://data/enemies/pigeon.tres") as EnemyData
 	_pigeon.put(roof_spot(_route))
-	await _until(func() -> bool: return not is_up_high(_pigeon), RAID_SEC)
-	_equal(is_up_high(_pigeon), false, "left on a roof by a swap, it gets off it")
-
-
-## Higher than where its flight takes it.
-func is_up_high(pigeon: Pigeon) -> bool:
-	return _route.island.to_local(pigeon.global_position).y > ROOF_M
+	await _comes_down(_pigeon, "left on a roof by a swap, it gets off it", ROOF_M, RAID_SEC)
 
 
 func _loses_it(text: String) -> void:

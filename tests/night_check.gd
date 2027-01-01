@@ -57,8 +57,13 @@ static func roof_spot(route: Route) -> Vector3:
 	return (route.island_builder.get_node(ROOF_ROOM) as Node3D).to_global(ON_ITS_ROOF)
 
 
-static func is_up(route: Route, body: Node3D) -> bool:
-	return route.island.to_local(body.global_position).y > UP_M
+static func is_up(route: Route, body: Node3D, over_m: float = UP_M) -> bool:
+	return route.island.to_local(body.global_position).y > over_m
+
+
+func _comes_down(body: Node3D, text: String, over_m: float = UP_M, wait_sec: float = WAIT_SEC) -> void:
+	await _until(func() -> bool: return not is_up(_route, body, over_m), wait_sec)
+	_equal(is_up(_route, body, over_m), false, text)
 
 
 ## Into their hands, from right before them.
