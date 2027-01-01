@@ -124,10 +124,10 @@ Distâncias, forças e tempos ficam todos no `RouteData`.
 
 | O que há | Como se vê | O que faz |
 | --- | --- | --- |
-| Anel (`Route`, `ring_*`) | Aceso, e um vento atrás da vassoura quando empurra | Quem o cruza a até `ring_align_deg` da reta, na ida ou na volta, ganha `ring_push` m/s² por `ring_push_s`. Torto, só acende o próximo |
+| Anel (`Route`, `ring_*`) | O próximo fica aceso, com o vento girando dentro dele (`Visual/Light`), e um vento vem atrás da vassoura quando ele empurra | Quem o cruza a até `ring_align_deg` da reta, na ida ou na volta, ganha `ring_push` m/s² por `ring_push_s`. Torto, só acende o próximo |
 | Destroços (`DebrisField`, `debris_*`) | `debris_per_leg` por trecho, girando devagar | São sólidos: batida balança a vassoura e, mais rápida, custa chapéu e barba (`BroomImpact`, §4.1) |
-| Rajada (`Gust`, `gust_*`) | Uma nuvem de cara emburrada ao lado do trecho. Por `gust_warn_s` ela incha com a legenda "Rajada chegando" e os primeiros riscos mostram por onde o vento vai | Sopra atravessado por `gust_blow_s` e descansa `gust_rest_s`. A força é `gust_push × strength × (1 − wind_resistance)`, em m/s². `strength` é 1, menos na Ventania (§7.11) |
-| Baú de balão (`SkyChests`, `chest_*`) | Um baú pendurado de um balão | O guincho o solta, e o balão estoura. Daí em diante é loot como outro qualquer (§7.10). Se cair no caminho, volta a pender de um balão |
+| Rajada (`Gust`, `gust_*`) | Uma nuvem de cara emburrada ao lado do trecho. Por `gust_warn_s` ela incha e acende as bochechas (`Gust.glow()`), com a legenda "Rajada chegando", e os primeiros riscos mostram por onde o vento vai | Sopra atravessado por `gust_blow_s` e descansa `gust_rest_s`. A força é `gust_push × strength × (1 − wind_resistance)`, em m/s². `strength` é 1, menos na Ventania (§7.11) |
+| Baú de balão (`SkyChests`, `chest_*`) | Um baú pendurado de um balão com a chama acesa | O guincho o solta, e o balão estoura. Daí em diante é loot como outro qualquer (§7.10). Se cair no caminho, volta a pender de um balão |
 
 - **Controles nunca mudam:** só o host empurra, sempre por fora (`apply_central_force`), e nada vira a vassoura nem troca o que uma tecla faz. A força é por massa, então o empurrão é o mesmo com dois, três ou quatro a bordo. Ancorada, a vassoura não sente nada.
 - **O mesmo relógio:** as rajadas e os destroços usam a hora do `TrapSync` (`beat_s`, §7.13).
@@ -135,7 +135,7 @@ Distâncias, forças e tempos ficam todos no `RouteData`.
 - **`Gust` serve fora da travessia:** quem tem uma diz a hora (`run`) e pergunta o vento de um lugar (`wind_at`). É a mesma que a Ventania põe nas bordas da ilha (§7.11), e é dela que o M2.18 parte.
 - **`Gust.strength`:** multiplica a força, e a nuvem cresce e os riscos correm junto, para quem olha saber antes que ela sopra mais.
 
-`tests/crossing_check.gd` joga a travessia com dois jogos no mesmo PC e um terceiro que entra depois, `tests/crossing_layout_tests.gd` confere os sorteios de 300 noites, e `tests/local_training_check.gd` pesca um baú no treino, com um e com dois jogadores.
+`tests/crossing_check.gd` joga a travessia com dois jogos no mesmo PC e um terceiro que entra depois, `tests/crossing_layout_tests.gd` confere os sorteios de 300 noites, `tests/crossing_look_tests.gd` confere que as bochechas acendem um segundo antes do vento e que um anel já cruzado se distingue do próximo, e `tests/local_training_check.gd` pesca um baú no treino, com um e com dois jogadores.
 
 ---
 

@@ -1,4 +1,4 @@
-"""Generate all 26 loot, scrap, crossing, lore, and active-scene GLBs + render preview sheets.
+"""Generate all 27 loot, scrap, crossing, lore, and active-scene GLBs + render preview sheets.
 
   blender -b --factory-startup --python tools/blender/loot_props/generate_all.py
   ... -- build_crt_monitor build_truck_horn   # only these, with no preview
@@ -38,6 +38,7 @@ from build_scrap_loot import (
 from build_crossing_and_props import (
     build_crossing_balloon_chest,
     build_crossing_floating_debris,
+    build_crossing_gust_cloud,
     build_crossing_wind_ring,
     build_radio_fenda,
     build_shopping_cart,
@@ -74,6 +75,7 @@ BUILDERS = [
     ("Wind Ring", build_crossing_wind_ring),
     ("Balloon Chest", build_crossing_balloon_chest),
     ("Floating Debris", build_crossing_floating_debris),
+    ("Gust Cloud", build_crossing_gust_cloud),
     ("Radio Fenda", build_radio_fenda),
     ("Shopping Cart", build_shopping_cart),
     ("Shared Crate", build_shared_crate),

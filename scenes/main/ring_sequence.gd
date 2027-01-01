@@ -7,7 +7,8 @@ extends Node3D
 ##   ├── TestRings (este script)
 ##   │   └── TestRing1..3 (Area3D) / MeshInstance3D, OrderLabel (Label3D "1".."3")
 ##   └── RingCounter (Label3D do ObjectiveDirector: relogio/pontos)
-## Route (scenes/world/route.gd) hangs the rings of a crossing under another one.
+## Route (scenes/world/route.gd) hangs the rings of a crossing under another one: what lights
+## up in them is Visual/Light, inside their model.
 ##
 ## Só guia o olhar, não bloqueia: quem conta a passagem continua sendo
 ## GreyboxArena (qualquer ordem registra). O próximo anel da sequência
@@ -34,7 +35,8 @@ func _ready() -> void:
 		var ring: Area3D = child as Area3D
 		if ring == null:
 			continue
-		var mesh: MeshInstance3D = ring.get_node_or_null(^"MeshInstance3D") as MeshInstance3D
+		var mesh: MeshInstance3D = ring.get_node_or_null(
+				^"Visual/Light" if ring.has_node(^"Visual/Light") else ^"MeshInstance3D") as MeshInstance3D
 		var material: StandardMaterial3D = null
 		if mesh != null and mesh.material_override is StandardMaterial3D:
 			# Duplica p/ não mutar o sub-resource compartilhado da cena.
