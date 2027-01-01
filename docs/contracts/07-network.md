@@ -692,6 +692,7 @@ Todo computador põe os ninhos (`pigeon_nest.tscn`) nos mesmos lugares, e só o 
 - **Andar de costas:** quem já vê um manequim e mantém a câmera nele anda sem tirar os olhos dele, para qualquer lado.
   Correr vira o mago para onde ele corre, e aí o manequim se solta.
 - **Corpo:** só muda de pose quando anda, um passo seco a cada 85 cm, e para no meio dele.
+  As seis poses (`MannequinPoses`) vêm em ordem, pelo número do passo, sempre com um pé no chão.
   Cada computador faz a pose e o som pelo caminho que vê.
 
 **Sombra de Fenda** (`variants/rift_shadow.tscn`).

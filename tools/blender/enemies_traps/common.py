@@ -243,36 +243,46 @@ def add_cone(bm, uv_layer, r1, r2, depth, center=(0, 0, 0), rot=(0, 0, 0),
     return faces
 
 
-def add_capsule_limb(bm, uv_layer, p0, p1, r0, r1, color="cream", mat_idx=0, segs=12, rings=6):
-    """Build a smooth rounded tapered limb between p0 and p1."""
+def add_capsule_limb(bm, uv_layer, p0, p1, r0, r1, color="cream", mat_idx=0, segs=12, rings=2):
+    """Build a smooth rounded tapered limb between p0 and p1, as one skin with no faces hidden inside.
+
+    rings: how many bands round off each end.
+    """
     v0 = Vector(p0)
     v1 = Vector(p1)
-    vec = v1 - v0
-    length = vec.length
-    if length < 1e-4:
-        return []
-    z_axis = vec.normalized()
-    up = Vector((0, 1, 0)) if abs(z_axis.y) < 0.9 else Vector((1, 0, 0))
-    x_axis = up.cross(z_axis).normalized()
-    y_axis = z_axis.cross(x_axis).normalized()
-    rot_mat = Matrix((x_axis, y_axis, z_axis)).transposed().to_4x4()
-    mid = (v0 + v1) * 0.5
+    axis = (v1 - v0).normalized()
+    points = []
+    radii = []
+    # A tip of its own width instead of a pole keeps every ring at the same number of points.
+    for i in range(rings + 1):
+        ang = math.radians(8) + (math.radians(90) - math.radians(8)) * i / rings
+        points.append(v0 - axis * (math.cos(ang) * r0))
+        radii.append(math.sin(ang) * r0)
+    for i in range(rings, -1, -1):
+        ang = math.radians(8) + (math.radians(90) - math.radians(8)) * i / rings
+        points.append(v1 + axis * (math.cos(ang) * r1))
+        radii.append(math.sin(ang) * r1)
+    return add_tube_along_points(bm, uv_layer, points, radii, color=color, mat_idx=mat_idx, segs=segs)
 
-    ret = bmesh.ops.create_cone(
-        bm, cap_ends=True, cap_tris=False, segments=segs, radius1=r0, radius2=r1, depth=length
-    )
-    verts = ret["verts"]
-    bmesh.ops.transform(bm, matrix=Matrix.Translation(mid) @ rot_mat, verts=verts)
-    faces = list({f for v in verts for f in v.link_faces})
-    for f in faces:
-        f.material_index = mat_idx
-        f.smooth = True
-    set_bm_uv(bm, uv_layer, faces, color)
 
-    # Rounded end caps
-    f0 = add_uv_sphere(bm, uv_layer, r0, center=p0, color=color, mat_idx=mat_idx, u_segs=segs, v_segs=rings)
-    f1 = add_uv_sphere(bm, uv_layer, r1, center=p1, color=color, mat_idx=mat_idx, u_segs=segs, v_segs=rings)
-    return faces + f0 + f1
+def smooth_path(points, *values, steps=3):
+    """Catmull-Rom through points, and the same through each list of per-point values.
+
+    Returns [points, *values] with steps pieces between two of the given points.
+    """
+    rows = [[*p, *[v[i] for v in values]] for i, p in enumerate(points)]
+    last = len(rows) - 1
+    out = []
+    for i in range(last):
+        before, here, there, after = (rows[max(i - 1, 0)], rows[i], rows[i + 1], rows[min(i + 2, last)])
+        for step in range(steps):
+            t = step / steps
+            out.append([
+                0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)
+                for a, b, c, d in zip(before, here, there, after)
+            ])
+    out.append(rows[last])
+    return [[row[:3] for row in out]] + [[row[3 + i] for row in out] for i in range(len(values))]
 
 
 def add_torus(bm, uv_layer, major_r, minor_r, center=(0, 0, 0), rot=(0, 0, 0),

@@ -19,8 +19,7 @@ instance uniform float power : hint_range(0.0, 1.0) = 1.0;
 instance uniform float soot : hint_range(0.0, 1.0) = 0.0;
 
 void vertex() {
-	COLOR.rgb = mix(COLOR.rgb / 12.92, pow((COLOR.rgb + 0.055) / 1.055, vec3(2.4)),
-			step(0.04045, COLOR.rgb));
+	COLOR.rgb = to_linear(COLOR.rgb);
 }
 
 void fragment() {

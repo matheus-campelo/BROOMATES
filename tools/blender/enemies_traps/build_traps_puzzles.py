@@ -295,6 +295,64 @@ def build_weight_plate_door():
     return out_path, common.tri_count(objs), {o.name: common.tri_count([o]) for o in objs}
 
 
+def build_weight_plate_door_trim():
+    """What the door wears once: the blocks that fill the way in around it, the notice and the lit lamp."""
+    common.reset_scene()
+    mats = common.get_or_create_materials()
+
+    # 1. Surround. It may not leave its colliders in weight_plate_door.tscn: two sides of
+    # 0.4 x 3.5 x 0.3 m and a top of 3.2 x 0.32 x 0.3 m.
+    bm_s = bmesh.new()
+    uv_s = bm_s.loops.layers.uv.new("UVMap")
+    tones = ("terracotta", "terracotta", "terracotta_light", "terracotta", "terracotta", "terracotta_dark")
+    # The mortar behind the chamfers, or light would come through where four of them meet
+    for sx in (-1, 1):
+        common.add_box(bm_s, uv_s, size=(0.40, 0.22, 3.50), center=(sx * 1.80, 0, 1.75), color="honey_wood_dark", mat_idx=0)
+    common.add_box(bm_s, uv_s, size=(3.20, 0.22, 0.32), center=(0, 0, 3.34), color="honey_wood_dark", mat_idx=0)
+    for side, heights in ((-1, (0.62, 0.50, 0.66, 0.54, 0.64, 0.54)), (1, (0.52, 0.66, 0.54, 0.64, 0.50, 0.64))):
+        low = 0.0
+        for i, height in enumerate(heights):
+            depth = 0.30 if i % 2 == 0 else 0.27
+            common.add_box(bm_s, uv_s, size=(0.40, depth, height), center=(side * 1.80, 0, low + height * 0.5),
+                           color=tones[(i + 2 * (side > 0)) % 6], mat_idx=0, bevel=0.028, bevel_segs=1)
+            low += height
+    left = -1.60
+    for i, width in enumerate((0.58, 0.70, 0.64, 0.72, 0.56)):
+        common.add_box(bm_s, uv_s, size=(width, 0.27 if i % 2 == 0 else 0.30, 0.32), center=(left + width * 0.5, 0, 3.34),
+                       color=tones[(i + 3) % 6], mat_idx=0, bevel=0.028, bevel_segs=1)
+        left += width
+    obj_surround = _finish("Surround", bm_s, mats)
+
+    # 2. Notice: cardboard from a box of the market, taped on crooked. The words are a Label3D of the scene.
+    bm_n = bmesh.new()
+    uv_n = bm_n.loops.layers.uv.new("UVMap")
+    common.add_box(bm_n, uv_n, size=(1.66, 0.03, 0.44), color="cream_light", mat_idx=0, bevel=0.010, bevel_segs=1)
+    common.add_box(bm_n, uv_n, size=(1.72, 0.018, 0.50), center=(0, -0.008, 0), color="honey_wood_light", mat_idx=0, bevel=0.007, bevel_segs=1)
+    # The lower two hold it by its sides, clear of the first and last letters of the longer line.
+    for x, z, turn, length in ((-0.80, 0.20, 40, 0.26), (0.80, 0.20, -34, 0.26), (-0.90, -0.13, 14, 0.20), (0.90, -0.15, -9, 0.20)):
+        common.add_box(bm_n, uv_n, size=(length, 0.012, 0.075), center=(x, 0.014, z), rot=(0, math.radians(turn), 0),
+                       color="market_yellow", mat_idx=0, bevel=0.005, bevel_segs=1)
+    obj_notice = _finish("Notice", bm_n, mats)
+    obj_notice.location = Vector((0.05, 0.125, 1.98))
+    obj_notice.rotation_euler = (0, math.radians(3), 0)
+
+    # 3. Lamp: one lens through the lintel, lit on both sides. The scene gives it its color and moves it
+    # over the three dark ones of the door.
+    bm_l = bmesh.new()
+    uv_l = bm_l.loops.layers.uv.new("UVMap")
+    common.add_box(bm_l, uv_l, size=(0.28, 0.72, 0.19), color="coral_light", mat_idx=2, bevel=0.035, bevel_segs=3)
+    for sy in (-1, 1):
+        common.add_uv_sphere(bm_l, uv_l, radius=0.085, center=(0, sy * 0.355, 0), scale=(1.28, 0.42, 0.80),
+                             color="coral_light", mat_idx=2, u_segs=14, v_segs=8)
+    obj_lamp = _finish("Lamp", bm_l, mats)
+    obj_lamp.location = Vector((0.42, 0.0, 2.84))
+
+    objs = [obj_surround, obj_notice, obj_lamp]
+    out_path = os.path.join(common.MODELS_DIR, "puzzle_weight_plate_door_trim.glb")
+    common.export_glb(out_path, rigged=False)
+    return out_path, common.tri_count(objs), {o.name: common.tri_count([o]) for o in objs}
+
+
 def build_launch_seesaw():
     common.reset_scene()
     mats = common.get_or_create_materials()
@@ -348,7 +406,8 @@ def build_launch_seesaw():
 
 def main():
     os.makedirs(common.MODELS_DIR, exist_ok=True)
-    for fn in (build_industrial_fan, build_spring_mine, build_conveyor, build_weight_plate_door, build_launch_seesaw):
+    for fn in (build_industrial_fan, build_spring_mine, build_conveyor, build_weight_plate_door, build_weight_plate_door_trim,
+               build_launch_seesaw):
         path, total, per_mesh = fn()
         name = os.path.basename(path)
         size_b = os.path.getsize(path)

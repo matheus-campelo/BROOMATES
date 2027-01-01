@@ -11,17 +11,15 @@ const SNAP_SHARE: float = 0.35
 const STANDS_MPS: float = 0.05
 ## How many steps it takes to have the arms up, or down again.
 const REACH_AFTER: float = 3.5
-## In degrees. The first is how it stood in the shop window.
-const SHOP: Dictionary[StringName, Vector3] = {&"arm_l_upper": Vector3(-12.0, 0.0, 28.0),
-		&"arm_l_lower": Vector3(35.0, 0.0, -48.0), &"arm_r_upper": Vector3(38.0, 0.0, -10.0),
-		&"head": Vector3(0.0, 24.0, 6.0), &"spine": Vector3(0.0, -8.0, 0.0)}
-const ARM_SWING: float = 26.0
-const LEG_SWING: float = 34.0
-const KNEE_BEND: float = 38.0
+## In degrees.
 const ARMS_UP: float = 62.0
 const ARMS_GRAB: float = 88.0
-const LEAN: float = 9.0
-const HEAD_TILT: float = 26.0
+## How far an ankle turns to lay the foot flat.
+const ANKLE: float = 48.0
+const LEGS: Dictionary[StringName, Array] = {&"foot_l": [&"leg_l_upper", &"leg_l_lower"],
+		&"foot_r": [&"leg_r_upper", &"leg_r_lower"]}
+## Under the heel and under the toes, in the model as it stands, from the foot's own bone.
+const SOLE: Array[Vector3] = [Vector3(0.0, -0.035, 0.05), Vector3(0.0, -0.035, -0.17)]
 
 ## From 0, with the arms down, to 1 with both of them out for somebody.
 var _reach: float = 0.0
@@ -31,8 +29,7 @@ var _reach: float = 0.0
 
 func _ready() -> void:
 	super()
-	for bone: StringName in SHOP:
-		_click(bone, SHOP[bone])
+	_take(MannequinPoses.SHOP)
 	_enemy.state_changed.connect(func(state: BaseEnemy.State) -> void:
 		if state == BaseEnemy.State.ATTACK:
 			_reach = 1.0
@@ -53,22 +50,23 @@ func _pose(delta: float) -> void:
 
 func _stand(arms_out: float) -> void:
 	var step: int = floori(_phase)
-	var share: float = smoothstep(0.0, SNAP_SHARE, _phase - step)
-	var side: float = 1.0 if step % 2 == 0 else -1.0
-	var swing: float = lerpf(-side, side, share)
-	var arms: float = lerpf(0.0, arms_out, _reach)
-	var arm_swing: float = ARM_SWING * (1.0 - _reach)
-	_click(&"leg_l_upper", Vector3(LEG_SWING * swing, 0.0, 0.0))
-	_click(&"leg_r_upper", Vector3(-LEG_SWING * swing, 0.0, 0.0))
-	_click(&"leg_l_lower", Vector3(-KNEE_BEND * maxf(-swing, 0.0), 0.0, 0.0))
-	_click(&"leg_r_lower", Vector3(-KNEE_BEND * maxf(swing, 0.0), 0.0, 0.0))
-	_click(&"arm_l_upper", Vector3(arms - arm_swing * swing, 0.0, 6.0 * _reach))
-	_click(&"arm_r_upper", Vector3(arms + arm_swing * swing, 0.0, -6.0 * _reach))
-	_click(&"arm_l_lower", Vector3.ZERO)
-	_click(&"arm_r_lower", Vector3.ZERO)
-	_click(&"spine", Vector3(-LEAN, 10.0 * swing, 0.0))
-	# The head hangs to another side at each step, the same one on every computer.
-	_click(&"head", Vector3(LEAN, 0.0, HEAD_TILT * lerpf(sin((step - 1) * 2.4), sin(step * 2.4), share)))
+	_take(MannequinPoses.at(step, smoothstep(0.0, SNAP_SHARE, _phase - step), _reach, arms_out))
+
+
+func _take(pose: Dictionary[StringName, Vector3]) -> void:
+	for bone: StringName in pose:
+		_click(bone, pose[bone])
+	var lowest_m: float = INF
+	for foot: StringName in LEGS:
+		var leg: Vector3 = pose.get(LEGS[foot][0], Vector3.ZERO) + pose.get(LEGS[foot][1], Vector3.ZERO)
+		_click(foot, Vector3(clampf(-leg.x, -ANKLE, ANKLE), 0.0, 0.0))
+		var bone: int = _skeleton.find_bone(foot)
+		var rest: Transform3D = _skeleton.get_bone_global_rest(bone)
+		for under: Vector3 in SOLE:
+			var point: Vector3 = rest.affine_inverse() * (rest.origin + under)
+			lowest_m = minf(lowest_m, (_skeleton.get_bone_global_pose(bone) * point).y)
+	# A bent leg is shorter, and it would hang in the air over the other one.
+	_skeleton.position.y = -lowest_m
 
 
 ## In degrees, and there at once.
