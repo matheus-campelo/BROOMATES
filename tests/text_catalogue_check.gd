@@ -1,4 +1,4 @@
-extends SceneTree  # green: TEXT CATALOGUE OK
+extends SceneTree # seconds: 2 # green: TEXT CATALOGUE OK
 ## Intent (M4.9a): every text a player can read is in data/i18n/en.po, whose msgid is the
 ## Portuguese source, and a new hardcoded one is refused. Fails naming each text that is
 ## not there, has no English or does not keep the source's placeholders.
