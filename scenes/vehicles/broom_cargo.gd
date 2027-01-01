@@ -13,7 +13,8 @@ extends Node3D
 signal cargo_deposited(body: RigidBody3D, total_kg: float)
 signal cargo_retrieved(body: RigidBody3D, total_kg: float)
 signal cargo_spilled(body: RigidBody3D)
-## A knock in flight sent the load sliding, and somebody held it, or nobody did.
+## The load left its place in the basket, by a knock in flight or a hard landing:
+## somebody held it, or it all fell out. Hosts tell guests this one (BroomSync).
 signal cargo_slid(held: bool)
 
 const CARGO_KG_PER_MASS: float = 5.0
@@ -118,6 +119,8 @@ func spill_all(base_impulse: Vector3) -> void:
 				Vector3(side * 4.0, 2.0, -side * 3.0))
 		cargo_spilled.emit(item.body)
 	_publish()
+	if not fallen.is_empty():
+		cargo_slid.emit(false)
 
 
 ## A knock this hard in flight sends the load sliding out of the basket, unless
@@ -127,9 +130,10 @@ func slide(speed: float, base_impulse: Vector3) -> void:
 		return
 	var is_held: bool = _broom.get_crew().occupants().any(
 			func(wizard: Node) -> bool: return SeatController.of(wizard).is_sliding())
-	if not is_held:
+	if is_held:
+		cargo_slid.emit(true)
+	else:
 		spill_all(base_impulse)
-	cargo_slid.emit(is_held)
 
 
 func get_total_kg() -> float:

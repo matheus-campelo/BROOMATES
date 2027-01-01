@@ -2,6 +2,9 @@ extends SceneTree # order: 9 # green: ^SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The sound base of M2.8 (docs/PROGRESS.md): every sound goes through AudioManager, the
 ## essential ones are there, and nothing clips. And its captions of M2.13: what falls,
 ## toots or breaks is written too.
+## Intent of the captions of enemies and of the spilled load: docs/PROGRESS.md M4.7a ("cada
+## evento crítico (tombo, buzina, Fiscal, passo do Manequim, Sombra, quebra de item) com som
+## espacial e legenda" and "sinais silenciosos da cesta com som", issue 98).
 ## Run: godot --headless --path . --script res://scenes/audio/audio_sfx_check.gd
 
 const BANK: SfxBankData = preload("res://data/audio/sfx_bank.tres")
@@ -72,7 +75,15 @@ func _test_captions() -> void:
 	_audio.caption_heard.connect(note)
 	for sfx_id: StringName in [&"tumble", &"jump", &"arcane_horn", &"land", &"fragile_impact", &"cargo_lost"]:
 		_audio.play_at(sfx_id, Vector3.LEFT)
+	var others: Array = [&"inspector_whistle", &"seizure_stamp", &"mannequin_step", &"rift_whisper"]
+	for sfx_id: StringName in others:
+		_audio.play_at(sfx_id, Vector3.LEFT)
 	_audio.caption_heard.disconnect(note)
+	var of_enemies: Array = read.slice(4)
+	read.resize(4)
+	_check(of_enemies == [["Apito do Fiscal", Vector3.LEFT], ["Carimbo de apreensão", Vector3.LEFT],
+			["Passo de manequim", Vector3.LEFT], ["Sombra de Fenda", Vector3.LEFT]],
+			"the Inspector, the Mannequin's step and the Shadow have words and a place (%s)" % [of_enemies])
 	_check(read == [["Tombo", Vector3.LEFT], ["Buzina", Vector3.LEFT], ["Algo quebrou", Vector3.LEFT],
 			["Carga caiu", Vector3.LEFT]], "a tumble, the horn, a breakage and lost cargo have words and a place, a jump and a landing have none (%s)" % [read])
 
@@ -113,6 +124,7 @@ func _test_arena() -> void:
 				func(player: AudioStreamPlayer) -> bool: return player.bus == bus and player.playing)
 		_check(playing.size() == 1, "one %s with an arena open (%d play)" % [bus, playing.size()])
 	_test_events(world)
+	_test_spill(world)
 	await _test_hat_bounce(world)
 	world.queue_free()
 	await process_frame
@@ -148,6 +160,16 @@ func _test_events(world: Node3D) -> void:
 		if reason == BodySnapshot.Move.FELL:
 			heard.append(&"abyss_return")
 		_expect(arena.body_placed, [broom, Vector3.ZERO, reason], heard)
+
+
+## A hard landing empties the basket through the basket's own rules, not a knock's.
+func _test_spill(world: Node3D) -> void:
+	var box: RigidBody3D = world.get_node(^"TestLightBox") as RigidBody3D
+	var broom: Broom = world.get_node(^"Broom") as Broom
+	broom.get_cargo().deposit(box, broom.global_position + Vector3.LEFT)
+	_heard.clear()
+	broom.get_cargo().spill_all(Vector3.ZERO)
+	_check(_heard == [&"cargo_lost"], "a load that a hard landing throws out is heard (%s)" % [_heard])
 
 
 ## GDD 7: a falling hat is heard, and only when it hits something.

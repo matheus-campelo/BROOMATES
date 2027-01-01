@@ -60,6 +60,13 @@ func speak(on: bool) -> void:
 	spoken.speaking = on
 
 
+## Holds the wizard of that game at a place.
+@rpc("authority", "call_local", "reliable")
+func stand_at(place: Vector3) -> void:
+	wizard().set_physics_process(false)
+	wizard().global_position = place
+
+
 ## A sentence at a rate the game does not use, and one whose numbers are words.
 @rpc("authority", "call_remote", "reliable")
 func forge() -> void:

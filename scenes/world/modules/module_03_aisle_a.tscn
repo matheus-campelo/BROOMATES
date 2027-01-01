@@ -5,6 +5,7 @@
 [ext_resource type="Material" path="res://assets/materials/acid_puddle.tres" id="m_acid_puddle"]
 [ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="2_altar"]
 [ext_resource type="Resource" path="res://data/spells/swap.tres" id="3_spell"]
+[ext_resource type="PackedScene" path="res://scenes/world/acoustic_zone.tscn" id="acoustic_zone"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(16, 0.4, 16)
@@ -379,3 +380,5 @@ surface_material_override/0 = ExtResource("m_triplanar_palette")
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
 [editable path="Visual"]
+
+[node name="AcousticZone" parent="." instance=ExtResource("acoustic_zone")]

@@ -1,7 +1,7 @@
 class_name RadioFenda
 extends Node
 ## Rádio Fenda FM (GDD 1.2.1): what its boards say and what it announces on the way, which is
-## how the group hears of tonight's modifiers and of the closing time. Every computer works it
+## how the group hears of tonight's modifiers and counts the last minute. Every computer works it
 ## out from what it already knows, and nothing of it travels.
 ##
 ## Tree: OnlineWorld (online_world.tscn)
@@ -13,6 +13,13 @@ extends Node
 const RADIOS: StringName = &"radios"
 const CLOSING_S: int = 60
 const CLOSING: String = "Fechamento da loja em 60 segundos.\nA Sombra de Fenda iniciará a limpeza do piso."
+## What is announced with that many seconds to the storm, from the first to the last.
+const COUNTDOWN: Dictionary[int, String] = {
+	CLOSING_S: CLOSING,
+	30: "Fechamento em 30 segundos.\nLarguem o carrinho e corram para a vassoura.",
+	10: "10 segundos.\nA A.R.C.A. não paga hora extra a fantasma.",
+	0: "Loja fechada.\nA Sombra de Fenda está varrendo o piso.",
+}
 const DAILY: String = "Expedição Diária da A.R.C.A.: hoje a ilha\né a mesma para todos os estagiários."
 ## One for each night at home, in turn.
 const AT_HOME: Array[String] = [
@@ -34,6 +41,8 @@ const DRIFT_HZ: float = 0.35
 
 var _told: Array = []
 var _is_closing: bool = false
+## The last mark of COUNTDOWN announced tonight.
+var _counted: int = -1
 ## Still to be announced, in this order.
 var _waiting: Array[String] = []
 var _announcing: Tween = null
@@ -65,6 +74,7 @@ func _follow_route() -> void:
 	if _game.phase != GameManagerNode.EXPEDITION:
 		_told = []
 		_is_closing = false
+		_counted = -1
 		_waiting.clear()
 		_announce()
 		_show(DAILY if _game.daily > 0 else AT_HOME[_game.nights % AT_HOME.size()])
@@ -79,15 +89,28 @@ func _follow_route() -> void:
 			_announce()
 
 
-## Whoever enters in the last minute finds the closing on the board like everybody, but the 60
-## seconds of the announcement are gone. The host may tell somebody new the same second twice.
+## Whoever enters in the last minute finds the count on the board like everybody, but the
+## announcements already made are gone. The host may tell somebody new the same second twice.
 func _follow_storm(seconds_left: float) -> void:
-	if int(seconds_left) == CLOSING_S and not _is_closing:
-		_waiting.push_front(CLOSING)
+	var whole: int = int(seconds_left)
+	if COUNTDOWN.has(whole) and whole != _counted:
+		_counted = whole
+		# A count that still waits behind another announcement is no longer true.
+		_waiting.assign(_waiting.filter(func(words: String) -> bool:
+			return not words in COUNTDOWN.values()))
+		_waiting.push_front(COUNTDOWN[whole])
 		_announce()
 	_is_closing = seconds_left <= CLOSING_S
 	if _is_closing:
-		_show(CLOSING)
+		_show(_count_at(whole))
+
+
+func _count_at(seconds_left: int) -> String:
+	var words: String = CLOSING
+	for mark: int in COUNTDOWN:
+		if seconds_left <= mark:
+			words = COUNTDOWN[mark]
+	return words
 
 
 func _show(words: String) -> void:

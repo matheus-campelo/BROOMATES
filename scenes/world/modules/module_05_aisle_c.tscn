@@ -6,6 +6,7 @@
 [ext_resource type="Material" path="res://assets/materials/broom_leather.tres" id="m_broom_leather"]
 [ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="2_altar"]
 [ext_resource type="Resource" path="res://data/spells/chaotic_magnet.tres" id="3_spell"]
+[ext_resource type="PackedScene" path="res://scenes/world/acoustic_zone.tscn" id="acoustic_zone"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor_west"]
 size = Vector3(8.5, 1.93, 16)
@@ -371,3 +372,5 @@ surface_material_override/0 = ExtResource("m_triplanar_palette")
 surface_material_override/1 = ExtResource("m_glass_stylized")
 
 [editable path="Visual"]
+
+[node name="AcousticZone" parent="." instance=ExtResource("acoustic_zone")]

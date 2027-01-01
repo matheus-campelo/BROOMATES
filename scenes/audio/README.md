@@ -78,6 +78,10 @@ Níveis: pico normalizado por receita (teto 0,89 = -1 dBFS), `volume_db` por
 receita, -3 dB de folga em tudo (`HEADROOM_DB`) e um limitador em -1 dBFS no
 `Master` (`assets/audio/default_bus_layout.tres`).
 
+Eco: os buses `Reverb*` e `Voice*` do layout, ligados pelas zonas dos módulos
+(`docs/CONTRACTS.md` §5.2). Ajuste o eco de um lugar ali e a quantidade em
+`scenes/world/acoustic_zone.gd`.
+
 O amount do turbo é a **velocidade** normalizada (deriva -> máxima), nunca a
 carga: turbo preso contra a parede quase não soa.
 
@@ -90,8 +94,10 @@ lado de onde veio o som (`docs/CONTRACTS.md` §5.2 e §7.8).
 godot --headless --path . --script res://scenes/audio/audio_sfx_check.gd
 # sons distintos, sem clipping e audíveis; os 8 essenciais; 17 sons de uma
 # vez sem corte nem clipping; cada evento da arena com o som certo;
-# as legendas de tombo, buzina, quebra e carga perdida.
+# as legendas de tombo, buzina, quebra, carga, Fiscal, Manequim e Sombra.
+godot --headless --path . --script res://tests/acoustics_check.gd
+# o eco de cada lugar e o teto da mixagem com 4 jogadores e voz.
 ```
 
 Falta ouvir com pessoas e ajustar as receitas no `sfx_bank.tres`
-(freq/duração/volume): o passe final é o M4.7.
+(freq/duração/volume): o passe final é o M4.7b.
