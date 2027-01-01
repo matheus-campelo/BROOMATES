@@ -81,10 +81,10 @@ func write(book: Array[SpellData]) -> void:
 	var lines: PackedStringArray = []
 	for spell: SpellData in copies:
 		var charges: int = charges_left.get(spell, copies[spell])
-		lines.append("%s\n%d %s · %d moedas" % [spell.display_name, charges,
-				"carga" if charges == 1 else "cargas", worth[spell]])
+		lines.append(tr("%s\n%d %s · %d moedas") % [tr(spell.display_name), charges,
+				tr("carga") if charges == 1 else tr("cargas"), worth[spell]])
 	_left_page.text = GAP.join(lines)
-	_right_page.text = "%s%sVale %d moedas\nna Guilda" % [_synergy_words(book), GAP,
+	_right_page.text = tr("%s%sVale %d moedas\nna Guilda") % [_synergy_words(book), GAP,
 			_economy.sale_value(book)]
 
 
@@ -128,7 +128,7 @@ func _synergy_words(book: Array[SpellData]) -> String:
 		combo = "Edição Pura"
 	elif synergy == EconomyManagerNode.DATA.anomalous_fusion:
 		combo = "Fusão Anômala"
-	return "%s\n×%s" % [combo, ("%.2f" % synergy).replace(".", ",")]
+	return "%s\n%s" % [tr(combo), Coins.times(synergy)]
 
 
 ## Open it lies centred on its spine, closed on its cover.

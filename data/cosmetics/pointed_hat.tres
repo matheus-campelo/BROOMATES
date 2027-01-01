@@ -6,4 +6,5 @@
 script = ExtResource("1")
 id = &"pointed_hat"
 display_name = "Chapéu pontudo gigante"
+called = "este chapéu"
 slot = &"hat"

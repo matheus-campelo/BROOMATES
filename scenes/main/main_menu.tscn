@@ -115,6 +115,7 @@ script = ExtResource("4")
 
 [node name="SettingsPanel" parent="Screen" instance=ExtResource("9")]
 way_back = "Voltar ao menu"
+can_change_language = true
 
 [node name="Box" parent="Screen/SettingsPanel" index="0"]
 anchors_preset = 4

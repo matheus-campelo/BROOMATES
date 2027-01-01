@@ -67,8 +67,8 @@ func show_shut() -> void:
 	_sale_screen.mark("")
 	_page_screen.mark("")
 	_sale_screen.write("GUICHÊ 2 · COTA", Coins.text(_economy.quota), "Moedas\nNoite",
-			"%s\n%d de %d" % [Coins.text(_economy.balance), _game.night,
-			GameManagerNode.NIGHTS_PER_CYCLE], "Ciclo %d" % _game.cycle)
+			tr("%s\n%d de %d") % [Coins.text(_economy.balance), _game.night,
+			GameManagerNode.NIGHTS_PER_CYCLE], tr("Ciclo %d") % _game.cycle)
 	_write_kept_pages()
 
 
@@ -83,15 +83,15 @@ func show_open(book: Array[SpellData], torn: int, is_full: bool, scrap: int) -> 
 	_sale_screen.mark("")
 	_page_screen.mark("")
 	page_point.comes_first = not book.is_empty()
-	page_point.words = ("[{grab_interact}] Escolher a página que fica com vocês" if not book.is_empty()
-			else "Sem Grimório com páginas, não há o que arrancar")
+	page_point.words = (tr("[{grab_interact}] Escolher a página que fica com vocês") if not book.is_empty()
+			else tr("Sem Grimório com páginas, não há o que arrancar"))
 	sale_point.comes_first = true
-	sale_point.offer("[{grab_interact}] Fechar a venda e a noite · %s moedas" % Coins.text(total),
-			"[{grab_interact}] de novo carimba: %s moedas, sem volta" % Coins.text(total))
+	sale_point.offer(tr("[{grab_interact}] Fechar a venda e a noite · %s moedas") % Coins.text(total),
+			tr("[{grab_interact}] de novo carimba: %s moedas, sem volta") % Coins.text(total))
 	_weigh(float(total) / maxi(missing + total, 1), not book.is_empty(), scrap > 0)
-	_sale_screen.write(SALE_TITLE, Coins.text(total), "Grimório%s\nSucata" % _synergy(book, torn),
+	_sale_screen.write(SALE_TITLE, Coins.text(total), tr("Grimório%s\nSucata") % _synergy(book, torn),
 			"%s\n%s" % [Coins.text(book_worth), Coins.text(scrap)],
-			"Faltam %s para a cota" % Coins.text(missing) if missing > 0 else "Cota coberta")
+			tr("Faltam %s para a cota") % Coins.text(missing) if missing > 0 else "Cota coberta")
 	_write_page(book, torn, is_full)
 
 
@@ -113,7 +113,7 @@ func show_sold(total: int, words: String, keeps_page: bool) -> void:
 
 func _count(part: float, total: int) -> void:
 	_sale_screen.write(SALE_TITLE, Coins.text(roundi(total * part)), "", "",
-			"agora vocês têm %s" % Coins.text(_economy.balance))
+			tr("agora vocês têm %s") % Coins.text(_economy.balance))
 
 
 func _slam(words: String, keeps_page: bool) -> void:
@@ -134,7 +134,7 @@ func _write_page(book: Array[SpellData], torn: int, is_full: bool) -> void:
 		var spell: SpellData = book[torn]
 		var copy: int = book.slice(0, torn + 1).count(spell)
 		_page_screen.write(PAGE_TITLE, spell.display_name,
-				"Custa%s\nLivro sem ela" % (" (%dª cópia)" % copy if book.count(spell) > 1 else ""),
+				tr("Custa%s\nLivro sem ela") % (tr(" (%dª cópia)") % copy if book.count(spell) > 1 else ""),
 				"%s\n%s" % [Coins.text(whole - _economy.sale_value(book, torn)),
 				Coins.text(_economy.sale_value(book, torn))],
 				"já tem 2 cargas: não soma" if is_full else "+1 carga em toda noite")
@@ -145,11 +145,11 @@ func _write_kept_pages() -> void:
 	var owned: int = _economy.pages.size()
 	var taken: Array[StringName] = _economy.equipped
 	var can_swap: bool = owned > taken.size() and _game.phase == GameManagerNode.PREPARATION
-	page_point.words = "[{grab_interact}] Trocar as páginas desta noite" if can_swap else LATER
+	page_point.words = tr("[{grab_interact}] Trocar as páginas desta noite") if can_swap else LATER
 	if owned == 0:
 		_page_screen.write(PAGE_TITLE, "FECHADO", "", "", "abre na volta da ilha")
 		return
-	_page_screen.write("GUICHÊ 1 · PÁGINAS DA NOITE", "%d DE %d" % [taken.size(), owned],
+	_page_screen.write("GUICHÊ 1 · PÁGINAS DA NOITE", tr("%d DE %d") % [taken.size(), owned],
 			"\n".join(taken.map(_name_of)), "\n".join(taken.map(func(spell_id: StringName) -> String:
 				return "+%d" % _economy.pages[spell_id])), "cargas em toda noite")
 
@@ -157,7 +157,7 @@ func _write_kept_pages() -> void:
 func _name_of(spell_id: StringName) -> String:
 	for spell: SpellData in SpellSync.SPELLS:
 		if spell.id == spell_id:
-			return spell.display_name
+			return tr(spell.display_name)
 	return ""
 
 
@@ -166,7 +166,7 @@ func _synergy(book: Array[SpellData], torn: int) -> String:
 	if torn != NO_PAGE:
 		sold.remove_at(torn)
 	var synergy: float = _economy.synergy_of(sold)
-	return " ×%s" % ("%.2f" % synergy).replace(".", ",") if synergy > 1.0 else ""
+	return " " + Coins.times(synergy) if synergy > 1.0 else ""
 
 
 ## part is how much of what is missing the load pays: at the whole of it the pans are

@@ -150,7 +150,7 @@ func press(is_down: bool) -> void:
 func use_words() -> String:
 	if not bool(get_meta(TOOL, false)):
 		return ""
-	return (_use.words_on if _use.is_on else _use.words).format({"coins": worth()})
+	return tr(_use.words_on if _use.is_on else _use.words).format({"coins": worth()})
 
 
 ## What is spent on purpose was not broken.

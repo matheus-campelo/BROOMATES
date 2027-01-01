@@ -4,7 +4,7 @@ extends Resource
 ## The files come from tools/audio/build_sfx.py, levelled by docs/contracts/10-assets.md.
 
 @export var id: StringName = &"sfx"
-@export var display_name: String = "SFX"
+@export var display_name: String = "SFX" # untranslated: editor default
 ## Written on the screen when it sounds in the world, for whoever plays without sound.
 ## Only what a player has to know about has one.
 @export var caption: String = ""

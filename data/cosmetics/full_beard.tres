@@ -6,4 +6,5 @@
 script = ExtResource("1")
 id = &"full_beard"
 display_name = "Barba clássica volumosa"
+called = "esta barba"
 slot = &"beard"

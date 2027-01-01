@@ -52,6 +52,8 @@ var _storm_s: float = NO_STORM
 
 
 func _ready() -> void:
+	# Before any scene writes a text, and over the system's own locale.
+	TranslationServer.set_locale(SettingsFile.language(SettingsFile.read()))
 	_net.peer_connected_game.connect(_fit_quota.unbind(1))
 	_net.peer_disconnected_game.connect(_fit_quota.unbind(1))
 	_net.match_started.connect(_on_match_started)

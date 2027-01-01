@@ -119,7 +119,7 @@ func set_color_variant(variant: int) -> void:
 func _fail_asset(reason: String) -> void:
 	_asset_failed = true
 	push_error("WizardVisual: FALHA DE ASSET - %s. Greybox de emergencia "
-		% reason + "ativo; o mago final NAO esta em cena.")
+		% reason + "ativo; o mago final NAO esta em cena.") # untranslated: log
 	_build_greybox()
 
 
@@ -128,7 +128,7 @@ func _build_model() -> void:
 	# so the .glb itself is never found there.
 	var scene: PackedScene = load(MODEL_PATH) as PackedScene
 	if scene == null:
-		_fail_asset("%s nao carregou (ausente ou corrompido?)" % MODEL_PATH)
+		_fail_asset("%s nao carregou (ausente ou corrompido?)" % MODEL_PATH) # untranslated: log
 		return
 	_model = scene.instantiate() as Node3D
 	_model.name = "WizardModel"
@@ -138,7 +138,7 @@ func _build_model() -> void:
 		remove_child(_model)
 		_model.free()
 		_model = null
-		_fail_asset("GLB sem Skeleton3D (contrato de rig violado)")
+		_fail_asset("GLB sem Skeleton3D (contrato de rig violado)") # untranslated: log
 		return
 	_worn.take_from_model(_skeleton)
 	for part: String in INSIDE:
@@ -176,7 +176,7 @@ func _build_body_shadow() -> void:
 func _build_emblem() -> void:
 	if _skeleton.find_bone(String(EMBLEM_BONE)) < 0:
 		push_error("WizardVisual: osso '%s' ausente; emblema de costas "
-			% EMBLEM_BONE + "sem ancoragem (identidade de costas quebrada)")
+			% EMBLEM_BONE + "sem ancoragem (identidade de costas quebrada)") # untranslated: log
 		return
 	var attachment: BoneAttachment3D = BoneAttachment3D.new()
 	attachment.name = "BackEmblemAttachment"
@@ -230,7 +230,7 @@ func _apply_model_variant() -> void:
 	if _variant != 0 and _variant_meshes.is_empty():
 		push_error("WizardVisual: variante %s nao alcancou nenhuma "
 			% WizardPalette.variant_name(_variant)
-			+ "superficie com atlas; mago ficaria identico ao P1")
+			+ "superficie com atlas; mago ficaria identico ao P1") # untranslated: log
 
 
 func _build_greybox() -> void:

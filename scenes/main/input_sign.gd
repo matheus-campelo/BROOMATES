@@ -11,4 +11,4 @@ func _ready() -> void:
 
 
 func _write() -> void:
-	text = InputGlyphs.live.text(_template)
+	text = InputGlyphs.live.text(tr(_template))

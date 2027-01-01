@@ -10,9 +10,9 @@ extends ConfirmPoint
 func offer_purchase(what: String, cost: int) -> bool:
 	var left: int = _economy.balance - cost
 	if left < 0:
-		offer("Faltam %s moedas para %s" % [Coins.text(-left), what], "")
+		offer(tr("Faltam %s moedas para %s") % [Coins.text(-left), what], "")
 	else:
-		offer("[{grab_interact}] Comprar %s · %s moedas" % [what, Coins.text(cost)],
-				"[{grab_interact}] de novo compra: sobram %s, a cota pede %s" % [Coins.text(left),
+		offer(tr("[{grab_interact}] Comprar %s · %s moedas") % [what, Coins.text(cost)],
+				tr("[{grab_interact}] de novo compra: sobram %s, a cota pede %s") % [Coins.text(left),
 				Coins.text(_economy.quota + _economy.inspection_fee())])
 	return left >= 0

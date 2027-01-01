@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"traffic_cone"
 display_name = "Cone de trânsito"
+called = "este cone"
 slot = &"hat"
 cost = 60
 mesh_scene = ExtResource("2")

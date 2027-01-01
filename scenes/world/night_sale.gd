@@ -124,7 +124,7 @@ func share_sale(total: int, outcome: Outcome, stamps: PackedInt32Array) -> void:
 	_counter.show_sold(total, MARKS[outcome], _torn != SaleCounter.NO_PAGE)
 	_torn = SaleCounter.NO_PAGE
 	_game.stamps = stamps
-	(_arena.prompts as CrewPrompts).stamps_line = "[{inspect_contract}] Carimbos da noite no verso do Contrato"
+	(_arena.prompts as CrewPrompts).stamps_line = tr("[{inspect_contract}] Carimbos da noite no verso do Contrato")
 	_audio.play_ui(&"ui_denied" if outcome == Outcome.QUOTA_MISSED else &"ring_success")
 	_hud.show_news(_news(total, outcome))
 
@@ -132,11 +132,11 @@ func share_sale(total: int, outcome: Outcome, stamps: PackedInt32Array) -> void:
 func _news(total: int, outcome: Outcome) -> String:
 	match outcome:
 		Outcome.QUOTA_PAID:
-			return "Cota paga! Ciclo %d: a nova cota é %s" % [_game.cycle,
+			return tr("Cota paga! Ciclo %d: a nova cota é %s") % [_game.cycle,
 					Coins.text(_economy.quota)]
 		Outcome.QUOTA_MISSED:
-			return "Cota não paga: a Guilda levou as moedas e a vassoura"
-	return "+%s moedas. Começa a noite %d de %d" % [Coins.text(total), _game.night,
+			return tr("Cota não paga: a Guilda levou as moedas e a vassoura")
+	return tr("+%s moedas. Começa a noite %d de %d") % [Coins.text(total), _game.night,
 			GameManagerNode.NIGHTS_PER_CYCLE]
 
 

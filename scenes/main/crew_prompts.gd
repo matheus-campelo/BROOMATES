@@ -67,14 +67,14 @@ func _main_text(anchored: bool) -> String:
 		words.append(leave.line().to_lower())
 	var seat: BroomSeatData = (_broom as Broom).get_seat_definition(_seat.get_seat_index())
 	if AXIS_TEXT.has(seat.axis):
-		words.append(AXIS_TEXT[seat.axis])
+		words.append(tr(AXIS_TEXT[seat.axis]))
 	if HOLD_TEXT.has(seat.axis) and not anchored:
-		words.append(HOLD_TEXT[seat.axis])
+		words.append(tr(HOLD_TEXT[seat.axis]))
 	if not _is_line_full(seat):
 		words.append_array(_verb_words(seat))
 	if seat.drives_axis(&"yaw") and not anchored:
-		words.append("[{broom_crane}] soltar" if (_broom as Broom).get_crane().is_on()
-				else "[{broom_crane}] pairar")
+		words.append(tr("[{broom_crane}] soltar") if (_broom as Broom).get_crane().is_on()
+				else tr("[{broom_crane}] pairar"))
 	return " · ".join(words)
 
 
@@ -86,13 +86,13 @@ func _on_foot_text(anchored: bool) -> String:
 	var use: InteractDecision = InteractDecision.of(_p1, InteractDecision.Press.INTERACT)
 	if hands.get_held_body() is Grimoire and use.action == InteractDecision.Action.PUT_DOWN:
 		if altar != null and altar.state == SpellAltar.State.COPYING:
-			return "Copiando %s: fique perto do altar" % altar.spell.display_name
+			return tr("Copiando %s: fique perto do altar") % tr(altar.spell.display_name)
 		if use.target != null:
-			return use.line() + " · [{inspect_grimoire}] Ler"
-		return "[{inspect_grimoire}] Ler · [{throw_use}] Arremessar · " + use.line()
+			return use.line() + tr(" · [{inspect_grimoire}] Ler")
+		return tr("[{inspect_grimoire}] Ler · [{throw_use}] Arremessar · ") + use.line()
 	var text: String = super(anchored)
 	if text == "" and altar != null and altar.state == SpellAltar.State.LIT:
-		return "Traga o Grimório para copiar %s" % altar.spell.display_name
+		return tr("Traga o Grimório para copiar %s") % tr(altar.spell.display_name)
 	return text
 
 
@@ -103,9 +103,9 @@ func _use_words() -> String:
 
 func _sub_text(_anchored: bool) -> String:
 	if asker_slot >= 0:
-		return "Aprendiz %d quer o seu lugar · [{broom_seat_swap}] aceitar" % (asker_slot + 1)
+		return tr("Aprendiz %d quer o seu lugar · [{broom_seat_swap}] aceitar") % (asker_slot + 1)
 	if asked_slot >= 0:
-		return "Esperando o Aprendiz %d trocar de lugar" % (asked_slot + 1)
+		return tr("Esperando o Aprendiz %d trocar de lugar") % (asked_slot + 1)
 	if not _seat.is_seated():
 		if not fall_lines[0].is_empty():
 			return fall_lines[1]
@@ -118,7 +118,7 @@ func _sub_text(_anchored: bool) -> String:
 			return stamps_line
 		if not spell_line.is_empty():
 			return spell_line
-		return ("[{inspect_contract}] Contrato da Guilda" if not _has_read_contract
+		return (tr("[{inspect_contract}] Contrato da Guilda") if not _has_read_contract
 				and page == RaisedPage.Page.NONE else "")
 	stamps_line = ""
 	var words: PackedStringArray = []
@@ -126,7 +126,7 @@ func _sub_text(_anchored: bool) -> String:
 	if _is_line_full(seat):
 		words.append_array(_verb_words(seat))
 	if (_broom as Broom).group_size > 1:
-		words.append("[{broom_seat_swap}] trocar de lugar")
+		words.append(tr("[{broom_seat_swap}] trocar de lugar"))
 	return " · ".join(words)
 
 
@@ -149,17 +149,17 @@ func _verb_words(seat: BroomSeatData) -> PackedStringArray:
 
 func _verb_text(verb: StringName) -> String:
 	if verb == &"turbo" and _is_pulling():
-		return "[{p1_turbo}] acelerar, juntos turbo"
+		return tr("[{p1_turbo}] acelerar, juntos turbo")
 	if verb == &"bait" and bait_out:
-		return "isca solta"
+		return tr("isca solta")
 	if verb == &"winch" and (_broom as Broom).get_winch().get_state() == Winch.State.CAUGHT:
-		return "[{broom_winch}] soltar o gancho"
-	return _shield_text() if verb == &"shield" else VERB_TEXT[verb]
+		return tr("[{broom_winch}] soltar o gancho")
+	return _shield_text() if verb == &"shield" else tr(VERB_TEXT[verb])
 
 
 func _shield_text() -> String:
 	var shield: BroomShield = (_broom as Broom).get_shield()
 	if shield.is_up():
-		return "escudo erguido"
+		return tr("escudo erguido")
 	var wait_s: float = (1.0 - shield.get_charge()) * (_broom as Broom).data.shield_cooldown_s
-	return VERB_TEXT[&"shield"] if wait_s <= 0.0 else "escudo em %d s" % ceili(wait_s)
+	return tr(VERB_TEXT[&"shield"]) if wait_s <= 0.0 else tr("escudo em %d s") % ceili(wait_s)

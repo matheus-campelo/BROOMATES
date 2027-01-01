@@ -95,7 +95,7 @@ func _invite(friend_id: int) -> void:
 	if button.is_answering():
 		return
 	if _net.transport.invite(friend_id):
-		button.answer("Convite enviado")
+		button.answer(tr("Convite enviado"))
 	else:
-		button.answer("Não foi enviado")
+		button.answer(tr("Não foi enviado"))
 		_audio.play_ui(&"ui_denied")

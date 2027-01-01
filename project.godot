@@ -44,6 +44,12 @@ buses/default_bus_layout="res://assets/audio/default_bus_layout.tres"
 window/size/viewport_width=1920
 window/size/viewport_height=1080
 
+[internationalization]
+
+; data/i18n/en.po is the one catalogue; its msgid is the Portuguese source (docs/contracts/14-text.md).
+locale/translations=PackedStringArray("res://data/i18n/en.po")
+locale/fallback="pt_BR"
+
 [input]
 
 ui_accept={

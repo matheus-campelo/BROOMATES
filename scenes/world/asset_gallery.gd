@@ -102,7 +102,7 @@ func focus_m3_preview() -> void:
 	_sync_angles_from_camera()
 	_show_m3_markers(found)
 	if _status_label != null:
-		_status_label.text = "Foco M3: %d/%d modelos destacados" % [found.size(), M3_PREVIEW_MODELS.size()]
+		_status_label.text = tr("Foco M3: %d/%d modelos destacados") % [found.size(), M3_PREVIEW_MODELS.size()]
 
 
 func reset_overview() -> void:
@@ -217,5 +217,5 @@ func _write(hint: Label, back: Button) -> void:
 	var moves: String = "{move_forward}{move_left}{move_back}{move_right} mover · Clique direito e arraste para girar"
 	if InputGlyphs.live.on_pad():
 		moves = "{move_left}/{move_forward} mover · {camera_left}/{camera_up} girar"
-	hint.text = InputGlyphs.live.text(moves + " · {spell_cycle_prev}/{spell_cycle_next} altura · {broom_thrust} rápido")
-	back.text = InputGlyphs.live.text("Voltar ao treino ({ui_cancel})")
+	hint.text = InputGlyphs.live.text(tr(moves) + tr(" · {spell_cycle_prev}/{spell_cycle_next} altura · {broom_thrust} rápido"))
+	back.text = InputGlyphs.live.text(tr("Voltar ao treino ({ui_cancel})"))

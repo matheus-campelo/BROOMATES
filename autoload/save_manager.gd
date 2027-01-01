@@ -75,7 +75,7 @@ func _open() -> void:
 			or FileAccess.file_exists(path + SaveFile.BACKUP)):
 		progress = SaveFile.read(path + SaveFile.BACKUP)
 		push_warning("%s could not be read. %s" % [path, "A new group starts."
-				if progress.is_empty() else "The backup was opened."])
+				if progress.is_empty() else "The backup was opened."]) # untranslated: log
 		save_recovered.emit(not progress.is_empty())
 	_resume(_new_group if progress.is_empty() else progress)
 	_kept = _snapshot()

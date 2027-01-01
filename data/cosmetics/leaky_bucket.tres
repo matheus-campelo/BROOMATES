@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"leaky_bucket"
 display_name = "Balde furado"
+called = "este balde"
 slot = &"hat"
 unlock_hint = "perder o Grimório na primeira noite"
 mesh_scene = ExtResource("2")

@@ -140,7 +140,7 @@ func process(delta: float) -> void:
 func _rewrite() -> void:
 	on_landing_state_changed(_landing_state)
 	on_turbo_state_changed(_turbo_charge, _turbo_active, _turbo_overheated)
-	_denied_label.text = InputGlyphs.live.text(_denial)
+	_denied_label.text = InputGlyphs.live.text(tr(_denial))
 
 func on_turbo_state_changed(charge: float, active: bool,
 		overheated: bool) -> void:
@@ -153,7 +153,7 @@ func on_turbo_state_changed(charge: float, active: bool,
 		_turbo_fill.bg_color = TURBO_ACTIVE_COLOR if active \
 				else TURBO_IDLE_COLOR
 	if _turbo_label != null:
-		_turbo_label.text = InputGlyphs.live.text("TURBO SUPERAQUECIDO: solte [{p1_turbo}]") \
+		_turbo_label.text = InputGlyphs.live.text(tr("TURBO SUPERAQUECIDO: solte [{p1_turbo}]")) \
 				if overheated else "TURBO"
 		_turbo_label.add_theme_color_override(&"font_color",
 				TURBO_HOT_COLOR if overheated else PROMPT_MAIN_COLOR)
@@ -167,13 +167,13 @@ func on_landing_state_changed(state: int) -> void:
 		_landing_label.modulate.a = 1.0
 		match state:
 			LANDING_APPROACH:
-				_landing_label.text = "POUSO: aproximando — desça devagar"
+				_landing_label.text = tr("POUSO: aproximando — desça devagar")
 				_set_landing_color(Color(1.0, 0.8, 0.35))
 			LANDING_READY:
-				_landing_label.text = "POUSO: pronto p/ ancorar" + InputGlyphs.live.text(landing_hint)
+				_landing_label.text = tr("POUSO: pronto p/ ancorar") + InputGlyphs.live.text(tr(landing_hint))
 				_set_landing_color(Color(0.45, 1.0, 0.55))
 			LANDING_ANCHORED:
-				_landing_label.text = InputGlyphs.live.text("ANCORADO · [{grab_interact}] desembarcar")
+				_landing_label.text = InputGlyphs.live.text(tr("ANCORADO · [{grab_interact}] desembarcar"))
 				_set_landing_color(Color(0.6, 0.95, 0.7, 0.9))
 			_:
 				_landing_label.text = ""
@@ -189,7 +189,7 @@ func show_toast(text: String, color: Color, seconds: float) -> void:
 	if _denied_label == null:
 		return
 	_denial = text
-	_denied_label.text = InputGlyphs.live.text(text)
+	_denied_label.text = InputGlyphs.live.text(tr(text))
 	_denied_label.add_theme_color_override(&"font_color", color)
 	_denied_label.modulate.a = 1.0
 	_denied_label.visible = true

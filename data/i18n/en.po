@@ -1,0 +1,1490 @@
+# The one catalogue of player-facing text. msgid is the Portuguese source, msgstr the
+# English. How to add a text: docs/contracts/14-text.md.
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Geral"
+msgstr "General"
+
+msgid "Efeitos"
+msgstr "Effects"
+
+msgid "Ambiente"
+msgstr "Ambience"
+
+msgid "Música"
+msgstr "Music"
+
+msgid "Interface"
+msgstr "Interface"
+
+msgid "Vozes"
+msgstr "Voices"
+
+msgid "Normal"
+msgstr "Normal"
+
+msgid "Grande"
+msgstr "Large"
+
+msgid "Maior"
+msgstr "Larger"
+
+msgid "Tombo"
+msgstr "Tumble"
+
+msgid "Buzina"
+msgstr "Horn"
+
+msgid "Algo quebrou"
+msgstr "Something broke"
+
+msgid "Mina de mola"
+msgstr "Spring mine"
+
+msgid "Carga caiu"
+msgstr "Cargo fell"
+
+msgid "Buzina de caminhão"
+msgstr "Truck horn"
+
+msgid "Torradeira"
+msgstr "Toaster"
+
+msgid "Gerador ligado"
+msgstr "Generator on"
+
+msgid "Placa de peso"
+msgstr "Pressure plate"
+
+msgid "Porta fechando"
+msgstr "Door closing"
+
+msgid "Gangorra"
+msgstr "Seesaw"
+
+msgid "Pombo mergulhando"
+msgstr "Pigeon diving"
+
+msgid "Pombo roubou algo"
+msgstr "Pigeon stole something"
+
+msgid "Apito do Fiscal"
+msgstr "Inspector's whistle"
+
+msgid "Carimbo de apreensão"
+msgstr "Seizure stamp"
+
+msgid "Passo de manequim"
+msgstr "Mannequin step"
+
+msgid "Manequim agarrou alguém"
+msgstr "Mannequin grabbed someone"
+
+msgid "Sombra de Fenda"
+msgstr "Rift Shadow"
+
+msgid "Rajada chegando"
+msgstr "Gust coming"
+
+msgid "Vassoura de Aprendiz"
+msgstr "Apprentice Broom"
+
+msgid "Caravela Arcana"
+msgstr "Arcane Caravel"
+
+msgid "5 na gaiola, que segura\na carga nas batidas,\ne faróis duplos"
+msgstr "5 in the cage, which holds\nthe cargo through bumps,\nand twin headlights"
+
+msgid "Vassoura Reforçada"
+msgstr "Reinforced Broom"
+
+msgid "3 no cesto, mais firme,\nmais veloz, guincho forte"
+msgstr "3 in the basket, steadier,\nfaster, strong winch"
+
+msgid "Vassoura Turbinada"
+msgstr "Turbo Broom"
+
+msgid "5 na gaiola, torque +35%\ne guincho magnético"
+msgstr "5 in the cage, torque +35%\nand magnetic winch"
+
+msgid "Chapéu de chef"
+msgstr "Chef hat"
+
+msgid "este chapéu"
+msgstr "this hat"
+
+msgid "Bigode postiço enorme"
+msgstr "Huge fake moustache"
+
+msgid "este bigode"
+msgstr "this moustache"
+
+msgid "Barba clássica volumosa"
+msgstr "Classic bushy beard"
+
+msgid "esta barba"
+msgstr "this beard"
+
+msgid "Balde furado"
+msgstr "Leaky bucket"
+
+msgid "este balde"
+msgstr "this bucket"
+
+msgid "perder o Grimório na primeira noite"
+msgstr "lose the Grimoire on the first night"
+
+msgid "Chapéu pontudo gigante"
+msgstr "Giant pointed hat"
+
+msgid "Barba trançada curta"
+msgstr "Short braided beard"
+
+msgid "Cartola"
+msgstr "Top hat"
+
+msgid "esta cartola"
+msgstr "this top hat"
+
+msgid "Cone de trânsito"
+msgstr "Traffic cone"
+
+msgid "este cone"
+msgstr "this cone"
+
+msgid "Extintor arcano"
+msgstr "Arcane extinguisher"
+
+msgid "Baú de balão"
+msgstr "Balloon chest"
+
+msgid "Engradado de garrafas"
+msgstr "Bottle crate"
+
+msgid "Peça quebrada"
+msgstr "Broken part"
+
+msgid "Bateria de carro"
+msgstr "Car battery"
+
+msgid "Torradeira amaldiçoada"
+msgstr "Cursed toaster"
+
+msgid "Lata vencida"
+msgstr "Expired can"
+
+msgid "Monitor CRT dourado"
+msgstr "Golden CRT monitor"
+
+msgid "Caixa registradora dourada"
+msgstr "Golden cash register"
+
+msgid "Gerador portátil"
+msgstr "Portable generator"
+
+msgid "Apagão"
+msgstr "Blackout"
+
+msgid "só lanternas e torradeiras"
+msgstr "only flashlights and toasters"
+
+msgid "Atenção, estagiários: a conta de luz venceu.\nLanterna na mão. A torradeira também serve."
+msgstr "Attention, interns: the power bill is overdue.\nFlashlights in hand. The toaster works too."
+
+msgid "Fiscal Reforçado"
+msgstr "Extra Inspectors"
+
+msgid "mais Fiscais na patrulha"
+msgstr "more Inspectors on patrol"
+
+msgid "Fiscalização reforçada no turno de hoje.\nO Fiscal ouve tudo. Buzina só longe dele."
+msgstr "Tighter inspection on today's shift.\nThe Inspector hears everything. Only honk far from him."
+
+msgid "Loot Frágil Valioso"
+msgstr "Precious Fragile Loot"
+
+msgid "+50% valor, −50% integridade"
+msgstr "+50% value, −50% integrity"
+
+msgid "Queima de estoque de artigos finos:\nvalem mais e quebram com qualquer olhar."
+msgstr "Clearance sale of fine goods:\nworth more, and they break if you look at them."
+
+msgid "Ventania"
+msgstr "Gale"
+
+msgid "rajadas na travessia e nas bordas"
+msgstr "gusts on the crossing and at the edges"
+
+msgid "Previsão da Rádio Fenda: rajadas fortes.\nA A.R.C.A. não reembolsa chapéu voador."
+msgstr "Rift Radio forecast: strong gusts.\nA.R.C.A. does not refund flying hats."
+
+msgid "Câmara Fria Aberta"
+msgstr "Open Cold Room"
+
+msgid "mais loot, Manequins ativos"
+msgstr "more loot, Mannequins awake"
+
+msgid "A porta da câmara fria ficou aberta.\nHá mais ofertas lá dentro. Há manequins também."
+msgstr "The cold room door was left open.\nMore on offer inside. Mannequins too."
+
+msgid "Bandos de Pombos"
+msgstr "Pigeon Flocks"
+
+msgid "mais pombos pelo caminho"
+msgstr "more pigeons along the way"
+
+msgid "Revoada de pombos no telhado da loja.\nSegurem chapéus, barbas e lanches."
+msgstr "Pigeon flock on the store roof.\nHold on to hats, beards and snacks."
+
+msgid "Beleza!"
+msgstr "All good!"
+
+msgid "Desce!"
+msgstr "Down!"
+
+msgid "Saudação"
+msgstr "Hello"
+
+msgid "Ajuda!"
+msgstr "Help!"
+
+msgid "Ali!"
+msgstr "There!"
+
+msgid "Sobe!"
+msgstr "Up!"
+
+msgid "Espera!"
+msgstr "Wait!"
+
+msgid "Cuidado!"
+msgstr "Watch out!"
+
+msgid "Ímã Caótico"
+msgstr "Chaotic Magnet"
+
+msgid "Pós-Apocalíptico"
+msgstr "Post-Apocalyptic"
+
+msgid "Cotidiano"
+msgstr "Everyday"
+
+msgid "Troca de Lugar"
+msgstr "Place Swap"
+
+msgid "Empurrão Telecinético"
+msgstr "Telekinetic Push"
+
+msgid "Levitação Instável"
+msgstr "Unstable Levitation"
+
+msgid "ABISMO\nqueda = retorno seguro"
+msgstr "THE ABYSS\nfall = safe return"
+
+msgid "TOMBO — pise no pad vermelho ao lado\nchapéu e barba voam! Recolha com [{grab_interact}]"
+msgstr "TUMBLE — step on the red pad beside you\nhat and beard fly off! Pick them up with [{grab_interact}]"
+
+msgid "P1 tombado · P2 ajuda com [{p2_interact}] perto"
+msgstr "P1 tumbled · P2 helps with [{p2_interact}] nearby"
+
+msgid "P1: [{p1_yaw_left}/{p1_yaw_right}] direção · [{broom_pitch_up}] acelerar · [{p1_turbo}] turbo"
+msgstr "P1: [{p1_yaw_left}/{p1_yaw_right}] steer · [{broom_pitch_up}] accelerate · [{p1_turbo}] turbo"
+
+msgid "Arremessar (segure p/ força)"
+msgstr "Throw (hold for power)"
+
+msgid " (cesto cheio)"
+msgstr " (basket full)"
+
+msgid "Chegue perto da vassoura e aperte [{grab_interact}] p/ embarcar"
+msgstr "Get close to the broom and press [{grab_interact}] to board"
+
+msgid "P2 tombado — já levanta"
+msgstr "P2 tumbled — getting up"
+
+msgid "P2: corra até o P1 · [{p2_interact}] ajuda a levantar"
+msgstr "P2: run to P1 · [{p2_interact}] helps them up"
+
+msgid "P2: [{p2_throw}] arremessar (segure p/ força) · %s · [{p2_crouch}] agachar"
+msgstr "P2: [{p2_throw}] throw (hold for power) · %s · [{p2_crouch}] crouch"
+
+msgid "P2: {p2_move_left}{p2_move_forward}{p2_move_back}{p2_move_right} andar até a vassoura · [{p2_interact}] embarcar"
+msgstr "P2: {p2_move_left}{p2_move_forward}{p2_move_back}{p2_move_right} walk to the broom · [{p2_interact}] board"
+
+msgid "[{p1_yaw_left}/{p1_yaw_right}] direção"
+msgstr "[{p1_yaw_left}/{p1_yaw_right}] steer"
+
+msgid "[{p1_yaw_left}/{p1_yaw_right}] direção · [{broom_pitch_up}/{broom_pitch_down}] altitude"
+msgstr "[{p1_yaw_left}/{p1_yaw_right}] steer · [{broom_pitch_up}/{broom_pitch_down}] altitude"
+
+msgid "[{p1_yaw_left}/{p1_yaw_right}] direção · [{broom_pitch_up}] acelerar"
+msgstr "[{p1_yaw_left}/{p1_yaw_right}] steer · [{broom_pitch_up}] accelerate"
+
+msgid "[{broom_pitch_up}/{p1_yaw_left}] sobe à esquerda · [{broom_pitch_down}/{p1_yaw_right}] desce à direita"
+msgstr "[{broom_pitch_up}/{p1_yaw_left}] up and left · [{broom_pitch_down}/{p1_yaw_right}] down and right"
+
+msgid "[{broom_pitch_up}/{p1_yaw_right}] sobe à direita · [{broom_pitch_down}/{p1_yaw_left}] desce à esquerda"
+msgstr "[{broom_pitch_up}/{p1_yaw_right}] up and right · [{broom_pitch_down}/{p1_yaw_left}] down and left"
+
+msgid "Copiando %s: fique perto do altar"
+msgstr "Copying %s: stay near the altar"
+
+msgid " · [{inspect_grimoire}] Ler"
+msgstr " · [{inspect_grimoire}] Read"
+
+msgid "Traga o Grimório para copiar %s"
+msgstr "Bring the Grimoire to copy %s"
+
+msgid "Aprendiz %d quer o seu lugar · [{broom_seat_swap}] aceitar"
+msgstr "Apprentice %d wants your seat · [{broom_seat_swap}] accept"
+
+msgid "Esperando o Aprendiz %d trocar de lugar"
+msgstr "Waiting for Apprentice %d to swap seats"
+
+msgid "[{inspect_contract}] Contrato da Guilda"
+msgstr "[{inspect_contract}] Guild Contract"
+
+msgid "[{broom_seat_swap}] trocar de lugar"
+msgstr "[{broom_seat_swap}] swap seats"
+
+msgid "[{p1_turbo}] acelerar, juntos turbo"
+msgstr "[{p1_turbo}] accelerate, both for turbo"
+
+msgid "isca solta"
+msgstr "bait released"
+
+msgid "[{broom_winch}] soltar o gancho"
+msgstr "[{broom_winch}] release the hook"
+
+msgid "escudo erguido"
+msgstr "shield raised"
+
+msgid "escudo em %d s"
+msgstr "shield in %d s"
+
+msgid "Quem vai na frente vira,\nacelera e dá o turbo."
+msgstr "The one in front turns,\naccelerates and boosts."
+
+msgid "Quem vai atrás\nsobe, desce e freia."
+msgstr "The one behind\nclimbs, dives and brakes."
+
+msgid "Quem vai na frente sobe à\nesquerda e desce à direita."
+msgstr "The one in front climbs\nleft and dives right."
+
+msgid "Quem vai atrás sobe à\ndireita e desce à esquerda."
+msgstr "The one behind climbs\nright and dives left."
+
+msgid "Quem vai na frente\nsobe e vira à esquerda."
+msgstr "The one in front\nclimbs and turns left."
+
+msgid "Quem vai atrás\ndesce e vira à direita."
+msgstr "The one behind\ndives and turns right."
+
+msgid "[{broom_flight_mode}] a bordo troca o voo"
+msgstr "[{broom_flight_mode}] on board: flight mode"
+
+msgid "Treino livre: você vira,\nsobe, desce e dá o turbo."
+msgstr "Free practice: you turn,\nclimb, dive and boost."
+
+msgid "Expedição é de 2 a 4.\nChame alguém no orelhão."
+msgstr "Expeditions take 2 to 4.\nCall someone on the phone."
+
+msgid "Os outros voos\nsão só para dupla."
+msgstr "The other flight modes\nare for pairs only."
+
+msgid "VOO %d"
+msgstr "FLIGHT %d"
+
+msgid "ENTREGA: 3 anéis em 40s · carga no cesto pontua"
+msgstr "DELIVERY: 3 rings in 40s · cargo in the basket scores"
+
+msgid "Aprendiz 2"
+msgstr "Apprentice 2"
+
+msgid "DECOLAGEM - perto da vassoura\nP1 [{grab_interact}] embarca\n[{p1_yaw_left}/{p1_yaw_right}] vira, [{broom_pitch_up}] acelera, [{p1_turbo}] turbo\nP2 [{p2_interact}] embarca\n[{p2_alt_up}/{p2_alt_down}] altitude, [{p2_bell}] campainha\nCaixa na mão perto da vassoura:\nguarda no cesto e entorta o voo!\nP2 [{p2_winch}] freia para pousar\n[{p2_interact}] ajuda parceiro tombado"
+msgstr "TAKEOFF - near the broom\nP1 [{grab_interact}] boards\n[{p1_yaw_left}/{p1_yaw_right}] turn, [{broom_pitch_up}] accelerate, [{p1_turbo}] turbo\nP2 [{p2_interact}] boards\n[{p2_alt_up}/{p2_alt_down}] altitude, [{p2_bell}] bell\nCrate in hand near the broom:\nstow it in the basket and the broom leans!\nP2 [{p2_winch}] brakes to land\n[{p2_interact}] helps a tumbled partner"
+
+msgid "ENTREGA DA GUILDA — 3 anéis em 40s\nna ordem: +100 e +3s · fora: +40\ncarga no cesto pontua · pouse ancorado p/ fechar"
+msgstr "GUILD DELIVERY — 3 rings in 40s\nin order: +100 and +3s · out of order: +40\ncargo in the basket scores · land and anchor to finish"
+
+msgid "LOW"
+msgstr "LOW"
+
+msgid "Baixo"
+msgstr "Low"
+
+msgid "MEDIUM"
+msgstr "MEDIUM"
+
+msgid "Médio"
+msgstr "Medium"
+
+msgid "Convidar amigos"
+msgstr "Invite friends"
+
+msgid "Nenhum amigo online na Steam"
+msgstr "No Steam friends online"
+
+msgid "Os amigos online já estão aqui"
+msgstr "Your online friends are already here"
+
+msgid "Convite enviado"
+msgstr "Invite sent"
+
+msgid "Não foi enviado"
+msgstr "Not sent"
+
+msgid "Começar"
+msgstr "Start"
+
+msgid "Treino livre"
+msgstr "Free practice"
+
+msgid "Sair da sala"
+msgstr "Leave room"
+
+msgid "Voltar à sala"
+msgstr "Back to the room"
+
+msgid "Você"
+msgstr "You"
+
+msgid "Aprendiz 1"
+msgstr "Apprentice 1"
+
+msgid "[{grab_interact}] Ativar 2P local"
+msgstr "[{grab_interact}] Turn on local 2P"
+
+msgid "[{grab_interact}] Voltar para 1P solo"
+msgstr "[{grab_interact}] Back to solo 1P"
+
+msgid "MODO: 1P SOLO\n[{broom_flight_mode}] troca o voo a bordo"
+msgstr "MODE: SOLO 1P\n[{broom_flight_mode}] on board: flight mode"
+
+msgid "MODO: 2P LOCAL ATIVO\nTroca de assento com 1 tecla"
+msgstr "MODE: LOCAL 2P ON\nSwap seats with 1 key"
+
+msgid "P2: [{p2_interact}] embarca\n[{p2_grab}] pega a caixa"
+msgstr "P2: [{p2_interact}] board\n[{p2_grab}] pick up the crate"
+
+msgid "TREINO NO MESMO PC"
+msgstr "SAME-PC PRACTICE"
+
+msgid "MODO: 1P SOLO"
+msgstr "MODE: SOLO 1P"
+
+msgid "P2: Setas · Enter · ,\nou Gamepad 2"
+msgstr "P2: Arrows · Enter · ,\nor Gamepad 2"
+
+msgid "Para chamar amigos, abra a Steam e reinicie o jogo."
+msgstr "To invite friends, open Steam and restart the game."
+
+msgid "Procurando a sala..."
+msgstr "Looking for the room..."
+
+msgid "Cancelar"
+msgstr "Cancel"
+
+msgid "Entrar"
+msgstr "Join"
+
+msgid "Voltar para a sala"
+msgstr "Back to the room"
+
+msgid "Criar sala"
+msgstr "Create room"
+
+msgid "Entrar na sala"
+msgstr "Join a room"
+
+msgid "Treino no mesmo PC"
+msgstr "Same-PC practice"
+
+msgid "Configurações"
+msgstr "Settings"
+
+msgid "Voltar ao menu"
+msgstr "Back to menu"
+
+msgid "Já existe uma sala aberta neste computador."
+msgstr "A room is already open on this computer."
+
+msgid "Endereço inválido. Exemplo: 192.168.0.10"
+msgstr "Invalid address. Example: 192.168.0.10"
+
+msgid "Essa sala não respondeu."
+msgstr "That room did not answer."
+
+msgid "Essa sala já está cheia."
+msgstr "That room is already full."
+
+msgid "A sala usa a versão %s do jogo, e a sua é a %s."
+msgstr "The room runs game version %s, and yours is %s."
+
+msgid "O anfitrião fechou a sala."
+msgstr "The host closed the room."
+
+msgid "A conexão com o anfitrião caiu."
+msgstr "The connection to the host dropped."
+
+msgid "Este computador ficou sem rede."
+msgstr "This computer lost its network."
+
+msgid "A Steam está sem conexão."
+msgstr "Steam is offline."
+
+msgid "BROOMMATES"
+msgstr "BROOMMATES"
+
+msgid "ENTREGA: %d anéis em %ds · carga no cesto pontua"
+msgstr "DELIVERY: %d rings in %ds · cargo in the basket scores"
+
+msgid "ENTREGA %s · ANÉIS %d/%d · %d pts"
+msgstr "DELIVERY %s · RINGS %d/%d · %d pts"
+
+msgid "TEMPO ESGOTADO · ANÉIS %d/%d · %d pts — pouse p/ fechar"
+msgstr "TIME IS UP · RINGS %d/%d · %d pts — land to finish"
+
+msgid "ENTREGA COMPLETA! %d pts\nanéis %d · carga +%d · penalidade −%d"
+msgstr "DELIVERY COMPLETE! %d pts\nrings %d · cargo +%d · penalty −%d"
+
+msgid "ABISMO\nguincho grátis\nresgate pago"
+msgstr "THE ABYSS\nfree winch\npaid rescue"
+
+msgid "ou %s"
+msgstr "or %s"
+
+msgid "Copiado"
+msgstr "Copied"
+
+msgid "Endereço da sala"
+msgstr "Room address"
+
+msgid "Idioma (troque no menu)"
+msgstr "Language (change it in the menu)"
+
+msgid "Ligado"
+msgstr "On"
+
+msgid "Desligado"
+msgstr "Off"
+
+msgid "Ligadas"
+msgstr "On"
+
+msgid "Desligadas"
+msgstr "Off"
+
+msgid "Voltar"
+msgstr "Back"
+
+msgid "Volume"
+msgstr "Volume"
+
+msgid "Imagem e acessibilidade"
+msgstr "Picture and accessibility"
+
+msgid "Idioma"
+msgstr "Language"
+
+msgid "Gráficos"
+msgstr "Graphics"
+
+msgid "Sensibilidade da câmera"
+msgstr "Camera sensitivity"
+
+msgid "Tremor da câmera"
+msgstr "Camera shake"
+
+msgid "Legendas de sons"
+msgstr "Sound captions"
+
+msgid "Tamanho da legenda"
+msgstr "Caption size"
+
+msgid "Não foi possível salvar o ajuste."
+msgstr "Could not save the setting."
+
+msgid "Voltar ao jogo"
+msgstr "Back to the game"
+
+msgid "CARGA PRESA: a caixa não passa na porta\npaire sobre o buraco do teto e fisgue por cima"
+msgstr "CARGO STUCK: crate too big for the door\nhover over the roof hole and hook it from above"
+
+msgid "Jato (segure) · vale {coins}"
+msgstr "Spray (hold) · worth {coins}"
+
+msgid "Jato · vale {coins}"
+msgstr "Spray · worth {coins}"
+
+msgid "Torrar: luz por 12 s"
+msgstr "Toast: light for 12 s"
+
+msgid "Torrando"
+msgstr "Toasting"
+
+msgid "Ligar o gerador"
+msgstr "Start the generator"
+
+msgid "Desligar o gerador"
+msgstr "Stop the generator"
+
+msgid "Buzinar"
+msgstr "Honk"
+
+msgid " em você"
+msgstr " on you"
+
+msgid "%s em %d s"
+msgstr "%s in %d s"
+
+msgid " · [{spell_cycle_next}] outra magia"
+msgstr " · [{spell_cycle_next}] next spell"
+
+msgid "Em branco"
+msgstr "Blank"
+
+msgid "Segure o livro\nperto de um altar\naceso por 3 s."
+msgstr "Hold the book\nnear a lit altar\nfor 3 s."
+
+msgid "%s%sVale %d moedas\nna Guilda"
+msgstr "%s%sWorth %d coins\nat the Guild"
+
+msgid "Tomo Comum"
+msgstr "Common Tome"
+
+msgid "Edição Pura"
+msgstr "Pure Edition"
+
+msgid "Fusão Anômala"
+msgstr "Anomalous Fusion"
+
+msgid "O Grimório se perdeu. Conquista: %s"
+msgstr "The Grimoire is lost. Achievement: %s"
+
+msgid "MÃO DE ALFACE"
+msgstr "BUTTERFINGERS"
+
+msgid "CALVO DE GUERRA"
+msgstr "BATTLE BALDIE"
+
+msgid "PASSAGEIRO CLANDESTINO"
+msgstr "STOWAWAY"
+
+msgid "%s: −%d em pancadas"
+msgstr "%s: −%d from bumps"
+
+msgid "%s: chapéu ou barba ×%d"
+msgstr "%s: hat or beard ×%d"
+
+msgid "%s: %d%% do voo só olhando"
+msgstr "%s: %d%% of the flight just watching"
+
+msgid "Noite %d de %d · Ciclo %d"
+msgstr "Night %d of %d · Cycle %d"
+
+msgid "Cota\nMoedas\nVistoria"
+msgstr "Quota\nCoins\nInspection"
+
+msgid "Cota\nMoedas"
+msgstr "Quota\nCoins"
+
+msgid "Faltam %d"
+msgstr "%d to go"
+
+msgid "NADA CONSTA"
+msgstr "NOTHING ON RECORD"
+
+msgid "noite exemplar, ou ninguém viu"
+msgstr "a model night, or nobody saw"
+
+msgid "Contrato da Guilda"
+msgstr "Guild Contract"
+
+msgid "Noite 1 de 3 · Ciclo 1"
+msgstr "Night 1 of 3 · Cycle 1"
+
+msgid "Faltam 900"
+msgstr "900 to go"
+
+msgid "COTA COBERTA"
+msgstr "QUOTA COVERED"
+
+msgid "Carimbos da noite"
+msgstr "Tonight's stamps"
+
+msgid "Aprendiz 2: −37 em pancadas"
+msgstr "Apprentice 2: −37 from bumps"
+
+msgid "Aprendiz 1: chapéu ou barba ×3"
+msgstr "Apprentice 1: hat or beard ×3"
+
+msgid "Aprendiz 1: 88% do voo só olhando"
+msgstr "Apprentice 1: 88% of the flight just watching"
+
+msgid "%s\njá copiada"
+msgstr "%s\nalready copied"
+
+msgid "Sem vassoura ancorada por perto — chegue perto dela"
+msgstr "No anchored broom nearby — get close to it"
+
+msgid "Mãos ocupadas — guarde a caixa no cesto ou solte antes de embarcar"
+msgstr "Hands full — stow the crate in the basket or drop it before boarding"
+
+msgid "Seu assento está ocupado"
+msgstr "Your seat is taken"
+
+msgid "Pouse e ancore antes de desembarcar"
+msgstr "Land and anchor before getting off"
+
+msgid "O escudo ainda está recarregando"
+msgstr "The shield is still recharging"
+
+msgid "A isca ainda está solta por aí"
+msgstr "The bait is still loose out there"
+
+msgid "Este assento não usa o [{broom_action_primary}]"
+msgstr "This seat does not use [{broom_action_primary}]"
+
+msgid "O guincho é de outro assento"
+msgstr "The winch belongs to another seat"
+
+msgid "Quem paira a vassoura é o assento da direção"
+msgstr "Only the steering seat can hover the broom"
+
+msgid "Decole antes de pairar"
+msgstr "Take off before hovering"
+
+msgid "A buzina é do piloto, com quatro a bordo"
+msgstr "With four on board, the horn is the pilot's"
+
+msgid "Neste voo a buzina é de quem vai na frente"
+msgstr "On this flight the horn belongs to whoever is in front"
+
+msgid "A buzina ainda está tomando fôlego"
+msgstr "The horn is still catching its breath"
+
+msgid "Outro aprendiz pegou a caixa primeiro"
+msgstr "Another apprentice picked up the crate first"
+
+msgid "O Grimório já está com outro aprendiz"
+msgstr "Another apprentice already has the Grimoire"
+
+msgid "O Grimório caiu! Sigam o farol: 60 s para o resgate"
+msgstr "The Grimoire fell! Follow the beacon: 60 s to rescue it"
+
+msgid "O Grimório se perdeu até a próxima noite"
+msgstr "The Grimoire is lost until next night"
+
+msgid "Sem carga de magia: copiem uma em um altar com o Grimório"
+msgstr "No spell charge: copy one at an altar with the Grimoire"
+
+msgid "Sua magia ainda está recarregando"
+msgstr "Your spell is still recharging"
+
+msgid "Mire em um amigo ou em uma caixa por perto"
+msgstr "Aim at a friend or a crate nearby"
+
+msgid "Nenhum metal solto por perto para o Ímã"
+msgstr "No loose metal nearby for the Magnet"
+
+msgid "Mãos ocupadas: solte a caixa para ler o Contrato"
+msgstr "Hands full: drop the crate to read the Contract"
+
+msgid "Pousem para trocar o voo"
+msgstr "Land to switch flight mode"
+
+msgid "Os outros voos são só para dupla"
+msgstr "The other flight modes are for pairs only"
+
+msgid "Neste voo ninguém paira a vassoura no lugar"
+msgstr "On this flight nobody hovers the broom in place"
+
+msgid "Expedição é de 2 a 4: chame alguém no orelhão da vila"
+msgstr "Expeditions take 2 to 4: call someone on the village payphone"
+
+msgid "Fechem a venda no balcão da Guilda antes de sair"
+msgstr "Close the sale at the Guild counter before leaving"
+
+msgid "Não deu — tente perto da vassoura ancorada"
+msgstr "No luck — try near the anchored broom"
+
+msgid "TURBO"
+msgstr "TURBO"
+
+msgid "TURBO SUPERAQUECIDO: solte [{p1_turbo}]"
+msgstr "TURBO OVERHEATED: release [{p1_turbo}]"
+
+msgid "POUSO: aproximando — desça devagar"
+msgstr "LANDING: approaching — descend slowly"
+
+msgid "POUSO: pronto p/ ancorar"
+msgstr "LANDING: ready to anchor"
+
+msgid "ANCORADO · [{grab_interact}] desembarcar"
+msgstr "ANCHORED · [{grab_interact}] get off"
+
+msgid "Back"
+msgstr "Back"
+
+msgid "Start"
+msgstr "Start"
+
+msgid "Guia"
+msgstr "Guide"
+
+msgid "Esc"
+msgstr "Esc"
+
+msgid "Espaço"
+msgstr "Space"
+
+msgid "Clique"
+msgstr "Click"
+
+msgid "Clique direito"
+msgstr "Right click"
+
+msgid "Pôr o chapéu de volta"
+msgstr "Put the hat back on"
+
+msgid "Pôr a barba de volta"
+msgstr "Put the beard back on"
+
+msgid "Desembarcar"
+msgstr "Get off"
+
+msgid "Tirar %s do cesto"
+msgstr "Unload %s"
+
+msgid "Soltar a sua ponta da caixa"
+msgstr "Let go of your end of the crate"
+
+msgid "Soltar o Grimório"
+msgstr "Let go of the Grimoire"
+
+msgid "Soltar"
+msgstr "Let go"
+
+msgid "Guardar o Grimório no cesto"
+msgstr "Stow the Grimoire in the basket"
+
+msgid "Guardar no cesto (%s)"
+msgstr "Stow in the basket (%s)"
+
+msgid "Pegar"
+msgstr "Pick up"
+
+msgid "Pegar o Grimório"
+msgstr "Pick up the Grimoire"
+
+msgid "Ajudar a carregar"
+msgstr "Help carry"
+
+msgid "Embarcar"
+msgstr "Board"
+
+msgid "Embarcar na vassoura"
+msgstr "Board the broom"
+
+msgid "Ajudar %s a levantar"
+msgstr "Help %s up"
+
+msgid "Grimório"
+msgstr "Grimoire"
+
+msgid "%s (ausente)"
+msgstr "%s (away)"
+
+msgid "grátis no treino"
+msgstr "free in practice"
+
+msgid "%s caiu · mire o guincho no chapéu"
+msgstr "%s fell · aim the winch at the hat"
+
+msgid "%s: içado de graça"
+msgstr "%s: winched up for free"
+
+msgid " · o Grimório ficou para trás"
+msgstr " · the Grimoire stayed behind"
+
+msgid " · a carga ficou para trás, −%d%%"
+msgstr " · the cargo stayed behind, −%d%%"
+
+msgid "%s está chamando · mire o guincho no chapéu"
+msgstr "%s is calling · aim the winch at the hat"
+
+msgid "Você chamou os amigos"
+msgstr "You called your friends"
+
+msgid "[{ping_wheel}] Chamar os amigos · o guincho te iça de graça"
+msgstr "[{ping_wheel}] Call your friends · the winch lifts you for free"
+
+msgid "Sem guincho, resgate em %d s por %d moedas"
+msgstr "Without a winch, rescue in %d s for %d coins"
+
+msgid "O guincho te pegou · içar é de graça"
+msgstr "The winch has you · being lifted is free"
+
+msgid "Resgate em %d s · %s"
+msgstr "Rescue in %d s · %s"
+
+msgid "Aprendiz"
+msgstr "Apprentice"
+
+msgid "Aprendiz %d"
+msgstr "Apprentice %d"
+
+msgid "Sinais"
+msgstr "Signals"
+
+msgid "Aponte e solte\n[{ping_wheel}] para enviar"
+msgstr "Point and release\n[{ping_wheel}] to send"
+
+msgid "Incline o direcional\ndireito e solte"
+msgstr "Tilt the right stick\nand let go"
+
+msgid "Aponte e clique\n[{ui_cancel}] fecha"
+msgstr "Point and click\n[{ui_cancel}] closes"
+
+msgid "SÓ EM DUPLA\n(um em cada placa)"
+msgstr "PAIRS ONLY\n(one on each plate)"
+
+msgid "VOANDO"
+msgstr "FLYING"
+
+msgid "M0.3 Vassoura compartilhada"
+msgstr "M0.3 Shared broom"
+
+msgid "Sem microfone"
+msgstr "No microphone"
+
+msgid "Voz e configurações"
+msgstr "Voice and settings"
+
+msgid "Mudo"
+msgstr "Muted"
+
+msgid "Falando"
+msgstr "Talking"
+
+msgid "Segure [{voice_ptt}] para falar"
+msgstr "Hold [{voice_ptt}] to talk"
+
+msgid "Microfone aberto"
+msgstr "Open microphone"
+
+msgid "Padrão do sistema"
+msgstr "System default"
+
+msgid "Segurar [{voice_ptt}]"
+msgstr "Hold [{voice_ptt}]"
+
+msgid "Pausa"
+msgstr "Pause"
+
+msgid "Sair do treino"
+msgstr "Leave practice"
+
+msgid "Encerrar sala"
+msgstr "Close room"
+
+msgid "Voz"
+msgstr "Voice"
+
+msgid "Som"
+msgstr "Sound"
+
+msgid "Microfone"
+msgstr "Microphone"
+
+msgid "Abrir os ajustes do Windows"
+msgstr "Open Windows settings"
+
+msgid "Foco M3: %d/%d modelos destacados"
+msgstr "M3 focus: %d/%d models highlighted"
+
+msgid "Vista geral: 86 modelos"
+msgstr "Overview: 86 models"
+
+msgid "Galeria de Assets — 86 modelos (10 preview M3)"
+msgstr "Asset Gallery — 86 models (10 M3 preview)"
+
+msgid "Focar Preview M3 (10 modelos)"
+msgstr "Focus M3 Preview (10 models)"
+
+msgid "Vista Geral"
+msgstr "Overview"
+
+msgid "{move_forward}{move_left}{move_back}{move_right} mover · Clique direito e arraste para girar"
+msgstr "{move_forward}{move_left}{move_back}{move_right} move · Right click and drag to look around"
+
+msgid " · {spell_cycle_prev}/{spell_cycle_next} altura · {broom_thrust} rápido"
+msgstr " · {spell_cycle_prev}/{spell_cycle_next} height · {broom_thrust} fast"
+
+msgid "Voltar ao treino ({ui_cancel})"
+msgstr "Back to practice ({ui_cancel})"
+
+msgid "%s: é de vocês, esperando no cais"
+msgstr "%s: it is yours, waiting at the dock"
+
+msgid "DE VOCÊS"
+msgstr "YOURS"
+
+msgid "PASSADA"
+msgstr "OUTGROWN"
+
+msgid "É a vassoura de vocês, esperando no cais"
+msgstr "This is your broom, waiting at the dock"
+
+msgid "A vassoura de vocês já é melhor"
+msgstr "Your broom is already better"
+
+msgid "3 no cesto"
+msgstr "3 in the basket"
+
+msgid "EM USO"
+msgstr "IN USE"
+
+msgid "Tirar"
+msgstr "Take off"
+
+msgid "Usar"
+msgstr "Wear"
+
+msgid "COTA DO CICLO 1"
+msgstr "CYCLE 1 QUOTA"
+
+msgid "Moedas\nNoite"
+msgstr "Coins\nNight"
+
+msgid "0\n1 de 3"
+msgstr "0\n1 of 3"
+
+msgid "Fechem a venda no balcão da Guilda"
+msgstr "Close the sale at the Guild counter"
+
+msgid "A tempestade chegou. Fujam na vassoura! Só a luz atrasa a Sombra."
+msgstr "The storm is here. Flee on the broom! Only light slows the Shadow."
+
+msgid "Tempestade Arcana em %d:%02d"
+msgstr "Arcane Storm in %d:%02d"
+
+msgid "GALERIA M3"
+msgstr "M3 GALLERY"
+
+msgid "[{grab_interact}] · Preview 3D\n10 modelos M3"
+msgstr "[{grab_interact}] · 3D preview\n10 M3 models"
+
+msgid "[{grab_interact}] Galeria de Assets (preview M3)"
+msgstr "[{grab_interact}] Asset Gallery (M3 preview)"
+
+msgid "LIQUIDAÇÃO PLANAR"
+msgstr "PLANAR CLEARANCE"
+
+msgid "Tudo deve ir.\nInclusive você."
+msgstr "Everything must go.\nIncluding you."
+
+msgid "três magias do mesmo\ntema valem muito mais.\nduas duplas, um pouco.\neu levei só uma."
+msgstr "three spells of the same\ntheme are worth much more.\ntwo pairs, a little.\ni only took one."
+
+msgid "chapéu caiu?\ncorra. o pombo\ncoleciona."
+msgstr "hat fell off?\nrun. the pigeon\ncollects them."
+
+msgid "REPARTIÇÃO DA GUILDA"
+msgstr "GUILD OFFICE"
+
+msgid "expediente: quando der"
+msgstr "office hours: eventually"
+
+msgid "OFICINA DE VASSOURAS"
+msgstr "BROOM WORKSHOP"
+
+msgid "reaberta: a verba saiu"
+msgstr "reopened: funds came in"
+
+msgid "testei quatro\ncaixas no cesto.\nescrevo caindo."
+msgstr "tested four\ncrates in the basket.\nwriting as i fall."
+
+msgid "F.I.E.S. ARCANO"
+msgstr "ARCANE STUDENT LOAN"
+
+msgid "Voe hoje.\nPague até a\nsétima encarnação."
+msgstr "Fly today.\nPay until your\nseventh incarnation."
+
+msgid "Vai de vassoura?\nAnote a placa."
+msgstr "Hailing a broom?\nNote its plate number."
+
+msgid "PERDEU-SE UMA BARBA"
+msgstr "LOST: ONE BEARD"
+
+msgid "ruiva, dócil.\natende por Fofa."
+msgstr "ginger, gentle.\nanswers to Fluffy."
+
+msgid "EXAME DE PILOTAGEM"
+msgstr "FLYING EXAM"
+
+msgid "Aprovados: ninguém.\nA Guilda parabeniza a turma."
+msgstr "Passed: nobody.\nThe Guild congratulates the class."
+
+msgid "RÁDIO FENDA FM"
+msgstr "RIFT RADIO FM"
+
+msgid "A A.R.C.A. não reembolsa perda\nde barba por ataque aviário."
+msgstr "A.R.C.A. does not refund beards\nlost to bird attacks."
+
+msgid "ILHA DA NOITE"
+msgstr "NIGHT ISLAND"
+
+msgid "Saia pelo norte,\nsiga os anéis e volte\nantes da tempestade."
+msgstr "Leave to the north,\nfollow the rings and return\nbefore the storm."
+
+msgid "a 3ª curva\né opcional.\no chão não."
+msgstr "the 3rd turn\nis optional.\nthe ground is not."
+
+msgid "VENDIDO"
+msgstr "SOLD"
+
+msgid "COTA PAGA"
+msgstr "QUOTA PAID"
+
+msgid "EM DÍVIDA"
+msgstr "IN DEBT"
+
+msgid "[{inspect_contract}] Carimbos da noite no verso do Contrato"
+msgstr "[{inspect_contract}] Tonight's stamps on the back of the Contract"
+
+msgid "Cota paga! Ciclo %d: a nova cota é %s"
+msgstr "Quota paid! Cycle %d: the new quota is %s"
+
+msgid "Cota não paga: a Guilda levou as moedas e a vassoura"
+msgstr "Quota not paid: the Guild took the coins and the broom"
+
+msgid "+%s moedas. Começa a noite %d de %d"
+msgstr "+%s coins. Night %d of %d begins"
+
+msgid "CHAME UM AMIGO"
+msgstr "CALL A FRIEND"
+
+msgid "[{grab_interact}] Chamar um amigo"
+msgstr "[{grab_interact}] Call a friend"
+
+msgid "Orelhão da vila"
+msgstr "Village payphone"
+
+msgid "O endereço da sala está com o anfitrião."
+msgstr "The host has the room address."
+
+msgid "\nBarnabé, T. 42"
+msgstr "\nBarnabé, T. 42"
+
+msgid "FECHADO"
+msgstr "CLOSED"
+
+msgid "por falta de luz\n(traga um gerador)"
+msgstr "no power\n(bring a generator)"
+
+msgid "Faltam %s moedas para %s"
+msgstr "%s coins short for %s"
+
+msgid "[{grab_interact}] de novo compra: sobram %s, a cota pede %s"
+msgstr "[{grab_interact}] again to buy: %s left, the quota asks %s"
+
+msgid "Fechamento da loja em 60 segundos.\nA Sombra de Fenda iniciará a limpeza do piso."
+msgstr "Store closing in 60 seconds.\nThe Rift Shadow will start cleaning the floor."
+
+msgid "Fechamento em 30 segundos.\nLarguem o carrinho e corram para a vassoura."
+msgstr "Closing in 30 seconds.\nDrop the cart and run for the broom."
+
+msgid "10 segundos.\nA A.R.C.A. não paga hora extra a fantasma."
+msgstr "10 seconds.\nA.R.C.A. does not pay ghosts overtime."
+
+msgid "Loja fechada.\nA Sombra de Fenda está varrendo o piso."
+msgstr "Store closed.\nThe Rift Shadow is sweeping the floor."
+
+msgid "Expedição Diária da A.R.C.A.: hoje a ilha\né a mesma para todos os estagiários."
+msgstr "A.R.C.A. Daily Expedition: today the island\nis the same for every intern."
+
+msgid "A loja fecha quando a tempestade\nchegar. A Guilda não busca ninguém."
+msgstr "The store closes when the storm\narrives. The Guild won't come get you."
+
+msgid "Cota não paga? A Guilda leva a vassoura.\nO F.I.E.S. Arcano continua com você."
+msgstr "Quota not paid? The Guild takes the broom.\nThe Arcane Student Loan stays with you."
+
+msgid "Achados e perdidos: um chapéu, três barbas\ne um estagiário. Retirar no guichê 2."
+msgstr "Lost and found: one hat, three beards\nand one intern. Collect at window 2."
+
+msgid "Reprovado no exame de pilotagem?\nDivida a vassoura. A multa não se divide."
+msgstr "Failed your flying exam?\nShare the broom. The fine is not shared."
+
+msgid "GUICHÊ 1 · PÁGINA"
+msgstr "WINDOW 1 · PAGE"
+
+msgid "GUICHÊ 2 · VENDA"
+msgstr "WINDOW 2 · SALE"
+
+msgid "A Guilda compra quando vocês voltam da ilha"
+msgstr "The Guild buys when you come back from the island"
+
+msgid "GUICHÊ 2 · COTA"
+msgstr "WINDOW 2 · QUOTA"
+
+msgid "Ciclo %d"
+msgstr "Cycle %d"
+
+msgid "[{grab_interact}] Escolher a página que fica com vocês"
+msgstr "[{grab_interact}] Choose the page you keep"
+
+msgid "Sem Grimório com páginas, não há o que arrancar"
+msgstr "No Grimoire with pages, nothing to tear out"
+
+msgid "[{grab_interact}] Fechar a venda e a noite · %s moedas"
+msgstr "[{grab_interact}] Close the sale and the night · %s coins"
+
+msgid "[{grab_interact}] de novo carimba: %s moedas, sem volta"
+msgstr "[{grab_interact}] again to stamp: %s coins, no undo"
+
+msgid "Grimório%s\nSucata"
+msgstr "Grimoire%s\nScrap"
+
+msgid "Faltam %s para a cota"
+msgstr "%s short of the quota"
+
+msgid "Cota coberta"
+msgstr "Quota covered"
+
+msgid "agora vocês têm %s"
+msgstr "you now have %s"
+
+msgid "GUARDADA"
+msgstr "KEPT"
+
+msgid "SEM LIVRO"
+msgstr "NO BOOK"
+
+msgid "o Grimório não voltou"
+msgstr "the Grimoire did not return"
+
+msgid "NENHUMA"
+msgstr "NONE"
+
+msgid "Livro inteiro"
+msgstr "Whole book"
+
+msgid "uma pode ficar com vocês"
+msgstr "you can keep one"
+
+msgid "Custa%s\nLivro sem ela"
+msgstr "Costs%s\nBook without it"
+
+msgid " (%dª cópia)"
+msgstr " (copy %d)"
+
+msgid "já tem 2 cargas: não soma"
+msgstr "already has 2 charges: no gain"
+
+msgid "+1 carga em toda noite"
+msgstr "+1 charge every night"
+
+msgid "[{grab_interact}] Trocar as páginas desta noite"
+msgstr "[{grab_interact}] Change tonight's pages"
+
+msgid "abre na volta da ilha"
+msgstr "opens after the island"
+
+msgid "GUICHÊ 1 · PÁGINAS DA NOITE"
+msgstr "WINDOW 1 · TONIGHT'S PAGES"
+
+msgid "cargas em toda noite"
+msgstr "charges every night"
+
+msgid "carrinho"
+msgstr "cart"
+
+msgid "GUICHÊ 3 · MAPA ESTELAR"
+msgstr "WINDOW 3 · STAR MAP"
+
+msgid "DIÁRIA DE %02d/%02d · RISCO %d"
+msgstr "DAILY %02d/%02d · RISK %d"
+
+msgid "RISCO %d"
+msgstr "RISK %d"
+
+msgid "PEÇAS +%d%%"
+msgstr "LOOT +%d%%"
+
+msgid "[{grab_interact}] Escolher outra rota"
+msgstr "[{grab_interact}] Pick another route"
+
+msgid "A rota desta noite já está traçada"
+msgstr "Tonight's route is already set"
+
+msgid "RISCO 1"
+msgstr "RISK 1"
+
+msgid "RISCO 2"
+msgstr "RISK 2"
+
+msgid "PEÇAS +25%"
+msgstr "LOOT +25%"
+
+msgid "RISCO 3"
+msgstr "RISK 3"
+
+msgid "PEÇAS +50%"
+msgstr "LOOT +50%"
+
+msgid "DIÁRIA"
+msgstr "DAILY"
+
+msgid "%s: resgate %s"
+msgstr "%s: rescued, %s"
+
+msgid "de −%d moedas"
+msgstr "−%d coins"
+
+msgid "−%d moedas"
+msgstr "−%d coins"
+
+msgid "%d moedas"
+msgstr "%d coins"
+
+msgid "+%d pts"
+msgstr "+%d pts"
+
+msgid "Pegar %s (%d moedas)"
+msgstr "Pick up %s (%d coins)"
+
+msgid "falar"
+msgstr "talk"
+
+msgid "mudo"
+msgstr "mute"
+
+msgid "%s\n%d de %d"
+msgstr "%s\n%d of %d"
+
+msgid "%d DE %d"
+msgstr "%d OF %d"
+
+msgid "[{grab_interact}] Comprar %s · %s moedas"
+msgstr "[{grab_interact}] Buy %s · %s coins"
+
+msgid "%d.%03d"
+msgstr "%d,%03d"
+
+msgid ","
+msgstr "."
+
+msgid "a %s"
+msgstr "the %s"
+
+msgid "%s\n%d %s · %d moedas"
+msgstr "%s\n%d %s · %d coins"
+
+msgid "carga"
+msgstr "charge"
+
+msgid "cargas"
+msgstr "charges"
+
+msgid "[{inspect_grimoire}] Ler · [{throw_use}] Arremessar · "
+msgstr "[{inspect_grimoire}] Read · [{throw_use}] Throw · "
+
+msgid " (carga +%d)"
+msgstr " (cargo +%d)"
+
+msgid " · P2: [{p2_interact}] embarcar"
+msgstr " · P2: [{p2_interact}] board"
+
+msgid "P2: [{p2_alt_up}] decolar · %s · [{p2_bell}] campainha"
+msgstr "P2: [{p2_alt_up}] take off · %s · [{p2_bell}] bell"
+
+msgid "P2: [{p2_alt_up}/{p2_alt_down}] altitude · [{p2_winch}] freio · [{p2_bell}] campainha"
+msgstr "P2: [{p2_alt_up}/{p2_alt_down}] altitude · [{p2_winch}] brake · [{p2_bell}] bell"
+
+msgid "P2: %s · [{p2_throw}] arremessar"
+msgstr "P2: %s · [{p2_throw}] throw"
+
+msgid " · [{p2_crouch}] agachar"
+msgstr " · [{p2_crouch}] crouch"
+
+msgid " · [{p2_crouch}] agachar · {p2_move_left}{p2_move_forward}{p2_move_back}{p2_move_right} andar"
+msgstr " · [{p2_crouch}] crouch · {p2_move_left}{p2_move_forward}{p2_move_back}{p2_move_right} walk"
+
+msgid "Versão %s"
+msgstr "Version %s"
+
+msgid "Sair"
+msgstr "Quit"
+
+msgid "caixa"
+msgstr "crate"
+
+msgid "[{broom_pitch_up}] sobe · [{p1_yaw_left}] esquerda"
+msgstr "[{broom_pitch_up}] up · [{p1_yaw_left}] left"
+
+msgid "[{broom_pitch_down}] desce · [{p1_yaw_right}] direita"
+msgstr "[{broom_pitch_down}] down · [{p1_yaw_right}] right"
+
+msgid "[{ui_accept}] envia\n[{ui_cancel}] fecha"
+msgstr "[{ui_accept}] sends\n[{ui_cancel}] closes"
+
+msgid "[{ping_wheel}] sinais · [{pause_menu}] pausa"
+msgstr "[{ping_wheel}] signals · [{pause_menu}] pause"
+
+msgid "Nenhum som chega do microfone. Confira se ele está ligado e se o Windows deixa aplicativos da área de trabalho usarem o microfone."
+msgstr "No sound comes from the microphone. Check that it is on and that Windows lets desktop apps use the microphone."
+
+msgid "Nenhum som chega do microfone. Confira se ele está ligado e se é a entrada escolhida no som do sistema."
+msgstr "No sound comes from the microphone. Check that it is on and selected as the input in the system sound settings."
+
+msgid "{move_left}/{move_forward} mover · {camera_left}/{camera_up} girar"
+msgstr "{move_left}/{move_forward} move · {camera_left}/{camera_up} look"
+
+msgid "[{broom_pitch_up}/{broom_pitch_down}] altitude"
+msgstr "[{broom_pitch_up}/{broom_pitch_down}] altitude"
+
+msgid "[{broom_pitch_up}] acelerar"
+msgstr "[{broom_pitch_up}] accelerate"
+
+msgid "[{broom_pitch_up}+{p1_yaw_right}] segura"
+msgstr "[{broom_pitch_up}+{p1_yaw_right}] hold steady"
+
+msgid "[{broom_pitch_up}+{p1_yaw_left}] segura"
+msgstr "[{broom_pitch_up}+{p1_yaw_left}] hold steady"
+
+msgid "[{p1_turbo}] turbo"
+msgstr "[{p1_turbo}] turbo"
+
+msgid "[{broom_brake}] freio"
+msgstr "[{broom_brake}] brake"
+
+msgid "[{broom_action_primary}] escudo"
+msgstr "[{broom_action_primary}] shield"
+
+msgid "[{broom_action_primary}] isca"
+msgstr "[{broom_action_primary}] bait"
+
+msgid "[{broom_winch}] guincho"
+msgstr "[{broom_winch}] winch"
+
+msgid "[{broom_horn}] buzina"
+msgstr "[{broom_horn}] horn"
+
+msgid "[{broom_crane}] soltar"
+msgstr "[{broom_crane}] release"
+
+msgid "[{broom_crane}] pairar"
+msgstr "[{broom_crane}] hover"
+
+msgid " · [{p2_winch}] freio"
+msgstr " · [{p2_winch}] brake"
+
+msgid "Metade do expediente já passou.\nA tempestade não espera a fila do caixa."
+msgstr "Half the shift is gone.\nThe storm won't wait in the checkout line."

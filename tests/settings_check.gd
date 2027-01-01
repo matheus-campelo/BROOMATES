@@ -2,6 +2,7 @@ extends MenuCheck # seconds: 8 # green: ^SETTINGS SUMMARY: [1-9][0-9]* passed, 0
 ## Intent: M4.6a, docs/progress/m4.md. Walk the menu and pause with gamepad events,
 ## change every option, then read a fresh panel and the running game. Issue 100: the
 ## same action names the current device without a new scene or another interaction.
+## M4.9a: the menu offers the language, keeps it and changes it at once.
 
 const BUSES: Array[String] = ["Master", "SFX", "Ambience", "Music", "UI", "Voice"]
 const MENU: String = "res://scenes/main/main_menu.tscn"
@@ -37,7 +38,18 @@ func _choose() -> void:
 		_equal(_focused(), bus, "focus on " + bus)
 		await _tap_menu_pad(JOY_BUTTON_DPAD_LEFT)
 		_push_pad(JOY_BUTTON_DPAD_DOWN)
-	_equal(_focused(), "Preset", "all six sliders lead to the graphics preset")
+	_equal(_focused(), "Language", "all six sliders lead to the language")
+	if _failed > 0:
+		return
+	await _next_choice()
+	_equal([SettingsFile.language(SettingsFile.read()), tr("Voltar")], ["en", "Back"],
+			"English is kept and takes effect at once")
+	await _tap_menu_pad(JOY_BUTTON_A)
+	await _tap_menu_pad(JOY_BUTTON_DPAD_UP)
+	await _tap_menu_pad(JOY_BUTTON_A)
+	_equal(tr("Voltar"), "Voltar", "Portuguese comes back")
+	_push_pad(JOY_BUTTON_DPAD_DOWN)
+	_equal(_focused(), "Preset", "the language leads to the graphics preset")
 	if _failed > 0:
 		return
 	await _next_choice()
@@ -100,6 +112,8 @@ func _in_training() -> void:
 	_push_pad(JOY_BUTTON_A)
 	await process_frame
 	var settings: SettingsPanel = panel.get_node(^"SettingsPanel") as SettingsPanel
+	_equal((settings.get_node(^"%Language") as OptionButton).disabled, true,
+			"the language is chosen in the menu, before a game composes its texts")
 	for bus: String in BUSES:
 		_equal((settings.find_child(bus, true, false) as HSlider).value, 95.0, "reopened " + bus)
 	_equal([(settings.get_node(^"%Preset") as OptionButton).text,

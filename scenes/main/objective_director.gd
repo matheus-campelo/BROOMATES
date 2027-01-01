@@ -188,20 +188,20 @@ func _refresh(force: bool) -> void:
 	var urgent: bool = false
 	match _state:
 		State.IDLE:
-			text = "ENTREGA: %d anéis em %ds · carga no cesto pontua" % [
+			text = tr("ENTREGA: %d anéis em %ds · carga no cesto pontua") % [
 				total, int(data.time_limit_s)]
 		State.RUNNING:
 			urgent = _time_left <= 10.0
-			text = "ENTREGA %s · ANÉIS %d/%d · %d pts" % [
+			text = tr("ENTREGA %s · ANÉIS %d/%d · %d pts") % [
 				_format_time(_time_left), _passed.size(), total, get_score()]
 			if cargo > 0:
-				text += " (carga +%d)" % cargo
+				text += tr(" (carga +%d)") % cargo
 		State.TIME_UP:
 			urgent = true
-			text = "TEMPO ESGOTADO · ANÉIS %d/%d · %d pts — pouse p/ fechar" % [
+			text = tr("TEMPO ESGOTADO · ANÉIS %d/%d · %d pts — pouse p/ fechar") % [
 				_passed.size(), total, get_score()]
 		State.FINISHED:
-			text = "ENTREGA COMPLETA! %d pts\nanéis %d · carga +%d · penalidade −%d" % [
+			text = tr("ENTREGA COMPLETA! %d pts\nanéis %d · carga +%d · penalidade −%d") % [
 				_final_score, _ring_score, cargo, _penalty]
 	if _counter != null:
 		_counter.text = text

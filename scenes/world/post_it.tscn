@@ -23,3 +23,6 @@ margin_m = 0.07
 [node name="Frame" parent="." index="0"]
 material_override = SubResource("Material_paper")
 cast_shadow = 0
+
+[node name="Body" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.024)
