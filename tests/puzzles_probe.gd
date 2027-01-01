@@ -58,5 +58,5 @@ func _observe() -> Dictionary:
 
 
 func _lamp_shown(door: WeightPlateDoor) -> String:
-	var shown: Material = (door.get_node(^"Lamp") as MeshInstance3D).material_override
+	var shown: Material = (door.get_node(^"Trim/Lamp") as MeshInstance3D).material_override
 	return {door.lamp_open: "open", door.lamp_closing: "closing", door.lamp_shut: "shut"}.get(shown, "off")

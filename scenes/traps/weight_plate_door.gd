@@ -9,10 +9,11 @@ extends Node3D
 ## Tree: WeightPlateDoor (Node3D; outside is -Z)
 ##       |- Door (puzzle_weight_plate_door.glb, without its plate), Plate1..3 (the same,
 ##       |  without its door: 1 and 2 outside, 3 inside)
-##       |- Lamp (MeshInstance3D, over one of the three dark ones of the model)
+##       |- Trim (puzzle_weight_plate_door_trim.glb) > Surround (fills the rest of the way in),
+##       |  Notice, Lamp (over one of the three dark ones of the door)
 ##       |- Frame (StaticBody3D, layers world_static and vision_occluder: posts, plates and
-##       |  what fills the rest of the way in)
-##       |- Leaf (Shutter, the same layers; the DoorLeaf of the model goes here) > Note
+##       |  the surround)
+##       |- Leaf (Shutter, the same layers; the DoorLeaf and the Notice go here) > NoteText
 ##       |- Doorway (Area3D, what the leaf would come down on)
 ##       '- Pad1..3 (WeightPad)
 
@@ -39,7 +40,7 @@ var left_s: float = 0.0
 var _plates: Array[Node3D] = []
 
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
-@onready var _lamp: MeshInstance3D = $Lamp
+@onready var _lamp: MeshInstance3D = $Trim/Lamp
 @onready var _leaf: Shutter = $Leaf
 @onready var _doorway: Area3D = $Doorway
 @onready var _pads: Array[WeightPad] = [$Pad1, $Pad2, $Pad3]
@@ -49,6 +50,7 @@ func _ready() -> void:
 	for model: Node3D in [$Plate1, $Plate2, $Plate3]:
 		_plates.append(_alone(model.get_node(^"WeightPlatePad") as Node3D, model))
 	$Door/DoorLeaf.reparent(_leaf)
+	$Trim/Notice.reparent(_leaf)
 	MeshMerge.merge(_leaf, [], SHOW_M)
 	var moving: Array[Node3D] = [_lamp]
 	MeshMerge.merge(self, moving + _plates, SHOW_M)
