@@ -15,6 +15,8 @@ const BODY_TO_TITLE: float = 0.5
 const MOST_BODY_TO_TITLE: float = 0.7
 ## Words smaller than 5 pixels at 1080p are not read, and would still cost a draw call.
 const SEEN_M_PER_EM: float = 150.0
+## The import of a model rounds its points, and leaves those of the middle a little to one side.
+const MIDDLE_M: float = 0.001
 
 ## With one mesh, whose corners stretching moves whole: only what may grow crosses its middle.
 @export var model: PackedScene:
@@ -64,7 +66,7 @@ func _stretch() -> void:
 	var arrays: Array = plain.surface_get_arrays(0)
 	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 	for index: int in points.size():
-		points[index] += points[index].sign() * grow
+		points[index] += points[index].snappedf(MIDDLE_M).sign() * grow
 	arrays[Mesh.ARRAY_VERTEX] = points
 	var stretched: ArrayMesh = ArrayMesh.new()
 	stretched.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)

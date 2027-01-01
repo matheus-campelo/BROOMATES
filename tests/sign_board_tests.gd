@@ -60,6 +60,7 @@ const NEAR_M: float = 0.001
 static func run(tree: SceneTree, equal: Callable) -> void:
 	await _test_any_words_fit(tree, equal)
 	await _test_what_is_written_fits(tree, equal)
+	_test_no_model_folds(equal)
 	_test_read_from_afar(equal)
 	await _test_nothing_stands_before_the_words(tree, equal)
 
@@ -105,6 +106,28 @@ static func _test_what_is_written_fits(tree: SceneTree, equal: Callable) -> void
 		equal.call([boards.is_empty(), wrong.map(place.get_path_to)], [false, []],
 				"The signs of %s hold their words" % place.name)
 		place.free()
+
+
+static func _test_no_model_folds(equal: Callable) -> void:
+	var folded: Array = []
+	for scene: PackedScene in [HOME, MARKET] + OTHERS:
+		var place: Node = scene.instantiate()
+		folded += place.find_children("*", "SignBoard", true, false).filter(_is_folded).map(
+				func(board: Node) -> String: return "%s/%s" % [place.name, place.get_path_to(board)])
+		place.free()
+	equal.call(folded, [], "No model is folded by stretching it to the size of its board")
+
+
+## Whether stretching turned a face of the model over.
+static func _is_folded(board: SignBoard) -> bool:
+	var arrays: Array = (board.get_node(^"Frame") as MeshInstance3D).mesh.surface_get_arrays(0)
+	var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+	var corners: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	return range(0, corners.size(), 3).any(func(first: int) -> bool:
+		var a: Vector3 = points[corners[first]]
+		var away: Vector3 = (points[corners[first + 1]] - a).cross(points[corners[first + 2]] - a)
+		return away.normalized().dot(normals[corners[first]]) > 0.5)
 
 
 static func _test_read_from_afar(equal: Callable) -> void:
