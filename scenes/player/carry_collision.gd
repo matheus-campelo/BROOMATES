@@ -3,12 +3,18 @@ extends RefCounted
 ## Geometria anti-teleporte do carry (extraido de PlayerHands pelo teto de
 ## linhas): alvo clampado por raycast peito->hold, movimento do item com
 ## sweep da shape real (cast_motion) + um slide, e LOS do grab. Item nunca
-## atravessa world_static ou interactable (CONTRACTS §1).
+## atravessa world_static, interactable ou carry_block (CONTRACTS §1).
 
 ## world_static + interactable. Not the broom: its hull is lower than the chest, so the ray
 ## lands on top of it, and read as a wall that pulls the item into the wizard's body.
 const WORLD_MASK: int = 1 | 128
 const WALL_MARGIN: float = 0.035
+## carry_block: what only a carried item meets, the seats and seat signs of the broom.
+const CARRY_BLOCK_MASK: int = 1 << 12
+## What the item is swept against. Not the wall ray: a seat is lifted over, not backed off from.
+const SWEEP_MASK: int = WORLD_MASK | CARRY_BLOCK_MASK
+## How high over the chest a seat sign can reach, and a carried item rise to lie over it.
+const SIGNS_OVER_CHEST_M: float = 1.1
 ## Taken for a body without a collision shape.
 const NO_SHAPE: AABB = AABB(Vector3(-0.15, -0.15, -0.15), Vector3(0.3, 0.3, 0.3))
 
@@ -61,13 +67,23 @@ func clamp_target(chest: Vector3, desired: Vector3) -> Vector3:
 	return chest + dir * clampf(plane_gap / denom, 0.0, dist)
 
 
-## How far up the item goes to be over what is lower than the chest, and not in it. The cast
-## passes by what the item is in where it starts: what is taller stops it in sweep().
+## How far up the item goes to be over what is lower than the chest, or over a seat and its
+## sign, and not in it. A cast passes by what the item is in where it starts: what is taller
+## stops it in sweep().
 func lift_over(chest: Vector3, target: Vector3) -> float:
-	var fall_m: float = chest.y + _clearance_along(Vector3.UP) - target.y
+	return maxf(_lift_onto(chest.y, target, WORLD_MASK), lift_over_seats(chest, target))
+
+
+func lift_over_seats(chest: Vector3, target: Vector3) -> float:
+	return _lift_onto(chest.y + SIGNS_OVER_CHEST_M, target, CARRY_BLOCK_MASK)
+
+
+func _lift_onto(from_y: float, target: Vector3, mask: int) -> float:
+	var fall_m: float = from_y + _clearance_along(Vector3.UP) - target.y
 	if fall_m <= 0.0:
 		return 0.0
-	var safe: float = _cast_safe_fraction(target + Vector3.UP * fall_m, Vector3.DOWN * fall_m)
+	var safe: float = _cast_safe_fraction(
+		target + Vector3.UP * fall_m, Vector3.DOWN * fall_m, mask)
 	return fall_m * (1.0 - safe) + WALL_MARGIN if safe < 1.0 else 0.0
 
 
@@ -139,24 +155,24 @@ func _held_shapes() -> Array[CollisionShape3D]:
 
 
 func _shape_params(shape_node: CollisionShape3D, at_pos: Vector3,
-		motion: Vector3) -> PhysicsShapeQueryParameters3D:
+		motion: Vector3, mask: int = SWEEP_MASK) -> PhysicsShapeQueryParameters3D:
 	var params: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
 	params.shape = shape_node.shape
 	params.transform = Transform3D(shape_node.global_basis,
 		shape_node.global_position + (at_pos - _held.global_position))
 	params.motion = motion
-	params.collision_mask = WORLD_MASK
+	params.collision_mask = mask
 	params.exclude = _exclude_rids()
 	params.collide_with_areas = false
 	params.collide_with_bodies = true
 	return params
 
 
-func _cast_safe_fraction(at_pos: Vector3, motion: Vector3) -> float:
+func _cast_safe_fraction(at_pos: Vector3, motion: Vector3, mask: int = SWEEP_MASK) -> float:
 	var safe: float = 1.0
 	for shape_node: CollisionShape3D in _held_shapes():
 		var fractions: PackedFloat32Array = _space().cast_motion(
-			_shape_params(shape_node, at_pos, motion))
+			_shape_params(shape_node, at_pos, motion, mask))
 		if fractions.size() >= 1:
 			safe = minf(safe, fractions[0])
 	return safe

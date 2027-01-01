@@ -50,6 +50,9 @@ func _ready() -> void:
 	add_to_group(&"broom")
 	_ground_ray.add_exception(self)
 	_ground_ray.target_position = Vector3(0.0, -GROUND_RAY_LENGTH_M, 0.0)
+	anchor_engaged.connect(BroomCrew.block_carried_items.bind(self))
+	anchor_released.connect(BroomCrew.block_carried_items.bind(self))
+	crew_changed.connect(BroomCrew.block_carried_items.bind(self))  # the layout may have changed
 	contact_monitor = true
 	max_contacts_reported = 4
 	body_entered.connect(_on_body_entered)

@@ -8,6 +8,12 @@ height = 1
 radial_segments = 24
 rings = 16
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_saddle"]
+size = Vector3(1.3, 0.8, 0.63)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sign"]
+size = Vector3(0.41, 0.825, 0.066)
+
 [node name="BroomSeat" type="Marker3D"]
 
 [node name="Visual" parent="." instance=ExtResource("1_model")]
@@ -16,3 +22,15 @@ rings = 16
 transform = Transform3D(0.6, 0, 0, 0, 0.23, 0, 0, 0, 0.53, 0, 0.1, 0)
 visible = false
 mesh = SubResource("SphereMesh_cushion")
+
+[node name="CarryBlock" type="StaticBody3D" parent="."]
+collision_layer = 0
+collision_mask = 0
+
+[node name="Saddle" type="CollisionShape3D" parent="CarryBlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.15, 0.13, 0.035)
+shape = SubResource("BoxShape3D_saddle")
+
+[node name="Sign" type="CollisionShape3D" parent="CarryBlock"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.762, 0.912, 0.268)
+shape = SubResource("BoxShape3D_sign")

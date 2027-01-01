@@ -4,6 +4,8 @@ extends RefCounted
 ## Intent: two bugs. To the physics both are bodies that nothing moves, so a crate held
 ## against the broom kept a friend on the ground, and so did a wizard who stood on the hull.
 ## And what is lower than the chest pulled the crate into the body of its holder, as a wall.
+## The seats and seat signs had no shape, so the crate passed through them, and a quick turn
+## swung a corner of it into low furniture.
 
 const FAR: Vector3 = Vector3(6.0, 0.0, 0.0)
 const AS_ON_AN_EMPTY_PAD_M: float = 0.15
@@ -47,6 +49,7 @@ func run_take_off(tree: SceneTree, world: Node3D, assert_equal: Callable) -> voi
 	var ridden: Vector3 = await _take_off(Vector3(0.0, 0.9, 1.2), false, GRACE_TICKS)
 	assert_equal.call(ridden.distance_to(free) < AS_ON_AN_EMPTY_PAD_M, true,
 		"Nor does a wizard on the hull: %.2f m, %.2f m alone" % [ridden.y, free.y])
+	await _walk_to_seats(assert_equal)
 
 
 ## The holder walks up to the ledge with their own keys, looking ahead and looking down.
@@ -78,6 +81,76 @@ func run_counter(tree: SceneTree, world: Node3D, assert_equal: Callable) -> void
 			"And is held over it: %.2f m high, %.2f m in" % [under.y, LEDGE.z - under.z])
 		hands.force_drop()
 		await _ticks(2)
+	await _turn_to_ledge(world, assert_equal)
+
+
+## The holder walks up to each seat from the side of its sign, by the anchored broom.
+func _walk_to_seats(assert_equal: Callable) -> void:
+	for index: int in _broom.get_seat_count():
+		var seat: Marker3D = _broom.get_seat_marker(index)
+		var sign_at: Vector3 = (seat.get_node(^"CarryBlock/Sign") as Node3D).global_position
+		await _hold_at(Vector3(sign_at.x + 2.2, 0.05, sign_at.z), PI * 0.5)
+		Input.action_press(&"move_forward")
+		var walk: Vector2 = await _watch(WALK_TICKS, CarryCollision.CARRY_BLOCK_MASK)
+		Input.action_release(&"move_forward")
+		assert_equal.call(int(walk.x), 0,
+			"Walked to seat %d, the crate is never in it or its sign: %d ticks" % [index + 1, walk.x])
+		assert_equal.call(walk.y >= BODY_RADIUS + CRATE_HALF, true,
+			"And stays out of the body: %.2f m from its middle" % walk.y)
+		CarryHands.of(_holder).force_drop()
+		await _ticks(2)
+
+
+## The holder stands by the ledge with their back or side to it, and turns to it at once.
+func _turn_to_ledge(world: Node3D, assert_equal: Callable) -> void:
+	# The post of the sign beside the ledge is tall, so it stops the crate as a wall does.
+	(world.get_node(^"GreyboxArena/SignRings") as CollisionObject3D).collision_layer = 0
+	var inside: int = 0
+	for away: float in [0.9, 1.2, 1.5, 1.8]:
+		for yaw: float in [PI, PI * 0.5, -PI * 0.5]:
+			await _hold_at(Vector3(LEDGE.x, 0.05, LEDGE.z + away), yaw)
+			Input.action_press(&"move_forward")
+			inside += int((await _watch(8, 1)).x)
+			Input.action_release(&"move_forward")
+			inside += int((await _watch(20, 1)).x)
+			CarryHands.of(_holder).force_drop()
+			await _ticks(2)
+	assert_equal.call(inside, 0,
+		"Turned quickly to a ledge, no corner of the crate cuts into it: %d ticks" % inside)
+
+
+## The holder at a spot, facing that way with the camera ahead, with the crate in their hands.
+func _hold_at(at: Vector3, yaw: float) -> void:
+	var camera: ThirdPersonCamera = _holder.get_node(^"CameraRig") as ThirdPersonCamera
+	# The camera looks where the walk goes: ahead of the wizard only when the walk is over.
+	var look: float = 0.0 if is_equal_approx(at.x, LEDGE.x) else yaw
+	camera.apply_look_delta(look - camera.get_yaw(), -camera.get_pitch())
+	_holder.global_position = at
+	_holder.velocity = Vector3.ZERO
+	(_holder.get_node(^"VisualRoot") as Node3D).global_rotation.y = yaw
+	_crate.global_position = at + Vector3(0.0, 2.5, 0.0)
+	CarryHands.of(_holder).grab_body(_crate)
+	await _ticks(40)
+
+
+## x: ticks in which the crate was in something of those layers. y: how near it came to the
+## middle of its holder.
+func _watch(ticks: int, mask: int) -> Vector2:
+	var shape_node: CollisionShape3D = _crate.get_node(^"CollisionShape3D") as CollisionShape3D
+	var smaller: BoxShape3D = BoxShape3D.new()
+	smaller.size = (shape_node.shape as BoxShape3D).size - Vector3.ONE * 0.02  # not a touch
+	var query: PhysicsShapeQueryParameters3D = PhysicsShapeQueryParameters3D.new()
+	query.shape = smaller
+	query.collision_mask = mask
+	var seen: Vector2 = Vector2(0.0, INF)
+	for tick: int in ticks:
+		await _tree.physics_frame
+		query.transform = shape_node.global_transform
+		if not _crate.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
+			seen.x += 1.0
+		var ahead: Vector3 = _crate.global_position - _holder.global_position
+		seen.y = minf(seen.y, Vector2(ahead.x, ahead.z).length())
+	return seen
 
 
 ## The pilot boards and climbs with their own keys. How far the broom went in that time.
@@ -98,13 +171,13 @@ func _take_off(spot: Vector3, with_crate: bool, ticks: int) -> Vector3:
 	Input.action_release(&"p2_interact")
 	await _ticks(40)
 	var from: Vector3 = _broom.global_position
-	var crate_from: Vector3 = _crate.global_position
 	var holder_from: Vector3 = _holder.global_position
 	Input.action_press(&"p2_alt_up")
 	await _ticks(ticks)
 	Input.action_release(&"p2_alt_up")
 	var climb: Vector3 = _broom.global_position - from
-	_thrown_m = maxf(_crate.global_position.distance_to(crate_from),
+	# Over the seats of the anchored broom it was higher: it is back in the hands.
+	_thrown_m = maxf(_crate.global_position.distance_to(hands.get_hold_target_position()),
 		_holder.global_position.distance_to(holder_from))
 	hands.force_drop()
 	_holder.global_position = middle + FAR

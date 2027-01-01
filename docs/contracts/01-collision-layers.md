@@ -14,7 +14,8 @@
 | 10 | `vision_occluder` | Geometria opaca usada no raycast de LOS da cabeça do mago (Manequim) |
 | 11 | `metal_magnetic` | Objetos metálicos soltos que o **Ímã Caótico** puxa (§7.9): loot com `is_metal`, carrinhos e minas. Quem pega um deles na mão ou guarda no cesto o tira desta layer, como na 9 |
 | 12 | `acoustic_zone` | Zonas de eco dos módulos (`AcousticZone`, §5.2). Só os sons do mundo a olham, pela `area_mask` |
-| 13–16 | *(reservado)* | Não utilizar sem atualizar este documento |
+| 13 | `carry_block` | Assentos e placas de assento da vassoura (`CarryBlock` em `broom_seat.tscn`). Só o item nas mãos olha essa layer. Assento escondido sai dela |
+| 14–16 | *(reservado)* | Não utilizar sem atualizar este documento |
 
 ### Matriz de Colisão Recomendada (Collision Mask)
 
@@ -42,7 +43,7 @@
 | Destroços da travessia (`DebrisField`) | `7` | nenhuma | `AnimatableBody3D` que giram devagar. A vassoura bate neles como em qualquer parede (§4.1) |
 | Raycast LOS Manequim (`HeadSight`) | *(consulta)* | `1, 6, 10` | Origem na **cabeça do mago** — nunca no frustum da câmera. Param o olhar a `10` e outro inimigo; o que só tem a `1`, como vidro e gelo, ele atravessa (§7.15) |
 | Raio do Ímã Caótico | *(consulta)* | `11`, e `1` para a parede | Raio de 10 m em volta de quem lança; parede no meio impede |
-| Item nas mãos (`CarryCollision`) | *(consulta)* | `1, 8` | Recua até o corpo do mago para não entrar em parede. Passa por cima do que é mais baixo que o peito dele (1 m). Sem a `3`: o item passa pela vassoura |
+| Item nas mãos (`CarryCollision`) | *(consulta)* | `1, 8, 13` | Recua até o corpo do mago para não entrar em parede (raio só com `1, 8`). Passa por cima do que é mais baixo que o peito dele (1 m) e dos assentos e placas da vassoura (até 2,1 m). Quina que o giro enfia em algo baixo sobe na hora. Sem a `3`: o item passa pelo casco da vassoura |
 | Mira e gancho do guincho | *(consulta)* | `1, 9` | Alcance de 14 m a partir do nariz da vassoura; parede ou outra carga no meio impede |
 
 ---

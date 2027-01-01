@@ -18,6 +18,16 @@
 [sub_resource type="BoxShape3D" id="BoxShape3D_hull"]
 size = Vector3(0.55, 0.5, 3.4)
 
+; Each seat shows the sign of its player, and each sign has its own height.
+[sub_resource type="BoxShape3D" id="BoxShape3D_sign_p2"]
+size = Vector3(0.485, 0.727, 0.066)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sign_p3"]
+size = Vector3(0.486, 0.573, 0.066)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_sign_p4"]
+size = Vector3(0.376, 0.408, 0.066)
+
 [node name="Broom" type="RigidBody3D" groups=["broom"]]
 collision_layer = 4
 collision_mask = 111
@@ -60,6 +70,10 @@ visible = false
 [node name="PlateP4" parent="Seat2/Visual" index="3"]
 visible = false
 
+[node name="Sign" parent="Seat2/CarryBlock" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.8635, 0.268)
+shape = SubResource("BoxShape3D_sign_p2")
+
 [node name="Seat3" parent="." instance=ExtResource("17_seat")]
 
 [node name="PlateP1" parent="Seat3/Visual" index="0"]
@@ -71,6 +85,10 @@ visible = false
 [node name="PlateP4" parent="Seat3/Visual" index="3"]
 visible = false
 
+[node name="Sign" parent="Seat3/CarryBlock" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.7865, 0.268)
+shape = SubResource("BoxShape3D_sign_p3")
+
 [node name="Seat4" parent="." instance=ExtResource("17_seat")]
 
 [node name="PlateP1" parent="Seat4/Visual" index="0"]
@@ -81,6 +99,10 @@ visible = false
 
 [node name="PlateP3" parent="Seat4/Visual" index="2"]
 visible = false
+
+[node name="Sign" parent="Seat4/CarryBlock" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.76, 0.704, 0.268)
+shape = SubResource("BoxShape3D_sign_p4")
 
 [node name="BroomShield" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -2.1)
