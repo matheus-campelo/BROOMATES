@@ -6,10 +6,13 @@ Uso (da raiz do repo):
 
 Linguagem (kit de referencia tier_tag_kit_ref, adaptada aos meshes atuais):
   T0 sucata (<60, is_scrap)  etiqueta reta 0,17 m, numero do valor
-  T1 uso duplo (40-90)       etiqueta 0,30 m; >=60 ganha chevron duplo coral
+  T1 uso duplo (40-90)       etiqueta 0,24 m; >=60 ganha chevron duplo coral
                              (degrau do Fiscal, CONTRACTS: persegue quem
                              carrega peca de 60 moedas ou mais)
-  T2 hero (>=220)            etiqueta 0,44 m sobre starburst dourado + chevron
+  T2 hero (>=220)            etiqueta 0,28 m sobre starburst dourado + chevron
+Pequena e ao lado da frente, para nao tapar tela, gaveta, painel ou rosto. A 0 %
+um X coral risca o preco (<stem>_tier_tag_Scrap, so na aparencia de sucata). O
+valor vai tambem como extra do no (value), que tests/loot_wear_tests.gd confere.
 O numero e o base_value de data/items/*.tres, em geometria (segmentos
 gordinhos dos dois lados da placa), nunca textura nova: tudo e UV de ponto
 do palette_atlas.png 512x512 compartilhado e material Mat_Toy_Matte que o
@@ -17,8 +20,8 @@ GLB ja embute, entao o PlainPaint/MeshMerge funde a etiqueta na mesma
 malha do item (+0 draw calls, sem atlas/Label3D exceptuado). A largura e
 dividida pela escala do Model na cena do item, para o tamanho no mundo ser
 o da tabela em qualquer item. O mesh existente nao e tocado: a etiqueta
-entra como no proprio (<stem>_tier_tag), pendurada na frente (+Y Blender =
--Z Godot), inclinada <=9 graus, com argola e cordao ate uma ancora do item.
+entra como no proprio (<stem>_tier_tag), pendurada na frente (+Y Blender), que
+olha para quem carrega o item, com argola e cordao ate uma ancora do item.
 Rodar de novo substitui a etiqueta anterior (idempotente).
 """
 
@@ -38,19 +41,21 @@ from common import MODELS_DIR, REPO_ROOT, ToyBuilder, export_objects_glb  # noqa
 # item (data/items/<item>.tres) -> GLB, centro da etiqueta e ancora do cordao
 # em coordenadas Blender (x direita, y frente, z cima), inclinacao/gingado.
 ITEMS = {
-    "expired_can": ("loot_scrap_toilet_paper", (0.09, 0.225, 0.15), (0.09, 0.10, 0.34), 0.13, -0.04),
-    "broken_part": ("loot_scrap_barcode_scanner", (0.0, 0.16, 0.13), (0.0, 0.05, 0.30), 0.10, 0.03),
-    "car_battery": ("loot_scrap_battery_pack", (-0.07, 0.175, 0.13), (-0.07, 0.10, 0.29), 0.12, 0.04),
-    "truck_horn": ("loot_truck_horn", (0.0, 0.40, 0.108), (-0.02, 0.0, 0.24), 0.09, -0.03),
-    "bottle_crate": ("loot_scrap_cans_crate", (0.08, 0.20, 0.115), (0.08, 0.17, 0.24), 0.11, 0.05),
-    "cursed_toaster": ("loot_cursed_toaster", (-0.01, 0.185, 0.10), (0.02, 0.10, 0.29), 0.14, -0.04),
-    "arcane_extinguisher": ("loot_arcane_extinguisher", (-0.02, 0.16, 0.27), (0.0, 0.03, 0.52), 0.10, 0.03),
-    "portable_generator": ("loot_portable_generator", (0.03, 0.24, 0.25), (0.03, 0.19, 0.45), 0.08, -0.02),
-    "golden_register": ("loot_cash_register", (-0.05, 0.315, 0.26), (-0.02, -0.02, 0.44), 0.09, 0.03),
-    "golden_monitor": ("loot_crt_monitor", (0.13, 0.26, 0.21), (0.16, 0.05, 0.52), 0.08, -0.03),
+    "expired_can": ("loot_scrap_expired_can", (0.15, 0.185, 0.11), (0.125, 0.135, 0.28), 0.10, -0.05),
+    "broken_part": ("loot_scrap_broken_part", (0.0, 0.335, 0.055), (0.0, 0.20, 0.10), 0.50, 0.03),
+    "car_battery": ("loot_scrap_battery_pack", (-0.15, 0.168, 0.075), (-0.205, 0.145, 0.235), 0.08, 0.04),
+    "truck_horn": ("loot_truck_horn", (0.21, -0.27, 0.10), (0.11, -0.14, 0.20), -0.09, -0.03),
+    "bottle_crate": ("loot_scrap_bottle_crate", (-0.20, 0.295, 0.12), (-0.385, 0.27, 0.33), 0.08, 0.05),
+    "cursed_toaster": ("loot_cursed_toaster", (-0.25, 0.145, 0.095), (-0.212, 0.05, 0.19), 0.10, -0.04),
+    "arcane_extinguisher": ("loot_arcane_extinguisher", (0.14, 0.15, 0.15), (0.03, 0.04, 0.47), 0.08, 0.03),
+    "portable_generator": ("loot_portable_generator", (0.21, 0.23, 0.29), (0.22, 0.19, 0.47), 0.08, -0.02),
+    "golden_register": ("loot_cash_register", (-0.31, 0.20, 0.275), (-0.22, 0.0, 0.33), 0.09, 0.03),
+    "golden_monitor": ("loot_crt_monitor", (-0.27, 0.255, 0.16), (-0.325, 0.11, 0.235), 0.08, -0.03),
 }
 
-TAG_WORLD_W = {0: 0.17, 1: 0.30, 2: 0.44}
+TAG_WORLD_W = {0: 0.17, 1: 0.24, 2: 0.28}
+# Meia espessura da placa: frente e verso sao iguais, e os numeros saem 5 mm dela.
+FACE_Y = 0.011
 TRIM = {0: "wood_dark", 1: "amber_base", 2: "indigo_base"}
 # Segmentos de sete segmentos: a b c d e f g
 SEGMENTS = {
@@ -67,7 +72,7 @@ def read_item(item_id):
     tscn_path = re.search(r'path="res://(scenes/objects/loot/[^"]+\.tscn)"', tres).group(1)
     tscn = open(os.path.join(REPO_ROOT, tscn_path)).read()
     model = re.search(r'\[node name="Model"[^\]]*\]\ntransform = Transform3D\(([^)]*)\)', tscn)
-    scale = float(model.group(1).split(",")[0]) if model else 1.0
+    scale = abs(float(model.group(1).split(",")[0])) if model else 1.0
     return value, is_scrap, scale
 
 
@@ -159,15 +164,15 @@ def build_tag(stem, value, tier, scale, matte):
     h = 0.58 * w
     b = ToyBuilder(stem + "_tier_tag")
     if tier == 2:
-        add_prism(b, star_points(0.66 * w), -0.006, -0.020, "indigo_dark")
-        add_prism(b, star_points(0.63 * w), 0.002, -0.012, "gold_base")
-    add_prism(b, clipped_rect(w * 1.10, h * 1.14, 0.10 * w), -0.002, -0.014, TRIM[tier])
-    add_prism(b, clipped_rect(w, h, 0.09 * w), 0.010, -0.002, "cream_light")
+        add_prism(b, star_points(0.66 * w), 0.002, -0.002, "indigo_dark")
+        add_prism(b, star_points(0.63 * w), 0.005, -0.005, "gold_base")
+    add_prism(b, clipped_rect(w * 1.10, h * 1.14, 0.10 * w), 0.008, -0.008, TRIM[tier])
+    add_prism(b, clipped_rect(w, h, 0.09 * w), FACE_Y, -FACE_Y, "cream_light")
     chevron = value >= 60
     digit_h = 0.52 * h if chevron else 0.68 * h
     # Frente +Y: quem olha a frente ve +X a esquerda, entao o layout da
     # face frontal e espelhado em x para o numero ler certo; verso normal.
-    for mirror, y in ((True, 0.013), (False, -0.005)):
+    for mirror, y in ((True, FACE_Y), (False, -FACE_Y)):
         # digitos deslocados para cima quando ha banda de chevron embaixo
         sub = ToyBuilder("tmp")
         add_digits(sub, str(value), w, digit_h, 0.0, mirror)
@@ -187,6 +192,16 @@ def build_tag(stem, value, tier, scale, matte):
                 major_segs=12, minor_segs=6)
     obj = b.to_object([matte], obj_name=stem + "_tier_tag")
     return obj, w, h, ring_r
+
+
+def build_strike(stem, w, h, matte):
+    """O X que risca o preco de uma sucata, dos dois lados, no espaco da etiqueta."""
+    b = ToyBuilder(stem + "_tier_tag_Scrap")
+    for y in (FACE_Y + 0.007, -FACE_Y - 0.007):
+        for side in (-1, 1):
+            b.add_box((1.02 * w, 0.006, 0.10 * w), "promo_red_base", pos=(0, y, 0),
+                      rot=(0, side * math.atan2(h, w), 0), bevel=0.0)
+    return b.to_object([matte], obj_name=b.name)
 
 
 def _merge_builder(dst, src):
@@ -226,29 +241,33 @@ def process(item_id, out_dir):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     bpy.ops.import_scene.gltf(filepath=os.path.join(MODELS_DIR, stem + ".glb"))
     existing = [o for o in bpy.data.objects if o.type == "MESH"
-                and not o.name.endswith("_tier_tag")]
-    for old in [o for o in bpy.data.objects if o.name.endswith("_tier_tag")]:
+                and "_tier_tag" not in o.name]
+    for old in [o for o in bpy.data.objects if "_tier_tag" in o.name]:
         bpy.data.objects.remove(old, do_unlink=True)
     matte = bpy.data.materials["Mat_Toy_Matte"]
     tris_before = sum(len(o.data.polygons) for o in existing)
     tag, w, h, _ring = build_tag(stem, value, tier, scale, matte)
-    tag.location = Vector(center)
-    tag.rotation_euler = Euler((tilt, 0, roll), "XYZ")
+    strike = build_strike(stem, w, h, matte)
+    for part in (tag, strike):
+        part.location = Vector(center)
+        part.rotation_euler = Euler((tilt, 0, roll), "XYZ")
     bpy.context.view_layer.update()
     ring_local = Vector((-0.40 * w, 0.004, 0.34 * h))
     ring_world = tag.matrix_world @ ring_local
     # cordao em espaco do mundo: aplica a transformacao da etiqueta antes
     bpy.ops.object.select_all(action="DESELECT")
     tag.select_set(True)
+    strike.select_set(True)
     bpy.context.view_layer.objects.active = tag
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     add_cord(tag, ring_world, anchor, w, matte)
-    tag_tris = len(tag.data.polygons)
+    tag["value"] = value
+    tag_tris = len(tag.data.polygons) + len(strike.data.polygons)
     if out_dir:
         import common
         common.MODELS_DIR = out_dir
         os.makedirs(out_dir, exist_ok=True)
-    info = export_objects_glb(stem + ".glb", existing + [tag])
+    info = export_objects_glb(stem + ".glb", existing + [tag, strike])
     info.update({"item": item_id, "value": value, "tier": tier,
                  "scene_scale": scale, "tag_world_w": round(w * scale, 3),
                  "tris_before": tris_before, "tag_tris": tag_tris})

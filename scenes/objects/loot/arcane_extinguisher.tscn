@@ -12,7 +12,7 @@ radius = 0.2
 shape = SubResource("CylinderShape3D_1")
 
 [node name="Model" parent="." instance=ExtResource("1")]
-transform = Transform3D(1.15, 0, 0, 0, 1.15, 0, 0, 0, 1.15, -0.04, -0.35, 0.09)
+transform = Transform3D(-1.15, 0, 0, 0, 1.15, 0, 0, 0, -1.15, 0, -0.37, 0)
 
 [node name="Use" type="Node3D" parent="."]
 transform = Transform3D(0.91355, 0.12569, 0.38683, 0, 0.95106, -0.30902, -0.40674, 0.2823, 0.86883, 0.28, -0.15, 0.24)

@@ -186,6 +186,15 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.7, 0, 0)
 [node name="Crt" parent="LookDev/Crate" instance=ExtResource("19_crt")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.11, 0)
 
+[node name="loot_crt_monitor_tier_tag_Scrap" parent="LookDev/Crate/Crt" index="2"]
+visible = false
+
+[node name="Scrap" parent="LookDev/Crate/Crt" index="3"]
+visible = false
+
+[node name="Worn" parent="LookDev/Crate/Crt" index="5"]
+visible = false
+
 [node name="Puddle" type="MeshInstance3D" parent="LookDev"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.01, 0.2)
 material_override = ExtResource("8_acid_puddle")
@@ -219,3 +228,5 @@ offset_right = 920.0
 offset_bottom = 176.0
 theme_override_font_sizes/font_size = 20
 text = "M0.3 Vassoura compartilhada"
+
+[editable path="LookDev/Crate/Crt"]

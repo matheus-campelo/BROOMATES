@@ -49,11 +49,11 @@ static func is_seen_through(material: Material) -> bool:
 
 ## Nothing under root is drawn from farther than show_m, and no mesh that is drawn has more
 ## than most_triangles; 0 is no limit. The shadows only repeat pieces already counted.
+## shapes keeps what _read brought, for whoever joins the same meshes again.
 static func merge(root: Node3D, keep: Array[Node3D] = [], show_m: float = 0.0,
-		most_triangles: int = 0) -> void:
+		most_triangles: int = 0, shapes: Dictionary[Mesh, Dictionary] = {}) -> void:
 	var looks: Dictionary[Material, Array] = {}
 	_collect(root, keep, looks)
-	var shapes: Dictionary[Mesh, Dictionary] = {}
 	var casters: Array = []
 	var drawn: Dictionary[MeshInstance3D, bool] = {}
 	for material: Material in looks:

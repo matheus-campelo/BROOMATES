@@ -3,7 +3,7 @@ extends ItemUse
 ## The golden register rattles while somebody walks with it, and the inspector hears that
 ## (GDD 3.5): standing still keeps it quiet. Every computer measures the walk by itself.
 ##
-## Tree: Use (this) > Drawer (Node3D > MeshInstance3D)
+## Tree: Use (this) > Drawer (Node3D > Model)
 
 const RATTLE_EVERY_M: float = 1.6
 const OPEN_M: float = 0.16

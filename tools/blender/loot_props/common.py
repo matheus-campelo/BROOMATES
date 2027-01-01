@@ -572,6 +572,7 @@ def export_objects_glb(filename, objects, expect_z0=True, max_mesh_tris=4500):
         export_normals=True,
         export_materials="EXPORT",
         export_texcoords=True,
+        export_extras=True,
     )
     size_kb = os.path.getsize(out_path) / 1024.0
     return {

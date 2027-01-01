@@ -81,6 +81,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/veh_broom_turbo.glb" id="79_glb"]
 [ext_resource type="Script" path="res://scenes/world/asset_gallery.gd" id="80_script"]
 [ext_resource type="Script" path="res://scenes/main/invite_exit.gd" id="81_invite"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_scrap_expired_can.glb" id="82_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_scrap_broken_part.glb" id="83_glb"]
+[ext_resource type="PackedScene" path="res://assets/models/loot_scrap_bottle_crate.glb" id="84_glb"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_floor"]
 size = Vector3(240, 0.5, 140)
@@ -341,3 +344,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.00, 0.40, -62.00)
 
 [node name="hub_dock_island" parent="." instance=ExtResource("25_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 72.00, 2.00, -45.00)
+
+[node name="loot_scrap_expired_can" parent="." instance=ExtResource("82_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.20, 0.00, -8.00)
+
+[node name="loot_scrap_broken_part" parent="." instance=ExtResource("83_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.00, 0.00, -8.00)
+
+[node name="loot_scrap_bottle_crate" parent="." instance=ExtResource("84_glb")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.80, 0.00, -8.00)

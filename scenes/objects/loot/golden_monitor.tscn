@@ -9,4 +9,4 @@ size = Vector3(1, 0.86, 0.86)
 shape = SubResource("BoxShape3D_1")
 
 [node name="Model" parent="." instance=ExtResource("1")]
-transform = Transform3D(1.35, 0, 0, 0, 1.35, 0, 0, 0, 1.35, 0, -0.36, -0.13)
+transform = Transform3D(-1.35, 0, 0, 0, 1.35, 0, 0, 0, -1.35, 0, -0.43, 0.07)

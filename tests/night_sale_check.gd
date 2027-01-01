@@ -86,6 +86,8 @@ func _a_fall_costs_coins() -> void:
 	_equal(_probe.all_show("losses").map(func(coins: Array) -> int: return coins.reduce(
 			func(sum: int, lost: int) -> int: return sum + lost, 0)), _in_each_game(45 - _chipped),
 			"and each says how many coins that was")
+	_equal(_probe.all_show("looks").map(func(looks: Array) -> Array: return [looks[CAN], looks[BOTTLES]]),
+			_in_each_game([["Whole"], ["Worn"]]), "and draws the crate worn, and the can as new")
 
 
 func _worth_shown() -> Array:

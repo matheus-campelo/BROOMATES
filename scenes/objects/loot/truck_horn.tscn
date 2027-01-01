@@ -1,50 +1,29 @@
 [gd_scene format=3]
 
 [ext_resource type="PackedScene" path="res://assets/models/loot_truck_horn.glb" id="1"]
-[ext_resource type="Material" path="res://assets/materials/arena_promo_red.tres" id="3"]
-[ext_resource type="Script" path="res://scenes/objects/loot/truck_horn.gd" id="5"]
-[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="6"]
+[ext_resource type="Script" path="res://scenes/objects/loot/truck_horn.gd" id="2"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(0.44, 0.34, 0.72)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_7"]
-top_radius = 0.028
-bottom_radius = 0.05
-height = 0.4
-radial_segments = 16
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_8"]
-top_radius = 0.05
-bottom_radius = 0.115
-height = 0.09
-radial_segments = 20
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_9"]
-top_radius = 0.085
-bottom_radius = 0.085
-height = 0.01
-radial_segments = 18
-rings = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_10"]
-top_radius = 0.028
-bottom_radius = 0.05
-height = 0.32
-radial_segments = 16
-rings = 1
 
 [node name="TruckHorn" type="CollisionShape3D"]
 shape = SubResource("BoxShape3D_1")
 
 [node name="Model" parent="." instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.01, -0.145, -0.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, -0.04)
+
+[node name="BellScrap" parent="Model" index="0"]
+visible = false
+
+[node name="BellWhole" parent="Model" index="1"]
+visible = false
+
+[node name="BellWorn" parent="Model" index="2"]
+visible = false
 
 [node name="Use" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, 0.1)
-script = ExtResource("5")
+script = ExtResource("2")
 mode = 2
 words = "Buzinar"
 words_on = "Buzinar"
@@ -54,38 +33,26 @@ start_sfx = &"truck_horn"
 
 [node name="Bell" type="Node3D" parent="Use"]
 
-[node name="Pipe" type="MeshInstance3D" parent="Use/Bell"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.1, 0, -0.2)
-mesh = SubResource("CylinderMesh_7")
-surface_material_override/0 = ExtResource("6")
-visibility_range_end = 60.0
+[node name="Model" parent="Use/Bell" instance=ExtResource("1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, -0.14)
 
-[node name="Flare" type="MeshInstance3D" parent="Use/Bell"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.1, 0, -0.44)
-mesh = SubResource("CylinderMesh_8")
-surface_material_override/0 = ExtResource("6")
-visibility_range_end = 60.0
+[node name="loot_truck_horn" parent="Use/Bell/Model" index="3"]
+visible = false
 
-[node name="Throat" type="MeshInstance3D" parent="Use/Bell"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -0.1, 0, -0.483)
-mesh = SubResource("CylinderMesh_9")
-surface_material_override/0 = ExtResource("3")
-visibility_range_end = 60.0
+[node name="loot_truck_horn_tier_tag" parent="Use/Bell/Model" index="4"]
+visible = false
 
-[node name="Pipe2" type="MeshInstance3D" parent="Use/Bell"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.1, 0, -0.16)
-mesh = SubResource("CylinderMesh_10")
-surface_material_override/0 = ExtResource("6")
-visibility_range_end = 60.0
+[node name="loot_truck_horn_tier_tag_Scrap" parent="Use/Bell/Model" index="5"]
+visible = false
 
-[node name="Flare2" type="MeshInstance3D" parent="Use/Bell"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.1, 0, -0.36)
-mesh = SubResource("CylinderMesh_8")
-surface_material_override/0 = ExtResource("6")
-visibility_range_end = 60.0
+[node name="Scrap" parent="Use/Bell/Model" index="6"]
+visible = false
 
-[node name="Throat2" type="MeshInstance3D" parent="Use/Bell"]
-transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 0.1, 0, -0.403)
-mesh = SubResource("CylinderMesh_9")
-surface_material_override/0 = ExtResource("3")
-visibility_range_end = 60.0
+[node name="Whole" parent="Use/Bell/Model" index="7"]
+visible = false
+
+[node name="Worn" parent="Use/Bell/Model" index="8"]
+visible = false
+
+[editable path="Model"]
+[editable path="Use/Bell/Model"]

@@ -3,7 +3,7 @@ extends ItemUse
 ## The truck horn is heard from very far, which is how to draw the inspector away from
 ## whoever has the book, and makes friends who are close jump (GDD 3.5).
 ##
-## Tree: Use (this) > Bell (Node3D > MeshInstance3D)
+## Tree: Use (this) > Bell (Node3D > Model)
 
 const SCARE_M: float = 5.0
 const HOP_SPEED: float = 4.0
