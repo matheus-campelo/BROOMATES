@@ -17,3 +17,12 @@ extends Resource
 @export_group("Torn pages")
 @export var max_page_charges: int
 @export var max_equipped_pages: int
+@export_group("Risk")
+## Of the coins of each piece, for each point of a route's risk after the first.
+@export var route_risk_pay: float
+## How dangerous each module of the island is. 1 for one that is not here.
+@export var place_risk: Dictionary[StringName, int]
+
+
+func route_pay(risk: int) -> float:
+	return 1.0 + route_risk_pay * maxi(risk - 1, 0)

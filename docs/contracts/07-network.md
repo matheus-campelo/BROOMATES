@@ -430,6 +430,7 @@ Só o host mede dano, vende e soma. Os outros pedem e mostram.
 - **Sucata:** Lata vencida 15, Peça quebrada 25, Bateria de carro 35 e Engradado de garrafas 45, que pede as duas mãos. É sempre mais da metade da noite.
 - **Destaques:** os seis itens de uso da tabela abaixo. A chance de cada quantidade fica em `HIGHLIGHT_ODDS`, e a de cada item, no `spawn_weight`. Com os pesos de hoje a média é de 35 moedas por peça (281 por noite), medida em 200 mil sorteios; `tests/night_pool_tests.gd` reprova fora de 33,5 a 36,5. **Item novo ou peso novo refaz essa conta.**
 - **Atrás da porta:** na noite que tem gerador, a peça mais valiosa fora ele espera no `locked_spots`, dentro da loja que só o gerador abre (§12.1). Sem gerador, nada nasce ali.
+- **Risco do lugar:** sorteados as peças e os lugares, a melhor peça que não está atrás da porta troca de lugar com a que caiu no módulo de maior `place_risk` (§4.4). `tests/risk_spots_check.gd` cobra isso em muitas noites.
 - **Dano:** o host acha a batida com o `FragileHits`, o mesmo das faíscas, e muda a integridade, que já viaja com a posição (§7.5). A conta é de `ItemWorth.wear()`, e o que a rota tornou frágil perde mais (§7.11). Cada computador vê o valor cair, mostra as moedas perdidas no lugar e toca o som com a legenda "Algo quebrou". A peça também muda de cara: inteira, gasta ou sucata (§10). Na mão e no cesto nada quebra, nem nos 0,6 s depois de alguém soltar com E: a altura das mãos sozinha já passa dos 4 m/s para uma peça pequena. Arremesso e queda valem sempre.
 
 | Item | Moedas | Uso | O que faz | Ruído |
@@ -469,6 +470,8 @@ Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E o
 | `Wardrobe.share_looks` | host→cliente, `reliable` | `looks: Dictionary[int, Dictionary]` (por lugar na sala, o `id` em cada `slot`), `changed: int` (o lugar de quem acabou de trocar, -1 = ninguém) | A cada troca e quando alguém entra na arena | Só o host pode chamar |
 
 - **As três rotas:** `RouteChoice.routes_of(draw, cycle)` dá as mesmas em todos os computadores. Os modificadores valem 1 ou 2 de risco, e o risco da rota é a soma: a primeira tem um de 1, a segunda um de 2, a terceira um de cada. Nenhum aparece em duas rotas.
+- **Risco paga:** `RouteChoice` multiplica o `loot_value_mult` de `tonight` por `EconomyData.route_pay(risco)`, 1,00 / 1,25 / 1,50 hoje (§4.4).
+  O mapa escreve "PEÇAS +25%" embaixo do risco das rotas 2 e 3, e embaixo de "DIÁRIA" quando ela tem mais que 1 de risco.
 - **Escolha do grupo:** uma só, de quem mexer por último, até a vassoura sair. Sem ninguém mexer, vale a de menor risco.
 - **Expedição Diária da A.R.C.A. (M3.11):** a quarta estrela do mapa.
   No mesmo dia UTC, todo grupo do mundo encontra a mesma travessia (§4.5), a mesma ilha, as mesmas peças, armadilhas e inimigos nos mesmos lugares, e a mesma rota.
@@ -505,7 +508,7 @@ Nada abre em tela cheia: tudo está na vila, à vista de todos, e se usa com E o
   A vassoura sente a borda como sente a travessia, menos o que o `wind_resistance` segura, e ancorada não sente nada.
   Nenhum controle muda, e nada vira a vassoura.
 - **Modificador novo:** um `.tres` em `data/modifiers/`, uma linha em `RouteChoice.MODIFIERS` e, se o efeito é novo, um campo em `RouteModifierData` e a conta dele em `joined()`. Cada risco precisa de dois ou mais já no ciclo 1.
-- **Testes:** `RoomCheck` zera os efeitos, porque toda noite tem uma rota sorteada. O teste que trata deles responde `true` em `_has_route_effects()`.
+- **Testes:** `RoomCheck` zera os efeitos e o ganho do risco, porque toda noite tem uma rota sorteada. O teste que trata deles responde `true` em `_has_route_effects()`.
 - **Chapéus e barbas:** a compra é do grupo, sai do saldo e quem comprou já sai usando. Depois, cada mago usa o que quiser, e dois podem usar o mesmo. Usar de novo o que está na cabeça devolve o que o mago trouxe.
 - **Onde fica guardado:** o que o grupo tem e o que o host usa vão para o save (§8). O que cada convidado usa vai para o mesmo save, no computador do host, pela identidade estável dele (§7): quem cai e volta, ou volta em outra sessão, já entra vestido. No save de outro host ele começa com o que veio com o mago.
 - **Peça (`WornPieces`):** fica nos ossos `HatBone` e `BeardBone` e voa no tombo como a do modelo. Vestir pelo espelho traz de volta a que estava no chão. Ao lado dela, E ou X a põe de volta, e a dica na tela diz isso.

@@ -40,10 +40,10 @@ mesh = SubResource("QuadMesh_chart")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 0.375)
 
 [node name="Star1" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.25, 0.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 0.2, 0.375)
 
 [node name="Risk" type="Label3D" parent="Star1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.245, 0)
 cast_shadow = 0
 visibility_range_end = 15.0
 pixel_size = 0.00125
@@ -52,10 +52,10 @@ font_size = 72
 outline_size = 0
 
 [node name="Star2" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.3, 0.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.24, 0.25, 0.375)
 
 [node name="Risk" type="Label3D" parent="Star2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.245, 0)
 cast_shadow = 0
 visibility_range_end = 15.0
 pixel_size = 0.00125
@@ -63,11 +63,20 @@ text = "RISCO 2"
 font_size = 72
 outline_size = 0
 
+[node name="Pay" type="Label3D" parent="Star2/Risk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085, 0)
+cast_shadow = 0
+visibility_range_end = 15.0
+pixel_size = 0.00125
+text = "PEÇAS +25%"
+font_size = 52
+outline_size = 0
+
 [node name="Star3" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.3, 0.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.24, 0.25, 0.375)
 
 [node name="Risk" type="Label3D" parent="Star3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.245, 0)
 cast_shadow = 0
 visibility_range_end = 15.0
 pixel_size = 0.00125
@@ -75,16 +84,34 @@ text = "RISCO 3"
 font_size = 72
 outline_size = 0
 
+[node name="Pay" type="Label3D" parent="Star3/Risk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085, 0)
+cast_shadow = 0
+visibility_range_end = 15.0
+pixel_size = 0.00125
+text = "PEÇAS +50%"
+font_size = 52
+outline_size = 0
+
 [node name="Star4" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.25, 0.375)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.72, 0.2, 0.375)
 
 [node name="Risk" type="Label3D" parent="Star4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.16, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.245, 0)
 cast_shadow = 0
 visibility_range_end = 15.0
 pixel_size = 0.00125
 text = "DIÁRIA"
 font_size = 72
+outline_size = 0
+
+[node name="Pay" type="Label3D" parent="Star4/Risk"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.085, 0)
+cast_shadow = 0
+visibility_range_end = 15.0
+pixel_size = 0.00125
+text = ""
+font_size = 52
 outline_size = 0
 
 [node name="Modifier1" type="Node3D" parent="."]

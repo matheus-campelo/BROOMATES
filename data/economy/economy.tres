@@ -14,3 +14,9 @@ pure_edition = 1.65
 anomalous_fusion = 1.35
 max_page_charges = 2
 max_equipped_pages = 2
+route_risk_pay = 0.25
+place_risk = Dictionary[StringName, int]({
+&"module_01_parking_lot": 0,
+&"module_06_cold_storage": 2,
+&"module_09_manager_office": 2
+})

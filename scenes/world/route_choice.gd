@@ -126,4 +126,5 @@ func _show() -> void:
 	# Whoever enters on the way knows the phase before the route.
 	flown = [] if is_open or _day == 0 else routes[_picked]
 	tonight = RouteModifierData.joined(flown)
+	tonight.loot_value_mult *= EconomyManagerNode.DATA.route_pay(RouteModifierData.risk_of(flown))
 	tonight_changed.emit()

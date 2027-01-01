@@ -10,8 +10,8 @@ const GUEST: int = CASTER
 const CYCLE: int = 2
 const PIECES: Array[StringName] = [&"expired_can", &"car_battery", &"bottle_crate", &"golden_register"]
 const WHOLE: Array = [15, 35, 45, 260]
-## Half as much again, in whole coins.
-const DEARER: Array = [23, 53, 68, 390]
+## Half as much again for the fragile loot and half again for risk 3, in whole coins.
+const DEARER: Array = [34, 79, 101, 585]
 const CRATE: int = 2
 const REGISTER: int = 3
 ## In the open south of the yard at home, and how high over it the crate is let go.

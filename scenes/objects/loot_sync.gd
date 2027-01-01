@@ -79,12 +79,35 @@ func lay_out(pieces: Array[ItemData]) -> void:
 	var locked: int = _find_locked(pieces)
 	if locked >= 0:
 		_free_spots.append(spots[locked])
+	_reward_risk(pieces, spots, locked)
 	for index: int in loot.size():
 		if index >= pieces.size():
 			_lay(loot[index], null, null)
 			continue
 		_lay(loot[index], pieces[index], get_tree().get_first_node_in_group(LOCKED_SPOTS)
 				if index == locked else spots[index])
+
+
+## The best piece that is not behind the door trades places with the one in the riskiest room.
+func _reward_risk(pieces: Array[ItemData], spots: Array[Node], locked: int) -> void:
+	var best: int = -1
+	var riskiest: int = -1
+	for index: int in pieces.size():
+		if index == locked:
+			continue
+		if best < 0 or pieces[index].base_value > pieces[best].base_value:
+			best = index
+		if riskiest < 0 or _risk_of(spots[index]) > _risk_of(spots[riskiest]):
+			riskiest = index
+	if best >= 0:
+		var place: Node = spots[best]
+		spots[best] = spots[riskiest]
+		spots[riskiest] = place
+
+
+func _risk_of(spot: Node) -> int:
+	return EconomyManagerNode.DATA.place_risk.get(
+			StringName(spot.owner.scene_file_path.get_file().get_basename()), 1)
 
 
 func _lay(item: LootItem, piece: ItemData, spot: Node) -> void:

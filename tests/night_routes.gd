@@ -8,9 +8,12 @@ const EFFECTS: String = "Effects"
 
 ## What each modifier does, for as long as none does anything.
 var _asleep: Dictionary[RouteModifierData, Dictionary] = {}
+var _economy: EconomyData = EconomyManagerNode.DATA
+var _pay: float = _economy.route_risk_pay
 
 
 func calm() -> void:
+	_economy.route_risk_pay = 0.0
 	var none: RouteModifierData = RouteModifierData.new()
 	var fields: Array[Dictionary] = none.get_property_list()
 	var first: int = fields.find_custom(func(field: Dictionary) -> bool: return field["name"] == EFFECTS) + 1
@@ -22,6 +25,7 @@ func calm() -> void:
 
 
 func wake() -> void:
+	_economy.route_risk_pay = _pay
 	for modifier: RouteModifierData in _asleep:
 		for field: StringName in _asleep[modifier]:
 			modifier.set(field, _asleep[modifier][field])
