@@ -7,10 +7,15 @@ extends RefCounted
 ## and docs/GDD.md 4.2 (every part of the island is reached from the landing, on foot).
 ## Also docs/PROGRESS.md M3.2 and M3.3: shelves, counters and roofs are solid, and there is
 ## loot, an altar and room for what comes later: traps, nests, mannequins and puzzles.
+## And docs/progress/m4.md M4.5a: the light of a finished room stays in it.
 
 const FOLDER: String = "res://scenes/world/modules/"
 const MAX_TRIANGLES: int = 60000
 const MAX_SHADOW_LIGHTS: int = 2
+## From the middle of a module to what another one beside it shows: past the walls of both.
+const NEXT_ROOM_M: float = 8.5
+const KEEP_THEIR_LIGHT: Array[String] = ["module_08_checkouts.tscn",
+		"module_09_manager_office.tscn", "module_10_loading_dock.tscn"]
 ## Of what a module has to reach on foot: its ways in, its loot and its altars.
 const PLACES: Array[StringName] = [&"module_connectors", &"loot_spots", &"spell_altars"]
 ## The traps that stand in the way, each with the size it takes along the -Z of its place.
@@ -50,6 +55,8 @@ func run(tree: SceneTree, equal: Callable) -> void:
 		equal.call(_connectors(module) > 0, true, "%s: the next module has somewhere to connect" % file)
 		equal.call([_triangles(module) <= MAX_TRIANGLES, _shadow_lights(module) <= MAX_SHADOW_LIGHTS],
 				[true, true], "%s: within the budget of a module" % file)
+		if file in KEEP_THEIR_LIGHT:
+			equal.call(_shining_next_door(module), [], "%s: no lamp lights the room next door through the wall" % file)
 		equal.call(_out_of_reach(module), [],
 				"%s: on foot from one way in to all the others, the loot and the altars" % file)
 		equal.call(_empty_groups(module), [], "%s: has loot, an altar, traps and nests" % file)
@@ -98,6 +105,22 @@ func _triangles(module: Node3D) -> int:
 func _shadow_lights(module: Node3D) -> int:
 	return module.find_children("*", "Light3D", true, false).filter(func(light: Node) -> bool:
 		return (light as Light3D).shadow_enabled).size()
+
+
+## The lamps that no shadow stops and that reach where the next room starts.
+func _shining_next_door(module: Node3D) -> Array:
+	return module.find_children("*", "Light3D", true, false).filter(func(light: Light3D) -> bool:
+		if light.shadow_enabled:
+			return false
+		for side: int in 4:
+			for along: int in range(-8, 9):
+				for up: int in 10:
+					var there: Vector3 = Vector3(along, up * 0.5, NEXT_ROOM_M).rotated(Vector3.UP, side * PI * 0.5)
+					var ray: Vector3 = light.to_local(module.to_global(there))
+					if ray.length() < light.get_param(Light3D.PARAM_RANGE) and (light is OmniLight3D
+							or rad_to_deg(ray.angle_to(Vector3.FORWARD)) < light.get_param(Light3D.PARAM_SPOT_ANGLE)):
+						return true
+		return false).map(module.get_path_to)
 
 
 ## The places of the module that a wizard who comes in by its first connector cannot walk

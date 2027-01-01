@@ -15,13 +15,18 @@ const AISLE_B: PackedScene = preload("res://scenes/world/modules/module_04_aisle
 const AISLE_C: PackedScene = preload("res://scenes/world/modules/module_05_aisle_c.tscn")
 const COLD: PackedScene = preload("res://scenes/world/modules/module_06_cold_storage.tscn")
 const STOCK: PackedScene = preload("res://scenes/world/modules/module_07_stockroom.tscn")
+const CHECKOUTS: PackedScene = preload("res://scenes/world/modules/module_08_checkouts.tscn")
+const OFFICE: PackedScene = preload("res://scenes/world/modules/module_09_manager_office.tscn")
+const DOCK: PackedScene = preload("res://scenes/world/modules/module_10_loading_dock.tscn")
 const OTHERS: Array[PackedScene] = [
 	preload("res://scenes/world/power_door.tscn"),
 	preload("res://scenes/world/gallery_portal.tscn"),
 	ENTRANCE, AISLE_A, AISLE_B, AISLE_C,
 	COLD,
 	STOCK,
-	preload("res://scenes/world/modules/module_08_checkouts.tscn"),
+	CHECKOUTS,
+	OFFICE,
+	DOCK,
 ]
 const HEROES: Dictionary[PackedScene, Array] = {
 	HOME: [^"Office/Sign", ^"Workshop/Board", ^"IslandSign/Board", ^"Radio/News"],
@@ -32,6 +37,9 @@ const HEROES: Dictionary[PackedScene, Array] = {
 	AISLE_C: [^"Dressing/SignSouth", ^"Dressing/SignNorth", ^"Dressing/SignWest"],
 	COLD: [^"Signs/SectorSouth", ^"Signs/SectorEast"],
 	STOCK: [^"Signs/SectorSouth", ^"Signs/SectorNorth", ^"Signs/SectorWest"],
+	CHECKOUTS: [^"Signs/SectorSouth", ^"Signs/SectorNorth", ^"Signs/SectorEast", ^"Signs/SectorWest"],
+	OFFICE: [^"Signs/SectorSouth"],
+	DOCK: [^"Signs/SectorSouth", ^"Signs/SectorWest"],
 }
 ## Where the picture is taken from and what it looks at.
 const FRAMINGS: Dictionary[PackedScene, Array] = {

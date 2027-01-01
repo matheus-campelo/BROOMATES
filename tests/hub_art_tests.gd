@@ -3,7 +3,8 @@ extends RefCounted
 ## The places with their final art have no placeholder left, and no model hides their words.
 ## Called by tests/run_tests.gd.
 ## Intent: docs/progress/m4.md M4.4a, "nenhuma forma provisória à vista na Ilha-Base; placas
-## legíveis", and M4.4b, "zero greybox visível nos módulos 1 a 5".
+## legíveis", M4.4b, "zero greybox visível nos módulos 1 a 5", and the same for the rooms of M4.5a
+## (issue 89).
 
 const SCENES: Array[PackedScene] = [
 	preload("res://scenes/world/hub_island.tscn"),
@@ -17,6 +18,9 @@ const SCENES: Array[PackedScene] = [
 	preload("res://scenes/world/gallery_portal.tscn"),
 	preload("res://scenes/world/modules/module_01_parking_lot.tscn"),
 	preload("res://scenes/world/modules/module_02_entrance.tscn"),
+	preload("res://scenes/world/modules/module_08_checkouts.tscn"),
+	preload("res://scenes/world/modules/module_09_manager_office.tscn"),
+	preload("res://scenes/world/modules/module_10_loading_dock.tscn"),
 ]
 ## How far before the words nothing may stand.
 const CLEAR_M: float = 0.1
