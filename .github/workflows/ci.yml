@@ -64,6 +64,13 @@ jobs:
           CHECKS_CACHE: /tmp/checks
         run: tools/check.sh import
 
+      # The export compiles the shaders, and a renderer needs these.
+      - &renderer
+        name: Install the software Vulkan driver and a virtual screen
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y --no-install-recommends xvfb mesa-vulkan-drivers
+
       # Some faults only exist in an exported game, where no suite runs: the script
       # opens the build it made and fails if its log has an error.
       - name: Build the game for friends & open the exported copy
@@ -158,10 +165,7 @@ jobs:
       - *kept-import
       - *import
 
-      - name: Install the software Vulkan driver and a virtual screen
-        run: |
-          sudo apt-get update -y
-          sudo apt-get install -y --no-install-recommends xvfb mesa-vulkan-drivers
+      - *renderer
 
       - name: Count the draw calls of the home pad and the island
         timeout-minutes: 10
