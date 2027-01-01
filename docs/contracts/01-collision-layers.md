@@ -22,7 +22,7 @@
 | --- | --- | --- | --- |
 | Mundo estático | `1` *(+ `10` se opaco)* | — | Paredes e prateleiras bloqueiam LOS do Manequim. Vidro ou gelo sólido fica num corpo só dele, sem a `10`, como o `Ice` da câmara fria. Disciplina cobrável: módulo de ilha (M3.2/M3.3) só está pronto com geometria opaca também na layer `10` e teste de LOS do M3.8 passando — contrato sem teste vira decoração |
 | Mago (`wizard_player`) | `2` *(+ `9` com o paraquedas aberto)* | `1, 2, 3, 4, 6, 7, 8` | Empurra/sofre impacto de outros magos e inimigos. Em cima de um deles o mago não é levado junto: `platform_floor_layers` deixa de fora as layers 2 e 6 |
-| Vassoura (`broom`) | `3` | `1, 2, 3, 4, 6, 7` | Passageiros travados no assento ignoram colisão com o próprio casco |
+| Vassoura (`broom`) | `3` | `1, 2, 3, 4, 6, 7` *(sem a `2` nos 0,9 s da decolagem)* | Passageiros travados no assento ignoram colisão com o próprio casco. Não sente o item nas mãos de um mago. Os dois são corpos que a física não move, e prenderiam a vassoura no chão |
 | Loot físico (`loot_item`) | `4` *(+ `11` se metálico, `9` se rebocável)* | `1, 2, 3, 4, 6, 7` | Dano por impacto acima de 4 m/s |
 | Caixa compartilhada (`shared_crate`) | `4, 9` | `1, 2, 3, 4, 6, 7` | Loot rebocável do M1.4 (§7.5), ainda sem dano |
 | Carrinho de mercado (`shopping_cart`) | `4, 9, 11` | `1, 2, 3, 4, 6, 7` | Uma caixa pesada de metal, que não é loot (§7.5) |
@@ -42,7 +42,7 @@
 | Destroços da travessia (`DebrisField`) | `7` | nenhuma | `AnimatableBody3D` que giram devagar. A vassoura bate neles como em qualquer parede (§4.1) |
 | Raycast LOS Manequim (`HeadSight`) | *(consulta)* | `1, 6, 10` | Origem na **cabeça do mago** — nunca no frustum da câmera. Param o olhar a `10` e outro inimigo; o que só tem a `1`, como vidro e gelo, ele atravessa (§7.15) |
 | Raio do Ímã Caótico | *(consulta)* | `11`, e `1` para a parede | Raio de 10 m em volta de quem lança; parede no meio impede |
-| Item nas mãos (`CarryCollision`) | *(consulta)* | `1, 8` | Recua até o corpo do mago para não entrar em parede. Sem a `3`: o item passa pela vassoura |
+| Item nas mãos (`CarryCollision`) | *(consulta)* | `1, 8` | Recua até o corpo do mago para não entrar em parede. Passa por cima do que é mais baixo que o peito dele (1 m). Sem a `3`: o item passa pela vassoura |
 | Mira e gancho do guincho | *(consulta)* | `1, 9` | Alcance de 14 m a partir do nariz da vassoura; parede ou outra carga no meio impede |
 
 ---

@@ -21,7 +21,15 @@ func setup(carrier: CollisionObject3D) -> void:
 	_carrier = carrier
 
 
+## In the hands it is a body that nothing moves, so the broom must not feel it: it would hold
+## a friend's take-off down.
 func set_held(body: RigidBody3D) -> void:
+	for node: Node in _carrier.get_tree().get_nodes_in_group(&"broom"):
+		var broom: PhysicsBody3D = node as PhysicsBody3D
+		if is_instance_valid(_held):
+			broom.remove_collision_exception_with(_held)
+		if body != null:
+			broom.add_collision_exception_with(body)
 	_held = body
 	if body != null:
 		_held_aabb = bounds_of(body)
@@ -36,7 +44,9 @@ func clamp_target(chest: Vector3, desired: Vector3) -> Vector3:
 	var dir: Vector3 = to_desired / dist
 	# Raio bem alem do alvo: parede obliqua a menos de uma extensao (na
 	# normal) do alvo tambem clampaa; o clamp por plano limita t ao alvo.
-	var hit: Dictionary = _raycast(chest, chest + dir * (dist + 1.2), WORLD_MASK)
+	# Never down: there it would meet low furniture, which is no wall. lift_over() has that.
+	var ahead: Vector3 = Vector3(dir.x, maxf(dir.y, 0.0), dir.z).normalized()
+	var hit: Dictionary = _raycast(chest, chest + ahead * (dist + 1.2), WORLD_MASK)
 	if hit.is_empty():
 		return desired
 	var hit_pos: Vector3 = hit["position"]
@@ -49,6 +59,16 @@ func clamp_target(chest: Vector3, desired: Vector3) -> Vector3:
 	var plane_gap: float = (chest - hit_pos).dot(normal) \
 		- _clearance_along(normal) - WALL_MARGIN
 	return chest + dir * clampf(plane_gap / denom, 0.0, dist)
+
+
+## How far up the item goes to be over what is lower than the chest, and not in it. The cast
+## passes by what the item is in where it starts: what is taller stops it in sweep().
+func lift_over(chest: Vector3, target: Vector3) -> float:
+	var fall_m: float = chest.y + _clearance_along(Vector3.UP) - target.y
+	if fall_m <= 0.0:
+		return 0.0
+	var safe: float = _cast_safe_fraction(target + Vector3.UP * fall_m, Vector3.DOWN * fall_m)
+	return fall_m * (1.0 - safe) + WALL_MARGIN if safe < 1.0 else 0.0
 
 
 ## Movimento do item com sweep + um slide ao longo da normal de contato.
