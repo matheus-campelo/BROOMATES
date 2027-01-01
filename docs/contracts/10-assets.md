@@ -5,7 +5,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Unidades/escala:** 1 unidade = 1 metro; mago com ~1,6 m de altura (toy, cabeça grande); pivô na base do objeto (chão), frente em `-Z`. O que fica nas mãos ou se mexe por código tem o pivô no ponto em torno do qual gira: o livro na lombada, o Contrato na vara de cima.
 - **Modelos:** GLB em `assets/models/`, nome `snake_case` por categoria (`prop_crate.glb`, `module_shelf_a.glb`); silhuetas gordinhas, bordas chanfradas, smooth shading; sem texturas fotográficas nem UV complexo (palette atlas / triplanar, GDD §7).
 - **Esqueleto unificado dos magos (15–18 ossos, `BoneAttachment3D`):** sockets fixos `HatBone`, `BeardBone`, `HandR`, `HandL`, `HeadBone` (alinhado ao `HeadAnchor` de LOS do Manequim).
-- **Orçamento:** props e inimigos ≤5k triângulos (somadas as peças, porque a carga as junta), módulo de ilha ≤60k, personagem ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92, `metallic` ~0; **≤2 luzes dinâmicas com sombra por módulo**, **≤700 draw calls/vista**, **≤1,5 GB VRAM** (1080p Preset Médio). Gate of the 700: `tools/perf/draw_budget_check.gd` (CI job `draw-budget`) counts `RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in the real online world, software Vulkan, 1080p Medium; the headless surface census is not a draw count.
+- **Orçamento:** props e inimigos ≤5k triângulos (somadas as peças, porque a carga as junta), módulo de ilha ≤60k, personagem ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92, `metallic` ~0; **≤2 luzes dinâmicas com sombra por módulo**, **≤700 draw calls/vista**, **≤1,5 GB VRAM** (1080p Preset Médio). Gate of the 700: `tools/perf/draw_budget_check.gd` (CI job `draw-budget`) counts `RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in the real online world, software Vulkan, 1080p Medium; the headless surface census is not a draw count. `tools/perf/triangle_report.gd` lists the triangles of a module, model by model.
 - **Áudio (M4.7b):** todo SFX é um OGG mono de 48 kHz em `assets/audio/`, `sfx_<id>.ogg` ou, com takes, `sfx_<id>_<n>.ogg`. Sons importantes têm legenda (acessibilidade, GDD §7).
   - Quem faz é o `tools/audio/build_sfx.py` (Python 3 e ffmpeg com libvorbis): síntese própria (`sounds.py`, `broom_sounds.py`) com camadas das gravações CC0 de `tools/audio/cc0/`. Não edite o OGG à mão: mude a função e rode o script, com o id para fazer só ele.
   - **0,4 s ou mais:** −16 LUFS integrado, ±0,5.
@@ -35,6 +35,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - `sign_board.tscn` é a placa índigo com moldura de madeira, `sign_promo.tscn` a vermelha de promoção, `poster.tscn` o cartaz de papel e `post_it.tscn` o bilhete do Barnabé (`words`, §7.16).
   - Cada instância escolhe `size`, `title` e `body`. As letras tomam o maior tamanho que cabe, então não saem da borda nem se cruzam, diga a placa o que disser. Só o meio da moldura estica: os cantos ficam do mesmo tamanho.
   - `model` troca a aparência por outro GLB de uma malha só, com as quinas longe do meio, e `margin_m` é a borda livre.
+  - No Mercadinho use `market_sign.tscn` (índigo), `market_promo.tscn` (promoção) e `market_marquee.tscn` (letreiro): custam 188 triângulos cada uma, contra 1.100 das placas da Ilha-Base.
   - Placa que se procura de longe tem título com letra maiúscula de pelo menos 8 pixels a 25 m, em 1080p: cerca de 27 cm. Num título de 14 letras, são 3,8 m de placa.
   - As letras de menos de 5 pixels não são desenhadas. Cada título e cada corpo custam uma chamada; a moldura entra na malha do lugar, pelo grupo `still` (§3).
   - `tests/sign_board_tests.gd` mede as letras, o alcance e, nos dois enquadramentos do Golden Corner, se um texto cruza outro ou um altar. Placa nova de destaque entra em `HEROES`.
@@ -51,6 +52,11 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
     Preço novo pede o script de novo. `tests/loot_wear_tests.gd` reprova uma etiqueta com outro valor.
   - A cena continua editada peça por peça. Colisores, `Marker3D` e `module_connectors` não mudam.
   - Ficam de fora, com tudo o que têm dentro: nó com script (menos os do grupo `still`, §3), `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com ossos, com shape key ou com `ShaderMaterial` também, porque a malha junta perderia o que dobra e vários shaders leem a posição dela. A exceção é o `glass_stylized.tres` (M3.2), que só lê para onde a face aponta: os vidros de um módulo viram uma malha.
+  - **Alcance das peças de um módulo (`visibility_range_end`, issue 92):** uma regra só, que `tests/draw_range_tests.gd` cobra de cada cena de `scenes/world/modules/`.
+    - Peça que o `MeshMerge` junta fica sem alcance: ele solta a peça, e o valor não faria nada.
+    - Peça que fica fora da junção (poça, caixa com `ShaderMaterial`) some a 90 m, o `IslandBuilder.DRAW_RANGE_M`, porque custa uma chamada só dela.
+    - Letra some a 150 vezes o tamanho dela (`pixel_size` × `font_size` × `SignBoard.SEEN_M_PER_EM`). O `SignBoard` já faz essa conta; um `Label3D` solto a escreve na cena.
+    - Cena com script (altar, porta, armadilha) diz o próprio alcance, no `SHOW_M` dela.
   - Vidro junto some a mais de 120 m (`GLASS_SHOW_M`), quando não há outro `alcance`. Da Ilha-Base, a 330 m, ninguém o distingue, e ele custaria uma chamada por módulo. As poças de ácido e os altares somem a 90 m, e a sombra de um altar a 30 m.
   - Peça que um script ou um `RemoteTransform3D` move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
   - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.

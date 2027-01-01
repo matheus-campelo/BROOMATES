@@ -44,6 +44,7 @@ func _run_all() -> void:
 	NightPoolTests.new().run(_assert_equal)
 	LootWearTests.new().run(self, _assert_equal)
 	await IslandModuleTests.new().run(self, _assert_equal)
+	DrawRangeTests.run(_assert_equal)
 	await IslandBuilderTests.new().run(self, _assert_equal)
 	MeshMergeTests.new().run(self, _assert_equal)
 	await SignBoardTests.run(self, _assert_equal)

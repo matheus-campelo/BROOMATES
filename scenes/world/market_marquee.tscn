@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/sign_promo.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/market_marquee.glb" id="2"]
+
+[node name="MarketMarquee" instance=ExtResource("1")]
+model = ExtResource("2")
+margin_m = 0.3
+
+[node name="Title" parent="." index="1"]
+modulate = Color(1, 0.94, 0.78, 1)
+outline_modulate = Color(0.42, 0.12, 0.1, 1)
+outline_size = 14
