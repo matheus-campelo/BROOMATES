@@ -31,6 +31,7 @@ var _variant_materials: Array = []  # por alvo: [null, P2, P3, P4] prontos
 var _variant: int = 0
 var _asset_failed: bool = false
 var _life_rig: WizardLifeRig = null
+var _face: WizardFace = null
 ## Only once in the tree: a wizard that never enters it would leave this one behind.
 @onready var _worn: WornPieces = WornPieces.new()
 @onready var _animator: WizardAnimator = $AnimationPlayer
@@ -73,6 +74,7 @@ func update_animation(delta: float, horizontal_speed: float, grounded: bool,
 	if _life_rig != null:
 		_life_rig.feed(delta, global_position, global_rotation.y, horizontal_speed,
 			grounded, hold_weight, seated, tumbled)
+		_face.feed(delta, grounded, vertical_velocity, hold_weight == 2, tumbled, seated)
 
 
 func play_tumble(duration: float) -> void:
@@ -148,6 +150,7 @@ func _build_model() -> void:
 	_life_rig = WizardLifeRig.new()
 	add_child(_life_rig)
 	_life_rig.setup(_skeleton, float(get_instance_id() % 628) / 100.0)
+	_face = WizardFace.new(_skeleton)
 	if _variant != 0:
 		_apply_model_variant()
 
@@ -223,6 +226,7 @@ func _apply_model_variant() -> void:
 		var ready: Array[Material] = _variant_materials[index] as Array[Material]
 		_variant_meshes[index].set_surface_override_material(
 			_variant_surfaces[index], ready[_variant])
+		WizardPalette.set_hat_variant(_variant_meshes[index], _variant)
 	if _variant != 0 and _variant_meshes.is_empty():
 		push_error("WizardVisual: variante %s nao alcancou nenhuma "
 			% WizardPalette.variant_name(_variant)

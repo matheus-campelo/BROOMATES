@@ -6,7 +6,7 @@ extends RefCounted
 ## pixels na thread principal. P1 e o atlas original (sem override).
 ## Cada variante tem matiz + valor proprios equalizados (Onda 3: P3
 ## ambar escuro/contornado e P4 verde fundo, sem o amarelo lavado nem o
-## verde neon da Onda 1; escada curta P1<P2~P4<P3) e emblema de costas
+## verde neon da Onda 1; escada curta P1~P2<P4<P3) e emblema de costas
 ## com FORMA propria (circulo/triangulo/
 ## losango/quadrado), p/ leitura de costas, a 25 m e daltonismo: a cor
 ## nunca e o unico canal de identidade entre jogadores.
@@ -14,6 +14,9 @@ extends RefCounted
 const VARIANT_COUNT: int = 4
 const VARIANT_NAMES: Array[String] = ["P1 azul", "P2 vermelho", "P3 amarelo", "P4 verde"]
 const EMBLEM_SHAPES: Array[String] = ["circulo", "triangulo", "losango", "quadrado"]
+## Shape keys of the hat a wizard comes with: a silhouette for each player, which tells
+## them apart from any side without the colour. Player 1 wears the hat as modelled.
+const HAT_SHAPES: Array[StringName] = [&"", &"hat_needle", &"hat_flat", &"hat_rolled"]
 # Matiz alvo (0..1) do manto/chapeu; -1 = atlas original P1 (teal-azul).
 const TARGET_HUES: Array[float] = [-1.0, 0.0, 0.10, 0.35]
 # (matiz-fonte do atlas, 0.547, vive no shader)
@@ -125,6 +128,14 @@ static func set_emblem_variant(emblem: Node3D, variant: int) -> void:
 		var shape: Node3D = emblem.get_node_or_null("Emblem%d" % index) as Node3D
 		if shape != null:
 			shape.visible = index == variant
+
+
+## Does nothing to a piece of the wizard without these shapes.
+static func set_hat_variant(piece: MeshInstance3D, variant: int) -> void:
+	for player: int in range(1, VARIANT_COUNT):
+		var shape: int = piece.find_blend_shape_by_name(HAT_SHAPES[player])
+		if shape >= 0:
+			piece.set_blend_shape_value(shape, float(player == variant))
 
 
 ## Forma da variante sobre contorno escuro 16% maior: o amarelo (e

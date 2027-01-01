@@ -15,6 +15,7 @@ const CLOSED_SCALE: float = 0.3
 const SWAY_RAD: float = 0.09
 const SWAY_RAD_PER_S: float = 2.6
 const CORD_FROM: Vector3 = Vector3(0.2, 1.15, 0.12)
+## Each cord is tied to the point of the hat nearest to this one: every hat has another brim.
 const CORD_TO: Vector3 = Vector3(0.72, 2.32, 0.66)
 
 var _is_open: bool = false
@@ -32,12 +33,6 @@ static func of(wizard: Node) -> HatParachute:
 
 func _ready() -> void:
 	visible = false
-	for cord: MeshInstance3D in _cords.get_children():
-		var side: Vector3 = Vector3(signf(cord.position.x), 1.0, signf(cord.position.z))
-		var from: Vector3 = CORD_FROM * side
-		var way: Vector3 = CORD_TO * side - from
-		cord.transform = Transform3D(Basis(Quaternion(Vector3.UP, way.normalized()))
-				.scaled_local(Vector3(1.0, way.length(), 1.0)), from + way * 0.5)
 
 
 func _process(_delta: float) -> void:
@@ -75,5 +70,25 @@ func _unpack() -> void:
 	hat.visible = true
 	hat.scale = Vector3.ONE * HAT_SCALE
 	_canopy.add_child(hat)
+	_tie_cords(hat)
 	_visual.set_cosmetic_visible(WizardCosmetics.SLOT_HAT, false)
 	visible = true
+
+
+func _tie_cords(hat: Node3D) -> void:
+	var points: PackedVector3Array = []
+	for part: MeshInstance3D in hat.find_children("*", "MeshInstance3D", true, false):
+		var shaped: Mesh = part.mesh if part.get_blend_shape_count() == 0 \
+				else part.bake_mesh_from_current_blend_shape_mix()
+		points.append_array(global_transform.affine_inverse() * part.global_transform * shaped.get_faces())
+	for cord: MeshInstance3D in _cords.get_children():
+		var side: Vector3 = Vector3(signf(cord.position.x), 1.0, signf(cord.position.z))
+		var corner: Vector3 = CORD_TO * side
+		var tied: Vector3 = points[0]
+		for point: Vector3 in points:
+			if corner.distance_squared_to(point) < corner.distance_squared_to(tied):
+				tied = point
+		var from: Vector3 = CORD_FROM * side
+		var way: Vector3 = tied - from
+		cord.transform = Transform3D(Basis(Quaternion(Vector3.UP, way.normalized()))
+				.scaled_local(Vector3(1.0, way.length(), 1.0)), from + way * 0.5)

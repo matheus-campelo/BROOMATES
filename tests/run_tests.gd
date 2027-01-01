@@ -26,6 +26,7 @@ func _run_all() -> void:
 	await _run_group("contracts+camera", _group_contracts_and_camera)
 	await _run_group("camera-boom", _group_camera_boom)
 	await _run_group("wizard-visual", _group_wizard_visual)
+	await _run_group("wizard-looks", _group_wizard_looks)
 	await _run_group("tumble+reattach", _group_tumble_and_reattach)
 	await _run_group("hands-heavy", _group_hands_heavy)
 	await _run_group("capsule-isolation", _group_capsule_isolation)
@@ -84,6 +85,12 @@ func _group_wizard_visual(world: Node3D) -> void:
 	var visual_tests: WizardVisualTests = WizardVisualTests.new()
 	await visual_tests.run(self, world)
 	_absorb(visual_tests.passed, visual_tests.failed)
+
+
+func _group_wizard_looks(world: Node3D) -> void:
+	var looks_tests: WizardLooksTests = WizardLooksTests.new()
+	await looks_tests.run(self, world)
+	_absorb(looks_tests.passed, looks_tests.failed)
 
 
 func _group_tumble_and_reattach(world: Node3D) -> void:
