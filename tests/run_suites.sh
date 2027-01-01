@@ -37,8 +37,8 @@ elif [ "$#" -gt 0 ]; then
 fi
 [ "$list_only" -eq 1 ] || [ -n "${GODOT:-}" ] || usage
 
-# Prints the "path<TAB>green" of this part, longest first, or exits 1 naming each suite
-# with no green line.
+# Prints the "path<TAB>games<TAB>green" of this part, longest first, or exits 1 naming each
+# suite with no green line. Games is "group" for a suite that opens up to four games.
 discover="$(mktemp)"
 if ! python3 - "$discover" "$part" "$parts" "${wanted[@]}" <<'PY'
 import os, re, sys
@@ -69,27 +69,21 @@ for path in files:
         meta[path]["seconds"] = int(seconds.group(1))
 by_class = {item["class"]: path for path, item in meta.items() if item["class"]}
 
-def reaches_scene_tree(path, seen=None):
-    seen = seen or set()
-    if path in seen:
-        return False
-    seen.add(path)
-    parent = meta[path]["extends"]
-    if parent == "SceneTree":
-        return True
-    if parent in by_class:
-        return reaches_scene_tree(by_class[parent], seen)
-    if parent and parent.startswith("res://"):
-        rel = parent[len("res://"):]
-        if rel in meta:
-            return reaches_scene_tree(rel, seen)
-    return False
+def bases(path):
+    """Everything the script extends, by class name, up to the engine's own class."""
+    found_bases = []
+    while path in meta and meta[path]["extends"] not in found_bases:
+        parent = meta[path]["extends"]
+        found_bases.append(parent)
+        path = (parent or "").removeprefix("res://")
+        path = by_class.get(parent, path)
+    return found_bases
 
 problems = []
 found = []
 for path in files:
     item = meta[path]
-    if not reaches_scene_tree(path) or item["abstract"]:
+    if "SceneTree" not in bases(path) or item["abstract"]:
         continue
     if len(item["greens"]) != 1 or item["greens"][0] == "":
         problems.append(path)
@@ -115,7 +109,8 @@ for path in sorted(found, key=lambda path: (-meta[path]["seconds"], path)):
 
 with open(out_path, "w", encoding="utf-8") as out:
     for path in mine:
-        out.write(f"{path}\t{meta[path]['greens'][0]}\n")
+        games = "group" if "GamesCheck" in bases(path) else "one"
+        out.write(f"{path}\t{games}\t{meta[path]['greens'][0]}\n")
 PY
 then
   rm -f "$discover"
@@ -142,7 +137,8 @@ run_suite() { # <script> <green line>; leaves its row of the table in $results
   name="$(basename "$1" .gd)"
   log="$logs/$name.log"
   begun="$EPOCHSECONDS"
-  XDG_DATA_HOME="$results/$name" timeout "$limit" \
+  # In the foreground, so that whoever measures or stops this run's process group has the game too.
+  XDG_DATA_HOME="$results/$name" timeout --foreground "$limit" \
     "$GODOT" --headless --path . --script "res://$1" >"$log" 2>&1
   code=$?
   if [ "$code" -eq 124 ]; then
@@ -176,7 +172,8 @@ for suite in "${suites[@]}"; do
   while [ "$(jobs -rp | wc -l)" -ge "${AT_ONCE:-4}" ]; do
     wait -n
   done
-  run_suite "${suite%%$'\t'*}" "${suite#*$'\t'}" &
+  IFS=$'\t' read -r script _ green <<<"$suite"
+  run_suite "$script" "$green" &
 done
 wait
 rows=("$results"/*.row)

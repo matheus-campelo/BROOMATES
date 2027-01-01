@@ -57,17 +57,12 @@ jobs:
             exit 1
           fi
 
-      - &import
-        name: Import project & validate scene/resource integrity
+      - name: Import project & validate scene/resource integrity
         timeout-minutes: 10
-        run: |
-          set -o pipefail
-          /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64 \
-            --headless --path . --import --quit 2>&1 | tee /tmp/godot_import.log
-          if grep -E "^(ERROR:|SCRIPT ERROR:)" /tmp/godot_import.log; then
-            echo "::error::Godot import reported errors."
-            exit 1
-          fi
+        env: &checks-env
+          GODOT_DIR: /tmp/godot-4.7.2
+          CHECKS_CACHE: /tmp/checks
+        run: tools/check.sh import
 
       # Some faults only exist in an exported game, where no suite runs: the script
       # opens the build it made and fails if its log has an error.
@@ -90,6 +85,7 @@ jobs:
           name: godot-build-logs
           path: |
             /tmp/*.log
+            builds/import.log
             builds/work/*.log
           if-no-files-found: ignore
           retention-days: 7
@@ -111,7 +107,22 @@ jobs:
       - *godot-cache
       - *godot
       - *wizard-model
-      - *import
+
+      # The job above always imports from nothing. Here an import of the very same files, made by
+      # an earlier run or kept by main, is as good; tools/check.sh decides whether it still is.
+      - &kept-import
+        name: Get the kept import
+        uses: actions/cache@v4
+        with:
+          path: /tmp/checks/import
+          key: import-${{ hashFiles('project.godot', 'assets/**', 'addons/**', '**/*.import', '**/*.uid') }}
+          restore-keys: import-
+
+      - &import
+        name: Bring the import up to date
+        timeout-minutes: 10
+        env: *checks-env
+        run: tools/check.sh import
 
       - name: Run this part of the game suites
         timeout-minutes: 25
@@ -126,6 +137,7 @@ jobs:
           name: godot-test-logs-${{ matrix.part }}
           path: |
             /tmp/*.log
+            builds/import.log
             builds/suites/*.log
           if-no-files-found: ignore
           retention-days: 7
@@ -143,6 +155,7 @@ jobs:
       - *godot-cache
       - *godot
       - *wizard-model
+      - *kept-import
       - *import
 
       - name: Install the software Vulkan driver and a virtual screen
@@ -152,24 +165,18 @@ jobs:
 
       - name: Count the draw calls of the home pad and the island
         timeout-minutes: 10
-        env:
-          GODOT: /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64
+        env: *checks-env
         run: |
           set -o pipefail
-          xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
-            --resolution 1920x1080 --rendering-driver vulkan --rendering-method forward_plus \
-            -s res://tools/perf/draw_budget_check.gd 2>&1 | tee /tmp/draw_budget.log
+          tools/check.sh draw-calls 2>&1 | tee /tmp/draw_budget.log
           grep -q "^DRAW PASS$" /tmp/draw_budget.log
 
       - name: The gate must fail a view pushed over the limit
         timeout-minutes: 10
-        env:
-          GODOT: /tmp/godot-4.7.2/Godot_v4.7.2-stable_linux.x86_64
+        env: *checks-env
         run: |
           set +e
-          xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . \
-            --resolution 1920x1080 --rendering-driver vulkan --rendering-method forward_plus \
-            -s res://tools/perf/draw_budget_check.gd -- --push-over-budget > /tmp/draw_budget_push.log 2>&1
+          tools/check.sh draw-calls --push-over-budget > /tmp/draw_budget_push.log 2>&1
           code=$?
           grep "^DRAW FAIL" /tmp/draw_budget_push.log || { echo "::error::pushed view did not fail"; exit 1; }
           [ "$code" -eq 1 ] || { echo "::error::pushed view exit code $code, expected 1"; exit 1; }
@@ -181,5 +188,6 @@ jobs:
           name: draw-budget-logs
           path: |
             /tmp/*.log
+            builds/import.log
           if-no-files-found: ignore
           retention-days: 7
