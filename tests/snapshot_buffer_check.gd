@@ -1,4 +1,4 @@
-extends RoomCheck # order: 20 # green: ^SNAPSHOT BUFFER SUMMARY: [1-9][0-9]* passed, 0 failed
+extends RoomCheck # seconds: 5 # green: ^SNAPSHOT BUFFER SUMMARY: [1-9][0-9]* passed, 0 failed
 ## What SnapshotBuffer shows between, past and without packets, on made-up arrivals.
 ## Intent: docs/CONTRACTS.md 7.1 (100 ms behind, at most 250 ms without news, a slower
 ## route re-delays, and a starved body goes on turning as in its last two packets).

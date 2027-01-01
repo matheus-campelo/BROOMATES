@@ -1,4 +1,4 @@
-extends LootGamesCheck # order: 35 # green: ^NIGHT SALE SUMMARY: [1-9][0-9]* passed, 0 failed
+extends LootGamesCheck # seconds: 52 # green: ^NIGHT SALE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players and then a third sell what they brought home, for three nights and one
 ## more: they lose coins to a bad fall, choose the page to keep, get their stamps, buy a
 ## broom, pay the quota and at last miss one.

@@ -1,4 +1,4 @@
-extends BroomGamesCheck # order: 34 # green: ^EXPEDITION SUMMARY: [1-9][0-9]* passed, 0 failed
+extends BroomGamesCheck # seconds: 156 # green: ^EXPEDITION SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players fly the trip of the night, out to the island and back, and close it.
 ## Intent: docs/PROGRESS.md M2.3 "grupo spawna na Ilha-Base, voa ate a ilha, pousa com
 ## ancora automatica e volta; travessia de 45-60s com aneis de corrente", and

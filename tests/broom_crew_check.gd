@@ -1,4 +1,4 @@
-extends BroomGamesCheck # order: 27 # green: ^BROOM CREW SUMMARY: [1-9][0-9]* passed, 0 failed
+extends BroomGamesCheck # seconds: 83 # green: ^BROOM CREW SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Three players, then four: the seats that the bigger groups have, a landing that
 ## throws them all off, and two who drop out in the air and come back.
 ## Intent: docs/PROGRESS.md M1.3 "grupos de 2, 3 e 4 embarcam com a divisao

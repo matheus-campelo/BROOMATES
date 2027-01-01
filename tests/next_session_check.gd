@@ -1,4 +1,4 @@
-extends "res://tests/hub_terminals_check.gd" # order: 67 # green: ^NEXT SESSION SUMMARY: [1-9][0-9]* passed, 0 failed
+extends "res://tests/hub_terminals_check.gd" # seconds: 38 # green: ^NEXT SESSION SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The host closes the game and opens it another day, and two guests come back in the other
 ## order: each wears what they wore, whatever became of it that night, and can lose it again.
 ## Intent: docs/PROGRESS.md M3.11 ("cosméticos persistem no save (§8), voam no tombo") for

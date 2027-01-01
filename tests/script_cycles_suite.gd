@@ -1,4 +1,4 @@
-extends SceneTree # green: script cycles green: [0-9]+ loops
+extends SceneTree # seconds: 5 # green: script cycles green: [0-9]+ loops
 ## Fails on a reference loop between scripts that is new, a script that joins one, or a
 ## baseline loop that no longer matches the code. Today's loops: tests/script_cycles_baseline.txt.
 ## Loops are groups of GDScript files under scenes/, autoload/ and data/ that name each other.

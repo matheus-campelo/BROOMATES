@@ -1,4 +1,4 @@
-extends BroomGamesCheck # order: 24 # green: ^BROOM SYNC SUMMARY: [1-9][0-9]* passed, 0 failed
+extends BroomGamesCheck # seconds: 37 # green: ^BROOM SYNC SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players share the broom, and a third finds them flying.
 ## Intent: docs/PROGRESS.md M1.3 "divisao eixo/verbo do GDD 3.2, incluindo troca de
 ## assento em voo; passageiros travam no assento; clientes interpolam a vassoura",

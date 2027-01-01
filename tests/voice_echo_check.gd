@@ -1,4 +1,4 @@
-extends VoiceGamesCheck # order: 39 # green: ^VOICE ECHO SUMMARY: [1-9][0-9]* passed, 0 failed
+extends VoiceGamesCheck # seconds: 43 # green: ^VOICE ECHO SUMMARY: [1-9][0-9]* passed, 0 failed
 ## A friend talks to a wizard with open speakers, in two real games on this computer:
 ## this process hosts and has the speakers.
 ## Intent: docs/PROGRESS.md M2.20 (with open speakers a friend's voice does not go

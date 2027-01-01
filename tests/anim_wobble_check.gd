@@ -1,4 +1,4 @@
-extends SceneTree # order: 53 # green: ^WOBBLE SUMMARY: [1-9][0-9]* passed, 0 failed
+extends SceneTree # seconds: 22 # green: ^WOBBLE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## The wizard moves loosely (issue 81): his arms hang and bend, he tips over the foot he
 ## stands on, bounces with each step and throws his hands up in the air, in moves that are
 ## large and never tremble. Played with the real controls, read from the pose that is drawn.

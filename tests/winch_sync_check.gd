@@ -1,4 +1,4 @@
-extends BroomGamesCheck # order: 31 # green: ^WINCH SYNC SUMMARY: [1-9][0-9]* passed, 0 failed
+extends BroomGamesCheck # seconds: 71 # green: ^WINCH SYNC SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players fly the broom: the guest hooks a crate and they tow it, then they hoist
 ## another one through a shop's torn roof. Then four, for the horn.
 ## Intent: docs/PROGRESS.md M1.4 "operador dispara, engata alvo da layer winch_target,

@@ -1,4 +1,4 @@
-extends BroomYardCheck # order: 25 # green: ^BROOM PULLS SUMMARY: [1-9][0-9]* passed, 0 failed
+extends BroomYardCheck # seconds: 22 # green: ^BROOM PULLS SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two riders pull one broom: opposed diagonals and split cardinals, on real physics.
 ## Intent: the headless tests that docs/PROGRESS.md M2.0a lists. Two axes together make
 ## the four straight ways and one alone never does, cancelling hovers without a spiral,

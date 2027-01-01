@@ -1,4 +1,4 @@
-extends EnemyGamesCheck # order: 63 # green: ^RIFT SHADOW SUMMARY: [1-9][0-9]* passed, 0 failed
+extends EnemyGamesCheck # seconds: 41 # green: ^RIFT SHADOW SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players still on the island when the raid clock ends: the Rift Shadow comes, the same
 ## in every game, straight through the walls, and only light slows it down.
 ## Intent: docs/GDD.md 5.1 ("surge quando o relógio zera; atravessa paredes devagar forçando

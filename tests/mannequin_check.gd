@@ -1,4 +1,4 @@
-extends EnemyGamesCheck # order: 62 # green: ^MANNEQUIN SUMMARY: [1-9][0-9]* passed, 0 failed
+extends EnemyGamesCheck # seconds: 35 # green: ^MANNEQUIN SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players and the shop mannequin on the island of the night: only the eyes of a head
 ## freeze it, in every game alike, and whoever it reaches from behind is grabbed and thrown.
 ## Intent: docs/GDD.md 5.1 ("imóvel enquanto qualquer mago tiver linha de visão direta da

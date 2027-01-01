@@ -1,4 +1,4 @@
-extends SceneTree # order: 8 # green: ^P2_VERBS_SEAT: PASS
+extends SceneTree # seconds: 12 # green: ^P2_VERBS_SEAT: PASS
 ## Prova focada Onda 3 (arquitetura + verbos P2): P2 e o mesmo
 ## WizardPlayer com perfil p2_* (sem driver na arena, fisica propria),
 ## agacha ([.]) e agarra/solta ([,]) pelo arbitro unico sem ler o E/F

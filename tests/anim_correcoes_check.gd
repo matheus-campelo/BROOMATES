@@ -1,4 +1,4 @@
-extends SceneTree # order: 4 # green: ^CORRECOES SUMMARY: [1-9][0-9]* passed, 0 failed
+extends SceneTree # seconds: 4 # green: ^CORRECOES SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Correcoes Nota 10 da animacao: crouch_idle vivo, cotovelo em fase
 ## (medicao), patinagem minima documentada, max_deg como teto de saida,
 ## prioridade carry em crouch/ar/pouso, respiracao sem cancelamento

@@ -1,4 +1,4 @@
-extends NightCheck # order: 70 # green: ^RADIO SUMMARY: [1-9][0-9]* passed, 0 failed
+extends NightCheck # seconds: 54 # green: ^RADIO SUMMARY: [1-9][0-9]* passed, 0 failed
 ## A night with Rádio Fenda FM on: its boards at home, what it announces on the way, halfway
 ## through the raid and in the last minute before the storm (also docs/PROGRESS.md M4.7a, issue 84),
 ## in captions too, and Barnabé's notes on the walls.

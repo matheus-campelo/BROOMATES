@@ -1,4 +1,4 @@
-extends SceneTree # green: ^CARGO FEEDBACK PASS$
+extends SceneTree # seconds: 6 # green: ^CARGO FEEDBACK PASS$
 ## Issues 98 and 96: a whole load spilling reads once, and the loss says it is money.
 
 const BROOM: PackedScene = preload("res://scenes/vehicles/broom.tscn")

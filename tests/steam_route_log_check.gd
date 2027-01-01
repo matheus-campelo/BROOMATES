@@ -1,4 +1,4 @@
-extends RoomCheck # order: 44 # green: ^STEAM LOG SUMMARY: [1-9][0-9]* passed, 0 failed
+extends RoomCheck # seconds: 5 # green: ^STEAM LOG SUMMARY: [1-9][0-9]* passed, 0 failed
 ## What the game writes in its log about each Steam connection. Steam is not here:
 ## the readings have the shape and the values that the relay gave in the M1.0 spike
 ## (docs/CONTRACTS.md 7.1).

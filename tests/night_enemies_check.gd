@@ -1,4 +1,4 @@
-extends EnemyGamesCheck # order: 61 # green: ^NIGHT ENEMIES SUMMARY: [1-9][0-9]* passed, 0 failed
+extends EnemyGamesCheck # seconds: 23 # green: ^NIGHT ENEMIES SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Two players and the enemies that the night itself puts on the island: both games show the
 ## same ones, a pigeon steals from the guest and the inspector stamps the guest. What the
 ## mannequin does is in mannequin_check.

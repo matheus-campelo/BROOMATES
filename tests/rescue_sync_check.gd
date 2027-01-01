@@ -1,4 +1,4 @@
-extends BroomGamesCheck # order: 33 # green: ^RESCUE SYNC SUMMARY: [1-9][0-9]* passed, 0 failed
+extends BroomGamesCheck # seconds: 72 # green: ^RESCUE SYNC SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Three players: one pulls another up from a tumble. That one falls into the pit with a
 ## crate and comes back on the broom for the group's money. Then the other two fly there
 ## and hoist the same one for free.

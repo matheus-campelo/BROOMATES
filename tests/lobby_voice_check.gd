@@ -1,4 +1,4 @@
-extends VoiceGamesCheck # order: 40 # green: ^LOBBY VOICE SUMMARY: [1-9][0-9]* passed, 0 failed
+extends VoiceGamesCheck # seconds: 39 # green: ^LOBBY VOICE SUMMARY: [1-9][0-9]* passed, 0 failed
 ## Issue 100: after choosing push-to-talk by gamepad, name its button, not the keyboard key.
 ## Players talk in the lobby of real games on this computer, and go on talking into the
 ## match: this process hosts and two guests are in the room.

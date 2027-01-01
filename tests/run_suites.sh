@@ -1,39 +1,50 @@
 #!/usr/bin/env bash
 # Usage: GODOT=<the pinned Godot> tests/run_suites.sh [<part> <parts>]
+#        GODOT=<the pinned Godot> tests/run_suites.sh <suite.gd>...
 #        tests/run_suites.sh --list [<part> <parts>]
 # Finds the suites from the files. A suite is a script under tests/ or scenes/
 # whose base is SceneTree and that is not @abstract. Each suite carries its
 # green line on the extends line (`# green: <regex>`). A suite file with no
-# green line fails this runner, so none is skipped. `# order: N` keeps today's
-# order; a new suite with no order number runs after those, by path.
+# green line fails this runner, so none is skipped. `# seconds: N` is how long the
+# suite takes on GitHub, as the table of a run prints it: the parts are evened out by
+# it and the longest suites start first. A wrong number only makes a run slower.
 #
-# CI runs every part at once, each on a computer of its own. The suites play in real
-# time with up to four games each: side by side on one computer they would take each
-# other's processor, ports, player numbers (LocalIdentity) and files in user://.
+# Suites mostly wait for the game's own clock, so AT_ONCE of them (4) run side by side.
+# Each has files of its own in user:// and rooms on ports nobody else has.
 set -uo pipefail
 cd "$(dirname "$0")/.."
+
+usage() {
+  sed -n '2,4s/^# //p' tests/run_suites.sh >&2
+  echo "Parts count from 0." >&2
+  exit 2
+}
 
 list_only=0
 if [ "${1:-}" = "--list" ]; then
   list_only=1
   shift
 fi
-part="${1:-0}"
-parts="${2:-1}"
-if [ "$list_only" -eq 0 ] && { [ -z "${GODOT:-}" ] || [ "$part" -ge "$parts" ]; }; then
-  echo "Usage: GODOT=<the pinned Godot> tests/run_suites.sh [<part> <parts>], parts from 0" >&2
-  exit 2
+wanted=()
+part=0
+parts=1
+if [[ "${1:-}" == *.gd ]]; then
+  wanted=("$@")
+elif [ "$#" -gt 0 ]; then
+  [[ "$#" -eq 2 && "$1" =~ ^[0-9]+$ && "$2" =~ ^[0-9]+$ && "$1" -lt "$2" ]] || usage
+  part="$1"
+  parts="$2"
 fi
-if [ "$part" -ge "$parts" ]; then
-  echo "Usage: tests/run_suites.sh --list [<part> <parts>], parts from 0" >&2
-  exit 2
-fi
+[ "$list_only" -eq 1 ] || [ -n "${GODOT:-}" ] || usage
 
-# Prints "path<TAB>green" in run order, or exits 1 naming each suite with no green line.
+# Prints the "path<TAB>green" of this part, longest first, or exits 1 naming each suite
+# with no green line.
 discover="$(mktemp)"
-if ! python3 - "$discover" <<'PY'
+if ! python3 - "$discover" "$part" "$parts" "${wanted[@]}" <<'PY'
 import os, re, sys
-out_path = sys.argv[1]
+out_path, part, parts = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+wanted = [os.path.normpath(path) for path in sys.argv[4:]]
+NEW_SUITE_SECONDS = 30
 roots = ["tests", "scenes"]
 files = []
 for root in roots:
@@ -51,11 +62,11 @@ for path in files:
         "extends": extends.group(1).strip('"') if extends else None,
         "abstract": bool(re.search(r"^@abstract\b", body, re.M)),
         "greens": [line.strip() for line in re.findall(r"# green: (.*)", body)],
-        "order": None,
+        "seconds": NEW_SUITE_SECONDS,
     }
-    order = re.search(r"# order: (\d+)", body)
-    if order:
-        meta[path]["order"] = int(order.group(1))
+    seconds = re.search(r"# seconds: (\d+)", body)
+    if seconds:
+        meta[path]["seconds"] = int(seconds.group(1))
 by_class = {item["class"]: path for path, item in meta.items() if item["class"]}
 
 def reaches_scene_tree(path, seen=None):
@@ -89,14 +100,21 @@ if problems:
         print(f"{path}: suite file has no green line", file=sys.stderr)
     sys.exit(1)
 
-def sort_key(path):
-    order = meta[path]["order"]
-    if order is None:
-        return (1, 0, path)
-    return (0, order, path)
+for path in wanted:
+    if path not in found:
+        sys.exit(f"{path}: not a suite")
+
+# The longest suite left always goes to the part with the least to do.
+loads = [0] * parts
+mine = []
+for path in sorted(found, key=lambda path: (-meta[path]["seconds"], path)):
+    lightest = loads.index(min(loads))
+    loads[lightest] += meta[path]["seconds"]
+    if path in wanted or (not wanted and lightest == part):
+        mine.append(path)
 
 with open(out_path, "w", encoding="utf-8") as out:
-    for path in sorted(found, key=sort_key):
+    for path in mine:
         out.write(f"{path}\t{meta[path]['greens'][0]}\n")
 PY
 then
@@ -107,23 +125,26 @@ mapfile -t suites < "$discover"
 rm -f "$discover"
 
 if [ "$list_only" -eq 1 ]; then
-  for ((index = part; index < ${#suites[@]}; index += parts)); do
-    printf '%s\n' "${suites[index]}"
-  done
+  printf '%s\n' "${suites[@]}"
   exit 0
 fi
 
 # Below the limit of the CI step, so that a suite that hangs is still named.
 limit=10m
-logs=builds/suites
+logs="$PWD/builds/suites"
+results="$(mktemp -d)"
+trap 'rm -rf "$results"' EXIT
 
 # A suite is green only if it ends well, prints no error of its own and prints its line.
 # Nothing is run again: a retry would hide a real flake.
-run_suite() { # <script> <green line>; leaves in `problem` what went wrong
-  local log="$logs/$(basename "$1" .gd).log"
-  timeout "$limit" "$GODOT" --headless --path . --script "res://$1" 2>&1 | tee "$log"
-  local code="${PIPESTATUS[0]}"
-  problem=""
+run_suite() { # <script> <green line>; leaves its row of the table in $results
+  local name log code begun problem=""
+  name="$(basename "$1" .gd)"
+  log="$logs/$name.log"
+  begun="$EPOCHSECONDS"
+  XDG_DATA_HOME="$results/$name" timeout "$limit" \
+    "$GODOT" --headless --path . --script "res://$1" >"$log" 2>&1
+  code=$?
   if [ "$code" -eq 124 ]; then
     problem+=", still running after $limit"
   elif [ "$code" -ne 0 ]; then
@@ -140,21 +161,29 @@ run_suite() { # <script> <green line>; leaves in `problem` what went wrong
     problem+=", no green summary line"
   fi
   problem="${problem#, }"
+  echo "| $1 | $((EPOCHSECONDS - begun)) | ${problem:-passed} |" >"$results/$name.row"
+  # One suite at a time, or the lines of two would mix.
+  {
+    flock 9
+    echo "== $1"
+    cat "$log"
+    [ -z "$problem" ] || echo "::error file=$1,title=$1::$problem"
+  } 9>"$results/printing"
 }
 
 mkdir -p "$logs"
-table=("| Suite | Seconds | Result |" "| --- | --- | --- |")
-failed=0
-for ((index = part; index < ${#suites[@]}; index += parts)); do
-  script="${suites[index]%%$'\t'*}"
-  echo "== $script"
-  SECONDS=0
-  run_suite "$script" "${suites[index]#*$'\t'}"
-  if [ -n "$problem" ]; then
-    failed=1
-    echo "::error file=$script,title=$script::$problem"
-  fi
-  table+=("| $script | $SECONDS | ${problem:-passed} |")
+for suite in "${suites[@]}"; do
+  while [ "$(jobs -rp | wc -l)" -ge "${AT_ONCE:-4}" ]; do
+    wait -n
+  done
+  run_suite "${suite%%$'\t'*}" "${suite#*$'\t'}" &
 done
-printf '%s\n' "${table[@]}" | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
-exit "$failed"
+wait
+rows=("$results"/*.row)
+{
+  echo "| Suite | Seconds | Result |"
+  echo "| --- | --- | --- |"
+  sort -t'|' -k3,3nr "${rows[@]}"
+} | tee -a "${GITHUB_STEP_SUMMARY:-/dev/null}"
+# Every suite must have left a row, and every row must say it passed.
+[ "${#rows[@]}" -eq "${#suites[@]}" ] && ! grep -qv '| passed |$' "${rows[@]}"
