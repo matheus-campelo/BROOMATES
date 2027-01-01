@@ -97,9 +97,13 @@ func _a_late_sentence_catches_up() -> void:
 	await _until(func() -> bool: return _probe.listeners(1) == [0])
 	await _wait(0.5)
 	var late: float = _kept_sec()
-	await _until(func() -> bool: return _kept_sec() < 0.2)
-	print("sound waiting to be heard: ", late, " then ", _kept_sec())
-	_equal([late > 0.3, _kept_sec() < 0.2], [true, true], "a sentence that started late catches up while it is said")
+	var behind: float = _sound_behind_sec()
+	# What the game alone keeps waiting, as on a sound card, which a busy computer does not slow.
+	var kept: Callable = func() -> float: return _kept_sec() - (_sound_behind_sec() - behind)
+	await _until(func() -> bool: return kept.call() < 0.2)
+	var caught_up: float = kept.call()
+	print("sound waiting to be heard: ", late, " then ", caught_up, ", sound clock behind by ", _sound_behind_sec() - behind)
+	_equal([late > 0.3, caught_up < 0.2], [true, true], "a sentence that started late catches up while it is said")
 
 
 func _somebody_arrives_in_the_middle_of_a_sentence() -> void:
@@ -224,3 +228,16 @@ func _travel_deg(bones: Array[StringName]) -> Array:
 func _kept_sec() -> float:
 	var playback: AudioStreamPlaybackOpus = _probe.voice_of(1)._speaker.audio_stream_playback_opus
 	return playback.queue_length_frames() / float(VoiceMicrophone.SAMPLE_RATE) if playback != null else 0.0
+
+
+## Seconds between the clock of this computer and that of the sound in this sentence. Headless,
+## Godot rests for a whole buffer after each mix, however long the mix took: on a busy computer
+## its sound was measured 5% slow, and all that it did not play stays in the queue.
+func _sound_behind_sec() -> float:
+	var playback: AudioStreamPlaybackOpus = _probe.voice_of(1)._speaker.audio_stream_playback_opus
+	if playback == null:
+		return 0.0
+	AudioServer.lock()  # a mix between the two readings would count as sound not played
+	var played: float = playback.get_playback_position() + AudioServer.get_time_since_last_mix()
+	AudioServer.unlock()
+	return Time.get_ticks_usec() / 1_000_000.0 - played
