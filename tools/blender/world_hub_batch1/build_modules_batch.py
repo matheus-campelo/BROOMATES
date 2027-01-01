@@ -239,60 +239,14 @@ def build_module_01_parking_lot():
 
 
 def build_module_02_entrance():
-    """assets/models/module_02_entrance.glb — Retro mint/yellow entrance, broken sliding doors, torn awning."""
+    """assets/models/module_02_entrance.glb: the shell of the entrance. What stands in it comes from
+    tools/blender/market_final/entrance.py."""
     clear_scene()
-    floor_parts, rock_parts, wall_parts, roof_parts, prop_parts = [], [], [], [], []
+    floor_parts, rock_parts, wall_parts, roof_parts = [], [], [], []
 
     _build_floor_slab(floor_parts, rock_parts, tone="cream_dark", trim="tile_cold_dark", underside_seed=102)
-    for ix in (-1.2, 1.2):
-        for iy in range(-6, 7, 2):
-            floor_parts.append(make_box(f"inlay_{ix}_{iy}", (0.9, 0.9, 0.02), (ix, iy * 1.0, 0.002), "mint_light", bevel=0.005))
-
     for side in ("North", "South", "East", "West"):
         _build_architectural_wall(side, True, wall_parts, wall_tone="mint", trim_tone="yellow_market")
-
-    # Broken automatic sliding doors at South entrance (outside [-2, 2])
-    prop_parts.append(make_box("door_header_box", (5.4, 0.45, 0.42), (0.0, -7.20, 3.68), "tile_cold_dark", mat_key="metal", bevel=0.02))
-    prop_parts.append(make_box("door_leaf_l", (1.45, 0.12, 3.30), (-2.65, -7.26, 1.65), "mint_dark", bevel=0.015, rot=(0.0, 0.0, 0.06)))
-    prop_parts.append(make_box("door_glass_l", (1.15, 0.06, 2.55), (-2.65, -7.26, 1.78), "mint_light", mat_key="glass", bevel=0.006, rot=(0.0, 0.0, 0.06)))
-    prop_parts.append(make_box("door_leaf_r", (1.45, 0.12, 3.30), (2.75, -7.26, 1.65), "mint_dark", bevel=0.015, rot=(0.0, math.radians(-4), -0.10)))
-    prop_parts.append(make_box("door_glass_r", (1.15, 0.06, 2.55), (2.75, -7.26, 1.78), "mint_light", mat_key="glass", bevel=0.006, rot=(0.0, math.radians(-4), -0.10)))
-
-    # Torn striped awning flush within Y >= -8.0 (inner/outer canopy over South threshold)
-    for i in range(9):
-        ax = -6.4 + i * 1.6
-        if i in (3, 5):
-            continue
-        tone = "red_promo" if i % 2 == 0 else "yellow_market"
-        crooked = 0.28 if i == 4 else 0.0
-        prop_parts.append(make_box(f"ent_awning_{i}", (1.50, 0.90, 0.12), (ax, -7.55, 4.10), tone, bevel=0.015, rot=(math.radians(-22), crooked, 0.0)))
-
-    # Corner lobby props + checkout kiosks + promo bins + potted toy shrubs (central X/Y lanes clear!)
-    for ti in range(3):
-        prop_parts.append(make_cyl(f"turnstile_{ti}", 0.10, 1.05, (-5.8 + ti * 1.1, 4.4, 0.525), "tile_cold", mat_key="metal", vertices=10, bevel=0.01))
-    prop_parts.append(make_box("turnstile_rail", (2.6, 0.14, 0.14), (-4.7, 4.4, 0.96), "red_promo", bevel=0.015))
-    for bi in range(4):
-        prop_parts.append(make_box(f"basket_{bi}", (0.55, 0.42, 0.24), (-6.2, 6.0, 0.12 + bi * 0.16), "red_promo", bevel=0.015, rot=(0, 0, 0.08 * bi)))
-
-    # NE: SAC Desk + CRT + form stack
-    prop_parts.append(make_box("sac_desk", (2.8, 1.1, 1.05), (5.0, 5.0, 0.525), "yellow_market", bevel=0.025, rot=(0, 0, math.radians(-35))))
-    prop_parts.append(make_box("sac_top", (3.0, 1.25, 0.12), (5.0, 5.0, 1.08), "cream", bevel=0.02, rot=(0, 0, math.radians(-35))))
-    prop_parts.append(make_box("sac_crt", (0.52, 0.48, 0.46), (4.8, 5.1, 1.36), "cream_dark", bevel=0.025, rot=(0, 0, math.radians(-35))))
-    prop_parts.append(make_box("sac_screen", (0.40, 0.04, 0.30), (4.68, 4.90, 1.38), "mint_light", mat_key="emissive", bevel=0.008, rot=(0, 0, math.radians(-35))))
-
-    # SW: Shopping cart corral + wooden pallet w/ boxes + potted planter
-    _build_shopping_cart("ent_cart_1", (-5.8, -4.4, 0.0), math.radians(90), prop_parts)
-    _build_shopping_cart("ent_cart_2", (-5.2, -5.6, 0.0), math.radians(78), prop_parts)
-    prop_parts.append(make_box("ent_pallet", (1.4, 1.2, 0.14), (-3.8, -5.8, 0.07), "wood_honey", bevel=0.015))
-    prop_parts.append(make_box("ent_pbox1", (0.68, 0.68, 0.68), (-3.9, -5.8, 0.48), "terracotta_light", bevel=0.02, rot=(0, 0, 0.25)))
-    prop_parts.append(make_box("ent_pbox2", (0.52, 0.52, 0.52), (-3.5, -5.7, 0.40), "yellow_market", bevel=0.02, rot=(0, 0, -0.3)))
-
-    # SE: Circular promo dump-bin + stacked goods + express checkout kiosk
-    prop_parts.append(make_cyl("promo_bin", 0.78, 0.92, (5.5, -5.4, 0.46), "red_promo", bevel=0.02, vertices=12))
-    prop_parts.append(make_box("promo_banner", (1.05, 0.12, 1.15), (5.5, -5.4, 1.55), "yellow_market", bevel=0.02, rot=(0, 0, math.radians(-45))))
-    prop_parts.append(make_box("kiosk_se", (1.9, 0.85, 0.92), (4.6, -3.5, 0.46), "mint_dark", bevel=0.02))
-    prop_parts.append(make_box("kiosk_belt", (1.4, 0.55, 0.08), (4.5, -3.5, 0.94), "tile_cold_dark", bevel=0.01))
-    prop_parts.append(make_box("kiosk_mon", (0.36, 0.28, 0.32), (5.2, -3.5, 1.12), "amber_light", mat_key="emissive", bevel=0.01))
 
     # Perimeter roof frame, corrugated eaves, torn skylight trusses & rooftop HVAC
     for rx in (-6.2, -2.5, 2.5, 6.2):
@@ -310,7 +264,6 @@ def build_module_02_entrance():
         ("CliffUnderside", rock_parts),
         ("EntranceWalls", wall_parts),
         ("RoofAndHVAC", roof_parts),
-        ("EntranceLobbyProps", prop_parts),
     ], max_single_tris=4200)
     objs.extend(_build_connectors(["South", "North", "East", "West"]))
     return export_glb(objs, os.path.join(MODELS_DIR, "module_02_entrance.glb"), max_tris=40000, max_single_mesh_tris=4500)
