@@ -15,6 +15,8 @@ func _run() -> void:
 	_mine = root.get_node(^"NetworkManager") as NetworkManagerNode
 	_mine.transport = EnetTransport.new(_port)
 	_friend = _new_game(_port)
+	# A real game runs the night's managers beside its NetworkManager; the host sends them RPCs.
+	_add_night(_friend)
 	change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	await _until_menu()
 	_equal(_status(), "Para chamar amigos, abra a Steam e reinicie o jogo.",
