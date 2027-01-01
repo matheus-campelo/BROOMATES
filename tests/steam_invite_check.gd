@@ -43,6 +43,7 @@ func _run() -> void:
 	_mine = root.get_node(^"NetworkManager") as NetworkManagerNode
 	_mine.transport = _steam
 	_friend = _new_game(_port)
+	_add_night(_friend)
 	_only_our_own_invites_count()
 	change_scene_to_file(str(ProjectSettings.get_setting("application/run/main_scene")))
 	await _until_menu()
@@ -107,6 +108,7 @@ func _friends_in_the_room_are_not_called() -> void:
 	_push_pad(JOY_BUTTON_A)
 	var room: ENetMultiplayerPeer = _mine.multiplayer.multiplayer_peer as ENetMultiplayerPeer
 	var caio: NetworkManagerNode = _new_game(room.host.get_local_port(), str(CAIO))
+	_add_night(caio)
 	caio.join_room(LOCALHOST)
 	await _until(func() -> bool: return _friends() == ["Ana"])
 	_equal(_friends(), ["Ana"], "a friend who enters leaves the row at once")
