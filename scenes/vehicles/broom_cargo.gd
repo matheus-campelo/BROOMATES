@@ -216,7 +216,14 @@ func _lock_bodies() -> void:
 
 ## Piles the load up again, when it changed or the basket did.
 func settle() -> void:
-	CargoPile.arrange(get_items(), _broom.get_look().get_rim())
+	var bounds: Array[AABB] = []
+	var sides_m: Array[float] = []
+	for item: CargoItem in get_items():
+		bounds.append(item.bounds)
+		sides_m.append(item.lateral_m)
+	var places: Array[Vector3] = CargoPile.arrange(bounds, sides_m, _broom.get_look().get_rim())
+	for index: int in places.size():
+		_items[index].place = places[index]
 
 
 func _publish() -> void:

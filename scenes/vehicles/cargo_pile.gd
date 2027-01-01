@@ -13,28 +13,29 @@ const FLOATS: float = 10.0
 const TOUCH_M: float = 0.03
 
 
-## Places each item from the middle of the basket's floor, from the first one in to the
-## last. The rim is the one of BroomLook.get_rim().
-static func arrange(items: Array[CargoItem], rim: Vector3) -> void:
+## Where the origin of each thing goes, from the middle of the basket's floor, for the
+## bounds of each in its own space and the side it weighs on, the first one in first.
+## The rim is the one of BroomLook.get_rim().
+static func arrange(bounds: Array[AABB], sides_m: Array[float], rim: Vector3) -> Array[Vector3]:
 	var lying: Array[AABB] = []
-	for item: CargoItem in items:
-		lying.append(_lay(item, rim, lying))
+	for index: int in bounds.size():
+		lying.append(_lay(bounds[index].size, sides_m[index], rim, lying))
 	var sink: float = 1.0
 	for box: AABB in lying:
 		if box.end.y > MOST_HEIGHT_M:
 			sink = minf(sink, maxf(MOST_HEIGHT_M - box.size.y, 0.0) / box.position.y)
-	for index: int in items.size():
-		items[index].place = (lying[index].position * Vector3(1.0, sink, 1.0)
-				- items[index].bounds.position)
+	var places: Array[Vector3] = []
+	for index: int in bounds.size():
+		places.append(lying[index].position * Vector3(1.0, sink, 1.0) - bounds[index].position)
+	return places
 
 
-static func _lay(item: CargoItem, rim: Vector3, lying: Array[AABB]) -> AABB:
-	var size: Vector3 = item.bounds.size
+static func _lay(size: Vector3, side_m: float, rim: Vector3, lying: Array[AABB]) -> AABB:
 	var half: float = size.x * 0.5
 	# What is too big sits on the walls instead, with its middle still over the basket.
 	var is_inside: bool = half <= rim.x and size.z <= 2.0 * rim.z
 	var reach: float = rim.x - half if is_inside else minf(half, rim.x)
-	var home: float = signf(item.lateral_m) * reach
+	var home: float = signf(side_m) * reach
 	var spots: Array[float] = [home, -reach, reach]
 	for other: AABB in lying:
 		spots.append(clampf(other.position.x - half, -reach, reach))

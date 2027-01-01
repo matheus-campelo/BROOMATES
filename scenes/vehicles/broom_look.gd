@@ -21,6 +21,10 @@ const SWING_DAMPING: float = 0.35
 const ANCHOR_M: float = 0.46
 const ANCHOR_LOWERS_PER_S: float = 5.0
 
+## The broom says both: how far its load leans it, and how far out it wants the anchor.
+var load_tilt_rad: float = 0.0
+var anchor_wanted: float = 0.0
+
 var _basket: Node3D = null
 var _lean_rad: float = 0.0
 var _swing: float = 0.0
@@ -28,7 +32,6 @@ var _swing: float = 0.0
 var _anchor_out: float = 0.0
 var _anchor_line_m: float = 0.0
 
-@onready var _broom: Broom = get_parent() as Broom
 @onready var _cargo_anchor: Marker3D = $"../CargoAnchor"
 @onready var _ground_ray: RayCast3D = $"../GroundRay"
 @onready var _anchor: Node3D = $AnchorMesh
@@ -71,7 +74,7 @@ func _physics_process(delta: float) -> void:
 
 
 func _lean_basket(delta: float) -> void:
-	var goal: float = clampf(_broom.get_cargo_tilt_rad() * LEAN_GAIN, -MOST_LEAN_RAD, MOST_LEAN_RAD)
+	var goal: float = clampf(load_tilt_rad * LEAN_GAIN, -MOST_LEAN_RAD, MOST_LEAN_RAD)
 	_swing += ((goal - _lean_rad) * SWING_RATE - 2.0 * SWING_DAMPING * _swing) * SWING_RATE * delta
 	_lean_rad += _swing * delta
 	_basket.rotation.z = _lean_rad
@@ -79,9 +82,7 @@ func _lean_basket(delta: float) -> void:
 
 
 func _lower_anchor(delta: float) -> void:
-	var is_wanted: bool = _broom.is_anchored() or _broom.is_landing_ready()
-	_anchor_out = move_toward(_anchor_out, _broom.get_anchor_progress() if is_wanted else 0.0,
-			ANCHOR_LOWERS_PER_S * delta)
+	_anchor_out = move_toward(_anchor_out, anchor_wanted, ANCHOR_LOWERS_PER_S * delta)
 	_anchor.visible = _anchor_out > 0.0
 	if _ground_ray.is_colliding():
 		_anchor_line_m = maxf(

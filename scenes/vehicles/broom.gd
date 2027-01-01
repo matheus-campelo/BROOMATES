@@ -120,6 +120,7 @@ func get_propulsion_state() -> StringName:
 func set_cargo(kg: float, lateral_m: float = 0.0) -> void:
 	_cargo_kg = maxf(kg, 0.0)
 	_cargo_lateral_m = clampf(lateral_m, -1.0, 1.0)
+	_look.load_tilt_rad = get_cargo_tilt_rad()
 	_apply_mass()
 	cargo_changed.emit(_cargo_kg)
 ## Massa da tripulacao (0-4). NAO libera input: input e por assento ocupado.
@@ -216,6 +217,7 @@ func _set_landing_state(next: LandingState) -> void:
 	if next != _landing_state:
 		_landing_state = next
 		landing_state_changed.emit(_landing_state)
+	_look.anchor_wanted = get_anchor_progress() if _anchored or is_landing_ready() else 0.0
 func engage_anchor() -> void:
 	_anchored = true
 	linear_velocity = Vector3.ZERO
