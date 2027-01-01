@@ -11,9 +11,14 @@ extends RefCounted
 const PUT_ELSEWHERE_M: float = 3.0
 ## Gradual, or the item would jump to the top of a counter in one tick.
 const LIFT_MPS: float = 8.0
+## This far over its target, the item is still on its way down from something.
+const LIFTED_M: float = 0.1
+## A sign is far higher than a counter: the hands rise for one this long before they reach it.
+const SIGN_AHEAD_S: float = 0.25
 
 var _collision: CarryCollision = null
 var _prev_target: Vector3 = Vector3.ZERO
+var _prev_at_hand: Vector3 = Vector3.ZERO  # the target before the lift
 var _prev_hold_basis: Basis = Basis.IDENTITY
 var _has_prev: bool = false
 var _lift_m: float = 0.0
@@ -35,6 +40,11 @@ func update(delta: float, body: RigidBody3D, hold_point: Marker3D,
 	hold_point.position = Vector3(hold_point.position.x, chest_height + pitch_offset, -distance)
 	hold_target = _collision.clamp_target(chest_position, hold_point.global_position)
 	var lift: float = _collision.lift_over(chest_position, hold_target)
+	var step: Vector3 = (hold_target - _prev_at_hand) * Vector3(1.0, 0.0, 1.0)
+	_prev_at_hand = hold_target
+	if _has_prev and step.length() < PUT_ELSEWHERE_M:
+		lift = maxf(lift, _collision.lift_over_seats(
+				chest_position, hold_target + step * (SIGN_AHEAD_S / delta)))
 	_lift_m = move_toward(_lift_m, lift, LIFT_MPS * delta) if _has_prev else lift
 	hold_target.y += _lift_m
 	if _has_prev and hold_target.distance_to(_prev_target) > PUT_ELSEWHERE_M:
@@ -60,9 +70,19 @@ func update(delta: float, body: RigidBody3D, hold_point: Marker3D,
 		next_pos = hold_target
 	body.global_basis = carried_basis.slerp(
 		hold_point.global_basis.orthonormalized(), weight).orthonormalized()
+	# No sweep covers a turn: a corner that swung into something low is over it at once.
+	var swung_in: float = _collision.lift_over(chest_position, body.global_position)
+	if swung_in > 0.0:
+		body.global_position.y += swung_in
+		next_pos.y = maxf(next_pos.y, body.global_position.y)
+		_lift_m = maxf(_lift_m, lift)
 	var from_pos: Vector3 = body.global_position
-	if _lift_m > 0.0:
-		# Up before across, or the front of the counter stops it on the way.
-		from_pos = _collision.sweep(from_pos,
-			Vector3(from_pos.x, maxf(from_pos.y, next_pos.y), from_pos.z))
+	if _lift_m > 0.0 or from_pos.y - hold_target.y > LIFTED_M:
+		# Up before across, and across before down: a straight way meets the front of the
+		# counter going up, and the back of a sign coming down.
+		var top: float = maxf(from_pos.y, next_pos.y)
+		from_pos = _collision.sweep(from_pos, Vector3(from_pos.x, top, from_pos.z))
+		from_pos = _collision.sweep(from_pos, Vector3(next_pos.x, top, next_pos.z))
 	body.global_position = _collision.sweep(from_pos, next_pos)
+	# Touching a sign that it is still rising past, the slide can let an edge in for a tick.
+	body.global_position.y += _collision.lift_over_seats(chest_position, body.global_position)

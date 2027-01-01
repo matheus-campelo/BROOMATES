@@ -409,6 +409,7 @@ p2_camera_down={
 3d_physics/layer_10="vision_occluder"
 3d_physics/layer_11="metal_magnetic"
 3d_physics/layer_12="acoustic_zone"
+3d_physics/layer_13="carry_block"
 
 [navigation]
 
