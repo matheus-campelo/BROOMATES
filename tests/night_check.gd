@@ -101,3 +101,11 @@ func _hasten(is_hasty: bool) -> void:
 ## In the parking lot, from its middle.
 func _lot(there: Vector3) -> Vector3:
 	return _route.island.to_global(there)
+
+
+## For what happens as a frame is drawn, such as a tween's step: a slow computer has several
+## physics ticks in one frame, so _ticks may be over before it. The second frame is after the
+## steps of the first.
+func _frames(count: int) -> void:
+	for frame: int in count:
+		await process_frame

@@ -72,7 +72,8 @@ leve/pesado, arremesso, tombo).
 Camadas procedurais (`AudioMix`, sem receita): ambiência de mercado (ruído
 filtrado + zumbido, bus `Ambience`) e música leve (pad Am7-Fmaj7-Cmaj7-G6 +
 dedilhado, bus `Music`), com fade-in ao abrir o jogo e ganho que sobe um pouco
-com a velocidade do voo.
+com a velocidade do voo. Com a Tempestade Arcana chegando (`set_storm`), a
+ambiência sobe, fica mais aguda e distorce, e a música desafina.
 
 Níveis: pico normalizado por receita (teto 0,89 = -1 dBFS), `volume_db` por
 receita, -3 dB de folga em tudo (`HEADROOM_DB`) e um limitador em -1 dBFS no

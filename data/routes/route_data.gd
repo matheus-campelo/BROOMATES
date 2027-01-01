@@ -52,6 +52,10 @@ extends Resource
 @export_group("Raid")
 ## From the first landing until the Arcane Storm arrives (GDD 2.2).
 @export var raid_s: float
+## The last of those seconds, in which the storm builds up (StormBuildUp).
+@export var storm_build_s: float
+## How much of the light of a blackout is on the island by the time it arrives.
+@export_range(0.0, 1.0) var storm_darkness: float
 
 
 ## Where the island's pad is, seen from the one at home.
@@ -68,6 +72,15 @@ func ring_offsets() -> Array[Vector3]:
 		offsets.append(island_offset() * (ahead / distance_m)
 				+ Vector3(sin(way * TAU) * ring_swing_m, ring_lift_m, 0.0))
 	return offsets
+
+
+func half_raid_s() -> int:
+	return int(raid_s * 0.5)
+
+
+## From 0, with all of storm_build_s to go, to 1, when the storm is here.
+func storm_level(seconds_left: float) -> float:
+	return clampf(1.0 - seconds_left / storm_build_s, 0.0, 1.0)
 
 
 func gust_cycle_s() -> float:

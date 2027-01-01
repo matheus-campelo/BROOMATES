@@ -1,8 +1,8 @@
 class_name RadioFenda
 extends Node
 ## Rádio Fenda FM (GDD 1.2.1): what its boards say and what it announces on the way, which is
-## how the group hears of tonight's modifiers and counts the last minute. Every computer works it
-## out from what it already knows, and nothing of it travels.
+## how the group hears of tonight's modifiers, of half the raid being gone and of the last minute,
+## second by second. Every computer works it out from what it already knows, and nothing of it travels.
 ##
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- HubIsland > Radio, Route > Island > Radio (StaticBody3D in the group radios) > Visual
@@ -13,6 +13,8 @@ extends Node
 const RADIOS: StringName = &"radios"
 const CLOSING_S: int = 60
 const CLOSING: String = "Fechamento da loja em 60 segundos.\nA Sombra de Fenda iniciará a limpeza do piso."
+## Once half of the raid is gone.
+const HALFWAY: String = "Metade do expediente já passou.\nA tempestade não espera a fila do caixa."
 ## What is announced with that many seconds to the storm, from the first to the last.
 const COUNTDOWN: Dictionary[int, String] = {
 	CLOSING_S: CLOSING,
@@ -38,10 +40,18 @@ const MUZAK_DB: float = -14.0
 const MUZAK_PITCH: float = 0.8
 const MUZAK_DRIFT: float = 0.025
 const DRIFT_HZ: float = 0.35
+## How much further it drifts when the storm is here.
+const STORM_DRIFT: float = 0.2
 
+## How near the Arcane Storm is, from 0 to 1.
+var storm: float = 0.0
+
+## HALFWAY and then COUNTDOWN, by the seconds left.
+var _marks: Dictionary[int, String] = {}
 var _told: Array = []
-var _is_closing: bool = false
-## The last mark of COUNTDOWN announced tonight.
+## Since the first of the marks the boards are about the storm.
+var _is_counting: bool = false
+## The last mark announced tonight.
 var _counted: int = -1
 ## Still to be announced, in this order.
 var _waiting: Array[String] = []
@@ -52,9 +62,12 @@ var _time_s: float = 0.0
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 @onready var _game: GameManagerNode = get_node(^"/root/GameManager")
 @onready var _routes: RouteChoice = $"../RouteChoice"
+@onready var _route: Route = $"../Route"
 
 
 func _ready() -> void:
+	_marks[_route.data.half_raid_s()] = HALFWAY
+	_marks.merge(COUNTDOWN)
 	for radio: Node in get_tree().get_nodes_in_group(RADIOS):
 		_muzak.append(_audio.music_on(radio.get_node(^"Visual") as Node3D, MUZAK_REACH_M))
 		_muzak[-1].volume_db = MUZAK_DB
@@ -67,13 +80,13 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time_s += delta
 	for player: AudioStreamPlayer3D in _muzak:
-		player.pitch_scale = MUZAK_PITCH + MUZAK_DRIFT * sin(TAU * DRIFT_HZ * _time_s)
+		player.pitch_scale = MUZAK_PITCH + (MUZAK_DRIFT + STORM_DRIFT * storm) * sin(TAU * DRIFT_HZ * _time_s)
 
 
 func _follow_route() -> void:
 	if _game.phase != GameManagerNode.EXPEDITION:
 		_told = []
-		_is_closing = false
+		_is_counting = false
 		_counted = -1
 		_waiting.clear()
 		_announce()
@@ -82,7 +95,7 @@ func _follow_route() -> void:
 		_told = _routes.flown
 		var words: Array = _told.map(func(modifier: RouteModifierData) -> String:
 			return modifier.announcement)
-		if not _is_closing:
+		if not _is_counting:
 			_show("\n".join(words))
 		_waiting.append_array(words)
 		if _announcing == null or not _announcing.is_running():
@@ -93,23 +106,25 @@ func _follow_route() -> void:
 ## announcements already made are gone. The host may tell somebody new the same second twice.
 func _follow_storm(seconds_left: float) -> void:
 	var whole: int = int(seconds_left)
-	if COUNTDOWN.has(whole) and whole != _counted:
+	if _marks.has(whole) and whole != _counted:
 		_counted = whole
 		# A count that still waits behind another announcement is no longer true.
 		_waiting.assign(_waiting.filter(func(words: String) -> bool:
-			return not words in COUNTDOWN.values()))
-		_waiting.push_front(COUNTDOWN[whole])
+			return not words in _marks.values()))
+		_waiting.push_front(_marks[whole])
 		_announce()
-	_is_closing = seconds_left <= CLOSING_S
-	if _is_closing:
-		_show(_count_at(whole))
+	var said: String = _said_by(whole)
+	_is_counting = not said.is_empty()
+	if _is_counting:
+		_show(said)
 
 
-func _count_at(seconds_left: int) -> String:
-	var words: String = CLOSING
-	for mark: int in COUNTDOWN:
+## The last of the marks with that many seconds to the storm. Empty before the first.
+func _said_by(seconds_left: int) -> String:
+	var words: String = ""
+	for mark: int in _marks:
 		if seconds_left <= mark:
-			words = COUNTDOWN[mark]
+			words = _marks[mark]
 	return words
 
 
