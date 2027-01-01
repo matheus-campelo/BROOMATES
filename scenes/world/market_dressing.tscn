@@ -4,7 +4,7 @@
 [ext_resource type="Material" path="res://assets/materials/neon_coral.tres" id="2"]
 [ext_resource type="Material" path="res://assets/materials/neon_mint.tres" id="3"]
 [ext_resource type="Material" path="res://assets/materials/emissive_arcane.tres" id="13"]
-[ext_resource type="Material" path="res://assets/materials/acid_puddle.tres" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/world/acid_puddle.tscn" id="14"]
 [ext_resource type="Material" path="res://assets/materials/island_rock.tres" id="18"]
 [ext_resource type="PackedScene" path="res://scenes/world/ivy.tscn" id="s1"]
 [ext_resource type="PackedScene" path="res://scenes/world/grass_tuft.tscn" id="s2"]
@@ -14,9 +14,6 @@
 [ext_resource type="PackedScene" path="res://assets/models/hub_flower_yellow.glb" id="hub_flower_yellow"]
 [ext_resource type="PackedScene" path="res://assets/models/hub_flower_red.glb" id="hub_flower_red"]
 [ext_resource type="PackedScene" path="res://assets/models/hub_flower_cream.glb" id="hub_flower_cream"]
-
-[sub_resource type="PlaneMesh" id="Mesh_7"]
-size = Vector2(1, 1)
 
 [node name="MarketDressing" type="Node3D"]
 
@@ -80,40 +77,20 @@ transform = Transform3D(-0.61, 0, -0.1899, 0, 0.6389, 0, 0.1899, 0, -0.61, 5.742
 [node name="Tuft17" parent="." instance=ExtResource("s2")]
 transform = Transform3D(0.6757, 0, 0.0505, 0, 0.6776, 0, -0.0505, 0, 0.6757, 8.4766, 0, 0.3)
 
-[node name="Acid" type="MeshInstance3D" parent="."]
+[node name="Acid" parent="." instance=ExtResource("14")]
 transform = Transform3D(3.3, 0, 0, 0, 1, 0, 0, 0, 2.7, -4.9, 0.022, -11.4)
-material_override = ExtResource("14")
-cast_shadow = 0
-visibility_range_end = 90.0
-mesh = SubResource("Mesh_7")
 
-[node name="Acid2" type="MeshInstance3D" parent="."]
+[node name="Acid2" parent="." instance=ExtResource("14")]
 transform = Transform3D(2.6, 0, 0, 0, 1, 0, 0, 0, 3.3, 7.4, 0.022, -6.9)
-material_override = ExtResource("14")
-cast_shadow = 0
-visibility_range_end = 90.0
-mesh = SubResource("Mesh_7")
 
-[node name="Acid3" type="MeshInstance3D" parent="."]
+[node name="Acid3" parent="." instance=ExtResource("14")]
 transform = Transform3D(2.6, 0, 0, 0, 1, 0, 0, 0, 1.9, -11.2, 0.022, -17.6)
-material_override = ExtResource("14")
-cast_shadow = 0
-visibility_range_end = 90.0
-mesh = SubResource("Mesh_7")
 
-[node name="Acid4" type="MeshInstance3D" parent="."]
+[node name="Acid4" parent="." instance=ExtResource("14")]
 transform = Transform3D(2.4, 0, 0, 0, 1, 0, 0, 0, 2.8, 10.6, 0.022, 2.1)
-material_override = ExtResource("14")
-cast_shadow = 0
-visibility_range_end = 90.0
-mesh = SubResource("Mesh_7")
 
-[node name="Acid5" type="MeshInstance3D" parent="."]
+[node name="Acid5" parent="." instance=ExtResource("14")]
 transform = Transform3D(2.1, 0, 0, 0, 1, 0, 0, 0, 2.5, -6.4, 0.022, 9.7)
-material_override = ExtResource("14")
-cast_shadow = 0
-visibility_range_end = 90.0
-mesh = SubResource("Mesh_7")
 
 [node name="Tuft18" parent="." instance=ExtResource("s2")]
 transform = Transform3D(-0.7324, 0, -0.2723, 0, 0.7814, 0, 0.2723, 0, -0.7324, -15, 0, -23.4076)

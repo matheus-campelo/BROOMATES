@@ -1,7 +1,7 @@
 shader_type spatial;
-// A puddle on a flat PlaneMesh of any size, 1 cm above the floor.
-// The outline follows the mesh; its border and bubbles are measured in metres,
-// so a small puddle is not a shrunken large one.
+// A puddle on market_acid_puddle.glb, or on a PlaneMesh, of any size, 1 cm above the floor.
+// UV is the place on the mesh, from 0 to 1, and the outline follows it.
+// The border and the bubbles are measured in metres, so a small puddle is not a shrunken large one.
 
 #include "toy.gdshaderinc"
 
@@ -50,7 +50,7 @@ void fragment() {
 	col = mix(col, palette(border_tone), bubble(metres));
 	// The liquid stands above the floor, so its edge curves down.
 	vec2 outward = metres / max(length(metres), 0.001) * smoothstep(0.12, 0.0, border);
-	NORMAL = normalize(mat3(VIEW_MATRIX) * vec3(outward.x, 1.0, outward.y));
+	NORMAL = normalize(NORMAL + mat3(VIEW_MATRIX) * vec3(outward.x, 0.0, outward.y));
 	ALBEDO = col;
 	EMISSION = col * glow;
 	ROUGHNESS = roughness_value;

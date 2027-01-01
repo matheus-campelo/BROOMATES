@@ -1,6 +1,7 @@
 """Module 5, aisle C, the gifts. Its landmark is the Rift that opened in the floor, and the bridge over it."""
 
 import math
+import random
 
 from kit import ball, box, rod, slab, smooth_to, tube, turned
 
@@ -16,6 +17,8 @@ CANDLES = ["candle_cream", "candle_coral"]
 BRIDGE_X = 3.0
 ## The middles of the showcases and how they are turned, as in the scene.
 SHOWCASES = (((5.6, 5.0), 180), ((5.6, -5.0), 0), ((-4.6, -5.2), 90))
+## The layers of the rock around the Rift, from the floor down to its bed: how high, how far back and in what tone.
+LAYERS = ((0.3, 0.05, "terracotta_dark"), (0.42, 0.0, "terracotta"), (0.28, 0.1, "wood_honey_dark"), (0.46, 0.02, "terracotta_dark"))
 
 
 def build():
@@ -46,6 +49,8 @@ def _floor(room):
     room.floor.append(box((5.4, 0.35, 5.6), (3.0, -1.75, 0), "indigo_dark", rounds=2))
     room.cliff += mesh_kit.make_rock_underside("c_under", 5.8, 5.8, 4.4, (0.0, 0.0), seed=105, tone_main="terracotta",
                                                tone_dark="terracotta_dark", ring_count=8, include_pipes=True)
+    for middle, turn, long in (((5.5, 0, 0), -90, 5.6), ((3.15, 0, -2.6), 0, 5.1), ((3.15, 0, 2.6), 180, 5.1)):
+        room.floor += moved(_rift_side(long), frame(middle, (0, turn, 0)))
     rng = room.rng
     for x, y, z, high, lean in ((1.1, -0.6, 0.3, 1.05, 10), (0.9, -0.6, -0.35, 0.7, 24), (1.45, -0.65, 0.05, 0.62, -22),
                                 (1.0, -0.6, 1.75, 0.66, 16), (1.5, -0.6, -1.9, 0.6, -14), (4.35, -1.55, 0.46, 0.95, 8),
@@ -65,6 +70,23 @@ def _floor(room):
             if k % 2:
                 room.fittings.append(tube([(x, -0.2, z), (x + inward * 0.35, -0.24, z + 0.05), (x + inward * 0.5, -0.4, z)],
                                           0.022, "terracotta_dark", sides=5, mat="metal"))
+
+
+def _rift_side(long):
+    """Broken layers of rock, seen from +z. They start on the solid of the floor, z 0, and go back from it."""
+    # Its own, so the goods of the aisle stay where they fell.
+    rng = random.Random(int(long * 10))
+    parts, top = [], -0.44
+    for high, back, tone in LAYERS:
+        front, x = [], -long / 2
+        while x < long / 2:
+            front.append((x, back + rng.uniform(0.0, 0.13)))
+            x += rng.uniform(0.28, 0.62)
+        front.append((long / 2, back))
+        parts.append(smooth(slab(front + [(long / 2, 0.3), (-long / 2, 0.3)], high + 0.02, (0, top - high / 2, 0), tone,
+                                 bevel=0.035, turn=(-90, 0, 0))))
+        top -= high
+    return parts
 
 
 def smooth(crystal):

@@ -227,6 +227,34 @@ def carton():
     save("market_carton", {"Carton": parts}, 110)
 
 
+def acid():
+    """A puddle 1 m wide, which the scene stretches: low in the middle of its height, with swells on top.
+    Its points of the texture are places on it, because acid_puddle.gdshader cuts the outline and paints it."""
+    rng = fresh(237)
+    sides, rings = 32, 11
+    swells = [(0.3 * math.cos(math.tau * k / 7 + 0.4) * rng.uniform(0.5, 1), 0.3 * math.sin(math.tau * k / 7 + 0.4) * rng.uniform(0.5, 1),
+               rng.uniform(0.045, 0.075), rng.uniform(0.018, 0.032)) for k in range(7)]
+    points = []
+    for ring in range(rings + 1):
+        for k in range(sides if ring else 1):
+            out, angle = 0.5 * ring / rings, math.tau * k / sides
+            x, z = out * math.cos(angle), out * math.sin(angle)
+            # Flat from where the outline may pass: its edge stays as low as the floor lets it.
+            calm = max(0.0, 1 - (out / 0.35) ** 2)
+            points.append((x, calm * 0.016 + sum(high * math.exp(-((x - a) ** 2 + (z - b) ** 2) / wide ** 2) for a, b, wide, high in swells)
+                           * min(1.0, calm * 3), z))
+    faces = [[0, 1 + (k + 1) % sides, 1 + k] for k in range(sides)]
+    for ring in range(rings - 1):
+        a, b = 1 + ring * sides, 1 + (ring + 1) * sides
+        faces += [[a + k, a + (k + 1) % sides, b + (k + 1) % sides, b + k] for k in range(sides)]
+    puddle = shape(points, faces, "acid_green")
+    spots = puddle.data.uv_layers.active.data
+    for loop in puddle.data.loops:
+        x, y, _ = puddle.data.vertices[loop.vertex_index].co
+        spots[loop.index].uv = (x + 0.5, y + 0.5)
+    save("market_acid_puddle", {"Puddle": [puddle]}, 700)
+
+
 def build():
     ground()
     cliff()
@@ -235,6 +263,7 @@ def build():
     plank()
     bottle_crate()
     carton()
+    acid()
 
 
 build()

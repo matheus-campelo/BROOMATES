@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/market_acid_puddle.glb" id="1_glb"]
+[ext_resource type="Material" path="res://assets/materials/acid_puddle.tres" id="2_acid"]
+
+[node name="AcidPuddle" instance=ExtResource("1_glb")]
+
+[node name="Puddle" parent="." index="0"]
+surface_material_override/0 = ExtResource("2_acid")
+cast_shadow = 0
+visibility_range_end = 90.0
