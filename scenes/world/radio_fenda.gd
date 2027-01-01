@@ -6,7 +6,7 @@ extends Node
 ##
 ## Tree: OnlineWorld (online_world.tscn)
 ##       |- HubIsland > Radio, Route > Island > Radio (StaticBody3D in the group radios) > Visual
-##       |  (Node3D), News (Label3D)
+##       |  (Node3D), News (SignBoard)
 ##       |- RouteChoice
 ##       '- RadioFenda (Node, after all of them)
 
@@ -115,7 +115,7 @@ func _count_at(seconds_left: int) -> String:
 
 func _show(words: String) -> void:
 	for radio: Node in get_tree().get_nodes_in_group(RADIOS):
-		(radio.get_node(^"News") as Label3D).text = words
+		(radio.get_node(^"News") as SignBoard).body = words
 
 
 ## The first of those that wait, over whatever is on, and then the others in turn.

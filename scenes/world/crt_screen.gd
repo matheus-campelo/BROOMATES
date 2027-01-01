@@ -4,7 +4,7 @@ extends Node3D
 ## dock, two columns under it and a line at the foot.
 ##
 ## Tree: CrtScreen (Node3D, crt_screen.tscn)
-##       |- Body, Bezel, Glass, Knob, Knob2 (MeshInstance3D, joined by MeshMerge)
+##       |- Set (hub_crt_screen.glb) > Body, Glass (MeshInstance3D, joined by MeshMerge)
 ##       '- Title, Big, Names, Values, Foot, Mark (Label3D)
 
 const POP_S: float = 0.3

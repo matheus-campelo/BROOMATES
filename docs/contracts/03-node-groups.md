@@ -36,8 +36,9 @@
 | `running_generators` | `GeneratorMotor`, só enquanto está ligado | `PowerDoor` (§12.1) |
 | `broom_stands` | `broom_stand.tscn` | `BroomShop` (§7.10) |
 | `cosmetic_stands` | `cosmetic_stand.tscn` | `Wardrobe` (§7.11) |
-| `radios` | O `Radio` da Ilha-Base e o do estacionamento, cada um com um `Visual` (`Node3D`) e um `News` (`Label3D`) | `RadioFenda` (§7.16) |
+| `radios` | O `Radio` da Ilha-Base e o do estacionamento, cada um com um `Visual` (`Node3D`) e um `News` (`SignBoard`, §10) | `RadioFenda` (§7.16) |
 | `acoustic_zones` | Cada `AcousticZone` (`acoustic_zone.tscn`) dos módulos cobertos | `AcousticZone.voice_bus_at`, para o eco da voz (§5.2) |
+| `still` | `sign_board.tscn` e as cenas que herdam dela: o script só escolhe a aparência, e nada ali se move | `MeshMerge` (§10), que junta as peças delas com as do lugar |
 
 **Metas de item agarrável (contrato):** no `RigidBody3D` do grupo `grabbable`, `heavy: bool` (default `false`; na cena, `metadata/heavy = true`) decide peso nas mãos/animação (`PlayerHands`) e valor base no cesto; `score_value: int` opcional vence o base (pesada 150 / leve 50); `integrity: float`, de 0 a 1 (default 1), multiplica o valor; `tool: bool` (default `false`) diz que `throw_use` usa o item em vez de arremessar, e quem a escreve é o `LootItem`; `title: String` (default "caixa") é o nome no aviso de pegar do que não é loot. Quem lê e escreve valor e integridade é o `ItemWorth` (`scenes/objects/item_worth.gd`): `points_of`, `integrity_of`, `set_integrity`. O `LootItem` (§7.10) escreve todas a partir do `ItemData`; ausência = leve, 50 e inteiro, nunca erro.
 

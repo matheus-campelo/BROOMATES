@@ -63,4 +63,4 @@ func _rooms() -> Array:
 
 
 func _news() -> String:
-	return (_check.get_nodes_in_group(RadioFenda.RADIOS)[0].get_node(^"News") as Label3D).text
+	return (_check.get_nodes_in_group(RadioFenda.RADIOS)[0].get_node(^"News") as SignBoard).body

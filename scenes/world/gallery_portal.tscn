@@ -1,24 +1,12 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scenes/main/input_sign.gd" id="glyphs"]
-
 [ext_resource type="Script" path="res://scenes/world/gallery_portal.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/world/interactable.gd" id="2"]
-[ext_resource type="Material" path="res://assets/materials/arena_pallet_wood.tres" id="3"]
-[ext_resource type="Material" path="res://assets/materials/arena_market_yellow.tres" id="4"]
-[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="5"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_sign_post.glb" id="hub_sign_post"]
+[ext_resource type="PackedScene" path="res://scenes/world/sign_board.tscn" id="sign_board"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_post"]
 size = Vector3(0.2, 1.5, 0.2)
-
-[sub_resource type="BoxMesh" id="BoxMesh_post"]
-size = Vector3(0.16, 1.5, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_frame"]
-size = Vector3(2.3, 1.35, 0.08)
-
-[sub_resource type="BoxMesh" id="BoxMesh_panel"]
-size = Vector3(2.15, 1.2, 0.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_reach"]
 size = Vector3(1.8, 2.0, 1.8)
@@ -34,47 +22,15 @@ collision_mask = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_post")
 
-[node name="PostMesh" type="MeshInstance3D" parent="Post"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-material_override = ExtResource("3")
-visibility_range_end = 90.0
-mesh = SubResource("BoxMesh_post")
+[node name="Stake" parent="Post" instance=ExtResource("hub_sign_post")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, -0.1)
 
-[node name="FrameMesh" type="MeshInstance3D" parent="Post"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
-material_override = ExtResource("4")
-visibility_range_end = 90.0
-mesh = SubResource("BoxMesh_frame")
-
-[node name="PanelMesh" type="MeshInstance3D" parent="Post"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0)
-material_override = ExtResource("5")
-visibility_range_end = 90.0
-mesh = SubResource("BoxMesh_panel")
-
-[node name="TitleLabel" type="Label3D" parent="Post"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.82, 0.08)
-pixel_size = 0.0045
-modulate = Color(1, 0.88, 0.42, 1)
-outline_modulate = Color(0.12, 0.1, 0.18, 1)
-text = "GALERIA M3"
-font_size = 64
-outline_size = 12
-cast_shadow = 0
-visibility_range_end = 45.0
-
-[node name="HintLabel" type="Label3D" parent="Post"]
-script = ExtResource("glyphs")
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0.08)
-pixel_size = 0.0032
-modulate = Color(1, 0.98, 0.9, 1)
-outline_modulate = Color(0.12, 0.1, 0.18, 1)
-text = "[{grab_interact}] · Preview 3D
+[node name="Board" parent="Post" instance=ExtResource("sign_board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.55, 0.03)
+size = Vector2(2.3, 1.2)
+title = "GALERIA M3"
+body = "[{grab_interact}] · Preview 3D
 10 modelos M3"
-font_size = 48
-outline_size = 10
-cast_shadow = 0
-visibility_range_end = 35.0
 
 [node name="Reach" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.0, 0.6)

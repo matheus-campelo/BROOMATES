@@ -751,9 +751,8 @@ Nada delas trafega: cada computador as tira do que já sabe.
   Quem entra no meio da viagem ouve os da rota ao chegar, só depois de o host contar qual é, e no último minuto encontra a contagem já na placa.
 - **Modificador novo** precisa do seu `announcement`, em duas linhas curtas.
 - **`PostIt`** (`scenes/world/post_it.tscn`): um papel na parede com `words`, assinado pelo Barnabé, Turma 42.
-  Há três: em cima da balança da venda (o livro com três magias do mesmo tema), na câmara fria (o Manequim) e nos caixas (a gangorra).
-  O que já estava no estacionamento é do módulo.
-- **Custo:** papel e letras somem a 12 m, e as letras das placas a 35 m.
+  Há sete: em cima da balança da venda (o livro com três magias do mesmo tema), na parede da repartição acima dos chapéus (o pombo), na oficina (o peso no cesto), na placa da ilha da noite (os anéis), no quiosque do estacionamento, na câmara fria (o Manequim) e nos caixas (a gangorra).
+- **Custo:** as letras somem quando ficam pequenas demais para ler (§10, placas).
 
 `tests/radio_check.gd` confere as placas, os anúncios e as legendas.
 

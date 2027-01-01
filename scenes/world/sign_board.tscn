@@ -1,0 +1,24 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/world/sign_board.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_sign_board.glb" id="2"]
+
+[node name="SignBoard" type="Node3D" groups=["still"]]
+script = ExtResource("1")
+model = ExtResource("2")
+
+[node name="Frame" type="MeshInstance3D" parent="."]
+
+[node name="Title" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.045)
+cast_shadow = 0
+modulate = Color(1, 0.84, 0.45, 1)
+font_size = 72
+outline_size = 0
+
+[node name="Body" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.045)
+cast_shadow = 0
+modulate = Color(1, 0.98, 0.9, 1)
+font_size = 72
+outline_size = 0

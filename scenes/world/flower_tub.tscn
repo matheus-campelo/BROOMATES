@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://assets/models/hub_flower_tub.glb" id="1"]
+[ext_resource type="Material" path="res://assets/materials/island_leaf.tres" id="2"]
+
+[node name="FlowerTub" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1")]
+
+[node name="Leaves" parent="Model" index="0"]
+surface_material_override/0 = ExtResource("2")
+
+[editable path="Model"]

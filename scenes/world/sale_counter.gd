@@ -7,9 +7,9 @@ extends Node3D
 ##
 ## Tree: Office > SaleCounter (Node3D, sale_counter.tscn)
 ##       |- PageScreen, SaleScreen (CrtScreen)
-##       |- Scale (Node3D) > Foot, Column, Star (MeshInstance3D); Beam (Node3D) > Bar,
-##       |  LoadPan and QuotaPan (Node3D) > Dish, Chains; on the LoadPan, Book, Scrap
-##       |- Stamper (Node3D) > Handle, Block
+##       |- Scale (Node3D) > Stand; Beam (Node3D) > Bar, LoadPan and QuotaPan (Node3D) > Pan;
+##       |  on the LoadPan, Book and Scrap, and on the QuotaPan, Weight
+##       |- Stamper (Node3D) > Model
 ##       '- PagePoint (Interactable), SalePoint (ConfirmPoint)
 
 const NO_PAGE: int = -1

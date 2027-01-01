@@ -118,7 +118,7 @@ outline_size = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.145, 0.375)
 
 [node name="Name" type="Label3D" parent="Modifier1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.054, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.068, 0)
 cast_shadow = 0
 visibility_range_end = 15.0
 pixel_size = 0.00125
@@ -128,7 +128,7 @@ font_size = 96
 outline_size = 0
 
 [node name="Effect" type="Label3D" parent="Modifier1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.056, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.068, 0)
 cast_shadow = 0
 visibility_range_end = 15.0
 pixel_size = 0.00125
@@ -141,7 +141,7 @@ outline_size = 0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.395, 0.375)
 
 [node name="Name" type="Label3D" parent="Modifier2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.054, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.068, 0)
 cast_shadow = 0
 visibility_range_end = 15.0
 pixel_size = 0.00125
@@ -151,7 +151,7 @@ font_size = 96
 outline_size = 0
 
 [node name="Effect" type="Label3D" parent="Modifier2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.056, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.068, 0)
 cast_shadow = 0
 visibility_range_end = 15.0
 pixel_size = 0.00125

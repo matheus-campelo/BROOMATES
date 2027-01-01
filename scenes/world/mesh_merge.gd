@@ -6,11 +6,13 @@ extends RefCounted
 ## stay made of separate pieces, which is how anybody edits them.
 ## Boxes come out with rounded edges on the way (RoundedBox).
 ##
-## It leaves alone whatever may move or change: a node with a script, an Area3D or a
+## It leaves alone whatever may move or change: a node with a script, but for STILL, an Area3D or a
 ## physics body that is not static, with everything under them, and the pieces in keep.
 ## Also the ones with a shader: many read the piece's own position, which this would move.
 ## The glass reads only which way a point lies, so it is joined.
 
+## The group of the scenes whose script only says what they look like: their pieces join the rest.
+const STILL: StringName = &"still"
 const PAINT: ShaderMaterial = PlainPaint.MATERIAL
 const GLASS: ShaderMaterial = preload("res://assets/materials/glass_stylized.tres")
 ## Glass is not told apart from the home island, which is the route's distance_m away, and
@@ -103,7 +105,7 @@ static func add_bent(skeleton: Skeleton3D, parts: Array[MeshInstance3D],
 
 static func _collect(node: Node, keep: Array[Node3D], looks: Dictionary[Material, Array]) -> void:
 	for child: Node in node.get_children():
-		if child.get_script() != null or child is Area3D or child in keep \
+		if (child.get_script() != null and not child.is_in_group(STILL)) or child is Area3D or child in keep \
 				or (child is PhysicsBody3D and not child is StaticBody3D) \
 				or (child is Node3D and not (child as Node3D).visible):
 			continue
