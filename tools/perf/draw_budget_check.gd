@@ -5,8 +5,7 @@ extends SceneTree
 ## --headless, where the count is 0. Usage, in that window:
 ##   godot --path . --resolution 1920x1080 --rendering-driver vulkan --rendering-method forward_plus \
 ##     -s res://tools/perf/draw_budget_check.gd [-- --push-over-budget]
-## --push-over-budget counts only one view, with boxes past the limit, and must exit 1: it proves
-## the gate can fail.
+## --push-over-budget adds boxes past the limit and must exit 1: it proves the gate can fail.
 
 const WORLD: PackedScene = preload("res://scenes/main/online_world.tscn")
 const BUDGET_DRAW_CALLS: int = 700
@@ -48,18 +47,6 @@ func _run() -> void:
 	_camera.fov = root.get_camera_3d().fov
 	_world.add_child(_camera)
 	_camera.current = true
-	if OS.get_cmdline_user_args().has(PUSH_ARG):
-		await _push_over_budget()
-	else:
-		await _sweep_all()
-	_verdict()
-	_world.queue_free()
-	await _frames(2)
-	net.leave_room()
-	quit(1 if not _failures.is_empty() else 0)
-
-
-func _sweep_all() -> void:
 	for layout: DrawBudgetStage.HomeLayout in DrawBudgetStage.home_layouts():
 		await _stage_and_settle(func() -> void: _stage.place_home(layout))
 		await _sweep_home(layout)
@@ -67,6 +54,13 @@ func _sweep_all() -> void:
 			_stage.undress()
 			await _sweep_home(layout, "bare")
 	await _sweep_island()
+	if OS.get_cmdline_user_args().has(PUSH_ARG):
+		await _push_over_budget()
+	_verdict()
+	_world.queue_free()
+	await _frames(2)
+	net.leave_room()
+	quit(1 if not _failures.is_empty() else 0)
 
 
 ## Places the group with the world running, lets physics settle, then freezes it for the sweep.
@@ -107,7 +101,7 @@ func _sweep_island() -> void:
 
 ## Boxes in front of the home camera: each is one more draw call the gate must see as over.
 func _push_over_budget() -> void:
-	await _stage_and_settle(func() -> void: _stage.place_home(DrawBudgetStage.home_layouts()[0]))
+	_stage.place_home(DrawBudgetStage.home_layouts()[0])
 	_camera.position = EYE
 	_camera.rotation = Vector3(deg_to_rad(-15.0), 0.0, 0.0)
 	for index: int in PUSH_BOXES:
