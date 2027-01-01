@@ -288,7 +288,7 @@ As sete minas de mola (§7.13) vão pelo mesmo caminho, mas nem a mão, nem o ce
 | `request_hands` | qualquer jogador→host, o host inclusive, `reliable` | `act: PlayerHands.Act` (`GRAB`, `PUT_DOWN`, `THROW`, `TAKE_OUT`, `USE`, `STOP_USE`), `crate: int` (-1 quando não é pegar), `aim: Vector3` (para onde a câmera olha), `charge: float` (força do arremesso) | O jogador pega, solta, guarda, arremessa ou tira do cesto, ou aperta e solta a tecla de um item de uso (§7.10) | Vale só para as mãos de quem enviou, que não pode estar sentado nem tombado. Usar vale só para o que está nelas, qualquer que seja `crate`. Pegar exige caixa livre, ou pesada na mão de um mago só, a até 4,2 m do peito (com folga para o atraso) e sem parede no meio. Número inválido é ignorado |
 | `share_holder` | host→cliente, `reliable` | `crate: int`, `holder: int` (`peer_id`, 0 = ninguém), `helper: int` (`peer_id` de quem segura a outra ponta, 0 = ninguém), `launch: Vector3` (velocidade com que saiu das últimas mãos) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
 | `share_basket` | host→cliente, `reliable` | `crates: PackedInt32Array` (de baixo para cima), `laterals: PackedFloat32Array` (para que lado cada uma pesa) | A cada mudança e quando alguém entra na arena | Só o host pode chamar |
-| `share_places` | host→cliente, `unreliable`, 30 Hz | `places: Array[PackedByteArray]` (`BodySnapshot` de cada caixa; em `flags`, a integridade em porcento nos 7 bits de baixo, o bit 7 para item ligado e, no byte de cima, o tipo do item: o lugar dele em `NightPool.KINDS` mais 1, ou 0 para nenhum; numa mina, `flags` é o `SpringMine.State`) | Sempre | Só o host pode chamar. Pacote atrasado ou com número inválido é ignorado |
+| `share_places` | host→cliente, `unreliable`, 30 Hz | `places: Array[PackedByteArray]` (`BodySnapshot` de cada caixa; em `flags`, a integridade em porcento nos 7 bits de baixo, o bit 7 para item ligado e, nos bits 8 a 14, o tipo do item: o lugar dele em `NightPool.KINDS` mais 1, ou 0 para nenhum; numa mina, os bits de baixo são o `SpringMine.State`; em todas, o bit 15 diz que o host a tinha na mão) | Sempre | Só o host pode chamar. Pacote atrasado ou com número inválido é ignorado |
 
 - **Na mão ou no cesto:** a caixa acompanha o mago ou a vassoura com o mesmo código em todos os computadores (`CarryHands`, `BroomCargo`), então nunca fica para trás deles.
 - **Solta ou no gancho:** nos clientes ela aparece 100 ms atrás, com as regras da §7.1, como a vassoura que a puxa.
@@ -301,6 +301,7 @@ As sete minas de mola (§7.13) vão pelo mesmo caminho, mas nem a mão, nem o ce
 - **Mago posto em outro lugar** (o host o devolve, ou a vassoura atraca em outra ilha) leva junto o que tem nas mãos.
 - **Batida acima de 4 m/s (M2.7c):** as faíscas não passam pela rede.
   Cada computador acha a batida na velocidade da caixa que mostra (`scenes/vfx/fragile_hits.gd`), e isso é só visual: o dano ao loot é decisão do host (§7.10), não destas faíscas.
+  Enquanto a foto mostrada ainda é de uma caixa na mão (bit 15), ela não bate: quem tomba a solta na hora, mas a vê atrasada, ainda no movimento das mãos.
 - **Nada se perde:** caixa, chapéu ou barba que passa do limite da arena volta ao `PropReturnPoint`. O Grimório é a exceção (§7.7).
 - **Embarcar com a caixa na mão não dá:** guarde no cesto, com E perto da vassoura, ou solte antes.
 
