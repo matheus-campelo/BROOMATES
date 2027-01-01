@@ -3,6 +3,7 @@ import bmesh
 import math
 import mathutils
 import os
+import sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 PALETTE_PATH = os.path.join(ROOT, "assets", "materials", "palette_atlas.png")
@@ -34,6 +35,10 @@ UV_INDIGO_BASE = (0.125, 0.375)
 UV_INDIGO_DARK = (0.125, 0.28125)
 UV_CORAL_BASE = (0.875, 0.375)
 UV_CORAL_LIGHT = (0.875, 0.46875)
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from steady import sort_faces  # noqa: E402
 
 
 def clear_scene():
@@ -79,6 +84,7 @@ def set_uv_patch(bm, faces, uv_center, mat_index=0, half_size=0.004):
 
 def create_mesh_object(name, bm, mat_matte, mat_metal):
     me = bpy.data.meshes.new(name)
+    sort_faces(bm)
     bm.to_mesh(me)
     bm.free()
     obj = bpy.data.objects.new(name, me)
@@ -280,7 +286,7 @@ def add_beveled_box(bm, pos, dim, rot_euler=(0.0, 0.0, 0.0), bevel_w=0.005, segs
         @ mathutils.Matrix.Diagonal((dim[0], dim[1], dim[2], 1.0))
     )
     bmesh.ops.transform(bm, matrix=mat, verts=verts)
-    bmesh.ops.bevel(bm, geom=list({e for v in verts for e in v.link_edges}), offset=bevel_w, segments=segs, affect='EDGES', clamp_overlap=True)
+    bmesh.ops.bevel(bm, geom=list(dict.fromkeys(e for v in verts for e in v.link_edges)), offset=bevel_w, segments=segs, affect='EDGES', clamp_overlap=True)
     return [f for f in bm.faces if f not in before]
 
 
@@ -835,7 +841,7 @@ def build_beard_braided():
                 pn = (p + 1) % 4
                 f = bm.faces.new((rings_b[s][p], rings_b[sn][p], rings_b[sn][pn], rings_b[s][pn]))
                 ring_edges.extend(f.edges)
-        bmesh.ops.bevel(bm, geom=list(set(ring_edges)), offset=0.004, segments=1, affect='EDGES', clamp_overlap=True)
+        bmesh.ops.bevel(bm, geom=list(dict.fromkeys(ring_edges)), offset=0.004, segments=1, affect='EDGES', clamp_overlap=True)
         ring_faces = [f for f in bm.faces if f not in before_r]
         bmesh.ops.recalc_face_normals(bm, faces=ring_faces)
         set_uv_patch(bm, ring_faces, UV_MARKET_YELLOW, mat_index=1)
