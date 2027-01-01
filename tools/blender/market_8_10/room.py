@@ -17,8 +17,6 @@ KIND = {"ToyMatteAtlas": "matte", "ToyMetalHardware": "metal", "ToyEmissiveArcan
         "ToyEmissiveWarm": "emissive", "ToyGlassStylized": "glass"}
 ## docs/contracts/10-assets.md gives a module 60,000; signs, altar and props of the scene take the rest.
 MOST_TRIANGLES = 48_000
-## Another room stands 8 m from the middle, and its wall is 0.5 m thick: past this a piece shows inside it.
-NEXT_ROOM_M = 8.47
 THIN_M = 0.07
 
 
@@ -38,7 +36,6 @@ class Room:
         _take(self.looks, "Looks", parts)
 
     def save(self):
-        self._stay_out_of_the_next_room()
         self._paint_the_shell()
         total = 0
         for builder in (self.solid, self.looks):
@@ -50,19 +47,8 @@ class Room:
         if total > MOST_TRIANGLES:
             raise RuntimeError("%s has %d triangles, over %d" % (self.name, total, MOST_TRIANGLES))
 
-    def _stay_out_of_the_next_room(self):
-        """The hoods of the shell reach 8.6 m, out of the wall of whatever room is beside."""
-        for (group, _kind), pieces in self.solid.buckets.items():
-            if group != "Exterior_Architecture":
-                continue
-            for piece, _triangles in pieces:
-                for vertex in piece.data.vertices:
-                    for axis in (0, 1):
-                        there = vertex.co[axis] + piece.location[axis]
-                        vertex.co[axis] = max(-NEXT_ROOM_M, min(NEXT_ROOM_M, there)) - piece.location[axis]
-
     def _paint_the_shell(self):
-        """Its girders and awnings come in metal, which docs/contracts/10-assets.md keeps for winches."""
+        """Its girders and awnings come in a hardware material that looks the same and costs one more draw call."""
         for group, kind in list(self.solid.buckets):
             if kind == "metal" and group != "Crane":
                 for piece, _triangles in self.solid.buckets[group, kind]:

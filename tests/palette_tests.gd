@@ -31,6 +31,10 @@ const SHINY_MATERIALS: Array[Material] = [
 	preload("res://assets/materials/glass_stylized.tres"),
 	preload("res://assets/materials/acid_puddle.tres"),
 ]
+const MATERIALS: String = "res://assets/materials/"
+const MODELS: String = "res://assets/models/"
+## The winch, and the buckles of the cosmetics and of the wizard.
+const METALS: Array[String] = ["Mat_Toy_Steel", "mat_palette_metal", "mat_wizard_metal"]
 
 var passed: int = 0
 var failed: int = 0
@@ -58,6 +62,8 @@ func run(world: Node3D) -> void:
 		_test_roughness(material)
 	for material: Material in SHINY_MATERIALS:
 		_test_points(material)
+	_test_plain_materials()
+	_test_models()
 
 
 func _uses_atlas(material: Material) -> bool:
@@ -88,8 +94,42 @@ func _test_points(material: Material) -> void:
 func _test_roughness(material: Material) -> void:
 	var roughness: Variant = material.get(&"shader_parameter/roughness_value") \
 		if material is ShaderMaterial else material.get(&"roughness")
-	_assert_true(roughness is float and roughness >= 0.70 and roughness <= 0.92,
+	_assert_true(roughness is float and _is_matte(roughness),
 		"%s: roughness %s is within 0.70 to 0.92" % [material.resource_path.get_file(), roughness])
+
+
+## A file keeps the roughness with fewer digits than a script does.
+func _is_matte(roughness: float) -> bool:
+	return snappedf(roughness, 0.01) >= 0.70 and snappedf(roughness, 0.01) <= 0.92
+
+
+func _test_plain_materials() -> void:
+	for file: String in ResourceLoader.list_directory(MATERIALS):
+		var material: StandardMaterial3D = load(MATERIALS + file) as StandardMaterial3D
+		if material != null and material.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED:
+			_test_roughness(material)
+			_assert_true(material.metallic == 0.0, "%s is no metal" % file)
+
+
+## Read from the files themselves, which is quicker than loading every model.
+func _test_models() -> void:
+	var wrong: PackedStringArray = []
+	for file: String in DirAccess.get_files_at(MODELS):
+		if file.get_extension() != "glb":
+			continue
+		var model: FileAccess = FileAccess.open(MODELS + file, FileAccess.READ)
+		model.seek(12)
+		var length: int = model.get_32()
+		model.seek(20)
+		var described: Dictionary = JSON.parse_string(model.get_buffer(length).get_string_from_utf8())
+		for material: Dictionary in described.get("materials", []):
+			var title: String = material["name"]
+			var finish: Dictionary = material["pbrMetallicRoughness"]
+			var is_metal: bool = float(finish.get("metallicFactor", 1.0)) > 0.0
+			if (is_metal != (title in METALS)
+					or not (title.contains("Glass") or _is_matte(finish.get("roughnessFactor", 1.0)))):
+				wrong.append("%s %s" % [file, title])
+	_assert_true(wrong.is_empty(), "Every model is matte, and only buckles and the winch are metal: %s" % [wrong])
 
 
 func _read_levels() -> void:

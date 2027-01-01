@@ -1,4 +1,4 @@
-"""Local verification audit for all 15 Hub, Module 1-5, and World Prop GLBs."""
+"""Local verification audit for all 14 Hub, Module 2-5, and World Prop GLBs."""
 
 import os
 import sys
@@ -18,7 +18,6 @@ EXPECTED = {
     "hub_star_map.glb": {"max_tris": 5000, "max_mesh": 4500, "connectors": []},
     "hub_cosmetic_mirror.glb": {"max_tris": 5000, "max_mesh": 4500, "connectors": []},
     "hub_repair_workbench.glb": {"max_tris": 5000, "max_mesh": 4500, "connectors": []},
-    "module_01_parking_lot.glb": {"max_tris": 40000, "max_mesh": 4500, "connectors": ["Connector_North"]},
     "module_02_entrance.glb": {"max_tris": 40000, "max_mesh": 4500, "connectors": ["Connector_South", "Connector_North", "Connector_East", "Connector_West"]},
     "module_03_aisle_a.glb": {"max_tris": 40000, "max_mesh": 4500, "connectors": ["Connector_South", "Connector_North"]},
     "module_04_aisle_b.glb": {"max_tris": 40000, "max_mesh": 4500, "connectors": ["Connector_South", "Connector_East", "Connector_North"]},

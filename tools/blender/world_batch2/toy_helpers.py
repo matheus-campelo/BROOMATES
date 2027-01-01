@@ -96,8 +96,8 @@ def get_materials() -> dict[str, bpy.types.Material]:
         },
         "metal": {
             "name": "Mat_Toy_Metal",
-            "roughness": 0.35,
-            "metallic": 0.80,
+            "roughness": 0.70,
+            "metallic": 0.0,
             "alpha": 1.0,
             "emission": 0.0,
         },
@@ -566,6 +566,12 @@ def add_striped_awning(
         b.add_box(lx(sx, depth * 0.42, -0.24), (0.10, depth * 0.85, 0.10), trim_col, "metal", rot_deg=(24.0, 0.0, yaw_deg), bevel=0.01, segments=1, group=group)
 
 
+# The hood over a door ends at 8.46 m from the middle of the room: the wall of the next one is solid to
+# 8.5 m, and past it the hood would show inside that room, through the sign over its door.
+HOOD_DEEP_M = 0.70
+HOOD_OUT_M = 0.35
+
+
 def add_room_shell(
     b: AssetBuilder,
     connectors: set[str],
@@ -619,8 +625,7 @@ def add_room_shell(
         for sign in (-1.0, 1.0):
             b.add_box((sign * (door_w * 0.5 + 0.08), y_center, door_h * 0.5), (0.16, wall_thick + 0.10, door_h), trim_color, "matte", bevel=0.02, group="Doorframes")
         b.add_box((0.0, y_center, door_h + 0.08), (door_w + 0.32, wall_thick + 0.10, 0.16), trim_color, "matte", bevel=0.02, group="Doorframes")
-        # Exterior chunky doorframe overhang hood (stays within +-8.6m above Z=3.55 so never blocks walkways)
-        b.add_box((0.0, y_center + out_sign * 0.42, door_h + 0.28), (door_w + 0.7, 0.85, 0.20), stripe_color, "matte", rot_deg=(out_sign * 10.0, 0, 0), bevel=0.02, segments=1, group="Exterior_Architecture")
+        b.add_box((0.0, y_center + out_sign * HOOD_OUT_M, door_h + 0.28), (door_w + 0.7, HOOD_DEEP_M, 0.20), stripe_color, "matte", rot_deg=(out_sign * 10.0, 0, 0), bevel=0.02, segments=1, group="Exterior_Architecture")
 
     def build_wall_y(x_center: float, out_sign: float, has_door: bool, is_open: bool, yaw_out: float) -> None:
         if is_open:
@@ -651,7 +656,7 @@ def add_room_shell(
         for sign in (-1.0, 1.0):
             b.add_box((x_center, sign * (door_w * 0.5 + 0.08), door_h * 0.5), (wall_thick + 0.10, 0.16, door_h), trim_color, "matte", bevel=0.02, group="Doorframes")
         b.add_box((x_center, 0.0, door_h + 0.08), (wall_thick + 0.10, door_w + 0.32, 0.16), trim_color, "matte", bevel=0.02, group="Doorframes")
-        b.add_box((x_center + out_sign * 0.42, 0.0, door_h + 0.28), (0.85, door_w + 0.7, 0.20), stripe_color, "matte", rot_deg=(0, -out_sign * 10.0, 0), bevel=0.02, segments=1, group="Exterior_Architecture")
+        b.add_box((x_center + out_sign * HOOD_OUT_M, 0.0, door_h + 0.28), (HOOD_DEEP_M, door_w + 0.7, 0.20), stripe_color, "matte", rot_deg=(0, -out_sign * 10.0, 0), bevel=0.02, segments=1, group="Exterior_Architecture")
 
     build_wall_x(half_y - wall_thick * 0.5, 1.0, "North" in connectors, "North" in open_walls, 0.0)
     build_wall_x(-half_y + wall_thick * 0.5, -1.0, "South" in connectors, "South" in open_walls, 180.0)

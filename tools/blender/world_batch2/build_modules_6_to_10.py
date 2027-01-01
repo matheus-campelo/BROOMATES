@@ -97,8 +97,8 @@ def build_module_06_cold_storage() -> int:
         b.add_cylinder((px, 8.15, 4.9), 0.22, 0.28, "mint_light", "glass", segments=10, bevel=0.01, bev_segments=1, group="Exterior_Pipes")
     b.add_cylinder((-8.15, -2.5, 2.5), 0.14, 4.4, "cold_tile_light", "matte", segments=10, bevel=0.0, bev_segments=1, group="Exterior_Pipes")
     # Exterior frost clusters & warning beacons on doorways
-    b.add_crystal_chunk((-7.9, 4.2, 0.0), 0.55, 1.35, "mint_light", "glass", rot_deg=(0, 0, 20), group="Exterior_Ice")
-    b.add_crystal_chunk((-2.2, 8.0, 0.0), 0.65, 1.55, "mint_light", "glass", rot_deg=(0, 0, -15), group="Exterior_Ice")
+    b.add_crystal_chunk((-7.9, 4.2, 0.0), 0.53, 1.35, "mint_light", "glass", rot_deg=(0, 0, 20), group="Exterior_Ice")
+    b.add_crystal_chunk((-2.2, 8.0, 0.0), 0.44, 1.55, "mint_light", "glass", rot_deg=(0, 0, -15), group="Exterior_Ice")
     for i in range(6):
         col = "yellow" if i % 2 == 0 else "coral"
         b.add_box((-1.65 + i * 0.66, -8.08, 3.65), (0.60, 0.10, 0.22), col, "matte", bevel=0.01, segments=1, group="Exterior_Architecture")

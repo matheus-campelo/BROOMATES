@@ -1,4 +1,4 @@
-"""Render Cycles CPU (24 samples) multi-angle exterior + interior/cutaway sheets for all 15 assets."""
+"""Render Cycles CPU (24 samples) multi-angle exterior + interior/cutaway sheets for all 14 assets."""
 
 import math
 import os
@@ -13,7 +13,7 @@ PREVIEW_DIR = os.path.join(REPO_ROOT, "builds", "previews")
 OUT_MAIN = os.path.join(PREVIEW_DIR, "hub_batch1_preview.png")
 OUT_DETAIL = os.path.join(PREVIEW_DIR, "hub_batch1_modules_detail.png")
 
-# Sheet 1 (4x4 = 16 slots): All 15 assets in hero 3/4 view + 1 Hub close-up
+# Sheet 1 (4x4 = 16 slots): All 14 assets in hero 3/4 view + 1 Hub close-up
 SHEET_MAIN = [
     ("hub_dock_island.glb", (0.78, -0.82, 0.60), 0.80, False),
     ("hub_dock_island.glb", (0.20, -0.95, 0.35), 0.50, False),
@@ -26,16 +26,14 @@ SHEET_MAIN = [
     ("prop_sky_rock.glb", (0.72, -0.75, 0.22), 1.05, False),
     ("prop_toy_tree.glb", (0.70, 0.72, 0.32), 1.10, False),
     ("prop_stylized_cloud.glb", (0.60, -0.85, 0.28), 1.08, False),
-    ("module_01_parking_lot.glb", (0.75, -0.80, 0.60), 0.98, False),
     ("module_02_entrance.glb", (0.75, -0.80, 0.72), 0.98, False),
     ("module_03_aisle_a.glb", (0.62, -0.75, 0.90), 0.98, False),
     ("module_04_aisle_b.glb", (0.68, -0.72, 0.88), 0.98, False),
     ("module_05_aisle_c.glb", (0.62, -0.75, 0.92), 0.98, False),
 ]
 
-# Sheet 2 (4x2 = 8 slots): Multi-angle exterior/cliff + cutaway interior views of modules 1-5 & skylight shop
+# Sheet 2 (4x2 = 8 slots, 7 used): Multi-angle exterior/cliff + cutaway interior views of modules 2-5 & skylight shop
 SHEET_DETAIL = [
-    ("module_01_parking_lot.glb", (-0.82, 0.55, -0.22), 1.02, False),
     ("module_02_entrance.glb", (0.45, -0.55, 1.15), 0.78, True),
     ("module_03_aisle_a.glb", (0.48, -0.52, 1.20), 0.74, True),
     ("module_04_aisle_b.glb", (0.50, -0.52, 1.18), 0.76, True),

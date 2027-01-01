@@ -35,7 +35,6 @@ EXPECTED_WIZARD_MESHES: set[str] = {
 EXPECTED_WIZARD_SHAPE_KEYS: tuple[str, ...] = ("blink", "mouth_o", "effort_grimace")
 
 MODULE_CONNECTORS: dict[str, list[str]] = {
-    "module_01_parking_lot": ["Connector_North"],
     "module_02_entrance": ["Connector_South", "Connector_North", "Connector_East", "Connector_West"],
     "module_03_aisle_a": ["Connector_South", "Connector_North"],
     "module_04_aisle_b": ["Connector_South", "Connector_East", "Connector_North"],

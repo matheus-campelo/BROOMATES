@@ -199,13 +199,8 @@ def _roof(room):
     roof.append(box((6.4, 0.28, 15.6), (-4.6, 5.14, 0), "tile_cold_dark", rounds=2))
     for z in (-5.5, 5.5):
         roof.append(box((9.2, 0.28, 4.6), (3.2, 5.14, z), "tile_cold_dark", rounds=2))
-    market._build_torn_skylight_trusses(roof, -1.4, 6.8, -3.2, 3.2, z_roof=5.14, prefix="aislec_sky")
+    market._build_torn_skylight_trusses(roof, -1.4, 7.6, -3.2, 3.2, z_roof=5.14, prefix="aislec_sky")
     market._build_rooftop_hvac(roof, (-4.8, -4.8, 5.28), prefix="c_hvac")
-    room.hung([(-3.6, 3.94, 2.8), (-3.86, 3.92, -2.5), (-2.72, 4.36, 2.25), (-3.18, 4.24, -2.25)])
-    for x in (0.4, 2.7, 5.0):
-        # What is left of the ribs of the roof still holds the sheet that was torn up.
-        roof.append(tube([(x, 5.28, -3.5), (x, 5.38, -2.9), (x + 0.04, 5.84, -1.85), (x + 0.06, 5.98, -1.1)], 0.035,
-                         "tile_cold", mat="metal"))
     for x, z in ((-5.0, 5.0), (-5.0, -4.0), (4.6, -5.6)):
         room.lamp((x, 4.74, z), 90)
     room.lamp((4.6, 4.74, 5.6), 90, lit=False, fallen=36)

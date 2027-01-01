@@ -65,11 +65,6 @@ class Room:
             self.roof.append(tube([tuple(foot.translation), (foot.translation.x, ROOF_UNDER_Y + 0.02, foot.translation.z)],
                                   0.016, "tile_cold_dark", sides=5))
 
-    def hung(self, points, top=ROOF_UNDER_Y + 0.02):
-        """Cables from a torn sheet to the roof, which is what holds it there."""
-        for x, y, z in points:
-            self.roof.append(tube([(x, y - 0.02, z), (x, top, z)], 0.02, "tile_cold_dark", sides=5))
-
     def save(self, name, aisle, floor="FloorSlab", roof="RoofSkylightAndHVAC"):
         """aisle starts the name of the meshes that the scene gives a material to."""
         meshes = mesh_kit.pack_into_submeshes([

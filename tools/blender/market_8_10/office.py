@@ -56,7 +56,7 @@ def _roof(room, rng):
         tiles.append(box((14.5, 0.1, 0.34), (0, 6.02, 7.05), "terracotta_light", bevel=0.04))
         tiles.append(box((11.3, 0.1, 0.34), (0, 6.3, 5.46), "terracotta_light", bevel=0.04))
         for i in range(-7, 8, 2):
-            tiles.append(box((0.2, 0.2, 0.42), (i, 4.72, 8.24), "wood_honey", bevel=0))
+            tiles.append(box((0.2, 0.2, 0.42), (i, 4.72, 8.24), "wood_honey"))
         room.put("Roof_Crown", place(tiles, (0, 0, 0), (0, yaw, 0)))
     parts += [box((3.4, 0.32, 3.4), (0, 6.45, 0), "cream", bevel=0.05), box((3.6, 0.2, 3.6), (0, 7.38, 0), "wood_honey_dark", bevel=0.05),
               turned(((1.86, 0), (1.62, 0.12), (1.25, 0.38), (1.2, 0.41)), (0, 7.48, 0), "terracotta", sides=4, turn=(0, 45, 0)),
@@ -311,7 +311,7 @@ def _blind(wide, tall, rng):
     parts = [box((wide, tall, 0.02), (0, 0, 0.015), "amber_light", bevel=0, mat="emissive"), box((wide + 0.2, 0.14, 0.14), (0, tall / 2 + 0.05, 0.07), "wood_honey_dark", bevel=0.03),
              box((wide + 0.3, 0.08, 0.2), (0, -tall / 2 - 0.05, 0.1), "wood_honey_dark", bevel=0.025)]
     for side in (-1, 1):
-        parts.append(box((0.1, tall, 0.09), (side * (wide / 2 + 0.03), 0, 0.045), "wood_honey_dark", bevel=0))
+        parts.append(box((0.1, tall, 0.09), (side * (wide / 2 + 0.03), 0, 0.045), "wood_honey_dark", bevel=0.015))
         parts.append(tube([(side * wide * 0.3, tall / 2, 0.09), (side * wide * 0.3, -tall / 2 + 0.06, 0.09)], 0.008, "cream_dark", sides=3))
     count = int(tall / 0.125)
     for i in range(count):
