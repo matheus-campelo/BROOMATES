@@ -51,6 +51,11 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
     Preço novo pede o script de novo. `tests/loot_wear_tests.gd` reprova uma etiqueta com outro valor.
   - A cena continua editada peça por peça. Colisores, `Marker3D` e `module_connectors` não mudam.
   - Ficam de fora, com tudo o que têm dentro: nó com script (menos os do grupo `still`, §3), `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com ossos, com shape key ou com `ShaderMaterial` também, porque a malha junta perderia o que dobra e vários shaders leem a posição dela. A exceção é o `glass_stylized.tres` (M3.2), que só lê para onde a face aponta: os vidros de um módulo viram uma malha.
+  - **Alcance das peças de um módulo (`visibility_range_end`, issue 92):** uma regra só, que `tests/draw_range_tests.gd` cobra de cada cena de `scenes/world/modules/`.
+    - Peça que o `MeshMerge` junta fica sem alcance: ele solta a peça, e o valor não faria nada.
+    - Peça que fica fora da junção (poça, caixa com `ShaderMaterial`) some a 90 m, o `IslandBuilder.DRAW_RANGE_M`, porque custa uma chamada só dela.
+    - Letra some a 150 vezes o tamanho dela (`pixel_size` × `font_size` × `SignBoard.SEEN_M_PER_EM`). O `SignBoard` já faz essa conta; um `Label3D` solto a escreve na cena.
+    - Cena com script (altar, porta, armadilha) diz o próprio alcance, no `SHOW_M` dela.
   - Vidro junto some a mais de 120 m (`GLASS_SHOW_M`), quando não há outro `alcance`. Da Ilha-Base, a 330 m, ninguém o distingue, e ele custaria uma chamada por módulo. As poças de ácido e os altares somem a 90 m, e a sombra de um altar a 30 m.
   - Peça que um script ou um `RemoteTransform3D` move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
   - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.
