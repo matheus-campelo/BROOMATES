@@ -45,6 +45,7 @@ func _run_all() -> void:
 	MannequinPoseTests.run(self, _assert_equal)
 	RouteChoiceTests.run(_assert_equal)
 	CrossingLayoutTests.run(_assert_equal)
+	CrossingLookTests.run(self, _assert_equal)
 	CosmeticsTests.run(self, _assert_equal)
 	SaveFileTests.run(_assert_equal)
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failures])

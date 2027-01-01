@@ -23,7 +23,16 @@ mode = 1
 [node name="Model" parent="Use" instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.48, 0)
 
-[node name="Chest" parent="Use/Model" index="1"]
+[node name="crossing_balloon_chest" parent="Use/Model" index="1"]
+visible = false
+
+[node name="Scrap" parent="Use/Model" index="2"]
+visible = false
+
+[node name="Whole" parent="Use/Model" index="3"]
+visible = false
+
+[node name="Worn" parent="Use/Model" index="4"]
 visible = false
 
 [editable path="Model"]

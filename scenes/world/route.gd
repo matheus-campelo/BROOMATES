@@ -7,7 +7,7 @@ extends Node3D
 ## Tree: OnlineWorld > Route (Node3D, on the pad at home)
 ##       |- Island (Haven: the first module, whose origin is its own pad)
 ##       |- GeneratedModules (IslandBuilder: modules 02-10, joined anew every night)
-##       |- Rings (RingSequence, made here) > Ring1..N (route_ring.tscn)
+##       |- Rings (RingSequence, made here) > Ring1..N (route_ring.tscn) > Visual > Light
 ##       |- GalleryPortal (only when NetworkManager.local_training is true)
 ##       '- Rocks and clouds (sky_rock.tscn and menu_cloud.tscn, made here)
 
@@ -20,6 +20,7 @@ const CLOUD_SCENE: PackedScene = preload("res://scenes/main/menu_cloud.tscn")
 const GALLERY_PORTAL_SCENE: PackedScene = preload("res://scenes/world/gallery_portal.tscn")
 const GALLERY_PORTAL_OFFSET: Vector3 = Vector3(-6.2, 0.0, 2.2)
 const SCENERY_EVERY_M: float = 24.0
+const RING_TURN_RAD_PER_S: float = 1.2
 ## Nothing up here can be hit, so it stays where no broom goes: outside the reach of
 ## the trip, or far below it.
 const ASIDE_M: float = 48.0
@@ -56,14 +57,21 @@ func _ready() -> void:
 		ring.body_entered.connect(_on_ring_entered.bind(_rings.get_child_count()))
 		_rings.add_child(ring)
 		# Out of its Area3D, which MeshMerge leaves alone, the frame joins the rocks and clouds.
-		var frame: Node3D = ring.get_node(^"Visual") as Node3D
-		ring.remove_child(frame)
+		var frame: Node3D = ring.get_node(^"Visual/Frame") as Node3D
+		frame.get_parent().remove_child(frame)
 		frame.owner = null
 		frame.position = offset
 		add_child(frame)
 	add_child(_rings)
 	_scatter_scenery()
 	MeshMerge.merge(self)
+
+
+## The wind only turns in the ring that comes next: it stands out from far without a color.
+func _process(delta: float) -> void:
+	var next: int = _rings.get_next_ring_index()
+	if next >= 0:
+		(_rings.get_child(next).get_node(^"Visual/Light") as Node3D).rotate_z(RING_TURN_RAD_PER_S * delta)
 
 
 ## A new crossing. Going home, the first ring is the one by the island.

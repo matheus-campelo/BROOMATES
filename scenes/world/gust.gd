@@ -1,12 +1,11 @@
 class_name Gust
 extends Node3D
 ## A cloud that blows across the way, always in the same turns (GDD 4.3): it rests, draws
-## breath until its cheeks are full while the first light streaks show where the wind will
-## go, and only then blows. Whoever has it says what time it is and what the wind moves.
+## breath until its cheeks are full and lit while the first light streaks show where the wind
+## will go, and only then blows. Whoever has it says what time it is and what the wind moves.
 ##
 ## Tree: Gust (Node3D, gust.tscn; blows along -Z)
-##       |- Cloud (Node3D) > prop_stylized_cloud.glb, eyes and cheeks
-##       |  '- Mouth (Node3D) > MeshInstance3D
+##       |- Cloud (crossing_gust_cloud.glb) > Body, whose cheeks glow, and Mouth
 ##       '- FanGust (made here, as wide and as long as its data says)
 
 enum Phase { REST, WARN, BLOW }
@@ -30,10 +29,12 @@ var strength: float = 1.0
 var phase: Phase = Phase.REST
 
 var _wind: FanGust = FanGust.new()
+## The one mesh that MeshMerge makes of all but the mouth.
+var _body: MeshInstance3D = null
 
 @onready var _audio: AudioManagerNode = get_node(^"/root/AudioManager")
 @onready var _cloud: Node3D = $Cloud
-@onready var _mouth: Node3D = $Cloud/Mouth
+@onready var _mouth: MeshInstance3D = $Cloud/Mouth
 
 
 func _ready() -> void:
@@ -41,7 +42,8 @@ func _ready() -> void:
 		# Its shadow would fall into the abyss, where nobody sees it.
 		(piece as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	MeshMerge.merge(_cloud, [_mouth], SHOW_M)
-	MeshMerge.merge(_mouth, [], SHOW_M)
+	_mouth.visibility_range_end = SHOW_M
+	_body = _cloud.get_child(-1) as MeshInstance3D
 	_wind.name = &"FanGust"
 	_wind.lines = LINES
 	_wind.line_size = LINE_SIZE
@@ -75,19 +77,27 @@ func wind_at(place: Vector3) -> Vector3:
 	return -global_basis.z * data.gust_push * strength
 
 
-## The cloud swells and leans back with its breath, and empties itself forwards.
+## How lit its cheeks are, from 0 to 1: full just before it blows.
+func glow() -> float:
+	return _body.get_instance_shader_parameter(&"power")
+
+
+## The cloud swells, lights up and leans back with its breath, and empties itself forwards.
 func _puff(at_s: float) -> void:
 	var breath: float = clampf((at_s - data.gust_rest_s) / data.gust_warn_s, 0.0, 1.0)
 	var blown: float = clampf((at_s - data.gust_rest_s - data.gust_warn_s) / data.gust_blow_s,
 			0.0, 1.0)
 	var idle: Vector3 = Vector3.ONE * (1.0 + 0.02 * sin(at_s * 3.0))
-	var size: Vector3 = idle.lerp(FULL, ease(breath, 0.6))
-	var lean: float = LEAN_M * ease(breath, 0.6)
+	var lit: float = ease(breath, 0.6)
+	var size: Vector3 = idle.lerp(FULL, lit)
+	var lean: float = LEAN_M * lit
 	if blown > 0.0:
 		# Out in one go, and back to rest by the end of it.
 		var out: float = minf(blown * 8.0, 1.0)
+		lit = 1.0 - out
 		size = FULL.lerp(EMPTY, out).lerp(Vector3.ONE, smoothstep(0.6, 1.0, blown))
 		lean = lerpf(LEAN_M, -LEAN_M, out) * (1.0 - smoothstep(0.6, 1.0, blown))
+	_body.set_instance_shader_parameter(&"power", lit)
 	_cloud.scale = size * sqrt(strength)
 	_cloud.position.z = lean
 	_cloud.rotation.z = 0.05 * sin(at_s * 42.0) * breath * float(phase == Phase.WARN)

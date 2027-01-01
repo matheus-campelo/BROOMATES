@@ -517,6 +517,12 @@ shape = SubResource("Shape_13")
 [node name="Visual" parent="GreyboxArena/Obstacles/BallObstacle" instance=ExtResource("41_balloon")]
 transform = Transform3D(1.1, 0, 0, 0, 1.1, 0, 0, 0, 1.1, 0, -1.1, 0)
 
+[node name="Scrap" parent="GreyboxArena/Obstacles/BallObstacle/Visual" index="2"]
+visible = false
+
+[node name="Worn" parent="GreyboxArena/Obstacles/BallObstacle/Visual" index="4"]
+visible = false
+
 [node name="SlalomPillarWest" type="StaticBody3D" parent="GreyboxArena/Obstacles"]
 transform = Transform3D(1, 0, -0, 0, 1, 0, 0, -0, 1, -6, 1.6, -9)
 collision_mask = 0
@@ -820,3 +826,5 @@ chapéu e barba voam! Recolha com [{grab_interact}]"
 
 [node name="InviteExit" type="Node" parent="."]
 script = ExtResource("14_invite_exit")
+
+[editable path="GreyboxArena/Obstacles/BallObstacle/Visual"]
