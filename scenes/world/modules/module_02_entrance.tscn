@@ -131,7 +131,10 @@ size = Vector3(2.6, 1.9, 0.42)
 size = Vector3(3, 1.9, 0.42)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_landmark"]
-size = Vector3(2.3, 1.55, 1.36)
+size = Vector3(2.3, 0.75, 1.36)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_landmark_signs"]
+size = Vector3(2.34, 0.8, 2.34)
 
 [node name="Module02Entrance" type="Node3D"]
 
@@ -358,8 +361,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 0.95, 7.19)
 shape = SubResource("BoxShape3D_offers")
 
 [node name="LandmarkShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.675, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.075, 0)
 shape = SubResource("BoxShape3D_landmark")
+
+[node name="LandmarkSignsShape" type="CollisionShape3D" parent="Structure"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0)
+shape = SubResource("BoxShape3D_landmark_signs")
 
 [node name="Connector_North" type="Marker3D" parent="." groups=["module_connectors"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
@@ -511,26 +518,26 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.38, 2.15, 5)
 [node name="Signs" type="Node3D" parent="."]
 
 [node name="EntranceSouth" parent="Signs" instance=ExtResource("market_sign")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 0.61)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.3, 1.17)
 size = Vector2(2.34, 0.8)
 margin_m = 0.1
 title = "ENTRADA"
 
 [node name="EntranceNorth" parent="Signs" instance=ExtResource("market_sign")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.3, -0.61)
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.3, -1.17)
 size = Vector2(2.34, 0.8)
 margin_m = 0.1
 title = "ENTRADA"
 
 [node name="EntranceEast" parent="Signs" instance=ExtResource("market_sign")]
 transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 1.17, 3.3, 0)
-size = Vector2(1.26, 0.8)
+size = Vector2(2.34, 0.8)
 margin_m = 0.1
 title = "ENTRADA"
 
 [node name="EntranceWest" parent="Signs" instance=ExtResource("market_sign")]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.17, 3.3, 0)
-size = Vector2(1.26, 0.8)
+size = Vector2(2.34, 0.8)
 margin_m = 0.1
 title = "ENTRADA"
 
@@ -541,7 +548,7 @@ title = "ATENDIMENTO"
 body = "senha atual: 3 de 4.812"
 
 [node name="Lockers" parent="Signs" instance=ExtResource("market_sign")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 2.75, -7.34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 3.45, -7.34)
 size = Vector2(2.8, 0.7)
 title = "GUARDA-VOLUMES"
 body = "não guardamos maldições"

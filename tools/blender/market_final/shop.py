@@ -33,7 +33,7 @@ def facade():
                   block((13, 7 - HIGH, DEEP + 0.02), (side * 8.5, (7 + HIGH) / 2, FRONT - DEEP / 2), "mint")]
         for x0, x1 in ((2, WINDOWS[0] - HALF), (WINDOWS[0] + HALF, WINDOWS[1] - HALF), (WINDOWS[1] + HALF, 15)):
             walls.append(block((x1 - x0, HIGH - LOW, DEEP + 0.02), (side * (x0 + x1) / 2, (LOW + HIGH) / 2, FRONT - DEEP / 2), "mint"))
-        trim += [box((13.0, 0.6, 0.16), (side * 8.62, 0.3, FRONT + 0.06), "mint_dark", bevel=0.03),
+        trim += [box((13.0, 0.6, 0.2), (side * 8.62, 0.3, FRONT + 0.06), "mint_dark", bevel=0.03),
                  box((0.16, 0.6, 6.2), (side * 15.04, 0.3, 0), "mint_dark", bevel=0.03),
                  box((0.34, 6.9, 0.2), (side * 2.18, 3.45, FRONT + 0.04), "cream", bevel=0.03),
                  box((0.4, 6.3, 0.2), (side * 14.86, 3.7, FRONT + 0.04), "cream", bevel=0.03),
@@ -57,10 +57,12 @@ def vitrine(name, seed, shown):
     own, which a blackout hides, and so is the glass."""
     rng = fresh(seed)
     low, high, back = LOW - 2.25, HIGH - 2.25, -DEEP + 0.02
-    case = [sheet([(-HALF, low, 0), (-HALF, low, back), (-HALF, high, back), (-HALF, high, 0)][::-1], "cream_dark"),
-            sheet([(HALF, low, 0), (HALF, low, back), (HALF, high, back), (HALF, high, 0)], "cream_dark"),
-            sheet([(-HALF, low, 0), (HALF, low, 0), (HALF, low, back), (-HALF, low, back)], "wood_honey_light"),
-            sheet([(-HALF, high, back), (HALF, high, back), (HALF, high, 0), (-HALF, high, 0)], "cream_light")]
+    # The lining stands 1 cm off the hole of the wall, or the two would flicker.
+    wide, floor, roof = HALF - 0.01, low + 0.01, high - 0.01
+    case = [sheet([(-wide, floor, 0), (-wide, floor, back), (-wide, roof, back), (-wide, roof, 0)][::-1], "cream_dark"),
+            sheet([(wide, floor, 0), (wide, floor, back), (wide, roof, back), (wide, roof, 0)], "cream_dark"),
+            sheet([(-wide, floor, 0), (wide, floor, 0), (wide, floor, back), (-wide, floor, back)], "wood_honey_light"),
+            sheet([(-wide, roof, back), (wide, roof, back), (wide, roof, 0), (-wide, roof, 0)], "cream_light")]
     for side in (-1, 1):
         case.append(box((0.18, high - low + 0.32, 0.22), (side * (HALF + 0.06), 0, 0.04), "cream", bevel=0.035))
     case += [box((2 * HALF + 0.29, 0.17, 0.2), (0, high + 0.065, 0.04), "cream", bevel=0.035),

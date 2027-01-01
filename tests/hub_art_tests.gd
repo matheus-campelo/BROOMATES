@@ -1,7 +1,9 @@
 class_name HubArtTests
 extends RefCounted
-## The home island has no placeholder left, and no model hides its words. Called by tests/run_tests.gd.
-## Intent: docs/progress/m4.md M4.4a, "nenhuma forma provisória à vista na Ilha-Base; placas legíveis".
+## The places with their final art have no placeholder left, and no model hides their words.
+## Called by tests/run_tests.gd.
+## Intent: docs/progress/m4.md M4.4a, "nenhuma forma provisória à vista na Ilha-Base; placas
+## legíveis", and M4.4b, "zero greybox visível nos módulos 1 a 5".
 
 const SCENES: Array[PackedScene] = [
 	preload("res://scenes/world/hub_island.tscn"),
@@ -13,6 +15,8 @@ const SCENES: Array[PackedScene] = [
 	preload("res://scenes/world/broom_stand.tscn"),
 	preload("res://scenes/world/crt_screen.tscn"),
 	preload("res://scenes/world/gallery_portal.tscn"),
+	preload("res://scenes/world/modules/module_01_parking_lot.tscn"),
+	preload("res://scenes/world/modules/module_02_entrance.tscn"),
 ]
 ## How far before the words nothing may stand.
 const CLEAR_M: float = 0.1
@@ -30,17 +34,17 @@ static func run(equal: Callable) -> void:
 				"Only models are seen in %s" % scene.resource_path.get_file())
 		var hidden: Array[String] = []
 		for label: Node in root.find_children("*", "Label3D", true, false):
-			if drawn.any(_stands_before.bind(SignBoardTests.under(root, label as Node3D), root)):
+			if not (label as Label3D).text.is_empty() and drawn.any(_stands_before.bind(SignBoardTests.under(root, label as Node3D), root)):
 				hidden.append(str(root.get_path_to(label)))
 		equal.call(hidden, [] as Array[String],
 				"No model hides the words of %s" % scene.resource_path.get_file())
 		root.free()
 
 
-## A flat picture with a shader is a screen, a mirror or a veil, which no model replaces.
+## A flat picture with a shader is a screen, a mirror, a veil or a puddle, which no model replaces.
 static func _is_placeholder(node: MeshInstance3D) -> bool:
 	return node.mesh is PrimitiveMesh \
-			and not (node.mesh is QuadMesh and node.material_override is ShaderMaterial)
+			and not (node.mesh is PlaneMesh and node.material_override is ShaderMaterial)
 
 
 static func _stands_before(node: MeshInstance3D, words: Transform3D, root: Node3D) -> bool:

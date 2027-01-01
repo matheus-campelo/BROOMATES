@@ -65,7 +65,7 @@ def landmark():
     """Hangs from the truss over the middle of the room. Its signs go round the block at y 2.9 to 3.7,
     and the origin is on the floor."""
     fresh(240)
-    parts = [block((2.24, 0.7, 1.12), (0, 3.3, 0), "wood_honey_dark")]
+    parts = [block((2.24, 0.7, 2.24), (0, 3.3, 0), "wood_honey_dark")]
     parts += basket((0, 3.68, 0), 2.3, 0.72, 1.36, "red_promo", 9)
     parts += pineapple((-0.62, 3.72, 0.26), 2.5) + carton((0.72, 3.74, -0.28), "indigo_light", (0.46, 1.02, 0.46))
     parts += can((0.16, 3.74, 0.3), "tile_cold_light", "yellow_market", 0.27, 0.82, 12) + bottle((0.24, 3.74, -0.34), "mint", "cream_light", 0.2, 1.1, 9)
@@ -230,7 +230,7 @@ def lockers():
     """3 m by 1.9 m, 0.42 m deep, its back on the wall at z -0.21. Somebody left without the hat."""
     fresh(249)
     wide, rows, columns = 3.0, 3, 6
-    parts = [block((wide, 0.14, 0.38), (0, 0.07, -0.02), "tile_cold_dark"), box((wide, 0.08, 0.42), (0, 1.86, 0), "yellow_market", bevel=0.025),
+    parts = [block((wide - 0.02, 0.14, 0.38), (0, 0.07, -0.02), "tile_cold_dark"), box((wide, 0.08, 0.42), (0, 1.86, 0), "yellow_market", bevel=0.025),
              sheet([(-wide / 2, 0.14, -0.1), (wide / 2, 0.14, -0.1), (wide / 2, 1.82, -0.1), (-wide / 2, 1.82, -0.1)], "indigo_dark")]
     parts += [block((0.05, 1.7, 0.4), (-wide / 2 + 0.025 + k * (wide - 0.05) / columns, 0.98, 0), "cream_dark") for k in range(columns + 1)]
     parts += [block((wide, 0.05, 0.38), (0, 0.16 + k * 0.56, 0), "cream_dark") for k in range(rows)]
@@ -258,7 +258,7 @@ def lockers():
 
 def wall_shelf(wide, tone, levels):
     """1.9 m high and 0.42 m deep, its back on the wall at z -0.21. Gives back the boards and the heights of them."""
-    parts = [block((wide, 0.12, 0.38), (0, 0.06, 0), "tile_cold_dark"), box((wide, 0.1, 0.42), (0, 1.85, 0), tone, bevel=0.03),
+    parts = [block((wide - 0.02, 0.12, 0.38), (0, 0.06, 0), "tile_cold_dark"), box((wide, 0.1, 0.42), (0, 1.85, 0), tone, bevel=0.03),
              sheet([(-wide / 2, 0.12, -0.19), (wide / 2, 0.12, -0.19), (wide / 2, 1.8, -0.19), (-wide / 2, 1.8, -0.19)], "cream")]
     parts += [box((0.07, 1.78, 0.42), (side * (wide / 2 - 0.035), 0.93, 0), tone, bevel=0.02) for side in (-1, 1)]
     heights = [0.14 + k * 1.68 / levels for k in range(levels)]
