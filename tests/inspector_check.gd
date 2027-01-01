@@ -6,7 +6,9 @@ extends NightCheck # order: 60 # green: ^INSPECTOR SUMMARY: [1-9][0-9]* passed, 
 ## último ruído alto que ouvir quando não está em perseguição", and the hen against him), and
 ## docs/PROGRESS.md M3.7, with what M3.6, M3.9 and M3.10 left for it: a mine throws an enemy, a
 ## fan blows it, and it weighs on a plate and on the seesaw. And the bug that M3.7 left: nothing
-## led down from the roof that the seesaw throws him onto.
+## led down from the roof that the seesaw throws him onto. And the one that BROO-138 reproduced:
+## Troca de Lugar left him on a roof with no way down for good, and the spell must still buy
+## its caster his idle wait.
 ## Run: godot --headless --path . --script res://tests/inspector_check.gd
 
 const IDLE: BaseEnemy.State = BaseEnemy.State.IDLE
@@ -25,6 +27,8 @@ const LOW_END: Vector3 = Vector3(0.0, 0.3, 1.3)
 const HIGH_END: Vector3 = Vector3(0.0, 1.7, -1.4)
 const NEAR_M: float = 3.0
 const STEP_M: float = 0.5
+## Its place in SpellSync.SPELLS.
+const SWAP: int = 1
 
 var _inspector: Inspector
 var _book: Grimoire
@@ -49,6 +53,7 @@ func _run() -> void:
 	await _the_hen_calls_him_off()
 	await _traps_and_plates_work_on_him()
 	await _he_comes_back_down()
+	await _he_goes_home_from_where_a_swap_left_him()
 	_hasten(false)
 	await _close_island("INSPECTOR")
 
@@ -141,6 +146,25 @@ func _he_comes_back_down() -> void:
 	var off_m: float = _inspector.global_position.distance_to(seesaw.global_position)
 	_equal([is_down.call(), off_m < NEAR_M], [true, true],
 			"and he comes back down through the torn roof (%.1f m from the seesaw)" % off_m)
+
+
+## A real cast, whose noise is right where he lands, from one spot of a roof to another.
+func _he_goes_home_from_where_a_swap_left_him() -> void:
+	var economy: EconomyManagerNode = root.get_node(^"EconomyManager") as EconomyManagerNode
+	economy.pages = {&"swap": 4}
+	economy.equipped = [&"swap"]
+	var roof: Vector3 = NightCheck.roof_spot(_route)
+	_arena.place(_wizard, roof, BodySnapshot.Move.LAID_OUT)
+	_inspector.put(roof + Vector3(0.0, 0.0, -3.0))
+	await _ticks(10)
+	(current_scene.get_node(^"SpellSync") as SpellSync).request_cast.rpc_id(NetworkManagerNode.HOST_ID,
+			SWAP, (AimRing.middle_of(_inspector) - Winch.eye_of(_wizard)).normalized())
+	await _until(func() -> bool: return _inspector.global_position.distance_to(roof) < 1.0)
+	_arena.place(_wizard, _lot(BEHIND), BodySnapshot.Move.LAID_OUT)
+	await _ticks(roundi(_inspector.data.idle_s * 30.0))
+	_equal(NightCheck.is_up(_route, _inspector), true, "a swap leaves him on the roof for a while")
+	await _until(func() -> bool: return not NightCheck.is_up(_route, _inspector))
+	_equal(NightCheck.is_up(_route, _inspector), false, "and then he goes home")
 
 
 func _is_after_somebody() -> bool:

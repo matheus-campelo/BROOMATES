@@ -34,6 +34,8 @@ const CORNER_M: float = 0.4
 const TAKEN_CORNER_M: float = 0.8
 ## Along the ground and up, in m/s: over the rim of a torn roof, and down through the hole.
 const LEAP: Vector2 = Vector2(2.1, 6.0)
+## Farther than this from its post, the end of its way home is somewhere else.
+const STRANDED_M: float = 1.5
 ## What the wind of a fan (m/s2) makes of its speed: nobody walks against it.
 const BLOWN_S: float = 0.45
 
@@ -102,16 +104,34 @@ func _act() -> Vector3:
 	match state:
 		State.IDLE:
 			if _state_s >= data.idle_s:
+				if _is_stranded():
+					put(post)
+					return Vector3.ZERO
 				var aside: Vector2 = Vector2.from_angle(randf() * TAU) * data.patrol_m * sqrt(randf())
 				_go_to(post + Vector3(aside.x, 0.0, aside.y), data.patrol_mps, State.PATROL)
 		State.PATROL, State.INVESTIGATE:
 			if not _has_arrived() and _state_s < data.give_up_s:
 				return _along() * _pace
+			if _is_held_up():
+				put(post)
 			_enter(State.IDLE)
 		State.STUNNED:
 			if _stunned_s <= 0.0 and is_on_floor():
 				_enter(State.IDLE)
 	return Vector3.ZERO
+
+
+## Up where a spell put it (SwapSpell), most roofs have no way down. Asked only after the idle
+## wait, so that the spell still buys the wizard that long.
+func _is_stranded() -> bool:
+	var way: PackedVector3Array = NavigationServer3D.map_get_path(
+			_agent.get_navigation_map(), global_position, post, true)
+	return not way.is_empty() and way[-1].distance_to(post) > STRANDED_M
+
+
+## Asked where a walk ends, for whoever only learns there that it cannot get on.
+func _is_held_up() -> bool:
+	return false
 
 
 ## Host only: near enough, in front of it, and with no wall in between.

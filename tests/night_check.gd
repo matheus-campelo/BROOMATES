@@ -15,6 +15,11 @@ const HASTY_STEPS: int = 32
 const OUT: float = 2.6
 const IN_THE_NEST_M: float = 1.2
 const ON_THE_EDGE: Vector3 = Vector3(0.0, 0.6, 0.6)
+## A roof that no walker has a way down from.
+const ROOF_ROOM: NodePath = ^"Module04AisleB"
+const ON_ITS_ROOF: Vector3 = Vector3(-4.5, 5.3, 1.0)
+## Higher than this over the parking lot is still up on a roof.
+const UP_M: float = 1.0
 
 var _noise: NoiseSystemNode
 var _game: GameManagerNode
@@ -46,6 +51,14 @@ func _close_island(suite: String) -> void:
 	(root.get_node(^"NetworkManager") as NetworkManagerNode).leave_room()
 	await _ticks(3)
 	_finish(suite)
+
+
+static func roof_spot(route: Route) -> Vector3:
+	return (route.island_builder.get_node(ROOF_ROOM) as Node3D).to_global(ON_ITS_ROOF)
+
+
+static func is_up(route: Route, body: Node3D) -> bool:
+	return route.island.to_local(body.global_position).y > UP_M
 
 
 ## Into their hands, from right before them.

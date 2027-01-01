@@ -4,7 +4,8 @@ extends EnemyGamesCheck # order: 62 # green: ^MANNEQUIN SUMMARY: [1-9][0-9]* pas
 ## Intent: docs/GDD.md 5.1 ("imóvel enquanto qualquer mago tiver linha de visão direta da
 ## cabeça até ele", "cone de encarada de ~100°, até 35m", "o frustum da câmera não congela",
 ## "move-se rápido com som seco de plástico, para atrás do jogador e aplica agarre de susto +
-## arremesso", "de verdade andando de costas"), and docs/CONTRACTS.md 1 for the glass.
+## arremesso", "de verdade andando de costas"), and docs/CONTRACTS.md 1 for the glass. And
+## BROO-138: left on a roof by Troca de Lugar, it gets down even with a wizard near its post.
 ## Run: godot --headless --path . --script res://tests/mannequin_check.gd
 
 const GUEST: int = 1
@@ -36,6 +37,7 @@ func _play() -> void:
 	await _it_comes_from_behind_and_throws()
 	await _a_friend_who_looks_makes_it_let_go()
 	await _walking_backwards_holds_it()
+	await _it_gets_off_a_roof()
 	await _close_room()
 	_finish("MANNEQUIN")
 
@@ -142,6 +144,17 @@ func _walking_backwards_holds_it() -> void:
 	await _is(CHASE, "until they turn around to run")
 	_press(GUEST, KEY_SHIFT, false)
 	_press(GUEST, KEY_S, false)
+
+
+## Put there as a swap does, with a guest by its post for it to stalk and nobody looking.
+func _it_gets_off_a_roof() -> void:
+	var route: Route = current_scene.get_node(^"Route") as Route
+	await _put_facing(HOST, _lot(HOSTS_SPOT), _lot(HOSTS_SPOT + Vector3.LEFT))
+	await _put_facing(GUEST, _lot(GUESTS_SPOT), _lot(GUESTS_SPOT + FARTHER))
+	_enemy.post = _lot(POST)
+	_enemy.put(NightCheck.roof_spot(route))
+	await _until(func() -> bool: return not NightCheck.is_up(route, _enemy))
+	_equal(NightCheck.is_up(route, _enemy), false, "left on a roof by a swap, it gets down from it")
 
 
 ## With this place for its own, or it would go home.

@@ -3,7 +3,8 @@ extends NightCheck # order: 59 # green: ^PIGEON SUMMARY: [1-9][0-9]* passed, 0 f
 ## Intent: docs/GDD.md 5.1 ("rasantes mirando chapéus, barbas soltas e itens brilhantes. Rouba
 ## e foge para ninho elevado", and against it "Empurrão, arremessar item, escalar ao ninho e
 ## recuperar"), 3.2 for the horn that scares them and the hen that lures them, and
-## docs/PROGRESS.md M3.7.
+## docs/PROGRESS.md M3.7. And BROO-138: a pigeon that Troca de Lugar leaves on a roof gets
+## itself off it.
 ## Run: godot --headless --path . --script res://tests/pigeon_check.gd
 
 const PIGEON: EnemySync.Kind = EnemySync.Kind.PIGEON
@@ -17,6 +18,7 @@ const HEAD_M: float = 1.5
 const RAID_SEC: float = 60.0
 ## Long enough for a pigeon that wants something to be on its way.
 const LOOKS_TICKS: int = 90
+const ROOF_M: float = 4.5
 
 var _pigeon: Pigeon
 ## On the floor before the nest.
@@ -40,6 +42,7 @@ func _run() -> void:
 	for way: Callable in [_push_it, _throw_at_it, _blow_the_horn, _wind_up_the_hen]:
 		await _it_has_the_can_in_the_nest()
 		await way.call()
+	await _it_gets_off_a_roof()
 	_hasten(false)
 	await _close_island("PIGEON")
 
@@ -234,6 +237,21 @@ func _wind_up_the_hen() -> void:
 	await _until(func() -> bool: return _pigeon.state == BaseEnemy.State.IDLE)
 	var off_m: float = _pigeon.global_position.distance_to(_below)
 	_equal(off_m < 3.5, true, "and come to see her (%.1f m from her)" % off_m)
+
+
+## Put there as a swap does, with nothing left to steal, on its usual rounds.
+func _it_gets_off_a_roof() -> void:
+	_loot.lay_out([])
+	_arena.place(_wizard, _lot(OPEN_LOT), BodySnapshot.Move.LAID_OUT)
+	_pigeon.data = load("res://data/enemies/pigeon.tres") as EnemyData
+	_pigeon.put(roof_spot(_route))
+	await _until(func() -> bool: return not is_up_high(_pigeon), RAID_SEC)
+	_equal(is_up_high(_pigeon), false, "left on a roof by a swap, it gets off it")
+
+
+## Higher than where its flight takes it.
+func is_up_high(pigeon: Pigeon) -> bool:
+	return _route.island.to_local(pigeon.global_position).y > ROOF_M
 
 
 func _loses_it(text: String) -> void:
