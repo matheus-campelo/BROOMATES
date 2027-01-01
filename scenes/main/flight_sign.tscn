@@ -23,6 +23,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
 
 [node name="Plate" parent="Board" instance=ExtResource("sign_board")]
 size = Vector2(3.6, 2.5)
+keeps_carried_items = true
 
 [node name="Crest" parent="Board" instance=ExtResource("crest")]
 transform = Transform3D(-2, 0, 0, 0, 2, 0, 0, 0, -1, 0, -0.45, -0.06)

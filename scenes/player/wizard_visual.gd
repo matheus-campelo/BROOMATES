@@ -77,6 +77,12 @@ func update_animation(delta: float, horizontal_speed: float, grounded: bool,
 		_face.feed(delta, grounded, vertical_velocity, hold_weight == 2, tumbled, seated)
 
 
+## How far over its usual height the item in these hands is.
+func reach(over_m: float) -> void:
+	if _life_rig != null:
+		_life_rig.reach(over_m)
+
+
 func play_tumble(duration: float) -> void:
 	_animator.play_tumble(duration)
 

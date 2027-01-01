@@ -5,7 +5,8 @@ extends RefCounted
 ## against the broom kept a friend on the ground, and so did a wizard who stood on the hull.
 ## And what is lower than the chest pulled the crate into the body of its holder, as a wall.
 ## The seats and seat signs had no shape, so the crate passed through them, and a quick turn
-## swung a corner of it into low furniture.
+## swung a corner of it into low furniture. Nor had the winch, horn and shield of the broom, and
+## the signs of the arena had one only on their post, so it passed through those too.
 
 const FAR: Vector3 = Vector3(6.0, 0.0, 0.0)
 const AS_ON_AN_EMPTY_PAD_M: float = 0.15
@@ -50,6 +51,7 @@ func run_take_off(tree: SceneTree, world: Node3D, assert_equal: Callable) -> voi
 	assert_equal.call(ridden.distance_to(free) < AS_ON_AN_EMPTY_PAD_M, true,
 		"Nor does a wizard on the hull: %.2f m, %.2f m alone" % [ridden.y, free.y])
 	await _walk_to_seats(assert_equal)
+	await _walk_to_nose(assert_equal)
 
 
 ## The holder walks up to the ledge with their own keys, looking ahead and looking down.
@@ -82,23 +84,50 @@ func run_counter(tree: SceneTree, world: Node3D, assert_equal: Callable) -> void
 		hands.force_drop()
 		await _ticks(2)
 	await _turn_to_ledge(world, assert_equal)
+	await _walk_through_signs(world, assert_equal)
 
 
 ## The holder walks up to each seat from the side of its sign, by the anchored broom.
 func _walk_to_seats(assert_equal: Callable) -> void:
 	for index: int in _broom.get_seat_count():
 		var seat: Marker3D = _broom.get_seat_marker(index)
-		var sign_at: Vector3 = (seat.get_node(^"CarryBlock/Sign") as Node3D).global_position
-		await _hold_at(Vector3(sign_at.x + 2.2, 0.05, sign_at.z), PI * 0.5)
-		Input.action_press(&"move_forward")
-		var walk: Vector2 = await _watch(WALK_TICKS, CarryCollision.CARRY_BLOCK_MASK)
-		Input.action_release(&"move_forward")
-		assert_equal.call(int(walk.x), 0,
-			"Walked to seat %d, the crate is never in it or its sign: %d ticks" % [index + 1, walk.x])
-		assert_equal.call(walk.y >= BODY_RADIUS + CRATE_HALF, true,
+		await _walk_at(seat.get_node(^"CarryBlock/Sign") as Node3D, Vector3.RIGHT,
+				CarryCollision.CARRY_BLOCK_MASK, assert_equal)
+
+
+## And up to each part on the nose from both of its sides, the shield raised.
+func _walk_to_nose(assert_equal: Callable) -> void:
+	for part: String in ["Winch", "Horn", "Shield"]:
+		for side: Vector3 in [Vector3.LEFT, Vector3.RIGHT]:
+			if part == "Shield":
+				_broom.get_shield().show_state(false, 1.0)
+				_broom.get_shield().raise()
+			await _walk_at(_broom.get_node("NoseCarryBlock/" + part) as Node3D, side,
+					CarryCollision.CARRY_BLOCK_MASK, assert_equal)
+
+
+## And through the board of each arena sign, beside its post.
+func _walk_through_signs(world: Node3D, assert_equal: Callable) -> void:
+	for path: String in ["SignTakeoff", "SignRings", "SignAbyss", "SignTumble"]:
+		var board: Node3D = world.get_node("GreyboxArena/%s/Board" % path) as Node3D
+		var beside: Node3D = board.get_node(^"CarryBlock/Shape") as Node3D
+		await _walk_at(beside, board.global_basis.z, CarryCollision.CARRY_UNDER_MASK, assert_equal,
+				board.global_basis.x)
+
+
+func _walk_at(part: Node3D, from: Vector3, mask: int, assert_equal: Callable,
+		aside: Vector3 = Vector3.ZERO) -> void:
+	var at: Vector3 = (part.global_position + aside) * Vector3(1.0, 0.0, 1.0)
+	await _hold_at(at + from * 2.2 + Vector3.UP * 0.05, atan2(from.x, from.z))
+	Input.action_press(&"move_forward")
+	var walk: Vector2 = await _watch(WALK_TICKS, mask)
+	Input.action_release(&"move_forward")
+	assert_equal.call(int(walk.x), 0, "Walked to %s, the crate is never in it: %d ticks"
+			% [part.get_parent().get_parent().name + "/" + part.name, walk.x])
+	assert_equal.call(walk.y >= BODY_RADIUS + CRATE_HALF, true,
 			"And stays out of the body: %.2f m from its middle" % walk.y)
-		CarryHands.of(_holder).force_drop()
-		await _ticks(2)
+	CarryHands.of(_holder).force_drop()
+	await _ticks(2)
 
 
 ## The holder stands by the ledge with their back or side to it, and turns to it at once.

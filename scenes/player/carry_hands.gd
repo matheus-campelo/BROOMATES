@@ -20,7 +20,7 @@ signal item_released(body: RigidBody3D)
 enum HoldWeight { NONE, LIGHT, HEAVY }
 
 const PLAYER_LAYER_BIT: int = 2
-const CHEST_HEIGHT: float = 1.0
+const CHEST_HEIGHT: float = CarryCollision.CHEST_HEIGHT
 ## What the host allows a guest, whose wizard is a moment ahead of what the host sees.
 const REACH_M: float = 4.2
 ## The same for the helper of a heavy one, chest to middle, before they lose hold of it.
@@ -97,6 +97,7 @@ func _physics_process(delta: float) -> void:
 				raised.distance_m(hold_distance_heavy if heavy else hold_distance_light),
 				_hold_pitch() + raised.rise_m(), CHEST_HEIGHT,
 				follow_rate_heavy if heavy and not is_shared() else follow_rate_light)
+	(_facing as WizardVisual).reach(_follow.get_shift_m())
 
 
 ## The hands of whoever carries that body, or null.

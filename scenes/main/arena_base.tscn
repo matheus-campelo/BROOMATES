@@ -658,6 +658,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -0.1)
 [node name="Board" parent="GreyboxArena/SignAbyss" instance=ExtResource("sign_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.12)
 size = Vector2(3.2, 1.1)
+keeps_carried_items = true
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignAbyss"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.25)
@@ -681,6 +682,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -0.1)
 [node name="Board" parent="GreyboxArena/SignTumble" instance=ExtResource("sign_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.12)
 size = Vector2(3.2, 1.1)
+keeps_carried_items = true
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignTumble"]
 script = ExtResource("glyphs")

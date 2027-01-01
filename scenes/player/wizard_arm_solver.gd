@@ -10,6 +10,10 @@ extends RefCounted
 const SIDE_SIGN: Array[float] = [1.0, -1.0]  # 0 = direito, 1 = esquerdo
 const SWING_SIGN: Array[float] = [-1.0, 1.0]  # pulso contralateral
 const WALK_MIN_SPEED: float = 0.4
+## Both upper arms come down this much for each meter that the held item is under its usual
+## height, down to this. They do not go up after a lifted item: it is far out of their reach.
+const REACH_DEG_PER_M: float = 75.0
+const REACH_LEAST_DEG: float = -30.0
 
 class ArmState:
 	var firm: float = 0.0
@@ -25,6 +29,7 @@ class ArmState:
 
 var arms: Array[ArmState] = [ArmState.new(), ArmState.new()]
 var phase: float = 0.0  # fase do passo (rad), sincronizada ao clip
+var reach_m: float = 0.0  # the held item under its usual height (below 0)
 
 var _data: WizardLifeData = null
 var _phase_offset: float = 0.0
@@ -190,6 +195,7 @@ func _step_arm(side: int, delta: float, t: float, move_w: float,
 	upper_pitch += _data.arm_seated_pitch_deg * _seated_w \
 			+ 1.2 * _seated_w * sin(t * 1.3 + float(side) * 1.9)
 	upper_pitch += micro * sin(t * 0.8 + float(side) * PI)
+	upper_pitch += clampf(reach_m * REACH_DEG_PER_M, REACH_LEAST_DEG, 0.0)
 	var upper_roll: float = arm.lag_roll - SIDE_SIGN[side] * 3.0 * _seated_w
 	upper_roll += SIDE_SIGN[side] * micro * 0.9 * sin(t * 0.7 + float(side) * 2.6)
 	var upper_yaw: float = clampf(-_yaw_smooth * 2.0, -6.0, 6.0) * (1.0 - firm)
