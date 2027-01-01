@@ -9,11 +9,14 @@ extends RefCounted
 
 ## In one tick, no wizard goes this far on its own: somebody put it there.
 const PUT_ELSEWHERE_M: float = 3.0
+## Gradual, or the item would jump to the top of a counter in one tick.
+const LIFT_MPS: float = 8.0
 
 var _collision: CarryCollision = null
 var _prev_target: Vector3 = Vector3.ZERO
 var _prev_hold_basis: Basis = Basis.IDENTITY
 var _has_prev: bool = false
+var _lift_m: float = 0.0
 ## Alvo apos clamp de parede (criterio mensuravel de "item nas maos").
 var hold_target: Vector3 = Vector3.ZERO
 
@@ -31,6 +34,9 @@ func update(delta: float, body: RigidBody3D, hold_point: Marker3D,
 		chest_height: float, follow_rate: float) -> void:
 	hold_point.position = Vector3(hold_point.position.x, chest_height + pitch_offset, -distance)
 	hold_target = _collision.clamp_target(chest_position, hold_point.global_position)
+	var lift: float = _collision.lift_over(chest_position, hold_target)
+	_lift_m = move_toward(_lift_m, lift, LIFT_MPS * delta) if _has_prev else lift
+	hold_target.y += _lift_m
 	if _has_prev and hold_target.distance_to(_prev_target) > PUT_ELSEWHERE_M:
 		# Swept there, it would stop at the first wall on the way.
 		body.global_position = hold_target
@@ -54,4 +60,9 @@ func update(delta: float, body: RigidBody3D, hold_point: Marker3D,
 		next_pos = hold_target
 	body.global_basis = carried_basis.slerp(
 		hold_point.global_basis.orthonormalized(), weight).orthonormalized()
-	body.global_position = _collision.sweep(body.global_position, next_pos)
+	var from_pos: Vector3 = body.global_position
+	if _lift_m > 0.0:
+		# Up before across, or the front of the counter stops it on the way.
+		from_pos = _collision.sweep(from_pos,
+			Vector3(from_pos.x, maxf(from_pos.y, next_pos.y), from_pos.z))
+	body.global_position = _collision.sweep(from_pos, next_pos)

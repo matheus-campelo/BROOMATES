@@ -42,7 +42,7 @@
 | Destroços da travessia (`DebrisField`) | `7` | nenhuma | `AnimatableBody3D` que giram devagar. A vassoura bate neles como em qualquer parede (§4.1) |
 | Raycast LOS Manequim (`HeadSight`) | *(consulta)* | `1, 6, 10` | Origem na **cabeça do mago** — nunca no frustum da câmera. Param o olhar a `10` e outro inimigo; o que só tem a `1`, como vidro e gelo, ele atravessa (§7.15) |
 | Raio do Ímã Caótico | *(consulta)* | `11`, e `1` para a parede | Raio de 10 m em volta de quem lança; parede no meio impede |
-| Item nas mãos (`CarryCollision`) | *(consulta)* | `1, 8` | Recua até o corpo do mago para não entrar em parede. Sem a `3`: o item passa pela vassoura |
+| Item nas mãos (`CarryCollision`) | *(consulta)* | `1, 8` | Recua até o corpo do mago para não entrar em parede. Passa por cima do que é mais baixo que o peito dele (1 m). Sem a `3`: o item passa pela vassoura |
 | Mira e gancho do guincho | *(consulta)* | `1, 9` | Alcance de 14 m a partir do nariz da vassoura; parede ou outra carga no meio impede |
 
 ---

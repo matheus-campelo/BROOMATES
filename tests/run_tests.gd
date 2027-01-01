@@ -31,6 +31,8 @@ func _run_all() -> void:
 	await _run_group("hands-heavy", _group_hands_heavy)
 	await _run_group("held-crate-take-off", func(world: Node3D) -> void:
 		await HeldCrateTests.new().run_take_off(self, world, _assert_equal))
+	await _run_group("held-crate-counter", func(world: Node3D) -> void:
+		await HeldCrateTests.new().run_counter(self, world, _assert_equal))
 	await _run_group("capsule-isolation", _group_capsule_isolation)
 	await _run_group("greybox-arena", _group_greybox_arena)
 	await _run_group("body-jump", func(world: Node3D) -> void:
