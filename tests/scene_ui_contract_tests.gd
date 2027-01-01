@@ -59,7 +59,8 @@ func _test_signs_fit_their_boards(world: Node3D) -> void:
 	var saved: Node = (load(world.scene_file_path) as PackedScene).instantiate()
 	for sign_name: String in SIGNS:
 		var sign_path: String = "GreyboxArena/" + sign_name
-		var board: Rect2 = _front_face(saved.get_node(sign_path + "/PanelMesh") as VisualInstance3D)
+		var model: SignBoard = saved.get_node(sign_path + "/Board") as SignBoard
+		var board: Rect2 = Rect2(Vector2(model.position.x, model.position.y) - model.size * 0.5, model.size)
 		var text: Rect2 = _front_face(world.get_node(sign_path + "/Label3D") as VisualInstance3D)
 		_assert(text.has_area() and board.grow(-MARGIN_M).encloses(text),
 			"%s: text %s fits its board %s" % [sign_name, text.size, board.size])

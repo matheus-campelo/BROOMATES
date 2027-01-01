@@ -10,7 +10,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-MODULES = ["ground", "dock", "village", "office", "furniture", "signs", "power"]
+MODULES = ["ground", "dock", "village", "office", "furniture", "signs", "power", "yard", "menu", "carried"]
 
 
 def main():

@@ -62,6 +62,16 @@ def post():
     save("hub_sign_post", {"Post": parts}, 500)
 
 
+def pivot():
+    """A short post whose cup, 1.1 m over the ground, holds a board that turns (flight_sign.tscn)."""
+    fresh(105)
+    parts = [turned(((0.19, -0.05), (0.2, 0.06), (0.17, 0.15), (0.12, 0.19)), (0, 0, 0), "tile_cold_dark", sides=12),
+             turned(((0.1, 0.15), (0.088, 0.45), (0.09, 0.96)), (0, 0, 0), "wood_honey_dark", sides=10),
+             turned(((0.1, 0.9), (0.125, 0.93), (0.125, 0.97), (0.1, 1.0), (0.105, 1.03), (0.17, 1.075), (0.175, 1.11), (0.16, 1.12)), (0, 0, 0),
+                    "gold_sky_dark", sides=12)]
+    save("hub_sign_pivot", {"Post": parts}, 500)
+
+
 def crest():
     """The winged star of the Guild, for the top of a board that matters."""
     fresh(103)
@@ -76,7 +86,7 @@ def crest():
     save("hub_sign_crest", {"Crest": parts}, 700)
 
 
-def yard_wall():
+def yard_wall(name, long):
     """Round on top and with a foot, in the paint of the other walls of the yard: arena_wall works
     its stripes out from the height. Its origin is the middle of its collider."""
     fresh(104)
@@ -84,12 +94,12 @@ def yard_wall():
     profile = [(-0.44, -0.8), (-0.44, -0.64), (-0.4, -0.6), (-0.4, 0.66), (-0.46, 0.7), (-0.46, 0.76), (-0.4, 0.81),
                (0.4, 0.81), (0.46, 0.76), (0.46, 0.7), (0.4, 0.66), (0.4, -0.6), (0.44, -0.64), (0.44, -0.8)]
     count = len(profile)
-    points = [(-7.45, y, z) for z, y in profile] + [(7.45, y, z) for z, y in profile]
-    faces = [[k, count + k, count + k + 1, k + 1] for k in range(count - 1)]
-    faces += [list(range(count)), list(range(2 * count - 1, count - 1, -1))]
+    points = [(-long / 2, y, z) for z, y in profile] + [(long / 2, y, z) for z, y in profile]
+    faces = [[k, (k + 1) % count, count + (k + 1) % count, count + k] for k in range(count)]
+    faces += [list(range(count - 1, -1, -1)), list(range(count, 2 * count))]
     wall = shape(points, faces, "mint", bevel=0.014)
     parts.append(wall)
-    save("hub_yard_wall", {"Wall": parts}, 400)
+    save(name, {"Wall": parts}, 400)
 
 
 def build():
@@ -99,5 +109,7 @@ def build():
     paper("hub_paper_red", "red_promo", "yellow_market")
     paper("hub_paper_yellow", "yellow_market", "red_promo")
     post()
+    pivot()
     crest()
-    yard_wall()
+    yard_wall("hub_yard_wall", 14.9)
+    yard_wall("hub_yard_wall_long", 40.8)

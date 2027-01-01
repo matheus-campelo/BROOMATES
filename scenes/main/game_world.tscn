@@ -10,6 +10,9 @@
 [ext_resource type="PackedScene" path="res://assets/models/prop_wood_signpost.glb" id="15_sign_glb"]
 [ext_resource type="Script" path="res://scenes/main/objective_director.gd" id="11_objective"]
 [ext_resource type="Resource" path="res://data/objective/guild_trial.tres" id="12_trial"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_yard_wall_long.glb" id="yard_wall"]
+[ext_resource type="PackedScene" path="res://scenes/world/market_sign.tscn" id="sign_board"]
+[ext_resource type="Material" path="res://assets/materials/arena_wall.tres" id="21_arena_wall"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_light"]
 size = Vector3(0.65, 0.65, 0.65)
@@ -17,18 +20,8 @@ size = Vector3(0.65, 0.65, 0.65)
 [sub_resource type="BoxShape3D" id="BoxShape3D_heavy"]
 size = Vector3(1.05, 1.05, 1.05)
 
-[sub_resource type="StandardMaterial3D" id="Mat_pad"]
-albedo_color = Color(0.25, 0.55, 0.6, 1)
-roughness = 0.82
-
 [sub_resource type="BoxShape3D" id="Shape_SignTakeoff"]
 size = Vector3(0.18, 1.5, 0.18)
-
-[sub_resource type="BoxMesh" id="Mesh_SignTakeoffPanel"]
-size = Vector3(3.2, 1.1, 0.12)
-
-[sub_resource type="BoxMesh" id="Mesh_SignTakeoffTallPanel"]
-size = Vector3(3.2, 1.96, 0.12)
 
 [node name="GameWorld" instance=ExtResource("1_base")]
 
@@ -87,6 +80,11 @@ current = false
 [node name="NameLabel" parent="WizardPlayerP2"]
 text = "Aprendiz 2"
 
+[node name="Visual" parent="GreyboxArena/PerimeterWalls/WallSouth" instance=ExtResource("yard_wall")]
+
+[node name="Wall" parent="GreyboxArena/PerimeterWalls/WallSouth/Visual" index="0"]
+surface_material_override/0 = ExtResource("21_arena_wall")
+
 [node name="SignTakeoff" type="StaticBody3D" parent="GreyboxArena" index="9"]
 transform = Transform3D(0.819152, 0, -0.573576, 0, 1, 0, 0.573576, 0, 0.819152, -3.6, 0.75, 15.2)
 collision_mask = 0
@@ -97,10 +95,9 @@ shape = SubResource("Shape_SignTakeoff")
 [node name="PostVisual" parent="GreyboxArena/SignTakeoff" instance=ExtResource("15_sign_glb")]
 transform = Transform3D(1.02, 0, 0, 0, 1.25, 0, 0, 0, 1, 0, -0.75, -0.1)
 
-[node name="PanelMesh" type="MeshInstance3D" parent="GreyboxArena/SignTakeoff"]
+[node name="Board" parent="GreyboxArena/SignTakeoff" instance=ExtResource("sign_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0.12)
-material_override = SubResource("Mat_pad")
-mesh = SubResource("Mesh_SignTakeoffTallPanel")
+size = Vector2(3.2, 1.96)
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignTakeoff"]
 script = ExtResource("glyphs")
@@ -129,10 +126,9 @@ shape = SubResource("Shape_SignTakeoff")
 [node name="PostVisual" parent="GreyboxArena/SignRings" instance=ExtResource("15_sign_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.75, -0.1)
 
-[node name="PanelMesh" type="MeshInstance3D" parent="GreyboxArena/SignRings"]
+[node name="Board" parent="GreyboxArena/SignRings" instance=ExtResource("sign_board")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.12)
-material_override = SubResource("Mat_pad")
-mesh = SubResource("Mesh_SignTakeoffPanel")
+size = Vector2(3.2, 1.1)
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignRings"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.25)
@@ -148,3 +144,4 @@ carga no cesto pontua · pouse ancorado p/ fechar"
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 13.5)
 
 [editable path="WizardPlayerP2"]
+[editable path="GreyboxArena/PerimeterWalls/WallSouth/Visual"]

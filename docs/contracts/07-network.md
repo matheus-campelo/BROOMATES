@@ -528,7 +528,7 @@ Cada computador monta a ilha sozinho e chega à mesma, porque só a seed da sala
 | Peça | Contrato |
 | --- | --- |
 | `IslandLayout` (`scenes/world/island_layout.gd`) | A conta, sem cena montada. `compute_layout(seed)` devolve a célula de cada módulo, `bfs_reachable_count()` é a BFS e `doors_of(módulo)` lê os `module_connectors` da cena dele |
-| `IslandBuilder` (`scenes/world/island_builder.gd`), em `Route/GeneratedModules` | Cria a passarela e os módulos 2 a 10 uma vez, junta as peças de cada um (§10) e, com `arrange(seed)`, os muda de lugar a cada noite. `built_modules` são os nove, sempre na mesma ordem |
+| `IslandBuilder` (`scenes/world/island_builder.gd`), em `Route/GeneratedModules` | Cria a passarela (`scenes/world/walkway.tscn`) e os módulos 2 a 10 uma vez, junta as peças de cada um (§10) e, com `arrange(seed)`, os muda de lugar a cada noite. `built_modules` são os nove, sempre na mesma ordem |
 
 - **Seed da noite:** `IslandLayout.seed_of_night(world_seed, nights)`, com o `nights` do `GameManager` (§5.3).
   Quem entra no meio da noite recebe os dois e monta a mesma ilha.

@@ -23,29 +23,35 @@ STRINGS = (
 )
 
 
-def deck():
-    """Planks with round edges, a little crooked, and the two beams that close the sides."""
-    rng = fresh(20)
-    planks, nails = [], []
-    for row in range(ROWS):
-        z = START_Z + ROW_M * (row + 0.5)
-        cuts = [-HALF_M, rng.uniform(-2.9, -0.9), rng.uniform(0.9, 2.9), HALF_M]
+def nail(rng, x, y, z):
+    return shape([(-0.03, 0, -0.03), (0.03, 0, -0.03), (0.03, 0, 0.03), (-0.03, 0, 0.03),
+                  (-0.017, 0.014, -0.017), (0.017, 0.014, -0.017), (0.017, 0.014, 0.017), (-0.017, 0.014, 0.017)],
+                 [[7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]],
+                 "terracotta_dark", turn=(0, rng.uniform(0, 90), 0), at=(x, y, z + rng.uniform(-0.1, 0.1)))
+
+
+def planks(rng, rows, row_m, start_z, half):
+    """Rows of three planks with round edges, a little crooked, and the nails that hold them."""
+    boards, nails = [], []
+    for row in range(rows):
+        z = start_z + row_m * (row + 0.5)
+        cuts = [-half, rng.uniform(-2.9, -0.9), rng.uniform(0.9, 2.9), half]
         for left, right in zip(cuts, cuts[1:]):
             high = rng.uniform(-0.028, -0.014)
-            planks.append(box((right - left - 0.03, 0.1, ROW_M - 0.035), ((left + right) / 2, high, z), rng.choice(WOOD),
+            boards.append(box((right - left - 0.03, 0.1, row_m - 0.035), ((left + right) / 2, high, z), rng.choice(WOOD),
                               bevel=0.026, turn=(rng.uniform(-0.5, 0.5), rng.uniform(-0.25, 0.25), 0)))
-            for x in (left + 0.16, right - 0.16):
-                nails.append(shape([(-0.03, 0, -0.03), (0.03, 0, -0.03), (0.03, 0, 0.03), (-0.03, 0, 0.03),
-                                    (-0.017, 0.014, -0.017), (0.017, 0.014, -0.017), (0.017, 0.014, 0.017),
-                                    (-0.017, 0.014, 0.017)],
-                                   [[7, 6, 5, 4], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]],
-                                   "terracotta_dark", turn=(0, rng.uniform(0, 90), 0),
-                                   at=(x, high + 0.048, z + rng.uniform(-0.1, 0.1))))
+            nails += [nail(rng, x, high + 0.048, z) for x in (left + 0.16, right - 0.16)]
+    return boards, nails
+
+
+def deck():
+    """Its planks, and the two beams that close the sides."""
+    boards, nails = planks(fresh(20), ROWS, ROW_M, START_Z, HALF_M)
     long = ROWS * ROW_M + 0.1
     for side in (-1, 1):
-        planks.append(box((0.24, 0.16, long), (side * (HALF_M + 0.12), -0.02, START_Z + long / 2 - 0.05),
+        boards.append(box((0.24, 0.16, long), (side * (HALF_M + 0.12), -0.02, START_Z + long / 2 - 0.05),
                           "wood_honey_dark", bevel=0.04, rounds=2))
-    save("hub_dock_deck", {"Planks": planks, "Nails": nails}, 5000)
+    save("hub_dock_deck", {"Planks": boards, "Nails": nails}, 5000)
 
 
 def post():
@@ -85,11 +91,11 @@ def mast():
     save("hub_dock_mast", {"Mast": parts}, 1400)
 
 
-def lights():
+def lights(name="hub_string_lights", strings=STRINGS, seed=24):
     """In the place where they hang in the island: the strings end at other models."""
-    rng = fresh(24)
+    rng = fresh(seed)
     cords, bulbs = [], []
-    for start, end, drop, count in STRINGS:
+    for start, end, drop, count in strings:
         path = sag(start, end, drop, count)
         cords.append(tube(path, 0.016, "indigo_dark", sides=4, ends=False))
         for i in range(count):
@@ -98,7 +104,7 @@ def lights():
             bulbs.append(rod(0.034, 0.075, (at.x, at.y - 0.035, at.z), "wood_honey_dark", sides=5, bevel=0, turn=tilt))
             bulbs.append(turned(((0.03, 0), (0.078, -0.06), (0.084, -0.12), (0.045, -0.185), (0.005, -0.2)),
                                 (at.x, at.y - 0.065, at.z), "amber_light", sides=6, mat="emissive_warm", turn=tilt))
-    save("hub_string_lights", {"Cords": cords, "Bulbs": bulbs}, 5000)
+    save(name, {"Cords": cords, "Bulbs": bulbs}, 5000)
 
 
 def build():

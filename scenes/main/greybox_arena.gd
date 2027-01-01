@@ -114,7 +114,7 @@ func _on_ring_body_entered(body: Node3D, ring_index: int) -> void:
 	ring_passed.emit(ring_index, body)
 func _pulse_ring(ring_index: int) -> void:
 	var ring: Area3D = _rings_root.get_child(ring_index) as Area3D
-	var mesh: MeshInstance3D = ring.get_node_or_null(^"MeshInstance3D") as MeshInstance3D if ring != null else null
+	var mesh: MeshInstance3D = ring.get_node_or_null(^"Visual/Light") as MeshInstance3D if ring != null else null
 	if mesh == null: return
 	var tween: Tween = create_tween()
 	tween.tween_property(mesh, ^"scale", Vector3.ONE * RING_PULSE_SCALE, RING_PULSE_SEC * 0.5)

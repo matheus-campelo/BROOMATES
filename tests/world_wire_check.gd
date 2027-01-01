@@ -120,11 +120,10 @@ func _test_route_builds_modules_without_moving_power_door() -> void:
 			shadow_lights += 1
 	_check(bad_layers.is_empty(), "all generated StaticBody3D use layer 513 (%s)" % [bad_layers])
 	_check(shadow_lights == 0, "IslandBuilder creates zero shadow lights")
-	var rail_north: MeshInstance3D = route.island_builder.get_node(^"Walkway/RailNorth") as MeshInstance3D
-	var rail_min_x: float = rail_north.position.x - ((rail_north.mesh as BoxMesh).size.x * 0.5)
-	var apron: MeshInstance3D = route.island_builder.get_node(^"Walkway/EntryApron") as MeshInstance3D
-	var apron_min_x: float = apron.position.x - ((apron.mesh as BoxMesh).size.x * 0.5)
-	_check(rail_min_x >= 2.0, "RailNorth clears module_02 south doorway (min_x=%.2f)" % rail_min_x)
+	var kerb_min_x: float = (route.island_builder.get_node(^"Walkway/Visual/Kerb") as MeshInstance3D).get_aabb().position.x
+	var apron: CollisionShape3D = route.island_builder.get_node(^"Walkway/EntryApronShape") as CollisionShape3D
+	var apron_min_x: float = apron.position.x - ((apron.shape as BoxShape3D).size.x * 0.5)
+	_check(kerb_min_x >= 2.0, "The kerb clears module_02 south doorway (min_x=%.2f)" % kerb_min_x)
 	_check(apron_min_x <= -2.5, "EntryApron covers west jamb clearance (min_x=%.2f)" % apron_min_x)
 	_check(route.get_node_or_null(^"GalleryPortal") == null,
 			"GalleryPortal absent outside local_training")

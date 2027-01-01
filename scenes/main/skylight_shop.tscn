@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" path="res://assets/models/prop_skylight_shop.glb" id="1"]
 [ext_resource type="PackedScene" path="res://assets/models/prop_wood_signpost.glb" id="2"]
-[ext_resource type="Material" path="res://assets/materials/arena_pad_teal.tres" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/world/sign_board.tscn" id="sign_board"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 size = Vector3(7, 3.1, 0.3)
@@ -39,9 +39,6 @@ size = Vector3(0.5, 1.9, 2.9)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_12"]
 size = Vector3(0.18, 1.5, 0.18)
-
-[sub_resource type="BoxMesh" id="BoxMesh_27"]
-size = Vector3(3.2, 1.1, 0.12)
 
 [node name="SkylightShop" type="StaticBody3D"]
 collision_mask = 0
@@ -116,10 +113,9 @@ shape = SubResource("BoxShape3D_12")
 [node name="SignPostVisual" parent="." instance=ExtResource("2")]
 transform = Transform3D(0.9394, 0, 0.3429, 0, 1, 0, -0.3429, 0, 0.9394, 4.784, 0, 4.006)
 
-[node name="SignPanelMesh" type="MeshInstance3D" parent="."]
+[node name="SignBoard" parent="." instance=ExtResource("sign_board")]
 transform = Transform3D(0.9394, 0, 0.3429, 0, 1, 0, -0.3429, 0, 0.9394, 4.71, 1.7, 4.21)
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_27")
+size = Vector2(3.2, 1.1)
 
 [node name="SignLabel" type="Label3D" parent="."]
 transform = Transform3D(0.9394, 0, 0.3429, 0, 1, 0, -0.3429, 0, 0.9394, 4.734, 1.7, 4.275)
