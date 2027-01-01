@@ -2,9 +2,15 @@
 
 import math
 import os
+import sys
+
 import bpy
 import bmesh
 from mathutils import Matrix, Vector
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from winding import face_out  # noqa: E402
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 ATLAS_PATH = os.path.join(REPO_ROOT, "assets", "materials", "palette_atlas.png")
@@ -204,7 +210,7 @@ def create_part(
     subsurf=0,
 ):
     """Turn a bmesh into a clean beveled, smooth-shaded object with strict palette UVs."""
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    face_out(bm)
     mesh = bpy.data.meshes.new(name + "_Mesh")
     bm.to_mesh(mesh)
     bm.free()

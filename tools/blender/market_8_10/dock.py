@@ -64,7 +64,7 @@ def _canopy(room):
     wave, count = [], 58
     for i in range(count + 1):
         wave.append((-5.8 + 11.6 * i / count, 0.06 if i % 4 in (1, 2) else -0.02))
-    sheet = [slab(wave + [(x, y - 0.05) for x, y in reversed(wave)], 0.56, (0, 0, 0), "terracotta", bevel=0)]
+    sheet = [slab([(x, y - 0.05) for x, y in wave] + wave[::-1], 0.56, (0, 0, 0), "terracotta", bevel=0)]
     sheet.append(box((11.7, 0.26, 0.1), (0, -0.02, -0.33), "terracotta_dark", bevel=0.03))
     sheet += place(_hazard(11.5, 0.16, (0, 0, 0), step=0.5), (0, -0.02, -0.395), (0, 180, 0))
     for x in (-5.1, 0.0, 5.1):
