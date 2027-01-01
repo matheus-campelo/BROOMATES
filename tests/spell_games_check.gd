@@ -52,9 +52,9 @@ func _aim_at_place(slot: int, there: Vector3) -> void:
 	await _wait(0.1)
 
 
-## Once the caster has rested from the one before.
-func _cast(spell: String) -> void:
-	await _shows(CASTER, "prompt", "[Clique direito] " + spell)
+## Issue 100: check the previous device's hint before the click changes it.
+func _cast(spell: String, last_button: String = "Clique direito") -> void:
+	await _shows(CASTER, "prompt", "[%s] %s" % [last_button, spell])
 	await _click(CASTER)
 
 

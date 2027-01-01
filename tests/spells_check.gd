@@ -196,7 +196,8 @@ func _a_push_moves_a_heavy_crate() -> void:
 func _a_friend_floats_for_six_seconds() -> void:
 	_put(CASTER, HERE)
 	await _aim_at(CASTER, LATE)
-	await _cast(FLOAT + " ×3")
+	# Issue 100: the last push used RT. Aiming alone does not switch back to the mouse.
+	await _cast(FLOAT + " ×3", "RT")
 	await _all_show("floating", [LATE], "a friend floats in every game")
 	var start: int = Engine.get_physics_frames()
 	var popped_m: float = await _highest(LATE, 1.6)
