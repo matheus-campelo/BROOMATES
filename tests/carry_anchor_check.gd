@@ -63,6 +63,7 @@ func _run() -> void:
 	await _test_orbit(_light, "leve")
 	await _test_orbit(_heavy, "pesado")
 	await _test_wall()
+	await _test_beside_broom()
 	await _test_weight_and_destination()
 	await _test_interact_arbitration()
 	print("CARRY_ANCHOR: %s (%d falhas)" % ["PASS" if _failures == 0 else "FAIL", _failures])
@@ -120,6 +121,28 @@ func _test_wall() -> void:
 	_check(max_hand <= HAND_MAX_DIST, "giro 360 item nas maos", "max_dist=%.3fm" % max_hand)
 	_hands.force_drop(); wall.queue_free(); await _frames(5)
 	_visual.rotation.y = 0.0
+
+## Intent (bug seen in M4.1c): a heavy item taken before the broom stays out of the body, for a
+## player who looks ahead and for one who looks down at it.
+func _test_beside_broom() -> void:
+	const BODY_RADIUS: float = 0.35
+	const CRATE_HALF: float = 0.525
+	var level_pitch: float = _camera.get_pitch()
+	for spot: Vector2 in [Vector2(2.1, level_pitch), Vector2(1.5, -0.6)]:  # metres away, pitch
+		var feet: Vector3 = Vector3(-spot.x, 0.05, 13.5)
+		_teleport_wizard(feet, -PI / 2.0)
+		_camera.apply_look_delta(0.0, spot.y - _camera.get_pitch())
+		_place_box(_light, Vector3(6.0, 0.5, -6.0))
+		_place_box(_heavy, feet + Vector3(0.1, CRATE_HALF + 0.05, 1.2))
+		await _frames(10)
+		await _tap_e()
+		await _frames(50)
+		var away: Vector3 = _heavy.global_position - _wizard.global_position; away.y = 0.0
+		_check(_hands.get_held_body() == _heavy and away.length() >= BODY_RADIUS + CRATE_HALF,
+			"heavy one stays out of the body %.1f m from the broom" % spot.x,
+			"centre=%.2fm pitch=%.2f" % [away.length(), _camera.get_pitch()])
+		_place_box(_heavy, Vector3(8.0, 0.6, -6.0)); await _frames(3)
+	_camera.apply_look_delta(0.0, level_pitch - _camera.get_pitch())
 
 ## Mede [vel@0,25s, vel terminal, max dist mao-item] andando p/ frente (-Z).
 func _measure_run(box: RigidBody3D, sprint: bool) -> Array[float]:
