@@ -4,13 +4,14 @@
 Uso (da raiz do repo):
   blender -b --python tools/blender/wizard/refine_wizard_finish.py -- \
       [entrada.glb] [saida.glb]
-Padrao: entrada assets/models/char_wizard.glb (pre-refino, main 3f89a8d),
-saida tools/blender/wizard/char_wizard_refined.glb (intermediario, nao
+A entrada e o GLB pre-refino da main 3f89a8d, que nao esta mais na arvore:
+  git show 3f89a8d:assets/models/char_wizard.glb > /tmp/char_wizard_in.glb
+Saida padrao tools/blender/wizard/char_wizard_refined.glb (intermediario, nao
 commitar; o destino final e assets/models/char_wizard.glb).
 NAO confundir com refine_wizard.py vizinho: aquele gera o mago a partir do
 modelo base/backup; este e o passe de acabamento sobre o GLB da main.
 Passe unico: a guarda de entrada aborta se o GLB ja estiver refinado
-(7 meshes) — nao reaplicar sobre a propria saida.
+(8 meshes) — nao reaplicar sobre a propria saida.
 
 REBASE 26/12 sobre a main 3f89a8d (GLB 1.726.140 B, 18.030 tris, 17 surfaces,
 3 materiais). O que a main ja absorveu do refino original: atlas rough 0,80 e
@@ -21,9 +22,11 @@ belt_bag (+160 tris). O que este rebase ainda faz: metal p/ rough 0,70
 itens geometricos 1-5.
 CONTRATO NOVO da main (wizard_visual.gd): INSIDE = ["belly", "eyes",
 "nose_mouth"] recebe cast_shadow OFF via get_node(nome) — fundir essas tres
-em "robe" QUEBRA o visual. Fusao parcial: arms+belt_bag+hands+head+legs em
-"robe"; belly/eyes/nose_mouth/boots/hat/beard separados. 17 -> 10 surfaces,
-12 -> 7 meshes, zero mudanca de codigo (drop-in).
+em "robe" QUEBRA o visual. "head" tambem fica fora: fundida, leva os shape
+keys do rosto para o manto inteiro, que sai da sombra unica do corpo
+(BodyShadow) e passa a deformar 6,6 mil vertices por causa de um piscar.
+Fusao parcial: arms+belt_bag+hands+legs em "robe"; belly/head/eyes/
+nose_mouth/boots/hat/beard separados. 17 -> 11 surfaces, 12 -> 8 meshes.
 Convencoes do asset (medidas, nao assumidas):
   - glTF: frente -Z, pivo y=0. No Blender (import glTF): frente +Y, pivo z=0.
   - Meshes destacaveis: "hat" e "beard" (WizardVisual procura por nome sob o
@@ -44,18 +47,23 @@ Refinos (relatorio 01-personagem.md):
      ponta recortada) abaixo da boca.
   3. Calcanhar: tampao arredondado (heel counter) nas duas botas +
      bevel ponderado nas arestas externas da bota.
-  4. Olhos embutidos: globo/iris/pupila/brilho recuam e achatam em Y;
-     X/Z intocados (estrabismo preservado), pupila +12%.
+  4. Expressoes que se leem de longe: no piscar o globo achata na linha
+     das palpebras (antes o branco vazava pelo lado); a boca "O" vira um anel
+     a frente da barba, que abre caminho com a shape key de mesmo nome; no
+     esforco, dentes cerrados, um olho fechado e o outro apertado. Pesos
+     exportados em 0.
   5. Aba do chapeu: ondulacao suave + bevel ponderado na borda.
-     Estrela/cordao intocados.
+     Estrela/cordao intocados. Shape keys hat_needle, hat_flat e hat_rolled:
+     o mesmo chapeu com outra silhueta para P2, P3 e P4 (WizardPalette), lida
+     sem cor de frente e de costas.
   6. Materiais: atlas fosco rough 0,80 metal 0 (ja assim na main);
      mat_wizard_atlas_metal (0,35/0,80) vira mat_wizard_metal rough 0,70
      (piso da faixa CONTRACTS) metal 0,85 SO p/ fivelas/estrela; glossy
      restante (olhos/frasco, 0,18) extinto, vira fosco. 3 -> 2 materiais.
-  7. Fusao PARCIAL de surfaces: arms+belt_bag+hands+head+legs fundem em
+  7. Fusao PARCIAL de surfaces: arms+belt_bag+hands+legs fundem em
      "robe" (superficie 0 = atlas, 1 = metal); belly/eyes/nose_mouth ficam
-     separados pelo contrato INSIDE, boots/hat/beard pelos contratos de
-     teste/destaque. 17 surfaces -> 10, 12 -> 7 meshes.
+     separados pelo contrato INSIDE, head pelos shape keys, boots/hat/beard
+     pelos contratos de teste/destaque. 17 surfaces -> 11, 12 -> 8 meshes.
 """
 import bpy
 import bmesh
@@ -63,6 +71,7 @@ import collections
 import math
 import os
 import sys
+import numpy as np
 from mathutils import Vector
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -159,7 +168,7 @@ if set(meshes) != EXPECTED_IN:
     raise SystemExit(
         f"entrada inesperada {sorted(meshes)}: este passe espera o GLB "
         "pre-refino da main 3f89a8d (12 meshes); nao reaplicar sobre a "
-        "propria saida refinada (7 meshes)")
+        "propria saida refinada (8 meshes)")
 before = {name: tris(o) for name, o in meshes.items()}
 print("ANTES tris", sum(before.values()), before)
 print("ANTES surfaces", sum(len(o.data.materials) for o in meshes.values()))
@@ -264,36 +273,150 @@ for v in robe_pre.data.vertices:
         t = smoothstep(0.92, 1.04, v.co.z) * smoothstep(-0.08, -0.20, v.co.y)
         v.co.y -= 0.035 * t
         v.co.z += 0.008 * t
+# The raised collar would show through the middle of the beard that covers it.
+for v in beard.data.vertices:
+    if v.co.y < -0.20:
+        v.co.y -= 0.022 * (smoothstep(0.15, 0.06, abs(v.co.x))
+                           * smoothstep(0.97, 1.01, v.co.z) * smoothstep(1.10, 1.06, v.co.z))
+# The shorter beard uncovers the strap where the robe bulges through it.
+for v in meshes['belt_bag'].data.vertices:
+    if v.co.y < -0.15:
+        v.co.y -= 0.014 * smoothstep(0.76, 0.82, v.co.z) * smoothstep(0.95, 0.90, v.co.z)
 robe_pre.data.update()
 clear_custom_normals(robe_pre)
 
-# ------------------------------------------------- 4. olhos embutidos (estrabismo fica)
-eyes = meshes['eyes']
-for pis, verts in welded_components(eyes):
-    pts = [eyes.data.vertices[i].co for i in verts]
-    cx = sum(p.x for p in pts) / len(pts)
-    cy = sum(p.y for p in pts) / len(pts)
-    cz = sum(p.z for p in pts) / len(pts)
-    us = [uv_centroid(eyes, eyes.data.polygons[pi]) for pi in pis]
-    au = sum(u for u, _ in us) / len(us)
-    av = sum(v for _, v in us) / len(us)
-    is_brow = av > 0.25 and au > 0.25 and cz > 1.20       # sobrancelha creme
-    is_skin_lid = av > 0.25 and au < 0.25                 # palpebra pele
-    if is_brow or is_skin_lid:
+# ------------------------------------------------- 4. expressions that read at a glance
+# Blender takes the weight 1 of each key from the input: every face would be worn at once.
+for obj in meshes.values():
+    if obj.data.shape_keys:
+        for key in obj.data.shape_keys.key_blocks:
+            key.value = 0.0
+
+
+def parts_of(obj):
+    """(vertex indices, their rest points, mean u, mean v) of each connected part."""
+    for pis, verts in welded_components(obj):
+        uvs = [uv_centroid(obj, obj.data.polygons[pi]) for pi in pis]
+        idx = sorted(verts)
+        yield (idx, np.array([obj.data.vertices[i].co for i in idx]),
+               sum(u for u, _ in uvs) / len(uvs), sum(v for _, v in uvs) / len(uvs))
+
+
+eyes = meshes['eyes'].data
+blink, grimace = (eyes.shape_keys.key_blocks[n].data for n in ('blink', 'effort_grimace'))
+# The lids alone never covered the side of the eyeball. It now flattens into the line where
+# they meet, and the iris and the pupil become that line. Under a weight one eye shuts and
+# the big one only squints, so the wizard still sees where it goes.
+for side in (1, -1):
+    here = [part for part in parts_of(meshes['eyes']) if part[1][:, 0].mean() * side > 0]
+    ball = next(pts for _, pts, u, v in here if u < 0.1 and v < 0.1 and len(pts) > 30)
+    centre = (ball.max(axis=0) + ball.min(axis=0)) / 2
+    reach = max(ball.max(axis=0) - centre) + 0.022
+    for idx, pts, u, v in here:
+        if v > 0.25:
+            shut = None if u > 0.25 else np.array([blink[i].co for i in idx])   # brow or lid
+        else:
+            shut = pts.copy()
+            on_line = u > 0.1
+            wide = 0.72 * (ball[:, 0].max() - centre[0]) / (pts[:, 0].max() - centre[0]) if on_line else 1.0
+            shut[:, 0] = centre[0] + (pts[:, 0] - centre[0]) * wide
+            sag = 0.014 * (1.0 - ((shut[:, 0] - centre[0]) / reach) ** 2)
+            shut[:, 2] = centre[2] - sag + (pts[:, 2] - centre[2]) * (0.10 if on_line else 0.03)
+            if on_line:
+                flat = np.hypot(shut[:, 0] - centre[0], shut[:, 2] - centre[2])
+                shut[:, 1] = centre[1] + np.sqrt(np.maximum(reach ** 2 - flat ** 2, 0.0)) + (pts[:, 1] - 0.25) * 0.1
+            else:
+                shut[:, 1] -= 0.02
+        if shut is not None:
+            how_far = 0.45 if side > 0 else 1.0
+            for i, p, q in zip(idx, pts, shut):
+                blink[i].co = Vector(q)
+                grimace[i].co = Vector(p + (q - p) * how_far)
+
+mouth = meshes['nose_mouth'].data
+mouth_o, grimace = (mouth.shape_keys.key_blocks[n].data for n in ('mouth_o', 'effort_grimace'))
+O_AT = np.array([0.0, 0.335, 0.962])
+O_RADIUS = 0.060
+for idx, pts, u, v in parts_of(meshes['nose_mouth']):
+    x, y, z = pts.T
+    if z.mean() > 1.06:                                     # the nose, as it came
         continue
-    # globo/iris/pupila/brilho: recua e achata em Y, X/Z intactos
-    is_pupil = au > 0.125 and av < 0.125                  # celula preta
-    for i in verts:
-        co = eyes.data.vertices[i].co
-        co.y = cy + (co.y - cy) * 0.82 - 0.020
-        if is_pupil:
-            co.x = cx + (co.x - cx) * 1.12
-            co.z = cz + (co.z - cz) * 1.12
-eyes.data.update()
-clear_custom_normals(eyes)
+    half = (pts.max(axis=0) - pts.min(axis=0)) / 2
+    mid = (pts.max(axis=0) + pts.min(axis=0)) / 2
+    o, strain = pts.copy(), pts.copy()
+    if u > 0.38:                                            # the two buck teeth
+        o[:] = np.stack([x * 0.62, O_AT[1] - 0.004 + (y - mid[1]) * 0.6,
+                         O_AT[2] + O_RADIUS * 0.62 + (z - mid[2]) * 0.55], axis=1)
+        near = (np.abs(x) - 0.004) / 0.052                  # clenched: a full row, edge to edge
+        strain[:] = np.stack([np.sign(x) * (0.002 + near * 0.098), y + 0.022 - 0.03 * near ** 2,
+                              0.968 + (z - mid[2]) * 1.0], axis=1)
+    elif u > 0.33 and half[0] > 0.1:                        # the lip: a smile into a ring
+        smile, deep = np.polyfit(x, z, 2), np.polyfit(x, y, 2)
+        thick = (z - np.polyval(smile, x)) / np.hypot(1.0, np.polyval(np.polyder(smile), x))
+        turn = -np.pi / 2 + x / half[0] * np.radians(174.0)
+        out = O_RADIUS - thick * 1.1
+        o[:] = np.stack([out * np.cos(turn), O_AT[1] + (y - np.polyval(deep, x)) * 1.1,
+                         O_AT[2] + out * np.sin(turn)], axis=1)
+        strain[:, 2] = 0.917 + thick + 0.012 * (x / half[0]) ** 2
+        strain[:, 1] += 0.012
+    else:                                                   # the dark inside and the tongue
+        way = np.stack([(x - mid[0]) / half[0], (z - mid[2]) / half[2]], axis=1)
+        far = np.minimum(np.hypot(*way.T), 1.0)
+        turn = np.arctan2(way[:, 1], way[:, 0])
+        if half[0] > 0.15:                                  # the frame: a funnel back to the face
+            rim = (far - far.min()) / (1.0 - far.min())
+            out, at_y = O_RADIUS + 0.02 * rim, O_AT[1] - 0.006 - 0.12 * rim
+        else:
+            small = half[0] < 0.08
+            out = O_RADIUS * (0.6 if small else 1.0) * far
+            at_y = np.full(len(x), O_AT[1] - (0.012 if small else 0.018)) + (y - mid[1]) * 0.1
+        o[:] = np.stack([out * np.cos(turn), at_y,
+                         O_AT[2] + out * np.sin(turn) - (0.02 if half[0] < 0.08 else 0.0)], axis=1)
+        strain[:, 2] = 0.962 + (z - mid[2]) * 0.8
+    for i, p, q in zip(idx, o, strain):
+        mouth_o[i].co = Vector(p)
+        grimace[i].co = Vector(q)
+
+# The beard flies up by as much as 33 degrees in a fall, which hid the whole mouth. Around
+# the O it opens, more upwards and downwards than to the sides, and hangs as much lower as
+# most of that flight lifts it: the O shows all the way, and the tips still fly.
+beard.shape_key_add(name='Basis', from_mix=False)
+open_beard = beard.shape_key_add(name='mouth_o', from_mix=False)
+chin = bpy.data.objects['wizard_rig'].data.bones['BeardBone'].head_local
+HOLE, HOLE_REACH, HOLE_TALL = 0.10, 0.20, 1.55
+for v, key in zip(beard.data.vertices, open_beard.data):
+    x, y, z = v.co
+    if y < 0.05:
+        continue
+    up = (z - O_AT[2]) / HOLE_TALL
+    off = math.hypot(x, up)
+    if 0.0 < off < HOLE_REACH:
+        wide = HOLE / off + 1.0 - HOLE / HOLE_REACH
+        x, up = x * wide, up * wide
+    near = smoothstep(0.32, 0.16, math.hypot(v.co.x, v.co.z - O_AT[2]))
+    key.co = Vector((x, y, O_AT[2] + up * HOLE_TALL - math.sin(math.radians(22.0)) * (y - chin.y) * near))
+open_beard.value = 0.0
 
 # ------------------------------------------------- 5. aba do chapeu: onda + bevel
 hat = meshes['hat']
+# The ring under the crown joined each point of its outer edge (z 1.285) to the mirrored
+# one of its inner edge (z 1.27): a sheet twisted across the opening, torn in front.
+def ring_edge(poly, z):
+    return [i for i in poly.vertices if abs(hat.data.vertices[i].co.z - z) < 0.001
+            and math.hypot(*hat.data.vertices[i].co[:2]) < 0.32]
+
+
+ring = [p for p in hat.data.polygons if ring_edge(p, 1.27) and ring_edge(p, 1.285)]
+inner = {i: hat.data.vertices[i].co for p in ring for i in ring_edge(p, 1.27)}
+for p in ring:
+    for loop in (hat.data.loops[i] for i in p.loop_indices):
+        if loop.vertex_index in inner:
+            x, y, _z = inner[loop.vertex_index]
+            loop.vertex_index = min(
+                inner, key=lambda i: math.hypot(inner[i].x + x, inner[i].y - y))
+hat.data.update(calc_edges=True)
+assert not hat.data.validate()
+
 # componente da aba = o que tem vertice com maior raio horizontal em z<1,36
 brim_verts = set()
 best_r = 0.0
@@ -364,6 +487,94 @@ bevel_weighted(hat, 0.012,
                lambda a, b: math.hypot(a.x, a.y) > 0.47 and math.hypot(b.x, b.y) > 0.47
                and a.z < 1.38 and b.z < 1.38)
 
+# ------------------------------------------------- 5b. one hat shape per player
+CROWN = [(0.0, 0.0, 1.30), (0.0, 0.0, 1.50), (-0.015, 0.0, 1.60), (-0.04, -0.01, 1.70),
+         (-0.085, -0.025, 1.80), (-0.16, -0.045, 1.88), (-0.27, -0.065, 1.91),
+         (-0.40, -0.085, 1.90), (-0.557, -0.092, 1.865)]
+# Where the star's cord is tied, as the x of the cord in the hat of player 1.
+TIED_AT_X = -0.468
+
+
+def curve_through(points, count=400):
+    """Evenly spaced points of a smooth curve, and a frame at each that never twists."""
+    pts = np.array(points, dtype=float)
+    pts = np.vstack([2 * pts[0] - pts[1], pts, 2 * pts[-1] - pts[-2]])
+    dense = []
+    for a, b, c, d in zip(pts, pts[1:], pts[2:], pts[3:]):
+        for t in np.linspace(0.0, 1.0, 60, endpoint=False):
+            dense.append(0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t ** 2
+                                + (3 * b - a - 3 * c + d) * t ** 3))
+    dense = np.array(dense + [pts[-2]])
+    run = np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(dense, axis=0), axis=1))])
+    at = np.linspace(0.0, run[-1], count)
+    line = np.stack([np.interp(at, run, dense[:, i]) for i in range(3)], axis=1)
+    along = np.gradient(line, axis=0)
+    along /= np.linalg.norm(along, axis=1)[:, None]
+    side = np.array([1.0, 0.0, 0.0])
+    sides = []
+    for way in along:
+        side = side - way * side.dot(way)
+        side /= np.linalg.norm(side)
+        sides.append(side)
+    sides = np.array(sides)
+    return line, along, sides, np.cross(along, sides)
+
+
+def add_hat_look(name, crown, width, brim, star_on_tip):
+    """A shape key that bends the crown along `crown`, `width(t)` times as thick at share t
+    of its way, and moves each vertex of the brim with `brim(x, y, z)`."""
+    old_line, old_along, old_side, old_up = curve_through(CROWN)
+    line, along, side, up = curve_through(crown)
+    tied = int(np.argmin(np.abs(old_line[:, 0] - TIED_AT_X)))
+    key = hat.shape_key_add(name=name, from_mix=False)
+    for _pis, verts in welded_components(hat):
+        co = np.array([hat.data.vertices[i].co for i in verts])
+        if co[:, 2].max() < 1.36 and np.hypot(co[:, 0], co[:, 1]).max() > 0.47:
+            new = np.array([brim(*p) for p in co])
+        elif co[:, 2].max() < 1.88 and co[:, 0].max() < -0.38:
+            # The cord, its bead and the star hang: they move but never bend.
+            new = co + line[tied] - old_line[tied]
+            if star_on_tip:
+                star = co[:, 2].min() < 1.60
+                new = (co - np.array([TIED_AT_X, -0.095, 1.663]) if star
+                       else np.zeros_like(co)) + line[-1] + along[-1] * (0.05 if star else -0.06)
+        else:
+            near = np.argmin(np.linalg.norm(co[:, None] - old_line[None], axis=2), axis=1)
+            off = co - old_line[near]
+            thick = np.array([width(n / (len(line) - 1)) for n in near])
+            new = (line[near] + along[near] * np.sum(off * old_along[near], axis=1)[:, None]
+                   + side[near] * (thick * np.sum(off * old_side[near], axis=1))[:, None]
+                   + up[near] * (thick * np.sum(off * old_up[near], axis=1))[:, None])
+        for i, p in zip(verts, new):
+            key.data[i].co = Vector(p)
+    key.value = 0.0
+
+
+def wider_brim(x, y, z):
+    grow = 1.0 + 0.24 * smoothstep(0.25, 0.55, math.hypot(x, y))
+    return x * grow, y * grow, 1.30 + (z - 1.30) * 0.6
+
+
+def rolled_brim(x, y, z):
+    r = math.hypot(x, y)
+    roll = smoothstep(0.27, 0.55, r) * (x / r) ** 2
+    return x * (1.0 - 0.16 * roll), y, z + 0.30 * roll
+
+
+hat.shape_key_add(name='Basis', from_mix=False)
+# The name over the wizard starts at 2.13 m (remote_wizard.tscn): no hat may reach it.
+add_hat_look('hat_needle',
+             [(0.0, 0.0, 1.30), (0.0, 0.0, 1.48), (0.012, 0.0, 1.66), (-0.012, 0.0, 1.83),
+              (0.0, 0.0, 1.98)],
+             lambda t: 1.0 - 0.22 * smoothstep(0.1, 0.5, t), lambda x, y, z: (x, y, z), True)
+add_hat_look('hat_flat',
+             [(0.0, 0.0, 1.30), (0.0, 0.0, 1.44), (-0.01, 0.0, 1.53), (-0.04, 0.0, 1.60)],
+             lambda t: 1.0 + 0.1 * smoothstep(0.1, 0.4, t), wider_brim, True)
+add_hat_look('hat_rolled',
+             [(0.0, 0.0, 1.30), (0.0, 0.0, 1.50), (0.0, -0.03, 1.64), (0.0, -0.12, 1.75),
+              (0.0, -0.26, 1.76), (0.0, -0.38, 1.70)],
+             lambda t: 1.0, rolled_brim, False)
+
 # ------------------------------------------------- 3. botas: tampao do calcanhar + bevel
 boots = meshes['boots']
 plugs = []
@@ -413,7 +624,7 @@ bevel_weighted(boots, 0.009,
 # get_node(nome) nelas p/ cast_shadow OFF (INSIDE). Fundir quebraria o
 # visual e/ou apagaria a sombra do manto inteiro.
 robe = meshes['robe']
-join_names = ['arms', 'belt_bag', 'hands', 'head', 'legs']
+join_names = ['arms', 'belt_bag', 'hands', 'legs']
 bpy.ops.object.select_all(action='DESELECT')
 for name in join_names:
     meshes[name].select_set(True)
@@ -450,8 +661,8 @@ arm = bpy.data.objects['wizard_rig']
 print("OSSOS", [b.name for b in arm.data.bones])
 print("OBJETOS", [(o.name, o.type) for o in bpy.context.scene.objects])
 assert sum(after.values()) <= 20000, "orcamento de tris estourado"
-assert {'hat', 'beard', 'boots', 'robe', 'belly', 'eyes',
-        'nose_mouth'} <= set(final), "nome de contrato sumiu"
+assert set(final) == {'hat', 'beard', 'boots', 'robe', 'belly', 'head', 'eyes',
+                      'nose_mouth'}, "nome de contrato sumiu"
 assert bbox[2][0] > -0.01, "pivo saiu da base"
 
 os.makedirs(os.path.dirname(DST), exist_ok=True)
