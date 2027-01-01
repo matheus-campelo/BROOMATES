@@ -20,7 +20,6 @@
 [ext_resource type="PackedScene" path="res://assets/models/cold_snow_drift.glb" id="cold_snow_drift"]
 [ext_resource type="PackedScene" path="res://assets/models/cold_snowflake.glb" id="cold_snowflake"]
 [ext_resource type="PackedScene" path="res://scenes/world/sign_board.tscn" id="sign_board"]
-[ext_resource type="PackedScene" path="res://scenes/world/poster.tscn" id="poster"]
 [ext_resource type="PackedScene" path="res://scenes/world/sign_promo.tscn" id="sign_promo"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
@@ -485,9 +484,9 @@ size = Vector2(3.1, 0.74)
 margin_m = 0.08
 title = "CÂMARA FRIA"
 
-[node name="NoLicking" parent="Signs" instance=ExtResource("poster")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.7, 1.85, 7.48)
-size = Vector2(1.15, 1.45)
+[node name="NoLicking" parent="Signs" instance=ExtResource("sign_promo")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.5, 2.1, 7.47)
+size = Vector2(1.9, 1.2)
 title = "NÃO LAMBA
 O GELO"
 body = "três clientes
