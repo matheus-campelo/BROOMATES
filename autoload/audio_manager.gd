@@ -169,9 +169,14 @@ func _has(sfx_id: StringName) -> bool:
 func _takes_of(recipe: SfxRecipeData) -> AudioStreamRandomizer:
 	var takes: AudioStreamRandomizer = AudioStreamRandomizer.new()
 	takes.random_pitch = 1.0 + recipe.pitch_jitter
-	for take: int in recipe.takes:
-		takes.add_stream(-1, SfxSynth.render(recipe,
-				(hash(recipe.id) & 0xFFFF) + take * TAKE_SEED_GAP))
+	for stream: AudioStream in recipe.streams:
+		if stream is AudioStreamOggVorbis:
+			(stream as AudioStreamOggVorbis).loop = recipe.loop
+		takes.add_stream(-1, stream)
+	if recipe.streams.is_empty():
+		for take: int in recipe.takes:
+			takes.add_stream(-1, SfxSynth.render(recipe,
+					(hash(recipe.id) & 0xFFFF) + take * TAKE_SEED_GAP))
 	return takes
 
 

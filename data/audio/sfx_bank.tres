@@ -2,14 +2,81 @@
 
 [ext_resource type="Script" path="res://data/audio/sfx_bank_data.gd" id="1_bank"]
 [ext_resource type="Script" path="res://data/audio/sfx_recipe_data.gd" id="2_recipe"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_jump.ogg" id="sfx_jump"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_land.ogg" id="sfx_land"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_tumble.ogg" id="sfx_tumble"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_hat_detach.ogg" id="sfx_hat_detach"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_beard_detach.ogg" id="sfx_beard_detach"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_grab.ogg" id="sfx_grab"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_throw.ogg" id="sfx_throw"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_effort_grunt.ogg" id="sfx_effort_grunt"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_effort_light.ogg" id="sfx_effort_light"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_pant.ogg" id="sfx_pant"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_chute_open.ogg" id="sfx_chute_open"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_pocket_horn.ogg" id="sfx_pocket_horn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_ui_click.ogg" id="sfx_ui_click"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_ui_denied.ogg" id="sfx_ui_denied"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_ui_confirm.ogg" id="sfx_ui_confirm"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_ping_call.ogg" id="sfx_ping_call"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_ring_success.ogg" id="sfx_ring_success"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_abyss_return.ogg" id="sfx_abyss_return"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_fragile_impact.ogg" id="sfx_fragile_impact"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_spring.ogg" id="sfx_spring"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_stamp.ogg" id="sfx_stamp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_seizure_stamp.ogg" id="sfx_seizure_stamp"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_balloon_pop.ogg" id="sfx_balloon_pop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_truck_horn.ogg" id="sfx_truck_horn"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_toaster_pop.ogg" id="sfx_toaster_pop"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_generator_start.ogg" id="sfx_generator_start"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_shutter.ogg" id="sfx_shutter"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_weight_plate.ogg" id="sfx_weight_plate"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_door_tick.ogg" id="sfx_door_tick"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_seesaw.ogg" id="sfx_seesaw"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_gust_breath.ogg" id="sfx_gust_breath"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_gust_blow.ogg" id="sfx_gust_blow"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_pigeon_dive.ogg" id="sfx_pigeon_dive"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_pigeon_steal.ogg" id="sfx_pigeon_steal"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_inspector_whistle.ogg" id="sfx_inspector_whistle"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_mannequin_grab.ogg" id="sfx_mannequin_grab"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_spell_copy.ogg" id="sfx_spell_copy"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_spell_push.ogg" id="sfx_spell_push"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_spell_swap.ogg" id="sfx_spell_swap"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_spell_float.ogg" id="sfx_spell_float"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_spell_magnet.ogg" id="sfx_spell_magnet"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_radio_chime.ogg" id="sfx_radio_chime"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_footstep_1.ogg" id="sfx_footstep_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_footstep_2.ogg" id="sfx_footstep_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_footstep_3.ogg" id="sfx_footstep_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_footstep_4.ogg" id="sfx_footstep_4"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_hat_bounce_1.ogg" id="sfx_hat_bounce_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_hat_bounce_2.ogg" id="sfx_hat_bounce_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_hat_bounce_3.ogg" id="sfx_hat_bounce_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_register_rattle_1.ogg" id="sfx_register_rattle_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_register_rattle_2.ogg" id="sfx_register_rattle_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_register_rattle_3.ogg" id="sfx_register_rattle_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_mannequin_step_1.ogg" id="sfx_mannequin_step_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_mannequin_step_2.ogg" id="sfx_mannequin_step_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_mannequin_step_3.ogg" id="sfx_mannequin_step_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_rift_whisper_1.ogg" id="sfx_rift_whisper_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_rift_whisper_2.ogg" id="sfx_rift_whisper_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_radio_voice_1.ogg" id="sfx_radio_voice_1"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_radio_voice_2.ogg" id="sfx_radio_voice_2"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_radio_voice_3.ogg" id="sfx_radio_voice_3"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_toaster_buzz.ogg" id="sfx_toaster_buzz"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_generator_hum.ogg" id="sfx_generator_hum"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_extinguisher_jet.ogg" id="sfx_extinguisher_jet"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_fan_wind.ogg" id="sfx_fan_wind"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_conveyor_hum.ogg" id="sfx_conveyor_hum"]
+[ext_resource type="AudioStream" path="res://assets/audio/sfx_bell.ogg" id="sfx_bell"]
 
 [sub_resource type="Resource" id="Recipe_footstep"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_footstep_1"), ExtResource("sfx_footstep_2"), ExtResource("sfx_footstep_3"), ExtResource("sfx_footstep_4")])
 id = &"footstep"
 display_name = "Passo"
 duration_sec = 0.14
 peak_target = 0.62
-volume_db = -16.0
+volume_db = -16.7
 pitch_jitter = 0.1
 loop = false
 takes = 4
@@ -32,11 +99,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_jump"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_jump")])
 id = &"jump"
 display_name = "Pulo"
 duration_sec = 0.32
 peak_target = 0.72
-volume_db = -10.0
+volume_db = -9.7
 pitch_jitter = 0.05
 loop = false
 tone_amount = 0.55
@@ -58,11 +126,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_land"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_land")])
 id = &"land"
 display_name = "Pouso"
 duration_sec = 0.28
 peak_target = 0.85
-volume_db = -7.0
+volume_db = -5.4
 pitch_jitter = 0.05
 loop = false
 tone_amount = 0.8
@@ -84,12 +153,13 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_tumble"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_tumble")])
 id = &"tumble"
 display_name = "Tombo"
 caption = "Tombo"
 duration_sec = 0.95
 peak_target = 0.88
-volume_db = -5.0
+volume_db = -4.1
 pitch_jitter = 0.03
 loop = false
 tone_amount = 0.75
@@ -111,11 +181,12 @@ hit_interval_sec = 0.27
 
 [sub_resource type="Resource" id="Recipe_hat_detach"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_hat_detach")])
 id = &"hat_detach"
 display_name = "Chapeu solta"
 duration_sec = 0.5
 peak_target = 0.78
-volume_db = -8.0
+volume_db = -5.1
 pitch_jitter = 0.06
 loop = false
 tone_amount = 0.9
@@ -137,11 +208,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_beard_detach"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_beard_detach")])
 id = &"beard_detach"
 display_name = "Barba solta"
 duration_sec = 0.55
 peak_target = 0.78
-volume_db = -8.0
+volume_db = -4.7
 pitch_jitter = 0.06
 loop = false
 tone_amount = 0.9
@@ -163,11 +235,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_grab"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_grab")])
 id = &"grab"
 display_name = "Agarrar"
 duration_sec = 0.18
 peak_target = 0.7
-volume_db = -11.0
+volume_db = -11.3
 pitch_jitter = 0.07
 loop = false
 tone_amount = 0.85
@@ -189,11 +262,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_throw"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_throw")])
 id = &"throw"
 display_name = "Arremessar"
 duration_sec = 0.42
 peak_target = 0.75
-volume_db = -9.0
+volume_db = -5.6
 pitch_jitter = 0.06
 loop = false
 tone_amount = 0.25
@@ -293,11 +367,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_ring_success"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_ring_success")])
 id = &"ring_success"
 display_name = "Anel sucesso"
 duration_sec = 0.85
 peak_target = 0.82
-volume_db = -7.0
+volume_db = -4.2
 pitch_jitter = 0.01
 loop = false
 tone_amount = 0.95
@@ -371,11 +446,12 @@ hit_interval_sec = 0.12
 
 [sub_resource type="Resource" id="Recipe_abyss_return"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_abyss_return")])
 id = &"abyss_return"
 display_name = "Abismo retorno"
 duration_sec = 1.1
 peak_target = 0.85
-volume_db = -6.0
+volume_db = -3.3
 pitch_jitter = 0.02
 loop = false
 tone_amount = 0.9
@@ -397,11 +473,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_bell"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_bell")])
 id = &"bell"
 display_name = "Campainha do P2"
 duration_sec = 0.55
 peak_target = 0.8
-volume_db = -8.0
+volume_db = -3.0
 pitch_jitter = 0.01
 loop = false
 tone_amount = 0.97
@@ -423,11 +500,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_ui_click"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_ui_click")])
 id = &"ui_click"
 display_name = "UI clique"
 duration_sec = 0.09
 peak_target = 0.6
-volume_db = -14.0
+volume_db = -15.4
 pitch_jitter = 0.02
 loop = false
 tone_amount = 0.9
@@ -449,11 +527,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_ui_denied"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_ui_denied")])
 id = &"ui_denied"
 display_name = "UI negacao"
 duration_sec = 0.32
 peak_target = 0.7
-volume_db = -11.0
+volume_db = -11.4
 pitch_jitter = 0.01
 loop = false
 tone_amount = 0.85
@@ -475,11 +554,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_ui_confirm"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_ui_confirm")])
 id = &"ui_confirm"
 display_name = "UI confirmacao"
 duration_sec = 0.4
 peak_target = 0.68
-volume_db = -12.0
+volume_db = -10.6
 pitch_jitter = 0.01
 loop = false
 tone_amount = 0.92
@@ -501,11 +581,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_effort_grunt"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_effort_grunt")])
 id = &"effort_grunt"
 display_name = "Esforco pesado"
 duration_sec = 0.42
 peak_target = 0.78
-volume_db = -10.0
+volume_db = -8.1
 pitch_jitter = 0.08
 loop = false
 tone_amount = 0.8
@@ -527,11 +608,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_effort_light"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_effort_light")])
 id = &"effort_light"
 display_name = "Esforco leve"
 duration_sec = 0.24
 peak_target = 0.62
-volume_db = -15.0
+volume_db = -15.8
 pitch_jitter = 0.1
 loop = false
 tone_amount = 0.65
@@ -762,11 +844,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_hat_bounce"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_hat_bounce_1"), ExtResource("sfx_hat_bounce_2"), ExtResource("sfx_hat_bounce_3")])
 id = &"hat_bounce"
 display_name = "Chapeu quica"
 duration_sec = 0.24
 peak_target = 0.74
-volume_db = -9.0
+volume_db = -8.5
 pitch_jitter = 0.08
 loop = false
 takes = 3
@@ -789,12 +872,13 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_fragile_impact"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_fragile_impact")])
 id = &"fragile_impact"
 display_name = "Impacto fragil"
 caption = "Algo quebrou"
 duration_sec = 0.7
 peak_target = 0.84
-volume_db = -6.0
+volume_db = -5.0
 pitch_jitter = 0.06
 loop = false
 tone_amount = 0.7
@@ -816,12 +900,13 @@ hit_interval_sec = 0.085
 
 [sub_resource type="Resource" id="Recipe_spring"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_spring")])
 id = &"spring"
 display_name = "Mola"
 caption = "Mina de mola"
 duration_sec = 1.0
 peak_target = 0.86
-volume_db = -5.0
+volume_db = -2.7
 pitch_jitter = 0.04
 loop = false
 tone_amount = 1.0
@@ -843,11 +928,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_spell_copy"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_spell_copy")])
 id = &"spell_copy"
 display_name = "Transcricao da magia"
 duration_sec = 3.0
 peak_target = 0.8
-volume_db = -9.0
+volume_db = -6.3
 pitch_jitter = 0.0
 loop = false
 tone_amount = 0.6
@@ -869,11 +955,12 @@ hit_interval_sec = 0.5
 
 [sub_resource type="Resource" id="Recipe_chute_open"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_chute_open")])
 id = &"chute_open"
 display_name = "Chapeu-paraquedas abrindo"
 duration_sec = 0.55
 peak_target = 0.75
-volume_db = -7.0
+volume_db = -5.3
 pitch_jitter = 0.05
 loop = false
 tone_amount = 0.35
@@ -895,11 +982,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_ping_call"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_ping_call")])
 id = &"ping_call"
 display_name = "Chamado de quem caiu"
 duration_sec = 0.62
 peak_target = 0.8
-volume_db = -4.0
+volume_db = -0.8
 pitch_jitter = 0.0
 loop = false
 tone_amount = 1.0
@@ -921,11 +1009,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_pant"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_pant")])
 id = &"pant"
 display_name = "Ofegar"
 duration_sec = 0.42
 peak_target = 0.55
-volume_db = -14.0
+volume_db = -17.4
 pitch_jitter = 0.12
 loop = false
 tone_amount = 0.18
@@ -974,11 +1063,12 @@ hit_interval_sec = 0.17
 
 [sub_resource type="Resource" id="Recipe_pocket_horn"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_pocket_horn")])
 id = &"pocket_horn"
 display_name = "Cornetinha de bolso"
 duration_sec = 0.72
 peak_target = 0.82
-volume_db = -6.0
+volume_db = -3.2
 pitch_jitter = 0.02
 loop = false
 tone_amount = 1.0
@@ -1000,11 +1090,12 @@ hit_interval_sec = 0.3
 
 [sub_resource type="Resource" id="Recipe_spell_push"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_spell_push")])
 id = &"spell_push"
 display_name = "Empurrao Telecinetico"
 duration_sec = 0.6
 peak_target = 0.9
-volume_db = -3.0
+volume_db = -2.9
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.9
@@ -1026,11 +1117,12 @@ hit_interval_sec = 0.1
 
 [sub_resource type="Resource" id="Recipe_spell_swap"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_spell_swap")])
 id = &"spell_swap"
 display_name = "Troca de Lugar"
 duration_sec = 0.5
 peak_target = 0.8
-volume_db = -5.0
+volume_db = -2.5
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.9
@@ -1052,11 +1144,12 @@ hit_interval_sec = 0.1
 
 [sub_resource type="Resource" id="Recipe_spell_float"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_spell_float")])
 id = &"spell_float"
 display_name = "Levitacao Instavel"
 duration_sec = 1.2
 peak_target = 0.75
-volume_db = -6.0
+volume_db = -4.9
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.85
@@ -1078,11 +1171,12 @@ hit_interval_sec = 0.1
 
 [sub_resource type="Resource" id="Recipe_spell_magnet"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_spell_magnet")])
 id = &"spell_magnet"
 display_name = "Ima Caotico"
 duration_sec = 1.1
 peak_target = 0.85
-volume_db = -4.0
+volume_db = -0.3
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.85
@@ -1104,11 +1198,12 @@ hit_interval_sec = 0.1
 
 [sub_resource type="Resource" id="Recipe_stamp"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_stamp")])
 id = &"stamp"
 display_name = "Carimbo"
 duration_sec = 0.26
 peak_target = 0.85
-volume_db = -5.0
+volume_db = -3.2
 pitch_jitter = 0.05
 loop = false
 tone_amount = 0.7
@@ -1130,12 +1225,13 @@ hit_interval_sec = 0.1
 
 [sub_resource type="Resource" id="Recipe_truck_horn"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_truck_horn")])
 id = &"truck_horn"
 display_name = "Buzina de caminhão"
 caption = "Buzina de caminhão"
 duration_sec = 1.0
 peak_target = 0.89
-volume_db = -1.0
+volume_db = 1.0
 pitch_jitter = 0.02
 loop = false
 takes = 1
@@ -1158,12 +1254,13 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_toaster_pop"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_toaster_pop")])
 id = &"toaster_pop"
 display_name = "Torradeira: torrada pula"
 caption = "Torradeira"
 duration_sec = 0.6
 peak_target = 0.8
-volume_db = -3.0
+volume_db = -4.3
 pitch_jitter = 0.04
 loop = false
 takes = 1
@@ -1186,11 +1283,12 @@ hit_interval_sec = 0.13
 
 [sub_resource type="Resource" id="Recipe_toaster_buzz"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_toaster_buzz")])
 id = &"toaster_buzz"
 display_name = "Torradeira: resistência acesa"
 duration_sec = 1.2
 peak_target = 0.6
-volume_db = -13.0
+volume_db = -9.8
 pitch_jitter = 0.0
 loop = true
 takes = 1
@@ -1213,6 +1311,7 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_generator_start"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_generator_start")])
 id = &"generator_start"
 display_name = "Gerador: partida"
 caption = "Gerador ligado"
@@ -1241,11 +1340,12 @@ hit_interval_sec = 0.18
 
 [sub_resource type="Resource" id="Recipe_generator_hum"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_generator_hum")])
 id = &"generator_hum"
 display_name = "Gerador: zumbido"
 duration_sec = 1.5
 peak_target = 0.7
-volume_db = -7.0
+volume_db = -2.4
 pitch_jitter = 0.0
 loop = true
 takes = 1
@@ -1268,11 +1368,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_extinguisher_jet"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_extinguisher_jet")])
 id = &"extinguisher_jet"
 display_name = "Extintor: jato"
 duration_sec = 1.3
 peak_target = 0.72
-volume_db = -8.0
+volume_db = -1.7
 pitch_jitter = 0.0
 loop = true
 takes = 1
@@ -1295,11 +1396,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_register_rattle"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_register_rattle_1"), ExtResource("sfx_register_rattle_2"), ExtResource("sfx_register_rattle_3")])
 id = &"register_rattle"
 display_name = "Caixa registradora chacoalha"
 duration_sec = 0.42
 peak_target = 0.8
-volume_db = -6.0
+volume_db = -4.5
 pitch_jitter = 0.08
 loop = false
 takes = 3
@@ -1322,11 +1424,12 @@ hit_interval_sec = 0.09
 
 [sub_resource type="Resource" id="Recipe_shutter"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_shutter")])
 id = &"shutter"
 display_name = "Porta de aço enrola"
 duration_sec = 1.4
 peak_target = 0.8
-volume_db = -5.0
+volume_db = -5.8
 pitch_jitter = 0.04
 loop = false
 takes = 1
@@ -1349,11 +1452,12 @@ hit_interval_sec = 0.2
 
 [sub_resource type="Resource" id="Recipe_fan_wind"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_fan_wind")])
 id = &"fan_wind"
 display_name = "Ventilador: vento"
 duration_sec = 1.6
 peak_target = 0.7
-volume_db = -8.0
+volume_db = -6.2
 pitch_jitter = 0.0
 loop = true
 takes = 1
@@ -1376,11 +1480,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_conveyor_hum"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_conveyor_hum")])
 id = &"conveyor_hum"
 display_name = "Esteira: motor"
 duration_sec = 1.2
 peak_target = 0.6
-volume_db = -13.0
+volume_db = -10.6
 pitch_jitter = 0.0
 loop = true
 takes = 1
@@ -1403,12 +1508,13 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_weight_plate"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_weight_plate")])
 id = &"weight_plate"
 display_name = "Placa de peso: clique"
 caption = "Placa de peso"
 duration_sec = 0.35
 peak_target = 0.8
-volume_db = -6.0
+volume_db = -4.9
 pitch_jitter = 0.03
 loop = false
 tone_amount = 1.0
@@ -1430,12 +1536,13 @@ hit_interval_sec = 0.07
 
 [sub_resource type="Resource" id="Recipe_door_tick"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_door_tick")])
 id = &"door_tick"
 display_name = "Porta com tempo: tique"
 caption = "Porta fechando"
 duration_sec = 0.12
 peak_target = 0.8
-volume_db = -5.0
+volume_db = -3.5
 pitch_jitter = 0.0
 loop = false
 tone_amount = 1.0
@@ -1457,12 +1564,13 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_seesaw"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_seesaw")])
 id = &"seesaw"
 display_name = "Gangorra: tábua que arremessa"
 caption = "Gangorra"
 duration_sec = 0.9
 peak_target = 0.88
-volume_db = -4.0
+volume_db = -3.3
 pitch_jitter = 0.03
 loop = false
 tone_amount = 1.0
@@ -1484,12 +1592,13 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_pigeon_dive"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_pigeon_dive")])
 id = &"pigeon_dive"
 display_name = "Mergulho do pombo"
 caption = "Pombo mergulhando"
 duration_sec = 0.85
 peak_target = 0.8
-volume_db = -6.0
+volume_db = -1.3
 pitch_jitter = 0.05
 loop = false
 tone_amount = 0.7
@@ -1511,12 +1620,13 @@ hit_interval_sec = 0.3
 
 [sub_resource type="Resource" id="Recipe_pigeon_steal"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_pigeon_steal")])
 id = &"pigeon_steal"
 display_name = "Roubo do pombo"
 caption = "Pombo roubou algo"
 duration_sec = 0.7
 peak_target = 0.78
-volume_db = -6.0
+volume_db = -3.7
 pitch_jitter = 0.05
 loop = false
 tone_amount = 0.6
@@ -1538,12 +1648,13 @@ hit_interval_sec = 0.14
 
 [sub_resource type="Resource" id="Recipe_inspector_whistle"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_inspector_whistle")])
 id = &"inspector_whistle"
 display_name = "Apito do Fiscal"
 caption = "Apito do Fiscal"
 duration_sec = 0.75
 peak_target = 0.72
-volume_db = -7.0
+volume_db = 1.0
 pitch_jitter = 0.02
 loop = false
 tone_amount = 0.8
@@ -1565,12 +1676,13 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_seizure_stamp"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_seizure_stamp")])
 id = &"seizure_stamp"
 display_name = "Carimbo de apreensão"
 caption = "Carimbo de apreensão"
 duration_sec = 0.5
 peak_target = 0.88
-volume_db = -4.0
+volume_db = -5.7
 pitch_jitter = 0.05
 loop = false
 tone_amount = 0.85
@@ -1592,12 +1704,13 @@ hit_interval_sec = 0.11
 
 [sub_resource type="Resource" id="Recipe_mannequin_step"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_mannequin_step_1"), ExtResource("sfx_mannequin_step_2"), ExtResource("sfx_mannequin_step_3")])
 id = &"mannequin_step"
 display_name = "Manequim: passo seco de plástico"
 caption = "Passo de manequim"
 duration_sec = 0.13
 peak_target = 0.88
-volume_db = -3.0
+volume_db = -1.4
 pitch_jitter = 0.08
 loop = false
 takes = 3
@@ -1620,12 +1733,13 @@ hit_interval_sec = 0.05
 
 [sub_resource type="Resource" id="Recipe_mannequin_grab"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_mannequin_grab")])
 id = &"mannequin_grab"
 display_name = "Manequim: agarre de susto"
 caption = "Manequim agarrou alguém"
 duration_sec = 0.75
 peak_target = 0.88
-volume_db = -1.0
+volume_db = -2.1
 pitch_jitter = 0.02
 loop = false
 tone_amount = 1.0
@@ -1647,12 +1761,13 @@ hit_interval_sec = 0.06
 
 [sub_resource type="Resource" id="Recipe_rift_whisper"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_rift_whisper_1"), ExtResource("sfx_rift_whisper_2")])
 id = &"rift_whisper"
 display_name = "Sombra de Fenda: sussurro que se aproxima"
 caption = "Sombra de Fenda"
 duration_sec = 2.4
 peak_target = 0.8
-volume_db = -4.0
+volume_db = -3.0
 pitch_jitter = 0.05
 loop = false
 takes = 2
@@ -1675,12 +1790,13 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_gust_breath"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_gust_breath")])
 id = &"gust_breath"
 display_name = "Rajada: a nuvem puxa o ar"
 caption = "Rajada chegando"
 duration_sec = 2.0
 peak_target = 0.85
-volume_db = -3.0
+volume_db = 0.4
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.3
@@ -1702,11 +1818,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_gust_blow"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_gust_blow")])
 id = &"gust_blow"
 display_name = "Rajada: o sopro"
 duration_sec = 2.3
 peak_target = 0.85
-volume_db = -3.0
+volume_db = -0.1
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.25
@@ -1728,11 +1845,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_balloon_pop"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_balloon_pop")])
 id = &"balloon_pop"
 display_name = "Balão estoura"
 duration_sec = 0.28
 peak_target = 0.85
-volume_db = -4.0
+volume_db = -1.5
 pitch_jitter = 0.04
 loop = false
 tone_amount = 0.5
@@ -1754,11 +1872,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_radio_chime"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_radio_chime")])
 id = &"radio_chime"
 display_name = "Rádio Fenda FM: ding-dong"
 duration_sec = 1.3
 peak_target = 0.7
-volume_db = -13.0
+volume_db = -11.4
 pitch_jitter = 0.0
 loop = false
 takes = 1
@@ -1781,11 +1900,12 @@ hit_interval_sec = 0.16
 
 [sub_resource type="Resource" id="Recipe_radio_voice"]
 script = ExtResource("2_recipe")
+streams = Array[AudioStream]([ExtResource("sfx_radio_voice_1"), ExtResource("sfx_radio_voice_2"), ExtResource("sfx_radio_voice_3")])
 id = &"radio_voice"
 display_name = "Rádio Fenda FM: locutor num alto-falante ruim"
 duration_sec = 1.9
 peak_target = 0.6
-volume_db = -17.0
+volume_db = -19.2
 pitch_jitter = 0.04
 loop = false
 takes = 3

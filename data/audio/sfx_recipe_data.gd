@@ -9,6 +9,8 @@ extends Resource
 ## Written on the screen when it sounds in the world, for whoever plays without sound.
 ## Only what a player has to know about has one.
 @export var caption: String = ""
+## Recorded takes under assets/audio/. Empty: SfxSynth makes the sound from the numbers below.
+@export var streams: Array[AudioStream] = []
 @export_group("Saida")
 @export_range(0.03, 4.0) var duration_sec: float = 0.3
 ## Pico apos normalizacao (0.89 ~= -1 dBFS: teto anti-clipping do banco).
