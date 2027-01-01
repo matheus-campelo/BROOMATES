@@ -31,32 +31,12 @@ func _initialize() -> void:
 func _run() -> void:
 	_audio = root.get_node(^"AudioManager") as AudioManagerNode
 	_audio.sfx_played.connect(_heard.append)
-	_test_recipes()
 	_test_essentials()
 	_test_captions()
 	await _test_crash()
 	await _test_arena()
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
-
-
-func _test_recipes() -> void:
-	var made: Dictionary[int, StringName] = {}
-	for recipe: SfxRecipeData in BANK.recipes:
-		var samples: PackedFloat32Array = SfxSynth.render_samples(recipe, 4242)
-		var peak: float = SfxSynth.peak_of(samples)
-		var rms: float = SfxSynth.rms_of(samples)
-		print("SFX %-14s dur=%.2fs peak=%.3f rms=%.3f vol=%.0f dB" % [
-			recipe.id, recipe.duration_sec, peak, rms, recipe.volume_db])
-		_check(absf(peak - recipe.peak_target) < 0.02 and peak <= 0.891,
-			"%s peaks where its recipe says, under -1 dBFS (%.3f)" % [recipe.id, peak])
-		_check(rms > 0.02, "%s can be heard (RMS %.3f)" % [recipe.id, rms])
-		var digest: int = hash(samples)
-		_check(not made.has(digest), "%s sounds like no other" % recipe.id)
-		made[digest] = recipe.id
-		if recipe.loop:
-			var seam: float = absf(samples[0] - samples[samples.size() - 1])
-			_check(seam < 0.25, "%s repeats without a click (jump of %.3f)" % [recipe.id, seam])
 
 
 func _test_essentials() -> void:
@@ -186,7 +166,11 @@ func _test_hat_bounce(world: Node3D) -> void:
 	for tick: int in 3:
 		await physics_frame
 	_check(not _heard.has(&"hat_bounce"), "and when the arena stops its fall to put it back")
-	await _wait_until(func() -> bool: return _heard.count(&"hat_bounce") >= 2, 4.0)
+	# Counted in physics ticks: a stalled frame uses up seconds of the clock and almost none of the fall.
+	for tick: int in Engine.physics_ticks_per_second * 4:
+		if _heard.count(&"hat_bounce") >= 2:
+			break
+		await physics_frame
 	_check(_heard.count(&"hat_bounce") >= 2, "the hat and the beard are heard hitting the ground")
 
 
