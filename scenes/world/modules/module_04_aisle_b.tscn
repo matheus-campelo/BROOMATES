@@ -335,7 +335,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 0)
 [node name="Altars" type="Node3D" parent="."]
 
 [node name="Altar" parent="Altars" instance=ExtResource("2_altar")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -1.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0, -2.6)
 spell = ExtResource("3_spell")
 
 [node name="Loot" type="Node3D" parent="."]
