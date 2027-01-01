@@ -9,6 +9,9 @@ extends RefCounted
 const ROOMS: Dictionary[String, String] = {
 	"module_06_cold_storage.tscn": "CÂMARA FRIA",
 	"module_07_stockroom.tscn": "ESTOQUE",
+	"module_08_checkouts.tscn": "CAIXAS",
+	"module_09_manager_office.tscn": "GERÊNCIA",
+	"module_10_loading_dock.tscn": "DOCA DE CARGA",
 }
 ## Where the eye of whoever comes stops: in the room before this one, as high as the camera.
 const BEFORE_DOOR_M: float = 3.0

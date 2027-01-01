@@ -566,39 +566,6 @@ def add_striped_awning(
         b.add_box(lx(sx, depth * 0.42, -0.24), (0.10, depth * 0.85, 0.10), trim_col, "metal", rot_deg=(24.0, 0.0, yaw_deg), bevel=0.01, segments=1, group=group)
 
 
-def add_beveled_window(
-    b: AssetBuilder,
-    center: tuple[float, float, float],
-    width: float,
-    height: float,
-    yaw_deg: float,
-    frame_col: str = "mint_dark",
-    sill_col: str = "cream",
-    with_blinds: bool = False,
-    group: str = "Exterior_Windows",
-) -> None:
-    """Chunky architectural exterior window frame with sill, glass pane, and optional Venetian blinds."""
-    cx, cy, cz = center
-    rad = math.radians(yaw_deg)
-    ca, sa = math.cos(rad), math.sin(rad)
-
-    def lx(x: float, y: float, z: float) -> tuple[float, float, float]:
-        return (cx + x * ca - y * sa, cy + x * sa + y * ca, cz + z)
-
-    # Outer frame (4 bars) + thick window sill
-    b.add_box(lx(0.0, 0.0, height * 0.5), (width + 0.22, 0.22, 0.16), frame_col, "matte", rot_deg=(0, 0, yaw_deg), bevel=0.015, segments=1, group=group)
-    b.add_box(lx(0.0, 0.04, -height * 0.5), (width + 0.34, 0.32, 0.18), sill_col, "matte", rot_deg=(0, 0, yaw_deg), bevel=0.02, segments=1, group=group)
-    for sx in (-width * 0.5 - 0.04, width * 0.5 + 0.04):
-        b.add_box(lx(sx, 0.0, 0.0), (0.16, 0.22, height), frame_col, "matte", rot_deg=(0, 0, yaw_deg), bevel=0.015, segments=1, group=group)
-    # Center mullion + glass pane
-    b.add_box(lx(0.0, 0.0, 0.0), (0.10, 0.14, height - 0.10), frame_col, "matte", rot_deg=(0, 0, yaw_deg), bevel=0.01, segments=1, group=group)
-    b.add_box(lx(0.0, 0.0, 0.0), (width - 0.08, 0.05, height - 0.08), "mint_light", "glass", rot_deg=(0, 0, yaw_deg), bevel=0.0, segments=1, group=group)
-    if with_blinds:
-        for bi in range(4):
-            bz = height * 0.32 - bi * (height * 0.16)
-            b.add_box(lx(0.0, -0.06, bz), (width - 0.16, 0.08, 0.04), "honey_wood_light", "matte", rot_deg=(28.0, 0.0, yaw_deg), bevel=0.004, segments=1, group=group)
-
-
 def add_room_shell(
     b: AssetBuilder,
     connectors: set[str],
