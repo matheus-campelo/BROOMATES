@@ -20,6 +20,10 @@ var _tween: Tween = null
 @onready var _lid: Node3D = $Lid
 
 
+func _ready() -> void:
+	MeshMerge.merge(_lid)
+
+
 func is_up() -> bool:
 	return _up_s > 0.0
 

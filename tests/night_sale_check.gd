@@ -18,7 +18,7 @@ const SCRAP: Array[StringName] = [&"expired_can", &"broken_part", &"broken_part"
 const WHOLE: Array = [15, 25, 25, 35, 35, 45, 45]
 const CAN: int = 0
 const BOTTLES: int = 5
-const APPRENTICE: Array = [&"apprentice_broom", ""]
+const APPRENTICE: Array = [&"apprentice_broom", "apprentice_kit.tscn"]
 const REINFORCED: Array = [&"reinforced_broom", "reinforced_kit.tscn"]
 ## In the open south of the yard, and where the crate is once it lies there.
 const YARD: Vector3 = Vector3(6.0, 0.05, 14.0)

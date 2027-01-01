@@ -51,7 +51,7 @@ func _ready() -> void:
 		_broom = world.get_node_or_null(^"Broom") as Node3D
 	_face_spawns.call_deferred()
 	_bind_juice.call_deferred()
-	MeshMerge.merge(self, [], 0.0, Broom.MESH_TRIANGLES)
+	MeshMerge.merge(self, [], 0.0, MeshMerge.PROP_TRIANGLES)
 
 func _face_spawns() -> void:
 	if _p1 != null: _face_toward(_p1, _broom_spawn.global_position)

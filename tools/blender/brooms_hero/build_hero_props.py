@@ -1,4 +1,4 @@
-"""Generate the 4 vehicle prop GLBs in assets/models/ (every sub-mesh <= 4,200 tris).
+"""Generate the GLBs in assets/models/ of what every broom carries (every sub-mesh <= 4,200 tris).
 
 The grimoire, the contract, the altar and the book stand are in build_reading_props.py.
 """
@@ -12,66 +12,57 @@ import toy_lib as tl
 
 
 def build_winch():
-    """prop_winch.glb: separate Bracket, Drum (centered (0,0,0) on X), and Hook (pivot (0,0,0) pointing -Z)."""
+    """prop_winch.glb: Bracket, whose socket takes the tip of a broom's nose 0.24 behind the drum, Drum
+    (centered at (0,0,0), turning on X) and Hook (hangs from its origin)."""
     tl.clear_scene()
     atlas = tl.load_atlas()
     mats = tl.make_toy_materials(atlas)
     bracket_parts, drum_parts, hook_parts = [], [], []
 
-    # 1. Bracket (mounting brackets, crossbar, fairlead nozzle at (0, 0.06, -0.18))
+    def add(parts, bm, color, finish="metal", bevel=0.0):
+        parts.append(tl.create_part("WinchPart", bm, mats[finish], color, bevel_width=bevel, bevel_segments=1))
+
+    # 1. Bracket: socket, fork around the drum, pawl, and the ring that leads the rope down
+    add(bracket_parts, tl.bm_cylinder(0.102, 0.102, 0.15, 16, (0.0, -0.29, 0.0), (math.pi * 0.5, 0.0, 0.0)), "slate_dark", bevel=0.014)
+    add(bracket_parts, tl.bm_torus(0.100, 0.018, 18, 3, (0.0, -0.345, 0.0), (math.pi * 0.5, 0.0, 0.0), outer_only=True), "gold")
+    fork = [(-0.178, 0.0, 0.0), (-0.178, -0.10, 0.0), (-0.11, -0.205, 0.0), (0.11, -0.205, 0.0), (0.178, -0.10, 0.0), (0.178, 0.0, 0.0)]
+    add(bracket_parts, tl.bm_soft_tube(fork, [(0.024, 0.044)] * 6, 7, 2), "slate")
     for side in (-1.0, 1.0):
-        bm_br = tl.bm_cylinder(0.036, 0.036, 0.40, segments=12, center=(side * 0.17, -0.14, 0.04), rot_euler=(1.22, 0.0, 0.0))
-        bracket_parts.append(tl.create_part(f"BracketArm_{side}", bm_br, mats["matte"], "wood_dark", bevel_width=0.008, bevel_segments=1))
-        bm_cap = tl.bm_sphere(0.044, u_segs=10, v_segs=8, center=(side * 0.17, 0.0, 0.0))
-        bracket_parts.append(tl.create_part(f"BracketCap_{side}", bm_cap, mats["metal"], "slate", bevel_width=0.0, smooth=True))
+        add(bracket_parts, tl.bm_cylinder(0.060, 0.060, 0.040, 16, (side * 0.186, 0.0, 0.0), (0.0, math.pi * 0.5, 0.0)), "gold", bevel=0.010)
+    add(bracket_parts, tl.bm_soft_tube([(-0.150, -0.20, 0.05), (-0.150, -0.15, 0.13), (-0.150, -0.07, 0.125)], [0.020, 0.018, 0.012], 8, 2), "gold")
+    add(bracket_parts, tl.bm_soft_tube([(0.0, -0.21, -0.02), (0.0, -0.17, -0.14), (0.0, -0.05, -0.185), (0.0, 0.0, -0.18)], [0.032, 0.030, 0.026, 0.024], 8, 3), "slate")
+    add(bracket_parts, tl.bm_torus(0.060, 0.026, 16, 6, (0.0, 0.06, -0.18)), "gold")
+    add(bracket_parts, tl.bm_tube_curve([(0.0, 0.110, 0.0), (0.0, 0.085, -0.10), (0.0, 0.06, -0.20)], [0.017] * 3, 8), "cream_dark", "matte")
 
-    bm_cross = tl.bm_box((0.36, 0.06, 0.06), center=(0.0, -0.22, 0.06))
-    bracket_parts.append(tl.create_part("BracketCrossbar", bm_cross, mats["metal"], "slate_dark", bevel_width=0.010, bevel_segments=1))
-
-    bm_neck = tl.bm_cylinder(0.036, 0.048, 0.14, segments=12, center=(0.0, 0.04, -0.10), rot_euler=(-0.35, 0.0, 0.0))
-    bracket_parts.append(tl.create_part("FairleadNeck", bm_neck, mats["metal"], "slate_dark", bevel_width=0.0, smooth=True))
-    bm_fair = tl.bm_torus(0.064, 0.026, major_segs=18, minor_segs=8, center=(0.0, 0.06, -0.18), rot_euler=(0.0, 0.0, 0.0))
-    bracket_parts.append(tl.create_part("FairleadRing", bm_fair, mats["metal"], "gold", bevel_width=0.0, smooth=True))
-
-    # 2. Drum (centered at (0,0,0) on X axis so winch.gd rotate_x spins cleanly)
-    bm_ax = tl.bm_cylinder(0.032, 0.032, 0.48, segments=12, center=(0.0, 0.0, 0.0), rot_euler=(0.0, math.pi * 0.5, 0.0))
-    drum_parts.append(tl.create_part("Axle", bm_ax, mats["metal"], "slate", bevel_width=0.0, smooth=True))
-
-    bm_dr = tl.bm_cylinder(0.098, 0.098, 0.24, segments=18, center=(0.0, 0.0, 0.0), rot_euler=(0.0, math.pi * 0.5, 0.0))
-    drum_parts.append(tl.create_part("DrumCore", bm_dr, mats["matte"], "yellow_mkt", bevel_width=0.0, smooth=True))
-    for rx in (-0.075, -0.025, 0.025, 0.075):
-        bm_coil = tl.bm_torus(0.096, 0.018, major_segs=18, minor_segs=8, center=(rx, 0.0, 0.0), rot_euler=(0.0, math.pi * 0.5, 0.0))
-        drum_parts.append(tl.create_part("RopeCoil", bm_coil, mats["matte"], "cream_dark", bevel_width=0.0, smooth=True))
-
+    # 2. Drum: wound rope between two cheeks, a ratchet wheel and the crank
+    across = (0.0, math.pi * 0.5, 0.0)
+    add(drum_parts, tl.bm_cylinder(0.030, 0.030, 0.48, 8, rot_euler=across), "slate")
+    add(drum_parts, tl.bm_cylinder(0.092, 0.092, 0.22, 18, rot_euler=across), "wood_dark", "matte")
+    for x in (-0.0875, -0.0525, 0.0525, 0.0875):
+        add(drum_parts, tl.bm_torus(0.094, 0.0185, 16, 3, (x, 0.0, 0.0), across, outer_only=True), "cream_dark", "matte")
+    for x in (-0.035, 0.0, 0.035):
+        add(drum_parts, tl.bm_torus(0.120, 0.0175, 16, 3, (x, 0.0, 0.0), across, outer_only=True), "cream", "matte")
     for side in (-1.0, 1.0):
-        bm_fl = tl.bm_cylinder(0.148, 0.148, 0.038, segments=20, center=(side * 0.12, 0.0, 0.0), rot_euler=(0.0, math.pi * 0.5, 0.0))
-        drum_parts.append(tl.create_part(f"Flange_{side}", bm_fl, mats["metal"], "gold", bevel_width=0.008, bevel_segments=1))
+        add(drum_parts, tl.bm_cylinder(0.150, 0.150, 0.034, 20, (side * 0.118, 0.0, 0.0), across), "wood", "matte", 0.008)
+        add(drum_parts, tl.bm_torus(0.146, 0.014, 20, 3, (side * 0.118, 0.0, 0.0), across, outer_only=True), "gold")
+    teeth = []
+    for tooth in range(10):
+        angle = 2.0 * math.pi * tooth / 10.0
+        teeth += [(0.120 * math.cos(angle), 0.120 * math.sin(angle)), (0.092 * math.cos(angle + 0.12), 0.092 * math.sin(angle + 0.12))]
+    add(drum_parts, tl.bm_prism(teeth, -0.008, 0.008, (-0.146, 0.0, 0.0), across), "slate_light")
+    add(drum_parts, tl.bm_soft_tube([(0.235, 0.0, -0.01), (0.240, 0.0, 0.16)], [(0.022, 0.030)] * 2, 8, 1), "slate")
+    add(drum_parts, tl.bm_soft_tube([(0.240, 0.0, 0.155), (0.300, 0.0, 0.155), (0.360, 0.0, 0.155)], [0.026, 0.036, 0.030], 10, 2), "promo_red", "matte")
 
-    bm_cr = tl.bm_box((0.035, 0.055, 0.19), center=(0.245, 0.0, 0.07))
-    drum_parts.append(tl.create_part("CrankArm", bm_cr, mats["metal"], "slate", bevel_width=0.008, bevel_segments=1))
-    bm_gr = tl.bm_cylinder(0.032, 0.028, 0.11, segments=12, center=(0.30, 0.0, 0.15), rot_euler=(0.0, math.pi * 0.5, 0.0))
-    drum_parts.append(tl.create_part("CrankGrip", bm_gr, mats["metal"], "gold", bevel_width=0.008, bevel_segments=1))
-
-    # 3. Hook (local origin at top of shank (0,0,0) pointing -Z; placed below fairlead at (0, 0.06, -0.22))
-    bm_shank = tl.bm_cylinder(0.030, 0.030, 0.18, segments=12, center=(0.0, 0.0, -0.09))
-    hook_parts.append(tl.create_part("HookShank", bm_shank, mats["metal"], "slate", bevel_width=0.0, smooth=True))
-    bm_weight = tl.bm_sphere(0.082, u_segs=16, v_segs=10, center=(0.0, 0.0, -0.19))
-    hook_parts.append(tl.create_part("HookWeight", bm_weight, mats["metal"], "gold", bevel_width=0.0, smooth=True))
-
-    for i in range(3):
-        ang = 2.0 * math.pi * i / 3.0
-        ca, sa = math.cos(ang), math.sin(ang)
-        claw_pts = [
-            (0.0, 0.0, -0.22),
-            (ca * 0.09, sa * 0.09, -0.24),
-            (ca * 0.16, sa * 0.16, -0.19),
-            (ca * 0.17, sa * 0.17, -0.12),
-        ]
-        bm_claw = tl.bm_tube_curve(claw_pts, [0.028, 0.026, 0.024, 0.016], segments=10, cap_ends=True)
-        hook_parts.append(tl.create_part(f"HookClaw_{i}", bm_claw, mats["metal"], "slate_dark", bevel_width=0.0, smooth=True))
-
-        bm_barb = tl.bm_cylinder(0.042, 0.004, 0.075, segments=10, center=(ca * 0.17, sa * 0.17, -0.09))
-        hook_parts.append(tl.create_part(f"HookBarb_{i}", bm_barb, mats["metal"], "slate_light", bevel_width=0.0, smooth=True))
+    # 3. Hook: a brass weight and three claws round enough for a toy
+    add(hook_parts, tl.bm_torus(0.030, 0.011, 12, 6, (0.0, 0.0, -0.02), (math.pi * 0.5, 0.0, 0.0)), "gold")
+    add(hook_parts, tl.bm_lathe([(0.001, -0.285), (0.050, -0.270), (0.082, -0.215), (0.078, -0.165), (0.040, -0.120), (0.026, -0.060), (0.024, -0.035), (0.001, -0.033)], 16), "gold")
+    add(hook_parts, tl.bm_torus(0.080, 0.014, 16, 3, (0.0, 0.0, -0.195), outer_only=True), "slate_dark")
+    for claw in range(3):
+        angle = 2.0 * math.pi * claw / 3.0
+        ca, sa = math.cos(angle), math.sin(angle)
+        path = [(0.050, -0.235), (0.120, -0.275), (0.190, -0.235), (0.205, -0.150), (0.178, -0.085)]
+        add(hook_parts, tl.bm_soft_tube([(ca * r, sa * r, z) for r, z in path], [0.028, 0.029, 0.027, 0.021, 0.009], 6, 2), "slate")
+        add(hook_parts, tl.bm_soft_tube([(ca * 0.200, sa * 0.200, -0.135), (ca * 0.240, sa * 0.240, -0.185)], [0.016, 0.006], 5, 1), "slate")
 
     objs = [
         tl.join_objects(bracket_parts, "Bracket", max_tris=4200),
@@ -79,6 +70,95 @@ def build_winch():
         tl.join_objects(hook_parts, "Hook", location=(0.0, 0.06, -0.20), max_tris=4200),
     ]
     return tl.export_glb(os.path.join(tl.MODELS_DIR, "prop_winch.glb"), objs)
+
+
+def build_broom_anchor():
+    """prop_broom_anchor.glb: Anchor hangs from its origin, 0.46 long; Rope goes down 1 from its own, for the game to stretch."""
+    tl.clear_scene()
+    mats = tl.make_toy_materials(tl.load_atlas())
+    parts = []
+
+    def add(bm, color, finish="metal", bevel=0.0):
+        parts.append(tl.create_part("AnchorPart", bm, mats[finish], color, bevel_width=bevel, bevel_segments=1))
+
+    add(tl.bm_torus(0.050, 0.014, 14, 5, (0.0, 0.0, -0.045), (math.pi * 0.5, 0.0, 0.0)), "gold")
+    add(tl.bm_soft_tube([(0.0, 0.0, -0.095), (0.0, 0.0, -0.25), (0.0, 0.0, -0.42)], [0.030, 0.032, 0.042], 8, 1), "slate")
+    add(tl.bm_soft_tube([(-0.17, 0.0, -0.135), (0.0, 0.0, -0.135), (0.17, 0.0, -0.135)], [0.024, 0.032, 0.024], 8, 2), "wood", "matte")
+    for side in (-1.0, 1.0):
+        add(tl.bm_sphere(0.036, 8, 5, (1.0, 1.0, 1.0), (side * 0.185, 0.0, -0.135)), "gold")
+        add(tl.bm_soft_tube([(0.0, 0.0, -0.425), (side * 0.12, 0.0, -0.405), (side * 0.215, 0.0, -0.325), (side * 0.245, 0.0, -0.235)],
+                            [(0.032, 0.040), (0.030, 0.036), (0.026, 0.030), (0.010, 0.012)], 8, 2), "slate")
+        fluke = [(0.0, 0.085), (-0.062, -0.030), (-0.022, -0.052), (0.022, -0.052), (0.062, -0.030)]
+        add(tl.bm_prism(list(reversed(fluke)), -0.014, 0.014, (side * 0.222, 0.0, -0.285), (math.pi * 0.5, 0.0, math.pi * 0.5 + side * 0.30)), "slate_light", bevel=0.008)
+    add(tl.bm_torus(0.040, 0.015, 14, 3, (0.0, 0.0, -0.375), outer_only=True), "gold")
+    for turn in range(3):
+        add(tl.bm_torus(0.040, 0.013, 12, 3, (0.0, 0.0, -0.205 - 0.022 * turn), (0.12, 0.0, 0.0), outer_only=True), "cream_dark", "matte")
+    rope = [tl.create_part("RopePart", tl.bm_cylinder(0.018, 0.018, 1.0, 8, (0.0, 0.0, -0.5)), mats["matte"], "cream_dark", bevel_width=0.0)]
+    objs = [tl.join_objects(parts, "Anchor", max_tris=2500), tl.join_objects(rope, "Rope", max_tris=100)]
+    return tl.export_glb(os.path.join(tl.MODELS_DIR, "prop_broom_anchor.glb"), objs)
+
+
+def build_broom_shield():
+    """prop_broom_shield.glb: the glass lid of a pot, bulging towards +Y. Glass takes the game's own see-through material."""
+    tl.clear_scene()
+    mats = tl.make_toy_materials(tl.load_atlas())
+    forward = (-math.pi * 0.5, 0.0, 0.0)
+    radius, bulge = 0.94, 0.42
+
+    def dome(reach, out=0.0):
+        """The glass that far from the middle: 0 is the knob, 1 the rim."""
+        angle = reach * math.pi * 0.5
+        return ((radius + out) * math.sin(angle), (bulge + out) * math.cos(angle))
+
+    rings = []
+    for step in range(9):
+        r, y = dome(1.0 - step / 8.0 * 0.93)
+        rings.append([(r * math.cos(a), y, -r * math.sin(a)) for a in (2.0 * math.pi * i / 40 for i in range(40))])
+    glass = tl.create_part("GlassPart", tl.bm_loft(rings, cap_ends=False), mats["glass"], "mint_light", bevel_width=0.0)
+
+    parts = []
+
+    def add(bm, color, finish="metal", bevel=0.0):
+        parts.append(tl.create_part("FramePart", bm, mats[finish], color, bevel_width=bevel, bevel_segments=1))
+
+    add(tl.bm_torus(0.965, 0.050, 44, 8, (0.0, 0.0, 0.0), forward), "gold")
+    add(tl.bm_torus(0.925, 0.030, 44, 6, (0.0, 0.045, 0.0), forward), "mint_dark", "matte")
+    for turn in range(2):
+        across = math.pi * (0.25 + 0.5 * turn)
+        points = []
+        for step in range(13):
+            r, y = dome(-1.0 + step / 6.0, 0.006)
+            points.append((r * math.cos(across), abs(y), r * math.sin(across)))
+        add(tl.bm_tube_curve(points, [0.016] * 13, 6), "gold")
+    for rivet in range(12):
+        angle = 2.0 * math.pi * rivet / 12.0
+        add(tl.bm_sphere(0.026, 8, 5, (1.0, 1.0, 1.0), (0.965 * math.cos(angle), 0.046, 0.965 * math.sin(angle))), "gold_light")
+    add(tl.bm_lathe([(0.001, 0.0), (0.150, 0.0), (0.155, 0.018), (0.110, 0.036), (0.001, 0.036)], 20, (0.0, bulge - 0.006, 0.0), forward), "gold")
+    add(tl.bm_lathe([(0.001, 0.0), (0.046, 0.0), (0.040, 0.045), (0.085, 0.085), (0.105, 0.130), (0.090, 0.175), (0.045, 0.200), (0.001, 0.204)], 18,
+                    (0.0, bulge + 0.028, 0.0), forward), "wood", "matte")
+    objs = [tl.join_objects([glass], "Glass", max_tris=1000), tl.join_objects(parts, "Frame", max_tris=4200)]
+    return tl.export_glb(os.path.join(tl.MODELS_DIR, "prop_broom_shield.glb"), objs)
+
+
+def build_broom_halo():
+    """prop_broom_halo.glb: the ring of the crane mode, lying flat, with runes on it and four arrows that say "down here"."""
+    tl.clear_scene()
+    mats = tl.make_toy_materials(tl.load_atlas())
+    parts = []
+
+    def add(bm, color, finish, bevel=0.0):
+        parts.append(tl.create_part("HaloPart", bm, mats[finish], color, bevel_width=bevel, bevel_segments=1))
+
+    add(tl.bm_torus(1.56, 0.034, 64, 6), "amber_light", "emissive")
+    for quarter in range(4):
+        for rune in range(4):
+            angle = math.pi * 0.5 * (quarter + (rune + 1) / 5.0)
+            tall = 0.17 if rune % 3 else 0.11
+            add(tl.bm_box((0.018, 0.045, tall), (1.56 * math.cos(angle), 1.56 * math.sin(angle), 0.0), (0.0, 0.0, angle)), "indigo_light", "rune_indigo", 0.006)
+        angle = math.pi * 0.5 * quarter
+        arrow = [(0.0, -0.20), (0.125, -0.05), (0.052, -0.05), (0.052, 0.10), (-0.052, 0.10), (-0.052, -0.05), (-0.125, -0.05)]
+        add(tl.bm_prism(arrow, -0.030, 0.030, (1.56 * math.cos(angle), 1.56 * math.sin(angle), -0.04), (math.pi * 0.5, 0.0, angle + math.pi * 0.5)), "gold", "metal", 0.014)
+    return tl.export_glb(os.path.join(tl.MODELS_DIR, "prop_broom_halo.glb"), [tl.join_objects(parts, "Ring", max_tris=4200)])
 
 
 def build_broom_seat():
@@ -93,15 +173,15 @@ def build_broom_seat():
     frame_parts.append(tl.create_part("SeatPost", bm_post, mats["matte"], "wood_dark", bevel_width=0.0, smooth=True))
 
     # Brass shaft clamp collar at bottom of post (clear saddle mount detail)
-    bm_clamp = tl.bm_torus(0.068, 0.016, major_segs=16, minor_segs=6, center=(0.0, 0.0, -0.045))
+    bm_clamp = tl.bm_torus(0.068, 0.016, major_segs=16, minor_segs=3, center=(0.0, 0.0, -0.045), outer_only=True)
     frame_parts.append(tl.create_part("PostClamp", bm_clamp, mats["metal"], "gold", bevel_width=0.0, smooth=True))
 
     bm_bar = tl.bm_cylinder(0.032, 0.032, 0.84, segments=12, center=(0.0, 0.08, -0.21), rot_euler=(0.0, math.pi * 0.5, 0.0))
     frame_parts.append(tl.create_part("FootPegBar", bm_bar, mats["matte"], "wood_dark", bevel_width=0.0, smooth=True))
     for side in (-1.0, 1.0):
-        bm_knob = tl.bm_sphere(0.056, u_segs=12, v_segs=8, scale=(1.1, 1.0, 1.0), center=(side * 0.44, 0.08, -0.21))
+        bm_knob = tl.bm_sphere(0.056, u_segs=10, v_segs=6, scale=(1.1, 1.0, 1.0), center=(side * 0.44, 0.08, -0.21))
         frame_parts.append(tl.create_part(f"PegKnob_{side}", bm_knob, mats["matte"], "wood", bevel_width=0.0, smooth=True))
-        bm_ring = tl.bm_torus(0.036, 0.010, major_segs=12, minor_segs=6, center=(side * 0.36, 0.08, -0.21), rot_euler=(0.0, math.pi * 0.5, 0.0))
+        bm_ring = tl.bm_torus(0.036, 0.010, major_segs=12, minor_segs=3, center=(side * 0.36, 0.08, -0.21), rot_euler=(0.0, math.pi * 0.5, 0.0), outer_only=True)
         frame_parts.append(tl.create_part(f"PegCollar_{side}", bm_ring, mats["metal"], "gold", bevel_width=0.0, smooth=True))
 
         # Curved leather & brass stirrup strap connecting saddle plate down around shaft zone to FootPegBar
@@ -116,7 +196,7 @@ def build_broom_seat():
         frame_parts.append(tl.create_part(f"StirrupStrap_{side}", bm_strap, mats["matte"], "terracotta_dark", bevel_width=0.0, smooth=True))
 
         # Brass anchor ring where stirrup wraps FootPegBar
-        bm_anc = tl.bm_torus(0.038, 0.012, major_segs=12, minor_segs=6, center=(side * 0.18, 0.08, -0.21), rot_euler=(0.0, math.pi * 0.5, 0.0))
+        bm_anc = tl.bm_torus(0.038, 0.012, major_segs=12, minor_segs=3, center=(side * 0.18, 0.08, -0.21), rot_euler=(0.0, math.pi * 0.5, 0.0), outer_only=True)
         frame_parts.append(tl.create_part(f"StirrupRing_{side}", bm_anc, mats["metal"], "gold", bevel_width=0.0, smooth=True))
 
         # Brass buckle near top of stirrup strap
@@ -128,11 +208,11 @@ def build_broom_seat():
     frame_parts.append(tl.create_part("SaddleBracket", bm_plate, mats["metal"], "gold", bevel_width=0.008, bevel_segments=1))
 
     # Sculpted padded leather saddle cushion
-    bm_cush = tl.bm_sphere(0.28, u_segs=18, v_segs=12, scale=(1.08, 0.96, 0.38), center=(0.0, 0.0, 0.115))
+    bm_cush = tl.bm_sphere(0.28, u_segs=18, v_segs=10, scale=(1.08, 0.96, 0.38), center=(0.0, 0.0, 0.115))
     cushion_parts.append(tl.create_part("SaddleCushion", bm_cush, mats["matte"], "terracotta", bevel_width=0.0, smooth=True))
 
     # Raised stitched cream piping along cushion rim (offset outside surface to prevent z-fighting)
-    bm_pipe = tl.bm_torus(0.278, 0.018, major_segs=24, minor_segs=8, center=(0.0, 0.0, 0.115), scale=(1.07, 0.95, 1.0))
+    bm_pipe = tl.bm_torus(0.278, 0.018, major_segs=24, minor_segs=4, center=(0.0, 0.0, 0.115), scale=(1.07, 0.95, 1.0), outer_only=True)
     cushion_parts.append(tl.create_part("CushionPiping", bm_pipe, mats["matte"], "cream", bevel_width=0.0, smooth=True))
 
     # Curved wrap-around backrest (mint/teal pad with top strictly below z=0.375)
@@ -158,7 +238,7 @@ def build_broom_seat():
     cushion_parts.append(tl.create_part("BackrestTrim", bm_trim, mats["matte"], "cream", bevel_width=0.0, smooth=True))
 
     for rx in (-0.12, 0.0, 0.12):
-        bm_stud = tl.bm_sphere(0.020, u_segs=8, v_segs=6, center=(rx, -0.326, 0.255))
+        bm_stud = tl.bm_sphere(0.020, u_segs=8, v_segs=4, center=(rx, -0.326, 0.255))
         frame_parts.append(tl.create_part("BackStud", bm_stud, mats["metal"], "gold", bevel_width=0.0, smooth=True))
 
     objs = [
@@ -178,7 +258,7 @@ def build_arcane_horn():
     # 1. Clamp (mounting bracket below horn)
     bm_cl = tl.bm_cylinder(0.032, 0.032, 0.28, segments=12, center=(-0.10, -0.02, -0.08), rot_euler=(0.0, 1.05, 0.0))
     clamp_parts.append(tl.create_part("ClampArm", bm_cl, mats["metal"], "slate", bevel_width=0.0, smooth=True))
-    bm_ring = tl.bm_torus(0.046, 0.015, major_segs=14, minor_segs=6, center=(0.0, -0.02, 0.0), rot_euler=(math.pi * 0.5, 0.0, 0.0))
+    bm_ring = tl.bm_torus(0.046, 0.015, major_segs=14, minor_segs=4, center=(0.0, -0.02, 0.0), rot_euler=(math.pi * 0.5, 0.0, 0.0))
     clamp_parts.append(tl.create_part("ClampCollar", bm_ring, mats["metal"], "slate_dark", bevel_width=0.0, smooth=True))
 
     # 2. Bell (pivot (0,0,0): coiled brass bugle curl + flared brass bell toward +Y + dark inner throat)
@@ -216,7 +296,7 @@ def build_arcane_horn():
     ]
     bm_bulb = tl.bm_lathe(bulb_prof, segments=18, center=(0.0, 0.0, 0.0), rot_euler=(-math.pi * 0.5, 0.0, 0.0))
     bulb_parts.append(tl.create_part("SqueezeBulb", bm_bulb, mats["matte"], "promo_red", bevel_width=0.0, smooth=True))
-    bm_fer = tl.bm_torus(0.038, 0.012, major_segs=14, minor_segs=6, center=(0.0, 0.105, 0.0), rot_euler=(math.pi * 0.5, 0.0, 0.0))
+    bm_fer = tl.bm_torus(0.038, 0.012, major_segs=14, minor_segs=3, center=(0.0, 0.105, 0.0), rot_euler=(math.pi * 0.5, 0.0, 0.0), outer_only=True)
     bulb_parts.append(tl.create_part("BulbFerrule", bm_fer, mats["metal"], "gold", bevel_width=0.0, smooth=True))
 
     objs = [
@@ -306,11 +386,8 @@ def build_bait_chicken():
 
 
 def main():
-    tw = build_winch()
-    ts = build_broom_seat()
-    th = build_arcane_horn()
-    tb = build_bait_chicken()
-    print(f"[PROPS DONE] tris: winch={tw}, seat={ts}, horn={th}, bait={tb}")
+    builds = (build_winch, build_broom_anchor, build_broom_shield, build_broom_halo, build_broom_seat, build_arcane_horn, build_bait_chicken)
+    print(f"[PROPS DONE] tris: { {build.__name__: build() for build in builds} }")
 
 
 if __name__ == "__main__":

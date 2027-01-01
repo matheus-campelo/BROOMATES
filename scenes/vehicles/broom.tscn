@@ -3,64 +3,20 @@
 [ext_resource type="Script" path="res://scenes/vehicles/broom.gd" id="1_broom"]
 [ext_resource type="Script" path="res://scenes/vehicles/broom_cargo.gd" id="16_cargo"]
 [ext_resource type="Resource" path="res://data/brooms/apprentice_broom.tres" id="2_data"]
-[ext_resource type="Resource" path="res://assets/materials/broom_gold.tres" id="13_gold"]
-[ext_resource type="Resource" path="res://assets/materials/broom_metal.tres" id="14_metal"]
-[ext_resource type="Resource" path="res://assets/materials/broom_lamp.tres" id="15_lamp"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/broom_seat.tscn" id="17_seat"]
 [ext_resource type="Script" path="res://scenes/vehicles/broom_shield.gd" id="18_shield"]
-[ext_resource type="Resource" path="res://assets/materials/broom_glass.tres" id="19_glass"]
+[ext_resource type="Material" path="res://assets/materials/glass_stylized.tres" id="19_glass"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/winch.tscn" id="20_winch"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/arcane_horn.tscn" id="21_horn"]
 [ext_resource type="Script" path="res://scenes/vehicles/broom_crane.gd" id="22_crane"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/pull_arrows.tscn" id="23_arrows"]
-[ext_resource type="PackedScene" path="res://assets/models/veh_broom_apprentice.glb" id="24_model"]
-[ext_resource type="Resource" path="res://assets/materials/broom_wood.tres" id="3_wood"]
+[ext_resource type="Script" path="res://scenes/vehicles/broom_look.gd" id="24_look"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_broom_anchor.glb" id="25_anchor"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_broom_shield.glb" id="26_lid"]
+[ext_resource type="PackedScene" path="res://assets/models/prop_broom_halo.glb" id="27_halo"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hull"]
 size = Vector3(0.55, 0.5, 3.4)
-
-[sub_resource type="TorusMesh" id="TorusMesh_57"]
-inner_radius = 0.2
-outer_radius = 0.3
-rings = 28
-ring_segments = 12
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_58"]
-top_radius = 0.035
-bottom_radius = 0.035
-height = 0.24
-radial_segments = 10
-
-[sub_resource type="SphereMesh" id="SphereMesh_lid"]
-radius = 0.96
-height = 0.96
-radial_segments = 32
-rings = 10
-is_hemisphere = true
-
-[sub_resource type="TorusMesh" id="TorusMesh_lid_rim"]
-inner_radius = 0.91
-outer_radius = 1.01
-rings = 40
-ring_segments = 12
-
-[sub_resource type="SphereMesh" id="SphereMesh_lid_knob"]
-radius = 0.11
-height = 0.2
-radial_segments = 20
-rings = 10
-
-[sub_resource type="TorusMesh" id="TorusMesh_halo"]
-inner_radius = 1.52
-outer_radius = 1.6
-rings = 64
-ring_segments = 10
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_halo_arrow"]
-top_radius = 0.11
-bottom_radius = 0.0
-height = 0.2
-radial_segments = 16
 
 [node name="Broom" type="RigidBody3D" groups=["broom"]]
 collision_layer = 4
@@ -76,19 +32,11 @@ data = ExtResource("2_data")
 shape = SubResource("BoxShape3D_hull")
 
 [node name="Visual" type="Node3D" parent="."]
+script = ExtResource("24_look")
 
-[node name="Model" parent="Visual" instance=ExtResource("24_model")]
-
-[node name="AnchorMesh" type="MeshInstance3D" parent="Visual"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.55, -1.2)
+[node name="AnchorMesh" parent="Visual" instance=ExtResource("25_anchor")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, -1.2)
 visible = false
-material_override = ExtResource("14_metal")
-mesh = SubResource("TorusMesh_57")
-
-[node name="AnchorHookMesh" type="MeshInstance3D" parent="Visual/AnchorMesh"]
-transform = Transform3D(0, 0, 1, 0, -1, 0, 1, 0, 0, 0, 0.16, 0)
-material_override = ExtResource("14_metal")
-mesh = SubResource("CylinderMesh_58")
 
 [node name="Seat1" parent="." instance=ExtResource("17_seat")]
 
@@ -102,66 +50,27 @@ mesh = SubResource("CylinderMesh_58")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -2.1)
 script = ExtResource("18_shield")
 
-[node name="Lid" type="Node3D" parent="BroomShield"]
-transform = Transform3D(1, 0, 0, 0, 0, 1, 0, -1, 0, 0, 0, 0)
+[node name="Lid" parent="BroomShield" instance=ExtResource("26_lid")]
 visible = false
 
-[node name="GlassMesh" type="MeshInstance3D" parent="BroomShield/Lid"]
-transform = Transform3D(1, 0, 0, 0, 0.45, 0, 0, 0, 1, 0, 0, 0)
-cast_shadow = 0
+[node name="Glass" parent="BroomShield/Lid" index="1"]
 material_override = ExtResource("19_glass")
-mesh = SubResource("SphereMesh_lid")
-
-[node name="RimMesh" type="MeshInstance3D" parent="BroomShield/Lid"]
-material_override = ExtResource("13_gold")
-mesh = SubResource("TorusMesh_lid_rim")
-
-[node name="KnobMesh" type="MeshInstance3D" parent="BroomShield/Lid"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.49, 0)
-material_override = ExtResource("3_wood")
-mesh = SubResource("SphereMesh_lid_knob")
 
 [node name="Winch" parent="." instance=ExtResource("20_winch")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, -2.29)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.21, -2.29)
 
 [node name="ArcaneHorn" parent="." instance=ExtResource("21_horn")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 0.26, -1.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.27, 0.2, -1.42)
 
 [node name="BroomCrane" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.42, 0)
 script = ExtResource("22_crane")
 
-[node name="Halo" type="Node3D" parent="BroomCrane"]
+[node name="Halo" parent="BroomCrane" instance=ExtResource("27_halo")]
 visible = false
 
-[node name="RingMesh" type="MeshInstance3D" parent="BroomCrane/Halo"]
+[node name="Ring" parent="BroomCrane/Halo" index="0"]
 cast_shadow = 0
-material_override = ExtResource("15_lamp")
-mesh = SubResource("TorusMesh_halo")
-
-[node name="ArrowMesh1" type="MeshInstance3D" parent="BroomCrane/Halo"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.56, -0.16, 0)
-cast_shadow = 0
-material_override = ExtResource("13_gold")
-mesh = SubResource("CylinderMesh_halo_arrow")
-
-[node name="ArrowMesh2" type="MeshInstance3D" parent="BroomCrane/Halo"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, 1.56)
-cast_shadow = 0
-material_override = ExtResource("13_gold")
-mesh = SubResource("CylinderMesh_halo_arrow")
-
-[node name="ArrowMesh3" type="MeshInstance3D" parent="BroomCrane/Halo"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.56, -0.16, 0)
-cast_shadow = 0
-material_override = ExtResource("13_gold")
-mesh = SubResource("CylinderMesh_halo_arrow")
-
-[node name="ArrowMesh4" type="MeshInstance3D" parent="BroomCrane/Halo"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.16, -1.56)
-cast_shadow = 0
-material_override = ExtResource("13_gold")
-mesh = SubResource("CylinderMesh_halo_arrow")
 
 [node name="PullArrows" parent="." instance=ExtResource("23_arrows")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 1.5)
@@ -170,9 +79,12 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 1.5)
 script = ExtResource("16_cargo")
 
 [node name="CargoAnchor" type="Marker3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.25, 1.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.3, 2)
 
 [node name="GroundRay" type="RayCast3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
 target_position = Vector3(0, -0.85, 0)
 collision_mask = 1
+
+[editable path="BroomShield/Lid"]
+[editable path="BroomCrane/Halo"]

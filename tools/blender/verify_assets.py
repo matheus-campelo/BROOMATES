@@ -267,6 +267,9 @@ REQUIRED_SUBNODES: dict[str, tuple[str, ...]] = {
     "prop_arcane_horn": ("Bell", "Bulb"),
     "prop_bait_chicken": ("Key",),
     "prop_winch": ("Drum", "Hook"),
+    "prop_broom_anchor": ("Anchor", "Rope"),
+    "prop_broom_shield": ("Glass", "Frame"),
+    "prop_broom_halo": ("Ring",),
     "prop_street_phone": ("Body", "Hood", "Handset"),
     "prop_altar": ("AltarPedestal", "rune_glow", "RuneRing", "Crystal", "Husk", "Beam", "Thread"),
     "prop_grimoire": ("Left", "Right", "Spine"),
@@ -275,6 +278,10 @@ REQUIRED_SUBNODES: dict[str, tuple[str, ...]] = {
     "prop_contract_stamp": ("Stamp",),
     "trap_industrial_fan": ("Blades",),
     "crossing_balloon_chest": ("Balloon", "Whole", "Worn", "Scrap"),
+    **dict.fromkeys(
+        ("veh_broom_apprentice", "veh_broom_reinforced", "veh_broom_caravel", "veh_broom_turbo"),
+        ("Basket", "BasketMesh", "Rim", "WinchMount", "HornMount", "ShieldMount", "AnchorMount"),
+    ),
 }
 
 

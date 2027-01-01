@@ -77,17 +77,19 @@ const SEATS: CrewSeats = preload("res://data/brooms/crew_seats.tres")
 ## somebody is out of the seat holding it.
 @export var cargo_spill_speed: float = 6.0
 
-## What is mounted on the plain broom to make this one, in the space of its Visual; none
-## on the first.
+## The look of this model: Model, its GLB, with the basket and the mounts of what every
+## broom shares (docs/CONTRACTS.md section 4.2).
 @export var kit: PackedScene
 ## What the workshop says it does.
 @export_multiline var pitch: String
 
 
-## The kit, ready to go on a plain broom.
+## The kit, ready to go on a broom. The basket is a mesh of its own, to lean.
 func make_kit() -> Node3D:
 	var made: Node3D = kit.instantiate() as Node3D
-	MeshMerge.merge(made)
+	var basket: Node3D = made.get_node(^"Model/Basket") as Node3D
+	MeshMerge.merge(made, [basket], 0.0, MeshMerge.PROP_TRIANGLES)
+	MeshMerge.merge(basket)
 	return made
 
 

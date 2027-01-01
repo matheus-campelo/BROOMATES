@@ -161,7 +161,7 @@ func _test_landing_signals() -> void:
 		await get_tree().physics_frame
 		saw_ready = saw_ready or _broom.is_landing_ready()
 		saw_anchor_mesh = saw_anchor_mesh \
-				or (_broom.get_node("Visual/AnchorMesh") as MeshInstance3D).visible
+				or (_broom.get_node("Visual/AnchorMesh") as Node3D).visible
 		max_progress = maxf(max_progress, _broom.get_anchor_progress())
 		if _broom.is_anchored():
 			break
@@ -173,7 +173,7 @@ func _test_landing_signals() -> void:
 	_assert(states.size() > 0 and states[states.size() - 1] == Broom.LandingState.ANCHORED,
 			"Landing signal: ends ANCHORED")
 	_assert(saw_ready and saw_anchor_mesh,
-			"Anchor torus visible while landing-ready (feedback, not just signal)")
+			"Anchor visible while landing-ready (feedback, not just signal)")
 	_assert(max_progress > 0.0, "Anchor progress is readable (max %.2f)" % max_progress)
 	_assert(_broom.get_landing_state() == Broom.LandingState.ANCHORED,
 			"Landing state getter agrees after anchoring")

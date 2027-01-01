@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="BroomData" format=3]
 
 [ext_resource type="Script" path="res://data/brooms/broom_data.gd" id="1_data"]
+[ext_resource type="PackedScene" path="res://scenes/vehicles/kits/apprentice_kit.tscn" id="2_kit"]
 
 [resource]
 script = ExtResource("1_data")
@@ -37,3 +38,4 @@ bait_throw_speed = 9.0
 bait_life_s = 8.0
 horn_cooldown_s = 4.0
 cargo_spill_speed = 6.0
+kit = ExtResource("2_kit")

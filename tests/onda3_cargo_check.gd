@@ -100,8 +100,11 @@ func _test_cargo(world: Node3D) -> void:
 	_check(_broom.get_cargo_tilt_rad() < -0.05, "tilt de carga entorta p/ o peso",
 		"tilt=%.3f" % _broom.get_cargo_tilt_rad())
 	var anchor: Marker3D = _broom.get_node(^"CargoAnchor") as Marker3D
-	_check(heavy.global_position.distance_to(anchor.global_position) < 0.7,
-		"caixa travada no CargoAnchor")
+	var place: Vector3 = anchor.to_local(heavy.global_position)
+	var rim: Vector3 = _broom.get_look().get_rim()
+	_check(place.x > 0.2 and place.x < rim.x and absf(place.z) < rim.z
+		and place.y > 0.0 and place.y < 1.0,
+		"caixa no cesto, do lado que pesa", "place=%s" % place)
 	_check(heavy.is_visible_in_tree(), "quem olha o cesto ve a propria caixa")
 	await _grab(_p2, light, func() -> void: await _tap_key(KEY_COMMA))
 	_teleport(_p2, _broom.global_position + Vector3(-1.7, -0.6, 0.0), PI / 2.0)

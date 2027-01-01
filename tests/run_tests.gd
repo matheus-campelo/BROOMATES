@@ -34,6 +34,8 @@ func _run_all() -> void:
 	await _run_group("body-jump", func(world: Node3D) -> void:
 		await BodyJumpTests.run(self, world, _assert_equal))
 	await _run_group("palette", _group_palette)
+	await _run_group("broom-look", func(world: Node3D) -> void:
+		await BroomLookTests.run(self, world, _assert_equal))
 	await _run_broom_suite()
 	print("== group: night-rules")
 	NightRulesTests.new().run(self, _assert_equal)

@@ -9,6 +9,10 @@ const CLEAR_OF_HULL_S: float = 0.7
 
 var body: RigidBody3D
 var lateral_m: float
+## What the body takes up, in its own space.
+var bounds: AABB
+## From the middle of the basket's floor (CargoPile).
+var place: Vector3 = Vector3.ZERO
 
 var _layer: int
 var _mask: int
@@ -17,6 +21,7 @@ var _mask: int
 func _init(stowed: RigidBody3D, lateral: float) -> void:
 	body = stowed
 	lateral_m = lateral
+	bounds = CarryCollision.bounds_of(body)
 	_layer = body.collision_layer
 	_mask = body.collision_mask
 	body.collision_layer = 0

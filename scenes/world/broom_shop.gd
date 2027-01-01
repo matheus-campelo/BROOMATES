@@ -9,7 +9,6 @@ extends Node
 ##       |- HubIsland (Haven) > Workshop > BroomStand...
 ##       '- BroomShop (Node, after all of them)
 
-const KIT: StringName = &"Kit"
 const POP_S: float = 0.5
 
 var _stands: Array[BroomStand] = []
@@ -20,13 +19,12 @@ var _stands: Array[BroomStand] = []
 @onready var _crew: WizardCrew = $"../WizardCrew"
 @onready var _hud: PlayerHud = $"../WizardPlayer/PlayerHud"
 @onready var _broom: Broom = $"../Broom"
-@onready var _plain: Node3D = $"../Broom/Visual"
 
 
 func _ready() -> void:
 	_stands.assign(get_tree().get_nodes_in_group(BroomStand.GROUP))
 	for stand: BroomStand in _stands:
-		stand.show_on(_plain)
+		stand.show_broom()
 		stand.point.confirmed.connect(func() -> void:
 			request_broom.rpc_id(NetworkManagerNode.HOST_ID, stand.broom.id))
 	_economy.progress_changed.connect(_fit)
@@ -73,19 +71,7 @@ func _fit() -> void:
 	var model: BroomData = _economy.broom()
 	if model == _broom.data:
 		return
-	_broom.data = model
-	var old: Node = _plain.get_node_or_null(NodePath(KIT))
-	if old != null:
-		_plain.remove_child(old)
-		old.queue_free()
-	var apprentice: Node3D = _plain.get_node_or_null(^"Model") as Node3D
-	if apprentice != null:
-		apprentice.visible = model.kit == null
-	if model.kit == null:
-		return
-	var kit: Node3D = model.make_kit()
-	kit.name = KIT
-	_plain.add_child(kit)
-	kit.scale = Vector3.ONE * 0.6
-	create_tween().tween_property(kit, ^"scale", Vector3.ONE, POP_S).set_trans(
+	_broom.wear(model)
+	_broom.get_look().scale = Vector3.ONE * 0.6
+	create_tween().tween_property(_broom.get_look(), ^"scale", Vector3.ONE, POP_S).set_trans(
 			Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
