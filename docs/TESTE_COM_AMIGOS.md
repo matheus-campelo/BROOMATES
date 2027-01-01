@@ -88,6 +88,173 @@ Anote ao lado de cada passo o que aconteceu, com a hora.
     - Deve acontecer: nas 4 fotos de cada noite a sala é a mesma, com as caixas e as armadilhas nos mesmos lugares. De uma noite para a outra a ilha muda.
     - Anote: o que não bateu, com as fotos.
 
+## Versão 0.4.0: o que testar e ouvir
+
+Estas novidades pedem ouvido de gente de fora, não de quem faz o jogo.
+O número 0.4.0 aparece no canto do menu e do lobby.
+
+### O que é novo
+
+- **Voz abafada atrás de porta fechada.**
+  A voz de um amigo dentro do escritório do gerente, com a porta fechada, sai abafada para quem está do lado de fora.
+  Ao abrir a porta, ela volta clara, com o eco do lugar onde o amigo está.
+- **Ecos por lugar.** Corredor, câmara fria e escritório já têm eco próprio. Falta alguém ouvir se ele soa certo.
+- **Último minuto da tempestade.**
+  O zumbido fica distorcido e a música sai desafinada.
+  Deve parecer tenso, sem machucar os ouvidos.
+- **68 sons novos.**
+  Os efeitos foram refeitos como arquivos de áudio nivelados.
+  Nenhum foi ouvido por uma pessoa de fora ainda.
+- **Arena montada em quadros.** Ao entrar numa partida, a tela trava menos, porque a ilha é montada um módulo por quadro.
+- **Shaders prontos na build.** A primeira partida não deve parar para compilar shaders, no Windows e no Linux.
+
+### Ouvir a 0.4.0
+
+1. [ ] **Porta do escritório.** Um amigo fica dentro do escritório com a porta fechada, e o outro do lado de fora, encostado na porta. Depois a porta abre.
+   - Deve acontecer: a voz de dentro sai abafada com a porta fechada, e clara assim que a porta começa a abrir.
+   - Anote: se deu para entender as frases, se o abafamento ficou forte ou fraco demais, e a hora de cada mudança.
+2. [ ] **Ecos.** Um amigo fala em cada lugar, e o outro escuta de perto: no corredor, na câmara fria e no escritório.
+   - Deve acontecer: cada lugar soa diferente, com um eco que combina com o espaço.
+   - Anote na linha de cada lugar: certo, exagerado ou sem graça, e o que ouviu.
+   - Corredor: ______________________________________________
+   - Câmara fria: ___________________________________________
+   - Escritório: ____________________________________________
+3. [ ] **Último minuto da tempestade.** Deixe a tempestade chegar ao último minuto, com o som ligado e o volume normal.
+   - Deve acontecer: o zumbido e a música desafinada criam tensão, sem doer nos ouvidos.
+   - Anote: se deu tensão, se doeu, e em que segundo.
+   - O que ouviu: ___________________________________________
+4. [ ] **68 sons, por onde se ouvem.** Ouça cada som no lugar do jogo onde ele toca. Marque na tabela se ele soa errado, se está alto ou baixo demais, e o que ouviu.
+   - Deve acontecer: cada som combina com a ação, sem estourar nem sumir.
+   - Anote: a linha inteira, com a hora se for o caso. "Não ouvi" também se escreve.
+
+#### Mago e corpo
+
+Ouça onde se ouve: o que se ouve no próprio mago.
+
+| Som | Errado? | Alto ou baixo demais? | O que ouviu |
+| --- | --- | --- | --- |
+| `footstep` | | | |
+| `jump` | | | |
+| `land` | | | |
+| `tumble` | | | |
+| `hat_detach` | | | |
+| `beard_detach` | | | |
+| `hat_bounce` | | | |
+| `grab` | | | |
+| `throw` | | | |
+| `effort_grunt` | | | |
+| `effort_light` | | | |
+| `pant` | | | |
+| `chute_open` | | | |
+| `pocket_horn` | | | |
+
+#### Vassoura, cesto e guincho
+
+Ouça onde se ouve: o voo, o cesto e o guincho.
+
+| Som | Errado? | Alto ou baixo demais? | O que ouviu |
+| --- | --- | --- | --- |
+| `board` | | | |
+| `disembark` | | | |
+| `seat_swap` | | | |
+| `anchor` | | | |
+| `anchor_release` | | | |
+| `shield_up` | | | |
+| `shield_hit` | | | |
+| `winch_fire` | | | |
+| `winch_catch` | | | |
+| `crane_lock` | | | |
+| `arcane_horn` | | | |
+| `cargo_lost` | | | |
+| `turbo_loop` | | | |
+
+#### Vento e travessia
+
+Ouça onde se ouve: as rajadas e os baús que voam.
+
+| Som | Errado? | Alto ou baixo demais? | O que ouviu |
+| --- | --- | --- | --- |
+| `gust_breath` | | | |
+| `gust_blow` | | | |
+| `balloon_pop` | | | |
+
+#### Mercado e caixas
+
+Ouça onde se ouve: as caixas, a loja e a doca.
+
+| Som | Errado? | Alto ou baixo demais? | O que ouviu |
+| --- | --- | --- | --- |
+| `register_rattle` | | | |
+| `toaster_pop` | | | |
+| `toaster_buzz` | | | |
+| `conveyor_hum` | | | |
+| `extinguisher_jet` | | | |
+| `fragile_impact` | | | |
+| `truck_horn` | | | |
+| `generator_start` | | | |
+| `generator_hum` | | | |
+
+#### Escritório, Contrato e portas
+
+Ouça onde se ouve: a mesa de carimbo, as portas e as persianas.
+
+| Som | Errado? | Alto ou baixo demais? | O que ouviu |
+| --- | --- | --- | --- |
+| `stamp` | | | |
+| `seizure_stamp` | | | |
+| `door_tick` | | | |
+| `shutter` | | | |
+| `weight_plate` | | | |
+
+#### Criaturas e armadilhas
+
+Ouça onde se ouve: os pombos, o fiscal, o manequim e as armadilhas.
+
+| Som | Errado? | Alto ou baixo demais? | O que ouviu |
+| --- | --- | --- | --- |
+| `pigeon_dive` | | | |
+| `pigeon_steal` | | | |
+| `squawk` | | | |
+| `inspector_whistle` | | | |
+| `mannequin_grab` | | | |
+| `mannequin_step` | | | |
+| `spring` | | | |
+| `seesaw` | | | |
+| `fan_wind` | | | |
+
+#### Magias e Sombra de Fenda
+
+Ouça onde se ouve: as quatro magias, a fenda e a queda.
+
+| Som | Errado? | Alto ou baixo demais? | O que ouviu |
+| --- | --- | --- | --- |
+| `spell_copy` | | | |
+| `spell_float` | | | |
+| `spell_magnet` | | | |
+| `spell_push` | | | |
+| `spell_swap` | | | |
+| `rift_whisper` | | | |
+| `abyss_return` | | | |
+
+#### Telas, sinais e rádio
+
+Ouça onde se ouve: menus, chamadas e a Rádio Fenda FM.
+
+| Som | Errado? | Alto ou baixo demais? | O que ouviu |
+| --- | --- | --- | --- |
+| `ui_click` | | | |
+| `ui_confirm` | | | |
+| `ui_denied` | | | |
+| `ping_call` | | | |
+| `ring_success` | | | |
+| `bell` | | | |
+| `radio_chime` | | | |
+| `radio_voice` | | | |
+
+5. [ ] **Uma noite só com controle físico.** Cada um joga a noite inteira com um controle de verdade, sem teclado nem mouse. O teste anterior usou um controle simulado, então este é o primeiro com um físico.
+   - Deve acontecer: dá para fazer tudo: andar, voar, pegar, vender, abrir o Contrato e sair do menu.
+   - Anote: o modelo do controle, cada botão que faltou ou fez outra coisa, e quantas quedas.
+
 ## O que o app de testes da Valve deve atrapalhar
 
 O jogo usa o app 480 ("Spacewar"), que é da Valve e de todos os desenvolvedores, até ter o próprio.
