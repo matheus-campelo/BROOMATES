@@ -43,7 +43,7 @@ func _ready() -> void:
 ## routes has the modifiers of each one, from the least risk to the most, and then those of
 ## the Daily Expedition of that UTC day.
 func show_routes(routes: Array[Array], picked: int, is_open: bool, day: int) -> void:
-	point.words = ("[E] Escolher outra rota" if is_open
+	point.words = ("[{grab_interact}] Escolher outra rota" if is_open
 			else "A rota desta noite já está traçada")
 	_look.set_shader_parameter(&"picked", picked)
 	_look.set_shader_parameter(&"is_open", float(is_open))

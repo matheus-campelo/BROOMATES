@@ -122,9 +122,9 @@ func _words(is_on_me: bool) -> String:
 	var spell: String = "%s%s ×%d" % [SPELLS[_chosen].display_name,
 			" em você" if is_on_me else "", _left[_chosen]]
 	var wait_s: float = _rested_at - RoomClock.real()
-	var line: String = "[Clique direito] " + spell if wait_s <= 0.0 \
+	var line: String = "[{cast_spell}] " + spell if wait_s <= 0.0 \
 			else "%s em %d s" % [spell, ceili(wait_s)]
-	return line if _left.count(0) == _left.size() - 1 else line + " · [R] outra magia"
+	return line if _left.count(0) == _left.size() - 1 else line + " · [{spell_cycle_next}] outra magia"
 
 
 func _can_cast(wizard: CharacterBody3D) -> bool:

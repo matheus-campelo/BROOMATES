@@ -83,11 +83,11 @@ func show_open(book: Array[SpellData], torn: int, is_full: bool, scrap: int) -> 
 	_sale_screen.mark("")
 	_page_screen.mark("")
 	page_point.comes_first = not book.is_empty()
-	page_point.words = ("[E] Escolher a página que fica com vocês" if not book.is_empty()
+	page_point.words = ("[{grab_interact}] Escolher a página que fica com vocês" if not book.is_empty()
 			else "Sem Grimório com páginas, não há o que arrancar")
 	sale_point.comes_first = true
-	sale_point.offer("[E] Fechar a venda e a noite · %s moedas" % Coins.text(total),
-			"[E] de novo carimba: %s moedas, sem volta" % Coins.text(total))
+	sale_point.offer("[{grab_interact}] Fechar a venda e a noite · %s moedas" % Coins.text(total),
+			"[{grab_interact}] de novo carimba: %s moedas, sem volta" % Coins.text(total))
 	_weigh(float(total) / maxi(missing + total, 1), not book.is_empty(), scrap > 0)
 	_sale_screen.write(SALE_TITLE, Coins.text(total), "Grimório%s\nSucata" % _synergy(book, torn),
 			"%s\n%s" % [Coins.text(book_worth), Coins.text(scrap)],
@@ -145,7 +145,7 @@ func _write_kept_pages() -> void:
 	var owned: int = _economy.pages.size()
 	var taken: Array[StringName] = _economy.equipped
 	var can_swap: bool = owned > taken.size() and _game.phase == GameManagerNode.PREPARATION
-	page_point.words = "[E] Trocar as páginas desta noite" if can_swap else LATER
+	page_point.words = "[{grab_interact}] Trocar as páginas desta noite" if can_swap else LATER
 	if owned == 0:
 		_page_screen.write(PAGE_TITLE, "FECHADO", "", "", "abre na volta da ilha")
 		return

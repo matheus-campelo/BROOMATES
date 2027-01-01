@@ -100,9 +100,10 @@ func _what_is_theirs_takes_one_press() -> void:
 	await _tap_pad(HOST)
 	await _all_worn([["TrafficCone", "own"], ["TrafficCone", "CurledMoustache"]],
 			"what one bought is for all of them, two at a time too")
-	await _shows(HOST, "prompt", "[E] Tirar este cone")
+	# Issue 100: X equipped the cone. The host has not switched back to the keyboard yet.
+	await _shows(HOST, "prompt", "[X] Tirar este cone")
 	await _tap(HOST, KEY_E)
-	await _all_worn([["own", "own"], ["TrafficCone", "CurledMoustache"]], "the same key takes it off")
+	await _all_worn([["own", "own"], ["TrafficCone", "CurledMoustache"]], "E takes it off after X put it on")
 	await _all_show("coins", 120, "for nothing more")
 
 

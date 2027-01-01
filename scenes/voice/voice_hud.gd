@@ -10,17 +10,7 @@ extends Control
 ##            |  so that no caption covers it
 ##            '- Own (PanelContainer) > Row (VoiceChip)
 
-@onready var _captions: CaptionList = $Column/Captions
-@onready var _talkers: VoiceList = $Column/Talkers
-
-
 func _ready() -> void:
 	theme = HudTheme.build()
 	($Column/Own as PanelContainer).add_theme_stylebox_override(
 			&"panel", HudTheme.label_panel_style())
-
-
-## The voice panel opens over both lists.
-func show_heard(shown: bool) -> void:
-	_captions.visible = shown
-	_talkers.visible = shown

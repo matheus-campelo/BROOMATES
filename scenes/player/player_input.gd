@@ -20,7 +20,6 @@ extends InputSnapshot
 ## continua existindo p/ teste unitario sincrono. Analogico proporcional
 ## com deadzone radial + curva (shape_analog); coyote + jump buffer sao
 ## semantica de input e vivem aqui.
-##
 ## Arvore: WizardPlayer (CharacterBody3D) > PlayerInput (Node, este)
 
 @export var coyote_time: float = 0.12
@@ -229,6 +228,11 @@ func set_local_enabled(enabled: bool) -> void:
 
 func is_local_enabled() -> bool:
 	return _local_enabled
+
+
+func _input(event: InputEvent) -> void:
+	if local_player_index == 0:
+		InputGlyphs.live.observe(event, analog_deadzone, _local_enabled)
 
 
 ## Mouse acumulado (so P1 dono da camera); camera consome no _process.

@@ -124,7 +124,7 @@ func share_sale(total: int, outcome: Outcome, stamps: PackedInt32Array) -> void:
 	_counter.show_sold(total, MARKS[outcome], _torn != SaleCounter.NO_PAGE)
 	_torn = SaleCounter.NO_PAGE
 	_game.stamps = stamps
-	(_arena.prompts as CrewPrompts).stamps_line = "[G] Carimbos da noite no verso do Contrato"
+	(_arena.prompts as CrewPrompts).stamps_line = "[{inspect_contract}] Carimbos da noite no verso do Contrato"
 	_audio.play_ui(&"ui_denied" if outcome == Outcome.QUOTA_MISSED else &"ring_success")
 	_hud.show_news(_news(total, outcome))
 

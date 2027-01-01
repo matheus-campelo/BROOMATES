@@ -1,4 +1,5 @@
 extends VoiceGamesCheck # order: 38 # green: ^VOICE SUMMARY: [1-9][0-9]* passed, 0 failed
+## Issue 100: after choosing push-to-talk by gamepad, name its button, not the keyboard key.
 ## Players talk in real games on this computer: this process hosts, one guest is
 ## there from the start and another arrives in the middle of a sentence.
 ## Intent: docs/PROGRESS.md M1.5 (heard by distance, cut in the abyss, push-to-talk,
@@ -119,7 +120,7 @@ func _push_to_talk_from_the_gamepad() -> void:
 	_push_pad(JOY_BUTTON_DPAD_LEFT)  # on the way back it is also the mute button
 	_push_pad(JOY_BUTTON_B)
 	await _until(func() -> bool: return _probe.listeners(0).is_empty())
-	_equal([_chip(), VoiceSettings.new().push_to_talk], ["Segure [T] para falar", true],
+	_equal([_chip(), VoiceSettings.new().push_to_talk], ["Segure [↓] para falar", true],
 			"the gamepad chooses to hold a button to talk, and the next match remembers it")
 	_equal(_probe.listeners(0), [], "then speaking alone reaches nobody")
 	for hold: Callable in [func(down: bool) -> void: press_key(KEY_T, down),

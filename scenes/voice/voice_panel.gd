@@ -8,7 +8,8 @@ extends SidePanel
 ##            |- Devices (GridContainer) > OutputDevice, InputDevice, Level
 ##            |- Help (VBoxContainer) > Text, SystemButton
 ##            |- Others (VoiceList)
-##            '- BackButton
+##            |- SettingsButton, Actions > BackButton, LeaveButton (in play only)
+##       SettingsPanel replaces Box, keeping the outer panel's input lock.
 
 const SYSTEM_DEVICE: String = "Padrão do sistema"
 const WINDOWS_PRIVACY: String = "ms-settings:privacy-microphone"
@@ -18,6 +19,7 @@ const HELP_LINUX: String = ("Nenhum som chega do microfone. Confira se ele está
 		+ "entrada escolhida no som do sistema.")
 
 @onready var _voice: ProximityVoice = get_node(^"/root/Voice")
+@onready var _settings: SettingsPanel = $SettingsPanel
 @onready var _open: Button = %OpenButton
 @onready var _hold: Button = %HoldButton
 @onready var _mute: Button = %MuteButton
@@ -29,6 +31,13 @@ const HELP_LINUX: String = ("Nenhum som chega do microfone. Confira se ele está
 
 func _ready() -> void:
 	super()
+	InputGlyphs.live.changed.connect(_show_binding)
+	_show_binding()
+	%SettingsButton.pressed.connect(_settings.set_open.bind(true))
+	_settings.toggled.connect(func(opened: bool) -> void:
+		$Box.visible = not opened
+		if not opened:
+			%SettingsButton.grab_focus())
 	_open.pressed.connect(_talk.bind(false, false))
 	_hold.pressed.connect(_talk.bind(true, false))
 	_mute.pressed.connect(func() -> void: _voice.microphone.muted = true)
@@ -39,6 +48,21 @@ func _ready() -> void:
 	(%HelpText as Label).text = HELP_WINDOWS if on_windows else HELP_LINUX
 	%SystemButton.visible = on_windows
 	%SystemButton.pressed.connect(OS.shell_open.bind(WINDOWS_PRIVACY))
+
+
+func _show_binding() -> void:
+	_hold.text = InputGlyphs.live.text("Segurar [{voice_ptt}]")
+
+
+func in_game(net: NetworkManagerNode) -> void:
+	($Box/Rows/Title as Label).text = "Pausa"
+	var leave: Button = %LeaveButton
+	leave.show()
+	if net.local_training:
+		leave.text = "Sair do treino"
+	elif net.state == NetworkManagerNode.HOSTING:
+		leave.text = "Encerrar sala"
+	leave.pressed.connect(net.leave_room)
 
 
 func _process(_delta: float) -> void:

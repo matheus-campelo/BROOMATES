@@ -1,4 +1,5 @@
 extends VoiceGamesCheck # order: 40 # green: ^LOBBY VOICE SUMMARY: [1-9][0-9]* passed, 0 failed
+## Issue 100: after choosing push-to-talk by gamepad, name its button, not the keyboard key.
 ## Players talk in the lobby of real games on this computer, and go on talking into the
 ## match: this process hosts and two guests are in the room.
 ## Intent: docs/PROGRESS.md M2.21 "quem está na sala se ouve no mesmo volume, sem
@@ -57,10 +58,10 @@ func _a_friend_can_be_turned_down() -> void:
 	var before: float = await _heard_db()
 	_push_pad(JOY_BUTTON_START)
 	_volume_slider().grab_focus()
-	await _tap_pad(JOY_BUTTON_DPAD_LEFT, 5)
+	await _tap_menu_pad(JOY_BUTTON_DPAD_LEFT, 5)
 	_equal([_volume_slider().value, roundi((await _heard_db() - before) / 6.0)], [0.5, -1],
 			"half the volume of a friend is half as loud, this close too")
-	await _tap_pad(JOY_BUTTON_DPAD_RIGHT, 5)
+	await _tap_menu_pad(JOY_BUTTON_DPAD_RIGHT, 5)
 	_push_pad(JOY_BUTTON_B)
 	_probe.speak.rpc_id(_net.peer_at(1), false)
 
@@ -73,12 +74,12 @@ func _mute_from_the_keyboard_the_mouse_and_the_gamepad() -> void:
 	_equal(_chip(), "Mudo", "and the player reads it")
 	_push_key(KEY_N)
 	await _hears(0, [1, 2], "N again opens it")
-	_click(_voice_button())
-	_click(_panel().get_node(^"%MuteButton") as Control)
+	MenuCheck.click_control(_voice_button())
+	MenuCheck.click_control(_panel().get_node(^"%MuteButton") as Control)
 	await _hears(0, [], "the mouse mutes in the panel")
-	_click(_panel().get_node(^"%OpenButton") as Control)
+	MenuCheck.click_control(_panel().get_node(^"%OpenButton") as Control)
 	await _hears(0, [1, 2], "and opens it there")
-	_click(_panel().get_node(^"%BackButton") as Control)
+	MenuCheck.click_control(_panel().get_node(^"%BackButton") as Control)
 	for press: int in 3:
 		_push_pad(JOY_BUTTON_DPAD_LEFT)
 	_equal([str(root.gui_get_focus_owner().name), _probe.room().microphone.muted],
@@ -100,7 +101,7 @@ func _hold_to_talk() -> void:
 	press_pad(JOY_BUTTON_DPAD_DOWN, false)
 	_push_pad(JOY_BUTTON_B)
 	await process_frame
-	_equal([_chip(), _probe.listeners(0)], ["Segure [T] para falar", []],
+	_equal([_chip(), _probe.listeners(0)], ["Segure [↓] para falar", []],
 			"out of it, speaking alone reaches nobody")
 	for hold: Callable in [func(down: bool) -> void: press_key(KEY_T, down),
 			func(down: bool) -> void: press_pad(JOY_BUTTON_DPAD_DOWN, down)]:
@@ -141,28 +142,5 @@ func _the_talk_goes_on_into_the_arena() -> void:
 	press_key(KEY_T, false)
 
 
-## A slider asks the gamepad itself, not only the event.
-func _tap_pad(button: JoyButton, times: int) -> void:
-	for step: int in times * 2:
-		press_pad(button, step % 2 == 0)
-		await process_frame
-		await process_frame
-
-
 func _voice_button() -> JuicyButton:
 	return current_scene.get_node(^"Lobby/Screen/Hud/VoiceButton") as JuicyButton
-
-
-func _click(control: Control) -> void:
-	var at: Vector2 = control.get_global_rect().get_center()
-	var move: InputEventMouseMotion = InputEventMouseMotion.new()
-	move.position = at
-	move.global_position = at
-	root.push_input(move, true)
-	for pressed: bool in [true, false]:
-		var event: InputEventMouseButton = InputEventMouseButton.new()
-		event.button_index = MOUSE_BUTTON_LEFT
-		event.position = at
-		event.global_position = at
-		event.pressed = pressed
-		root.push_input(event, true)

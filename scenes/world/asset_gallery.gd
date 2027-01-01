@@ -47,6 +47,10 @@ func _ready() -> void:
 	_build_hud()
 
 
+func _input(event: InputEvent) -> void:
+	InputGlyphs.live.observe(event)
+
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ui_cancel"):
 		go_back()
@@ -179,7 +183,6 @@ func _build_hud() -> void:
 	var title: Label = Label.new()
 	title.text = "Galeria de Assets — 82 modelos (10 preview M3)"
 	var hint: Label = Label.new()
-	hint.text = "WASD/LS mover · RMB/RS girar · Q/E ou LB/RB altura · Shift/RT rápido"
 	_status_label = Label.new()
 	_status_label.text = "Vista geral: 82 modelos"
 	var row: HBoxContainer = HBoxContainer.new()
@@ -194,7 +197,8 @@ func _build_hud() -> void:
 	home_btn.pressed.connect(reset_overview)
 	var back_btn: Button = Button.new()
 	back_btn.name = &"BackButton"
-	back_btn.text = "Voltar ao Treino (Esc / B)"
+	InputGlyphs.live.changed.connect(_write.bind(hint, back_btn))
+	_write(hint, back_btn)
 	back_btn.pressed.connect(go_back)
 	row.add_child(focus_btn)
 	row.add_child(home_btn)
@@ -207,3 +211,11 @@ func _build_hud() -> void:
 	layer.add_child(panel)
 	add_child(layer)
 	focus_btn.grab_focus()
+
+
+func _write(hint: Label, back: Button) -> void:
+	var moves: String = "{move_forward}{move_left}{move_back}{move_right} mover · Clique direito e arraste para girar"
+	if InputGlyphs.live.on_pad():
+		moves = "{move_left}/{move_forward} mover · {camera_left}/{camera_up} girar"
+	hint.text = InputGlyphs.live.text(moves + " · {spell_cycle_prev}/{spell_cycle_next} altura · {broom_thrust} rápido")
+	back.text = InputGlyphs.live.text("Voltar ao treino ({ui_cancel})")

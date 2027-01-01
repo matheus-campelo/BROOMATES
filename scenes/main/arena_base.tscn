@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/main/input_sign.gd" id="glyphs"]
+
 [ext_resource type="Script" path="res://scenes/main/graphics_preset.gd" id="1_5cwbi"]
 [ext_resource type="Environment" path="res://assets/environments/base_world_env.tres" id="2_4nb2m"]
 [ext_resource type="Script" path="res://scenes/main/greybox_arena.gd" id="6_arena"]
@@ -803,13 +805,14 @@ material_override = SubResource("Mat_pad")
 mesh = SubResource("Mesh_SignTakeoffPanel")
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignTumble"]
+script = ExtResource("glyphs")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.95, 0.25)
 pixel_size = 0.0019
 font_size = 72
 modulate = Color(1, 0.98, 0.9, 1)
 outline_size = 4
 text = "TOMBO — pise no pad vermelho ao lado
-chapéu e barba voam! Recolha com [E]"
+chapéu e barba voam! Recolha com [{grab_interact}]"
 
 [node name="AudioDirector" parent="." instance=ExtResource("9_audio")]
 

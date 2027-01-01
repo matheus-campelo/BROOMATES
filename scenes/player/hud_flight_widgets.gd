@@ -1,11 +1,7 @@
 class_name HudFlightWidgets
 extends RefCounted
-## Widgets de voo do PlayerHud (extraidos pelo teto de linhas): barra
-## de turbo, indicador de pouso e toast de negacao, filhos diretos do
-## RootControl (nomes TurboBar/TurboLabel/LandingIndicator/DeniedToast
-## preservados p/ testes). Consomem sinais ja existentes via handlers
-## ligados pela arena; aqui so apresenta. Widgets so em contexto de
-## voo e a barra some cheia/ociosa, como a de estamina.
+## PlayerHud > RootControl > TurboBar, TurboLabel, LandingIndicator, DeniedToast.
+## Redraw an existing warning on device changes without restarting its lifetime.
 
 const TURBO_IDLE_COLOR: Color = Color(0.35, 0.85, 0.8, 1.0)
 const TURBO_ACTIVE_COLOR: Color = Color(1.0, 0.72, 0.25, 1.0)
@@ -21,7 +17,7 @@ const DENIALS: Dictionary[StringName, String] = {
 	&"broom_not_anchored": "Pouse e ancore antes de desembarcar",
 	&"shield_charging": "O escudo ainda está recarregando",
 	&"bait_out": "A isca ainda está solta por aí",
-	&"seat_without_verb": "Este assento não usa o [F]",
+	&"seat_without_verb": "Este assento não usa o [{broom_action_primary}]",
 	&"seat_without_winch": "O guincho é de outro assento",
 	&"seat_without_crane": "Quem paira a vassoura é o assento da direção",
 	&"crane_on_ground": "Decole antes de pairar",
@@ -52,7 +48,7 @@ const LANDING_APPROACH: int = 1
 const LANDING_READY: int = 2
 const LANDING_ANCHORED: int = 3
 
-var landing_hint: String = " — [Enter] freio"
+var landing_hint: String = " · [{p2_winch}] freio"
 
 var _turbo_bar: ProgressBar = null
 var _turbo_fill: StyleBoxFlat = null
@@ -64,12 +60,12 @@ var _turbo_charge: float = 1.0
 var _turbo_active: bool = false
 var _turbo_overheated: bool = false
 var _landing_state: int = LANDING_AIRBORNE
+var _denial: String = ""
 var _denied_timer: float = 0.0
 
 
-## Pilha de voo (inferior esquerdo): pouso / rotulo turbo / barra
-## turbo + toast de negacao no centro.
 func build(root_control: Control) -> void:
+	InputGlyphs.live.changed.connect(_rewrite)
 	# The stack ends above the two-line prompt box (top edge at -155): beside
 	# it, the longest text covers the prompt in windows under about 1760 px.
 	_landing_label = make_label("LandingIndicator", 24, Color(0.45, 1.0, 0.55))
@@ -141,7 +137,11 @@ func process(delta: float) -> void:
 			_denied_label.visible = _denied_timer > 0.0
 
 
-## Broom.turbo_state_changed(charge 0..1, active, overheated).
+func _rewrite() -> void:
+	on_landing_state_changed(_landing_state)
+	on_turbo_state_changed(_turbo_charge, _turbo_active, _turbo_overheated)
+	_denied_label.text = InputGlyphs.live.text(_denial)
+
 func on_turbo_state_changed(charge: float, active: bool,
 		overheated: bool) -> void:
 	_turbo_charge = clampf(charge, 0.0, 1.0)
@@ -153,7 +153,7 @@ func on_turbo_state_changed(charge: float, active: bool,
 		_turbo_fill.bg_color = TURBO_ACTIVE_COLOR if active \
 				else TURBO_IDLE_COLOR
 	if _turbo_label != null:
-		_turbo_label.text = "TURBO — SUPERAQUECIDO, solte o Shift" \
+		_turbo_label.text = InputGlyphs.live.text("TURBO SUPERAQUECIDO: solte [{p1_turbo}]") \
 				if overheated else "TURBO"
 		_turbo_label.add_theme_color_override(&"font_color",
 				TURBO_HOT_COLOR if overheated else PROMPT_MAIN_COLOR)
@@ -170,18 +170,16 @@ func on_landing_state_changed(state: int) -> void:
 				_landing_label.text = "POUSO: aproximando — desça devagar"
 				_set_landing_color(Color(1.0, 0.8, 0.35))
 			LANDING_READY:
-				_landing_label.text = "POUSO: pronto p/ ancorar" + landing_hint
+				_landing_label.text = "POUSO: pronto p/ ancorar" + InputGlyphs.live.text(landing_hint)
 				_set_landing_color(Color(0.45, 1.0, 0.55))
 			LANDING_ANCHORED:
-				_landing_label.text = "ANCORADO — [E] desembarcar"
+				_landing_label.text = InputGlyphs.live.text("ANCORADO · [{grab_interact}] desembarcar")
 				_set_landing_color(Color(0.6, 0.95, 0.7, 0.9))
 			_:
 				_landing_label.text = ""
 	refresh()
 
 
-## SeatController.board_denied/disembark_denied(reason): negacao
-## legivel, nunca silencio (E sem efeito explica o porque por ~1,8s).
 func on_board_denied(reason: StringName) -> void:
 	var text: String = DENIALS.get(reason, DENIED_OTHERWISE)
 	if not text.is_empty(): show_toast(text, DENIED_COLOR, DENIED_TOAST_SEC)
@@ -190,7 +188,8 @@ func on_board_denied(reason: StringName) -> void:
 func show_toast(text: String, color: Color, seconds: float) -> void:
 	if _denied_label == null:
 		return
-	_denied_label.text = text
+	_denial = text
+	_denied_label.text = InputGlyphs.live.text(text)
 	_denied_label.add_theme_color_override(&"font_color", color)
 	_denied_label.modulate.a = 1.0
 	_denied_label.visible = true

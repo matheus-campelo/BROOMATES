@@ -11,11 +11,11 @@ extends StaticBody3D
 signal partner_changed(active: bool)
 
 const WIZARD_SCENE: PackedScene = preload("res://scenes/player/wizard_player.tscn")
-const PROMPT_ON: String = "[E] Ativar 2P local"
-const PROMPT_OFF: String = "[E] Voltar para 1P solo"
-const STATUS_SOLO: String = "MODO: 1P SOLO\n[K] a bordo troca VOO 1/2/3"
+const PROMPT_ON: String = "[{grab_interact}] Ativar 2P local"
+const PROMPT_OFF: String = "[{grab_interact}] Voltar para 1P solo"
+const STATUS_SOLO: String = "MODO: 1P SOLO\n[{broom_flight_mode}] troca o voo a bordo"
 const STATUS_DUO: String = "MODO: 2P LOCAL ATIVO\nTroca de assento com 1 tecla"
-const HINT_CONTROLS: String = "P2: Setas · Enter · ,\nou Gamepad 2"
+const HINT_CONTROLS: String = "P2: [{p2_interact}] embarca\n[{p2_grab}] pega a caixa"
 
 var _partner: WizardPlayer = null
 
@@ -47,7 +47,7 @@ func _ready() -> void:
 		_flight_sign.refresh()
 	_reach.comes_first = true
 	_reach.used.connect(_on_used)
-	_hint.text = HINT_CONTROLS
+	InputGlyphs.live.changed.connect(_refresh_sign)
 	_refresh_sign()
 
 
@@ -125,5 +125,6 @@ func _on_used(_wizard: WizardPlayer) -> void:
 
 func _refresh_sign() -> void:
 	var active: bool = is_partner_active()
-	_status.text = STATUS_DUO if active else STATUS_SOLO
+	_status.text = InputGlyphs.live.text(STATUS_DUO if active else STATUS_SOLO)
+	_hint.text = InputGlyphs.live.text(HINT_CONTROLS)
 	_reach.words = PROMPT_OFF if active else PROMPT_ON

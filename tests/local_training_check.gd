@@ -42,8 +42,8 @@ func _solo_flight_modes() -> void:
 	await _until(func() -> bool:
 		return _broom.get_crew().seat_of(_p1) == 0 and not SeatController.of(_p1).is_sliding())
 	await _ticks(3)
-	_equal([title.text, hint.text], ["VOO 1", FlightSign.HINT],
-			"solo VOO 1 shows the mode-switch hint")
+	_equal([title.text, hint.text], ["VOO 1", "[Back] a bordo troca o voo"],
+			"issue 100: the sign names Back after entering training on the gamepad")
 	await _tap_key(KEY_K)
 	await _until(func() -> bool: return _broom.flight == BroomData.Flight.DIAGONAL)
 	_equal([_broom.flight, title.text], [BroomData.Flight.DIAGONAL, "VOO 2"],

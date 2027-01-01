@@ -77,7 +77,7 @@ collision_layer = 128
 collision_mask = 0
 monitoring = false
 script = ExtResource("2")
-words = "[E] Ativar 2P local"
+words = "[{grab_interact}] Ativar 2P local"
 
 [node name="Shape" type="CollisionShape3D" parent="Reach"]
 shape = SubResource("BoxShape3D_reach")

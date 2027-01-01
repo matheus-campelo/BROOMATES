@@ -1,21 +1,9 @@
 class_name MainMenu
 extends Node3D
-## First screen of the game: open a room, enter a friend's, or play the M0 arena
-## on this computer. Through Steam a friend's room is entered by accepting an
-## invite; on a local network, by typing its address. While a room is open the
-## lobby lives inside this scene, so the island, the camera and the music carry
-## on without a cut.
-##
-## Tree: MainMenu (Node3D)
-##       |- Backdrop (MenuBackdrop)
-##       |- Screen (CanvasLayer) > Version (VersionLabel), Menu (Control) > Column (VBoxContainer)
-##       |    Title, Status (MenuStatus), ReturnButton, CreateButton, JoinButton,
-##       |    JoinRow (AddressField, EnterButton), TrainingButton, QuitButton
-##       |- Curtain (Curtain)
-##       '- Lobby (only while in a room)
-## Hears NetworkManager.connection_state_changed; calls create_room, join_room
-## and leave_room. The host's lobby asks for the match; the guests hear
-## match_started and follow it into the arena.
+## MainMenu (Node3D) keeps Backdrop, Screen (CanvasLayer) and Curtain alive while
+## Lobby opens, so the camera and music continue. Screen > Version, SettingsPanel,
+## Menu > Column > Title, Status, ReturnButton, CreateButton, JoinButton,
+## JoinRow (AddressField, EnterButton), TrainingButton, SettingsButton, QuitButton.
 
 const LOBBY_SCENE: PackedScene = preload("res://scenes/main/lobby.tscn")
 const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
@@ -40,6 +28,8 @@ var _slide: Tween = null
 @onready var _address: LineEdit = $Screen/Menu/Column/JoinRow/AddressField
 @onready var _enter: JuicyButton = $Screen/Menu/Column/JoinRow/EnterButton
 @onready var _training: JuicyButton = $Screen/Menu/Column/TrainingButton
+@onready var _settings: JuicyButton = $Screen/Menu/Column/SettingsButton
+@onready var _panel: SettingsPanel = $Screen/SettingsPanel
 @onready var _quit: JuicyButton = $Screen/Menu/Column/QuitButton
 @onready var _curtain: Curtain = $Curtain
 
@@ -56,10 +46,15 @@ func _ready() -> void:
 	_address.text_submitted.connect(func(_text: String) -> void: _enter_or_cancel())
 	_address.gui_input.connect(_on_field_input)
 	_training.pressed.connect(_start_training)
+	_settings.pressed.connect(_panel.set_open.bind(true))
+	_panel.toggled.connect(func(opened: bool) -> void:
+		_menu.visible = not opened
+		if not opened:
+			_settings.grab_focus())
 	# After the click, which is one of the sounds that have to end.
 	_quit.pressed.connect(get_tree().root.propagate_notification.bind(
 			NOTIFICATION_WM_CLOSE_REQUEST), CONNECT_DEFERRED)
-	for button: JuicyButton in [_return, _create, _join, _enter, _training, _quit]:
+	for button: JuicyButton in [_return, _create, _join, _enter, _training, _settings, _quit]:
 		button.sound_through(_audio)
 	_net.connection_state_changed.connect(_on_state_changed)
 	_net.match_started.connect(_depart)
@@ -78,6 +73,10 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	get_window().content_scale_factor = 1.0
+
+
+func _input(event: InputEvent) -> void:
+	InputGlyphs.live.observe(event)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -196,6 +195,8 @@ func _enter_or_cancel() -> void:
 func _show_search() -> void:
 	if _net.state != NetworkManagerNode.CONNECTING or not is_inside_tree():
 		return
+	if _panel.visible:
+		_panel.set_open(false)
 	if _curtain.lift():
 		_show_menu(true)
 	_status.say("Procurando a sala...")
@@ -207,7 +208,7 @@ func _show_search() -> void:
 func _set_joining(joining: bool) -> void:
 	_enter.text = "Cancelar" if joining else "Entrar"
 	_address.editable = not joining
-	for button: JuicyButton in [_return, _create, _training, _quit]:
+	for button: JuicyButton in [_return, _create, _training, _settings, _quit]:
 		button.set_usable(not joining)
 	if joining:
 		_enter.grab_focus()

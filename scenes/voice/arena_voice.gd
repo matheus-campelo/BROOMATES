@@ -20,7 +20,8 @@ extends Node
 
 func _ready() -> void:
 	_panel.player = _input
-	_panel.toggled.connect(func(opened: bool) -> void: _hud.show_heard(not opened))
+	_panel.in_game(get_node(^"/root/NetworkManager") as NetworkManagerNode)
+	_panel.toggled.connect(func(opened: bool) -> void: _hud.visible = not opened)
 
 
 func _exit_tree() -> void:

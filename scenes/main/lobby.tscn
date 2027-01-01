@@ -89,8 +89,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 20.0
 offset_right = -12.0
-way_to_panel = "ajustes"
-way_to_help = "Ver o que fazer"
+in_lobby = true
 
 [node name="LeaveButton" type="Button" parent="Screen/Hud"]
 custom_minimum_size = Vector2(280, 72)

@@ -7,6 +7,7 @@
 [ext_resource type="Script" path="res://scenes/main/menu_status.gd" id="6"]
 [ext_resource type="Script" path="res://scenes/main/version_label.gd" id="7"]
 [ext_resource type="Script" path="res://scenes/main/curtain.gd" id="8"]
+[ext_resource type="PackedScene" path="res://scenes/main/settings_panel.tscn" id="9"]
 
 [node name="MainMenu" type="Node3D"]
 script = ExtResource("1")
@@ -96,6 +97,14 @@ text = "Treino no mesmo PC"
 alignment = 0
 script = ExtResource("4")
 
+[node name="SettingsButton" type="Button" parent="Screen/Menu/Column"]
+custom_minimum_size = Vector2(460, 78)
+layout_mode = 2
+size_flags_horizontal = 0
+text = "Configurações"
+alignment = 0
+script = ExtResource("4")
+
 [node name="QuitButton" type="Button" parent="Screen/Menu/Column"]
 custom_minimum_size = Vector2(460, 78)
 layout_mode = 2
@@ -103,6 +112,17 @@ size_flags_horizontal = 0
 text = "Sair"
 alignment = 0
 script = ExtResource("4")
+
+[node name="SettingsPanel" parent="Screen" instance=ExtResource("9")]
+way_back = "Voltar ao menu"
+
+[node name="Box" parent="Screen/SettingsPanel" index="0"]
+anchors_preset = 4
+anchor_left = 0.0
+anchor_right = 0.0
+offset_left = 112.0
+offset_right = 792.0
+grow_horizontal = 1
 
 [node name="Version" type="Label" parent="Screen"]
 offset_left = 28.0
@@ -122,3 +142,5 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 color = Color(0.05, 0.08, 0.1, 1)
+
+[editable path="Screen/SettingsPanel"]

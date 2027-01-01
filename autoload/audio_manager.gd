@@ -40,9 +40,15 @@ var _streams: Dictionary[StringName, AudioStream] = {}
 var _voices: Array[AudioStreamPlayer3D] = []
 var _next_voice: int = 0
 var _mix: AudioMix = AudioMix.new()
+var _mix_levels: Dictionary[StringName, float] = {}
 
 
 func _ready() -> void:
+	var file: ConfigFile = SettingsFile.read()
+	for bus: StringName in SettingsFile.BUSES:
+		_mix_levels[bus] = AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(bus))
+		_set_volume(bus, SettingsFile.volume(file, bus))
+	SettingsFile.live.volume_changed.connect(_set_volume)
 	for recipe: SfxRecipeData in BANK.recipes:
 		_recipes[recipe.id] = recipe
 		_streams[recipe.id] = _takes_of(recipe)
@@ -54,6 +60,13 @@ func _ready() -> void:
 	_mix.name = "AudioMix"
 	add_child(_mix)
 	get_tree().auto_accept_quit = false
+
+
+## Percent of the authored mix, not a multiplier on the last slider position.
+func _set_volume(bus: StringName, percent: int) -> void:
+	var index: int = AudioServer.get_bus_index(bus)
+	AudioServer.set_bus_mute(index, percent == 0)
+	AudioServer.set_bus_volume_linear(index, _mix_levels[bus] * percent / 100.0)
 
 
 func _notification(what: int) -> void:

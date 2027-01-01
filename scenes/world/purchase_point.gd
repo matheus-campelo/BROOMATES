@@ -12,7 +12,7 @@ func offer_purchase(what: String, cost: int) -> bool:
 	if left < 0:
 		offer("Faltam %s moedas para %s" % [Coins.text(-left), what], "")
 	else:
-		offer("[E] Comprar %s · %s moedas" % [what, Coins.text(cost)],
-				"[E] de novo compra: sobram %s, a cota pede %s" % [Coins.text(left),
+		offer("[{grab_interact}] Comprar %s · %s moedas" % [what, Coins.text(cost)],
+				"[{grab_interact}] de novo compra: sobram %s, a cota pede %s" % [Coins.text(left),
 				Coins.text(_economy.quota + _economy.inspection_fee())])
 	return left >= 0

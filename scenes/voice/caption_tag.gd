@@ -22,6 +22,10 @@ func _ready() -> void:
 	_way.tint = HudTheme.AMBER
 
 
+func set_size_px(pixels: int) -> void:
+	_caption.add_theme_font_size_override(&"font_size", pixels)
+
+
 func get_caption() -> String:
 	return _caption.text
 

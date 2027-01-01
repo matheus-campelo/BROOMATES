@@ -1,18 +1,8 @@
 class_name ThirdPersonCamera
 extends Node3D
-## Rig de camera em terceira pessoa sobre o ombro (sem FPS no MVP).
-## Olhar humano (mouse/stick via PlayerInput) move um ALVO de yaw/pitch e a
-## camera persegue com amortecimento exponencial; apply_look_delta() e
-## snap p/ demo/teste. Modos: EXPLORE, SPRINT (FOV+), FLIGHT (afasta, FOV
-## por velocidade, olhar pesado, segue o heading da vassoura quando o
-## olhar esta ocioso e recentraliza ao embarcar), CRANE (FLIGHT looking down at the
-## hook), TUMBLE (afasta/amortece) e inspect (Grimorio e Contrato, prioridade maxima).
-## DONO UNICO da Camera3D: so este rig escreve position (CameraBoom), fov,
-## h_offset, v_offset e rotation.z, uma vez por frame em _compose_camera(). O CameraJuice e
-## contribuinte (register_juice): o rig amostra sample_juice() e SOMA
-## shake/FOV-extra sobre o alvo de enquadramento do modo — sem os dois
-## sistemas brigando pelo mesmo campo. Sem juice ligado, add_shake()
-## usa o trauma interno de fallback (mesmo compose, um escritor so).
+## Only the rig writes Camera3D. CameraJuice contributes offsets and extra FOV;
+## the rig supplies its own trauma only when there is no contributor.
+## Mouse and stick move the target, not the camera. apply_look_delta snaps it.
 
 enum Mode { EXPLORE, SPRINT, FLIGHT, TUMBLE, CRANE }
 
@@ -39,6 +29,8 @@ const INSPECT_RISE_M: float = 0.38
 @export var mode_smoothing: float = 5.0
 @export var capture_mouse_on_ready: bool = true
 
+var _sensitivity: float = 1.0
+var _shake: bool = true
 var _yaw: float = 0.0
 var _pitch: float = -0.22
 var _target_yaw: float = 0.0
@@ -56,7 +48,14 @@ var _look_idle_sec: float = 99.0  # tempo sem olhar manual (heading follow)
 @onready var _spring_arm: SpringArm3D = $SpringArm3D
 @onready var _camera: Camera3D = $SpringArm3D/Camera3D
 
+func _configure(sensitivity: float, shake: bool) -> void:
+	_sensitivity = sensitivity
+	_shake = shake
+
 func _ready() -> void:
+	var file: ConfigFile = SettingsFile.read()
+	_configure(SettingsFile.sensitivity(file) / 100.0, SettingsFile.shake(file))
+	SettingsFile.live.camera_changed.connect(_configure)
 	rotation.y = _yaw
 	if _spring_arm != null:
 		_spring_arm.rotation.x = _pitch
@@ -97,7 +96,7 @@ func _process(delta: float) -> void:
 func _read_look_input(delta: float) -> void:
 	if _input == null:
 		return
-	var damp: float = 0.35 if _mode == Mode.TUMBLE else 1.0
+	var damp: float = _sensitivity * (0.35 if _mode == Mode.TUMBLE else 1.0)
 	var mouse_px: Vector2 = _input.consume_mouse_look()
 	if mouse_px.length_squared() > 0.0:
 		_look_idle_sec = 0.0
@@ -226,7 +225,7 @@ func _compose_camera(delta: float) -> void:
 	else:
 		_trauma = maxf(0.0, _trauma - delta * 1.6)
 		_shake_time += delta * 34.0
-		var amp: float = _trauma * _trauma  # quadratico: shake pequeno some
+		var amp: float = _trauma * _trauma if _shake else 0.0
 		extra = Vector4(amp * 0.14 * sin(_shake_time * 1.13),
 				amp * 0.11 * sin(_shake_time * 1.71 + 1.3),
 				amp * 0.035 * sin(_shake_time * 0.87 + 2.1), 0.0)

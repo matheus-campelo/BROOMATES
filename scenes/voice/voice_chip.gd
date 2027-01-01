@@ -5,9 +5,8 @@ extends HBoxContainer
 ##
 ## Tree: VoiceChip (HBoxContainer) > Glyph (VoiceGlyph), Text (VBoxContainer) > State, Hint
 
-## What opens the panel, said after what mutes.
-@export var way_to_panel: String = "[Esc] voz"
-@export var way_to_help: String = "[Esc] o que fazer"
+const PAUSE: String = "[{ping_wheel}] sinais · [{pause_menu}] pausa"
+@export var in_lobby: bool = false
 
 ## Over an amber button, where only ink can be read.
 var on_amber: bool = false: set = _set_on_amber
@@ -24,19 +23,23 @@ func _process(_delta: float) -> void:
 			else HudTheme.AMBER if _microphone.is_talking() else HudTheme.CREAM)
 	_glyph.show_voice(_microphone.sent_level(), tint, wrong)
 	_state.add_theme_color_override(&"font_color", tint)
-	_hint.text = "[N] mudo · %s" % way_to_panel
+	var hint: String = "Configurações" if in_lobby else PAUSE
 	if not _microphone.is_working():
 		_state.text = "Sem microfone"
-		_hint.text = way_to_help
+		hint = "Voz e configurações" if in_lobby else PAUSE
 	elif _microphone.muted:
 		_state.text = "Mudo"
-		_hint.text = "[N] voltar a falar · %s" % way_to_panel
 	elif _microphone.is_talking():
 		_state.text = "Falando"
 	elif _microphone.push_to_talk:
-		_state.text = "Segure [T] para falar"
+		_state.text = InputGlyphs.live.text("Segure [{voice_ptt}] para falar")
 	else:
 		_state.text = "Microfone aberto"
+	# The lobby's d-pad navigates the menu; it does not mute.
+	if _microphone.is_working() and not (in_lobby and InputGlyphs.live.on_pad()):
+		var action: String = "falar" if _microphone.muted else "mudo"
+		hint = "[{voice_mute_toggle}] %s · %s" % [action, hint]
+	_hint.text = InputGlyphs.live.text(hint)
 
 
 func _set_on_amber(lit: bool) -> void:

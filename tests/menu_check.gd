@@ -46,3 +46,20 @@ func _point_at(button: String) -> void:
 func _type(text: String) -> void:
 	for letter: String in text:
 		_push_key(OS.find_keycode_from_string(letter), letter.unicode_at(0))
+
+
+## The match scales its CanvasLayer, while the lobby scales the window.
+static func click_control(control: Control) -> void:
+	var viewport: Viewport = control.get_viewport()
+	var point: Vector2 = control.get_global_transform_with_canvas() * (control.size * 0.5)
+	var move: InputEventMouseMotion = InputEventMouseMotion.new()
+	move.position = point
+	move.global_position = point
+	viewport.push_input(move, true)
+	for pressed: bool in [true, false]:
+		var event: InputEventMouseButton = InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = point
+		event.global_position = point
+		event.pressed = pressed
+		viewport.push_input(event, true)
