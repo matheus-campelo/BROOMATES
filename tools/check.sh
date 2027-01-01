@@ -143,15 +143,14 @@ mkdir -p "$cache/import"
   tools/build/fetch_godot.sh "$godot_dir"
   bring_import
   case "$kind" in
-    pictures | draw-calls) driver="$(tools/build/fetch_mesa.sh "$cache/mesa")" ;;
+    pictures | draw-calls) tools/build/fetch_mesa.sh "$cache/mesa" >/dev/null ;;
   esac
 } 9>"$cache/lock"
 
 # The real renderer, in a window on a virtual screen.
 on_software_vulkan() {
-  VK_DRIVER_FILES="$driver" LP_NUM_THREADS="$VULKAN_THREADS" \
-    xvfb-run -a -s "-screen 0 1920x1080x24" "$GODOT" --path . --resolution 1920x1080 \
-    --audio-driver Dummy --rendering-driver vulkan --rendering-method forward_plus "$@"
+  LP_NUM_THREADS="$VULKAN_THREADS" tools/build/on_software_vulkan.sh "$cache/mesa" "$GODOT" \
+    --path . --resolution 1920x1080 --rendering-method forward_plus "$@"
 }
 
 case "$kind" in
