@@ -31,13 +31,16 @@ func _init(min_speed: float) -> void:
 	_min_speed = min_speed
 
 
-## Once per physics tick, with every body that nobody holds. One in the basket is still
+## Once per physics tick, with every body that nobody holds here. One that a guest still
+## shows as carried is left out: the hands move it, nothing hits it. One in the basket is still
 ## among them, without collision.
 func poll(bodies: Array[Node]) -> void:
 	var loose: Dictionary[int, Track] = {}
 	for node: Node in bodies:
 		var body: RigidBody3D = node as RigidBody3D
-		if body != null and body.collision_layer != 0:
+		var crate: SharedCrate = node as SharedCrate
+		if body != null and body.collision_layer != 0 \
+				and (crate == null or not crate.is_carried_there):
 			var id: int = body.get_instance_id()
 			loose[id] = _tracks[id] if _tracks.has(id) else Track.new()
 			_follow(body, loose[id])

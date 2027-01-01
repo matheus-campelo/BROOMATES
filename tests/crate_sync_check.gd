@@ -155,6 +155,29 @@ func _who_falls_drops_it() -> void:
 	await _until(func() -> bool: return _probe.count(3, "tumbled", false) == 4)
 	await _is_in_one_place("on the floor")
 	_equal(_probe.all_show("sparks"), sparks, "and a fall from the hands, 3.3 m/s, sparks in no game")
+	await _falls_while_lifting_it()
+
+
+## While it still rises from the floor: the faller's screen lets go at once and shows the
+## host's copy late, still on its way up, which is no hit.
+func _falls_while_lifting_it() -> void:
+	var sparks: Array = _probe.all_show("sparks").duplicate(true)
+	for time: int in 4:
+		await _walk_to(3, _crate(), 1.0, 1.4)
+		await _pick_up(3)
+		_probe.tumble.rpc_id(_net.peer_at(3))
+		await _held_by(NOBODY, "dropped by a fall right after the pick-up")
+		await _until(func() -> bool: return _probe.count(3, "tumbled", false) == 4)
+	_equal(_probe.all_show("sparks"), sparks, "four such falls spark in no game")
+
+
+## E takes the hat and the beard first if they came back there too.
+func _pick_up(slot: int) -> void:
+	for time: int in 3:
+		if _probe.shown_by(slot, "holders")[WinchProbe.PAD] == NOBODY:
+			await _tap(slot, KEY_E)
+			await _until(func() -> bool:
+				return _probe.shown_by(slot, "holders")[WinchProbe.PAD] == slot, 1.0)
 
 
 func _nothing_is_lost_over_the_edge() -> void:
@@ -184,10 +207,7 @@ func _a_changed_game_gets_nothing() -> void:
 	_probe.stand_at.rpc_id(_net.peer_at(3), Vector3(_crate().x - 2.5, 0.1, _crate().z))
 	await _until(func() -> bool: return _probe.place(3).distance_to(_crate()) < 3.0)
 	await _walk_to(3, _crate(), 1.0, 1.4)
-	for time: int in 3:  # E takes the hat and the beard first if they came back there too
-		if _probe.shown_by(3, "holders")[WinchProbe.PAD] == NOBODY:
-			await _tap(3, KEY_E)
-			await _until(func() -> bool: return _probe.shown_by(3, "holders")[WinchProbe.PAD] == 3, 1.0)
+	await _pick_up(3)
 	await _held_by(3, "asked for from beside it, the same message works")
 	_probe.throw_nowhere.rpc_id(_net.peer_at(3))
 	await _wait(0.4)

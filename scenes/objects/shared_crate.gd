@@ -13,6 +13,8 @@ signal placed(body: Node3D, at: Vector3, reason: BodySnapshot.Move)
 ## What an Ímã Caótico finds (CONTRACTS 7.9). Like the winch's, whoever takes a crate in
 ## hands or puts it in the basket takes it off this layer.
 const METAL_LAYER_BIT: int = 1 << 10
+## In the flags of a snapshot, above what any crate says there: the host had it in hands.
+const HELD_BIT: int = 1 << 15
 ## 1/s: how fast one that was let go slides over to where the host has it.
 const SETTLE_RATE: float = 10.0
 ## m/s along the ground, below which a crate blocks a walking wizard.
@@ -29,6 +31,9 @@ var launch: Vector3 = Vector3.ZERO
 var teleports: int = 0
 ## Why it was put there the last of those times.
 var reason: BodySnapshot.Move = BodySnapshot.Move.LAID_OUT
+## Guests only: the moment of the host's that this game has reached still has it in hands,
+## even if whoever fell here has let go of it already. It moves as they carried it.
+var is_carried_there: bool = false
 
 ## Guests only.
 var _mirror: BodyMirror = null
@@ -45,13 +50,14 @@ func follow_host() -> void:
 
 
 func to_bytes(time: float) -> PackedByteArray:
-	return BodyMirror.snapshot_of(self, time, _flags(), teleports, reason).to_bytes()
+	return BodyMirror.snapshot_of(self, time,
+			_flags() | (HELD_BIT if holder != 0 else 0), teleports, reason).to_bytes()
 
 
 func receive(bytes: PackedByteArray, now: float) -> void:
 	var snapshot: BodySnapshot = BodySnapshot.from_bytes(bytes)
 	if _mirror.receive(snapshot, now):
-		_hear_flags(snapshot.flags)
+		_hear_flags(snapshot.flags & ~HELD_BIT)
 
 
 ## The flags of a crate are its integrity in percent.
@@ -74,6 +80,7 @@ func advance(now: float, delta: float, is_kept: bool) -> void:
 	if is_kept:
 		var elsewhere: BodySnapshot = _mirror.listen(now, delta)
 		if elsewhere != null:
+			is_carried_there = elsewhere.has_flag(HELD_BIT)
 			_apart = global_position - elsewhere.position
 			_shown_teleports = elsewhere.teleports
 		return
@@ -83,11 +90,12 @@ func advance(now: float, delta: float, is_kept: bool) -> void:
 	var shown: BodySnapshot = _mirror.listen(now, delta)
 	if shown == null:
 		return
+	is_carried_there = shown.has_flag(HELD_BIT)
 	var is_placed: bool = shown.teleports != _shown_teleports
 	_shown_teleports = shown.teleports
 	_apart = Vector3.ZERO if is_placed else _apart * exp(-SETTLE_RATE * delta)
 	shown.position += _apart
-	_show_flags(shown.flags)
+	_show_flags(shown.flags & ~HELD_BIT)
 	_mirror.show(shown, delta)
 	if is_placed:
 		placed.emit(self, shown.position, shown.reason)
