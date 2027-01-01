@@ -34,7 +34,8 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 cache="${CHECKS_CACHE:-${XDG_CACHE_HOME:-$HOME/.cache}/broommates}"
 godot_dir="${GODOT_DIR:-$cache/godot-4.7.2}"
 export GODOT="$godot_dir/Godot_v4.7.2-stable_linux.x86_64"
-export AT_ONCE="${AT_ONCE:-4}"
+# How many suites or scripts run side by side follows from this: see tests/run_suites.sh.
+export PROCESSORS="${PROCESSORS:-4}"
 
 # MiB that each was measured to use on Linux, plus about a quarter. The guests that a hosting
 # game starts leave its process group, so a reading of that group alone misses them.
@@ -56,19 +57,20 @@ import_is_valid() {
 
 # Prints the processors and the MiB that the whole run needs.
 needs() {
-  local processors=1 mib=0 games
+  local processors=1 mib=0 games left="$PROCESSORS"
   case "$kind" in
     suites)
-      local -a asks=()
-      while IFS=$'\t' read -r _ games _; do
-        [ "$games" = group ] && asks+=("$GROUP_MIB") || asks+=("$ONE_GAME_MIB")
+      # Those that start together are the most that run at once. A group needs its four
+      # processors only while its games load, and 1.6 or less nine tenths of the time.
+      processors=0
+      while IFS=$'\t' read -r _ games _ && [ "$left" -gt 0 ]; do
+        left=$((left - games))
+        processors=$((processors + (games > 1 ? 2 : 1)))
+        mib=$((mib + (games > 1 ? GROUP_MIB : ONE_GAME_MIB)))
       done < <(tests/run_suites.sh --list "${@:2}")
-      mapfile -t asks < <(printf '%s\n' "${asks[@]}" | sort -rn | head -n "$AT_ONCE")
-      processors="${#asks[@]}"
-      mib="$(($(IFS=+ && echo "${asks[*]}")))"
       ;;
     scripts)
-      processors="$(($# - 1 < AT_ONCE ? $# - 1 : AT_ONCE))"
+      processors="$(($# - 1 < PROCESSORS ? $# - 1 : PROCESSORS))"
       mib="$((processors * SCRIPT_MIB))"
       ;;
     pictures | draw-calls)

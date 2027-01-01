@@ -55,5 +55,5 @@ for path, count in too_long:
 sys.exit(bool(too_long))
 PY
 
-printf '%s\0' "${scripts[@]}" | xargs -0 -P "${AT_ONCE:-4}" -n 1 "$0" --one || failed=1
+printf '%s\0' "${scripts[@]}" | xargs -0 -P "${PROCESSORS:-$(nproc)}" -n 1 "$0" --one || failed=1
 exit "$failed"

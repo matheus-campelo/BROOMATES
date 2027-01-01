@@ -7,7 +7,8 @@ A suite file with no green line fails the runner, so none is skipped.
 Lógica pura entra em `res://tests/run_tests.gd`.
 
 `tools/check.sh` is the one way to run a check on a computer.
-It brings Godot and the import, asks for its place on a shared computer by what the run was measured to use, and runs up to four suites side by side:
+It brings Godot and the import, and asks a shared computer's line for what the run was measured to use.
+Suites of one game run up to four side by side; a suite that opens a group of games runs with nothing beside it:
 
 ```bash
 tools/check.sh suites tests/gale_check.gd tests/radio_check.gd

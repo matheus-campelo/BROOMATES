@@ -9,7 +9,9 @@
 # suite takes on GitHub, as the table of a run prints it: the parts are evened out by
 # it and the longest suites start first. A wrong number only makes a run slower.
 #
-# Suites mostly wait for the game's own clock, so AT_ONCE of them (4) run side by side.
+# Suites run side by side, but each has the processors for the games it may open: four for a
+# group, one for the rest, out of PROCESSORS (those of this computer). Games that load with too
+# few stall for longer than the silence that ends a connection, and a healthy suite fails.
 # Each has files of its own in user:// and rooms on ports nobody else has.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -37,8 +39,8 @@ elif [ "$#" -gt 0 ]; then
 fi
 [ "$list_only" -eq 1 ] || [ -n "${GODOT:-}" ] || usage
 
-# Prints the "path<TAB>games<TAB>green" of this part, longest first, or exits 1 naming each
-# suite with no green line. Games is "group" for a suite that opens up to four games.
+# Prints the "path<TAB>games<TAB>green" of this part in run order, or exits 1 naming each
+# suite with no green line. Games is the most that the suite may open: 4 for a group, or 1.
 discover="$(mktemp)"
 if ! python3 - "$discover" "$part" "$parts" "${wanted[@]}" <<'PY'
 import os, re, sys
@@ -97,20 +99,39 @@ if problems:
 for path in wanted:
     if path not in found:
         sys.exit(f"{path}: not a suite")
+if wanted:
+    found = list(dict.fromkeys(wanted))
 
-# The longest suite left always goes to the part with the least to do.
-loads = [0] * parts
-mine = []
-for path in sorted(found, key=lambda path: (-meta[path]["seconds"], path)):
-    lightest = loads.index(min(loads))
-    loads[lightest] += meta[path]["seconds"]
-    if path in wanted or (not wanted and lightest == part):
-        mine.append(path)
+def games(path):
+    return 4 if "GamesCheck" in bases(path) else 1
+
+def work(path):
+    return meta[path]["seconds"] * games(path)
+
+def share(paths, over):
+    """Longest first, each to the one of these parts with the least to do."""
+    loads = {index: 0 for index in over}
+    shares = {index: [] for index in over}
+    for path in sorted(paths, key=lambda path: (-work(path), path)):
+        lightest = min(loads, key=loads.get)
+        loads[lightest] += work(path)
+        shares[lightest].append(path)
+    return shares
+
+# Groups and the rest go to different parts: after the last group of a part, one long suite
+# would hold a whole computer. A part on its own runs the groups first.
+groups = [path for path in found if games(path) > 1]
+ones = [path for path in found if games(path) == 1]
+if parts == 1:
+    mine = share(groups, [0])[0] + share(ones, [0])[0]
+else:
+    fair = round(parts * sum(map(work, ones)) / sum(map(work, found)))
+    for_ones = min(max(fair, 1), parts - 1)
+    mine = (share(ones, range(for_ones)) | share(groups, range(for_ones, parts)))[part]
 
 with open(out_path, "w", encoding="utf-8") as out:
     for path in mine:
-        games = "group" if "GamesCheck" in bases(path) else "one"
-        out.write(f"{path}\t{games}\t{meta[path]['greens'][0]}\n")
+        out.write(f"{path}\t{games(path)}\t{meta[path]['greens'][0]}\n")
 PY
 then
   rm -f "$discover"
@@ -168,12 +189,19 @@ run_suite() { # <script> <green line>; leaves its row of the table in $results
 }
 
 mkdir -p "$logs"
+free="${PROCESSORS:-$(nproc)}"
+declare -A taken=() # processors, by the process that runs the suite
 for suite in "${suites[@]}"; do
-  while [ "$(jobs -rp | wc -l)" -ge "${AT_ONCE:-4}" ]; do
-    wait -n
+  IFS=$'\t' read -r script games green <<<"$suite"
+  # A suite that wants more than there is runs alone.
+  while [ "$free" -lt "$games" ] && [ "${#taken[@]}" -gt 0 ]; do
+    wait -n -p ended
+    free=$((free + taken[$ended]))
+    unset "taken[$ended]"
   done
-  IFS=$'\t' read -r script _ green <<<"$suite"
   run_suite "$script" "$green" &
+  taken[$!]="$games"
+  free=$((free - games))
 done
 wait
 rows=("$results"/*.row)
