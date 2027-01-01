@@ -38,9 +38,20 @@ fetch "$release" Godot_v4.7.2-stable_export_templates.tpz \
 fetch "$source" COPYRIGHT.txt \
   265ab84cd535e76bea262212bceb22fad705bfb336f99aa634db2df4453bacadcf0f4eb0b0483fb7dbbbd27f0ae6b0e3f03082616cb18f5818a1303f06f95246
 
-unzip -q -o "$folder/$editor" -d "$folder"
-unzip -q -o -j "$folder/Godot_v4.7.2-stable_export_templates.tpz" \
-  templates/version.txt templates/linux_release.x86_64 templates/windows_release_x86_64.exe \
-  -d "$folder/$templates"
+files=(version.txt linux_release.x86_64 windows_release_x86_64.exe)
+case "$(uname -s)" in
+  MINGW* | MSYS*)
+    # Git Bash may come without unzip; the tar of Windows opens a zip.
+    tar="$(cygpath -u "$SYSTEMROOT")/System32/tar.exe"
+    "$tar" -xf "$folder/$editor" -C "$folder"
+    "$tar" -xf "$folder/Godot_v4.7.2-stable_export_templates.tpz" -C "$folder/$templates" \
+      --strip-components=1 "${files[@]/#/templates/}"
+    ;;
+  *)
+    unzip -q -o "$folder/$editor" -d "$folder"
+    unzip -q -o -j "$folder/Godot_v4.7.2-stable_export_templates.tpz" "${files[@]/#/templates/}" \
+      -d "$folder/$templates"
+    ;;
+esac
 rm "$folder/$editor" "$folder/Godot_v4.7.2-stable_export_templates.tpz"
 touch "$folder/._sc_" "$folder/complete"
