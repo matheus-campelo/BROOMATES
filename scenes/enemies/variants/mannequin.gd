@@ -55,6 +55,8 @@ func _act() -> Vector3:
 		return Vector3.ZERO
 	if state == State.IDLE and _state_s < data.idle_s:
 		return Vector3.ZERO
+	if state == State.IDLE and _is_stranded():
+		put(post)
 	var prey: CharacterBody3D = EnemyPrey.nearest(get_tree(), post, data.patrol_m)
 	if prey != null:
 		return _stalk(prey)

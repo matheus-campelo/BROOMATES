@@ -154,6 +154,16 @@ func _has_arrived() -> bool:
 	return _way.is_empty()
 
 
+## It flies: the ground's paths, and where it sits on a shelf, say nothing about it.
+func _is_stranded() -> bool:
+	return false
+
+
+## With no way home from a roof, or held up by the roof that is in its way.
+func _is_held_up() -> bool:
+	return not _has_arrived() or _air.to_floor(global_position, post).is_empty()
+
+
 func _along() -> Vector3:
 	while not _way.is_empty() and global_position.distance_to(_way[0]) < (
 			CORNER_IN_AIR_M if _way.size() > 1 else IN_PLACE_M):

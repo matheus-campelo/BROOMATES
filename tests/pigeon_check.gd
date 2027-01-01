@@ -3,7 +3,7 @@ extends NightCheck # order: 59 # green: ^PIGEON SUMMARY: [1-9][0-9]* passed, 0 f
 ## Intent: docs/GDD.md 5.1 ("rasantes mirando chapéus, barbas soltas e itens brilhantes. Rouba
 ## e foge para ninho elevado", and against it "Empurrão, arremessar item, escalar ao ninho e
 ## recuperar"), 3.2 for the horn that scares them and the hen that lures them, and
-## docs/PROGRESS.md M3.7.
+## docs/PROGRESS.md M3.7, and BROO-138: off the roof that Troca de Lugar leaves it on.
 ## Run: godot --headless --path . --script res://tests/pigeon_check.gd
 
 const PIGEON: EnemySync.Kind = EnemySync.Kind.PIGEON
@@ -17,6 +17,7 @@ const HEAD_M: float = 1.5
 const RAID_SEC: float = 60.0
 ## Long enough for a pigeon that wants something to be on its way.
 const LOOKS_TICKS: int = 90
+const ROOF_M: float = 4.5
 
 var _pigeon: Pigeon
 ## On the floor before the nest.
@@ -40,6 +41,7 @@ func _run() -> void:
 	for way: Callable in [_push_it, _throw_at_it, _blow_the_horn, _wind_up_the_hen]:
 		await _it_has_the_can_in_the_nest()
 		await way.call()
+	await _it_gets_off_a_roof()
 	_hasten(false)
 	await _close_island("PIGEON")
 
@@ -234,6 +236,13 @@ func _wind_up_the_hen() -> void:
 	await _until(func() -> bool: return _pigeon.state == BaseEnemy.State.IDLE)
 	var off_m: float = _pigeon.global_position.distance_to(_below)
 	_equal(off_m < 3.5, true, "and come to see her (%.1f m from her)" % off_m)
+
+
+func _it_gets_off_a_roof() -> void:
+	_loot.lay_out([])
+	_pigeon.data = load("res://data/enemies/pigeon.tres") as EnemyData
+	_pigeon.put(roof_spot(_route))
+	await _comes_down(_pigeon, "left on a roof by a swap, it gets off it", ROOF_M, RAID_SEC)
 
 
 func _loses_it(text: String) -> void:

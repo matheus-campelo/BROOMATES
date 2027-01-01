@@ -24,7 +24,6 @@ const MORE_SHIFT: int = 7
 const GRAVITY: float = 18.0
 const MPS2: float = 20.0
 const TURN_RAD_S: float = 8.0
-const SHOVE_MPS: float = 2.5
 ## Up before each step, and down again with its weight. Now and then Jolt takes the floor for a
 ## wall, and the enemy would stand there with nothing in front of it.
 const FLOOR_GAP_M: float = 0.001
@@ -89,7 +88,7 @@ func _move(way: Vector3, delta: float) -> void:
 	velocity.y -= GRAVITY * (WizardAir.ADRIFT_GRAVITY if _afloat_s > 0.0 else 1.0) * delta
 	move_and_slide()
 	if not way.is_zero_approx():
-		_meet_what_moves(way)
+		_detour.meet(self, way)
 
 
 func _turn_to(way: Vector3, delta: float) -> void:
@@ -102,16 +101,33 @@ func _act() -> Vector3:
 	match state:
 		State.IDLE:
 			if _state_s >= data.idle_s:
+				if _is_stranded():
+					put(post)
+					return Vector3.ZERO
 				var aside: Vector2 = Vector2.from_angle(randf() * TAU) * data.patrol_m * sqrt(randf())
 				_go_to(post + Vector3(aside.x, 0.0, aside.y), data.patrol_mps, State.PATROL)
 		State.PATROL, State.INVESTIGATE:
 			if not _has_arrived() and _state_s < data.give_up_s:
 				return _along() * _pace
+			if _is_held_up():
+				put(post)
 			_enter(State.IDLE)
 		State.STUNNED:
 			if _stunned_s <= 0.0 and is_on_floor():
 				_enter(State.IDLE)
 	return Vector3.ZERO
+
+
+## Where a spell puts it (SwapSpell), most roofs have no way down, and from a rack the path
+## starts on the floor below. Asked only after the idle wait, so that the spell still buys the
+## wizard that long.
+func _is_stranded() -> bool:
+	return EnemyDetour.is_cut_off(_agent.get_navigation_map(), global_position, post)
+
+
+## Asked where a walk ends, for whoever only learns there that it cannot get on.
+func _is_held_up() -> bool:
+	return false
 
 
 ## Host only: near enough, in front of it, and with no wall in between.
@@ -142,25 +158,6 @@ func _leap(link: Dictionary) -> void:
 func _has_arrived() -> bool:
 	return (_agent.is_navigation_finished()
 			or global_position.distance_to(_agent.get_final_position()) < CORNER_M)
-
-
-## Loot, crates and carts go ahead of it, not aside: between two shelves a big one would jam.
-## None of it breaks, or that noise would call back whoever made it.
-func _meet_what_moves(way: Vector3) -> void:
-	way = way.normalized()
-	_detour.from_wizard = Vector3.ZERO
-	for index: int in get_slide_collision_count():
-		var hit: KinematicCollision3D = get_slide_collision(index)
-		for contact: int in hit.get_collision_count():
-			if hit.get_collider(contact) is WizardPlayer:
-				_detour.from_wizard = hit.get_normal(contact)
-			var loose: SharedCrate = hit.get_collider(contact) as SharedCrate
-			if loose == null:
-				continue
-			if loose is LootItem:
-				(loose as LootItem).soften()
-			loose.sleeping = false
-			loose.linear_velocity += way * maxf(SHOVE_MPS - loose.linear_velocity.dot(way), 0.0)
 
 
 ## Out of reach, it goes as near as it can.
