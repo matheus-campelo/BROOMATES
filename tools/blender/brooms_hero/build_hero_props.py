@@ -1,9 +1,11 @@
-"""Generate all 7 Hero & Vehicle Prop GLBs in assets/models/ (every sub-mesh <= 4,200 tris)."""
+"""Generate the 4 vehicle prop GLBs in assets/models/ (every sub-mesh <= 4,200 tris).
+
+The grimoire, the contract, the altar and the book stand are in build_reading_props.py.
+"""
 
 import math
 import os
 import sys
-from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(__file__))
 import toy_lib as tl
@@ -303,224 +305,12 @@ def build_bait_chicken():
     return tl.export_glb(os.path.join(tl.MODELS_DIR, "prop_bait_chicken.glb"), objs)
 
 
-def build_grimoire():
-    """prop_grimoire.glb: chunky open grimoire, pivot at base Z=0, open V pages facing -Y/up."""
-    tl.clear_scene()
-    atlas = tl.load_atlas()
-    mats = tl.make_toy_materials(atlas)
-    parts = []
-
-    open_a = math.radians(18.0)
-
-    bm_sp = tl.bm_box((0.085, 0.34, 0.055), center=(0.0, 0.0, -0.01))
-    parts.append(tl.create_part("Spine", bm_sp, mats["matte"], "indigo_dark", bevel_width=0.015, bevel_segments=2))
-
-    for sy in (-0.11, 0.0, 0.11):
-        bm_rib = tl.bm_box((0.098, 0.028, 0.068), center=(0.0, sy, -0.01))
-        parts.append(tl.create_part("SpineRib", bm_rib, mats["metal"], "gold", bevel_width=0.008, bevel_segments=1))
-
-    for side in (-1.0, 1.0):
-        ry = -side * open_a
-        rot = (0.0, ry, 0.0)
-        ca, sa = math.cos(open_a), math.sin(open_a)
-
-        cx = side * 0.125 * ca
-        cz = 0.125 * sa
-        bm_cov = tl.bm_box((0.23, 0.35, 0.026), center=(cx, 0.0, cz), rot_euler=rot)
-        parts.append(tl.create_part(f"Cover_{side}", bm_cov, mats["matte"], "indigo", bevel_width=0.010, bevel_segments=2))
-
-        for cy_off in (-0.145, 0.145):
-            px = cx + side * 0.088 * ca
-            pz = cz + 0.088 * sa + 0.006
-            bm_corn = tl.bm_box((0.065, 0.065, 0.036), center=(px, cy_off, pz), rot_euler=rot)
-            parts.append(tl.create_part(f"Corner_{side}_{cy_off}", bm_corn, mats["metal"], "gold", bevel_width=0.008, bevel_segments=1))
-
-        nx = -side * sa
-        nz = ca
-        px_b = side * 0.112 * ca + nx * 0.036
-        pz_b = 0.112 * sa + nz * 0.036
-        bm_pg = tl.bm_box((0.205, 0.31, 0.056), center=(px_b, 0.0, pz_b), rot_euler=rot)
-        parts.append(tl.create_part(f"Pages_{side}", bm_pg, mats["matte"], "cream_light", bevel_width=0.012, bevel_segments=2))
-
-        for line_i, ly in enumerate((0.085, 0.025, -0.035, -0.095)):
-            w = 0.125 if line_i != 1 else 0.090
-            gx = px_b + nx * 0.032
-            gz = pz_b + nz * 0.032
-            bm_ln = tl.bm_box((w, 0.018, 0.010), center=(gx, ly, gz), rot_euler=rot)
-            parts.append(tl.create_part(f"GlyphLine_{side}_{line_i}", bm_ln, mats["matte"], "indigo_dark", bevel_width=0.002, bevel_segments=1))
-
-    sa, ca = math.sin(open_a), math.cos(open_a)
-    bm_sig = tl.bm_torus(
-        0.042, 0.009, major_segs=16, minor_segs=6,
-        center=(0.112 * ca - sa * 0.068, 0.03, 0.112 * sa + ca * 0.068),
-        rot_euler=(0.0, -open_a, 0.0),
-    )
-    parts.append(tl.create_part("PageSigilGlow", bm_sig, mats["rune_indigo"], "indigo_light", bevel_width=0.0, smooth=True))
-
-    rib_pts = [
-        (0.0, 0.02, 0.03),
-        (0.01, -0.10, 0.025),
-        (0.02, -0.19, 0.010),
-        (0.03, -0.25, -0.020),
-    ]
-    bm_bm = tl.bm_tube_curve(rib_pts, [(0.018, 0.006)] * 4, segments=8, cap_ends=True)
-    parts.append(tl.create_part("Bookmark", bm_bm, mats["matte"], "coral", bevel_width=0.0, smooth=True))
-
-    joined = tl.join_objects(parts, "Prop_Grimoire", max_tris=4200)
-    rot_tilt = Matrix.Rotation(math.radians(52.0), 4, "X")
-    for v in joined.data.vertices:
-        v.co = rot_tilt @ v.co
-    min_z = min(v.co.z for v in joined.data.vertices)
-    for v in joined.data.vertices:
-        v.co.z -= min_z
-    joined.data.update()
-    return tl.export_glb(os.path.join(tl.MODELS_DIR, "prop_grimoire.glb"), [joined])
-
-
-def build_contract():
-    """prop_contract.glb: A.R.C.A. guild clipboard/parchment with wax seal & stamp, pivot Z=0, facing +Y."""
-    tl.clear_scene()
-    atlas = tl.load_atlas()
-    mats = tl.make_toy_materials(atlas)
-    parts = []
-
-    tilt = math.radians(-14.0)
-
-    bm_board = tl.bm_box((0.30, 0.028, 0.40), center=(0.0, 0.0, 0.21), rot_euler=(tilt, 0.0, 0.0))
-    parts.append(tl.create_part("Clipboard", bm_board, mats["matte"], "wood", bevel_width=0.012, bevel_segments=2))
-
-    bm_clip = tl.bm_box((0.14, 0.042, 0.055), center=(0.0, 0.055, 0.39), rot_euler=(tilt, 0.0, 0.0))
-    parts.append(tl.create_part("ClipBase", bm_clip, mats["metal"], "gold", bevel_width=0.010, bevel_segments=1))
-    bm_loop = tl.bm_torus(0.032, 0.010, major_segs=14, minor_segs=6, center=(0.0, 0.068, 0.43), rot_euler=(math.pi * 0.5 + tilt, 0.0, 0.0))
-    parts.append(tl.create_part("ClipLoop", bm_loop, mats["metal"], "gold", bevel_width=0.0, smooth=True))
-
-    bm_paper = tl.bm_box((0.25, 0.018, 0.34), center=(0.0, 0.020, 0.205), rot_euler=(tilt, 0.0, 0.0))
-    parts.append(tl.create_part("Parchment", bm_paper, mats["matte"], "cream_light", bevel_width=0.005, bevel_segments=1))
-
-    bm_curl = tl.bm_cylinder(0.024, 0.024, 0.255, segments=14, center=(0.0, 0.068, 0.042), rot_euler=(0.0, math.pi * 0.5, 0.0))
-    parts.append(tl.create_part("ScrollCurl", bm_curl, mats["matte"], "cream", bevel_width=0.0, smooth=True))
-
-    ny = math.cos(tilt)
-    nz = -math.sin(tilt)
-    for idx, (hz, w, h, key) in enumerate([
-        (0.315, 0.19, 0.036, "indigo_dark"),
-        (0.260, 0.19, 0.018, "wood_dark"),
-        (0.215, 0.19, 0.018, "wood_dark"),
-        (0.170, 0.13, 0.018, "wood_dark"),
-    ]):
-        dz = hz - 0.205
-        py = 0.020 - dz * math.sin(tilt) + 0.012 * ny
-        pz = 0.205 + dz * math.cos(tilt) + 0.012 * nz
-        bm_ln = tl.bm_box((w, 0.010, h), center=(-0.02 if idx == 3 else 0.0, py, pz), rot_euler=(tilt, 0.0, 0.0))
-        parts.append(tl.create_part(f"Line_{idx}", bm_ln, mats["matte"], key, bevel_width=0.002, bevel_segments=1))
-
-    dz_s = 0.095 - 0.205
-    sx = 0.068
-    sy = 0.020 - dz_s * math.sin(tilt) + 0.016 * ny
-    sz = 0.205 + dz_s * math.cos(tilt) + 0.016 * nz
-    bm_wax = tl.bm_cylinder(0.042, 0.038, 0.018, segments=16, center=(sx, sy, sz), rot_euler=(math.pi * 0.5 + tilt, 0.0, 0.0))
-    parts.append(tl.create_part("WaxSeal", bm_wax, mats["matte"], "promo_red", bevel_width=0.006, bevel_segments=1))
-    bm_wax_ring = tl.bm_torus(0.030, 0.008, major_segs=16, minor_segs=6, center=(sx, sy + 0.008 * ny, sz + 0.008 * nz), rot_euler=(math.pi * 0.5 + tilt, 0.0, 0.0))
-    parts.append(tl.create_part("WaxSealRim", bm_wax_ring, mats["matte"], "promo_red_dark", bevel_width=0.0, smooth=True))
-    for rx_off in (-0.014, 0.014):
-        bm_tail = tl.bm_box((0.016, 0.008, 0.055), center=(sx + rx_off, sy + 0.006, sz - 0.042), rot_euler=(tilt, 0.0, rx_off * 6.0))
-        parts.append(tl.create_part("SealRibbon", bm_tail, mats["matte"], "promo_red_dark", bevel_width=0.002, bevel_segments=1))
-
-    st_x, st_y, st_z = -0.11, 0.095, 0.03
-    prof_stamp = [
-        (0.001, 0.0),
-        (0.046, 0.0),
-        (0.046, 0.022),
-        (0.024, 0.045),
-        (0.020, 0.095),
-        (0.034, 0.125),
-        (0.026, 0.145),
-        (0.001, 0.150),
-    ]
-    bm_stamp = tl.bm_lathe(prof_stamp, segments=14, center=(st_x, st_y, st_z), rot_euler=(-0.15, 0.15, 0.0))
-    parts.append(tl.create_part("GuildStamp", bm_stamp, mats["matte"], "terracotta", bevel_width=0.0, smooth=True))
-
-    joined = tl.join_objects(parts, "Prop_Contract", max_tris=4200)
-    min_z = min(v.co.z for v in joined.data.vertices)
-    for v in joined.data.vertices:
-        v.co.z -= min_z
-    joined.data.update()
-    return tl.export_glb(os.path.join(tl.MODELS_DIR, "prop_contract.glb"), [joined])
-
-
-def build_altar():
-    """prop_altar.glb: stone/tile pedestal + SEPARATE mesh object 'rune_glow' with indigo emissive."""
-    tl.clear_scene()
-    atlas = tl.load_atlas()
-    mats = tl.make_toy_materials(atlas)
-    pedestal_parts = []
-    glow_parts = []
-
-    bm_base1 = tl.bm_box((0.96, 0.96, 0.14), center=(0.0, 0.0, 0.07))
-    pedestal_parts.append(tl.create_part("PlinthStep1", bm_base1, mats["matte"], "slate_dark", bevel_width=0.025, bevel_segments=2))
-
-    bm_base2 = tl.bm_box((0.78, 0.78, 0.14), center=(0.0, 0.0, 0.21))
-    pedestal_parts.append(tl.create_part("PlinthStep2", bm_base2, mats["matte"], "slate", bevel_width=0.022, bevel_segments=2))
-
-    bm_col = tl.bm_box((0.56, 0.56, 0.62), center=(0.0, 0.0, 0.59))
-    pedestal_parts.append(tl.create_part("PedestalCore", bm_col, mats["matte"], "slate", bevel_width=0.025, bevel_segments=2))
-
-    for sx in (-0.30, 0.30):
-        for sy in (-0.30, 0.30):
-            bm_pil = tl.bm_box((0.16, 0.16, 0.68), center=(sx, sy, 0.60))
-            pedestal_parts.append(tl.create_part("CornerPillar", bm_pil, mats["matte"], "slate_light", bevel_width=0.020, bevel_segments=2))
-
-    bm_top = tl.bm_box((0.88, 0.88, 0.14), center=(0.0, 0.0, 0.98))
-    pedestal_parts.append(tl.create_part("AltarTop", bm_top, mats["matte"], "slate_light", bevel_width=0.025, bevel_segments=2))
-
-    for sx in (-0.42, 0.42):
-        for sy in (-0.42, 0.42):
-            bm_trim = tl.bm_box((0.11, 0.11, 0.16), center=(sx, sy, 0.98))
-            pedestal_parts.append(tl.create_part("TopGoldCorner", bm_trim, mats["metal"], "gold", bevel_width=0.015, bevel_segments=1))
-
-    bm_med = tl.bm_cylinder(0.11, 0.11, 0.04, segments=16, center=(0.0, 0.29, 0.62), rot_euler=(math.pi * 0.5, 0.0, 0.0))
-    pedestal_parts.append(tl.create_part("FrontMedallion", bm_med, mats["metal"], "gold", bevel_width=0.008, bevel_segments=1))
-
-    bm_basin = tl.bm_cylinder(0.32, 0.32, 0.03, segments=20, center=(0.0, 0.0, 1.055))
-    pedestal_parts.append(tl.create_part("TopBasin", bm_basin, mats["matte"], "indigo_dark", bevel_width=0.008, bevel_segments=1))
-
-    bm_ring = tl.bm_torus(0.28, 0.022, major_segs=24, minor_segs=8, center=(0.0, 0.0, 1.072))
-    glow_parts.append(tl.create_part("RuneRing", bm_ring, mats["rune_indigo"], "indigo_light", bevel_width=0.0, smooth=True))
-
-    bm_inner = tl.bm_torus(0.14, 0.016, major_segs=20, minor_segs=8, center=(0.0, 0.0, 1.078))
-    glow_parts.append(tl.create_part("RuneInner", bm_inner, mats["rune_indigo"], "indigo_light", bevel_width=0.0, smooth=True))
-
-    bm_sig1 = tl.bm_box((0.09, 0.09, 0.09), center=(0.0, 0.0, 1.13), rot_euler=(0.785, 0.615, 0.0))
-    glow_parts.append(tl.create_part("RuneCrystal", bm_sig1, mats["rune_indigo"], "indigo_light", bevel_width=0.010, bevel_segments=1))
-
-    for ang in (0.0, math.pi * 0.5, math.pi, math.pi * 1.5):
-        rx = math.sin(ang) * 0.288
-        ry = math.cos(ang) * 0.288
-        bm_inlay = tl.bm_box((0.06, 0.022, 0.28), center=(rx, ry, 0.62), rot_euler=(0.0, 0.0, -ang))
-        glow_parts.append(tl.create_part("SideRuneInlay", bm_inlay, mats["rune_indigo"], "indigo_light", bevel_width=0.005, bevel_segments=1))
-
-    pedestal_obj = tl.join_objects(pedestal_parts, "AltarPedestal", max_tris=4200)
-    rune_glow_obj = tl.join_objects(glow_parts, "rune_glow", max_tris=4200)
-
-    min_z = min(v.co.z for v in pedestal_obj.data.vertices)
-    if abs(min_z) > 1e-5:
-        for obj in (pedestal_obj, rune_glow_obj):
-            for v in obj.data.vertices:
-                v.co.z -= min_z
-            obj.data.update()
-
-    return tl.export_glb(os.path.join(tl.MODELS_DIR, "prop_altar.glb"), [pedestal_obj, rune_glow_obj])
-
-
 def main():
     tw = build_winch()
     ts = build_broom_seat()
     th = build_arcane_horn()
     tb = build_bait_chicken()
-    tg = build_grimoire()
-    tc = build_contract()
-    ta = build_altar()
-    print(f"[PROPS DONE] tris: winch={tw}, seat={ts}, horn={th}, bait={tb}, grimoire={tg}, contract={tc}, altar={ta}")
+    print(f"[PROPS DONE] tris: winch={tw}, seat={ts}, horn={th}, bait={tb}")
 
 
 if __name__ == "__main__":

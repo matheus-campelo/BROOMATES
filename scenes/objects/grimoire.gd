@@ -7,10 +7,9 @@ extends SharedCrate
 ## Tree: Grimoire (RigidBody3D, layers grabbable_loot and winch_target, groups grabbable
 ##       and grimoire)
 ##       |- CollisionShape3D, HookPoint (Marker3D), Halo (MeshInstance3D)
-##       |- Halves (Node3D) > Left and Right (Node3D, hinged at the spine), each with
-##       |  Cover, Paper (MeshInstance3D), Corners (MultiMeshInstance3D) and Page (Label3D);
-##       |  on the Left, Emblem and EmblemRing (MeshInstance3D)
-##       '- Rescue (Node3D) > Balloon, Knot, Rope, Beacon (MeshInstance3D),
+##       |- Halves (prop_grimoire.glb) > Left and Right (Node3D, hinged at the spine), each
+##       |  with Page (Label3D), and Spine (Node3D)
+##       '- Rescue (prop_grimoire_rescue.glb) > Balloon, Rope, Beacon (MeshInstance3D),
 ##          Lamp (OmniLight3D), Clock (Label3D)
 
 const GROUP: StringName = &"grimoire"
@@ -21,6 +20,9 @@ const LAYERS: int = 8 | 256
 const OPEN_S: float = 0.32
 ## Closed, the spine is this far from the middle.
 const HALF_COVER_M: float = 0.25
+## Open, the spine lies this far under the faces of the pages.
+const SPINE_UNDER_M: float = 0.058
+const SHOW_M: float = 60.0
 ## Label3D drops a line that is empty or has only spaces. A word joiner is neither, and
 ## shows nothing.
 const GAP: String = "\n\u2060\n"
@@ -48,9 +50,10 @@ var _is_open: bool = false
 var _turning: Tween = null
 
 @onready var _economy: EconomyManagerNode = get_node(^"/root/EconomyManager")
-@onready var _closed_model: Node3D = $ClosedModel
+@onready var _halo: Node3D = $Halo
 @onready var _halves: Node3D = $Halves
 @onready var _left: Node3D = $Halves/Left
+@onready var _spine: Node3D = $Halves/Spine
 @onready var _left_page: Label3D = $Halves/Left/Page
 @onready var _right_page: Label3D = $Halves/Right/Page
 @onready var _rescue: Node3D = $Rescue
@@ -59,8 +62,8 @@ var _turning: Tween = null
 
 
 func _ready() -> void:
-	_closed_model.visible = true
-	_halves.visible = false
+	for part: Node3D in [_left, $Halves/Right as Node3D, _spine]:
+		MeshMerge.merge(part, [], SHOW_M)
 
 
 func write(book: Array[SpellData]) -> void:
@@ -136,18 +139,16 @@ func _turn_cover() -> void:
 	_is_open = opens
 	if _turning != null:
 		_turning.kill()
-	_closed_model.visible = not opens
-	if opens:
-		_halves.visible = true
 	_left_page.visible = true
 	_right_page.visible = true
+	_halo.visible = not opens  # its light would lie across the words
 	_turning = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(
 			Tween.EASE_OUT)
 	_turning.tween_property(_left, ^"rotation:z", 0.0 if opens else -PI, OPEN_S)
+	_turning.tween_property(_spine, ^"rotation:z", 0.0 if opens else -PI * 0.5, OPEN_S)
+	_turning.tween_property(_spine, ^"position:y", -SPINE_UNDER_M if opens else 0.0, OPEN_S)
 	_turning.tween_property(_halves, ^"position:x", 0.0 if opens else -HALF_COVER_M, OPEN_S)
 	if not opens:
 		_turning.chain().tween_callback(func() -> void:
 			_left_page.hide()
-			_right_page.hide()
-			_halves.hide()
-			_closed_model.show())
+			_right_page.hide())

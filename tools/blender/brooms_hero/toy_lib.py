@@ -296,6 +296,8 @@ def export_glb(filepath, objs):
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
         o.select_set(True)
+        if o.type != "MESH":
+            continue
         bpy.context.view_layer.objects.active = o
         bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
 
@@ -326,6 +328,22 @@ def bm_box(size, center=(0.0, 0.0, 0.0), rot_euler=(0.0, 0.0, 0.0)):
     mat_rot = Matrix.Rotation(rot_euler[2], 4, "Z") @ Matrix.Rotation(rot_euler[1], 4, "Y") @ Matrix.Rotation(rot_euler[0], 4, "X")
     mat_trans = Matrix.Translation(Vector(center))
     bmesh.ops.transform(bm, matrix=mat_trans @ mat_rot @ mat_scale, verts=bm.verts)
+    return bm
+
+
+def bm_prism(outline, z_bottom, z_top, center=(0.0, 0.0, 0.0), rot_euler=(0.0, 0.0, 0.0)):
+    """Raise a closed (x, y) outline, counterclockwise, from z_bottom to z_top."""
+    bm = bmesh.new()
+    low = [bm.verts.new((x, y, z_bottom)) for x, y in outline]
+    high = [bm.verts.new((x, y, z_top)) for x, y in outline]
+    bm.faces.new(list(reversed(low)))
+    bm.faces.new(high)
+    count = len(outline)
+    for i in range(count):
+        n = (i + 1) % count
+        bm.faces.new((low[i], low[n], high[n], high[i]))
+    mat_rot = Matrix.Rotation(rot_euler[2], 4, "Z") @ Matrix.Rotation(rot_euler[1], 4, "Y") @ Matrix.Rotation(rot_euler[0], 4, "X")
+    bmesh.ops.transform(bm, matrix=Matrix.Translation(Vector(center)) @ mat_rot, verts=bm.verts)
     return bm
 
 

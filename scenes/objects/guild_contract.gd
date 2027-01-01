@@ -6,11 +6,11 @@ extends Node3D
 ## the stamps of the night just sold (GDD 3.6): the first time it goes up after a sale it
 ## shows them, and from then on it turns over each time.
 ##
-## Tree: HandsController > GuildContract (Node3D, guild_contract.tscn)
+## Tree: HandsController > GuildContract (prop_contract.glb, guild_contract.tscn)
 ##       |- TopRod (MeshInstance3D)
-##       |- Sheet (Node3D, hangs from the rod) > Paper, Rim, BarBack, Bar (MeshInstance3D),
-##       |  Title, Night, Names, Coins, Sum (Label3D), Seal (Label3D); Back (Node3D) >
-##       |  Title, Stamp1..3 (Node3D), each with Plate, Name, Who
+##       |- Sheet (MeshInstance3D, hangs from the rod) > Bar (MeshInstance3D), Title, Night,
+##       |  Names, Coins, Sum, Seal (Label3D); Back (Node3D) > Title, Stamp1..3 (Node3D),
+##       |  each with Plate (prop_contract_stamp.glb), Name, Who
 ##       '- BottomRod (MeshInstance3D)
 
 const UNROLL_S: float = 0.28

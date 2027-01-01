@@ -269,7 +269,11 @@ REQUIRED_SUBNODES: dict[str, tuple[str, ...]] = {
     "prop_bait_chicken": ("Key",),
     "prop_winch": ("Drum", "Hook"),
     "prop_street_phone": ("Body", "Hood", "Handset"),
-    "prop_altar": ("rune_glow",),
+    "prop_altar": ("AltarPedestal", "rune_glow", "RuneRing", "Crystal", "Husk", "Beam", "Thread"),
+    "prop_grimoire": ("Left", "Right", "Spine"),
+    "prop_grimoire_rescue": ("Balloon", "Rope", "Beacon"),
+    "prop_contract": ("TopRod", "Sheet", "Bar", "BottomRod"),
+    "prop_contract_stamp": ("Stamp",),
     "trap_industrial_fan": ("Blades",),
     "crossing_balloon_chest": ("Chest", "Balloon"),
 }

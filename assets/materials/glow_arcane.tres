@@ -9,7 +9,7 @@ width = 4
 height = 64
 fill_to = Vector2(0, 0.5)
 
-;; Light of a CylinderMesh without caps: bright at the bottom, gone at the top.
+;; Light of a CylinderMesh without caps, or of a light_shaft() model: bright at the bottom, gone at the top.
 [resource]
 transparency = 1
 blend_mode = 1
