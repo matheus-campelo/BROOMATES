@@ -19,7 +19,7 @@
     Zero silencia o canal, não o microfone.
   - `[interface]`: `language` guarda `pt_BR` (padrão) ou `en` (§14).
   - `[graphics]`: `preset` guarda o nome da opção de `graphics_preset.gd` (padrão `MEDIUM`), não sua posição na lista.
-    `--preset=low` ou `--preset=medium` escolhe o valor inicial da cena sem gravá-lo.
+    `--preset=low`, `--preset=medium` ou `--preset=high` escolhe o valor inicial da cena sem gravá-lo.
   - `[camera]`: `sensitivity` multiplica o giro da câmera pelo mouse e pelo analógico direito (inteiro de 25 a 200%, padrão 100).
   - `[accessibility]`: `camera_shake` e `captions` são booleanos, ambos ligados por padrão.
     Desligar o tremor mantém a abertura do campo de visão no turbo.

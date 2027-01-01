@@ -424,6 +424,12 @@ msgstr "MEDIUM"
 msgid "Médio"
 msgstr "Medium"
 
+msgid "HIGH"
+msgstr "HIGH"
+
+msgid "Alto"
+msgstr "High"
+
 msgid "Convidar amigos"
 msgstr "Invite friends"
 

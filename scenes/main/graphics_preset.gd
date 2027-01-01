@@ -1,9 +1,9 @@
 extends Node3D
 ## Aplica o preset grafico completo (M0.1): Environment + sombra do sol
-## + AA + escala de renderizacao do viewport.
+## + AA + escala de renderizacao do viewport + qualidade de sombra e SSAO.
 ##
 ## AA UNICO (Onda 3): SMAA, declarado no project.godot. MSAA fica
-## DESLIGADO nos dois presets (custo de banda no Forward+ sem ganho
+## DESLIGADO em todos os presets (custo de banda no Forward+ sem ganho
 ## sobre o SMAA na silhueta toy) - nada de AA duplicado.
 ## MEDIUM (padrao): AgX + SSAO + fog (normal e volumetrica) + glow,
 ## sombra direcional PSSM4 ate 60 m, SMAA, escala 1.0.
@@ -11,6 +11,8 @@ extends Node3D
 ## desligados no Environment, sombra do sol desligada, SMAA desligado
 ## e escala 0.75 (meta 60 fps em PC medio, GDD §7). Nada de custo alto
 ## fica ligado "por fora" do preset.
+## HIGH: o MEDIUM com sombra do sol mais fina e macia e SSAO em resolucao
+## cheia, para placas acima da GPU alvo. Nada que mude draw calls.
 ##
 ## Uso: rodar com `-- --preset=low` ou trocar [member preset] no inspetor.
 ## Command-line presets override the saved one for this launch.
@@ -21,8 +23,8 @@ extends Node3D
 ## and the shadows darker, so the neons show. In a blackout the supermarket has no sun and
 ## hardly any sky (Blackout).
 
-enum Preset { MEDIUM, LOW }
-const NAMES: Dictionary[String, String] = {"LOW": "Baixo", "MEDIUM": "Médio"}
+enum Preset { LOW, MEDIUM, HIGH }
+const NAMES: Dictionary[String, String] = {"LOW": "Baixo", "MEDIUM": "Médio", "HIGH": "Alto"}
 
 enum Mood { WARM, COLD, MARKET, BLACKOUT }
 
@@ -50,7 +52,10 @@ const MEDIUM_AA: Viewport.ScreenSpaceAA = Viewport.SCREEN_SPACE_AA_SMAA
 const LOW_AA: Viewport.ScreenSpaceAA = Viewport.SCREEN_SPACE_AA_DISABLED
 const MEDIUM_SCALE: float = 1.0
 const LOW_SCALE: float = 0.75
-const MEDIUM_SHADOW_MAX_DISTANCE: float = 60.0
+const SHADOW_MAX_DISTANCE: float = 60.0
+const HIGH_SHADOW_ATLAS: int = 4096
+const HIGH_SHADOW_FILTER: RenderingServer.ShadowQuality = RenderingServer.SHADOW_QUALITY_SOFT_HIGH
+const HIGH_SSAO: RenderingServer.EnvironmentSSAOQuality = RenderingServer.ENV_SSAO_QUALITY_HIGH
 
 @export var preset: Preset = Preset.MEDIUM:
 	set(value):
@@ -124,7 +129,7 @@ func apply_preset(value: Preset) -> void:
 		_shine(SUNS[mood])
 		if not low:
 			_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
-			_sun.directional_shadow_max_distance = MEDIUM_SHADOW_MAX_DISTANCE
+			_sun.directional_shadow_max_distance = SHADOW_MAX_DISTANCE
 
 	var viewport: Viewport = get_viewport()
 	if viewport != null:
@@ -132,7 +137,27 @@ func apply_preset(value: Preset) -> void:
 		viewport.screen_space_aa = LOW_AA if low else MEDIUM_AA
 		viewport.scaling_3d_mode = Viewport.SCALING_3D_MODE_BILINEAR
 		viewport.scaling_3d_scale = LOW_SCALE if low else MEDIUM_SCALE
+	_refine(preset == Preset.HIGH)
 	_applying = false
+
+
+## These are the renderer's own, not of a scene: whatever is not high goes back to the
+## project's settings.
+func _refine(high: bool) -> void:
+	var shadows: String = "rendering/lights_and_shadows/directional_shadow/"
+	var ssao: String = "rendering/environment/ssao/"
+	RenderingServer.directional_shadow_atlas_set_size(HIGH_SHADOW_ATLAS if high
+			else int(ProjectSettings.get_setting_with_override(shadows + "size")),
+			bool(ProjectSettings.get_setting_with_override(shadows + "16_bits")))
+	RenderingServer.directional_soft_shadow_filter_set_quality(HIGH_SHADOW_FILTER if high
+			else int(ProjectSettings.get_setting_with_override(shadows + "soft_shadow_filter_quality")))
+	RenderingServer.environment_set_ssao_quality(
+			HIGH_SSAO if high else int(ProjectSettings.get_setting_with_override(ssao + "quality")),
+			false if high else bool(ProjectSettings.get_setting_with_override(ssao + "half_size")),
+			float(ProjectSettings.get_setting_with_override(ssao + "adaptive_target")),
+			int(ProjectSettings.get_setting_with_override(ssao + "blur_passes")),
+			float(ProjectSettings.get_setting_with_override(ssao + "fadeout_from")),
+			float(ProjectSettings.get_setting_with_override(ssao + "fadeout_to")))
 
 
 func _environment_now() -> Environment:
