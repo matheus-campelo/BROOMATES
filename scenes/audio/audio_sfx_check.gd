@@ -166,7 +166,11 @@ func _test_hat_bounce(world: Node3D) -> void:
 	for tick: int in 3:
 		await physics_frame
 	_check(not _heard.has(&"hat_bounce"), "and when the arena stops its fall to put it back")
-	await _wait_until(func() -> bool: return _heard.count(&"hat_bounce") >= 2, 4.0)
+	# Counted in physics ticks: a stalled frame uses up seconds of the clock and almost none of the fall.
+	for tick: int in Engine.physics_ticks_per_second * 4:
+		if _heard.count(&"hat_bounce") >= 2:
+			break
+		await physics_frame
 	_check(_heard.count(&"hat_bounce") >= 2, "the hat and the beard are heard hitting the ground")
 
 
