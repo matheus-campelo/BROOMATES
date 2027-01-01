@@ -54,12 +54,17 @@ mkdir -p "$work"
 # Keeps Godot from importing its own downloads and earlier builds.
 touch builds/.gdignore
 
+# Godot 4.7.2 fault: compiling the shaders of a scene, it logs this five times for each Label3D,
+# which is not in a tree yet. A project with one label and nothing else logs it, and the copy
+# is the same without it, so that one message is not a failed build.
+label_error='^ERROR: Condition "!is_inside_tree\(\)" is true\. Returning: Transform3D\(\)'
+
 run_godot() { # <log name> <command>...
   local log="$work/$1.log"
   shift
   "$@" >"$log" 2>&1 || { cat "$log"; fail "$*"; }
   # Godot can report a broken asset or script and still end with success.
-  if grep -E "^(SCRIPT )?ERROR:" "$log"; then
+  if sed -E "/$label_error/{N;/get_global_transform/d}" "$log" | grep -E "^(SCRIPT )?ERROR:"; then
     fail "$*"
   fi
 }
