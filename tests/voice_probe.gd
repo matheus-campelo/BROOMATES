@@ -80,6 +80,22 @@ func forge() -> void:
 			room().hear_sound.rpc_id(NetworkManagerNode.HOST_ID, PackedByteArray([sound, 0, 7, 1]))
 
 
+## Sends, in place of each sound of that game's sentence, one that Opus cannot read.
+@rpc("authority", "call_remote", "reliable")
+func garble(on: bool) -> void:
+	var mic: VoiceMicrophone = room().microphone
+	var from: Callable = room()._send if on else _send_garbled
+	var to: Callable = _send_garbled if on else room()._send
+	mic.packet_ready.disconnect(from)
+	mic.packet_ready.connect(to)
+
+
+func _send_garbled(packet: PackedByteArray) -> void:
+	if not TwoVoipPacket.is_control_packet(packet):
+		packet = packet.slice(0, TwoVoipPacket.CHUNK_SEQUENCE_PREFIX_SIZE) + PackedByteArray([0xff, 0xff])
+	room()._send(packet)
+
+
 ## The slots of the games that hear `slot`.
 func listeners(slot: int) -> Array[int]:
 	var found: Array[int] = []

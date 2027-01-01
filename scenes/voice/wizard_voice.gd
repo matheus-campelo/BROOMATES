@@ -8,7 +8,7 @@ extends AudioStreamPlayer3D
 ## Sound keeps coming, but the packet that opens the sentence never did.
 signal start_missing
 
-const TwoVoipSpeaker = preload("res://addons/twovoip/voiphelper/two_voip_speaker.gd")
+const VoiceSpeaker = preload("res://scenes/voice/voice_speaker.gd")
 const FRAME_SIZE: int = VoiceMicrophone.SAMPLE_RATE * VoiceMicrophone.FRAME_MSEC / 1000
 ## Twenty times a normal packet: anything longer is not a voice.
 const MAX_PACKET_BYTES: int = 1000
@@ -39,7 +39,7 @@ var _headless_sounds: int = 0
 var _loudness: PackedFloat32Array = []
 var _earliness: PackedInt32Array = []
 
-@onready var _speaker: TwoVoipSpeaker = $TwoVoipSpeaker
+@onready var _speaker: VoiceSpeaker = $TwoVoipSpeaker
 
 
 func _init() -> void:
@@ -74,6 +74,8 @@ func receive(packet: PackedByteArray) -> void:
 		return
 	if TwoVoipPacket.is_control_packet(packet):
 		_receive_control(packet)
+		return
+	if _speaker.refused:
 		return
 	_headless_sounds = 0 if _speaker.inopusstream else _headless_sounds + 1
 	if _headless_sounds == HEADLESS_LIMIT:
@@ -113,6 +115,7 @@ func _receive_control(packet: PackedByteArray) -> void:
 		# late packet while the arena loads would delay this player for good.
 		_speaker.source_clock_offset_bound_valid = false
 		_speaker.playout_timeline_base_offset_valid = false
+		_speaker.refused = false
 	_play(packet)
 
 

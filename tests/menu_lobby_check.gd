@@ -139,13 +139,17 @@ func _training_opens_the_arena() -> void:
 	var online: String = "res://scenes/main/online_world.tscn"
 	# Looked at once per frame, as the connection to friends is.
 	var frames: Array[bool] = []
+	var made: Dictionary[int, bool] = {}
 	await _until(func() -> bool:
+		made[IslandBuilder.ready_made.size()] = true
 		frames.append(ResourceLoader.has_cached("res://scenes/main/arena_base.tscn"))
 		return current_scene != null and current_scene.scene_file_path == online)
 	_equal([current_scene.scene_file_path, _mine.local_training], [online, true],
 			"training opens online_world in local training mode")
 	_equal(frames.count(true) > 1, true,
 			"the game goes on while it loads the arena (%d frames)" % frames.count(true))
+	_equal([made.size() > IslandLayout.MODULE_SCENES.size(), IslandBuilder.ready_made.size()], [true, 0],
+			"and while it makes the island, a module a frame, which the arena then takes")
 	_mine.leave_room()
 	await _until_menu()
 	_equal(_mine.local_training, false, "leaving training clears local_training")
