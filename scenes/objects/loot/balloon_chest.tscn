@@ -12,7 +12,7 @@ shape = SubResource("BoxShape3D_1")
 [node name="Model" parent="." instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.27, 0)
 
-[node name="Balloon" parent="Model" index="4"]
+[node name="Balloon" parent="Model" index="0"]
 visible = false
 
 [node name="Use" type="Node3D" parent="."]
@@ -23,16 +23,16 @@ mode = 1
 [node name="Model" parent="Use" instance=ExtResource("1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.48, 0)
 
-[node name="crossing_balloon_chest" parent="Use/Model" index="0"]
+[node name="crossing_balloon_chest" parent="Use/Model" index="1"]
 visible = false
 
-[node name="Whole" parent="Use/Model" index="1"]
+[node name="Scrap" parent="Use/Model" index="2"]
 visible = false
 
-[node name="Worn" parent="Use/Model" index="2"]
+[node name="Whole" parent="Use/Model" index="3"]
 visible = false
 
-[node name="Scrap" parent="Use/Model" index="3"]
+[node name="Worn" parent="Use/Model" index="4"]
 visible = false
 
 [editable path="Model"]

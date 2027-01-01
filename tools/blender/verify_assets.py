@@ -275,7 +275,7 @@ REQUIRED_SUBNODES: dict[str, tuple[str, ...]] = {
     "prop_contract": ("TopRod", "Sheet", "Bar", "BottomRod"),
     "prop_contract_stamp": ("Stamp",),
     "trap_industrial_fan": ("Blades",),
-    "crossing_balloon_chest": ("Chest", "Balloon"),
+    "crossing_balloon_chest": ("Balloon", "Whole", "Worn", "Scrap"),
 }
 
 

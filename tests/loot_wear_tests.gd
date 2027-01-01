@@ -6,7 +6,7 @@ extends RefCounted
 ## damaged and scrap at 0 %, with no more draw calls for the damage.
 
 const SHOW_M: float = 60.0
-## The chest of the crossing has no price tag and breaks into nothing else.
+## The chest of the crossing hangs in the sky, too far for a price to be read.
 const NO_TAG: StringName = &"balloon_chest"
 const NO_PRICE: Dictionary = {}
 
@@ -14,12 +14,11 @@ const NO_PRICE: Dictionary = {}
 ## The arguments of equal are (actual, expected, label).
 func run(tree: SceneTree, equal: Callable) -> void:
 	for kind: ItemData in NightPool.KINDS:
-		if kind.id == NO_TAG:
-			continue
 		var shape: Node3D = kind.mesh_scene.instantiate() as Node3D
-		var tag: Node = shape.get_node(^"Model").find_child("*_tier_tag", false)
-		equal.call((tag.get_meta(&"extras", NO_PRICE) as Dictionary).get("value"), kind.base_value,
-				"The tag of %s has its price" % kind.id)
+		if kind.id != NO_TAG:
+			var tag: Node = shape.get_node(^"Model").find_child("*_tier_tag", false)
+			equal.call((tag.get_meta(&"extras", NO_PRICE) as Dictionary).get("value"), kind.base_value,
+					"The tag of %s has its price" % kind.id)
 		tree.root.add_child(shape)
 		_test_looks(shape, kind.id, equal)
 		shape.free()
