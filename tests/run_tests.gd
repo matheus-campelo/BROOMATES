@@ -109,7 +109,7 @@ func _group_tumble_and_reattach(world: Node3D) -> void:
 
 func _group_hands_heavy(world: Node3D) -> void:
 	var interaction: WizardInteractionTests = WizardInteractionTests.new()
-	interaction.run_hands_heavy(world)
+	await interaction.run_hands_heavy(self, world)
 	_absorb(interaction.passed, interaction.failed)
 
 
