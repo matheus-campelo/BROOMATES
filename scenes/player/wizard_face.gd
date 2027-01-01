@@ -9,19 +9,15 @@ const MOUTH_O: StringName = &"mouth_o"
 const GRIMACE: StringName = &"effort_grimace"
 
 var _data: WizardLifeData = load(WizardLifeRig.LIFE_DATA_PATH) as WizardLifeData
-## The pieces of the model that bend for each expression: the beard only for the O.
-var _parts: Dictionary[StringName, Array] = {BLINK: [], MOUTH_O: [], GRIMACE: []}
+var _skeleton: Skeleton3D = null
 var _shown: Dictionary[StringName, float] = {BLINK: 0.0, MOUTH_O: 0.0, GRIMACE: 0.0}
 ## Counts down to the next blink, and below zero through it.
 var _blink_in: float = 0.0
 
 
 func _init(skeleton: Skeleton3D) -> void:
-	for part: MeshInstance3D in skeleton.find_children("*", "MeshInstance3D", false, false):
-		for shape: StringName in _parts:
-			if part.find_blend_shape_by_name(shape) >= 0:
-				_parts[shape].append(part)
-	if _parts[BLINK].is_empty():
+	_skeleton = skeleton
+	if _parts_with(BLINK).is_empty():
 		push_error("The wizard's model has no face to move (shape key '%s')" % BLINK)
 	_plan_blink()
 
@@ -54,5 +50,11 @@ func _show(shape: StringName, weight: float) -> void:
 	if weight == _shown[shape]:
 		return
 	_shown[shape] = weight
-	for part: MeshInstance3D in _parts[shape]:
+	for part: MeshInstance3D in _parts_with(shape):
 		part.set_blend_shape_value(part.find_blend_shape_by_name(shape), weight)
+
+
+## Looked up each time, for the beard, which makes way for the O, can be changed for another.
+func _parts_with(shape: StringName) -> Array[Node]:
+	return _skeleton.find_children("*", "MeshInstance3D", true, false).filter(
+			func(part: MeshInstance3D) -> bool: return part.find_blend_shape_by_name(shape) >= 0)

@@ -114,10 +114,11 @@ static func _collect(node: Node, keep: Array[Node3D], looks: Dictionary[Material
 			(looks.get_or_add(look, []) as Array).append(piece)
 
 
-## None of one that has to stay: with something under it, bent by bones, or with a shader.
+## None of one that has to stay: with something under it, bent (bones, shape keys) or with a shader.
 static func _pieces_of(node: MeshInstance3D) -> Array[Piece]:
 	var pieces: Array[Piece] = []
-	if node == null or node.get_child_count() > 0 or node.skin != null \
+	if node == null or node.get_child_count() > 0 \
+			or node.skin != null or node.get_blend_shape_count() > 0 \
 			or not (node.mesh is PrimitiveMesh or node.mesh is ArrayMesh):
 		return pieces
 	for surface: int in node.mesh.get_surface_count():

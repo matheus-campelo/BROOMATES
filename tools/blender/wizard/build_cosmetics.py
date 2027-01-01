@@ -88,7 +88,21 @@ def create_mesh_object(name, bm, mat_matte, mat_metal):
     return obj
 
 
-def finalize_and_export(objs, out_name):
+def make_way_for_the_mouth(obj):
+    """A fall lifts the beard by as much as 33 degrees, which brings its lower half before the
+    mouth: this shape key, which wizard_face.gd sets with the O, holds that half under it.
+    Down and back in the beard's own axes, for down alone points forward once it is lifted."""
+    obj.shape_key_add(name="Basis", from_mix=False)
+    key = obj.shape_key_add(name="mouth_o", from_mix=False)
+    for point in key.data:
+        low = min(max((-0.05 - point.co.z) / 0.06, 0.0), 1.0)
+        point.co.x *= 1.0 + 0.3 * low
+        point.co.y -= 0.15 * low
+        point.co.z -= 0.12 * low
+    key.value = 0.0
+
+
+def finalize_and_export(objs, out_name, shape=None):
     if not isinstance(objs, list):
         objs = [objs]
     bpy.ops.object.select_all(action='DESELECT')
@@ -107,6 +121,8 @@ def finalize_and_export(objs, out_name):
         total_tris += tris
         if tris > 2500:
             raise RuntimeError(f"{out_name} sub-mesh {obj.name} exceeded 2500 tris: {tris}")
+        if shape is not None:
+            shape(obj)
 
     bpy.ops.object.select_all(action='DESELECT')
     for obj in objs:
@@ -118,7 +134,7 @@ def finalize_and_export(objs, out_name):
         filepath=out_path,
         export_format='GLB',
         use_selection=True,
-        export_apply=True,
+        export_apply=False,  # its modifiers are applied above, and with True no shape key gets out
         export_yup=True,
         export_normals=True,
         export_materials='EXPORT',
@@ -750,7 +766,7 @@ def build_beard_mustache():
     set_uv_patch(bm, gf, UV_WOOD_DARK, mat_index=0)
 
     obj = create_mesh_object("cosmetic_beard_mustache", bm, mat_matte, mat_metal)
-    finalize_and_export(obj, "cosmetic_beard_mustache.glb")
+    finalize_and_export(obj, "cosmetic_beard_mustache.glb", make_way_for_the_mouth)
 
 
 # ==============================================================================
@@ -843,7 +859,7 @@ def build_beard_braided():
     set_uv_patch(bm, chf, UV_CREAM_BASE, mat_index=0)
 
     obj = create_mesh_object("cosmetic_beard_braided", bm, mat_matte, mat_metal)
-    finalize_and_export(obj, "cosmetic_beard_braided.glb")
+    finalize_and_export(obj, "cosmetic_beard_braided.glb", make_way_for_the_mouth)
 
 
 def main():

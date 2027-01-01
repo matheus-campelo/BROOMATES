@@ -37,7 +37,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - **Etiqueta de preço do loot (M4.3a):** os números são malha, e quem os desenha é `tools/blender/loot_props/build_tier_tags.py`, a partir do `base_value` do `.tres`.
     Preço novo pede o script de novo. `tests/loot_wear_tests.gd` reprova uma etiqueta com outro valor.
   - A cena continua editada peça por peça. Colisores, `Marker3D` e `module_connectors` não mudam.
-  - Ficam de fora, com tudo o que têm dentro: nó com script, `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com ossos ou com `ShaderMaterial` também, porque vários shaders leem a posição dela. A exceção é o `glass_stylized.tres` (M3.2), que só lê para onde a face aponta: os vidros de um módulo viram uma malha.
+  - Ficam de fora, com tudo o que têm dentro: nó com script, `Area3D`, corpo que não é `StaticBody3D`, nó invisível e o que vier em `exceto`. Peça com ossos, com shape key ou com `ShaderMaterial` também, porque a malha junta perderia o que dobra e vários shaders leem a posição dela. A exceção é o `glass_stylized.tres` (M3.2), que só lê para onde a face aponta: os vidros de um módulo viram uma malha.
   - Vidro junto some a mais de 120 m (`GLASS_SHOW_M`), quando não há outro `alcance`. Da Ilha-Base, a 330 m, ninguém o distingue, e ele custaria uma chamada por módulo. As poças de ácido e os altares somem a 90 m, e a sombra de um altar a 30 m.
   - Peça que um script ou um `RemoteTransform3D` move, esconde ou troca de material tem de estar em `exceto`, senão deixa de existir.
   - `BoxMesh` sai com as quinas arredondadas em 16 % do lado menor, até 5 cm. Caixa com mais de 12 m, ou com quina de menos de 8 mm, fica como está.
@@ -73,7 +73,8 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Rosto do mago (M4.1c):** `WizardFace` mexe nas shape keys `blink`, `mouth_o` e `effort_grimace` de `eyes`, `nose_mouth` e `head`.
   Quem chama `WizardVisual.update_animation` já dá o rosto, então cada computador vê o rosto de todos os magos.
   A boca em "O" (tombo, ou queda a mais de `face_fall_mps`) vence a careta do item pesado, e as duas vencem o piscar.
-  A barba do modelo também tem `mouth_o`: sem ela, a barba que sobe na queda taparia a boca.
+  A barba do modelo e as barbas de usar (`cosmetic_beard_braided.glb` e `cosmetic_beard_mustache.glb`) também têm `mouth_o`: sem ela, a barba que sobe na queda taparia a boca.
+  Barba nova precisa dessa shape key; o `WizardFace` acha sozinho qualquer peça do esqueleto que a tenha.
   Os tempos ficam em `data/animation/wizard_life.tres`.
 - **Chapéu de cada jogador (M4.1c):** o chapéu do modelo tem quatro silhuetas, para contar quem é quem sem a cor.
   P1 tem a ponta caída com a estrela pendurada, P2 a agulha alta, P3 o chapéu largo e baixo, P4 a aba enrolada.

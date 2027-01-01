@@ -27,7 +27,8 @@ func run(tree: SceneTree, world: Node3D) -> void:
 	_visual = _wizard.get_node(^"VisualRoot") as WizardVisual
 	_test_blink()
 	await _test_heavy(world)
-	await _test_fall()
+	for beard: String in ["", "short_braid", "curled_moustache"]:
+		await _test_fall(beard)
 	await _test_tumble()
 	_test_hats_apart()
 	await _test_no_drift(world, null, null)
@@ -63,15 +64,19 @@ func _test_heavy(world: Node3D) -> void:
 	_assert_true(_face()[2] == 0.0, "Without the crate the grimace goes")
 
 
-func _test_fall() -> void:
+func _test_fall(bought_beard: String) -> void:
+	_visual.wear(&"beard", null if bought_beard.is_empty()
+			else load("res://data/cosmetics/%s.tres" % bought_beard) as CosmeticData)
 	# High enough to fall fast, too low for the landing to be a tumble (fall_tumble_speed).
 	_wizard.global_position.y += 2.5
 	await _wait(0.4)
 	_assert_true(not _wizard.is_on_floor(), "The wizard is still in the air")
 	_assert_face([0.0, 1.0, 0.0], "A fall opens the mouth in an O")
-	var beard: MeshInstance3D = _visual.get_skeleton().get_node(^"beard") as MeshInstance3D
-	_assert_true(beard.get_blend_shape_value(beard.find_blend_shape_by_name(&"mouth_o")) == 1.0,
-			"The beard that flies up makes way for the mouth")
+	var making_way: Array[Node] = _visual.get_skeleton().find_children("*", "MeshInstance3D", true, false).filter(
+			func(part: MeshInstance3D) -> bool:
+				var shape: int = part.find_blend_shape_by_name(&"mouth_o")
+				return part.is_visible_in_tree() and shape >= 0 and part.get_blend_shape_value(shape) == 1.0)
+	_assert_true(making_way.size() == 4, "The eyes, the mouth, the head and the beard (%s) make the O" % bought_beard)
 	await _wait(1.5)
 	_assert_true(_wizard.is_on_floor() and _face()[1] == 0.0, "On the ground the mouth shuts again")
 
