@@ -189,7 +189,8 @@ O áudio é o do two-voip v7.0.2 com os ajustes da §7.1: Opus mono a 48 kHz, qu
 - **Na sala:** todos soam como a 2,2 m e bem à frente, sem distância nem lado. É a distância entre dois vizinhos no começo da partida, então o volume não salta na passagem. Quem ainda não tem mago na arena é ouvido assim também.
 - **Na partida:** o `ArenaVoice` (`scenes/voice/arena_voice.tscn`, em `scenes/main/online_world.tscn`) põe cada voz no mago dela, e cuida do abismo e do painel. O painel e o do orelhão (§12.1) são `SidePanel` (`scenes/main/side_panel.gd`): escolhas num canto da tela, com a partida correndo atrás e os controles do mago quietos.
 - **Distância:** é a dos dois magos, não a da câmera, que fica metros atrás. A direção é a de quem fala na tela. `unit_size` 6 e `max_distance` 40, no bus `Voice`: a partir de 40 m, silêncio.
-- **Abismo:** o microfone fecha quando o mago está em `GreyboxArena.is_in_abyss` (§7.6) e reabre quando o host o devolve. A bordo da vassoura ninguém está caindo, por mais baixo que ela voe.
+- **Abismo:** o microfone fecha quando o mago está em `GreyboxArena.is_in_abyss` (§7.6) e reabre quando o host o devolve. Quem ouve também cala na hora a voz desse mago (`WizardVoice.cut`), para o som que ainda vinha a caminho não passar. A bordo da vassoura ninguém está caindo, por mais baixo que ela voe.
+- **Eco:** a voz toca no bus do lugar de quem fala (`AcousticZone.voice_bus_at`, §5.2). O `WizardVoice` não olha áreas (`area_mask` 0), porque o nó dele não fica onde o mago está.
 - **Microfone aberto por padrão:** a detecção de voz do two-voip abre a transmissão. No modo de segurar para falar, só `voice_ptt` abre.
 - **Microfone que não funciona:** se o aparelho não abre ou fica 2 s sem entregar som, o painel diz o que conferir. No Windows, um botão abre a tela de permissão do sistema. Quando a janela do jogo volta a ter foco, ele tenta abrir de novo.
 - **Atraso que se acumula:** uma frase que começou atrasada continuaria atrasada até o fim. Se no último segundo todos os sons chegaram com mais de 60 ms de folga, o resto toca um pouco mais rápido (até 1,08×) até recuperar.
@@ -744,10 +745,10 @@ Nada delas trafega: cada computador as tira do que já sabe.
 - **`RadioFenda`** (`scenes/world/radio_fenda.gd`), de `online_world.tscn`, fala pelos dois `radios` (§3), um na Ilha-Base e um no estacionamento.
   Perto deles, a até 12 m, a música do jogo toca devagar e desafinada, como em elevador.
 - **A placa de cada rádio** mostra o último aviso: em casa, um dos cinco recados da A.R.C.A., um por noite, ou o da Expedição Diária quando o grupo a escolhe; na viagem, os modificadores da rota; no fim, o fechamento.
-- **Anúncios:** na saída da vassoura, o `announcement` de cada modificador da rota (§4), um a cada 6 s; e, com 60 s de tempestade pela frente, o fechamento da loja.
-  O fechamento passa na frente, e o que faltava da rota vem depois dele. Voltar para casa cala o resto.
+- **Anúncios:** na saída da vassoura, o `announcement` de cada modificador da rota (§4), um a cada 6 s; e o último minuto da tempestade: o fechamento da loja aos 60 s, depois aos 30, aos 10 e aos 0 (`COUNTDOWN`).
+  A contagem passa na frente, e o que faltava da rota vem depois dela. Voltar para casa cala o resto.
   Cada um toca o ding-dong e a voz de alto-falante para todos, onde estiverem, e vira legenda sem seta (§7.8).
-  Quem entra no meio da viagem ouve os da rota ao chegar, só depois de o host contar qual é, e no último minuto encontra o fechamento já na placa.
+  Quem entra no meio da viagem ouve os da rota ao chegar, só depois de o host contar qual é, e no último minuto encontra a contagem já na placa.
 - **Modificador novo** precisa do seu `announcement`, em duas linhas curtas.
 - **`PostIt`** (`scenes/world/post_it.tscn`): um papel na parede com `words`, assinado pelo Barnabé, Turma 42.
   Há três: em cima da balança da venda (o livro com três magias do mesmo tema), na câmara fria (o Manequim) e nos caixas (a gangorra).

@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="2_altar"]
 [ext_resource type="Resource" path="res://data/spells/unstable_levitation.tres" id="3_spell"]
 [ext_resource type="PackedScene" path="res://scenes/world/post_it.tscn" id="4_post_it"]
+[ext_resource type="PackedScene" path="res://scenes/world/acoustic_zone.tscn" id="acoustic_zone"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(16, 0.4, 16)
@@ -374,3 +375,6 @@ surface_material_override/0 = ExtResource("m_triplanar_palette")
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
 [editable path="Visual"]
+
+[node name="AcousticZone" parent="." instance=ExtResource("acoustic_zone")]
+place = 1

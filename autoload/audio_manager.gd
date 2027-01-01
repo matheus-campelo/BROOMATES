@@ -172,6 +172,7 @@ func _takes_of(recipe: SfxRecipeData) -> AudioStreamRandomizer:
 func _new_voice() -> AudioStreamPlayer3D:
 	var voice: AudioStreamPlayer3D = AudioStreamPlayer3D.new()
 	voice.bus = &"SFX"
+	voice.area_mask = AcousticZone.LAYER
 	voice.unit_size = 4.0
 	voice.max_distance = REACH_M
 	voice.max_db = 0.0

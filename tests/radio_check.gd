@@ -1,6 +1,6 @@
 extends NightCheck # order: 70 # green: ^RADIO SUMMARY: [1-9][0-9]* passed, 0 failed
-## A night with Rádio Fenda FM on: its boards at home, what it announces on the way and before
-## the storm, in captions too, and Barnabé's notes on the walls.
+## A night with Rádio Fenda FM on: its boards at home, what it announces on the way and in the
+## last minute before the storm (also docs/PROGRESS.md M4.7a, issue 84), in captions too, and Barnabé's notes on the walls.
 ## Intent: docs/GDD.md 1.2.1, "anúncios burocráticos curtos (com legendas) que sinalizam
 ## relógio e modificadores" and "dicas curtas escritas à mão na Câmara Fria, nos caixas e na
 ## Balança Arcana", and docs/CONTRACTS.md 7.16.
@@ -29,6 +29,7 @@ func _run() -> void:
 	await _it_announces_the_route()
 	await _it_announces_the_closing()
 	await _the_closing_goes_first_and_takes_nothing_away()
+	await _it_counts_the_last_seconds()
 	_all_its_words_fit_on_the_board()
 	_the_notes_can_be_read()
 	await _close_island("RADIO")
@@ -97,6 +98,24 @@ func _enters(seconds_left: float, tell: Callable) -> void:
 	await _until(func() -> bool: return _heard.size() == 3, NEXT_S * 2.0)
 
 
+## The clock of the host, second by second: the marks of the last minute and one between.
+## A new night first, or the clock of the one before would still be ticking.
+func _it_counts_the_last_seconds() -> void:
+	_game.start_night(1, 1)
+	_heard.clear()
+	for seconds: int in [30, 30, 29]:
+		_game.share_storm(seconds)
+	await _ticks(3)
+	_equal([_heard.size(), "30 segundos" in _news()], [1, true], "30 seconds from the storm, once")
+	_game.share_storm(10)
+	await _ticks(3)
+	_equal([_heard.size(), "10 segundos" in _news()], [2, true], "then at 10")
+	_game.share_storm(0)
+	await _ticks(3)
+	_equal([_heard.size(), "Loja fechada" in _news(), _heard[-1] == _news()], [3, true, true],
+			"and when it arrives")
+
+
 func _words_of_the_route() -> Array:
 	return RISKY.map(func(id: StringName) -> String:
 		return (load("res://data/modifiers/%s.tres" % id) as RouteModifierData).announcement)
@@ -104,7 +123,7 @@ func _words_of_the_route() -> Array:
 
 ## The two longest of a route are together on it.
 func _all_its_words_fit_on_the_board() -> void:
-	var all: Array = RadioFenda.AT_HOME + [RadioFenda.DAILY, RadioFenda.CLOSING]
+	var all: Array = RadioFenda.AT_HOME + [RadioFenda.DAILY] + RadioFenda.COUNTDOWN.values()
 	for one: RouteModifierData in RouteChoice.MODIFIERS:
 		for other: RouteModifierData in RouteChoice.MODIFIERS:
 			all.append(one.announcement + "\n" + other.announcement)

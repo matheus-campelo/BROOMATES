@@ -1,8 +1,8 @@
 class_name ArenaVoice
 extends Node
-## In the arena a voice comes from its wizard: by distance, cut off in the abyss, and
-## seen on the hat and beard (CONTRACTS 7.4). Whoever is not in the arena yet is heard
-## as in the lobby.
+## In the arena a voice comes from its wizard: by distance, with the echo of the place it
+## is in, cut off in the abyss, and seen on the hat and beard (CONTRACTS 7.4). Whoever is
+## not in the arena yet is heard as in the lobby.
 ##
 ## Tree: ArenaVoice (arena_voice.tscn, in online_world.tscn)
 ##       '- Screen (FittedLayer) > Hud (VoiceHud), Panel (VoicePanel)
@@ -26,12 +26,14 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_voice.microphone.falling = false
+	for voice: WizardVoice in _voice.voices.values():
+		voice.bus = AcousticZone.OPEN_AIR_VOICE_BUS
+		voice.cut = false
 
 
 func _process(_delta: float) -> void:
 	_voice.microphone.held = _input.voice_ptt_held
-	_voice.microphone.falling = (_arena.is_in_abyss(_wizard.global_position)
-			and not _wizard.is_seated())
+	_voice.microphone.falling = _is_falling(_wizard)
 	_shake.loudness = _voice.microphone.sent_level()
 	for peer_id: int in _voice.voices:
 		var wizard: RemoteWizard = _crew.wizard_of(peer_id) as RemoteWizard
@@ -53,5 +55,12 @@ func _unhandled_input(event: InputEvent) -> void:
 func _speak_as(wizard: RemoteWizard, voice: WizardVoice) -> void:
 	voice.sound_from(get_viewport().get_camera_3d(), wizard.global_position,
 			wizard.global_position.distance_to(_wizard.global_position))
+	voice.bus = AcousticZone.voice_bus_at(get_tree(), wizard.global_position)
+	voice.cut = _is_falling(wizard)
 	wizard.shake(voice.level())
 	wizard.show_talking(voice.is_talking())
+
+
+## Aboard, nobody is falling however low the broom flies.
+func _is_falling(wizard: CharacterBody3D) -> bool:
+	return _arena.is_in_abyss(wizard.global_position) and not wizard.call(&"is_seated")

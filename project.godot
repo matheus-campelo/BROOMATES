@@ -402,6 +402,7 @@ p2_camera_down={
 3d_physics/layer_9="winch_target"
 3d_physics/layer_10="vision_occluder"
 3d_physics/layer_11="metal_magnetic"
+3d_physics/layer_12="acoustic_zone"
 
 [navigation]
 

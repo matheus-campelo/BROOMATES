@@ -13,7 +13,8 @@
 | 9 | `winch_target` | Alvos válidos de engate do guincho (baús de balão, âncoras, loot pesado, mago de paraquedas aberto, §7.6). Quem pega um alvo na mão ou guarda no cesto o tira desta layer; o `Marker3D` `HookPoint` do alvo, se houver, é onde o gancho prende |
 | 10 | `vision_occluder` | Geometria opaca usada no raycast de LOS da cabeça do mago (Manequim) |
 | 11 | `metal_magnetic` | Objetos metálicos soltos que o **Ímã Caótico** puxa (§7.9): loot com `is_metal`, carrinhos e minas. Quem pega um deles na mão ou guarda no cesto o tira desta layer, como na 9 |
-| 12–16 | *(reservado)* | Não utilizar sem atualizar este documento |
+| 12 | `acoustic_zone` | Zonas de eco dos módulos (`AcousticZone`, §5.2). Só os sons do mundo a olham, pela `area_mask` |
+| 13–16 | *(reservado)* | Não utilizar sem atualizar este documento |
 
 ### Matriz de Colisão Recomendada (Collision Mask)
 

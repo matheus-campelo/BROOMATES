@@ -2,7 +2,7 @@ class_name WizardVoice
 extends AudioStreamPlayer3D
 ## The voice of another player, heard from where sound_from says.
 ##
-## Tree: WizardVoice (AudioStreamPlayer3D, bus Voice)
+## Tree: WizardVoice (AudioStreamPlayer3D, bus Voice or the one of an AcousticZone)
 ##       '- TwoVoipSpeaker (two_voip_speaker.tscn)
 
 ## Sound keeps coming, but the packet that opens the sentence never did.
@@ -13,6 +13,8 @@ const FRAME_SIZE: int = VoiceMicrophone.SAMPLE_RATE * VoiceMicrophone.FRAME_MSEC
 ## Twenty times a normal packet: anything longer is not a voice.
 const MAX_PACKET_BYTES: int = 1000
 const CONTROLS_REMEMBERED: int = 8
+## Nothing of a voice that is cut comes through.
+const CUT_DB: float = -80.0
 ## Loudest a voice gets close by, at volume 1.
 const CLOSE_DB: float = 3.0
 const HEADLESS_LIMIT: int = 10
@@ -28,6 +30,8 @@ var slot: int = 0
 var person: String
 ## 1 is as sent, 2 is the loudest, 0 is silent.
 var volume: float = 1.0: set = set_volume
+## Its wizard is falling into the abyss. What was still on the way is not heard either.
+var cut: bool = false: set = set_cut
 
 var _controls: Array[PackedByteArray] = []
 var _headless_sounds: int = 0
@@ -44,7 +48,17 @@ func _init() -> void:
 
 func set_volume(ratio: float) -> void:
 	volume = clampf(ratio, 0.0, 2.0)
-	volume_db = linear_to_db(volume)
+	_apply_volume()
+
+
+func set_cut(is_cut: bool) -> void:
+	cut = is_cut
+	_apply_volume()
+
+
+## Godot ramps a new volume over one buffer of the mix, so a cut does not click.
+func _apply_volume() -> void:
+	volume_db = CUT_DB if cut else linear_to_db(volume)
 	max_db = CLOSE_DB + volume_db  # or a close voice would not change
 
 
