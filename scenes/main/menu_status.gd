@@ -38,7 +38,7 @@ func explain(net: NetworkManagerNode, audio: AudioManagerNode) -> void:
 		return
 	var reason: String = REASONS[net.last_error]
 	if net.last_error == NetworkManagerNode.ERROR_WRONG_VERSION:
-		reason = reason % [net.door.host_version, net.door.version]
+		reason = tr(reason) % [net.door.host_version, net.door.version]
 	elif net.last_error == NetworkManagerNode.ERROR_CANNOT_HOST and net.transport.uses_invites():
 		reason = STEAM_LOST
 	say(reason, HudTheme.CORAL)

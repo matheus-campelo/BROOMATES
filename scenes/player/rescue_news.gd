@@ -35,17 +35,17 @@ func announce(wizard: CharacterBody3D, before: RescueSync.Fall, fall: RescueSync
 				return  # let go by the winch, and falling again
 			_audio.play_at(&"chute_open", wizard.global_position)
 			if wizard != _wizard:
-				_hud.show_news("%s caiu · mire o guincho no chapéu" % _name_of(wizard))
+				_hud.show_news(tr("%s caiu · mire o guincho no chapéu") % _name_of(wizard))
 		RescueSync.Fall.HOISTED:
-			_hud.show_news("%s: içado de graça" % _name_of(wizard))
+			_hud.show_news(tr("%s: içado de graça") % _name_of(wizard))
 		RescueSync.Fall.RESCUED:
-			var words: String = "%s: resgate %s" % [_name_of(wizard),
-					"de −%d moedas" % price if price > 0 else FREE]
+			var words: String = tr("%s: resgate %s") % [_name_of(wizard),
+					tr("de −%d moedas") % price if price > 0 else tr(FREE)]
 			var left: RigidBody3D = CarryHands.of(wizard).get_held_body()
 			if left is Grimoire:
-				words += " · o Grimório ficou para trás"
+				words += tr(" · o Grimório ficou para trás")
 			elif left != null:
-				words += " · a carga ficou para trás, −%d%%" % roundi(RescueSync.ITEM_LOSS * 100.0)
+				words += tr(" · a carga ficou para trás, −%d%%") % roundi(RescueSync.ITEM_LOSS * 100.0)
 			_hud.show_news(words)
 
 
@@ -56,9 +56,9 @@ func call_out(wizard: CharacterBody3D) -> void:
 	_audio.play_at(&"ping_call", wizard.global_position)
 	_vfx.play_ring_glow_at(WinchAim.hook_point(wizard), 1.2)
 	if wizard != _wizard:
-		_hud.show_news("%s está chamando · mire o guincho no chapéu" % _name_of(wizard))
+		_hud.show_news(tr("%s está chamando · mire o guincho no chapéu") % _name_of(wizard))
 	else:
-		_hud.show_news("Você chamou os amigos")
+		_hud.show_news(tr("Você chamou os amigos"))
 
 
 ## The lines under the player's own fall, and the dark at the end of it.
@@ -67,17 +67,18 @@ func tell_faller(fall: RescueSync.Fall, seconds: float, price: int) -> void:
 	var lines: PackedStringArray = ["", ""]
 	match fall:
 		RescueSync.Fall.GLIDING when price > 0:
-			lines = ["[{ping_wheel}] Chamar os amigos · o guincho te iça de graça",
-					"Sem guincho, resgate em %d s por %d moedas" % [left_s, price]]
+			lines = [tr("[{ping_wheel}] Chamar os amigos · o guincho te iça de graça"),
+					tr("Sem guincho, resgate em %d s por %d moedas") % [left_s, price]]
 		RescueSync.Fall.HOOKED:
-			lines = ["O guincho te pegou · içar é de graça", ""]
+			lines = [tr("O guincho te pegou · içar é de graça"), ""]
 		RescueSync.Fall.GLIDING, RescueSync.Fall.LOST:
-			lines = ["Resgate em %d s · %s" % [
-					left_s, "−%d moedas" % price if price > 0 else FREE], ""]
+			lines = [tr("Resgate em %d s · %s") % [
+					left_s, tr("−%d moedas") % price if price > 0 else tr(FREE)], ""]
 	(_arena.prompts as CrewPrompts).fall_lines = lines
 	_hud.set_darkness(inverse_lerp(RescueSync.GLIDE_SEC, RescueSync.RESCUE_SEC, seconds)
 			if fall == RescueSync.Fall.LOST else 0.0)
 
 
 func _name_of(wizard: CharacterBody3D) -> String:
-	return (wizard as RemoteWizard).title() if wizard is RemoteWizard else "Você"
+	return (wizard as RemoteWizard).title() if wizard is RemoteWizard \
+			else String(TranslationServer.translate("Você"))

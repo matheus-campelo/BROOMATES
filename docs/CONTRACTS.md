@@ -22,3 +22,4 @@ Each section is its own file, so a change edits that section and not this index.
 - [11. Export e Build](contracts/11-export.md)
 - [12. Arena Greybox M0 (`GreyboxArena`, M0.4)](contracts/12-greybox-arena.md)
 - [13. Merge, Git LFS e Verdade do `PROGRESS.md`](contracts/13-merge-and-lfs.md)
+- [14. Text and languages](contracts/14-text.md)

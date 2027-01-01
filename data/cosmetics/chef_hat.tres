@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"chef_hat"
 display_name = "Chapéu de chef"
+called = "este chapéu"
 slot = &"hat"
 cost = 90
 mesh_scene = ExtResource("2")

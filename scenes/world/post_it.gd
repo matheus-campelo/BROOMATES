@@ -9,4 +9,4 @@ const SIGNED: String = "\nBarnabé, T. 42"
 @export_multiline var words: String:
 	set(value):
 		words = value
-		body = words + SIGNED
+		body = tr(words) + tr(SIGNED)

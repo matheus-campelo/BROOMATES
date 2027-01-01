@@ -96,7 +96,8 @@ func _follow_route() -> void:
 		var words: Array = _told.map(func(modifier: RouteModifierData) -> String:
 			return modifier.announcement)
 		if not _is_counting:
-			_show("\n".join(words))
+			_show("
+".join(words.map(func(line: String) -> String: return tr(line))))
 		_waiting.append_array(words)
 		if _announcing == null or not _announcing.is_running():
 			_announce()

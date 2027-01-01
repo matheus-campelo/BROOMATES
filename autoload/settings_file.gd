@@ -13,6 +13,11 @@ const BUSES: Dictionary[StringName, String] = {
 	&"Music": "Música", &"UI": "Interface", &"Voice": "Vozes",
 }
 const SIZES: Dictionary[int, String] = {24: "Normal", 32: "Grande", 40: "Maior"}
+## By locale, each in its own name. The first is the source of every text.
+const LANGUAGES: Dictionary[String, String] = {
+	"pt_BR": "Português (Brasil)", # untranslated: a language names itself
+	"en": "English", # untranslated: a language names itself
+}
 const MIN_SENSITIVITY: int = 25
 const MAX_SENSITIVITY: int = 200
 
@@ -23,6 +28,11 @@ static var live: SettingsFile = SettingsFile.new()
 static func read() -> ConfigFile:
 	var file: ConfigFile = ConfigFile.new()
 	return file if file.load(path) == OK else ConfigFile.new()
+
+
+static func language(file: ConfigFile) -> String:
+	var value: Variant = file.get_value("interface", "language", "")
+	return value if value is String and LANGUAGES.has(value) else LANGUAGES.keys()[0]
 
 
 static func volume(file: ConfigFile, bus: StringName) -> int:
@@ -58,6 +68,8 @@ func keep(section: String, key: String, value: Variant) -> Error:
 	if error != OK:
 		return error
 	match section:
+		"interface":
+			TranslationServer.set_locale(language(file))
 		"audio":
 			volume_changed.emit(key, volume(file, key))
 		"graphics":

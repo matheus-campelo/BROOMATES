@@ -9,4 +9,13 @@ extends Label
 
 func _ready() -> void:
 	theme = HudTheme.build()
-	text = "Versão %s" % (get_node(^"/root/NetworkManager") as NetworkManagerNode).door.version
+	_write()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSLATION_CHANGED and is_node_ready():
+		_write()
+
+
+func _write() -> void:
+	text = tr("Versão %s") % (get_node(^"/root/NetworkManager") as NetworkManagerNode).door.version

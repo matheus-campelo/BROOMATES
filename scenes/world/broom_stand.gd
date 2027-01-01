@@ -67,5 +67,5 @@ func _write() -> void:
 		point.offer("É a vassoura de vocês, esperando no cais", "")
 	elif not is_better:
 		point.offer("A vassoura de vocês já é melhor", "")
-	elif point.offer_purchase("a " + broom.display_name, broom.cost):
+	elif point.offer_purchase(tr("a %s") % tr(broom.display_name), broom.cost):
 		_price.modulate = AFFORDED

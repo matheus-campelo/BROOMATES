@@ -17,6 +17,7 @@
   O painel aplica cada ajuste assim que consegue salvá-lo.
   - `[audio]`: `Master`, `SFX`, `Ambience`, `Music`, `UI` e `Voice` guardam de 0 a 100% do volume original de cada canal (inteiro, padrão 100).
     Zero silencia o canal, não o microfone.
+  - `[interface]`: `language` guarda `pt_BR` (padrão) ou `en` (§14).
   - `[graphics]`: `preset` guarda o nome da opção de `graphics_preset.gd` (padrão `MEDIUM`), não sua posição na lista.
     `--preset=low` ou `--preset=medium` escolhe o valor inicial da cena sem gravá-lo.
   - `[camera]`: `sensitivity` multiplica o giro da câmera pelo mouse e pelo analógico direito (inteiro de 25 a 200%, padrão 100).

@@ -32,14 +32,14 @@ func _process(_delta: float) -> void:
 	elif _microphone.is_talking():
 		_state.text = "Falando"
 	elif _microphone.push_to_talk:
-		_state.text = InputGlyphs.live.text("Segure [{voice_ptt}] para falar")
+		_state.text = InputGlyphs.live.text(tr("Segure [{voice_ptt}] para falar"))
 	else:
 		_state.text = "Microfone aberto"
 	# The lobby's d-pad navigates the menu; it does not mute.
 	if _microphone.is_working() and not (in_lobby and InputGlyphs.live.on_pad()):
-		var action: String = "falar" if _microphone.muted else "mudo"
-		hint = "[{voice_mute_toggle}] %s · %s" % [action, hint]
-	_hint.text = InputGlyphs.live.text(hint)
+		var action: String = tr("falar") if _microphone.muted else tr("mudo")
+		hint = "[{voice_mute_toggle}] %s · %s" % [action, tr(hint)]
+	_hint.text = InputGlyphs.live.text(tr(hint))
 
 
 func _set_on_amber(lit: bool) -> void:

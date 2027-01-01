@@ -13,10 +13,8 @@ extends SidePanel
 
 const SYSTEM_DEVICE: String = "Padrão do sistema"
 const WINDOWS_PRIVACY: String = "ms-settings:privacy-microphone"
-const HELP_WINDOWS: String = ("Nenhum som chega do microfone. Confira se ele está ligado e se o "
-		+ "Windows deixa aplicativos da área de trabalho usarem o microfone.")
-const HELP_LINUX: String = ("Nenhum som chega do microfone. Confira se ele está ligado e se é a "
-		+ "entrada escolhida no som do sistema.")
+const HELP_WINDOWS: String = "Nenhum som chega do microfone. Confira se ele está ligado e se o Windows deixa aplicativos da área de trabalho usarem o microfone."
+const HELP_LINUX: String = "Nenhum som chega do microfone. Confira se ele está ligado e se é a entrada escolhida no som do sistema."
 
 @onready var _voice: ProximityVoice = get_node(^"/root/Voice")
 @onready var _settings: SettingsPanel = $SettingsPanel
@@ -51,7 +49,7 @@ func _ready() -> void:
 
 
 func _show_binding() -> void:
-	_hold.text = InputGlyphs.live.text("Segurar [{voice_ptt}]")
+	_hold.text = InputGlyphs.live.text(tr("Segurar [{voice_ptt}]"))
 
 
 func in_game(net: NetworkManagerNode) -> void:

@@ -7,6 +7,7 @@
 script = ExtResource("1")
 id = &"curled_moustache"
 display_name = "Bigode postiço enorme"
+called = "este bigode"
 slot = &"beard"
 cost = 50
 mesh_scene = ExtResource("2")

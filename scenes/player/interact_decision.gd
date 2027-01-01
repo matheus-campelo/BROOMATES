@@ -50,10 +50,11 @@ static func is_second(wizard: Node) -> bool:
 
 ## The key is resolved only when the HUD displays this line.
 func line() -> String:
+	var said: String = tr(words)
 	if words.is_empty() or action == Action.USE:
-		return words
+		return said
 	# The second player's line runs on from "P2:".
-	return "%s %s" % [_cap, words.left(1).to_lower() + words.substr(1) if _is_second else words]
+	return "%s %s" % [_cap, said.left(1).to_lower() + said.substr(1) if _is_second else said]
 
 
 func _set_to(what: Action, to: Node3D, says: String) -> void:
@@ -97,7 +98,7 @@ func _decide_hands(wizard: CharacterBody3D) -> void:
 			else BroomCargo.find_retrieve_target(wizard.get_tree(), hands.global_position)
 	if cargo != null:
 		var top: RigidBody3D = cargo.get_items()[-1].body
-		_set_to(Action.TAKE_OUT, top, "Tirar %s do cesto" % _name_of(top))
+		_set_to(Action.TAKE_OUT, top, tr("Tirar %s do cesto") % _name_of(top))
 	elif not _is_second:
 		return
 	elif hands.is_busy():
@@ -117,9 +118,9 @@ func _put_down(hands: PlayerHands) -> void:
 	elif held is Grimoire:
 		_set_to(Action.PUT_DOWN, cargo, "Guardar o Grimório no cesto")
 	else:
-		var worth: String = "%d moedas" if held is LootItem else "+%d pts"
+		var worth: String = tr("%d moedas") if held is LootItem else tr("+%d pts")
 		_set_to(Action.PUT_DOWN, cargo,
-				"Guardar no cesto (%s)" % (worth % ItemWorth.points_of(held)))
+				tr("Guardar no cesto (%s)") % (worth % ItemWorth.points_of(held)))
 
 
 func _pick_up(hands: PlayerHands) -> bool:
@@ -136,7 +137,7 @@ func _pick_up(hands: PlayerHands) -> bool:
 	elif not item.is_in_group(&"grabbable"):
 		says = "Ajudar a carregar"
 	elif item is LootItem:
-		says = "Pegar %s (%d moedas)" % [_name_of(item), ItemWorth.points_of(item)]
+		says = tr("Pegar %s (%d moedas)") % [_name_of(item), ItemWorth.points_of(item)]
 	_set_to(Action.GRAB, item, says)
 	return true
 
@@ -153,7 +154,7 @@ func _board(wizard: CharacterBody3D, seat: SeatController) -> void:
 func _help(friend: CharacterBody3D) -> void:
 	var title: String = (friend as RemoteWizard).title() if friend is RemoteWizard \
 			else "P2" if is_second(friend) else "P1"
-	_set_to(Action.ASSIST, friend, "Ajudar %s a levantar" % title)
+	_set_to(Action.ASSIST, friend, tr("Ajudar %s a levantar") % title)
 
 
 static func _tumbled_friend(wizard: CharacterBody3D) -> CharacterBody3D:
@@ -168,5 +169,6 @@ static func _tumbled_friend(wizard: CharacterBody3D) -> CharacterBody3D:
 
 static func _name_of(body: RigidBody3D) -> String:
 	if body is LootItem:
-		return (body as LootItem).data.display_name
-	return "Grimório" if body is Grimoire else str(body.get_meta(&"title", "caixa"))
+		return String(TranslationServer.translate((body as LootItem).data.display_name))
+	return String(TranslationServer.translate(
+			"Grimório" if body is Grimoire else str(body.get_meta(&"title", "caixa"))))

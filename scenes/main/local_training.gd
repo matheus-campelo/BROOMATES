@@ -125,6 +125,6 @@ func _on_used(_wizard: WizardPlayer) -> void:
 
 func _refresh_sign() -> void:
 	var active: bool = is_partner_active()
-	_status.text = InputGlyphs.live.text(STATUS_DUO if active else STATUS_SOLO)
-	_hint.text = InputGlyphs.live.text(HINT_CONTROLS)
+	_status.text = InputGlyphs.live.text(tr(STATUS_DUO if active else STATUS_SOLO))
+	_hint.text = InputGlyphs.live.text(tr(HINT_CONTROLS))
 	_reach.words = PROMPT_OFF if active else PROMPT_ON

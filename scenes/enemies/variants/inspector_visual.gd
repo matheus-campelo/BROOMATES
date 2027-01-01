@@ -43,8 +43,8 @@ func _pose(delta: float) -> void:
 
 
 func _leg(side: String, swing: float, delta: float) -> void:
-	_bend(StringName("leg_%s_upper" % side), Vector3(swing, 0.0, 0.0), delta)
-	_bend(StringName("leg_%s_lower" % side), Vector3(-maxf(-swing, 0.0) * 1.2, 0.0, 0.0), delta)
+	_bend(StringName("leg_%s_upper" % side), Vector3(swing, 0.0, 0.0), delta) # untranslated: bone name
+	_bend(StringName("leg_%s_lower" % side), Vector3(-maxf(-swing, 0.0) * 1.2, 0.0, 0.0), delta) # untranslated: bone name
 
 
 func _stamp_arm(up: float, elbow: float, delta: float) -> void:

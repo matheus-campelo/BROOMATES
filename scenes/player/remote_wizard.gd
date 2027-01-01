@@ -105,7 +105,7 @@ func wake_up(peer_id: int, first: BodySnapshot) -> void:
 func fall_asleep() -> void:
 	player = 0
 	add_to_group(ASLEEP)
-	_name_label.text = "%s (ausente)" % title()
+	_name_label.text = tr("%s (ausente)") % title()
 	show_talking(false)
 	shake(0.0)
 	if _buffer.is_empty():  # this computer never saw it awake

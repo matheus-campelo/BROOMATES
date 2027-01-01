@@ -46,24 +46,24 @@ func _ready() -> void:
 ## routes has the modifiers of each one, from the least risk to the most, and then those of
 ## the Daily Expedition of that UTC day.
 func show_routes(routes: Array[Array], picked: int, is_open: bool, day: int) -> void:
-	point.words = ("[{grab_interact}] Escolher outra rota" if is_open
-			else "A rota desta noite já está traçada")
+	point.words = (tr("[{grab_interact}] Escolher outra rota") if is_open
+			else tr("A rota desta noite já está traçada"))
 	_look.set_shader_parameter(&"picked", picked)
 	_look.set_shader_parameter(&"is_open", float(is_open))
 	for index: int in _stars.size():
 		var worth: int = RouteModifierData.risk_of(routes[index])
 		var risk: Label3D = _stars[index].get_node(^"Risk") as Label3D
 		if index != RouteChoice.DAILY:
-			risk.text = RISK % worth
+			risk.text = tr(RISK) % worth
 		risk.modulate = PICKED if index == picked else OTHERS
 		# The first route is always the least risk, which pays nothing more.
 		var pay: Label3D = risk.get_node_or_null(^"Pay") as Label3D
 		if pay != null:
 			var more: int = roundi((EconomyManagerNode.DATA.route_pay(worth) - 1.0) * 100.0)
-			pay.text = PAY % more if more > 0 else ""
+			pay.text = tr(PAY) % more if more > 0 else ""
 			pay.modulate = risk.modulate
 	var date: Dictionary = Time.get_date_dict_from_unix_time(day * RouteChoice.DAY_S)
-	($Screen as CrtScreen).write(TITLE if picked != RouteChoice.DAILY else DAILY_TITLE % [
+	($Screen as CrtScreen).write(TITLE if picked != RouteChoice.DAILY else tr(DAILY_TITLE) % [
 			date["day"], date["month"], RouteModifierData.risk_of(routes[picked])], "", "", "", "")
 	_list(routes[picked])
 	if picked != _picked:

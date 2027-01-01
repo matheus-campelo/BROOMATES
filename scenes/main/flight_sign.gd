@@ -68,7 +68,7 @@ func _write() -> void:
 		sentences = SENTENCES[_broom.flight]
 	elif _broom.group_size == 1:
 		sentences = SOLO_SENTENCES
-	_title.text = "VOO %d" % (_broom.flight + 1)
+	_title.text = tr("VOO %d") % (_broom.flight + 1)
 	_front.text = sentences[0]
 	_back.text = sentences[1]
-	_hint.text = InputGlyphs.live.text(HINT) if can_switch else ""
+	_hint.text = InputGlyphs.live.text(tr(HINT)) if can_switch else ""

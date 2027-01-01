@@ -125,7 +125,7 @@ func _show_lit() -> void:
 	_runes.material_override = null
 	_ring.material_override = null
 	_words.modulate.a = 1.0
-	_words.text = "%s\n%s" % [spell.display_name, spell.theme_name()]
+	_words.text = "%s\n%s" % [tr(spell.display_name), tr(spell.theme_name())]
 
 
 ## The crystal breaks in the bowl, the ring drops onto the step and every rune goes out.
@@ -140,7 +140,7 @@ func _go_dark(just_copied: bool) -> void:
 	_ring.material_override = COLD
 	_ring.scale = Vector3.ONE
 	_words.modulate.a = 0.55
-	_words.text = "%s\njá copiada" % spell.display_name
+	_words.text = tr("%s\njá copiada") % tr(spell.display_name)
 	_falling = create_tween().set_parallel()
 	_falling.tween_property(_crystal, ^"position:y", CRYSTAL_FALLEN_M, FALL_S).set_trans(
 			Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)

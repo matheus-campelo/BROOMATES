@@ -92,14 +92,14 @@ func _unroll(part: float) -> void:
 func _write() -> void:
 	var covered: int = _economy.quota_covered()
 	var fee: int = _economy.inspection_fee()
-	_night.text = "Noite %d de %d · Ciclo %d" % [_game.night,
+	_night.text = tr("Noite %d de %d · Ciclo %d") % [_game.night,
 			GameManagerNode.NIGHTS_PER_CYCLE, _game.cycle]
 	_names.text = "Cota\nMoedas\nVistoria" if fee > 0 else "Cota\nMoedas"
 	_coins.text = "%d\n%d" % [_economy.quota, _economy.balance]
 	if fee > 0:
 		_coins.text += "\n-%d" % fee
 	_seal.visible = covered == _economy.quota
-	_sum.text = "" if _seal.visible else "Faltam %d" % (_economy.quota - covered)
+	_sum.text = "" if _seal.visible else tr("Faltam %d") % (_economy.quota - covered)
 	var part: float = clampf(float(covered) / maxi(_economy.quota, 1), 0.001, 1.0)
 	_bar.scale.x = part
 	_bar.position.x = -BAR_M * 0.5 * (1.0 - part)
@@ -112,7 +112,7 @@ func _write_back() -> void:
 	for award: int in STAMP_NAMES.size():
 		var slot: int = _game.stamps[award * 2]
 		if slot != GameManagerNode.NOBODY:
-			_write_stamp(STAMP_NAMES[award], STAMP_REASONS[award] % [
+			_write_stamp(STAMP_NAMES[award], tr(STAMP_REASONS[award]) % [
 					WizardPalette.player_name(slot), _game.stamps[award * 2 + 1]])
 	if _stamped == 0:
 		_write_stamp("NADA CONSTA", "noite exemplar, ou ninguém viu")

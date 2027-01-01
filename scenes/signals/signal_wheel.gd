@@ -178,7 +178,7 @@ func _write() -> void:
 	_title.add_theme_color_override(&"font_color",
 			HudTheme.CREAM if _picked == NOTHING else HudTheme.AMBER)
 	var hints: Array[String] = AFTER_TAP if _was_tapped else WHILE_HELD
-	_hint.text = InputGlyphs.live.text(hints[int(InputGlyphs.live.on_pad())])
+	_hint.text = InputGlyphs.live.text(tr(hints[int(InputGlyphs.live.on_pad())]))
 
 
 func _unfold(spread: float, seconds: float, curve: Tween.TransitionType) -> void:

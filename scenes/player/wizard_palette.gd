@@ -12,7 +12,7 @@ extends RefCounted
 ## nunca e o unico canal de identidade entre jogadores.
 
 const VARIANT_COUNT: int = 4
-const VARIANT_NAMES: Array[String] = ["P1 azul", "P2 vermelho", "P3 amarelo", "P4 verde"]
+const VARIANT_NAMES: Array[String] = ["P1 azul", "P2 vermelho", "P3 amarelo", "P4 verde"] # untranslated: log
 const EMBLEM_SHAPES: Array[String] = ["circulo", "triangulo", "losango", "quadrado"]
 ## Shape keys of the hat a wizard comes with: a silhouette for each player, which tells
 ## them apart from any side without the colour. Player 1 wears the hat as modelled.
@@ -50,7 +50,7 @@ static func variant_color(variant: int) -> Color:
 
 ## What the players call each other.
 static func player_name(variant: int) -> String:
-	return "Aprendiz %d" % (variant + 1)
+	return String(TranslationServer.translate("Aprendiz %d")) % (variant + 1)
 
 
 ## Material da variante p/ uma superficie do atlas. P1 retorna null
@@ -62,7 +62,7 @@ static func variant_material(base: StandardMaterial3D, variant: int) -> Material
 	if base == null or base.albedo_texture == null:
 		push_error("WizardPalette: variante %s sem atlas (base=%s); "
 			% [variant_name(variant), str(base)]
-			+ "superficie ficaria identica ao P1")
+			+ "superficie ficaria identica ao P1") # untranslated: log
 		return null
 	var path: String = base.albedo_texture.resource_path
 	var key: String = "%s|%d|%.3f|%.3f" % [path, variant, base.roughness, base.metallic]

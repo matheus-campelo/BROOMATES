@@ -49,6 +49,8 @@ func _notification(what: int) -> void:
 		_is_whole = true
 		_stretch()
 		_write()
+	elif what == NOTIFICATION_TRANSLATION_CHANGED:
+		_write()
 
 
 func _stretch() -> void:
@@ -91,7 +93,7 @@ func _write() -> void:
 
 func _pixels(label: Label3D, words: String) -> Vector2:
 	return Vector2.ZERO if words.is_empty() else ThemeDB.fallback_font.get_multiline_string_size(
-			words, HORIZONTAL_ALIGNMENT_CENTER, -1, label.font_size)
+			tr(words), HORIZONTAL_ALIGNMENT_CENTER, -1, label.font_size)
 
 
 ## Meters for each pixel of the words.
@@ -100,7 +102,7 @@ func _fit(pixels: Vector2, room: Vector2) -> float:
 
 
 func _set_words(label: Label3D, words: String, pixel_size: float, height: float) -> void:
-	label.text = words
+	label.text = tr(words)
 	label.visible = not words.is_empty()
 	label.pixel_size = pixel_size
 	label.position.y = height

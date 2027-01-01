@@ -89,7 +89,7 @@ func _leave() -> void:
 ## What is left to do at home before the next night.
 func _show_errand() -> void:
 	if _moored == _hub:
-		_hud.set_objective("Fechem a venda no balcão da Guilda"
+		_hud.set_objective(tr("Fechem a venda no balcão da Guilda")
 				if _game.phase == GameManagerNode.SETTLEMENT else "")
 
 
@@ -118,6 +118,6 @@ func _show_storm(seconds_left: float) -> void:
 	if _haven_here() == _hub:
 		return  # the last second told before the landing
 	var whole: int = int(seconds_left)
-	_hud.set_objective("A tempestade chegou. Fujam na vassoura! Só a luz atrasa a Sombra." if whole == 0
-			else "Tempestade Arcana em %d:%02d" % [whole / 60, whole % 60],
+	_hud.set_objective(tr("A tempestade chegou. Fujam na vassoura! Só a luz atrasa a Sombra.") if whole == 0
+			else tr("Tempestade Arcana em %d:%02d") % [whole / 60, whole % 60],
 			seconds_left <= URGENT_S)

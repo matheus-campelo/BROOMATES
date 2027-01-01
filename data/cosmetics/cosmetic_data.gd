@@ -5,6 +5,8 @@ extends Resource
 
 @export var id: StringName
 @export var display_name: String
+## How a prompt points at it, as "esta cartola": Portuguese gender cannot be derived.
+@export var called: String
 ## &"hat" or &"beard", the slots that fly off in a tumble.
 @export var slot: StringName = &"hat"
 @export var cost: int = 0

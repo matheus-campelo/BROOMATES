@@ -50,7 +50,7 @@ func mark(words: String) -> void:
 
 func _big_width_m() -> float:
 	return _big.pixel_size * ThemeDB.fallback_font.get_string_size(
-			_big.text, HORIZONTAL_ALIGNMENT_LEFT, -1, _big.font_size).x
+			tr(_big.text), HORIZONTAL_ALIGNMENT_LEFT, -1, _big.font_size).x
 
 
 func _pop(size: float) -> void:

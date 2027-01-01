@@ -13,7 +13,7 @@ extends RefCounted
 
 enum Look { WHOLE, WORN, SCRAP }
 
-const NAMES: Array[String] = ["Whole", "Worn", "Scrap"]
+const NAMES: Array[String] = ["Whole", "Worn", "Scrap"] # untranslated: node names
 
 ## The three looks of a kind share most shapes, and each night brings the same kinds.
 static var _shapes: Dictionary[Mesh, Dictionary] = {}

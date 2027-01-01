@@ -72,20 +72,14 @@ func _write() -> void:
 	_price.visible = not _is_theirs
 	_mark.text = "" if not _is_theirs else ("EM USO" if is_worn else "DE VOCÊS")
 	if _is_theirs:
-		point.offer_at_once("[{grab_interact}] %s %s" % ["Tirar" if is_worn else "Usar", _this()])
+		point.offer_at_once("[{grab_interact}] %s %s" % [tr("Tirar") if is_worn else tr("Usar"),
+				tr(cosmetic.called)])
 	elif is_earned:
-		point.offer("%s: %s" % [cosmetic.display_name, cosmetic.unlock_hint], "")
-	elif point.offer_purchase(_this(), cosmetic.cost):
+		point.offer("%s: %s" % [tr(cosmetic.display_name), tr(cosmetic.unlock_hint)], "")
+	elif point.offer_purchase(tr(cosmetic.called), cosmetic.cost):
 		_price.modulate = BroomStand.AFFORDED
 	if _is_theirs and not was_theirs:
 		_stamp()
-
-
-## "esta cartola", "este cone": the first word of the name, which ends in a when it is
-## feminine.
-func _this() -> String:
-	var noun: String = cosmetic.display_name.get_slice(" ", 0).to_lower()
-	return ("esta " if noun.ends_with("a") else "este ") + noun
 
 
 func _stamp() -> void:

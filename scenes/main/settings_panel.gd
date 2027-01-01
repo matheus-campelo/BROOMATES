@@ -1,14 +1,18 @@
 class_name SettingsPanel
 extends SidePanel
-## The same choices over the menu's island, the room and the live match.
+## The same choices over the menu's island, the room and the live match. The language is
+## chosen only over the menu: a room or a match holds texts already written in it.
 ## SettingsPanel > Box > Rows > Title, Audio, Mix, Camera, Options, Error, BackButton.
 ## Each bus in Mix has a label, a slider named for the bus and its percentage.
 
 const Look: GDScript = preload("res://scenes/main/graphics_preset.gd")
 
+@export var can_change_language: bool = false
+
 var _sliders: Dictionary[StringName, HSlider] = {}
 
 @onready var _mix: GridContainer = %Mix
+@onready var _language: OptionButton = %Language
 @onready var _preset: OptionButton = %Preset
 @onready var _sensitivity: HSlider = %Sensitivity
 @onready var _shake: Button = %Shake
@@ -24,6 +28,16 @@ func _ready() -> void:
 	# The sliders start hidden, before the grid has positions for spatial navigation.
 	var steps: Array[Control] = []
 	steps.assign(_sliders.values())
+	for locale: String in SettingsFile.LANGUAGES:
+		_language.add_item(SettingsFile.LANGUAGES[locale])
+		_language.set_item_metadata(_language.item_count - 1, locale)
+	_language.disabled = not can_change_language
+	if can_change_language:
+		steps.append(_language)
+		_language.item_selected.connect(func(index: int) -> void:
+			_keep("interface", "language", _language.get_item_metadata(index)))
+	else:
+		(%Tongue as Label).text = "Idioma (troque no menu)"
 	steps.append_array([_preset, _sensitivity, _shake, _captions, _size, %BackButton])
 	for i: int in steps.size():
 		steps[i].focus_neighbor_top = steps[i].get_path_to(steps[i - 1])
@@ -80,6 +94,7 @@ func _read_back() -> void:
 	var file: ConfigFile = SettingsFile.read()
 	for bus: StringName in _sliders:
 		_sliders[bus].set_value_no_signal(SettingsFile.volume(file, bus))
+	_language.select(SettingsFile.LANGUAGES.keys().find(SettingsFile.language(file)))
 	_preset.select(_preset.get_item_index(Look.Preset[Look.saved_key(file)]))
 	_sensitivity.set_value_no_signal(SettingsFile.sensitivity(file))
 	_shake.set_pressed_no_signal(SettingsFile.shake(file))

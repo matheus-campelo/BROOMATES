@@ -6,7 +6,7 @@ const SECTION: String = "voice"
 ## How loud each person is, by NetworkManager.person_of; whoever is as sent is not here.
 const VOLUMES: String = "volumes"
 ## Godot's name for whatever device the system is using.
-const ANY_DEVICE: String = "Default"
+const ANY_DEVICE: String = "Default" # untranslated: device id
 
 var push_to_talk: bool = false
 var input_device: String = ANY_DEVICE

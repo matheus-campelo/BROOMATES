@@ -51,7 +51,5 @@ func _on_anchor_changed() -> void:
 
 
 func _update_label() -> void:
-	var state: String = "ANCORADA (segure [{p2_alt_up}] p/ decolar)" if _broom.is_anchored() else "VOANDO"
-	_label.text = InputGlyphs.live.text("M0.3 Vassoura compartilhada - %s
-[{grab_interact}] embarca/desembarca | P1 {p1_yaw_left}/{p1_yaw_right}+{broom_pitch_up}+{p1_turbo} | P2 {p2_alt_up}/{p2_alt_down}+{p2_winch} freio
-Pouse devagar: a ancora engata sozinha." % state)
+	var state: String = "ANCORADA (segure [{p2_alt_up}] p/ decolar)" if _broom.is_anchored() else "VOANDO" # untranslated: dev scene
+	_label.text = InputGlyphs.live.text("M0.3 Vassoura compartilhada - %s\n[{grab_interact}] embarca/desembarca | P1 {p1_yaw_left}/{p1_yaw_right}+{broom_pitch_up}+{p1_turbo} | P2 {p2_alt_up}/{p2_alt_down}+{p2_winch} freio\nPouse devagar: a ancora engata sozinha." % state) # untranslated: dev scene

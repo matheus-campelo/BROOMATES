@@ -17,7 +17,7 @@ func open(net: NetworkManagerNode, audio: AudioManagerNode) -> void:
 	_button.text = _address
 	_other.visible = addresses.size() > 1
 	if _other.visible:
-		_other.text = "ou %s" % addresses[1]
+		_other.text = tr("ou %s") % addresses[1]
 	_button.pressed.connect(_copy)
 	_button.grab_focus()
 	_button.sound_through(audio)  # after it, or opening would click

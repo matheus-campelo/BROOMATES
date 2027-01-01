@@ -26,7 +26,7 @@ func open_gallery() -> void:
 
 
 func _write() -> void:
-	_board.body = InputGlyphs.live.text(_hint)
+	_board.body = InputGlyphs.live.text(tr(_hint))
 
 
 func _on_used(_wizard: WizardPlayer) -> void:

@@ -20,9 +20,9 @@ func _init() -> void:
 static func route(info: Dictionary, status: Dictionary) -> String:
 	var relayed: bool = int(info["info_flags"]) & Steam.NETWORKING_CONNECTION_INFO_FLAG_RELAYED != 0
 	var arriving: float = status["local_quality"]
-	return "%s, ping %d ms, chega %s" % [
-		"pelo relay %s" % _place(info["pop_relay"]) if relayed else "SEM RELAY", status["ping"],
-		"%d%%" % roundi(arriving * 100.0) if arriving >= 0.0 else "ainda sem medida"]
+	return "%s, ping %d ms, chega %s" % [ # untranslated: log
+		"pelo relay %s" % _place(info["pop_relay"]) if relayed else "SEM RELAY", status["ping"], # untranslated: log
+		"%d%%" % roundi(arriving * 100.0) if arriving >= 0.0 else "ainda sem medida"] # untranslated: log
 
 
 func _on_connection_changed(handle: int, connection: Dictionary, _old_state: int) -> void:

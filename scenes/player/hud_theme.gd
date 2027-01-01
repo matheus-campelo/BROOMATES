@@ -17,8 +17,8 @@ const BAR_FILL: Color = Color(0.35, 0.85, 0.80)
 ## Estamina: violeta magico, distinto do teal do turbo (BAR_FILL).
 const STAMINA_FILL: Color = Color(0.62, 0.52, 1.0)
 const DISPLAY_FONTS: Array[String] = [
-	"Fredoka", "Baloo 2", "Comic Sans MS", "Chalkboard SE",
-	"Segoe UI", "Verdana", "Noto Sans", "DejaVu Sans", "Liberation Sans",
+	"Fredoka", "Baloo 2", "Comic Sans MS", "Chalkboard SE", # untranslated: font names
+	"Segoe UI", "Verdana", "Noto Sans", "DejaVu Sans", "Liberation Sans", # untranslated: font names
 ]
 
 ## Theme variation for the buttons of the main menu and the lobby.

@@ -168,4 +168,4 @@ func share_book(copied: PackedInt32Array, copying: int, drift_s: float) -> void:
 @rpc("authority", "call_remote", "reliable")
 func share_bucket() -> void:
 	_economy.unlock_cosmetic(BUCKET.id)
-	_hud.show_news("O Grimório se perdeu. Conquista: %s" % BUCKET.display_name)
+	_hud.show_news(tr("O Grimório se perdeu. Conquista: %s") % tr(BUCKET.display_name))

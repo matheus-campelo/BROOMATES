@@ -74,7 +74,7 @@ func text(template: String) -> String:
 func glyph(action: String) -> String:
 	if not _names.has(action):
 		_names[action] = _binding(action, _pad[int(action.begins_with("p2_"))])
-	return _names[action]
+	return String(TranslationServer.translate(_names[action]))
 
 
 func _binding(action: StringName, pad: bool) -> String:
