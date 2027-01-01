@@ -32,9 +32,7 @@ const VARIANT_COLORS: Array[Color] = [
 	Color(0.20, 0.52, 0.88), Color(0.80, 0.16, 0.14),
 	Color(0.82, 0.52, 0.04), Color(0.13, 0.54, 0.24),
 ]
-const EMBLEM_CREAM: Color = Color(0.94, 0.89, 0.78)
-const EMBLEM_RIM: Color = Color(0.36, 0.22, 0.12)
-const EMBLEM_OUTLINE: Color = Color(0.16, 0.10, 0.06)
+const BACK_EMBLEM: PackedScene = preload("res://assets/models/prop_back_emblem.glb")
 
 static var _shader: Shader = preload("res://assets/materials/wizard_variant.gdshader")
 static var _material_cache: Dictionary = {}
@@ -81,42 +79,16 @@ static func variant_material(base: StandardMaterial3D, variant: int) -> Material
 	return material
 
 
-## Emblema de costas: disco creme costurado no manto + forma da variante.
-## Filhos "Emblem0..3"; so a forma ativa fica visivel (troca instantanea).
+## Emblema de costas: o remendo redondo costurado no manto + a forma da variante, com contorno
+## escuro p/ o amarelo nao sumir no creme (prop_back_emblem.glb). Filhos "Emblem0..3"; so a forma
+## ativa fica visivel (troca instantanea).
 static func build_back_emblem() -> Node3D:
-	# Tris enxutos (Onda 3/4): aro e disco chato atras do creme (nao
-	# torus 28x10=560 tris); 16 segmentos no aro/disco e 12 na forma
-	# circular bastam a 25 m. Visivel por mago (pior variante, P1):
-	# aro 80 + creme 80 + contorno 60 + forma 60 = 280 tris, margem
-	# de 60 sob o teto de 340 do teste (antes 320, margem de 20).
-	var root: Node3D = Node3D.new()
-	root.name = "BackEmblem"
-	var rim: MeshInstance3D = _emblem_mesh(CylinderMesh.new(), EMBLEM_RIM, -0.004)
-	var rim_disc: CylinderMesh = rim.mesh as CylinderMesh
-	rim_disc.top_radius = 0.218
-	rim_disc.bottom_radius = 0.218
-	rim_disc.height = 0.030
-	rim_disc.radial_segments = 16
-	rim_disc.rings = 1  # default 4 = 240 tris/cilindro
-	rim_disc.cap_bottom = false  # verso contra o manto
-	rim.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	root.add_child(rim)
-	var backing: MeshInstance3D = _emblem_mesh(CylinderMesh.new(), EMBLEM_CREAM, 0.0)
-	var disc: CylinderMesh = backing.mesh as CylinderMesh
-	disc.top_radius = 0.20
-	disc.bottom_radius = 0.20
-	disc.height = 0.035
-	disc.radial_segments = 16
-	disc.rings = 1  # default 4 = 240 tris/cilindro
-	disc.cap_bottom = false  # verso contra o manto
-	backing.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-	root.add_child(backing)
-	for variant: int in VARIANT_COUNT:
-		var shape: Node3D = _emblem_shape(variant)
-		shape.name = "Emblem%d" % variant
-		shape.visible = variant == 0
-		root.add_child(shape)
-	return root
+	var emblem: Node3D = BACK_EMBLEM.instantiate() as Node3D
+	emblem.name = "BackEmblem"
+	for piece: Node in emblem.find_children("*", "MeshInstance3D", true, false):
+		(piece as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	set_emblem_variant(emblem, 0)
+	return emblem
 
 
 static func set_emblem_variant(emblem: Node3D, variant: int) -> void:
@@ -136,59 +108,3 @@ static func set_hat_variant(piece: MeshInstance3D, variant: int) -> void:
 		var shape: int = piece.find_blend_shape_by_name(HAT_SHAPES[player])
 		if shape >= 0:
 			piece.set_blend_shape_value(shape, float(player == variant))
-
-
-## Forma da variante sobre contorno escuro 16% maior: o amarelo (e
-## qualquer cor clara) nao some no disco creme nem no ceu claro.
-static func _emblem_shape(variant: int) -> Node3D:
-	var holder: Node3D = Node3D.new()
-	var outline: MeshInstance3D = _emblem_form(variant, EMBLEM_OUTLINE, 0.028)
-	outline.name = "Outline"
-	outline.scale = Vector3(1.16, 1.16, 1.0)
-	holder.add_child(outline)
-	var shape: MeshInstance3D = _emblem_form(variant, VARIANT_COLORS[variant], 0.035)
-	shape.name = "Shape"
-	holder.add_child(shape)
-	return holder
-
-
-static func _emblem_form(variant: int, color: Color, z_offset: float) -> MeshInstance3D:
-	match variant:
-		0:  # Circulo (P1 azul).
-			var circle: MeshInstance3D = _emblem_mesh(CylinderMesh.new(), color, z_offset)
-			var cyl: CylinderMesh = circle.mesh as CylinderMesh
-			cyl.top_radius = 0.125
-			cyl.bottom_radius = 0.125
-			cyl.height = 0.04
-			cyl.radial_segments = 12  # forma menor: 60 tris, nao 80
-			cyl.rings = 1  # default 4 = 240 tris/cilindro
-			cyl.cap_bottom = false  # verso contra o manto
-			circle.rotation_degrees = Vector3(90.0, 0.0, 0.0)
-			return circle
-		1:  # Triangulo (P2 vermelho): prisma triangular, vertice p/ cima.
-			var tri: MeshInstance3D = _emblem_mesh(PrismMesh.new(), color, z_offset)
-			var prism: PrismMesh = tri.mesh as PrismMesh
-			prism.size = Vector3(0.29, 0.27, 0.04)
-			prism.left_to_right = 0.5
-			return tri
-		2:  # Losango (P3 amarelo).
-			var diamond: MeshInstance3D = _emblem_mesh(BoxMesh.new(), color, z_offset)
-			(diamond.mesh as BoxMesh).size = Vector3(0.20, 0.20, 0.04)
-			diamond.rotation_degrees = Vector3(0.0, 0.0, 45.0)
-			return diamond
-		_:  # Quadrado (P4 verde).
-			var square: MeshInstance3D = _emblem_mesh(BoxMesh.new(), color, z_offset)
-			(square.mesh as BoxMesh).size = Vector3(0.215, 0.215, 0.04)
-			return square
-
-
-static func _emblem_mesh(mesh: Mesh, color: Color, z_offset: float) -> MeshInstance3D:
-	var material: StandardMaterial3D = StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 0.82
-	var instance: MeshInstance3D = MeshInstance3D.new()
-	instance.mesh = mesh
-	instance.material_override = material
-	instance.position = Vector3(0.0, 0.0, z_offset)
-	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	return instance

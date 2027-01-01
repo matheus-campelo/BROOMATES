@@ -5,7 +5,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Unidades/escala:** 1 unidade = 1 metro; mago com ~1,6 m de altura (toy, cabeça grande); pivô na base do objeto (chão), frente em `-Z`. O que fica nas mãos ou se mexe por código tem o pivô no ponto em torno do qual gira: o livro na lombada, o Contrato na vara de cima.
 - **Modelos:** GLB em `assets/models/`, nome `snake_case` por categoria (`prop_crate.glb`, `module_shelf_a.glb`); silhuetas gordinhas, bordas chanfradas, smooth shading; sem texturas fotográficas nem UV complexo (palette atlas / triplanar, GDD §7).
 - **Esqueleto unificado dos magos (15–18 ossos, `BoneAttachment3D`):** sockets fixos `HatBone`, `BeardBone`, `HandR`, `HandL`, `HeadBone` (alinhado ao `HeadAnchor` de LOS do Manequim).
-- **Orçamento:** props e inimigos ≤5k triângulos (somadas as peças, porque a carga as junta), módulo de ilha ≤60k, personagem ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92 e `metallic` 0; **≤2 luzes dinâmicas com sombra por módulo**, **≤700 draw calls/vista**, **≤1,5 GB VRAM** (1080p Preset Médio). Gate of the 700: `tools/perf/draw_budget_check.gd` (CI job `draw-budget`) counts `RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in the real online world, software Vulkan, 1080p Medium; the headless surface census is not a draw count. `tools/perf/triangle_report.gd` lists the triangles of a module, model by model.
+- **Orçamento:** props e inimigos ≤5k triângulos (somadas as peças, porque a carga as junta), módulo de ilha ≤60k, e também o pátio de treino com as caixas dele, sem contar a vassoura nem os magos (`tests/perf_check.gd`), personagem ≤20k, vassoura com os assentos ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92 e `metallic` 0; **≤2 luzes dinâmicas com sombra por módulo**, **≤700 draw calls/vista**, **≤1,5 GB VRAM** (1080p Preset Médio). Gate of the 700: `tools/perf/draw_budget_check.gd` (CI job `draw-budget`) counts `RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in the real online world, software Vulkan, 1080p Medium; the headless surface census is not a draw count. `tools/perf/triangle_report.gd` lists the triangles of a module, model by model.
 - **Metal e brilho (M4.6c):** só as fivelas dos chapéus, das barbas e do mago e o aço do guincho têm `metallic`.
   O resto do que é de ferro é fosco, com `roughness` 0,70, e o que emite luz usa 0,80.
   Vidro (0,25) e poça de ácido são as exceções.
@@ -93,6 +93,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Silhueta a 25 m (M4.3b):** `verify_assets.py --silhouette` (uso no topo do arquivo) desenha em preto, com a câmera do jogo em 1080p, o mago, as criaturas, as vassouras, os chapéus e as barbas, de frente, de lado e em 3/4.
   Avisa quando duas peças do mesmo tipo cobrem mais de 80 % da mesma forma. Rode com todas as do tipo ao mudar uma.
 - Greybox usa primitivas do Godot com o material base toy; arte final substitui mantendo colisão, layers e conectores idênticos.
+  Uma forma do Godot só fica em `scenes/` com o motivo escrito em `KEPT`, de `tests/hub_art_tests.gd`.
 - **Squash & stretch (M2.7d):** só o `WizardModel` muda de escala, no salto, no pouso e, de leve, a cada passo (`SquashStretch`).
   A cápsula e o `VisualRoot`, que leva os raios da escalada, ficam sempre em escala 1.
   Colisor ou raio novo não pode ficar dentro do modelo.

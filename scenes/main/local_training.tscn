@@ -2,21 +2,11 @@
 
 [ext_resource type="Script" path="res://scenes/main/local_training.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/world/interactable.gd" id="2"]
-[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="3"]
-[ext_resource type="Material" path="res://assets/materials/arena_pallet_wood.tres" id="4"]
-[ext_resource type="Material" path="res://assets/materials/arena_market_yellow.tres" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/world/sign_board.tscn" id="sign_board"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_sign_post.glb" id="post"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_post"]
 size = Vector3(0.18, 1.5, 0.18)
-
-[sub_resource type="BoxMesh" id="BoxMesh_post"]
-size = Vector3(0.18, 1.5, 0.1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_panel"]
-size = Vector3(2.8, 1.9, 0.12)
-
-[sub_resource type="BoxMesh" id="BoxMesh_frame"]
-size = Vector3(3.0, 2.1, 0.08)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_reach"]
 size = Vector3(1.6, 1.8, 1.2)
@@ -30,21 +20,14 @@ script = ExtResource("1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
 shape = SubResource("BoxShape3D_post")
 
-[node name="PostMesh" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0)
-material_override = ExtResource("4")
-mesh = SubResource("BoxMesh_post")
+[node name="Post" parent="." instance=ExtResource("post")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.13)
 
 [node name="Board" type="Node3D" parent="."]
 transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 1, 0, 1.65, 0)
 
-[node name="FrameMesh" type="MeshInstance3D" parent="Board"]
-material_override = ExtResource("5")
-mesh = SubResource("BoxMesh_frame")
-
-[node name="PanelMesh" type="MeshInstance3D" parent="Board"]
-material_override = ExtResource("3")
-mesh = SubResource("BoxMesh_panel")
+[node name="Plate" parent="Board" instance=ExtResource("sign_board")]
+size = Vector2(3, 2.1)
 
 [node name="TitleLabel" type="Label3D" parent="Board"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.68, 0.09)

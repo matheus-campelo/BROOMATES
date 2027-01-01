@@ -193,10 +193,17 @@ func _test_boots_and_variant(wizard: WizardPlayer,
 		_assert_true(emblem_tris > 0 and emblem_tris <= 340,
 			"Back emblem P%d visible tris <= 340 (%d; torus saiu)"
 			% [variant + 1, emblem_tris])
-	var outline: Node = emblem.get_node_or_null(^"Emblem2/Outline")
-	_assert_true(outline != null,
+	_assert_true(_tones(emblem.get_node(^"Emblem2") as MeshInstance3D) == 2,
 		"P3 diamond has dark outline over cream disc")
 	emblem.free()
+
+
+## How many colors of the atlas a model wears: each sits on a whole 1/32 of it.
+func _tones(piece: MeshInstance3D) -> int:
+	var tones: Dictionary[Vector2i, bool] = {}
+	for point: Vector2 in piece.mesh.surface_get_arrays(0)[Mesh.ARRAY_TEX_UV] as PackedVector2Array:
+		tones[Vector2i((point * 32.0).round())] = true
+	return tones.size()
 
 
 func _visible_tris(node: Node) -> int:

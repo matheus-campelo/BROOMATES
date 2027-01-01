@@ -266,4 +266,5 @@ def build():
     acid()
 
 
-build()
+if __name__ == "__main__":
+    build()

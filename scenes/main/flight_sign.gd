@@ -5,9 +5,9 @@ extends StaticBody3D
 ## flights have only numbers, so nobody playing knows which one is new.
 ##
 ## Tree: OnlineWorld > FlightSign (StaticBody3D)
-##       |- CollisionShape3D, PostMesh
-##       '- Board (Node3D) > FrameMesh, PanelMesh, TitleLabel, FrontLabel,
-##           BackLabel, HintLabel
+##       |- CollisionShape3D, Post
+##       '- Board (Node3D, which turns on the post) > Plate (SignBoard), Crest on its
+##           back, TitleLabel, FrontLabel, BackLabel, HintLabel
 
 const SENTENCES: Dictionary[BroomData.Flight, Array] = {
 	BroomData.Flight.CLASSIC: ["Quem vai na frente vira,\nacelera e dá o turbo.", "Quem vai atrás\nsobe, desce e freia."],

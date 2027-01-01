@@ -7,7 +7,9 @@ const GAME_WORLD_SCENE: PackedScene = preload("res://scenes/main/game_world.tscn
 const WIZARD_SCENE: PackedScene = preload("res://scenes/player/wizard_player.tscn")
 const BUDGET_CHAR_TRIS: int = 20000
 const BUDGET_SHADOW_LIGHTS: int = 2
-const BUDGET_NON_WIZARD_TRIS: int = 60000
+## The yard is counted as island_module_tests.gd counts a module: without who or what comes to it.
+const BUDGET_YARD_TRIS: int = 60000
+const BUDGET_BROOM_TRIS: int = 20000
 const BUDGET_MAX_NON_WIZARD_MESH_TRIS: int = 5000
 const BUDGET_PARTICLE_AMOUNT: int = 512
 const BUDGET_FRAME_MS: float = 16.6
@@ -40,8 +42,9 @@ func _run() -> void:
 		var per_wizard: int = int(census1["wizard_tris"]) / maxi(1, int(census1["players"]))
 		_verdict("tris por mago <= %d" % BUDGET_CHAR_TRIS, per_wizard <= BUDGET_CHAR_TRIS,
 			"%d tris/mago (%d magos)" % [per_wizard, int(census1["players"])])
-	var non_wizard_tris: int = int(census1["tris_visible"]) - int(census1["wizard_tris"])
-	for v: Array in [["luzes c/ sombra <= %d/modulo" % BUDGET_SHADOW_LIGHTS, int(census1["shadow_lights"]) <= BUDGET_SHADOW_LIGHTS, "%d na cena" % int(census1["shadow_lights"])], ["tris nao-mago <= %d" % BUDGET_NON_WIZARD_TRIS, non_wizard_tris <= BUDGET_NON_WIZARD_TRIS, "%d" % non_wizard_tris], ["maior mesh nao-mago <= %d tris" % BUDGET_MAX_NON_WIZARD_MESH_TRIS, int(census1["max_non_wizard_mesh_tris"]) <= BUDGET_MAX_NON_WIZARD_MESH_TRIS, "%d (%s)" % [int(census1["max_non_wizard_mesh_tris"]), String(census1["max_non_wizard_mesh_name"])]], ["soma amount particulas <= %d" % BUDGET_PARTICLE_AMOUNT, int(census1["particle_amount"]) <= BUDGET_PARTICLE_AMOUNT, "%d em %d emissores" % [int(census1["particle_amount"]), int(census1["particles"])]]]:
+	var broom_tris: int = int(_census(world.get_node(^"Broom"))["tris_visible"])
+	var yard_tris: int = int(census1["tris_visible"]) - int(census1["wizard_tris"]) - broom_tris
+	for v: Array in [["luzes c/ sombra <= %d/modulo" % BUDGET_SHADOW_LIGHTS, int(census1["shadow_lights"]) <= BUDGET_SHADOW_LIGHTS, "%d na cena" % int(census1["shadow_lights"])], ["tris do patio <= %d" % BUDGET_YARD_TRIS, yard_tris <= BUDGET_YARD_TRIS, "%d" % yard_tris], ["tris da vassoura <= %d" % BUDGET_BROOM_TRIS, broom_tris <= BUDGET_BROOM_TRIS, "%d" % broom_tris], ["maior mesh nao-mago <= %d tris" % BUDGET_MAX_NON_WIZARD_MESH_TRIS, int(census1["max_non_wizard_mesh_tris"]) <= BUDGET_MAX_NON_WIZARD_MESH_TRIS, "%d (%s)" % [int(census1["max_non_wizard_mesh_tris"]), String(census1["max_non_wizard_mesh_name"])]], ["soma amount particulas <= %d" % BUDGET_PARTICLE_AMOUNT, int(census1["particle_amount"]) <= BUDGET_PARTICLE_AMOUNT, "%d em %d emissores" % [int(census1["particle_amount"]), int(census1["particles"])]]]:
 		_verdict(String(v[0]), bool(v[1]), String(v[2]))
 	await _measure_variant_hitch(world)
 	_print_frame_stats("game_world idle", await _frame_stats())

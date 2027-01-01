@@ -4,8 +4,8 @@ extends StaticBody3D
 ## Desativa-se por completo fora de NetworkManager.local_training (zero impacto online).
 ##
 ## Tree: OnlineWorld > LocalTraining (StaticBody3D)
-##       |- CollisionShape3D, PostMesh
-##       |- Board (Node3D) > FrameMesh, PanelMesh, TitleLabel, StatusLabel, HintLabel
+##       |- CollisionShape3D, Post
+##       |- Board (Node3D) > Plate (SignBoard), TitleLabel, StatusLabel, HintLabel
 ##       '- Reach (Interactable) > Shape
 
 signal partner_changed(active: bool)
