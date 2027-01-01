@@ -7,6 +7,9 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="2_altar"]
 [ext_resource type="Resource" path="res://data/spells/chaotic_magnet.tres" id="3_spell"]
 [ext_resource type="PackedScene" path="res://scenes/world/acoustic_zone.tscn" id="acoustic_zone"]
+[ext_resource type="PackedScene" path="res://scenes/world/sign_board.tscn" id="sign_board"]
+[ext_resource type="PackedScene" path="res://scenes/world/sign_promo.tscn" id="sign_promo"]
+[ext_resource type="PackedScene" path="res://scenes/world/poster.tscn" id="poster"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor_west"]
 size = Vector3(8.5, 1.93, 16)
@@ -311,6 +314,14 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.1, -1.17, 2.71)
 material_override = ExtResource("m_broom_leather")
 mesh = SubResource("BoxMesh_rift_side_north")
 
+[node name="RiftGlow" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, -0.4, 0)
+light_color = Color(0.55, 0.45, 1, 1)
+light_energy = 2.5
+omni_range = 6.0
+distance_fade_enabled = true
+distance_fade_begin = 40.0
+
 [node name="Connector_North" type="Marker3D" parent="." groups=["module_connectors"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8)
 
@@ -362,15 +373,73 @@ surface_material_override/0 = ExtResource("m_triplanar_palette")
 [node name="AisleCWalls_2" parent="Visual" index="1"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
-[node name="FloorAndRift" parent="Visual" index="7"]
+[node name="AisleCWalls_3" parent="Visual" index="2"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
-[node name="TornRoofAndHVAC" parent="Visual" index="11"]
+[node name="FloorAndRift" parent="Visual" index="11"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
-[node name="FootbridgeAndVitrines_3" parent="Visual" index="10"]
-surface_material_override/1 = ExtResource("m_glass_stylized")
+[node name="Glass" parent="Visual" index="12"]
+surface_material_override/0 = ExtResource("m_glass_stylized")
+
+[node name="TornRoofAndHVAC" parent="Visual" index="15"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
 
 [editable path="Visual"]
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="SignSouth" parent="Dressing" instance=ExtResource("sign_board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.905, 0.06)
+size = Vector2(3, 1.2)
+title = "CORREDOR C"
+body = "presentes e vitrines"
+
+[node name="SignNorth" parent="Dressing" instance=ExtResource("sign_board")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 3.905, -0.06)
+size = Vector2(3, 1.2)
+title = "CORREDOR C"
+body = "presentes e vitrines"
+
+[node name="SignWest" parent="Dressing" instance=ExtResource("sign_board")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -1.62, 3.655, 0)
+size = Vector2(3, 1.2)
+title = "CORREDOR C"
+body = "presentes e vitrines"
+
+[node name="BridgeSouth" parent="Dressing" instance=ExtResource("sign_promo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 3, 2.7)
+size = Vector2(2.2, 0.66)
+margin_m = 0.1
+title = "CUIDADO: FENDA"
+body = "um mago por vez"
+
+[node name="BridgeNorth" parent="Dressing" instance=ExtResource("sign_promo")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 3, 3, -2.7)
+size = Vector2(2.2, 0.66)
+margin_m = 0.1
+title = "CUIDADO: FENDA"
+body = "um mago por vez"
+
+[node name="WrapNorth" parent="Dressing" instance=ExtResource("poster")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4.6, 1.28, 2.97)
+size = Vector2(0.94, 1.34)
+title = "EMBRULHO
+GRÁTIS"
+body = "O papel
+é pago."
+
+[node name="GiftsEast" parent="Dressing" instance=ExtResource("poster")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 7.4, 3.45, 5)
+size = Vector2(2.3, 1)
+title = "PRESENTES"
+body = "Trocas só
+em outro plano."
+
+[node name="AlarmNorth" parent="Dressing" instance=ExtResource("poster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 3.5, -7.4)
+size = Vector2(2.5, 1.15)
+title = "ALARME DESLIGADO"
+body = "Economia de energia."
 
 [node name="AcousticZone" parent="." instance=ExtResource("acoustic_zone")]

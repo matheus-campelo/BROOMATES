@@ -3,20 +3,28 @@ extends RefCounted
 ## The boards, posters and notes of the home island and of the market: the words stay on them,
 ## the big ones are read from afar, and nothing stands before them. Called by tests/run_tests.gd.
 ## Intent: docs/progress/m4.md M4.4a, "placas legíveis de 15 a 25 m, sem sobreposição", and
-## issue 91, which asks it of the two framings of docs/golden_corner.
+## issue 91, which asks it of the two framings of docs/golden_corner. Issue 89 asks it of the aisles,
+## whose sign over each door says which room it is.
 
 const SIGN: PackedScene = preload("res://scenes/world/sign_board.tscn")
 const HOME: PackedScene = preload("res://scenes/world/hub_island.tscn")
 const MARKET: PackedScene = preload("res://scenes/world/modules/module_01_parking_lot.tscn")
+const AISLE_A: PackedScene = preload("res://scenes/world/modules/module_03_aisle_a.tscn")
+const AISLE_B: PackedScene = preload("res://scenes/world/modules/module_04_aisle_b.tscn")
+const AISLE_C: PackedScene = preload("res://scenes/world/modules/module_05_aisle_c.tscn")
 const OTHERS: Array[PackedScene] = [
 	preload("res://scenes/world/power_door.tscn"),
 	preload("res://scenes/world/gallery_portal.tscn"),
+	AISLE_A, AISLE_B, AISLE_C,
 	preload("res://scenes/world/modules/module_06_cold_storage.tscn"),
 	preload("res://scenes/world/modules/module_08_checkouts.tscn"),
 ]
 const HEROES: Dictionary[PackedScene, Array] = {
 	HOME: [^"Office/Sign", ^"Workshop/Board", ^"IslandSign/Board", ^"Radio/News"],
 	MARKET: [^"Radio/News"],
+	AISLE_A: [^"Dressing/SignSouth", ^"Dressing/SignNorth"],
+	AISLE_B: [^"Dressing/SignSouth", ^"Dressing/SignNorth", ^"Dressing/SignEast"],
+	AISLE_C: [^"Dressing/SignSouth", ^"Dressing/SignNorth", ^"Dressing/SignWest"],
 }
 ## Where the picture is taken from and what it looks at.
 const FRAMINGS: Dictionary[PackedScene, Array] = {

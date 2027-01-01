@@ -6,6 +6,9 @@
 [ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="2_altar"]
 [ext_resource type="Resource" path="res://data/spells/telekinetic_push.tres" id="3_spell"]
 [ext_resource type="PackedScene" path="res://scenes/world/acoustic_zone.tscn" id="acoustic_zone"]
+[ext_resource type="PackedScene" path="res://scenes/world/sign_board.tscn" id="sign_board"]
+[ext_resource type="PackedScene" path="res://scenes/world/sign_promo.tscn" id="sign_promo"]
+[ext_resource type="PackedScene" path="res://scenes/world/poster.tscn" id="poster"]
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_floor"]
 size = Vector3(16, 0.4, 16)
@@ -371,15 +374,83 @@ surface_material_override/0 = ExtResource("m_triplanar_palette")
 [node name="AisleBWalls_2" parent="Visual" index="1"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
-[node name="FloorSlab" parent="Visual" index="7"]
+[node name="AisleBWalls_3" parent="Visual" index="2"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
-[node name="RoofDuctsAndHVAC" parent="Visual" index="12"]
+[node name="FloorSlab" parent="Visual" index="10"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
-[node name="PromoIslandAndCoolers_1" parent="Visual" index="8"]
-surface_material_override/2 = ExtResource("m_glass_stylized")
+[node name="Glass" parent="Visual" index="11"]
+surface_material_override/0 = ExtResource("m_glass_stylized")
+
+[node name="RoofDuctsAndHVAC" parent="Visual" index="17"]
+surface_material_override/0 = ExtResource("m_triplanar_palette")
 
 [editable path="Visual"]
+
+[node name="Dressing" type="Node3D" parent="."]
+
+[node name="SignSouth" parent="Dressing" instance=ExtResource("sign_board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 3.905, 0.06)
+size = Vector2(3, 1.2)
+title = "CORREDOR B"
+body = "bebidas e feira"
+
+[node name="SignNorth" parent="Dressing" instance=ExtResource("sign_board")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0.5, 3.905, -0.06)
+size = Vector2(3, 1.2)
+title = "CORREDOR B"
+body = "bebidas e feira"
+
+[node name="SignEast" parent="Dressing" instance=ExtResource("sign_board")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -2.45, 3.32, 2.7)
+size = Vector2(3, 1.2)
+title = "CORREDOR B"
+body = "bebidas e feira"
+
+[node name="OfferSouth" parent="Dressing" instance=ExtResource("sign_promo")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.5, 2.15, 0.5)
+size = Vector2(1.3, 0.56)
+margin_m = 0.09
+title = "OFERTA"
+body = "não tire a de baixo"
+
+[node name="OfferNorth" parent="Dressing" instance=ExtResource("sign_promo")]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -1.5, 2.15, -0.5)
+size = Vector2(1.3, 0.56)
+margin_m = 0.09
+title = "OFERTA"
+body = "não tire a de baixo"
+
+[node name="OfferEast" parent="Dressing" instance=ExtResource("sign_promo")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -0.84, 2.15, 0)
+size = Vector2(0.96, 0.56)
+margin_m = 0.09
+title = "OFERTA"
+body = "não tire a de baixo"
+
+[node name="SodaNorth" parent="Dressing" instance=ExtResource("sign_promo")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.565, 1.28, -4.4)
+size = Vector2(0.94, 1.24)
+margin_m = 0.1
+title = "REFRI
+ARCANO"
+body = "quase não
+explode"
+
+[node name="SnackSouth" parent="Dressing" instance=ExtResource("poster")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 2.57, 1.28, 4.4)
+size = Vector2(0.94, 1.34)
+title = "BISCOITO"
+body = "Já vem
+mordido.
+Menos trabalho."
+
+[node name="FairNorth" parent="Dressing" instance=ExtResource("poster")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.9, 3.6, -7.4)
+size = Vector2(2.5, 1.15)
+title = "FEIRA DO DIA"
+body = "Colhida hoje,
+em outro plano."
 
 [node name="AcousticZone" parent="." instance=ExtResource("acoustic_zone")]
