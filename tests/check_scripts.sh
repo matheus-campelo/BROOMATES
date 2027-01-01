@@ -2,7 +2,7 @@
 # Usage: GODOT=<the pinned Godot> tests/check_scripts.sh [<script.gd>...]
 # Checks the syntax, the typing and the length of the scripts given, or of every script.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit
 
 # Called back by xargs below, once per script.
 if [ "${1:-}" = "--one" ]; then

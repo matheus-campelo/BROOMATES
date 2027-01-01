@@ -14,7 +14,7 @@
 # few stall for longer than the silence that ends a connection, and a healthy suite fails.
 # Each has files of its own in user:// and rooms on ports nobody else has.
 set -uo pipefail
-cd "$(dirname "$0")/.."
+cd "$(dirname "$0")/.." || exit
 
 usage() {
   sed -n '2,4s/^# //p' tests/run_suites.sh >&2
