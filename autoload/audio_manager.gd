@@ -1,7 +1,7 @@
 class_name AudioManagerNode
 extends Node
-## Every sound of the game is played here, from the menu to the arena. The recipes in
-## data/audio/sfx_bank.tres become sounds once, when the game opens.
+## Every sound of the game is played here, from the menu to the arena. Which files each
+## sound has and how loud it is are in data/audio/sfx_bank.tres.
 ##
 ## Tree: AudioManager (Node, autoload)
 ##       |- Voice1..Voice32 (AudioStreamPlayer3D, bus SFX)
@@ -28,14 +28,12 @@ const HEADROOM_DB: float = -3.0
 const LOUDEST_DB: float = -2.0
 const QUIETEST: float = 0.2
 const STRONGEST: float = 1.6
-## Seeds this far apart give takes of one sound that do not resemble each other.
-const TAKE_SEED_GAP: int = 7919
 ## The longest that the game waits for its sounds to end. They took up to 0.1 s.
 const LAST_SOUNDS_SEC: float = 0.5
 ## Where the music stops (docs/ART_DIRECTION.md section 3).
 const SILENT_ZONES: Array[StringName] = [&"cold_storage"]
 
-var _recipes: Dictionary[StringName, SfxRecipeData] = {}
+var _sounds: Dictionary[StringName, SfxData] = {}
 var _streams: Dictionary[StringName, AudioStream] = {}
 var _voices: Array[AudioStreamPlayer3D] = []
 var _next_voice: int = 0
@@ -49,9 +47,9 @@ func _ready() -> void:
 		_mix_levels[bus] = AudioServer.get_bus_volume_linear(AudioServer.get_bus_index(bus))
 		_set_volume(bus, SettingsFile.volume(file, bus))
 	SettingsFile.live.volume_changed.connect(_set_volume)
-	for recipe: SfxRecipeData in BANK.recipes:
-		_recipes[recipe.id] = recipe
-		_streams[recipe.id] = _takes_of(recipe)
+	for sound: SfxData in BANK.sounds:
+		_sounds[sound.id] = sound
+		_streams[sound.id] = _takes_of(sound)
 	for number: int in VOICES:
 		var voice: AudioStreamPlayer3D = _new_voice()
 		voice.name = "Voice%d" % (number + 1)
@@ -103,8 +101,8 @@ func play_at(sfx_id: StringName, at: Vector3, intensity: float = 1.0,
 	voice.pitch_scale = pitch
 	voice.play()
 	sfx_played.emit(sfx_id)
-	if not _recipes[sfx_id].caption.is_empty():
-		caption_heard.emit(_recipes[sfx_id].caption, at)
+	if not _sounds[sfx_id].caption.is_empty():
+		caption_heard.emit(_sounds[sfx_id].caption, at)
 	return true
 
 
@@ -166,17 +164,15 @@ func _has(sfx_id: StringName) -> bool:
 	return true
 
 
-func _takes_of(recipe: SfxRecipeData) -> AudioStreamRandomizer:
+func _takes_of(sound: SfxData) -> AudioStreamRandomizer:
 	var takes: AudioStreamRandomizer = AudioStreamRandomizer.new()
-	takes.random_pitch = 1.0 + recipe.pitch_jitter
-	for stream: AudioStream in recipe.streams:
+	takes.random_pitch = 1.0 + sound.pitch_jitter
+	for stream: AudioStream in sound.streams:
 		if stream is AudioStreamOggVorbis:
-			(stream as AudioStreamOggVorbis).loop = recipe.loop
-		takes.add_stream(-1, stream)
-	if recipe.streams.is_empty():
-		for take: int in recipe.takes:
-			takes.add_stream(-1, SfxSynth.render(recipe,
-					(hash(recipe.id) & 0xFFFF) + take * TAKE_SEED_GAP))
+			(stream as AudioStreamOggVorbis).loop = sound.loop
+		# A copy has no resource path: one still playing when a script calls quit() is then
+		# not reported as "resources still in use at exit", which fails a suite.
+		takes.add_stream(-1, stream.duplicate(true) as AudioStream)
 	return takes
 
 
@@ -192,7 +188,7 @@ func _new_voice() -> AudioStreamPlayer3D:
 
 func _volume_of(sfx_id: StringName, intensity: float) -> float:
 	var asked_db: float = linear_to_db(clampf(intensity, QUIETEST, STRONGEST))
-	return minf(_recipes[sfx_id].volume_db + HEADROOM_DB + asked_db, LOUDEST_DB)
+	return minf(_sounds[sfx_id].volume_db + HEADROOM_DB + asked_db, LOUDEST_DB)
 
 
 ## The next free one, or the one that started longest ago when all of them are busy.

@@ -7,9 +7,7 @@ extends RefCounted
 ## (quem conta e imprime e o check principal); sfx/events sao as
 ## listas compartilhadas do log de sinais.
 
-## The turbo's wind at a third of the way from drifting to full speed: the recipe's -14 dB,
-## the game's 3 dB of headroom and a third of the volume.
-const WIND_AT_THIRD_DB: float = -27.0
+const BANK: SfxBankData = preload("res://data/audio/sfx_bank.tres")
 
 signal asserted(condition: bool, label: String)
 
@@ -106,7 +104,7 @@ func board_and_fly() -> void:
 	_assert(_max_fov > 75.0,
 			"FOV alvo voo + boost por velocidade (max=%.1f)" % _max_fov)
 	var speed: float = _broom.linear_velocity.length()
-	_assert(wind.volume_db > WIND_AT_THIRD_DB,
+	_assert(wind.volume_db > _wind_at_third_db(),
 			"vento do turbo alto a %.1f m/s (%.1f dB, carga %.2f)"
 			% [speed, wind.volume_db, _broom.get_turbo_charge()])
 	_assert(trail.speedline_ratio() > 0.3,
@@ -215,3 +213,12 @@ func release_all() -> void:
 
 func _assert(condition: bool, label: String) -> void:
 	asserted.emit(condition, label)
+
+
+## The turbo's wind at a third of the way from drifting to full speed: its own volume, the
+## game's headroom and a third of the level, less half a dB of slack.
+func _wind_at_third_db() -> float:
+	for sound: SfxData in BANK.sounds:
+		if sound.id == &"turbo_loop":
+			return sound.volume_db + AudioManagerNode.HEADROOM_DB + linear_to_db(1.0 / 3.0) - 0.5
+	return 0.0

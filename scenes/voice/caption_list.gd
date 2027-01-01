@@ -1,7 +1,7 @@
 class_name CaptionList
 extends VBoxContainer
 ## The sounds of the world that matter, in words, for whoever plays without sound. Each
-## recipe of the sound bank says what its own are (CONTRACTS 5.2).
+## entry of the sound bank says what its own are (CONTRACTS 5.2).
 
 const TAG_SCENE: PackedScene = preload("res://scenes/voice/caption_tag.tscn")
 const MOST: int = 4
