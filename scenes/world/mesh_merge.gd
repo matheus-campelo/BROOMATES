@@ -18,13 +18,6 @@ const GLASS: ShaderMaterial = preload("res://assets/materials/glass_stylized.tre
 ## Glass is not told apart from the home island, which is the route's distance_m away, and
 ## costs a call of its own in every module of the market.
 const GLASS_SHOW_M: float = 120.0
-const BEVEL_M: float = 0.05
-## Of the smallest side, so a thin slat keeps its shape.
-const BEVEL_SHARE: float = 0.16
-## A finer bevel than this is not seen, and costs a box 32 more triangles.
-const FINE_M: float = 0.008
-## Longer than this is ground or a wall that meets another one flush.
-const FLUSH_M: float = 12.0
 
 ## One surface of a mesh of the scene.
 class Piece extends RefCounted:
@@ -180,7 +173,7 @@ static func _one_mesh(root: Node3D, pieces: Array, shapes: Dictionary[Mesh, Dict
 	var weights: PackedFloat32Array = []
 	for piece: Piece in pieces:
 		var place: Transform3D = _placed_under(root, piece.node)
-		var arrays: Array = _rounded(piece.node.mesh as BoxMesh, place)
+		var arrays: Array = RoundedBox.rounded(piece.node.mesh as BoxMesh, place)
 		if arrays.is_empty():
 			arrays = _read(piece, shapes)
 		else:
@@ -229,17 +222,6 @@ static func _repeat(value: Vector2, count: int) -> PackedVector2Array:
 	all.resize(count)
 	all.fill(value)
 	return all
-
-
-## Empty for what is no box, and for one that stays as it is.
-static func _rounded(box: BoxMesh, place: Transform3D) -> Array:
-	if box == null:
-		return []
-	var size: Vector3 = box.size * place.basis.get_scale()
-	var bevel: float = minf(BEVEL_M, size[size.min_axis_index()] * BEVEL_SHARE)
-	if bevel < FINE_M or size[size.max_axis_index()] > FLUSH_M:
-		return []
-	return RoundedBox.arrays(size, bevel)
 
 
 ## Works before the root is in the tree, where nothing has a global position.
