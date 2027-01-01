@@ -21,7 +21,15 @@ func setup(carrier: CollisionObject3D) -> void:
 	_carrier = carrier
 
 
+## In the hands it is a body that nothing moves, so the broom must not feel it: it would hold
+## a friend's take-off down.
 func set_held(body: RigidBody3D) -> void:
+	for node: Node in _carrier.get_tree().get_nodes_in_group(&"broom"):
+		var broom: PhysicsBody3D = node as PhysicsBody3D
+		if is_instance_valid(_held):
+			broom.remove_collision_exception_with(_held)
+		if body != null:
+			broom.add_collision_exception_with(body)
 	_held = body
 	if body != null:
 		_held_aabb = bounds_of(body)

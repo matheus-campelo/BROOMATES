@@ -13,6 +13,7 @@ const TAKEOFF_GRACE_TIME: float = 0.9
 ## so a full second means that something holds it up.
 const HELD_UP_MAX_SPEED: float = 0.4
 const HELD_UP_TIME: float = 1.0
+const WIZARD_LAYER: int = 2
 
 var _settling: float = 0.0
 var _held_up: float = 0.0
@@ -38,6 +39,9 @@ func should_anchor(delta: float, broom: Broom, alt_axis: float) -> bool:
 	var speed: float = broom.linear_velocity.length()
 	var clearance: float = broom.get_ground_clearance_m()
 	_takeoff_grace = maxf(_takeoff_grace - delta, 0.0)
+	# To the physics a wizard is a body that nothing moves: one who stands on the hull, or
+	# beside it while it turns, would hold the broom on the ground.
+	broom.set_collision_mask_value(WIZARD_LAYER, not is_taking_off())
 	_settling = _settling + delta if is_ready(speed, alt_axis, clearance) else 0.0
 	_held_up = _held_up + delta if speed < HELD_UP_MAX_SPEED and _is_left_alone(broom) else 0.0
 	return _settling >= ANCHOR_SETTLE_TIME or _held_up >= HELD_UP_TIME \
