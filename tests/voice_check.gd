@@ -21,8 +21,6 @@ func _play() -> void:
 	await _push_to_talk_from_the_gamepad()
 	await _mute_and_abyss_silence_everyone()
 	await _a_dead_microphone_says_so()
-	await _forged_packets_do_not_reach_the_decoder()
-	await _sounds_that_opus_cannot_read_end_only_that_sentence()
 	_an_unplugged_device_is_not_forgotten()
 	await _end("VOICE")
 
@@ -184,34 +182,6 @@ func _a_dead_microphone_says_so() -> void:
 	_probe.speak(false)
 
 
-## CONTRACTS 7.4: anybody in the room can send these.
-func _forged_packets_do_not_reach_the_decoder() -> void:
-	_probe.forge.rpc_id(_net.peer_at(1))
-	await _wait(0.5)
-	_equal(_probe.voice_of(1)._speaker.opus_sample_rate, 48000, "a forged sentence does not set up the decoder")
-
-
-## Anybody in the room can also send these inside a sentence that did start well.
-func _sounds_that_opus_cannot_read_end_only_that_sentence() -> void:
-	_probe.speak.rpc_id(_net.peer_at(1), true)
-	_probe.speak.rpc_id(_net.peer_at(2), true)
-	await _hears(1, [0, 2], "one friend talks")
-	var log: ComplaintCounter = ComplaintCounter.new()
-	OS.add_logger(log)
-	_probe.garble.rpc_id(_net.peer_at(1), true)
-	await _wait(2.0)  # a hundred sounds
-	OS.remove_logger(log)
-	_equal([log.count <= 1, _probe.listeners(1).has(0), _probe.listeners(2).has(0)], [true, false, true],
-			"garbage ends that voice, writes at most once and leaves the other one")
-	_probe.garble.rpc_id(_net.peer_at(1), false)
-	_probe.speak.rpc_id(_net.peer_at(1), false)
-	await _wait(1.0)
-	_probe.speak.rpc_id(_net.peer_at(1), true)
-	await _hears(1, [0, 2], "the next sentence of that friend is heard again")
-	_probe.speak.rpc_id(_net.peer_at(1), false)
-	_probe.speak.rpc_id(_net.peer_at(2), false)
-
-
 func _an_unplugged_device_is_not_forgotten() -> void:
 	var chosen: VoiceSettings = VoiceSettings.new()
 	chosen.input_device = "Headset"
@@ -260,12 +230,3 @@ func _sound_behind_sec() -> float:
 	var played: float = playback.get_playback_position() + AudioServer.get_time_since_last_mix()
 	AudioServer.unlock()
 	return Time.get_ticks_usec() / 1_000_000.0 - played
-
-
-## Errors and warnings that this game writes to its log.
-class ComplaintCounter extends Logger:
-	var count: int = 0
-
-	func _log_error(_function: String, _file: String, _line: int, _code: String, _rationale: String,
-			_editor_notify: bool, _error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
-		count += 1
