@@ -25,7 +25,9 @@ var _prompt_sub: String = ""
 var _title_label: Label = null
 var _objective_label: Label = null
 var _flight: HudFlightWidgets = HudFlightWidgets.new()
-var _darkness: ColorRect = ColorRect.new()
+# Made in _ready, with the tree: a node made before that has no owner, and a HUD that is
+# freed before it enters the tree would leave it behind.
+var _darkness: ColorRect = null
 
 @onready var _reticle: ColorRect = $RootControl/Reticle
 @onready var _stamina_bar: ProgressBar = $RootControl/StaminaBar
@@ -46,6 +48,7 @@ func _ready() -> void:
 	if root_control == null:
 		return
 	root_control.theme = HudTheme.build()
+	_darkness = ColorRect.new()
 	_darkness.name = "Darkness"
 	_darkness.color = Color(0.02, 0.02, 0.05, 0.0)
 	_darkness.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -120,7 +123,8 @@ func show_news(text: String) -> void:
 
 ## From 0 to 1, over the world and under the words.
 func set_darkness(amount: float) -> void:
-	_darkness.color.a = amount
+	if _darkness != null:
+		_darkness.color.a = amount
 
 
 func set_flight_context(in_flight_context: bool) -> void:

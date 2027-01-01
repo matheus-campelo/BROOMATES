@@ -181,6 +181,9 @@ func _a_dead_microphone_says_so() -> void:
 
 ## CONTRACTS 7.4: anybody in the room can send these.
 func _forged_packets_do_not_reach_the_decoder() -> void:
+	# Only with no sentence open: inside one, garbage from the same player is decoded, and
+	# two-voip reports that as an invalid Opus packet. Outside one, the packets are dropped.
+	await _until(func() -> bool: return not _probe.voice_of(1)._speaker.inopusstream)
 	_probe.forge.rpc_id(_net.peer_at(1))
 	await _wait(0.5)
 	_equal(_probe.voice_of(1)._speaker.opus_sample_rate, 48000, "a forged sentence does not set up the decoder")

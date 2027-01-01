@@ -52,6 +52,7 @@ func _run_all() -> void:
 	CosmeticsTests.run(self, _assert_equal)
 	SaveFileTests.run(_assert_equal)
 	print("SUMMARY: %d passed, %d failed" % [_passed, _failures])
+	await SoundRelease.new().run(self)
 	quit(0 if _failures == 0 else 1)
 
 
