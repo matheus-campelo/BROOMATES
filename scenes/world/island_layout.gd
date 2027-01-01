@@ -4,6 +4,8 @@ extends RefCounted
 ## for supermarket modules 02-10 north of module_01_parking_lot.
 
 const MODULE_SIZE_M: float = 16.0
+## From the middle of a room to what the one beside it shows: past the walls of both.
+const NEXT_ROOM_M: float = 8.5
 const ANCHOR_OFFSET: Vector3 = Vector3(0.0, 0.0, -48.0)
 const REACH_PAD_M: float = 8.0
 const MAX_SEED_ATTEMPTS: int = 32

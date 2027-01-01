@@ -35,7 +35,7 @@ size = Vector3(16.16, 0.26, 0.44)
 size = Vector3(0.44, 0.26, 15.12)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_hood"]
-size = Vector3(4.7, 0.34, 0.86)
+size = Vector3(4.7, 0.34, 0.7)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_skylight_frame_long"]
 size = Vector3(6.68, 0.36, 0.28)
@@ -172,19 +172,19 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.78, 4.98, 0)
 shape = SubResource("BoxShape3D_parapet_short")
 
 [node name="HoodNorthShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, -8.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, -8.11)
 shape = SubResource("BoxShape3D_hood")
 
 [node name="HoodSouthShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 8.17)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.78, 8.11)
 shape = SubResource("BoxShape3D_hood")
 
 [node name="HoodEastShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.17, 3.78, 0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 8.11, 3.78, 0)
 shape = SubResource("BoxShape3D_hood")
 
 [node name="HoodWestShape" type="CollisionShape3D" parent="Structure"]
-transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.17, 3.78, 0)
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, -8.11, 3.78, 0)
 shape = SubResource("BoxShape3D_hood")
 
 [node name="SkylightFrameNorthShape" type="CollisionShape3D" parent="Structure"]
@@ -495,10 +495,6 @@ surface_material_override/0 = ExtResource("m_triplanar_palette")
 [node name="Structure_Walls_matte" parent="Visual" index="24"]
 surface_material_override/0 = ExtResource("m_triplanar_palette")
 
-[node name="Glow" parent="Altars/Altar"]
-omni_range = 2.3
-
 [editable path="Visual"]
-[editable path="Altars/Altar"]
 
 [node name="AcousticZone" parent="." instance=ExtResource("acoustic_zone")]

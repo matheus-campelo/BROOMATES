@@ -1,11 +1,11 @@
 class_name AssetGallery
 extends Node3D
-## Interactive viewer for all 86 GLBs with focus mode on the 10 M3 preview models.
+## Interactive viewer for 88 GLBs with focus mode on the 10 M3 preview models.
 ## Supports WASD/RMB/Q/E/Shift and full gamepad parity (LS move, RS look, LB/RB height, RT fast).
 ##
 ## Tree: AssetGallery (asset_gallery.tscn)
 ##       |- WorldEnvironment, Sun, Floor, Camera3D, InviteExit
-##       |- 86 GLB instances
+##       |- 88 GLB instances
 ##       '- Hud (CanvasLayer, created here) > Panel > Title, Hint, FocusM3, Overview, Back
 
 const ONLINE_PATH: String = "res://scenes/main/online_world.tscn"
@@ -110,7 +110,7 @@ func reset_overview() -> void:
 	_sync_angles_from_camera()
 	_clear_m3_markers()
 	if _status_label != null:
-		_status_label.text = "Vista geral: 86 modelos"
+		_status_label.text = "Vista geral: 88 modelos"
 
 
 func get_m3_models_found() -> Array[StringName]:
@@ -181,10 +181,10 @@ func _build_hud() -> void:
 	var box: VBoxContainer = VBoxContainer.new()
 	box.add_theme_constant_override(&"separation", 6)
 	var title: Label = Label.new()
-	title.text = "Galeria de Assets — 86 modelos (10 preview M3)"
+	title.text = "Galeria de Assets — 88 modelos (10 preview M3)"
 	var hint: Label = Label.new()
 	_status_label = Label.new()
-	_status_label.text = "Vista geral: 86 modelos"
+	_status_label.text = "Vista geral: 88 modelos"
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override(&"separation", 8)
 	var focus_btn: Button = Button.new()

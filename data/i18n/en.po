@@ -1015,11 +1015,11 @@ msgstr "Open Windows settings"
 msgid "Foco M3: %d/%d modelos destacados"
 msgstr "M3 focus: %d/%d models highlighted"
 
-msgid "Vista geral: 86 modelos"
-msgstr "Overview: 86 models"
+msgid "Vista geral: 88 modelos"
+msgstr "Overview: 88 models"
 
-msgid "Galeria de Assets — 86 modelos (10 preview M3)"
-msgstr "Asset Gallery — 86 models (10 M3 preview)"
+msgid "Galeria de Assets — 88 modelos (10 preview M3)"
+msgstr "Asset Gallery — 88 models (10 M3 preview)"
 
 msgid "Focar Preview M3 (10 modelos)"
 msgstr "Focus M3 Preview (10 models)"

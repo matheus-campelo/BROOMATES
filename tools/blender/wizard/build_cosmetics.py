@@ -61,7 +61,7 @@ def make_palette_materials():
         return mat
 
     mat_matte = make_mat("mat_palette_matte", roughness=0.82, metallic=0.0)
-    mat_metal = make_mat("mat_palette_metal", roughness=0.35, metallic=0.80)
+    mat_metal = make_mat("mat_palette_metal", roughness=0.70, metallic=0.85)
     return mat_matte, mat_metal
 
 

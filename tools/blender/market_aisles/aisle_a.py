@@ -113,12 +113,6 @@ def _roof(room):
     market._build_torn_skylight_trusses(roof, -3.4, 3.4, -3.6, 3.6, z_roof=5.16, prefix="aislea_sky")
     market._build_rooftop_hvac(roof, (-5.4, -5.6, 5.32), prefix="a_hvac1")
     market._build_rooftop_hvac(roof, (5.4, 5.6, 5.32), prefix="a_hvac2")
-    room.hung([(-4.52, 3.54, 2.8), (-5.0, 3.38, -2.6), (-5.35, 3.08, 3.25), (-5.64, 3.06, -2.8),
-               (5.55, 2.66, 3.25), (5.94, 2.66, -2.65), (4.68, 3.2, 2.65), (5.35, 2.98, -2.35)])
-    for x in (-1.9, 0.1, 1.9):
-        # What is left of the ribs of the roof still holds the sheet that was torn up.
-        roof.append(tube([(x, 5.3, -3.75), (x, 5.42, -3.1), (x + 0.04, 6.0, -2.1), (x + 0.06, 6.16, -1.45)], 0.035,
-                         "tile_cold", mat="metal"))
     for x in (-5.5, 5.5):
         room.lamp((x, 4.72, 4.9), 90)
     room.lamp((-2.0, 4.72, -5.6), 90)

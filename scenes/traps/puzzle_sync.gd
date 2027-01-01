@@ -78,5 +78,6 @@ func _place() -> void:
 		var piece: Node3D = get_node(PLACES[group]) as Node3D
 		piece.global_transform = (get_tree().get_first_node_in_group(group) as Node3D).global_transform
 		piece.reset_physics_interpolation()
+	_altar.light_only(get_tree().get_first_node_in_group(&"high_altar_spots").owner as Node3D)
 	var back: Vector3 = (_seesaw.global_position - _altar.global_position).slide(Vector3.UP)
 	_seesaw.landing = _altar.global_position + back.normalized() * LANDING_M

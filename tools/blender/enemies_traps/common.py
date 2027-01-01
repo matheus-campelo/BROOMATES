@@ -125,8 +125,8 @@ def get_or_create_materials():
         return mat
 
     mats["matte"] = make_mat("ToyMatte", roughness=0.82, metallic=0.0, emission_strength=0.0)
-    mats["metal"] = make_mat("ToyMetal", roughness=0.35, metallic=0.80, emission_strength=0.0)
-    mats["emissive"] = make_mat("ToyEmissive", roughness=0.45, metallic=0.0, emission_strength=1.5)
+    mats["metal"] = make_mat("ToyMetal", roughness=0.70, metallic=0.0, emission_strength=0.0)
+    mats["emissive"] = make_mat("ToyEmissive", roughness=0.80, metallic=0.0, emission_strength=1.5)
     return mats
 
 

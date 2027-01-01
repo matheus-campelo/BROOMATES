@@ -5,7 +5,15 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
 - **Unidades/escala:** 1 unidade = 1 metro; mago com ~1,6 m de altura (toy, cabeça grande); pivô na base do objeto (chão), frente em `-Z`. O que fica nas mãos ou se mexe por código tem o pivô no ponto em torno do qual gira: o livro na lombada, o Contrato na vara de cima.
 - **Modelos:** GLB em `assets/models/`, nome `snake_case` por categoria (`prop_crate.glb`, `module_shelf_a.glb`); silhuetas gordinhas, bordas chanfradas, smooth shading; sem texturas fotográficas nem UV complexo (palette atlas / triplanar, GDD §7).
 - **Esqueleto unificado dos magos (15–18 ossos, `BoneAttachment3D`):** sockets fixos `HatBone`, `BeardBone`, `HandR`, `HandL`, `HeadBone` (alinhado ao `HeadAnchor` de LOS do Manequim).
-- **Orçamento:** props e inimigos ≤5k triângulos (somadas as peças, porque a carga as junta), módulo de ilha ≤60k, personagem ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92, `metallic` ~0; **≤2 luzes dinâmicas com sombra por módulo**, **≤700 draw calls/vista**, **≤1,5 GB VRAM** (1080p Preset Médio). Gate of the 700: `tools/perf/draw_budget_check.gd` (CI job `draw-budget`) counts `RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in the real online world, software Vulkan, 1080p Medium; the headless surface census is not a draw count. `tools/perf/triangle_report.gd` lists the triangles of a module, model by model.
+- **Orçamento:** props e inimigos ≤5k triângulos (somadas as peças, porque a carga as junta), módulo de ilha ≤60k, personagem ≤20k; texturas ≤1024² (atlas), materiais foscos `roughness` 0.70–0.92 e `metallic` 0; **≤2 luzes dinâmicas com sombra por módulo**, **≤700 draw calls/vista**, **≤1,5 GB VRAM** (1080p Preset Médio). Gate of the 700: `tools/perf/draw_budget_check.gd` (CI job `draw-budget`) counts `RENDER_TOTAL_DRAW_CALLS_IN_FRAME` in the real online world, software Vulkan, 1080p Medium; the headless surface census is not a draw count. `tools/perf/triangle_report.gd` lists the triangles of a module, model by model.
+- **Metal e brilho (M4.6c):** só as fivelas dos chapéus, das barbas e do mago e o aço do guincho têm `metallic`.
+  O resto do que é de ferro é fosco, com `roughness` 0,70, e o que emite luz usa 0,80.
+  Vidro (0,25) e poça de ácido são as exceções.
+  `tests/palette_tests.gd` lê o acabamento de cada GLB e de cada material de cor lisa.
+- **Nada passa para a sala vizinha (M4.6c):** as salas do Mercadinho ficam encostadas, a 8 m do meio, e nada segura uma luz sem sombra.
+  Nenhuma luz nem peça de um módulo passa de 8,5 m do meio da sala (`IslandLayout.NEXT_ROOM_M`), e `tests/next_room_tests.gd` mede as duas coisas nos módulos 2 a 10.
+  O `SpellAltar` encurta o próprio brilho sozinho (`light_only()`), onde quer que a cena o ponha.
+  A cobertura de cada porta tem o tamanho de `HOOD_DEEP_M` e `HOOD_OUT_M` (`tools/blender/world_batch2/toy_helpers.py`).
 - **Áudio (M4.7b):** todo SFX é um OGG mono de 48 kHz em `assets/audio/`, `sfx_<id>.ogg` ou, com takes, `sfx_<id>_<n>.ogg`. Sons importantes têm legenda (acessibilidade, GDD §7).
   - Quem faz é o `tools/audio/build_sfx.py` (Python 3 e ffmpeg com libvorbis): síntese própria (`sounds.py`, `broom_sounds.py`) com camadas das gravações CC0 de `tools/audio/cc0/`. Não edite o OGG à mão: mude a função e rode o script, com o id para fazer só ele.
   - **0,4 s ou mais:** −16 LUFS integrado, ±0,5.
@@ -19,7 +27,7 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - **`triplanar_noise.tres`**, para superfícies grandes sem desenho: o mesmo ponto, mais a mancha sutil de `toy_noise.tres` (`FastNoiseLite`) em projeção triplanar de mundo.
   - **`triplanar_palette.tres`** (M3.2), a mesma mancha para um GLB que já traz as UVs dele sobre o atlas: pisos, paredes e tetos dos módulos 2 a 10 e, desde o M4.4a, deque, muro, pedras do caminho, oficina e telhado da Ilha-Base, em `surface_material_override` na cena.
   - **Shaders de cenário:** `#include "toy.gdshaderinc"` e `palette(ponto)`, com os pontos em parâmetros `*_tone` no `.tres`.
-  - `tests/palette_tests.gd` reprova um ponto fora da faixa chapada até o 3º mipmap (o pior caso a 25 m em 1080p) e `roughness` fora de 0,70–0,92 nos materiais foscos.
+  - `tests/palette_tests.gd` reprova um ponto fora da faixa chapada até o 3º mipmap (o pior caso a 25 m em 1080p) e `roughness` fora de 0,70–0,92 nos materiais foscos e nos modelos.
 - **Materiais especiais (M2.7b):** os três leem a cor do atlas pelo mesmo ponto da paleta e continuam legíveis no preset baixo, sem glow.
   - **`emissive_arcane.tres`** (runas, altares, cristais): fosco, serve em qualquer malha, sem UV própria. A luz é o tom do atlas vezes um violeta, porque o AgX desbota o tom puro até quase branco.
   - **`glass_stylized.tres`** (vitrine, garrafa, tela de CRT): serve em qualquer malha, sem UV própria. Não projeta sombra. Deixe 1 cm entre o vidro e a peça em que ele encosta, senão as duas faces piscam.
@@ -38,6 +46,8 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - No Mercadinho use `market_sign.tscn` (índigo), `market_promo.tscn` (promoção) e `market_marquee.tscn` (letreiro): custam 188 triângulos cada uma, contra 1.100 das placas da Ilha-Base.
   - Placa que se procura de longe tem título com letra maiúscula de pelo menos 8 pixels a 25 m, em 1080p: cerca de 27 cm. Num título de 14 letras, são 3,8 m de placa.
   - As letras de menos de 5 pixels não são desenhadas. Cada título e cada corpo custam uma chamada; a moldura entra na malha do lugar, pelo grupo `still` (§3).
+  - O nome que flutua sobre um altar (`AltarName`) some enquanto tapa mais de um décimo do título de uma placa, visto da câmera, e volta em 0,2 s.
+    `tests/altar_name_tests.gd` confere no estoque, onde o altar fica entre a porta e a placa do setor.
   - `tests/sign_board_tests.gd` mede as letras, o alcance e, nos dois enquadramentos do Golden Corner, se um texto cruza outro ou um altar. Placa nova de destaque entra em `HEROES`.
 - **Peças juntas na carga (`MeshMerge`, M2.7e):** cada peça solta custa uma draw call, e até mais quatro na sombra do sol.
   `MeshMerge.merge(raiz, exceto, alcance, limite, formas)` troca as peças paradas por uma malha para todas as cores lisas, uma para cada outro material e mais uma, só de sombra, para todas. Com `alcance`, em metros, elas somem de mais longe que isso. `limite` é o máximo de triângulos de cada malha desenhada: a vassoura e o pátio de treino usam 5 mil, o orçamento de um prop. A ilha fica sem limite, porque cada malha a mais custa chamadas. `formas` guarda o que já foi lido, para quem junta as mesmas malhas de novo.

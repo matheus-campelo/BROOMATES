@@ -159,7 +159,9 @@ func _boardable_broom_distance() -> float:
 
 ## InteractionArbiter says it: it asks InteractDecision, which reads these hands, so asking
 ## from here would make the two scripts name each other.
-func show_target(has_target: bool) -> void:
+## The broom gets no rim: target is null for it.
+func show_target(has_target: bool, target: Node3D) -> void:
+	_targeting.highlight(target)
 	if has_target != _had_interact_target:
 		_had_interact_target = has_target
 		interact_target_changed.emit(has_target)

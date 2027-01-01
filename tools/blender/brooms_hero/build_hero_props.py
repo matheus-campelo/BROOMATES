@@ -19,7 +19,7 @@ def build_winch():
     mats = tl.make_toy_materials(atlas)
     bracket_parts, drum_parts, hook_parts = [], [], []
 
-    def add(parts, bm, color, finish="metal", bevel=0.0):
+    def add(parts, bm, color, finish="steel", bevel=0.0):
         parts.append(tl.create_part("WinchPart", bm, mats[finish], color, bevel_width=bevel, bevel_segments=1))
 
     # 1. Bracket: socket, fork around the drum, pawl, and the ring that leads the rope down

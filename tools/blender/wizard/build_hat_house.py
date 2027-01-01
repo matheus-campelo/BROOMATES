@@ -53,8 +53,8 @@ def make_materials():
 
     return (
         make_mat("mat_house_matte", roughness=0.82, metallic=0.0),
-        make_mat("mat_house_metal", roughness=0.35, metallic=0.80),
-        make_mat("mat_house_glow", roughness=0.25, metallic=0.0, emission_strength=1.5),
+        make_mat("mat_house_metal", roughness=0.70, metallic=0.0),
+        make_mat("mat_house_glow", roughness=0.80, metallic=0.0, emission_strength=1.5),
     )
 
 

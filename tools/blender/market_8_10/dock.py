@@ -59,20 +59,21 @@ def _bay(room):
 
 
 def _canopy(room):
-    """A wavy sheet over the drop, on two arms."""
+    """A wavy sheet over the gate, on two arms. Some nights there is a room on that side, so it ends where
+    the hoods do."""
     wave, count = [], 58
     for i in range(count + 1):
         wave.append((-5.8 + 11.6 * i / count, 0.06 if i % 4 in (1, 2) else -0.02))
-    sheet = [slab(wave + [(x, y - 0.05) for x, y in reversed(wave)][0:], 2.29, (0, 0, 0), "terracotta", bevel=0)]
-    sheet.append(box((11.7, 0.26, 0.1), (0, -0.02, -1.17), "terracotta_dark", bevel=0.03))
-    sheet += place(_hazard(11.5, 0.16, (0, 0, 0), step=0.5), (0, -0.02, -1.235), (0, 180, 0))
+    sheet = [slab(wave + [(x, y - 0.05) for x, y in reversed(wave)], 0.56, (0, 0, 0), "terracotta", bevel=0)]
+    sheet.append(box((11.7, 0.26, 0.1), (0, -0.02, -0.33), "terracotta_dark", bevel=0.03))
+    sheet += place(_hazard(11.5, 0.16, (0, 0, 0), step=0.5), (0, -0.02, -0.395), (0, 180, 0))
     for x in (-5.1, 0.0, 5.1):
-        sheet.append(box((0.16, 0.14, 2.2), (x, -0.14, 0), "tile_cold_dark", bevel=0.02))
-    room.put("Canopy", place(sheet, (0, 4.66, -8.95), (-6, 0, 0)))
+        sheet.append(box((0.16, 0.14, 0.5), (x, -0.14, 0), "tile_cold_dark", bevel=0.02))
+    room.put("Canopy", place(sheet, (0, 4.66, -8.04), (-6, 0, 0)))
     for x in (-5.1, 5.1):
-        room.put("Canopy", tube([(x, 3.2, -8.0), (x, 4.42, -9.7)], 0.07, "tile_cold_dark", sides=8))
+        room.put("Canopy", tube([(x, 3.2, -8.0), (x, 4.46, -8.3)], 0.07, "tile_cold_dark", sides=8))
     for x in (-3.2, 3.2):
-        room.put("Canopy", [box((0.66, 0.16, 0.4), (x, 4.42, -9.45), "indigo_dark", bevel=0.04), box((0.54, 0.05, 0.3), (x, 4.33, -9.45), "amber_light", bevel=0, mat="emissive")])
+        room.put("Canopy", [box((0.66, 0.16, 0.4), (x, 4.44, -8.2), "indigo_dark", bevel=0.04), box((0.54, 0.05, 0.3), (x, 4.35, -8.2), "amber_light", bevel=0, mat="emissive")])
 
 
 def _roof(room, rng):

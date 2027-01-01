@@ -123,12 +123,6 @@ def _roof(room):
     for z in (-4.8, 4.8):
         roof.append(rod(0.45, 0.28, (5.2, 5.42, z), "tile_cold", sides=12, bevel=0.015, mat="metal", rounds=2))
         roof.append(rod(0.52, 0.36, (5.2, 5.72, z), "tile_cold_light", sides=12, bevel=0.02, top=0.3, mat="metal", rounds=2))
-    room.hung([(-3.6, 3.9, 4.55), (-4.05, 3.88, -4.3), (-2.72, 4.34, 4.0), (-3.4, 4.2, -4.0),
-               (4.68, 3.12, 4.55), (5.2, 3.1, -4.1), (3.78, 3.66, 3.95), (4.56, 3.44, -3.75)])
-    for side in (-1, 1):
-        x = 0.5 + side * 2.1
-        roof.append(tube([(x, 5.27, -2.55), (0.5 + side * 1.7, 5.85, -2.55), (0.4 + side * 1.05, 6.52, -2.55)], 0.035,
-                         "tile_cold", mat="metal"))
     for z in (-5.6, 5.6):
         room.lamp((3.6, 4.74, z), 90)
     room.lamp((4.6, 4.74, 0), 0, lit=False, fallen=34)

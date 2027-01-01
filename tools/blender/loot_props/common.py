@@ -75,9 +75,9 @@ def create_material_library():
     atlas = _load_atlas_image()
     specs = [
         ("Mat_Toy_Matte", 0.0, 0.83, 0.0, False),
-        ("Mat_Toy_Metal", 0.80, 0.35, 0.0, False),
+        ("Mat_Toy_Metal", 0.0, 0.70, 0.0, False),
         ("Mat_Toy_Glass", 0.0, 0.25, 0.45, False),
-        ("Mat_Toy_Emissive", 0.0, 0.55, 0.0, True),
+        ("Mat_Toy_Emissive", 0.0, 0.80, 0.0, True),
     ]
     mats = []
     for mat_name, metallic, roughness, coat, is_emissive in specs:

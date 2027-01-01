@@ -4,7 +4,7 @@ Follows docs/ART_DIRECTION.md section 2 and docs/CONTRACTS.md section 10:
 - Uses assets/materials/palette_atlas.png (512x512).
 - Pins UV islands within +/- 0.005 of target (u, v) after bevel/modifier apply.
 - Matte Roughness 0.82 (0.78-0.88), Metallic 0.0.
-- Hardware Metal Metallic 0.80 (0.75-0.85), Roughness 0.35.
+- Hardware Roughness 0.70, Metallic 0.0: only buckles and the winch are metal.
 - Emissive accents Emission Strength 1.5 (1.2-1.8).
 - Stylized Glass Roughness 0.25.
 """
@@ -132,10 +132,10 @@ def get_materials():
     return {
         "matte": _make_atlas_material("ToyMatteAtlas", roughness=0.82, metallic=0.0),
         "matte_soft": _make_atlas_material("ToyMatteSoftAtlas", roughness=0.86, metallic=0.0),
-        "metal": _make_atlas_material("ToyMetalHardware", roughness=0.35, metallic=0.80),
-        "emissive": _make_atlas_material("ToyEmissiveArcane", roughness=0.45, metallic=0.0, emission_strength=1.5),
-        "emissive_warm": _make_atlas_material("ToyEmissiveWarm", roughness=0.45, metallic=0.0, emission_strength=1.35),
-        "glass": _make_atlas_material("ToyGlassStylized", roughness=0.25, metallic=0.10, alpha=0.72),
+        "metal": _make_atlas_material("ToyMetalHardware", roughness=0.70, metallic=0.0),
+        "emissive": _make_atlas_material("ToyEmissiveArcane", roughness=0.80, metallic=0.0, emission_strength=1.5),
+        "emissive_warm": _make_atlas_material("ToyEmissiveWarm", roughness=0.80, metallic=0.0, emission_strength=1.35),
+        "glass": _make_atlas_material("ToyGlassStylized", roughness=0.25, metallic=0.0, alpha=0.72),
         "acid": _make_atlas_material("ToyAcidGlow", roughness=0.25, metallic=0.0, emission_strength=1.3),
     }
 

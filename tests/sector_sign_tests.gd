@@ -5,8 +5,12 @@ extends RefCounted
 ## Intent: issue 89 (placas de setor visíveis pelas portas conectadas) and docs/progress/m4.md
 ## M4.5a. How big the letters are is checked by tests/sign_board_tests.gd.
 
-## The words of each room, whose signs are Signs/Sector*.
+## The words of each room.
 const ROOMS: Dictionary[String, String] = {
+	"module_02_entrance.tscn": "ENTRADA",
+	"module_03_aisle_a.tscn": "CORREDOR A",
+	"module_04_aisle_b.tscn": "CORREDOR B",
+	"module_05_aisle_c.tscn": "CORREDOR C",
 	"module_06_cold_storage.tscn": "CÂMARA FRIA",
 	"module_07_stockroom.tscn": "ESTOQUE",
 	"module_08_checkouts.tscn": "CAIXAS",
@@ -36,7 +40,7 @@ static func run(tree: SceneTree, equal: Callable) -> void:
 		var doors: Array[Node] = room.find_children("Connector_*", "Marker3D", false, false)
 		var blind: Array = doors.filter(func(door: Marker3D) -> bool:
 			var eye: Vector3 = door.position + door.position.normalized() * BEFORE_DOOR_M + Vector3.UP * EYE_M
-			return not room.find_children("Sector*", "SignBoard", true, false).any(
+			return not room.find_children("*", "SignBoard", true, false).any(
 					func(sign_there: SignBoard) -> bool:
 						return sign_there.title == ROOMS[file] and _is_read(sign_there, eye)))
 		equal.call([doors.is_empty(), blind.map(room.get_path_to)], [false, []],

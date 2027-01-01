@@ -9,7 +9,7 @@ extends StaticBody3D
 ##       |- CollisionShape3D
 ##       |- Model (prop_altar.glb) > AltarPedestal, rune_glow, RuneRing, Crystal, Husk (the
 ##       |  crystal once spent), Beam, Thread (MeshInstance3D)
-##       |- Glow (OmniLight3D), Words (Label3D)
+##       |- Glow (OmniLight3D), Words (Label3D, altar_name.gd)
 ##       '- AltarChannel (vfx_altar_channel.tscn)
 
 enum State { LIT, COPYING, DARK }
@@ -27,6 +27,7 @@ const BOWL_M: float = 1.1
 const BEAM_M: float = 5.0
 const GLOW_IDLE: float = 1.4
 const GLOW_FULL: float = 7.0
+const GLOW_M: float = 5.5
 ## The sun's shadow costs up to four draw calls for each altar, seen or not.
 const SHADOW_M: float = 30.0
 
@@ -60,7 +61,15 @@ func _ready() -> void:
 	shadow.visibility_range_end = SHADOW_M
 	pedestal.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	pedestal.add_sibling(shadow)
+	if owner != null and owner.scene_file_path in IslandLayout.MODULE_SCENES.values():
+		light_only(owner as Node3D)
 	_show_lit()
+
+
+## Nothing stops a light without shadow, so its glow ends where the next room of the market starts.
+func light_only(room: Node3D) -> void:
+	var from_middle: Vector3 = room.to_local(global_position).abs()
+	_glow.omni_range = minf(GLOW_M, IslandLayout.NEXT_ROOM_M - maxf(from_middle.x, from_middle.z))
 
 
 ## The closest one within that wizard's reach, or null.

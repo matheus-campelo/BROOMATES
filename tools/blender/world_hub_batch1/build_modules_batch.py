@@ -1,4 +1,4 @@
-"""Build and export overhauled Supermarket Modules 1 and 2 (2 GLBs). Modules 3 to 5 are
+"""Build and export the shell of Module 2, the market entrance. Modules 3 to 5 are
 in tools/blender/market_aisles, which takes its walls, cliffs and torn roofs from here.
 
 Strict contracts:
@@ -18,7 +18,6 @@ from mesh_kit import (
     add_connector_empty,
     clear_scene,
     export_glb,
-    make_3d_text,
     make_box,
     make_cyl,
     make_prism,
@@ -107,10 +106,14 @@ def _build_floor_slab(floor_parts: list, rock_parts: list, tone: str = "tile_col
 def _build_torn_skylight_trusses(roof_parts: list, x0: float, x1: float, y0: float, y1: float,
                                  z_roof: float = 5.16, prefix: str = "sky"):
     """Add jagged torn roof flaps, exposed steel lattice trusses & dangling wires around a skylight bay."""
-    # Jagged torn sheet metal flaps overhanging unevenly into opening
-    roof_parts.append(make_prism(f"{prefix}_flap_w", [(x0 - 0.3, y0 + 0.4), (x0 + 0.85, y0 + 0.9), (x0 + 0.55, y1 - 0.6), (x0 - 0.3, y1 - 0.3)], z_roof - 0.04, z_roof + 0.06, "mint_dark", bevel=0.012, rot=(0.0, math.radians(-26), 0.05)))
-    roof_parts.append(make_prism(f"{prefix}_flap_e", [(x1 + 0.3, y0 + 0.5), (x1 - 0.95, y0 + 1.1), (x1 - 0.45, y1 - 0.8), (x1 + 0.3, y1 - 0.4)], z_roof - 0.04, z_roof + 0.06, "mint_dark", bevel=0.012, rot=(0.0, math.radians(30), -0.06)))
-    roof_parts.append(make_prism(f"{prefix}_flap_n", [(x0 + 0.6, y1 + 0.3), (x1 - 0.8, y1 + 0.3), (x1 - 1.2, y1 - 0.75), (x0 + 1.1, y1 - 0.55)], z_roof - 0.04, z_roof + 0.06, "tile_cold", bevel=0.012, rot=(math.radians(22), 0.0, 0.0)))
+    # Jagged torn sheet metal, hanging into the opening. Each sheet turns around the edge that still holds
+    # it to the roof: turned around the middle of the room, it would end up in the air or in a wall.
+    def flap(side, edge, points, tone, rot):
+        roof_parts.append(make_prism(f"{prefix}_flap_{side}", points, -0.04, 0.06, tone, bevel=0.012, loc=(*edge, z_roof), rot=rot))
+
+    flap("w", (x0 - 0.3, y0), [(0, 0.4), (1.15, 0.9), (0.85, y1 - y0 - 0.6), (0, y1 - y0 - 0.3)], "mint_dark", (0, math.radians(26), 0))
+    flap("e", (x1 + 0.3, y0), [(0, 0.5), (-1.25, 1.1), (-0.75, y1 - y0 - 0.8), (0, y1 - y0 - 0.4)], "mint_dark", (0, math.radians(-30), 0))
+    flap("n", (x0, y1 + 0.3), [(0.6, 0), (x1 - x0 - 0.8, 0), (x1 - x0 - 1.2, -1.05), (1.1, -0.85)], "tile_cold", (math.radians(22), 0, 0))
     # Exposed cross-braced steel lattice girder spanning the skylight
     ym = (y0 + y1) * 0.5
     roof_parts.append(make_tube(f"{prefix}_truss_top", [(x0 - 0.2, ym, z_roof + 0.20), (x1 + 0.2, ym, z_roof + 0.20)], 0.055, "tile_cold", mat_key="metal", bevel_res=1, res_u=4))
@@ -147,97 +150,6 @@ def _build_connectors(directions):
     return [add_connector_empty(f"Connector_{d}", specs[d][0], specs[d][1]) for d in directions]
 
 
-def _build_shopping_cart(prefix: str, loc, rot_z: float, parts: list):
-    x, y, z = loc
-    ca, sa = math.cos(rot_z), math.sin(rot_z)
-
-    def wp(lx, ly, lz):
-        return (x + lx * ca - ly * sa, y + lx * sa + ly * ca, z + lz)
-
-    parts.append(make_box(f"{prefix}_frame", (0.58, 0.88, 0.08), wp(0, 0, 0.20), "tile_cold", mat_key="metal", bevel=0.012, rot=(0, 0, rot_z)))
-    parts.append(make_box(f"{prefix}_basket", (0.56, 0.78, 0.44), wp(0, 0.04, 0.64), "tile_cold_light", mat_key="metal", bevel=0.02, rot=(0, 0, rot_z)))
-    parts.append(make_box(f"{prefix}_handle", (0.62, 0.08, 0.08), wp(0, -0.44, 0.96), "red_promo", bevel=0.015, rot=(0, 0, rot_z)))
-    for wx in (-0.24, 0.24):
-        for wy in (-0.34, 0.34):
-            parts.append(make_cyl(f"{prefix}_w_{wx}_{wy}", 0.08, 0.06, wp(wx, wy, 0.08), "tile_cold_dark", vertices=10, bevel=0.008, rot=(0.0, math.radians(90), rot_z)))
-
-
-def build_module_01_parking_lot():
-    """assets/models/module_01_parking_lot.glb — Parking lot, toppled booth, ATACAREJO PLANAR marquee."""
-    clear_scene()
-    floor_parts, rock_parts, wall_parts, sign_parts, prop_parts = [], [], [], [], []
-
-    _build_floor_slab(floor_parts, rock_parts, tone="tile_cold_dark", trim="tile_cold", underside_seed=101)
-    # Raised sidewalk apron in front of North store facade + perimeter curbs
-    floor_parts.append(make_box("sidewalk", (15.8, 1.8, 0.14), (0.0, 6.7, 0.07), "cream_dark", bevel=0.025))
-    for cx in (-5.5, 5.5):
-        floor_parts.append(make_box(f"curb_s_{cx}", (4.6, 0.36, 0.24), (cx, -7.82, 0.12), "tile_cold", bevel=0.02))
-    for cy in (-5.2, 4.4):
-        floor_parts.append(make_box(f"curb_w_{cy}", (0.36, 4.6, 0.24), (-7.82, cy, 0.12), "tile_cold", bevel=0.02))
-        floor_parts.append(make_box(f"curb_e_{cy}", (0.36, 4.6, 0.24), (7.82, cy, 0.12), "tile_cold", bevel=0.02))
-
-    # Painted parking lines, concrete wheel stops & landing circle
-    for sx in (-6.2, -3.8):
-        for sy in (-3.2, -0.4, 2.4):
-            floor_parts.append(make_box(f"pstripe_w_{sx}_{sy}", (2.2, 0.14, 0.02), (sx, sy, 0.01), "cream_light", bevel=0.004))
-    for sy in (-3.2, -0.4, 2.4):
-        floor_parts.append(make_box(f"pstripe_e_{sy}", (2.2, 0.14, 0.02), (5.2, sy, 0.01), "cream_light", bevel=0.004))
-        floor_parts.append(make_box(f"wheelstop_e_{sy}", (0.24, 1.35, 0.14), (6.55, sy + 1.1, 0.07), "yellow_market", bevel=0.015))
-    floor_parts.append(make_cyl("pad_ring", 2.5, 0.02, (0.0, -2.0, 0.01), "yellow_market", vertices=24, bevel=0.004))
-    floor_parts.append(make_cyl("pad_inner", 2.1, 0.024, (0.0, -2.0, 0.012), "tile_cold_dark", vertices=24, bevel=0.004))
-
-    # Architectural North Facade + windows + sidewalk bollards
-    _build_architectural_wall("North", True, wall_parts, wall_tone="mint", trim_tone="yellow_market")
-    for wx in (-5.2, 5.2):
-        wall_parts.append(make_box(f"win_fr_{wx}", (3.4, 0.18, 2.1), (wx, 7.38, 2.18), "cream_light", bevel=0.02))
-        wall_parts.append(make_box(f"win_gl_{wx}", (3.0, 0.08, 1.75), (wx, 7.33, 2.18), "indigo_dark", mat_key="glass", bevel=0.008))
-    for bx in (-2.5, 2.5):
-        prop_parts.append(make_cyl(f"bollard_ent_{bx}", 0.14, 0.90, (bx, 6.0, 0.52), "yellow_market", vertices=10, bevel=0.015))
-        prop_parts.append(make_cyl(f"bollard_top_{bx}", 0.15, 0.12, (bx, 6.0, 0.98), "red_promo", vertices=10, bevel=0.01))
-
-    # Torn red/cream striped awning & Giant "ATACAREJO PLANAR" rooftop marquee sign
-    for i in range(9):
-        ax = -6.4 + i * 1.6
-        if abs(ax) < 1.2:
-            continue
-        tone = "red_promo" if i % 2 == 0 else "cream_light"
-        tilt = 0.25 if i == 6 else 0.0
-        sign_parts.append(make_box(f"awning_{i}", (1.52, 1.45, 0.12), (ax, 6.80, 3.95), tone, bevel=0.015, rot=(math.radians(22), tilt, 0.0)))
-    sign_parts.append(make_box("sign_back", (11.6, 0.36, 2.1), (0.0, 7.55, 6.80), "yellow_market", bevel=0.03))
-    sign_parts.append(make_box("sign_face", (11.1, 0.38, 1.75), (0.0, 7.52, 6.80), "red_promo", bevel=0.025))
-    for sx in (-4.4, 0.0, 4.4):
-        sign_parts.append(make_box(f"sign_strut_{sx}", (0.30, 0.30, 1.2), (sx, 7.60, 5.75), "tile_cold_dark", mat_key="metal", bevel=0.015))
-    sign_parts.append(make_3d_text("sign_txt_1", "ATACAREJO", size=0.68, depth=0.14, loc=(0.0, 7.31, 7.17), rot=(math.radians(90), 0.0, 0.0), tone="cream_light", bevel=0.004))
-    sign_parts.append(make_3d_text("sign_txt_2", "PLANAR", size=0.62, depth=0.14, loc=(0.0, 7.31, 6.43), rot=(math.radians(90), 0.0, 0.0), tone="yellow_market_light", bevel=0.004))
-
-    # Toppled Security Booth (guarita tombada) & barrier gate
-    bx, by = -4.8, 2.4
-    prop_parts.append(make_box("booth_body", (1.8, 1.8, 2.3), (bx, by, 0.92), "mint_dark", bevel=0.03, rot=(math.radians(78), math.radians(12), math.radians(-24))))
-    prop_parts.append(make_box("booth_roof", (2.1, 2.1, 0.24), (bx - 0.95, by + 0.35, 1.15), "red_promo", bevel=0.025, rot=(math.radians(78), math.radians(12), math.radians(-24))))
-    prop_parts.append(make_box("booth_win", (1.2, 0.12, 0.95), (bx + 0.15, by - 0.55, 1.25), "indigo_dark", mat_key="glass", bevel=0.01, rot=(math.radians(78), math.radians(12), math.radians(-24))))
-    prop_parts.append(make_box("barrier_box", (0.45, 0.45, 0.95), (-4.0, -0.4, 0.475), "yellow_market", bevel=0.02))
-    for si in range(5):
-        tone = "red_promo" if si % 2 == 0 else "cream_light"
-        prop_parts.append(make_box(f"barrier_arm_{si}", (0.55, 0.12, 0.14), (-3.5 + si * 0.54, -0.4, 0.85 - si * 0.08), tone, bevel=0.01, rot=(0.0, math.radians(12), 0.0)))
-
-    _build_shopping_cart("park_cart_1", (4.8, -1.8, 0.0), math.radians(28), prop_parts)
-    prop_parts.append(make_box("park_pallet", (1.5, 1.3, 0.16), (5.2, 3.2, 0.08), "wood_honey", bevel=0.015))
-    prop_parts.append(make_box("park_crate", (0.85, 0.85, 0.85), (5.1, 3.2, 0.58), "terracotta_light", bevel=0.02, rot=(0, 0, 0.2)))
-    prop_parts.append(make_cyl("lamp_pole", 0.12, 4.6, (6.4, -5.6, 2.3), "tile_cold_dark", mat_key="metal", vertices=10, bevel=0.01, rot=(0.0, math.radians(-8), 0.0)))
-    prop_parts.append(make_box("lamp_arm", (1.2, 0.16, 0.14), (5.5, -5.6, 4.55), "tile_cold_dark", mat_key="metal", bevel=0.012))
-    prop_parts.append(make_box("lamp_head", (0.55, 0.32, 0.14), (5.1, -5.6, 4.46), "amber_light", mat_key="emissive_warm", bevel=0.01))
-
-    objs = pack_into_submeshes([
-        ("FloorAndCurbs", floor_parts),
-        ("CliffUnderside", rock_parts),
-        ("NorthFacadeWall", wall_parts),
-        ("MarqueeSignAndAwning", sign_parts),
-        ("ParkingLotProps", prop_parts),
-    ], max_single_tris=4200)
-    objs.extend(_build_connectors(["North"]))
-    return export_glb(objs, os.path.join(MODELS_DIR, "module_01_parking_lot.glb"), max_tris=40000, max_single_mesh_tris=4500)
-
-
 def build_module_02_entrance():
     """assets/models/module_02_entrance.glb: the shell of the entrance. What stands in it comes from
     tools/blender/market_final/entrance.py."""
@@ -255,7 +167,7 @@ def build_module_02_entrance():
         roof_parts.append(make_box(f"neon_{ly}", (4.2, 0.28, 0.12), (0.0, ly, 4.86), "cream_light", mat_key="emissive_warm", bevel=0.01))
     roof_parts.append(make_box("ent_roof_n", (15.6, 3.6, 0.24), (0.0, 6.0, 5.16), "tile_cold_dark", bevel=0.02))
     roof_parts.append(make_box("ent_roof_s", (15.6, 3.6, 0.24), (0.0, -6.0, 5.16), "tile_cold_dark", bevel=0.02))
-    _build_torn_skylight_trusses(roof_parts, -4.6, 4.6, -4.0, 4.0, z_roof=5.16, prefix="ent_sky")
+    _build_torn_skylight_trusses(roof_parts, -7.6, 7.6, -4.0, 4.0, z_roof=5.16, prefix="ent_sky")
     _build_rooftop_hvac(roof_parts, (-4.5, 5.8, 5.28), prefix="ent_hvac1")
     _build_rooftop_hvac(roof_parts, (4.5, -5.8, 5.28), prefix="ent_hvac2")
 
@@ -269,15 +181,5 @@ def build_module_02_entrance():
     return export_glb(objs, os.path.join(MODELS_DIR, "module_02_entrance.glb"), max_tris=40000, max_single_mesh_tris=4500)
 
 
-def build_all():
-    results = {
-        "module_01_parking_lot.glb": build_module_01_parking_lot(),
-        "module_02_entrance.glb": build_module_02_entrance(),
-    }
-    print("\n=== MODULES 1-2 SUMMARY ===")
-    for name, tris in results.items():
-        print(f"  {name}: {tris} tris")
-
-
 if __name__ == "__main__":
-    build_all()
+    build_module_02_entrance()

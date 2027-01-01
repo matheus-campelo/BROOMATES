@@ -38,7 +38,6 @@
 [ext_resource type="PackedScene" path="res://assets/models/loot_scrap_cans_crate.glb" id="36_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/loot_scrap_toilet_paper.glb" id="37_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/loot_truck_horn.glb" id="38_glb"]
-[ext_resource type="PackedScene" path="res://assets/models/module_01_parking_lot.glb" id="39_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/module_02_entrance.glb" id="40_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/module_03_aisle_a.glb" id="41_glb"]
 [ext_resource type="PackedScene" path="res://assets/models/module_04_aisle_b.glb" id="42_glb"]
@@ -362,9 +361,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.75, 0.00, -20.00)
 
 [node name="prop_skylight_shop" parent="." instance=ExtResource("64_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14.25, 0.00, -20.00)
-
-[node name="module_01_parking_lot" parent="." instance=ExtResource("39_glb")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.00, 0.40, -40.00)
 
 [node name="module_02_entrance" parent="." instance=ExtResource("40_glb")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -20.00, 0.40, -40.00)

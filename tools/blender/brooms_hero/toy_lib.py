@@ -140,8 +140,10 @@ def make_toy_materials(atlas_img):
         return mat
 
     mats["matte"] = build_pbr("Mat_Toy_Matte", roughness=0.82, metallic=0.0)
-    mats["metal"] = build_pbr("Mat_Toy_Metal", roughness=0.35, metallic=0.80)
-    mats["emissive"] = build_pbr("Mat_Toy_Emissive", roughness=0.60, metallic=0.0, emission_strength=1.5)
+    mats["metal"] = build_pbr("Mat_Toy_Metal", roughness=0.70, metallic=0.0)
+    # docs/contracts/10-assets.md keeps metal for the buckles and the winch.
+    mats["steel"] = build_pbr("Mat_Toy_Steel", roughness=0.70, metallic=0.85)
+    mats["emissive"] = build_pbr("Mat_Toy_Emissive", roughness=0.80, metallic=0.0, emission_strength=1.5)
     mats["rune_indigo"] = build_pbr(
         "Mat_Rune_Indigo",
         roughness=0.78,
