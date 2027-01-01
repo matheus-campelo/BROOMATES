@@ -26,6 +26,10 @@ collision_mask = 0
 script = ExtResource("15")
 open_m = 3.3
 
+[node name="ShutterShape" type="CollisionShape3D" parent="Shutter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 0)
+shape = SubResource("BoxShape3D_1")
+
 [node name="Leaf" parent="Shutter" instance=ExtResource("prop_power_shutter")]
 
 [node name="Note" parent="Shutter" instance=ExtResource("poster")]
