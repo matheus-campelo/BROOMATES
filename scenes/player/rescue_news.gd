@@ -67,7 +67,7 @@ func tell_faller(fall: RescueSync.Fall, seconds: float, price: int) -> void:
 	var lines: PackedStringArray = ["", ""]
 	match fall:
 		RescueSync.Fall.GLIDING when price > 0:
-			lines = ["[V] Chamar os amigos · o guincho te iça de graça",
+			lines = ["[{ping_wheel}] Chamar os amigos · o guincho te iça de graça",
 					"Sem guincho, resgate em %d s por %d moedas" % [left_s, price]]
 		RescueSync.Fall.HOOKED:
 			lines = ["O guincho te pegou · içar é de graça", ""]

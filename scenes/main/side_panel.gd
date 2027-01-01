@@ -39,14 +39,14 @@ func _unhandled_input(event: InputEvent) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.is_pressed():
 		set_open(false)
-		if player != null:
-			player.gate.skip_click(player)
 		accept_event()
 
 
 func set_open(opened: bool) -> void:
 	visible = opened
 	if player != null:
+		if not opened:
+			player.gate.skip_click(player)
 		player.set_local_enabled(not opened)
 		if DisplayServer.get_name() != "headless":
 			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if opened else Input.MOUSE_MODE_CAPTURED

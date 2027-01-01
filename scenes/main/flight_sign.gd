@@ -15,7 +15,7 @@ const SENTENCES: Dictionary[BroomData.Flight, Array] = {
 			"Quem vai atrás sobe à\ndireita e desce à esquerda."],
 	BroomData.Flight.SPLIT: ["Quem vai na frente\nsobe e vira à esquerda.", "Quem vai atrás\ndesce e vira à direita."],
 }
-const HINT: String = "[K] a bordo troca o voo"
+const HINT: String = "[{broom_flight_mode}] a bordo troca o voo"
 const SOLO_SENTENCES: PackedStringArray = ["Treino livre: você vira,\nsobe, desce e dá o turbo.",
 		"Expedição é de 2 a 4.\nChame alguém no orelhão."]
 const CROWD_SENTENCE: String = "Os outros voos\nsão só para dupla."
@@ -35,6 +35,7 @@ var _shown: BroomData.Flight = BroomData.Flight.CLASSIC
 
 
 func _ready() -> void:
+	InputGlyphs.live.changed.connect(_write)
 	_front.modulate = PullArrows.SEAT_COLORS[0]
 	_back.modulate = PullArrows.SEAT_COLORS[1]
 	_broom.crew_changed.connect(_follow_broom)
@@ -70,4 +71,4 @@ func _write() -> void:
 	_title.text = "VOO %d" % (_broom.flight + 1)
 	_front.text = sentences[0]
 	_back.text = sentences[1]
-	_hint.text = HINT if can_switch else ""
+	_hint.text = InputGlyphs.live.text(HINT) if can_switch else ""

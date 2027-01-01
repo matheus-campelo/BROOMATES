@@ -12,7 +12,21 @@
 - **Fechar no meio da noite:** o save guarda a noite, não a fase. Ao voltar, o grupo está em casa antes daquela noite, com as moedas que tinha ao fechar, como já acontece ao sair da sala (§5.3).
 - Mudança de schema incrementa `version` e traz migração em `SaveFile`, testada com um arquivo de verdade da versão anterior (`tests/save_file_tests.gd`), no mesmo PR.
 - Game over do save (cota não paga, GDD §2.1): zera ciclo/saldo/upgrades conforme o GDD, **mantém** cosméticos desbloqueados e páginas arrancadas (§4.4). `balance` pode ser negativo: é a dívida de um resgate.
-- Configurações (volume, preset gráfico, sensibilidade) vivem em `user://settings.cfg`, separadas do save de progressão. Hoje ele tem a seção `[voice]` (M1.5): `push_to_talk` (bool), `input_device` e `output_device` (nome do aparelho; `Default` segue o do sistema). Aparelho salvo que não está ligado não é esquecido: o jogo usa o do sistema até ele voltar. A seção `[volumes]` (M1.7) guarda o volume de cada amigo, de 0 a 2, com a identidade estável (§7) como chave; quem está em 1 não aparece nela. A seção `[accessibility]` (M2.7d) tem `camera_shake` (bool, padrão `true`): `false` desliga todo tremor da câmera, e a abertura do FOV no turbo continua. O jogo lê ao entrar na partida; até o painel do M4.6 existir, ela só muda à mão no arquivo. Todos leem o arquivo por `SettingsFile`, e quem grava uma seção preserva as outras. Remapeamento de teclas pelo jogador é pós-MVP (§2.4) — não prometer no painel do M4.6.
+- Configurações são locais e ficam em `user://settings.cfg`, fora do save de progressão.
+  `SettingsFile` lê o arquivo de novo antes de gravar para preservar as escolhas das outras seções.
+  O painel aplica cada ajuste assim que consegue salvá-lo.
+  - `[audio]`: `Master`, `SFX`, `Ambience`, `Music`, `UI` e `Voice` guardam de 0 a 100% do volume original de cada canal (inteiro, padrão 100).
+    Zero silencia o canal, não o microfone.
+  - `[graphics]`: `preset` guarda o nome da opção de `graphics_preset.gd` (padrão `MEDIUM`), não sua posição na lista.
+    `--preset=low` ou `--preset=medium` escolhe o valor inicial da cena sem gravá-lo.
+  - `[camera]`: `sensitivity` multiplica o giro da câmera pelo mouse e pelo analógico direito (inteiro de 25 a 200%, padrão 100).
+  - `[accessibility]`: `camera_shake` e `captions` são booleanos, ambos ligados por padrão.
+    Desligar o tremor mantém a abertura do campo de visão no turbo.
+    `caption_size` vale 24, 32 ou 40 pixels na referência de 1080p (padrão 24) para as legendas de sons.
+  - `[voice]`: `push_to_talk` (bool), `input_device` e `output_device` (nome do aparelho; `Default` segue o sistema).
+    Se o aparelho salvo estiver desligado, o jogo usa o do sistema até ele voltar.
+  - `[volumes]`: volume de cada amigo, de 0 a 2, com a identidade estável (§7) como chave.
+    Quem está em 1 não aparece nessa seção.
 - `user://identity.key` (M1.7) é quem o jogador é na rede local (§7). Apagar o arquivo faz dele outra pessoa para os amigos; copiá-lo para outro PC deixa os dois com a mesma identidade.
 - **Save mora no host (decisão aprovada, 24/12/2026):** o progresso do grupo fica no computador de quem abre a sala, e o MVP não tem ferramenta para levá-lo a outro. Se o grupo trocar de host, ele joga com o save do novo host. Os grupos precisam saber disso antes do gate de diversão, não descobrir jogando.
 

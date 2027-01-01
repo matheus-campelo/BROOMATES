@@ -13,7 +13,7 @@ extends Node3D
 ## fica ligado "por fora" do preset.
 ##
 ## Uso: rodar com `-- --preset=low` ou trocar [member preset] no inspetor.
-## O menu de configuracoes (M4.4) vai chamar [method apply_preset].
+## Command-line presets override the saved one for this launch.
 ##
 ## The mood (docs/ART_DIRECTION.md section 3) is chosen the same way, with
 ## `-- --mood=cold` or [member mood], and works in both presets. In the cold
@@ -22,6 +22,8 @@ extends Node3D
 ## hardly any sky (Blackout).
 
 enum Preset { MEDIUM, LOW }
+const NAMES: Dictionary[String, String] = {"LOW": "Baixo", "MEDIUM": "Médio"}
+
 enum Mood { WARM, COLD, MARKET, BLACKOUT }
 
 const ENVIRONMENTS: Dictionary[Mood, Environment] = {
@@ -75,14 +77,24 @@ var _sun_energy: float = 1.0
 @onready var _sun: DirectionalLight3D = get_node_or_null(^"Sun") as DirectionalLight3D
 
 
+static func saved_key(file: ConfigFile, fallback: Preset = Preset.MEDIUM) -> String:
+	var key: String = str(file.get_value("graphics", "preset", ""))
+	return key if Preset.has(key) else Preset.find_key(fallback)
+
+
+func _select(key: String) -> void:
+	preset = Preset[key]
+
+
 func _ready() -> void:
 	if _sun != null:
 		_sun_energy = _sun.light_energy
+	_select(saved_key(SettingsFile.read(), preset))
+	SettingsFile.live.preset_changed.connect(_select)
 	for arg: String in OS.get_cmdline_user_args():
-		if arg == "--preset=low":
-			preset = Preset.LOW
-		elif arg == "--preset=medium":
-			preset = Preset.MEDIUM
+		var key: String = arg.trim_prefix("--preset=").to_upper()
+		if arg.begins_with("--preset=") and Preset.has(key):
+			_select(key)
 		elif MOOD_ARGS.has(arg):
 			mood = MOOD_ARGS[arg]
 	apply_preset(preset)

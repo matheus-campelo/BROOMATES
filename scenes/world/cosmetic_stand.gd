@@ -72,7 +72,7 @@ func _write() -> void:
 	_price.visible = not _is_theirs
 	_mark.text = "" if not _is_theirs else ("EM USO" if is_worn else "DE VOCÊS")
 	if _is_theirs:
-		point.offer_at_once("[E] %s %s" % ["Tirar" if is_worn else "Usar", _this()])
+		point.offer_at_once("[{grab_interact}] %s %s" % ["Tirar" if is_worn else "Usar", _this()])
 	elif is_earned:
 		point.offer("%s: %s" % [cosmetic.display_name, cosmetic.unlock_hint], "")
 	elif point.offer_purchase(_this(), cosmetic.cost):

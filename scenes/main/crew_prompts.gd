@@ -7,27 +7,27 @@ extends ArenaPrompts
 ## the two would hold each other, and the engine then frees neither at exit.
 
 const AXIS_TEXT: Dictionary[StringName, String] = {
-	&"yaw": "[A/D] direção",
-	&"altitude": "[W/S] altitude",
-	&"yaw_altitude": "[A/D] direção · [W/S] altitude",
-	&"yaw_throttle": "[A/D] direção · [W] acelerar",
-	&"throttle": "[W] acelerar",
-	&"nw_se": "[W/A] sobe à esquerda · [S/D] desce à direita",
-	&"ne_sw": "[W/D] sobe à direita · [S/A] desce à esquerda",
-	&"up_left": "[W] sobe · [A] esquerda",
-	&"down_right": "[S] desce · [D] direita",
+	&"yaw": "[{p1_yaw_left}/{p1_yaw_right}] direção",
+	&"altitude": "[{broom_pitch_up}/{broom_pitch_down}] altitude",
+	&"yaw_altitude": "[{p1_yaw_left}/{p1_yaw_right}] direção · [{broom_pitch_up}/{broom_pitch_down}] altitude",
+	&"yaw_throttle": "[{p1_yaw_left}/{p1_yaw_right}] direção · [{broom_pitch_up}] acelerar",
+	&"throttle": "[{broom_pitch_up}] acelerar",
+	&"nw_se": "[{broom_pitch_up}/{p1_yaw_left}] sobe à esquerda · [{broom_pitch_down}/{p1_yaw_right}] desce à direita",
+	&"ne_sw": "[{broom_pitch_up}/{p1_yaw_right}] sobe à direita · [{broom_pitch_down}/{p1_yaw_left}] desce à esquerda",
+	&"up_left": "[{broom_pitch_up}] sobe · [{p1_yaw_left}] esquerda",
+	&"down_right": "[{broom_pitch_down}] desce · [{p1_yaw_right}] direita",
 }
 const HOLD_TEXT: Dictionary[StringName, String] = {
-	&"nw_se": "[W+D] segura",
-	&"ne_sw": "[W+A] segura",
+	&"nw_se": "[{broom_pitch_up}+{p1_yaw_right}] segura",
+	&"ne_sw": "[{broom_pitch_up}+{p1_yaw_left}] segura",
 }
 const VERB_TEXT: Dictionary[StringName, String] = {
-	&"turbo": "[Shift] turbo",
-	&"brake": "[Ctrl] freio",
-	&"shield": "[F] escudo",
-	&"bait": "[F] isca",
-	&"winch": "[Clique] guincho",
-	&"horn": "[H] buzina",
+	&"turbo": "[{p1_turbo}] turbo",
+	&"brake": "[{broom_brake}] freio",
+	&"shield": "[{broom_action_primary}] escudo",
+	&"bait": "[{broom_action_primary}] isca",
+	&"winch": "[{broom_winch}] guincho",
+	&"horn": "[{broom_horn}] buzina",
 }
 
 ## The slot of whoever wants this player's seat, or -1.
@@ -73,8 +73,8 @@ func _main_text(anchored: bool) -> String:
 	if not _is_line_full(seat):
 		words.append_array(_verb_words(seat))
 	if seat.drives_axis(&"yaw") and not anchored:
-		words.append("[Espaço] soltar" if (_broom as Broom).get_crane().is_on()
-				else "[Espaço] pairar")
+		words.append("[{broom_crane}] soltar" if (_broom as Broom).get_crane().is_on()
+				else "[{broom_crane}] pairar")
 	return " · ".join(words)
 
 
@@ -88,8 +88,8 @@ func _on_foot_text(anchored: bool) -> String:
 		if altar != null and altar.state == SpellAltar.State.COPYING:
 			return "Copiando %s: fique perto do altar" % altar.spell.display_name
 		if use.target != null:
-			return use.line() + " · [Tab] Ler"
-		return "[Tab] Ler · [F] Arremessar · " + use.line()
+			return use.line() + " · [{inspect_grimoire}] Ler"
+		return "[{inspect_grimoire}] Ler · [{throw_use}] Arremessar · " + use.line()
 	var text: String = super(anchored)
 	if text == "" and altar != null and altar.state == SpellAltar.State.LIT:
 		return "Traga o Grimório para copiar %s" % altar.spell.display_name
@@ -103,7 +103,7 @@ func _use_words() -> String:
 
 func _sub_text(_anchored: bool) -> String:
 	if asker_slot >= 0:
-		return "Aprendiz %d quer o seu lugar · [R] aceitar" % (asker_slot + 1)
+		return "Aprendiz %d quer o seu lugar · [{broom_seat_swap}] aceitar" % (asker_slot + 1)
 	if asked_slot >= 0:
 		return "Esperando o Aprendiz %d trocar de lugar" % (asked_slot + 1)
 	if not _seat.is_seated():
@@ -118,7 +118,7 @@ func _sub_text(_anchored: bool) -> String:
 			return stamps_line
 		if not spell_line.is_empty():
 			return spell_line
-		return ("[G] Contrato da Guilda" if not _has_read_contract
+		return ("[{inspect_contract}] Contrato da Guilda" if not _has_read_contract
 				and page == RaisedPage.Page.NONE else "")
 	stamps_line = ""
 	var words: PackedStringArray = []
@@ -126,7 +126,7 @@ func _sub_text(_anchored: bool) -> String:
 	if _is_line_full(seat):
 		words.append_array(_verb_words(seat))
 	if (_broom as Broom).group_size > 1:
-		words.append("[R] trocar de lugar")
+		words.append("[{broom_seat_swap}] trocar de lugar")
 	return " · ".join(words)
 
 
@@ -149,11 +149,11 @@ func _verb_words(seat: BroomSeatData) -> PackedStringArray:
 
 func _verb_text(verb: StringName) -> String:
 	if verb == &"turbo" and _is_pulling():
-		return "[Shift] acelerar, juntos turbo"
+		return "[{p1_turbo}] acelerar, juntos turbo"
 	if verb == &"bait" and bait_out:
 		return "isca solta"
 	if verb == &"winch" and (_broom as Broom).get_winch().get_state() == Winch.State.CAUGHT:
-		return "[Clique] soltar o gancho"
+		return "[{broom_winch}] soltar o gancho"
 	return _shield_text() if verb == &"shield" else VERB_TEXT[verb]
 
 

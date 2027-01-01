@@ -28,9 +28,13 @@ var _time: float = 0.0
 
 func _ready() -> void:
 	super._ready()
-	($Sun as DirectionalLight3D).directional_shadow_max_distance = SHADOW_REACH
 	_view = _camera.transform
 	($Home/ParkedBroom as Marker3D).add_child(BroomFlyby.broom_visual())
+
+
+func apply_preset(value: Preset) -> void:
+	super(value)
+	($Sun as DirectionalLight3D).directional_shadow_max_distance = SHADOW_REACH
 
 
 func _process(delta: float) -> void:

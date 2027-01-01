@@ -8,8 +8,8 @@ enum Press { INTERACT, HANDS }
 ## BLOCKED is a press that only says why nobody boards.
 enum Action { NONE, ASSIST, USE, PUT_DOWN, PUT_BACK, GRAB, TAKE_OUT, BOARD, LEAVE, BLOCKED }
 
-## By Press, then by local player.
-const CAPS: Array[Array] = [["[E]", "[Enter]"], ["[F]", "[,]"]]
+const INTERACT: Array[String] = ["[{grab_interact}]", "[{p2_interact}]"]
+const HANDS: Array[String] = ["[{throw_use}]", "[{p2_grab}]"]
 const PUT_BACK_WORDS: Dictionary[StringName, String] = {
 	&"hat": "Pôr o chapéu de volta",
 	&"beard": "Pôr a barba de volta",
@@ -28,7 +28,7 @@ var _is_second: bool = false
 static func of(wizard: CharacterBody3D, key: Press) -> InteractDecision:
 	var decision: InteractDecision = InteractDecision.new()
 	decision._is_second = is_second(wizard)
-	decision._cap = CAPS[key][int(decision._is_second)]
+	decision._cap = (INTERACT if key == Press.INTERACT else HANDS)[int(decision._is_second)]
 	if bool(wizard.call(&"is_tumbled")):
 		return decision
 	var seat: SeatController = SeatController.of(wizard)
@@ -48,7 +48,7 @@ static func is_second(wizard: Node) -> bool:
 	return (wizard.get_node(^"PlayerInput") as PlayerInput).local_player_index == 1
 
 
-## "[E] words", or nothing when the key has nothing to say.
+## The key is resolved only when the HUD displays this line.
 func line() -> String:
 	if words.is_empty() or action == Action.USE:
 		return words

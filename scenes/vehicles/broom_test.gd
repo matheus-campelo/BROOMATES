@@ -24,9 +24,14 @@ func _ready() -> void:
 	_broom = $Broom as Broom
 	_camera = $FollowCamera as Camera3D
 	_label = $HUD/ControlsLabel as Label
+	InputGlyphs.live.changed.connect(_update_label)
 	_broom.anchor_engaged.connect(_on_anchor_changed)
 	_broom.anchor_released.connect(_on_anchor_changed)
 	_update_label()
+
+
+func _input(event: InputEvent) -> void:
+	InputGlyphs.live.observe(event, 0.18, true)
 
 
 func _process(_delta: float) -> void:
@@ -46,7 +51,7 @@ func _on_anchor_changed() -> void:
 
 
 func _update_label() -> void:
-	var state: String = "ANCORADA (segure Seta Cima p/ decolar)" if _broom.is_anchored() else "VOANDO"
-	_label.text = "M0.3 Vassoura compartilhada - %s
-E embarca/desembarca (ancorada) | P1 A/D+W+Shift | P2 Setas+Enter freio
-Pouse devagar: a ancora engata sozinha." % state
+	var state: String = "ANCORADA (segure [{p2_alt_up}] p/ decolar)" if _broom.is_anchored() else "VOANDO"
+	_label.text = InputGlyphs.live.text("M0.3 Vassoura compartilhada - %s
+[{grab_interact}] embarca/desembarca | P1 {p1_yaw_left}/{p1_yaw_right}+{broom_pitch_up}+{p1_turbo} | P2 {p2_alt_up}/{p2_alt_down}+{p2_winch} freio
+Pouse devagar: a ancora engata sozinha." % state)

@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/main/input_sign.gd" id="glyphs"]
+
 [ext_resource type="Script" path="res://scenes/world/gallery_portal.gd" id="1"]
 [ext_resource type="Script" path="res://scenes/world/interactable.gd" id="2"]
 [ext_resource type="Material" path="res://assets/materials/arena_pallet_wood.tres" id="3"]
@@ -62,11 +64,12 @@ cast_shadow = 0
 visibility_range_end = 45.0
 
 [node name="HintLabel" type="Label3D" parent="Post"]
+script = ExtResource("glyphs")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0.08)
 pixel_size = 0.0032
 modulate = Color(1, 0.98, 0.9, 1)
 outline_modulate = Color(0.12, 0.1, 0.18, 1)
-text = "[E] / X · Preview 3D
+text = "[{grab_interact}] · Preview 3D
 10 modelos M3"
 font_size = 48
 outline_size = 10
@@ -79,7 +82,7 @@ collision_layer = 128
 collision_mask = 0
 monitoring = false
 script = ExtResource("2")
-words = "[E] Galeria de Assets (preview M3)"
+words = "[{grab_interact}] Galeria de Assets (preview M3)"
 
 [node name="Shape" type="CollisionShape3D" parent="Reach"]
 shape = SubResource("BoxShape3D_reach")

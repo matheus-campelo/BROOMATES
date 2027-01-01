@@ -27,10 +27,10 @@ const PICK_PX: float = 42.0
 const NOTHING: int = -1
 const REST_TITLE: String = "Sinais"
 ## What to do next, with the keyboard and with the gamepad.
-const WHILE_HELD: Array[String] = ["Aponte e solte\n[V] para enviar",
+const WHILE_HELD: Array[String] = ["Aponte e solte\n[{ping_wheel}] para enviar",
 		"Incline o direcional\ndireito e solte"]
-const AFTER_TAP: Array[String] = ["Aponte e clique\n[Esc] fecha",
-		"[A] envia\n[B] fecha"]
+const AFTER_TAP: Array[String] = ["Aponte e clique\n[{ui_cancel}] fecha",
+		"[{ui_accept}] envia\n[{ui_cancel}] fecha"]
 
 var _wizard: WizardPlayer = null
 var _keys: PlayerInput = null
@@ -39,7 +39,6 @@ var _tokens: Array[SignalToken] = []
 var _titles: Array[String] = []
 var _is_open: bool = false
 var _was_tapped: bool = false
-var _on_pad: bool = false
 var _open_sec: float = 0.0
 var _pointer: Vector2 = Vector2.ZERO
 var _picked: int = NOTHING
@@ -55,6 +54,7 @@ var _spread: float = 0.0: set = _set_spread
 
 
 func _ready() -> void:
+	InputGlyphs.live.changed.connect(_write)
 	theme = HudTheme.build()
 	visible = false
 
@@ -102,7 +102,6 @@ func _physics_process(delta: float) -> void:
 
 ## Before the game hears of it: what sends or shuts the wheel must do nothing else.
 func _input(event: InputEvent) -> void:
-	_note_device(event)
 	if not _is_open:
 		return
 	var click: InputEventMouseButton = event as InputEventMouseButton
@@ -111,22 +110,13 @@ func _input(event: InputEvent) -> void:
 			or event is InputEventJoypadButton and event.is_action_pressed(&"ui_accept"))
 	if not sends and not event.is_action_pressed(&"ui_cancel"):
 		return
+	InputGlyphs.live.observe(event, _keys.analog_deadzone)
 	get_viewport().set_input_as_handled()
 	_keys.gate.skip_click(_keys)
 	if sends:
 		_send()
 	else:
 		_close()
-
-
-func _note_device(event: InputEvent) -> void:
-	var stick: InputEventJoypadMotion = event as InputEventJoypadMotion
-	var on_pad: bool = (event is InputEventJoypadButton
-			or stick != null and absf(stick.axis_value) > _keys.analog_deadzone)
-	if on_pad == _on_pad or (stick != null and not on_pad):
-		return
-	_on_pad = on_pad
-	_write()
 
 
 func _open() -> void:
@@ -187,7 +177,8 @@ func _write() -> void:
 	_title.text = REST_TITLE if _picked == NOTHING else _titles[_picked]
 	_title.add_theme_color_override(&"font_color",
 			HudTheme.CREAM if _picked == NOTHING else HudTheme.AMBER)
-	_hint.text = (AFTER_TAP if _was_tapped else WHILE_HELD)[int(_on_pad)]
+	var hints: Array[String] = AFTER_TAP if _was_tapped else WHILE_HELD
+	_hint.text = InputGlyphs.live.text(hints[int(InputGlyphs.live.on_pad())])
 
 
 func _unfold(spread: float, seconds: float, curve: Tween.TransitionType) -> void:

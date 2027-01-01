@@ -184,6 +184,15 @@ func _push_key(key: Key, unicode: int = 0) -> void:
 		root.push_input(event)
 
 
+## Sliders poll the held direction. A press and release in one viewport dispatch
+## moves focus but cannot represent a held d-pad direction.
+func _tap_menu_pad(button: JoyButton, times: int = 1) -> void:
+	for step: int in times * 2:
+		press_pad(button, step % 2 == 0)
+		await process_frame
+		await process_frame
+
+
 func _push_pad(button: JoyButton) -> void:
 	for pressed: bool in [true, false]:
 		var event: InputEventJoypadButton = InputEventJoypadButton.new()

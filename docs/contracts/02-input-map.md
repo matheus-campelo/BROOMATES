@@ -30,7 +30,7 @@ Nenhuma ação deve ser lida por tecla hardcoded em scripts de gameplay; use sem
 | `voice_ptt` | Push-to-talk do VoIP por proximidade (M1) |
 | `voice_mute_toggle` | Mutar/desmutar microfone local (M1) |
 | `ping_wheel` | Roda de sinais, com a saudação arcana dentro dela, para jogar sem microfone (§2.4, §7.8). De paraquedas aberto, chama os amigos (§7.6) |
-| `pause_menu` | Pausa/configurações (Esc / Start) — único menu em tela cheia permitido, fora da ação |
+| `pause_menu` | Pausa e configurações (Esc / Start) em painel lateral, sem parar a partida |
 | `camera_left`, `camera_right`, `camera_up`, `camera_down` | Rotação da câmera no stick direito (gamepad); no mouse, o movimento do mouse gira a câmera direto, sem ação |
 
 ### 2.2 Split local exclusivo do M0 (2 jogadores no mesmo PC)
@@ -66,6 +66,12 @@ Com a roda de sinais aberta (§2.4) o mago continua obedecendo no estado em que 
 
 Toda ação canônica tem binding de gamepad no `project.godot` com `device=0` e toda ação `p2_*` com `device=1` (layout Xbox como referência; Godot mapeia os demais): stick esquerdo move/pilota, stick direito gira a câmera (`camera_*`), A pula, B agacha, X agarra/verbo do assento, Y grimório, Back contrato, LB/RB alternam magia, LT arremessa/freia, RT conjura/turbo, sentado A paira a vassoura e RB dispara o guincho, Back troca o voo da dupla, D-pad ↑ buzina, → troca de assento, ↓ push-to-talk, ← mute, RS roda de pings, Start pausa. Funcionalidade nova sem binding de gamepad não está pronta. Remapeamento pelo jogador é pós-MVP (configurações em `user://settings.cfg`, §8).
 
+**Dicas (M4.6a):** `PlayerInput` informa o último dispositivo local a `InputGlyphs`.
+O menu e a galeria fazem o mesmo quando não há mago.
+Escreva `[{grab_interact}]` para mostrar a tecla ou o botão de interação do `InputMap` e `[{p2_interact}]` para a ação de P2.
+As placas e o HUD trocam as dicas sem recarregar a cena, inclusive quando um aviso ainda está visível.
+Movimento do analógico dentro da zona morta não muda a dica.
+
 **Menus:** usam as ações `ui_*` do Godot.
 `ui_accept` (Enter, Enter do teclado numérico, Espaço, A) e `ui_cancel` (Esc, B) estão regravadas no `project.godot` porque, de fábrica, as duas não têm botão de gamepad.
 Elas aceitam qualquer controle (`device=-1`): no menu ainda não existe jogador 1 e jogador 2.
@@ -78,9 +84,12 @@ A roda abre a pé, no assento e caído, e fecha sozinha se o mago cai no abismo.
 
 **Voz na partida em rede (M1.5):** `voice_ptt` (T, D-pad ↓) fala enquanto estiver apertado, só no modo de segurar para falar.
 `voice_mute_toggle` (N, D-pad ←) desliga e liga o microfone, e funciona em qualquer estado do mago, inclusive no tombo.
-`pause_menu` (Esc, Start) abre e fecha o painel de voz no canto da arena, e a partida continua atrás dele.
+`pause_menu` (Esc, Start) abre o painel de pausa com voz, configurações, retorno à partida e saída da sala ou do treino.
+A partida continua atrás dele.
 Com o painel aberto, `ui_cancel` ou um clique fora dele também fecha, o mago não lê os controles e o D-pad só anda pelo painel.
-O M4.6 junta esse painel ao menu de pausa.
+O menu principal, a sala e a pausa abrem o mesmo painel de configurações (§8).
+`ui_cancel` volta um nível por vez e devolve o foco ao botão que abriu o painel.
+Remapear teclas continua fora do MVP.
 
 **Voz na sala (M2.21):** T e D-pad ↓ também seguram para falar, e N desliga e liga o microfone.
 O botão com o estado do microfone, ou Start, abre os mesmos ajustes, e Esc, B ou um clique fora os fecha.

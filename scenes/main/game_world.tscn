@@ -1,5 +1,7 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://scenes/main/input_sign.gd" id="glyphs"]
+
 [ext_resource type="PackedScene" path="res://scenes/main/arena_base.tscn" id="1_base"]
 [ext_resource type="PackedScene" path="res://scenes/player/wizard_player.tscn" id="4_wiz"]
 [ext_resource type="PackedScene" path="res://scenes/vehicles/broom.tscn" id="7_broom"]
@@ -101,21 +103,21 @@ material_override = SubResource("Mat_pad")
 mesh = SubResource("Mesh_SignTakeoffTallPanel")
 
 [node name="Label3D" type="Label3D" parent="GreyboxArena/SignTakeoff"]
+script = ExtResource("glyphs")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.38, 0.25)
 pixel_size = 0.0017
 font_size = 72
 modulate = Color(1, 0.98, 0.9, 1)
 outline_size = 4
-text = "DECOLAGEM — cada um embarca
-com sua tecla perto da vassoura
-P1 WASD + [E] embarcar
-sentado A/D direção, W acelera, Shift turbo
-P2 setas + [Enter] embarcar
-sentado ↑/↓ altitude, Enter freio, [,] campainha
+text = "DECOLAGEM - perto da vassoura
+P1 [{grab_interact}] embarca
+[{p1_yaw_left}/{p1_yaw_right}] vira, [{broom_pitch_up}] acelera, [{p1_turbo}] turbo
+P2 [{p2_interact}] embarca
+[{p2_alt_up}/{p2_alt_down}] altitude, [{p2_bell}] campainha
 Caixa na mão perto da vassoura:
 guarda no cesto e entorta o voo!
-Pouso devagar + Enter freio = ancora
-Enter ajuda parceiro tombado"
+P2 [{p2_winch}] freia para pousar
+[{p2_interact}] ajuda parceiro tombado"
 
 [node name="SignRings" type="StaticBody3D" parent="GreyboxArena" index="10"]
 transform = Transform3D(0.921061, 0, 0.389418, 0, 1, 0, -0.389418, 0, 0.921061, -4.2, 0.75, 4.4)

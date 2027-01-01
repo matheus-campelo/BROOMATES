@@ -2,7 +2,7 @@ class_name ArenaPrompts
 extends RefCounted
 ## The arena's prompts: P1's line, and P2's under it. What a key does on foot comes from
 ## InteractDecision, which the arbiter runs too. P2 is the same WizardPlayer with the
-## p2_* profile, so its line names its own keys (Enter, [,], [.], arrows).
+## p2_* profile, so its line follows its own device.
 ## CrewPrompts says what is different online.
 
 var _p1: CharacterBody3D = null
@@ -29,16 +29,17 @@ func update_prompts() -> void:
 	if hud.has_method(&"set_flight_context"):
 		hud.call(&"set_flight_context", aboard)
 	if aboard: _has_boarded_once = true
-	hud.call(&"set_prompt", _main_text(anchored), _sub_text(anchored))
+	hud.call(&"set_prompt", InputGlyphs.live.text(_main_text(anchored)),
+			InputGlyphs.live.text(_sub_text(anchored)))
 func _main_text(anchored: bool) -> String:
 	if _flag(_p1, &"is_tumbled"):
-		return "P1 tombado — P2 ajuda com [Enter] perto"
+		return "P1 tombado · P2 ajuda com [{p2_interact}] perto"
 	if not _flag(_p1, &"is_seated"):
 		return _on_foot_text(anchored)
 	if not anchored:
-		return "P1: [A/D] direção · [W] acelerar · [Shift] turbo"
+		return "P1: [{p1_yaw_left}/{p1_yaw_right}] direção · [{broom_pitch_up}] acelerar · [{p1_turbo}] turbo"
 	var leave: String = InteractDecision.of(_p1, InteractDecision.Press.INTERACT).line()
-	return leave if _flag(_p2, &"is_seated") else leave + " · aguardando P2 — P2 [Enter] embarca"
+	return leave if _flag(_p2, &"is_seated") else leave + " · P2: [{p2_interact}] embarcar"
 func _on_foot_text(anchored: bool) -> String:
 	if CarryHands.of(_p1).raised.is_up():
 		return ""
@@ -47,15 +48,15 @@ func _on_foot_text(anchored: bool) -> String:
 	if _holding(_p1) and use.action == InteractDecision.Action.PUT_DOWN:
 		var tool: String = _use_words()
 		if use.target != null:
-			return use.line() + ("" if tool.is_empty() else " · [F] " + tool)
-		return "[F] %s · %s" % ["Arremessar (segure p/ força)" if tool.is_empty() else tool,
+			return use.line() + ("" if tool.is_empty() else " · [{throw_use}] " + tool)
+		return "[{throw_use}] %s · %s" % ["Arremessar (segure p/ força)" if tool.is_empty() else tool,
 				use.line()] + (" (cesto cheio)" if at_broom else "")
 	var text: String = _joined([use.line(),
 			InteractDecision.of(_p1, InteractDecision.Press.HANDS).line()])
 	if text.is_empty() and not _has_boarded_once and not at_broom:
-		return "Chegue perto da vassoura e aperte [E] p/ embarcar"
+		return "Chegue perto da vassoura e aperte [{grab_interact}] p/ embarcar"
 	return text
-## What [F] does with what P1 holds instead of throwing it.
+## What the use action does with what P1 holds instead of throwing it.
 func _use_words() -> String:
 	return ""
 func _sub_text(anchored: bool) -> String:
@@ -65,28 +66,28 @@ func _sub_text(anchored: bool) -> String:
 		return "P2 tombado — já levanta"
 	var use: InteractDecision = InteractDecision.of(_p2, InteractDecision.Press.INTERACT)
 	if _flag(_p2, &"is_seated"):
-		return "P2: [↑] decolar · %s · [,] campainha" % use.line() if anchored \
-				else "P2: [↑/↓] altitude · [Enter] freio · [,] campainha"
+		return "P2: [{p2_alt_up}] decolar · %s · [{p2_bell}] campainha" % use.line() if anchored \
+				else "P2: [{p2_alt_up}/{p2_alt_down}] altitude · [{p2_winch}] freio · [{p2_bell}] campainha"
 	if _flag(_p1, &"is_tumbled"):
 		if use.action == InteractDecision.Action.ASSIST:
 			return "P2: " + use.line()
 		if use.action == InteractDecision.Action.NONE:
-			return "P2: corra até o P1 · [Enter] ajuda a levantar"
+			return "P2: corra até o P1 · [{p2_interact}] ajuda a levantar"
 	var hands: InteractDecision = InteractDecision.of(_p2, InteractDecision.Press.HANDS)
 	if _holding(_p2) and hands.target != null:
-		return "P2: %s · [M] arremessar" % hands.line()
+		return "P2: %s · [{p2_throw}] arremessar" % hands.line()
 	if _holding(_p2):
-		return "P2: [M] arremessar (segure p/ força) · %s · [.] agachar" % hands.line()
+		return "P2: [{p2_throw}] arremessar (segure p/ força) · %s · [{p2_crouch}] agachar" % hands.line()
 	var text: String = _joined([use.line(), hands.line()])
 	if text.is_empty():
 		var is_due: bool = anchored and (_flag(_p1, &"is_seated") or not _has_boarded_once)
-		return "P2: setas andar até a vassoura · [Enter] embarcar" \
+		return "P2: {p2_move_left}{p2_move_forward}{p2_move_back}{p2_move_right} andar até a vassoura · [{p2_interact}] embarcar" \
 				if is_due and use.action == InteractDecision.Action.NONE else ""
 	if use.action == InteractDecision.Action.BOARD and hands.action == InteractDecision.Action.NONE:
-		text += " · [.] agachar"
+		text += " · [{p2_crouch}] agachar"
 	elif use.action == InteractDecision.Action.NONE and hands.action in [
 			InteractDecision.Action.GRAB, InteractDecision.Action.PUT_BACK]:
-		text += " · [.] agachar · setas andar"
+		text += " · [{p2_crouch}] agachar · {p2_move_left}{p2_move_forward}{p2_move_back}{p2_move_right} andar"
 	return "P2: " + text
 func _joined(lines: Array[String]) -> String:
 	return " · ".join(lines.filter(func(line: String) -> bool: return not line.is_empty()))

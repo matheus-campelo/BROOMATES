@@ -20,6 +20,7 @@ const DEFAULT_TUNING: VfxTuningData = preload("res://data/vfx/vfx_tuning.tres")
 @export var tuning: VfxTuningData
 @export var shake_scale: float = 1.0
 
+var _shake_enabled: bool = true
 var _camera: Camera3D = null
 var _rig: Node = null  # dono unico quando presente (duck-typed)
 var _base_fov: float = 75.0  # so p/ camera avulsa, sem rig
@@ -34,8 +35,9 @@ var _noise: FastNoiseLite = FastNoiseLite.new()
 func _ready() -> void:
 	if tuning == null:
 		tuning = DEFAULT_TUNING
-	if is_same(SettingsFile.read().get_value("accessibility", "camera_shake", true), false):
-		set_shake_scale(0.0)
+	_shake_enabled = SettingsFile.shake(SettingsFile.read())
+	SettingsFile.live.camera_changed.connect(func(_sensitivity: float, enabled: bool) -> void:
+		_shake_enabled = enabled)
 	_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX
 	_noise.frequency = 1.0
 	_noise.seed = 20261223
@@ -143,7 +145,7 @@ func sample_juice(delta: float) -> Vector4:
 	_time += delta
 	var offsets: Vector3 = Vector3.ZERO
 	if _trauma > 0.0:
-		var strength: float = _trauma * _trauma * shake_scale
+		var strength: float = _trauma * _trauma * shake_scale if _shake_enabled else 0.0
 		var t: float = _time * tuning.shake_frequency_hz
 		offsets.x = _noise.get_noise_2d(t, 0.0) \
 				* tuning.shake_max_offset * strength
