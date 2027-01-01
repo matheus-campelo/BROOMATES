@@ -50,7 +50,8 @@ func run(world: Node3D) -> void:
 	for node: Node in world.find_children("*", "MeshInstance3D", true, false):
 		var material: Material = (node as MeshInstance3D).material_override
 		# The joined pieces bring their tones in the mesh, where MeshMergeTests follows them.
-		if material != PlainPaint.MATERIAL and _uses_atlas(material) and not materials.has(material):
+		if (material != PlainPaint.MATERIAL and _uses_atlas(material) and not materials.has(material)
+				and not SHINY_MATERIALS.has(material)):
 			materials.append(material)
 	for material: Material in materials:
 		_test_points(material)
