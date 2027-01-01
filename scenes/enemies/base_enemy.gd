@@ -36,6 +36,8 @@ const TAKEN_CORNER_M: float = 0.8
 const LEAP: Vector2 = Vector2(2.1, 6.0)
 ## Farther than this from its post, the end of its way home is somewhere else.
 const STRANDED_M: float = 1.5
+## Higher than this over where its path starts, it stands on something the path knows nothing of.
+const PERCHED_M: float = 0.6
 ## What the wind of a fan (m/s2) makes of its speed: nobody walks against it.
 const BLOWN_S: float = 0.45
 
@@ -121,12 +123,14 @@ func _act() -> Vector3:
 	return Vector3.ZERO
 
 
-## Up where a spell put it (SwapSpell), most roofs have no way down. Asked only after the idle
-## wait, so that the spell still buys the wizard that long.
+## Where a spell puts it (SwapSpell), most roofs have no way down, and from a rack the path
+## starts on the floor below. Asked only after the idle wait, so that the spell still buys the
+## wizard that long.
 func _is_stranded() -> bool:
 	var way: PackedVector3Array = NavigationServer3D.map_get_path(
 			_agent.get_navigation_map(), global_position, post, true)
-	return not way.is_empty() and way[-1].distance_to(post) > STRANDED_M
+	return not way.is_empty() and (global_position.y - way[0].y > PERCHED_M
+			or way[-1].distance_to(post) > STRANDED_M)
 
 
 ## Asked where a walk ends, for whoever only learns there that it cannot get on.

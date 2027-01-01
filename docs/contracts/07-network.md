@@ -730,7 +730,7 @@ Todo computador põe os ninhos (`pigeon_nest.tscn`) nos mesmos lugares, e só o 
   Ele pesa 60 kg nas placas e na gangorra, que o arremessa.
   Do teto das caixas ele desce pelo buraco: o `WayDown` do módulo é um `NavigationLink3D` só de ida, da beira até o chão, e onde o caminho passa por um desses ele salta (`_leap`).
 - **Queda:** abaixo da altura em que tudo volta, ele reaparece no posto.
-- **Sem caminho:** onde uma magia o deixa sem caminho até o posto, como na maior parte dos telhados depois de uma Troca de Lugar, ele também reaparece no posto (`_is_stranded`).
+- **Sem caminho:** onde uma magia o deixa sem caminho até o posto, como na maior parte dos telhados depois de uma Troca de Lugar, ou em cima de uma estante, ele também reaparece no posto (`_is_stranded`).
   Quem anda só confere isso depois de esperar `idle_s` parado, então a magia ainda afasta o inimigo por um momento.
   O pombo voa, e confere no fim de cada voo se ficou preso no telhado (`_is_held_up`).
 - **Fim da noite:** todos somem quando o grupo volta para a base. Nenhum segue a vassoura.

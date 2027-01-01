@@ -29,6 +29,8 @@ const NEAR_M: float = 3.0
 const STEP_M: float = 0.5
 ## Its place in SpellSync.SPELLS.
 const SWAP: int = 1
+const RACK_ROOM: NodePath = ^"Module07Stockroom"
+const ON_ITS_RACK: Vector3 = Vector3(4.7, 2.55, 1.2)
 
 var _inspector: Inspector
 var _book: Grimoire
@@ -165,6 +167,10 @@ func _he_goes_home_from_where_a_swap_left_him() -> void:
 	_equal(NightCheck.is_up(_route, _inspector), true, "a swap leaves him on the roof for a while")
 	await _until(func() -> bool: return not NightCheck.is_up(_route, _inspector))
 	_equal(NightCheck.is_up(_route, _inspector), false, "and then he goes home")
+	var rack: Vector3 = (_route.island_builder.get_node(RACK_ROOM) as Node3D).to_global(ON_ITS_RACK)
+	_inspector.put(rack)
+	await _until(func() -> bool: return not NightCheck.is_up(_route, _inspector))
+	_equal(NightCheck.is_up(_route, _inspector), false, "and from a rack, which a path claims he can leave")
 
 
 func _is_after_somebody() -> bool:
