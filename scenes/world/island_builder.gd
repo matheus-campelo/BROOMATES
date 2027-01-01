@@ -1,3 +1,4 @@
+@static_unload
 class_name IslandBuilder
 extends Node3D
 ## Instantiates the BFS-validated layout from IslandLayout north of module_01_parking_lot
@@ -10,6 +11,9 @@ extends Node3D
 const WALKWAY: PackedScene = preload("res://scenes/world/walkway.tscn")
 ## How far the pieces of the island are drawn (docs/CONTRACTS.md 10): their scenes say it.
 const DRAW_RANGE_M: float = 90.0
+
+## Modules made before the arena, for the island that is built next.
+static var ready_made: Dictionary[StringName, Node3D] = {}
 
 var base_seed: int = 0
 var used_seed: int = 0
@@ -31,11 +35,24 @@ func build(island: Haven, seed_value: int) -> void:
 	position = island.position
 	add_child(WALKWAY.instantiate())
 	for mod_id: StringName in IslandLayout.MODULE_SCENES:
-		var instance: Node3D = (load(IslandLayout.MODULE_SCENES[mod_id]) as PackedScene).instantiate() as Node3D
-		MeshMerge.merge(instance)
+		var instance: Node3D = ready_made[mod_id] if ready_made.has(mod_id) else make(mod_id)
+		ready_made.erase(mod_id)
 		add_child(instance)
 		built_modules.append(instance)
 	arrange(seed_value)
+
+
+static func make(mod_id: StringName) -> Node3D:
+	var instance: Node3D = (load(IslandLayout.MODULE_SCENES[mod_id]) as PackedScene).instantiate() as Node3D
+	MeshMerge.merge(instance)
+	return instance
+
+
+## Frees what no island took.
+static func discard() -> void:
+	for instance: Node3D in ready_made.values():
+		instance.free()
+	ready_made.clear()
 
 
 ## Joins the modules the way that seed says and lets the island reach around them.
