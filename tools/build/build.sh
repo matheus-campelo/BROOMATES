@@ -47,6 +47,9 @@ if tagged="$(git rev-parse --quiet --verify "refs/tags/v$version^{commit}")" \
   fail "version $version already went to friends. Raise config/version in project.godot."
 fi
 
+# The editor with a window saves project.godot again, without its comments. It had no changes,
+# so putting it back loses nothing and the next build does not find one.
+trap 'git checkout -q -- project.godot' EXIT
 git lfs pull --exclude="docs/"
 tools/build/fetch_godot.sh "$godot_dir"
 rm -rf "$work"
