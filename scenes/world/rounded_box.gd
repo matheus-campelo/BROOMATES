@@ -3,6 +3,14 @@ extends RefCounted
 ## The box that MeshMerge draws in place of a BoxMesh: its edges catch the light
 ## (docs/ART_DIRECTION.md section 1).
 
+const BEVEL_M: float = 0.05
+## Of the smallest side, so a thin slat keeps its shape.
+const BEVEL_SHARE: float = 0.16
+## A finer bevel than this is not seen, and costs a box 32 more triangles.
+const FINE_M: float = 0.008
+## Longer than this is ground or a wall that meets another one flush.
+const FLUSH_M: float = 12.0
+
 ## One corner of a box is three points, one per face, each with that face's normal. The
 ## light then turns smoothly across the bevel, as if the edge were round.
 static var _triangles: PackedInt32Array = _join_corners()
@@ -10,6 +18,17 @@ static var _triangles: PackedInt32Array = _join_corners()
 
 static func triangle_count() -> int:
 	return _triangles.size() / 3
+
+
+## Empty for what is no box, and for one that stays as it is.
+static func rounded(box: BoxMesh, place: Transform3D) -> Array:
+	if box == null:
+		return []
+	var size: Vector3 = box.size * place.basis.get_scale()
+	var bevel: float = minf(BEVEL_M, size[size.min_axis_index()] * BEVEL_SHARE)
+	if bevel < FINE_M or size[size.max_axis_index()] > FLUSH_M:
+		return []
+	return arrays(size, bevel)
 
 
 ## The arrays of a mesh as big as size.

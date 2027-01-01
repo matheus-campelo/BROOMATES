@@ -49,7 +49,7 @@ func _observe() -> Dictionary:
 		"routes": _on_the_map(),
 		"map_title": (star_map().get_node(^"Screen/Title") as Label3D).text,
 		"marks": marks,
-		"news": (get_tree().get_nodes_in_group(RadioFenda.RADIOS)[0].get_node(^"News") as Label3D).text,
+		"news": (get_tree().get_nodes_in_group(RadioFenda.RADIOS)[0].get_node(^"News") as SignBoard).body,
 		"heard": _heard,
 		"worn": worn,
 		"loose": loose,

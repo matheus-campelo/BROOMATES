@@ -127,9 +127,9 @@ def get_budget_for_stem(stem: str) -> tuple[int, str]:
         return 12000, "broom"
     if stem.startswith("enemy_"):
         return 5000, "enemy"
-    if stem == "hub_dock_island" or stem.startswith("module_"):
+    if stem in ("hub_dock_island", "hub_ground") or stem.startswith("module_"):
         return 60000, "module"
-    if stem in ("prop_hat_house", "prop_skylight_shop"):
+    if stem in ("prop_hat_house", "prop_skylight_shop", "hub_office"):
         return 40000, "building"
     return 5000, "prop"
 

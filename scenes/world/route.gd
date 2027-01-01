@@ -18,7 +18,8 @@ const RING_SCENE: PackedScene = preload("res://scenes/world/route_ring.tscn")
 const ROCK_SCENE: PackedScene = preload("res://scenes/world/sky_rock.tscn")
 const CLOUD_SCENE: PackedScene = preload("res://scenes/main/menu_cloud.tscn")
 const GALLERY_PORTAL_SCENE: PackedScene = preload("res://scenes/world/gallery_portal.tscn")
-const GALLERY_PORTAL_OFFSET: Vector3 = Vector3(-6.2, 0.0, 2.2)
+## Against the yard's wall and turned to the pad: nearer, it hides the village from who arrives.
+const GALLERY_PORTAL_PLACE: Transform3D = Transform3D(Basis(Vector3.UP, 2.1), Vector3(-11.5, 0.0, 5.3))
 const SCENERY_EVERY_M: float = 24.0
 const RING_TURN_RAD_PER_S: float = 1.2
 ## Nothing up here can be hit, so it stays where no broom goes: outside the reach of
@@ -48,7 +49,7 @@ func _ready() -> void:
 	if IslandLayout.is_local_training(_net):
 		var portal: Node3D = GALLERY_PORTAL_SCENE.instantiate() as Node3D
 		portal.name = &"GalleryPortal"
-		portal.position = GALLERY_PORTAL_OFFSET
+		portal.transform = GALLERY_PORTAL_PLACE
 		add_child(portal)
 	_rings.name = &"Rings"
 	for offset: Vector3 in data.ring_offsets():

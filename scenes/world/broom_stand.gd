@@ -4,9 +4,9 @@ extends StaticBody3D
 ## its price, and a second press buys it. It only shows and asks: BroomShop sells.
 ##
 ## Tree: Workshop > BroomStand (StaticBody3D, broom_stand.tscn)
-##       |- Base, Rim, Post (MeshInstance3D, joined by MeshMerge), Shape (CollisionShape3D)
+##       |- Pedestal (hub_broom_pedestal.glb, joined by MeshMerge), Shape (CollisionShape3D)
 ##       |- Model (Node3D) > a copy of the broom's Visual, with the kit on it
-##       |- Sign (Node3D) > Plate (MeshInstance3D); Title, Price, Pitch, Mark (Label3D)
+##       |- Sign (Node3D) > Board (SignBoard, without words); Title, Price, Pitch, Mark (Label3D)
 ##       '- Point (PurchasePoint)
 
 const GROUP: StringName = &"broom_stands"

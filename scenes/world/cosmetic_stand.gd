@@ -5,8 +5,8 @@ extends StaticBody3D
 ## who wears what.
 ##
 ## Tree: MirrorCorner > CosmeticStand (StaticBody3D, cosmetic_stand.tscn)
-##       |- Wood (Node3D) > the head on its foot and the plate (MeshInstance3D), joined
-##       |  by MirrorCorner
+##       |- Wood (Node3D) > Bust (hub_cosmetic_bust.glb), the head on its foot and the plate,
+##       |  joined by MirrorCorner
 ##       |- Shape (CollisionShape3D)
 ##       |- HatPlace, BeardPlace (Marker3D), one of them with the piece
 ##       |- Tag (Node3D) > Price, Mark (Label3D)

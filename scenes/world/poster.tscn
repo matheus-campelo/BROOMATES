@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world/sign_board.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_paper_cream.glb" id="2"]
+
+[node name="Poster" instance=ExtResource("1")]
+model = ExtResource("2")
+margin_m = 0.1
+
+[node name="Title" parent="." index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
+modulate = Color(0.62, 0.14, 0.1, 1)
+
+[node name="Body" parent="." index="2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.012)
+modulate = Color(0.2, 0.14, 0.12, 1)

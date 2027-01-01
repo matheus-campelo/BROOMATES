@@ -16,6 +16,8 @@ const PORTAL: ShaderMaterial = preload("res://assets/materials/arena_barrel.tres
 const OFF: GeometryInstance3D.ShadowCastingSetting = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 const ONLY_SHADOW: GeometryInstance3D.ShadowCastingSetting = \
 		GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+## Each one is a draw call at least, of the 700 of a whole picture (docs/CONTRACTS.md 10).
+const MOST_DRAWN: int = 64
 const NEAR_M: float = 0.001
 ## The corner of a turned box, without its bevel.
 const ROUND_M: float = 0.1
@@ -51,7 +53,7 @@ func _test_home(tree: SceneTree) -> void:
 			[true, true], "The merged island fills the same space: %s, before %s" % [fills, was])
 	var pieces: int = before.find_children("*", "MeshInstance3D", true, false).size()
 	var drawn: int = home.find_children("*", "MeshInstance3D", true, false).size()
-	_equal.call(drawn * 10 < pieces, true, "%d pieces are drawn as %d" % [pieces, drawn])
+	_equal.call(drawn <= MOST_DRAWN, true, "%d pieces are drawn as %d, at most %d" % [pieces, drawn, MOST_DRAWN])
 	home.free()
 	before.free()
 
@@ -71,12 +73,17 @@ func _test_what_stays() -> void:
 	var scripted: Haven = Haven.new()
 	root.add_child(scripted)
 	var its_own: MeshInstance3D = _piece(scripted, WOOD, Vector3.ZERO)
+	var still: Haven = Haven.new()
+	still.add_to_group(MeshMerge.STILL)
+	root.add_child(still)
+	var joined: MeshInstance3D = _piece(still, WOOD, Vector3.ZERO)
 	var pigeon: Node = PIGEON.instantiate()
 	root.add_child(pigeon)
 	var bent: Array[Node] = pigeon.find_children("*", "MeshInstance3D", true, false)
 	MeshMerge.merge(root, [kept])
 	_equal.call([bent.size() > 0, ([shaded, kept, hidden, carried, its_own] + bent).all(is_instance_valid)],
 			[true, true], "What moves, bends, changes, hides or has a shader keeps a mesh of its own")
+	_equal.call(is_instance_valid(joined), false, "A script of the group still does not keep its pieces apart")
 	var merged: Array[MeshInstance3D] = []
 	for child: Node in root.get_children():
 		if child is MeshInstance3D and not child in [shaded, kept, hidden]:

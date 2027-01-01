@@ -9,40 +9,15 @@
 [ext_resource type="Resource" path="res://data/cosmetics/leaky_bucket.tres" id="r7"]
 [ext_resource type="Resource" path="res://data/cosmetics/curled_moustache.tres" id="r8"]
 [ext_resource type="Resource" path="res://data/cosmetics/short_braid.tres" id="r9"]
-[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="1"]
-[ext_resource type="Material" path="res://assets/materials/broom_gold.tres" id="2"]
 [ext_resource type="PackedScene" path="res://assets/models/cosmetic_hat_pointy.glb" id="10"]
 [ext_resource type="PackedScene" path="res://assets/models/cosmetic_beard_classic.glb" id="11"]
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_1"]
-top_radius = 1.35
-bottom_radius = 1.35
-height = 0.03
-radial_segments = 40
-rings = 1
-
-[sub_resource type="TorusMesh" id="TorusMesh_2"]
-inner_radius = 1.32
-outer_radius = 1.42
-rings = 40
-ring_segments = 8
+[ext_resource type="PackedScene" path="res://assets/models/hub_mirror_rug.glb" id="hub_mirror_rug"]
 
 [node name="MirrorCorner" type="Node3D"]
 script = ExtResource("r1")
 
-[node name="Rug" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.015, -1.5)
-material_override = ExtResource("1")
-cast_shadow = 0
-visibility_range_end = 90.0
-mesh = SubResource("CylinderMesh_1")
-
-[node name="Hem" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.012, -1.5)
-material_override = ExtResource("2")
-cast_shadow = 0
-visibility_range_end = 90.0
-mesh = SubResource("TorusMesh_2")
+[node name="Rug" parent="." instance=ExtResource("hub_mirror_rug")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.5)
 
 [node name="StandingMirror" parent="." instance=ExtResource("r2")]
 transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 0, 0, 0.35)

@@ -148,6 +148,16 @@ func _test_gallery_portal_scene() -> void:
 	var post: StaticBody3D = portal.get_node_or_null(^"Post") as StaticBody3D
 	_check(post != null and post.collision_layer == 513,
 			"GalleryPortal Post collision_layer == 513")
+	# M4.6a, docs/contracts/02-input-map.md: the written control is that of the device in use.
+	var board: SignBoard = portal.get_node(^"Post/Board") as SignBoard
+	var button: InputEventJoypadButton = InputEventJoypadButton.new()
+	button.pressed = true
+	InputGlyphs.live.observe(button)
+	_check(board.body.begins_with("[X] "), "GalleryPortal board names the button of the gamepad")
+	var key: InputEventKey = InputEventKey.new()
+	key.pressed = true
+	InputGlyphs.live.observe(key)
+	_check(board.body.begins_with("[E] "), "GalleryPortal board names the key of the keyboard")
 	portal.free()
 
 

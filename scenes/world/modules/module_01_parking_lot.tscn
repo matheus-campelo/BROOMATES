@@ -16,13 +16,6 @@
 [ext_resource type="Material" path="res://assets/materials/broom_teal.tres" id="14"]
 [ext_resource type="Material" path="res://assets/materials/arena_pallet_wood.tres" id="15"]
 [ext_resource type="Material" path="res://assets/materials/island_wood_dark.tres" id="16"]
-[ext_resource type="Material" path="res://assets/materials/broom_metal.tres" id="17"]
-[ext_resource type="Material" path="res://assets/materials/broom_lamp.tres" id="18"]
-[ext_resource type="Material" path="res://assets/materials/arena_crate_light.tres" id="20"]
-[ext_resource type="Material" path="res://assets/materials/arena_barrel.tres" id="21"]
-[ext_resource type="Material" path="res://assets/materials/arena_indigo.tres" id="22"]
-[ext_resource type="Material" path="res://assets/materials/island_leaf_light.tres" id="23"]
-[ext_resource type="Material" path="res://assets/materials/island_leaf.tres" id="24"]
 [ext_resource type="PackedScene" path="res://scenes/main/menu_tree_light.tscn" id="25"]
 [ext_resource type="PackedScene" path="res://scenes/main/menu_tree.tscn" id="26"]
 [ext_resource type="PackedScene" path="res://scenes/objects/spell_altar.tscn" id="27"]
@@ -30,14 +23,13 @@
 [ext_resource type="Resource" path="res://data/spells/telekinetic_push.tres" id="29"]
 [ext_resource type="PackedScene" path="res://scenes/world/power_door.tscn" id="31"]
 [ext_resource type="PackedScene" path="res://scenes/world/market_dressing.tscn" id="dressing"]
-[ext_resource type="PackedScene" path="res://assets/models/prop_sky_rock.glb" id="36"]
 [ext_resource type="PackedScene" path="res://scenes/world/lantern.tscn" id="37"]
-[ext_resource type="PackedScene" path="res://assets/models/env_wooden_pallet.glb" id="38"]
 [ext_resource type="PackedScene" path="res://assets/models/prop_shared_crate.glb" id="39"]
 [ext_resource type="PackedScene" path="res://assets/models/prop_cardboard_box.glb" id="40"]
-[ext_resource type="PackedScene" path="res://assets/models/env_ether_barrel.glb" id="41"]
 [ext_resource type="PackedScene" path="res://assets/models/prop_radio_fenda.glb" id="42"]
-[ext_resource type="PackedScene" path="res://assets/models/prop_wood_signpost.glb" id="43"]
+[ext_resource type="PackedScene" path="res://assets/models/hub_sign_post.glb" id="hub_sign_post"]
+[ext_resource type="PackedScene" path="res://scenes/world/sign_board.tscn" id="sign_board"]
+[ext_resource type="PackedScene" path="res://scenes/world/post_it.tscn" id="post_it"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_1"]
 
@@ -76,12 +68,6 @@ radial_segments = 22
 rings = 1
 top_radius = 5.2
 
-[sub_resource type="SphereMesh" id="SphereMesh_1"]
-height = 2.0
-radial_segments = 16
-radius = 1.0
-rings = 8
-
 [sub_resource type="BoxShape3D" id="BoxShape3D_4"]
 size = Vector3(13, 7, 6)
 
@@ -98,13 +84,6 @@ radius = 0.32
 [sub_resource type="BoxShape3D" id="BoxShape3D_8"]
 size = Vector3(5, 3.4, 0.5)
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_4"]
-bottom_radius = 1.0
-height = 1.0
-radial_segments = 14
-rings = 1
-top_radius = 1
-
 [sub_resource type="CylinderShape3D" id="CylinderShape3D_3"]
 height = 4.8
 radius = 0.2
@@ -114,27 +93,6 @@ size = Vector3(1.1, 1.1, 1.1)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_10"]
 size = Vector3(0.8, 0.8, 0.8)
-
-[sub_resource type="CylinderShape3D" id="CylinderShape3D_4"]
-height = 1.1
-radius = 0.45
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_11"]
-size = Vector3(2.4, 2.6, 2)
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_5"]
-bottom_radius = 1.0
-height = 1.0
-radial_segments = 12
-rings = 1
-top_radius = 1
-
-[sub_resource type="CylinderMesh" id="CylinderMesh_6"]
-bottom_radius = 1.0
-height = 1.0
-radial_segments = 24
-rings = 1
-top_radius = 3.5
 
 [sub_resource type="BoxShape3D" id="slab_1"]
 size = Vector3(3.13967, 0.6, 2.51174)
@@ -1146,51 +1104,25 @@ transform = Transform3D(1.15, 0, -0.33, 0, 1.2, 0, 0.33, 0, 1.15, 11.5, 1.09, -1
 transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 11.5, 1.65, -19.5)
 shape = SubResource("BoxShape3D_10")
 
-[node name="KioskPost" parent="Left" instance=ExtResource("43")]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.6, 0, 1.6)
-
 [node name="KioskShape" type="CollisionShape3D" parent="Left"]
 transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.6, 1.2, 1.6)
 shape = SubResource("notice_board")
 
-[node name="KioskSign" type="MeshInstance3D" parent="Left"]
-transform = Transform3D(0.08, 0, 0, 0, 0.55, 0, 0, 0, 2.3, 13.5, 1.7, 1.6)
-material_override = ExtResource("22")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
+[node name="KioskPost" parent="Left" instance=ExtResource("hub_sign_post")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.6, 0, 1.6)
 
-[node name="KioskText" type="Label3D" parent="Left"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.42, 1.7, 1.6)
-pixel_size = 0.00264
-modulate = Color(1, 0.98, 0.9, 1)
-outline_modulate = Color(0.12, 0.1, 0.18, 1)
-text = "VISTORIA DE VASSOURA"
-font_size = 72
-outline_size = 14
-cast_shadow = 0
-visibility_range_end = 35
+[node name="KioskSign" parent="Left" instance=ExtResource("sign_board")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.47, 1.8, 1.6)
+size = Vector2(3, 1.2)
+title = "VISTORIA"
+body = "DE VASSOURA"
 
-[node name="PostIt" type="MeshInstance3D" parent="Left"]
-transform = Transform3D(0.03, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 13.47, 1.15, 2.1)
-material_override = ExtResource("11")
-cast_shadow = 0
-visibility_range_end = 45
-mesh = SubResource("BoxMesh_1")
-
-[node name="PostItText" type="Label3D" parent="Left"]
-transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 13.44, 1.15, 2.1)
-pixel_size = 0.00097
-modulate = Color(0.2, 0.14, 0.12, 1)
-text = "taxa: um dente
-ou dois elogios.
-Barnabé, T. 42"
-font_size = 72
-outline_size = 0
-cast_shadow = 0
-visibility_range_end = 35
+[node name="PostIt" parent="Left" instance=ExtResource("post_it")]
+transform = Transform3D(0, 0, -1, -0.06976, 0.99756, 0, 0.99756, 0.06976, 0, 13.48, 0.86, 1.6)
+words = "taxa: um dente\nou dois elogios."
 
 [node name="Radio" type="StaticBody3D" parent="." groups=["radios"]]
-transform = Transform3D(0.9703, 0, 0.24192, 0, 1, 0, -0.24192, 0, 0.9703, 5.8, 0, -22.6)
+transform = Transform3D(0.74314, 0, -0.66913, 0, 1, 0, 0.66913, 0, 0.74314, 16.4, 0, -20.2)
 collision_layer = 513
 collision_mask = 0
 
@@ -1199,9 +1131,6 @@ transform = Transform3D(0.6, 0, 0, 0, 0.6, 0, 0, 0, 0.6, -1.65, 0, 0.2)
 
 [node name="Visual" parent="Radio" instance=ExtResource("42")]
 transform = Transform3D(-1.3, 0, 0, 0, 1.3, 0, 0, 0, -1.3, -1.65, 0.63, 0.2)
-
-[node name="PostVisual" parent="Radio" instance=ExtResource("43")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 
 [node name="StandCrateShape" type="CollisionShape3D" parent="Radio"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.65, 0.33, 0.2)
@@ -1215,34 +1144,15 @@ shape = SubResource("radio")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 shape = SubResource("notice_board")
 
-[node name="Board" type="MeshInstance3D" parent="Radio"]
-transform = Transform3D(2.9, 0, 0, 0, 1, 0, 0, 0, 0.08, 0, 1.7, 0.14)
-material_override = ExtResource("22")
-visibility_range_end = 90
-mesh = SubResource("BoxMesh_1")
+[node name="Post" parent="Radio" instance=ExtResource("hub_sign_post")]
+transform = Transform3D(1.15, 0, 0, 0, 1.28, 0, 0, 0, 1.15, 0, 0, 0)
 
-[node name="Station" type="Label3D" parent="Radio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0.23)
-pixel_size = 0.0028
-modulate = Color(1, 0.8, 0.36, 1)
-outline_modulate = Color(0.12, 0.1, 0.18, 1)
-text = "RÁDIO FENDA FM"
-font_size = 72
-outline_size = 14
-cast_shadow = 0
-visibility_range_end = 35.2
-
-[node name="News" type="Label3D" parent="Radio"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.56, 0.23)
-pixel_size = 0.00145
-modulate = Color(1, 0.98, 0.9, 1)
-outline_modulate = Color(0.12, 0.1, 0.18, 1)
-text = "A loja fecha quando a tempestade
+[node name="News" parent="Radio" instance=ExtResource("sign_board")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0.14)
+size = Vector2(4.4, 1.6)
+title = "RÁDIO FENDA FM"
+body = "A loja fecha quando a tempestade
 chegar. A Guilda não busca ninguém."
-font_size = 72
-outline_size = 6
-cast_shadow = 0
-visibility_range_end = 35
 
 [node name="Weeds" type="StaticBody3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)

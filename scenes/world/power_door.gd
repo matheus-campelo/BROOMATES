@@ -6,8 +6,8 @@ extends Node3D
 ## nothing about it travels.
 ##
 ## Tree: PowerDoor (Node3D, power_door.tscn; its front is +Z)
-##       |- Shutter (layers world_static and vision_occluder > CollisionShape3D, meshes, Note)
-##       |- Panel (Node3D > meshes, Bulb), Walls (StaticBody3D)
+##       |- Shutter (layers world_static and vision_occluder > CollisionShape3D, Leaf, Note)
+##       |- Panel (Node3D > Case, Bulb), Walls (StaticBody3D > Room)
 ##       '- LockedSpot (Marker3D, group locked_spots)
 
 const REACH_M: float = 8.0

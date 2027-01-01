@@ -7,7 +7,7 @@ extends NightCheck # order: 70 # green: ^RADIO SUMMARY: [1-9][0-9]* passed, 0 fa
 ## Run: godot --headless --path . --script res://tests/radio_check.gd
 
 const RISKY: Array[StringName] = [&"fragile_loot", &"blackout"]
-const NOTES: int = 3
+const NOTES: int = 7
 ## Of one more modifier, or of the closing, after an announcement began.
 const NEXT_S: float = 8.0
 ## Longer than from one announcement to the next.
@@ -30,7 +30,7 @@ func _run() -> void:
 	await _it_announces_the_closing()
 	await _the_closing_goes_first_and_takes_nothing_away()
 	await _it_counts_the_last_seconds()
-	_all_its_words_fit_on_the_board()
+	await _all_its_words_fit_on_the_board()
 	_the_notes_can_be_read()
 	await _close_island("RADIO")
 
@@ -128,36 +128,28 @@ func _all_its_words_fit_on_the_board() -> void:
 		for other: RouteModifierData in RouteChoice.MODIFIERS:
 			all.append(one.announcement + "\n" + other.announcement)
 	for radio: Node in get_nodes_in_group(RadioFenda.RADIOS):
-		# In the night's own scene, the board is already part of one mesh with all that stands still.
-		var drawn: Node = (load(radio.get_parent().scene_file_path) as PackedScene).instantiate()
-		var board: MeshInstance3D = drawn.get_node(^"Radio/Board") as MeshInstance3D
-		_equal(all.filter(func(words: String) -> bool:
+		var board: SignBoard = radio.get_node(^"News") as SignBoard
+		var off: Array[String] = []
+		for words: String in all:
 			_radio._show(words)
-			return words.is_empty() or not _fits(radio.get_node(^"News"), board)), [],
-				"everything it says fits on the board of %s" % radio.get_parent().name)
-		drawn.free()
+			await process_frame
+			if board.body != words or words.is_empty() or not SignBoardTests.holds_its_words(board):
+				off.append(words)
+		_equal(off, [], "everything it says fits on the board of %s" % radio.get_parent().name)
 
 
 func _the_notes_can_be_read() -> void:
 	var notes: Array[Node] = current_scene.find_children("*", "PostIt", true, false)
 	_equal(notes.size(), NOTES, "Barnabé left his notes")
 	for note: PostIt in notes:
-		_equal([note.words.is_empty(), _fits(note.get_node(^"Words"), note.get_node(^"Paper"))], [false, true],
+		_equal([note.words.is_empty(), SignBoardTests.holds_its_words(note)], [false, true],
 				"the one in %s fits on its paper" % note.get_parent().name)
-
-
-## Both face the same way.
-func _fits(words: Label3D, on: MeshInstance3D) -> bool:
-	var written: AABB = words.transform * words.get_aabb()
-	var there: AABB = on.transform * on.get_aabb()
-	return (written.size.x > 0.0 and written.position.x > there.position.x and written.end.x < there.end.x
-			and written.position.y > there.position.y and written.end.y < there.end.y)
 
 
 ## The same on both boards.
 func _news() -> String:
 	var said: Array = get_nodes_in_group(RadioFenda.RADIOS).map(func(radio: Node) -> String:
-		return (radio.get_node(^"News") as Label3D).text)
+		return (radio.get_node(^"News") as SignBoard).body)
 	return said[0] if said[0] == said[1] else "different: %s" % [said]
 
 
