@@ -4,8 +4,9 @@ extends VoiceGamesCheck # order: 38 # green: ^VOICE SUMMARY: [1-9][0-9]* passed,
 ## there from the start and another arrives in the middle of a sentence.
 ## Intent: docs/PROGRESS.md M1.5 (heard by distance, cut in the abyss, push-to-talk,
 ## mute, volume of each player, choice of device, hat and beard that shake), M4.7a (the
-## echo of the place of who talks, and what was on its way cut at the abyss), the M1
-## gate (at most 300 ms from mouth to ear) and CONTRACTS 7.4 (that volume is kept).
+## echo of the place of who talks, and what was on its way cut at the abyss), issue 86 (a
+## voice is muffled through a closed door), the M1 gate (at most 300 ms from mouth to ear)
+## and CONTRACTS 7.4 (that volume is kept).
 ## Run: godot --headless --path . --script res://tests/voice_check.gd
 
 
@@ -17,6 +18,7 @@ func _play() -> void:
 	await _who_talks_has_a_name_and_an_arrow()
 	await _each_player_has_a_volume()
 	await _a_friend_is_heard_from_where_they_are()
+	await _a_shut_door_muffles_a_friend()
 	await _hat_and_beard_shake_with_the_voice()
 	await _a_late_sentence_catches_up()
 	await _somebody_arrives_in_the_middle_of_a_sentence()
@@ -77,6 +79,37 @@ func _a_friend_is_heard_from_where_they_are() -> void:
 	_probe.stand_at.rpc_id(_net.peer_at(1), home)
 	await _until(func() -> bool: return not voice.cut)
 	_equal([voice.cut, voice.volume_db > -70.0], [false, true], "and comes back with them")
+
+
+## The friend in the manager's office and this player outside, beside the door, where a
+## straight line between the two goes through the wall. Outside is the -Z of the door.
+func _a_shut_door_muffles_a_friend() -> void:
+	var voice: WizardVoice = _probe.voice_of(1)
+	var door: WeightPlateDoor = current_scene.get_node(^"PuzzleSync/WeightPlateDoor") as WeightPlateDoor
+	var home: Vector3 = _probe.remote(1).global_position
+	var outside: Vector3 = door.to_global(Vector3(3.0, 0.1, -2.5))
+	_probe.wizard().global_position = outside
+	_put_the_friend(door.to_global(Vector3(2.0, 0.1, 4.0)))
+	await _until(func() -> bool: return voice.bus == &"VoiceMuffled")
+	_equal([voice.bus, voice.cut], [&"VoiceMuffled", false], "a friend behind a shut door is muffled")
+	_probe.wizard().global_position = door.to_global(Vector3(-2.0, 0.1, 4.0))
+	await _until(func() -> bool: return voice.bus == &"VoiceOffice")
+	_equal(voice.bus, &"VoiceOffice", "and not for who is shut in with them")
+	_probe.wizard().global_position = outside
+	await _until(func() -> bool: return voice.bus == &"VoiceMuffled")
+	_put_the_friend(door.to_global(Vector3(0.0, 0.15, 1.95)))
+	await _until(func() -> bool: return voice.bus == &"VoiceOffice")
+	_equal([voice.bus, door.is_open()], [&"VoiceOffice", false],
+			"the plate inside opens the door, and the voice is clear before the leaf is all the way up")
+	_put_the_friend(home)
+	await _until(func() -> bool: return voice.bus == &"Voice")
+	_stand_away(3.0)
+
+
+## By the host, who takes nobody's own word for more than 12 m at once.
+func _put_the_friend(there: Vector3) -> void:
+	(current_scene.get_node(^"GreyboxArena") as GreyboxArena).place(
+			_probe.remote(1), there, BodySnapshot.Move.LAID_OUT)
 
 
 func _each_player_has_a_volume() -> void:

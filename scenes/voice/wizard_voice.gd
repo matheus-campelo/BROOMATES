@@ -2,7 +2,7 @@ class_name WizardVoice
 extends AudioStreamPlayer3D
 ## The voice of another player, heard from where sound_from says.
 ##
-## Tree: WizardVoice (AudioStreamPlayer3D, bus Voice or the one of an AcousticZone)
+## Tree: WizardVoice (AudioStreamPlayer3D, bus Voice or one that AcousticZone names)
 ##       '- TwoVoipSpeaker (two_voip_speaker.tscn)
 
 ## Sound keeps coming, but the packet that opens the sentence never did.

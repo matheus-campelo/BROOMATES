@@ -49,6 +49,9 @@ predelay_msec = 8.0
 dry = 1.0
 wet = 0.12
 
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_VoiceMuffled"]
+cutoff_hz = 700.0
+
 [resource]
 bus/0/effect/0/effect = SubResource("AudioEffectPanner_master")
 bus/0/effect/0/enabled = true
@@ -132,3 +135,11 @@ bus/11/volume_db = 0.0
 bus/11/send = &"Voice"
 bus/11/effect/0/effect = SubResource("AudioEffectReverb_VoiceOffice")
 bus/11/effect/0/enabled = true
+bus/12/name = &"VoiceMuffled"
+bus/12/solo = false
+bus/12/mute = false
+bus/12/bypass_fx = false
+bus/12/volume_db = 0.0
+bus/12/send = &"Voice"
+bus/12/effect/0/effect = SubResource("AudioEffectLowPassFilter_VoiceMuffled")
+bus/12/effect/0/enabled = true
