@@ -46,6 +46,8 @@ Guia visual e checklist completo Blender → `.glb` em [`docs/ART_DIRECTION.md`]
   - No Mercadinho use `market_sign.tscn` (índigo), `market_promo.tscn` (promoção) e `market_marquee.tscn` (letreiro): custam 188 triângulos cada uma, contra 1.100 das placas da Ilha-Base.
   - Placa que se procura de longe tem título com letra maiúscula de pelo menos 8 pixels a 25 m, em 1080p: cerca de 27 cm. Num título de 14 letras, são 3,8 m de placa.
   - As letras de menos de 5 pixels não são desenhadas. Cada título e cada corpo custam uma chamada; a moldura entra na malha do lugar, pelo grupo `still` (§3).
+  - O nome que flutua sobre um altar (`AltarName`) some enquanto tapa mais de um décimo do título de uma placa, visto da câmera, e volta em 0,2 s.
+    `tests/altar_name_tests.gd` confere no estoque, onde o altar fica entre a porta e a placa do setor.
   - `tests/sign_board_tests.gd` mede as letras, o alcance e, nos dois enquadramentos do Golden Corner, se um texto cruza outro ou um altar. Placa nova de destaque entra em `HEROES`.
 - **Peças juntas na carga (`MeshMerge`, M2.7e):** cada peça solta custa uma draw call, e até mais quatro na sombra do sol.
   `MeshMerge.merge(raiz, exceto, alcance, limite, formas)` troca as peças paradas por uma malha para todas as cores lisas, uma para cada outro material e mais uma, só de sombra, para todas. Com `alcance`, em metros, elas somem de mais longe que isso. `limite` é o máximo de triângulos de cada malha desenhada: a vassoura e o pátio de treino usam 5 mil, o orçamento de um prop. A ilha fica sem limite, porque cada malha a mais custa chamadas. `formas` guarda o que já foi lido, para quem junta as mesmas malhas de novo.

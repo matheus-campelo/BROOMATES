@@ -9,7 +9,7 @@ extends StaticBody3D
 ##       |- CollisionShape3D
 ##       |- Model (prop_altar.glb) > AltarPedestal, rune_glow, RuneRing, Crystal, Husk (the
 ##       |  crystal once spent), Beam, Thread (MeshInstance3D)
-##       |- Glow (OmniLight3D), Words (Label3D)
+##       |- Glow (OmniLight3D), Words (Label3D, altar_name.gd)
 ##       '- AltarChannel (vfx_altar_channel.tscn)
 
 enum State { LIT, COPYING, DARK }
