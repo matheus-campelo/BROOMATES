@@ -10,6 +10,7 @@ from mathutils import Matrix, Vector
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from steady import uvsphere  # noqa: E402
 from winding import face_out  # noqa: E402
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
@@ -374,7 +375,7 @@ def bm_cylinder(r_bottom, r_top, height, segments=18, center=(0.0, 0.0, 0.0), ro
 
 def bm_sphere(radius, u_segs=20, v_segs=12, scale=(1.0, 1.0, 1.0), center=(0.0, 0.0, 0.0), rot_euler=(0.0, 0.0, 0.0)):
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=u_segs, v_segments=v_segs, radius=radius)
+    uvsphere(bm, u_segs, v_segs, radius)
     mat_scale = Matrix.Diagonal((scale[0], scale[1], scale[2], 1.0))
     mat_rot = Matrix.Rotation(rot_euler[2], 4, "Z") @ Matrix.Rotation(rot_euler[1], 4, "Y") @ Matrix.Rotation(rot_euler[0], 4, "X")
     mat_trans = Matrix.Translation(Vector(center))

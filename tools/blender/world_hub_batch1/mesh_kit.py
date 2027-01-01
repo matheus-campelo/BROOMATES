@@ -3,11 +3,17 @@
 import math
 import os
 import random
+import sys
+
 import bpy
 import bmesh
 from mathutils import Euler, Vector
 
 from palette_materials import get_materials, pin_uv_to_tone
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+
+from steady import uvsphere  # noqa: E402
 
 
 def clear_scene():
@@ -113,11 +119,7 @@ def make_sphere(name: str, radius: float, center, tone: str, mat_key: str = "mat
     """Create a smooth stylized sphere/ellipsoid centered at `center`."""
     mesh = bpy.data.meshes.new(name + "_mesh")
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=u_seg, v_segments=v_seg, radius=radius)
-    # Blender gives these faces in another order each time it runs, and the same model came out with other bytes.
-    bm.verts.index_update()
-    places = {face: place for place, face in enumerate(sorted(bm.faces, key=lambda face: [v.index for v in face.verts]))}
-    bm.faces.sort(key=places.get)
+    uvsphere(bm, u_seg, v_seg, radius)
     bmesh.ops.scale(bm, vec=Vector(scale), verts=bm.verts)
     bm.to_mesh(mesh)
     bm.free()

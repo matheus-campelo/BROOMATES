@@ -53,7 +53,7 @@ def build_prop_skylight_shop():
         wall_parts.append(make_box(f"wall_{tag}", (0.34, 6.0, 3.10), (side_x, 0.0, 1.55), "cream", bevel=0.02))
         wall_parts.append(make_box(f"wall_{tag}_wain", (0.38, 6.04, 1.05), (side_x, 0.0, 0.525), "mint", bevel=0.015))
         wall_parts.append(make_box(f"wall_{tag}_base", (0.42, 6.10, 0.24), (side_x, 0.0, 0.12), "tile_cold_dark", bevel=0.012))
-        wall_parts.append(make_box(f"wall_{tag}_cornice", (0.48, 6.28, 0.22), (side_x + sign_x * 0.02, 0.0, 3.04), "terracotta", bevel=0.02))
+        wall_parts.append(make_box(f"wall_{tag}_cornice", (0.50, 6.28, 0.22), (side_x + sign_x * 0.03, 0.0, 3.04), "terracotta", bevel=0.02))
         # Mid-wall pilaster + boarded side window + utility louver & pipe
         wall_parts.append(make_box(f"mid_pil_{tag}", (0.42, 0.38, 3.15), (side_x + sign_x * 0.05, 0.0, 1.575), "mint_dark", bevel=0.02))
         wall_parts.append(make_box(f"side_win_fr_{tag}", (0.14, 1.75, 1.15), (side_x + sign_x * 0.16, -1.5, 1.85), "wood_honey_dark", bevel=0.015))
@@ -68,7 +68,7 @@ def build_prop_skylight_shop():
     for px in (-3.36, 3.36):
         for py in (-3.04, 3.04):
             wall_parts.append(make_box(f"pilaster_{px}_{py}", (0.46, 0.46, 3.32), (px, py, 1.66), "mint_dark", bevel=0.02))
-    wall_parts.append(make_box("back_pil_mid", (0.42, 0.44, 3.20), (0.0, -3.08, 1.60), "mint_dark", bevel=0.02))
+    wall_parts.append(make_box("back_pil_mid", (0.42, 0.46, 3.20), (0.0, -3.08, 1.60), "mint_dark", bevel=0.02))
     wall_parts.append(make_box("back_vent", (1.20, 0.14, 0.72), (-1.65, -3.22, 2.05), "tile_cold", mat_key="metal", bevel=0.015))
     wall_parts.append(make_box("back_elec", (0.55, 0.16, 0.75), (1.75, -3.22, 1.65), "amber", mat_key="metal", bevel=0.015))
 
@@ -110,7 +110,7 @@ def build_prop_skylight_shop():
     for sx in (-1.9, 1.9):
         sign_parts.append(make_box(f"sign_leg_{sx}", (0.18, 0.18, 0.75), (sx, 3.10, 3.70), "indigo", bevel=0.015))
     sign_parts.append(make_box("sign_board", (5.10, 0.22, 0.98), (0.0, 3.15, 4.28), "yellow_market", bevel=0.025))
-    sign_parts.append(make_box("sign_inner", (4.80, 0.24, 0.74), (0.0, 3.16, 4.28), "red_promo", bevel=0.02))
+    sign_parts.append(make_box("sign_inner", (4.80, 0.22, 0.74), (0.0, 3.17, 4.28), "red_promo", bevel=0.02))
     sign_parts.append(make_3d_text("sign_text", "MERCADINHO", size=0.42, depth=0.08, loc=(0.0, 3.29, 4.28), rot=(math.radians(90), 0.0, math.radians(180)), tone="cream_light", bevel=0.004))
 
     # Rich Interior: checkout counter w/ CRT, double-tiered stocked shelves, fallen crate & spilled goods
@@ -122,10 +122,10 @@ def build_prop_skylight_shop():
         ("shelf_back", (5.0, 0.65, 2.0), (0.1, -2.45, 1.0), True),
         ("shelf_west", (0.65, 2.8, 2.0), (-2.75, -0.75, 1.0), False),
     ]:
-        interior_parts.append(make_box(f"{s_name}_back", (size[0] if has_x else 0.12, 0.12 if has_x else size[1], size[2]), (loc[0] - (0.0 if has_x else 0.25), loc[1] - (0.25 if has_x else 0.0), 1.0), "mint_dark", bevel=0.015))
+        interior_parts.append(make_box(f"{s_name}_back", (size[0] - 0.02 if has_x else 0.12, 0.12 if has_x else size[1] - 0.02, size[2]), (loc[0] - (0.0 if has_x else 0.25), loc[1] - (0.25 if has_x else 0.0), 1.0), "mint_dark", bevel=0.015))
         for tier_z in (0.65, 1.32, 1.96):
             interior_parts.append(make_box(f"{s_name}_t_{tier_z}", (size[0], size[1], 0.07), (loc[0], loc[1], tier_z), "cream", bevel=0.01))
-            interior_parts.append(make_box(f"{s_name}_r_{tier_z}", (size[0] if has_x else 0.04, 0.04 if has_x else size[1], 0.06), (loc[0] + (0.0 if has_x else 0.32), loc[1] + (0.32 if has_x else 0.0), tier_z), "yellow_market", bevel=0.005))
+            interior_parts.append(make_box(f"{s_name}_r_{tier_z}", (size[0] - 0.02 if has_x else 0.04, 0.04 if has_x else size[1] - 0.02, 0.06), (loc[0] + (0.0 if has_x else 0.32), loc[1] + (0.32 if has_x else 0.0), tier_z), "yellow_market", bevel=0.005))
     for si in range(6):
         sx = -1.9 + si * 0.80
         for tz in (0.85, 1.52):
