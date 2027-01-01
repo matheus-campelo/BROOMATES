@@ -161,8 +161,61 @@ def build_broom_halo():
     return tl.export_glb(os.path.join(tl.MODELS_DIR, "prop_broom_halo.glb"), [tl.join_objects(parts, "Ring", max_tris=4200)])
 
 
+# For each player: how high their sign stands, which drops from seat to seat so that no sign hides the number of the
+# one ahead from the camera of its rider; the colour; the emblem they wear (WizardPalette.EMBLEM_SHAPES), as the centres
+# of its round corners and their radius; how high the number sits in it; and the strokes of that number.
+SEAT_SIGNS = (
+    (1.12, "p_blue", [(0.0, 0.0)], 0.205, 0.0, [[(-0.045, 0.055), (0.012, 0.095)], [(0.012, 0.095), (0.012, -0.095)]]),
+    (0.96, "p_red", [(-0.160, -0.0925), (0.160, -0.0925), (0.0, 0.185)], 0.082, -0.018,
+     [[(-0.056, 0.048), (-0.036, 0.086), (0.010, 0.095), (0.052, 0.068), (0.046, 0.018), (-0.058, -0.092)], [(-0.058, -0.092), (0.060, -0.092)]]),
+    (0.83, "p_yellow", [(0.0, -0.165), (0.165, 0.0), (0.0, 0.165), (-0.165, 0.0)], 0.078, 0.0,
+     [[(-0.055, 0.072), (-0.010, 0.096), (0.046, 0.076), (0.044, 0.022), (-0.012, 0.004)],
+      [(-0.012, 0.004), (0.052, -0.016), (0.054, -0.070), (-0.008, -0.096), (-0.060, -0.070)]]),
+    (0.72, "p_green", [(-0.118, -0.118), (0.118, -0.118), (0.118, 0.118), (-0.118, 0.118)], 0.070, 0.0,
+     [[(0.000, 0.095), (-0.068, -0.030)], [(-0.068, -0.030), (0.068, -0.030)], [(0.034, 0.030), (0.034, -0.095)]]),
+)
+# Where the stem of every sign stands on the brass arm: right of the rider, because whoever rides behind hides the
+# middle, past their sleeves and in front of the basket.
+SEAT_SIGN_FOOT = (0.76, -0.26, 0.50)
+
+
+def rounded(corners, radius, turn=5):
+    """The counterclockwise outline that far from a convex shape; of a single point, a circle."""
+    outline = []
+    for i, (x, y) in enumerate(corners):
+        before, after = corners[i - 1], corners[(i + 1) % len(corners)]
+        start = math.atan2(before[0] - x, y - before[1])
+        sweep = (math.atan2(x - after[0], after[1] - y) - start) % (2.0 * math.pi) or 2.0 * math.pi
+        steps = turn if len(corners) > 1 else turn * 4
+        outline += [(x + radius * math.cos(start + sweep * k / (steps - 1)), y + radius * math.sin(start + sweep * k / (steps - 1)))
+                    for k in range(steps)][:steps if len(corners) > 1 else -1]
+    return outline
+
+
+def seat_sign(player, mats):
+    """PlateP1 to PlateP4: a board in the shape and colour of the player's emblem with their number, facing backwards."""
+    top, color, corners, radius, middle, strokes = SEAT_SIGNS[player]
+    x, y, foot = SEAT_SIGN_FOOT
+    stand = tl.Matrix.Translation((x, y, top)) @ tl.Matrix.Rotation(math.pi * 0.5, 4, "X")
+    stem = tl.bm_cylinder(0.017, 0.017, top - foot, 8, (x, y, (top + foot) * 0.5))
+    parts = [tl.create_part("SignStem", stem, mats["metal"], "gold", bevel_width=0.0)]
+
+    def add(bm, paint, bevel=0.0):
+        tl.bmesh.ops.transform(bm, matrix=stand, verts=bm.verts)
+        parts.append(tl.create_part("SignPart", bm, mats["matte"], paint, bevel_width=bevel, bevel_segments=1))
+
+    add(tl.bm_prism(rounded(corners, radius), -0.018, 0.018), "cream_light", 0.007)
+    add(tl.bm_prism(rounded(corners, radius - 0.018), -0.024, 0.024), color)
+    for paint, width, height, sides in ((color + "_dark", 0.036, 0.011, 4), ("cream_light", 0.021, 0.020, 6)):
+        for stroke in strokes:
+            path = [(x, y + middle, 0.024) for x, y in stroke]
+            add(tl.bm_soft_tube(path, [(width, height)] * len(path), sides, 2 if len(path) > 2 else 1), paint)
+    return tl.join_objects(parts, f"PlateP{player + 1}", max_tris=800)
+
+
 def build_broom_seat():
-    """prop_broom_seat.glb: sculpted leather saddle cushion, clean rolled trim backrest, stirrup brackets & footpegs."""
+    """prop_broom_seat.glb: leather saddle, backrest with a rolled trim, stirrups and footpegs, and the sign of each
+    player, of which a seat shows one."""
     tl.clear_scene()
     atlas = tl.load_atlas()
     mats = tl.make_toy_materials(atlas)
@@ -241,10 +294,16 @@ def build_broom_seat():
         bm_stud = tl.bm_sphere(0.020, u_segs=8, v_segs=4, center=(rx, -0.326, 0.255))
         frame_parts.append(tl.create_part("BackStud", bm_stud, mats["metal"], "gold", bevel_width=0.0, smooth=True))
 
+    # Brass arm that holds the sign out from under the backrest
+    x, y, foot = SEAT_SIGN_FOOT
+    arm = [(0.16, -0.20, 0.10), (0.40, y, 0.10), (0.66, y, 0.20), (x, y, 0.36), SEAT_SIGN_FOOT]
+    frame_parts.append(tl.create_part("SignArm", tl.bm_soft_tube(arm, [0.024, 0.024, 0.022, 0.020, 0.020], 8, 3), mats["metal"], "gold", bevel_width=0.0))
+    frame_parts.append(tl.create_part("SignCollar", tl.bm_sphere(0.032, 8, 5, center=SEAT_SIGN_FOOT), mats["metal"], "gold", bevel_width=0.0))
+
     objs = [
         tl.join_objects(cushion_parts, "SeatCushion", max_tris=4200),
         tl.join_objects(frame_parts, "SeatFrame", max_tris=4200),
-    ]
+    ] + [seat_sign(player, mats) for player in range(len(SEAT_SIGNS))]
     return tl.export_glb(os.path.join(tl.MODELS_DIR, "prop_broom_seat.glb"), objs)
 
 

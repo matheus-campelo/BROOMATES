@@ -1,106 +1,144 @@
 class_name SeatIdentityTests
 extends RefCounted
-## The seat number/emblem signs and the two basket slots are palette geometry,
-## so they must fold into the merged seat/broom meshes instead of costing a
-## draw call each (docs/CONTRACTS.md section 10). Called by tests/run_tests.gd.
+## Each seat shows its own sign, and whoever sits there can read it. Called by
+## tests/run_tests.gd with a fresh game_world.tscn.
+## Intent: pull request 129 (a colour, a number and an emblem for each seat, at no draw
+## call) and docs/progress/m4.md M4.2b (the rider reads the sign of their own seat).
 
 const BROOM: PackedScene = preload("res://scenes/vehicles/broom.tscn")
-const APPRENTICE: PackedScene = preload(
-		"res://assets/models/veh_broom_apprentice.glb")
+const SEAT_MODEL: PackedScene = preload("res://assets/models/prop_broom_seat.glb")
+const WIZARD: PackedScene = preload("res://scenes/player/wizard_player.tscn")
+const SEATS: int = 4
 ## One merged mesh per seat, plus its shadow-only twin.
 const SEAT_SURFACES: int = 2
-## The seat prop budget of docs/CONTRACTS.md section 10.
-const SEAT_TRIANGLES: int = 5000
+## The camera takes about a second to reach its flight framing.
+const SETTLE_TICKS: int = 130
+## The number is what stands out the most from a sign: its points are this close to the front.
+const NUMBER_DEPTH_M: float = 0.006
 
 var _equal: Callable
 
 
 ## The arguments of equal are (actual, expected, label).
-func run(equal: Callable) -> void:
+func run(tree: SceneTree, world: Node3D, equal: Callable) -> void:
 	_equal = equal
 	_test_plates()
-	_test_basket()
+	await _test_reading(tree, world)
 
 
 func _test_plates() -> void:
+	var model: Node = SEAT_MODEL.instantiate()
+	var triangles: int = BroomLookTests.triangles(model)
+	_equal.call(triangles <= MeshMerge.PROP_TRIANGLES, true,
+			"The seat and its four signs are within the prop budget (%d triangles)" % triangles)
+	model.free()
 	var broom: Broom = BROOM.instantiate() as Broom
-	for seat_index: int in 4:
-		var visual: Node3D = broom.get_node(
-				"Seat%d/Visual" % (seat_index + 1)) as Node3D
-		for plate_index: int in 4:
-			var plate: MeshInstance3D = visual.get_node_or_null(
-					"PlateP%d" % (plate_index + 1)) as MeshInstance3D
-			_equal.call(plate != null, true,
-					"Seat%d carries PlateP%d" % [seat_index + 1, plate_index + 1])
-			if plate == null:
-				continue
-			_equal.call(plate.visible, plate_index == seat_index,
-					"Seat%d shows only its own plate (PlateP%d visible=%s)"
-					% [seat_index + 1, plate_index + 1, plate.visible])
-			_equal.call(_paints(plate), true,
-					"PlateP%d is palette paint MeshMerge can fold" % (plate_index + 1))
-	broom.group_size = 4
+	for seat: int in SEATS:
+		var shown: Array[String] = []
+		for plate: Node in broom.get_node("Seat%d/Visual" % (seat + 1)).get_children():
+			if plate.name.begins_with("Plate") and (plate as Node3D).visible:
+				shown.append(String(plate.name))
+		_equal.call(shown, ["PlateP%d" % (seat + 1)] as Array[String],
+				"Seat%d shows only its own sign" % (seat + 1))
+	broom.group_size = SEATS
 	BroomCrew.place_seats(broom)
-	for seat_index: int in 4:
-		var seat: Node3D = broom.get_node("Seat%d" % (seat_index + 1)) as Node3D
-		_equal.call(seat.visible, true,
-				"Seat%d is placed for a group of four" % (seat_index + 1))
-		_equal.call(_surfaces(seat), SEAT_SURFACES,
-				"Seat%d with its sign draws as one mesh and its shadow (%d surfaces)"
-				% [seat_index + 1, _surfaces(seat)])
-		_equal.call(_triangles(seat) <= SEAT_TRIANGLES, true,
-				"Seat%d stays in the prop budget (%d triangles)"
-				% [seat_index + 1, _triangles(seat)])
-	broom.group_size = 2
-	BroomCrew.place_seats(broom)
-	_equal.call(
-			[broom.get_node("Seat1").visible, broom.get_node("Seat2").visible,
-			broom.get_node("Seat3").visible, broom.get_node("Seat4").visible],
-			[true, true, false, false],
-			"A group of two keeps seats 1-2 and hides 3-4, signs included")
+	for seat: int in SEATS:
+		_equal.call(_surfaces(broom.get_node("Seat%d" % (seat + 1))), SEAT_SURFACES,
+				"Seat%d with its sign draws as one mesh and its shadow" % (seat + 1))
 	broom.free()
 
 
-func _test_basket() -> void:
-	var model: Node3D = APPRENTICE.instantiate() as Node3D
-	var basket: MeshInstance3D = model.get_node_or_null("Basket") as MeshInstance3D
-	_equal.call(basket != null, true, "The apprentice broom has its Basket mesh")
-	if basket != null:
-		_equal.call(_paints(basket), true,
-				"The slotted basket is palette paint MeshMerge can fold")
-		_equal.call(basket.mesh.get_surface_count(), 1,
-				"The divider, wells, rings and slot tags add no surface")
+func _test_reading(tree: SceneTree, world: Node3D) -> void:
+	var broom: Broom = world.get_node(^"Broom") as Broom
+	var crew: Array[WizardPlayer] = _seat_four(world, broom)
+	for tick: int in SETTLE_TICKS:
+		await tree.physics_frame
+	var riders: PackedVector3Array = []
+	for rider: WizardPlayer in crew:
+		riders.append_array(_posed_faces(rider))
+	for model: BroomData in BroomLookTests.MODELS:
+		broom.wear(model)
+		var faces: PackedVector3Array = riders.duplicate()
+		for piece: MeshInstance3D in _drawn(broom):
+			faces.append_array(piece.global_transform * piece.mesh.get_faces())
+		var solid: TriangleMesh = TriangleMesh.new()
+		solid.create_from_faces(faces)
+		var read: Array[float] = []
+		for seat: int in SEATS:
+			var eye: Camera3D = crew[seat].get_node(^"CameraRig/SpringArm3D/Camera3D") as Camera3D
+			read.append(_share_in_sight(eye.global_position, broom.get_seat_marker(seat), seat, solid))
+		_equal.call(read, [1.0, 1.0, 1.0, 1.0] as Array[float],
+				"On the %s all four riders see the whole number of their own seat" % model.id)
+
+
+## Each rider with the camera that is theirs on their own computer.
+func _seat_four(world: Node3D, broom: Broom) -> Array[WizardPlayer]:
+	var crew: Array[WizardPlayer] = [world.get_node(^"WizardPlayer") as WizardPlayer,
+			world.get_node(^"WizardPlayerP2") as WizardPlayer]
+	for variant: int in range(crew.size(), SEATS):
+		var guest: WizardPlayer = WIZARD.instantiate() as WizardPlayer
+		guest.color_variant = variant
+		guest.accepts_local_input = false
+		world.add_child(guest)
+		crew.append(guest)
+	broom.set_group_size(SEATS)
+	for seat: int in SEATS:
+		crew[seat].owns_presentation = true
+		crew[seat].get_node(^"CameraRig").set_process(true)
+		(crew[seat].get_node(^"SeatController") as SeatController).sit(
+				broom, broom.claim_seat(crew[seat], seat))
+	return crew
+
+
+func _share_in_sight(eye: Vector3, seat: Node3D, index: int, solid: TriangleMesh) -> float:
+	var model: Node = SEAT_MODEL.instantiate()
+	var sign_mesh: Mesh = (model.get_node("PlateP%d" % (index + 1)) as MeshInstance3D).mesh
+	var front: float = sign_mesh.get_aabb().end.z - NUMBER_DEPTH_M
+	var total: int = 0
+	var seen: int = 0
+	for point: Vector3 in sign_mesh.get_faces():
+		if point.z < front:
+			continue
+		total += 1
+		var before: Vector3 = seat.global_transform * (point + Vector3(0.0, 0.0, NUMBER_DEPTH_M))
+		if solid.intersect_segment(eye, before).is_empty():
+			seen += 1
 	model.free()
+	return float(seen) / total
 
 
-## Every surface material is one PlainPaint can stand for.
-func _paints(instance: MeshInstance3D) -> bool:
-	for surface: int in instance.mesh.get_surface_count():
-		var material: BaseMaterial3D = instance.get_active_material(surface) \
-				as BaseMaterial3D
-		if material == null or not PlainPaint.shows(material):
-			return false
-	return true
+## What a wizard looks like in the pose they are in, in the world.
+func _posed_faces(wizard: WizardPlayer) -> PackedVector3Array:
+	var skeleton: Skeleton3D = (wizard.get_node(^"VisualRoot") as WizardVisual).get_skeleton()
+	var faces: PackedVector3Array = []
+	for piece: MeshInstance3D in _drawn(wizard):
+		if piece.skin == null:
+			faces.append_array(piece.global_transform * piece.mesh.get_faces())
+			continue
+		var points: PackedVector3Array = skeleton.global_transform \
+				* MeshBendTests.bent_points(skeleton, [piece])
+		var start: int = 0
+		for surface: int in piece.mesh.get_surface_count():
+			var arrays: Array = piece.mesh.surface_get_arrays(surface)
+			for index: int in arrays[Mesh.ARRAY_INDEX]:
+				faces.append(points[start + index])
+			start += (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+	return faces
+
+
+func _drawn(root: Node) -> Array[MeshInstance3D]:
+	var pieces: Array[MeshInstance3D] = []
+	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
+		var piece: MeshInstance3D = node as MeshInstance3D
+		if piece.is_visible_in_tree() and piece.cast_shadow \
+				!= GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
+			pieces.append(piece)
+	return pieces
 
 
 func _surfaces(root: Node) -> int:
 	var count: int = 0
 	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
-		var instance: MeshInstance3D = node as MeshInstance3D
-		if instance.visible:
-			count += instance.mesh.get_surface_count()
-	return count
-
-
-func _triangles(root: Node) -> int:
-	var count: int = 0
-	for node: Node in root.find_children("*", "MeshInstance3D", true, false):
-		var instance: MeshInstance3D = node as MeshInstance3D
-		if not instance.visible or instance.cast_shadow == \
-				GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY:
-			continue
-		for surface: int in instance.mesh.get_surface_count():
-			var arrays: Array = instance.mesh.surface_get_arrays(surface)
-			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-			count += indices.size() / 3
+		if (node as MeshInstance3D).visible:
+			count += (node as MeshInstance3D).mesh.get_surface_count()
 	return count

@@ -34,7 +34,7 @@ static func _wears_only_its_own_model(broom: Broom, model: BroomData, equal: Cal
 	broom.wear(model)
 	var made: Node3D = model.kit.instantiate() as Node3D
 	var anchor: Node3D = broom.get_node(^"Visual/AnchorMesh") as Node3D
-	equal.call(_triangles(broom.get_look()) - _triangles(anchor), _triangles(made),
+	equal.call(triangles(broom.get_look()) - triangles(anchor), triangles(made),
 			"%s is drawn alone, without the broom it replaced" % model.id)
 	for tool: NodePath in TOOLS:
 		equal.call((broom.get_node(tool) as Node3D).position,
@@ -43,7 +43,7 @@ static func _wears_only_its_own_model(broom: Broom, model: BroomData, equal: Cal
 
 
 ## The joined meshes cast their shadow with a copy that the camera does not see.
-static func _triangles(model: Node) -> int:
+static func triangles(model: Node) -> int:
 	var count: int = 0
 	for node: Node in model.find_children("*", "MeshInstance3D", true, false):
 		var piece: MeshInstance3D = node as MeshInstance3D
