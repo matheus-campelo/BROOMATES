@@ -5,13 +5,14 @@ extends CanvasLayer
 ## Tree: Curtain (CanvasLayer) > Shade (ColorRect)
 
 const FALL_SEC: float = 0.35
+const PIECE_MSEC: int = 50
 
 var _fall: Tween = null
 
 @onready var _shade: ColorRect = $Shade
 
 
-func leave_for(scene_path: String, delay_sec: float) -> void:
+func leave_for(scene_path: String, delay_sec: float, modules: Array[String]) -> void:
 	_shade.modulate.a = 0.0
 	_shade.show()
 	_fall = create_tween()
@@ -21,7 +22,20 @@ func leave_for(scene_path: String, delay_sec: float) -> void:
 	# right here would draw one frame with none, and the screen would keep that flat grey
 	# until the arena is up.
 	await get_tree().process_frame
+	# In pieces, with frames between them: a game that stops to load it all at once answers
+	# nobody meanwhile, and 5 s of that end its connection (CONTRACTS 7.1).
+	var pieces: Array[Resource] = []
+	var since: int = Time.get_ticks_msec()
+	for piece: String in Array(ResourceLoader.get_dependencies(scene_path)) + modules:
+		if not _shade.visible:
+			return
+		pieces.append(load(piece.get_slice("::", piece.get_slice_count("::") - 1)))
+		if Time.get_ticks_msec() - since > PIECE_MSEC:
+			await get_tree().process_frame
+			since = Time.get_ticks_msec()
 	if _shade.visible:
+		# Kept until it is up: it asks for its modules only when it builds the island.
+		get_tree().scene_changed.connect(pieces.clear, CONNECT_ONE_SHOT)
 		get_tree().change_scene_to_file(scene_path)
 
 

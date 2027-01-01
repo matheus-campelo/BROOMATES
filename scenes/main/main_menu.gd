@@ -231,7 +231,7 @@ func _depart() -> void:
 
 func _leave_for(scene_path: String, delay_sec: float = 0.0) -> void:
 	_show_menu(false)
-	_curtain.leave_for(scene_path, delay_sec)
+	_curtain.leave_for(scene_path, delay_sec, IslandLayout.MODULE_SCENES.values())
 
 
 func _show_menu(shown: bool) -> void:
