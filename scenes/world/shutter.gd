@@ -30,3 +30,7 @@ func move(is_called_up: bool, delta: float) -> void:
 
 func is_up() -> bool:
 	return is_equal_approx(position.y, open_m)
+
+
+func is_shut() -> bool:
+	return is_zero_approx(position.y)

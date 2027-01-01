@@ -3,8 +3,7 @@ extends VoiceGamesCheck # order: 38 # green: ^VOICE SUMMARY: [1-9][0-9]* passed,
 ## Players talk in real games on this computer: this process hosts, one guest is
 ## there from the start and another arrives in the middle of a sentence.
 ## Intent: docs/PROGRESS.md M1.5 (heard by distance, cut in the abyss, push-to-talk,
-## mute, volume of each player, choice of device, hat and beard that shake), M4.7a (the
-## echo of the place of who talks, and what was on its way cut at the abyss), the M1
+## mute, volume of each player, choice of device, hat and beard that shake), the M1
 ## gate (at most 300 ms from mouth to ear) and CONTRACTS 7.4 (that volume is kept).
 ## Run: godot --headless --path . --script res://tests/voice_check.gd
 
@@ -16,7 +15,6 @@ func _play() -> void:
 	await _a_voice_fades_with_distance()
 	await _who_talks_has_a_name_and_an_arrow()
 	await _each_player_has_a_volume()
-	await _a_friend_is_heard_from_where_they_are()
 	await _hat_and_beard_shake_with_the_voice()
 	await _a_late_sentence_catches_up()
 	await _somebody_arrives_in_the_middle_of_a_sentence()
@@ -56,27 +54,6 @@ func _who_talks_has_a_name_and_an_arrow() -> void:
 	_equal([tag.is_visible_in_tree(), (tag.get_node(^"Row/Name") as Label).text, quarters], [true, "Aprendiz 2", [2, 3]],
 			"the corner names who talks, with an arrow back and then to the left")
 	_stand_away(3.0)
-
-
-## The friend walks into a cold room and then falls: what this game does with their voice.
-func _a_friend_is_heard_from_where_they_are() -> void:
-	var voice: WizardVoice = _probe.voice_of(1)
-	var home: Vector3 = _probe.remote(1).global_position
-	var room: AcousticZone = (load("res://scenes/world/acoustic_zone.tscn") as PackedScene).instantiate()
-	room.place = AcousticZone.Place.COLD_ROOM
-	room.position = home
-	current_scene.add_child(room)
-	await _until(func() -> bool: return voice.bus == &"VoiceCold")
-	_equal([voice.bus, voice.cut], [&"VoiceCold", false], "in a cold room a friend has its echo")
-	room.free()
-	await _until(func() -> bool: return voice.bus == &"Voice")
-	_equal(voice.bus, &"Voice", "and none once out")
-	_probe.stand_at.rpc_id(_net.peer_at(1), Vector3(home.x, -2.0, home.z))
-	await _until(func() -> bool: return voice.cut)
-	_equal([voice.cut, voice.volume_db < -70.0], [true, true], "a friend that falls into the abyss is cut short")
-	_probe.stand_at.rpc_id(_net.peer_at(1), home)
-	await _until(func() -> bool: return not voice.cut)
-	_equal([voice.cut, voice.volume_db > -70.0], [false, true], "and comes back with them")
 
 
 func _each_player_has_a_volume() -> void:

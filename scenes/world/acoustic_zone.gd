@@ -13,6 +13,8 @@ const GROUP: StringName = &"acoustic_zones"
 ## Layer 12 (CONTRACTS section 1), which only the sounds of the world look at.
 const LAYER: int = 1 << 11
 const OPEN_AIR_VOICE_BUS: StringName = &"Voice"
+## For a voice on the other side of a shut door, whatever the place.
+const MUFFLED_VOICE_BUS: StringName = &"VoiceMuffled"
 const REVERB_BUSES: Dictionary[Place, StringName] = {Place.AISLE: &"ReverbAisle",
 		Place.COLD_ROOM: &"ReverbCold", Place.OFFICE: &"ReverbOffice"}
 const VOICE_BUSES: Dictionary[Place, StringName] = {Place.AISLE: &"VoiceAisle",
@@ -38,8 +40,14 @@ func holds(point: Vector3) -> bool:
 
 
 static func voice_bus_at(tree: SceneTree, point: Vector3) -> StringName:
+	var zone: AcousticZone = at(tree, point)
+	return VOICE_BUSES[zone.place] if zone != null else OPEN_AIR_VOICE_BUS
+
+
+## Null in the open air.
+static func at(tree: SceneTree, point: Vector3) -> AcousticZone:
 	for node: Node in tree.get_nodes_in_group(GROUP):
 		var zone: AcousticZone = node as AcousticZone
 		if zone.holds(point):
-			return VOICE_BUSES[zone.place]
-	return OPEN_AIR_VOICE_BUS
+			return zone
+	return null

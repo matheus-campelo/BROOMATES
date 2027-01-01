@@ -64,6 +64,16 @@ func is_open() -> bool:
 	return _leaf.is_up()
 
 
+## Shut, with one of the two in the room it closes and the other out of it. The room is the
+## echo zone of the plate inside: a straight line between the two could miss the leaf and
+## go through the wall beside it.
+func stands_between(one: Vector3, other: Vector3) -> bool:
+	if not _leaf.is_shut():
+		return false
+	var room: AcousticZone = AcousticZone.at(get_tree(), _pads[2].global_position)
+	return room != null and room.holds(one) != room.holds(other)
+
+
 ## Host only: what pressed should be.
 func weigh() -> int:
 	var down: int = 0

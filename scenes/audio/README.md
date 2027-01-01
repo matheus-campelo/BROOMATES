@@ -80,7 +80,8 @@ receita, -3 dB de folga em tudo (`HEADROOM_DB`) e um limitador em -1 dBFS no
 
 Eco: os buses `Reverb*` e `Voice*` do layout, ligados pelas zonas dos módulos
 (`docs/CONTRACTS.md` §5.2). Ajuste o eco de um lugar ali e a quantidade em
-`scenes/world/acoustic_zone.gd`.
+`scenes/world/acoustic_zone.gd`. O `VoiceMuffled` é a voz de quem está atrás
+de uma porta fechada (§7.4).
 
 O amount do turbo é a **velocidade** normalizada (deriva -> máxima), nunca a
 carga: turbo preso contra a parede quase não soa.
@@ -96,7 +97,8 @@ godot --headless --path . --script res://scenes/audio/audio_sfx_check.gd
 # vez sem corte nem clipping; cada evento da arena com o som certo;
 # as legendas de tombo, buzina, quebra, carga, Fiscal, Manequim e Sombra.
 godot --headless --path . --script res://tests/acoustics_check.gd
-# o eco de cada lugar e o teto da mixagem com 4 jogadores e voz.
+# o eco de cada lugar, a voz atrás da porta fechada e o teto da mixagem com
+# 4 jogadores e voz.
 ```
 
 Falta ouvir com pessoas e ajustar as receitas no `sfx_bank.tres`

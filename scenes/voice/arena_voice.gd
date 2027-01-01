@@ -1,8 +1,8 @@
 class_name ArenaVoice
 extends Node
 ## In the arena a voice comes from its wizard: by distance, with the echo of the place it
-## is in, cut off in the abyss, and seen on the hat and beard (CONTRACTS 7.4). Whoever is
-## not in the arena yet is heard as in the lobby.
+## is in, muffled behind a shut door, cut off in the abyss, and seen on the hat and beard
+## (CONTRACTS 7.4). Whoever is not in the arena yet is heard as in the lobby.
 ##
 ## Tree: ArenaVoice (arena_voice.tscn, in online_world.tscn)
 ##       '- Screen (FittedLayer) > Hud (VoiceHud), Panel (VoicePanel)
@@ -11,6 +11,7 @@ extends Node
 @onready var _voice: ProximityVoice = get_node(^"/root/Voice")
 @onready var _arena: GreyboxArena = $"../GreyboxArena"
 @onready var _crew: WizardCrew = $"../WizardCrew"
+@onready var _door: WeightPlateDoor = $"../PuzzleSync/WeightPlateDoor"
 @onready var _wizard: WizardPlayer = $"../WizardPlayer"
 @onready var _input: PlayerInput = $"../WizardPlayer/PlayerInput"
 @onready var _hud: VoiceHud = $Screen/Hud
@@ -55,7 +56,9 @@ func _unhandled_input(event: InputEvent) -> void:
 func _speak_as(wizard: RemoteWizard, voice: WizardVoice) -> void:
 	voice.sound_from(get_viewport().get_camera_3d(), wizard.global_position,
 			wizard.global_position.distance_to(_wizard.global_position))
-	voice.bus = AcousticZone.voice_bus_at(get_tree(), wizard.global_position)
+	voice.bus = (AcousticZone.MUFFLED_VOICE_BUS
+			if _door.stands_between(wizard.global_position, _wizard.global_position)
+			else AcousticZone.voice_bus_at(get_tree(), wizard.global_position))
 	voice.cut = _is_falling(wizard)
 	wizard.shake(voice.level())
 	wizard.show_talking(voice.is_talking())

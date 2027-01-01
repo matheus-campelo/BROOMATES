@@ -1,8 +1,9 @@
 extends SceneTree # order: 10 # green: ^ACOUSTICS SUMMARY: [1-9][0-9]* passed, 0 failed
-## The echo of each place, and the ceiling of the mix with four players and their voices.
+## The echo of each place, the voice behind a shut door, and the ceiling of the mix with four
+## players and their voices.
 ## Intent: docs/PROGRESS.md M4.7a ("zonas de eco com Area3D (corredor, câmara fria,
 ## escritório, céu aberto) para efeitos e voz espacial" and "teste com 4 jogadores e voz sem
-## passar do teto de volume").
+## passar do teto de volume") and issue 86 (a voice is muffled through a closed door).
 ## Run: godot --headless --path . --script res://tests/acoustics_check.gd
 
 const MODULES: String = "res://scenes/world/modules/"
@@ -19,6 +20,9 @@ const PLACES: Dictionary[String, StringName] = {
 const CRASH: Array[StringName] = [&"tumble", &"effort_grunt", &"hat_detach", &"beard_detach"]
 ## -1 dBFS, and as much again as reading it can be off.
 const CEILING: float = 0.9
+## The tone of a scream, and one of its overtones, among those that make words clear.
+const LOW_HZ: float = 441.0
+const HIGH_HZ: float = 3087.0
 
 var _passed: int = 0
 var _failed: int = 0
@@ -39,7 +43,9 @@ func _run() -> void:
 	var room: Node3D = COLD_ROOM.instantiate() as Node3D
 	root.add_child(room)
 	await _sounds_echo_only_inside()
-	await _four_players_and_their_voices_stay_under_the_ceiling()
+	await _a_shut_door_takes_the_treble_of_a_voice()
+	for bus: StringName in [&"VoiceCold", &"VoiceMuffled"]:
+		await _four_players_and_their_voices_stay_under_the_ceiling(bus)
 	room.free()
 	print("ACOUSTICS SUMMARY: %d passed, %d failed" % [_passed, _failed])
 	quit(0 if _failed == 0 else 1)
@@ -71,30 +77,49 @@ func _sounds_echo_only_inside() -> void:
 				"has" if place[1] else "has none of", peak])
 
 
+func _a_shut_door_takes_the_treble_of_a_voice() -> void:
+	var lost_db: Array[float] = [0.0, 0.0]
+	for bus: StringName in [&"Voice", &"VoiceMuffled"]:
+		var voice: WizardVoice = _scream(0.0, bus)
+		await create_timer(0.2).timeout
+		var ear: AudioEffectCapture = _listen(&"Voice")
+		await create_timer(0.5).timeout
+		var heard: PackedVector2Array = _heard(&"Voice", ear)
+		voice.free()
+		for tone: int in 2:
+			lost_db[tone] = _db_at([LOW_HZ, HIGH_HZ][tone], heard) - lost_db[tone]
+	_check(lost_db[0] > -6.0 and lost_db[1] < -20.0,
+			"a shut door takes the treble of a voice and leaves the bass (%.1f and %.1f dB)" % [lost_db[1], lost_db[0]])
+
+
 ## The worst case: all four thrown off at once in the room with the most echo, the other
 ## three screaming as loud as a voice can be set.
-func _four_players_and_their_voices_stay_under_the_ceiling() -> void:
+func _four_players_and_their_voices_stay_under_the_ceiling(voice_bus: StringName) -> void:
 	var ear: AudioEffectCapture = _listen(&"Master")
-	var scream: AudioStreamWAV = _full_scale_tone()
 	for player: int in 3:
-		var voice: WizardVoice = VOICE_SCENE.instantiate() as WizardVoice
-		root.add_child(voice)
-		voice.stream = scream
-		voice.bus = &"VoiceCold"
-		voice.volume = 2.0
-		voice.position = Vector3(-1.0 + player, 1.5, 0.5)
-		voice.play()
+		_scream(-1.0 + player, voice_bus).volume = 2.0
 	for wizard: int in 4:
 		for sfx_id: StringName in CRASH:
 			_audio.play_at(sfx_id, Vector3(-1.5 + wizard, 0.8, 0.0))
 	await create_timer(1.0).timeout
 	var peak: float = _peak(&"Master", ear)
-	_check(peak > 0.5 and peak <= CEILING, "four players and their voices do not clip (peak %.3f)" % peak)
+	_check(peak > 0.5 and peak <= CEILING,
+			"four players and their voices on %s do not clip (peak %.3f)" % [voice_bus, peak])
 	for voice: Node in root.find_children("*", "AudioStreamPlayer3D", false, false):
 		voice.free()
 
 
-## One second of a 440 Hz square wave at full scale.
+func _scream(x_m: float, bus: StringName) -> WizardVoice:
+	var voice: WizardVoice = VOICE_SCENE.instantiate() as WizardVoice
+	root.add_child(voice)
+	voice.stream = _full_scale_tone()
+	voice.bus = bus
+	voice.position = Vector3(x_m, 1.5, 0.5)
+	voice.play()
+	return voice
+
+
+## One second of a 441 Hz square wave at full scale.
 func _full_scale_tone() -> AudioStreamWAV:
 	var data: PackedByteArray = PackedByteArray()
 	data.resize(44100 * 2)
@@ -115,13 +140,26 @@ func _listen(bus_name: StringName) -> AudioEffectCapture:
 	return ear
 
 
-func _peak(bus_name: StringName, ear: AudioEffectCapture) -> float:
-	var peak: float = 0.0
-	for frame: Vector2 in ear.get_buffer(ear.get_frames_available()):
-		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
+## What the ear took in, which ends its listening.
+func _heard(bus_name: StringName, ear: AudioEffectCapture) -> PackedVector2Array:
 	var bus: int = AudioServer.get_bus_index(bus_name)
 	AudioServer.remove_bus_effect(bus, AudioServer.get_bus_effect_count(bus) - 1)
+	return ear.get_buffer(ear.get_frames_available())
+
+
+func _peak(bus_name: StringName, ear: AudioEffectCapture) -> float:
+	var peak: float = 0.0
+	for frame: Vector2 in _heard(bus_name, ear):
+		peak = maxf(peak, maxf(absf(frame.x), absf(frame.y)))
 	return peak
+
+
+## How loud one pitch is in it.
+func _db_at(pitch_hz: float, heard: PackedVector2Array) -> float:
+	var wave: Vector2 = Vector2.ZERO
+	for at: int in heard.size():
+		wave += Vector2.from_angle(TAU * pitch_hz * at / AudioServer.get_mix_rate()) * heard[at].x
+	return linear_to_db(wave.length() / heard.size())
 
 
 func _physics_frames(count: int) -> void:
